@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "2245335c68",
+"at": "2026-11-28T15:52:33+01:00",
+"msg": "Videó-ablak: verziónevek az ügyfél szemszögéből (Belső / v1 / Revision), formázó sáv a jóváhagyó oldallal egyező megjelenéssel a szövegdoboz felett, Hozzászólások + verzióváltó a cím sorában, minden szélességen teljes kijelzős"
+},
+{
 "id": "df2f181ed2",
 "at": "2026-11-28T15:45:51+01:00",
 "msg": "Videó: feltöltött, de el nem küldött fájlok visszahozása egy kattintással (lemaradt csatolmányok)"
@@ -135,16 +140,6 @@ const ITEMS = [
 "id": "c815f23d56",
 "at": "2026-11-28T13:32:10+01:00",
 "msg": "Videó-/fotóablak közepes szélességen (701–1099px) is teljes képernyős"
-},
-{
-"id": "ff13088044",
-"at": "2026-11-28T13:41:48+02:00",
-"msg": "Fizetendő forintösszeg és fizetési feltételek az eurós ajánlat PDF-jén"
-},
-{
-"id": "6332f6585e",
-"at": "2026-11-28T11:29:03Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
