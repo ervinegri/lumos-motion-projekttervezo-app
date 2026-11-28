@@ -3928,3 +3928,22 @@ html body #mform.vv-dropall::after{content:'📎 Engedd el a fájlt – a hozzá
 .vv-fmt-pop[hidden]{display:none}.vv-fmt-pop button{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #d6dce3;cursor:pointer;padding:0}
 html body #mform .up-locked{opacity:.45!important;cursor:not-allowed!important;filter:grayscale(.4)}
 .vv-orph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;padding:8px 12px;border:1px solid #f1d27a;background:#fff8e6;border-radius:10px;font-size:13px}.vv-orph small{color:#6b7280}
+/* belső formázó sáv: ugyanaz a megjelenés, mint a jóváhagyó oldalon (Gmail-szerű, ikonos, lekerekített sáv) */
+html body .vv-fmt.fmt-bar{display:inline-flex;flex-wrap:nowrap;align-items:center;gap:1px;background:#edf2fa;border-radius:22px;padding:3px 6px;margin:0 0 6px;max-width:100%;overflow-x:auto}
+html body .vv-fmt .fb-ib{border:0;background:transparent;height:30px;min-width:28px;padding:0 3px;border-radius:6px;color:#444746;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+html body .vv-fmt .fb-ib:hover{background:rgba(68,71,70,.09)}
+html body .vv-fmt svg{fill:currentColor;display:block}html body .vv-fmt .fb-dd{margin-left:-1px}
+html body .vv-fmt .fb-sep{display:inline-block;width:1px;height:20px;background:#c7c7c7;margin:0 2px;flex:none}
+html body .vv-fmt .fb-cwrap{position:relative;display:inline-flex;flex-direction:column;align-items:center}html body .vv-fmt .fb-cwrap svg{margin-bottom:-3px}html body .vv-fmt .fb-cbar{display:block;width:16px;height:4px;border-radius:1px;background:#000}
+html body .vv-fmt .vv-fmt-pop{top:36px;left:auto}
+/* videó-ablak 701–860 px között is teljes kijelzős (így minden szélességen az) – Ervin, 2026-11-28 */
+@media (min-width:701px) and (max-width:860px){
+  html body .modal:has(#mform.m-video){padding:0!important;align-items:stretch!important}
+  html body #mform.m-video{width:100vw!important;max-width:100vw!important;min-height:100dvh;margin:0!important;border-radius:0!important;border:0!important;box-shadow:none!important}
+}
+html body .vv-cm>.vv-fmt{order:89;margin:10px 0 6px}html body .vv-cm>.vv-fmt+.vv-cm-new{margin-top:0}
+/* széles képernyőn a „Hozzászólások” + verzióváltó a cím sorában (jobbra, a bezárás előtt) – kompaktabb (Ervin, 2026-11-28) */
+@media (min-width:1100px) and (min-height:561px){
+  html body #modalRoot #mform.m-video .vv-cm-top1{position:absolute;top:22px;right:64px;height:34px;display:flex;align-items:center;margin:0!important;z-index:5;background:#fff;padding-left:8px}
+  html body #modalRoot #mform.m-video .vv-cm-top1 .vv-cm-h{margin:0!important;display:flex;align-items:center;gap:10px;white-space:nowrap}
+}
