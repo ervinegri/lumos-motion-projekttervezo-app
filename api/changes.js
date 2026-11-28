@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "df2f181ed2",
+"at": "2026-11-28T15:45:51+01:00",
+"msg": "Videó: feltöltött, de el nem küldött fájlok visszahozása egy kattintással (lemaradt csatolmányok)"
+},
+{
 "id": "bef5e6b499",
 "at": "2026-11-28T15:33:22+01:00",
 "msg": "Videó: feltöltés közben nem lehet jóváhagyni / módosítást kérni / küldeni; a csatolt fájlok a módosításkéréssel és a jóváhagyási megjegyzéssel is mennek"
@@ -137,9 +142,9 @@ const ITEMS = [
 "msg": "Fizetendő forintösszeg és fizetési feltételek az eurós ajánlat PDF-jén"
 },
 {
-"id": "cfb2cf48f3",
-"at": "2026-11-28T13:28:51+02:00",
-"msg": "Közvetlen EUR-ár, automatikus MNB-árfolyam és nettó nézet a külföldi ajánlatokhoz"
+"id": "6332f6585e",
+"at": "2026-11-28T11:29:03Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
