@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "4840219864",
+"at": "2026-11-28T16:39:00+01:00",
+"msg": "Visszaállítva: idővonal „Jóváhagyásra vár” – ismét a teljes videónevek"
+},
+{
 "id": "6907308645",
 "at": "2026-11-28T16:38:11+01:00",
 "msg": "Idővonal „Jóváhagyásra vár”: rövid videónevek (Short videó 3 – terjedelem nélkül)"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "52c56c3fe5",
 "at": "2026-11-28T14:15:06+01:00",
 "msg": "Árajánlat: külön nyelv (magyar / angol / német) és deviza (forint / euró / dollár / font) választó; német PDF, levél és aláírás; USD/GBP MNB-árfolyam"
-},
-{
-"id": "580a2fd334",
-"at": "2026-11-28T14:10:19+01:00",
-"msg": "Kompakt fejléc a lehetőség ablakában és a jegyzetek teljes képernyős nézetében; az ajánlatsorban nincs külön „Ajánlat kiküldve” szakasz"
 }
 ];
 const allowed = require('./_auth.js');
