@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "bd64b60857",
+"at": "2026-11-28T16:25:22+01:00",
+"msg": "Idővonal: a prioritás „P” jele mindig látszik"
+},
+{
 "id": "d877124a7d",
 "at": "2026-11-28T16:24:19+01:00",
 "msg": "Javítás: az idővonal prioritás-művelete az actions fájlba (betöltéskor hibát dobott)"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Árajánlat: nyelv és pénznem egy választóban (Magyar · Ft / English · HUF / English · EUR)"
 },
 {
-"id": "ff4d647a9c",
-"at": "2026-11-28T13:59:56+01:00",
-"msg": "Lehetőség: a kiküldött ajánlat PDF-je és a PDF-megjelenítő már az ablak megnyitásakor töltődik"
-},
-{
-"id": "350751a42a",
-"at": "2026-11-28T12:57:22Z",
+"id": "deb24ccc93",
+"at": "2026-11-28T13:00:09Z",
 "msg": "Változásnapló frissítése"
 }
 ];
