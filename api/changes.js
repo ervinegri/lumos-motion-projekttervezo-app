@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "dc795ed5ea",
+"at": "2026-11-28T16:42:58+01:00",
+"msg": "Idővonal: a „Jóváhagyásra vár” sor olyan vékony, mint a vágók névsorai"
+},
+{
 "id": "4840219864",
 "at": "2026-11-28T16:39:00+01:00",
 "msg": "Visszaállítva: idővonal „Jóváhagyásra vár” – ismét a teljes videónevek"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "e7d35b50e7",
 "at": "2026-11-28T14:16:24+01:00",
 "msg": "Értékelési QR: ügyfélnek mutatható kártya (logó, 5 csillag, kérés), nyomtatható PNG; a Link másolása gomb eltávolítva"
-},
-{
-"id": "52c56c3fe5",
-"at": "2026-11-28T14:15:06+01:00",
-"msg": "Árajánlat: külön nyelv (magyar / angol / német) és deviza (forint / euró / dollár / font) választó; német PDF, levél és aláírás; USD/GBP MNB-árfolyam"
 }
 ];
 const allowed = require('./_auth.js');
