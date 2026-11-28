@@ -3958,3 +3958,10 @@ html body .bd-pr.pr-1{background:#e5484d!important}html body .bd-pr.pr-2{backgro
 html body .bd-pr.pr-0{background:transparent!important;color:#9aa4b2!important;border:1px dashed #c3cad4!important;opacity:0}html body .bd-card:hover .bd-pr.pr-0{opacity:1}
 html body .vv-prio .bd-pr{height:22px!important;min-width:26px!important;font-size:12px!important}
 html body .tl-bar .tl-pr{position:relative;z-index:2;margin:0 6px 0 2px;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.85)!important}
+/* idővonal: a prioritás jelvénye a lila (vágási) sáv jobb szélén – akkor is látszik, ha a sáv eleje a forgatási sáv alá kerül */
+html body .tl-bar.tl-cut{position:relative}
+html body .tl-bar .tl-pr{position:absolute!important;right:6px;top:50%;transform:translateY(-50%);z-index:3;margin:0!important;font-size:11px!important;box-shadow:0 0 0 2px rgba(255,255,255,.9)!important;cursor:pointer}
+html body .tl-bar .tl-pr.pr-0{opacity:0;background:rgba(255,255,255,.9)!important;color:#5b4fa8!important;border:1px dashed #b9b2e6!important}
+html body .tl-bar:hover .tl-pr.pr-0{opacity:1}
+.tl-prmenu{position:fixed;z-index:2147482000;display:flex;align-items:center;gap:6px;padding:8px 10px;background:#fff;border:1px solid #e1e6ec;border-radius:12px;box-shadow:0 10px 26px rgba(16,25,35,.18);font-size:12.5px}
+.tl-prmenu b{margin-right:4px;color:#374151}.tl-prmenu .bd-pr{height:24px!important;min-width:30px!important;font-size:12.5px!important;cursor:pointer}.tl-prmenu .tl-prx{border:1px solid #d8dee6;background:#fff;border-radius:7px;height:24px;padding:0 8px;font-size:12px;cursor:pointer;color:#5b6573}
