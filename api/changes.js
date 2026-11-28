@@ -132,13 +132,8 @@ const ITEMS = [
 "msg": "Új ajánlat ugyanennél a lehetőségnél (a legutóbbi kiküldött alapján); kompakt ajánlatnéző fejléc; ajánlaton a készítő neve, adószám a cégnév mellett; jegyzetek teljes képernyőn; felesleges napválasztó-tipp törölve"
 },
 {
-"id": "e8e04766dd",
-"at": "2026-11-28T14:01:25+01:00",
-"msg": "Árajánlat: nyelv és pénznem egy választóban (Magyar · Ft / English · HUF / English · EUR)"
-},
-{
-"id": "deb24ccc93",
-"at": "2026-11-28T13:00:09Z",
+"id": "0f13787069",
+"at": "2026-11-28T13:01:35Z",
 "msg": "Változásnapló frissítése"
 }
 ];
