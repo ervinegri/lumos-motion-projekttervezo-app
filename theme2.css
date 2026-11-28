@@ -3947,3 +3947,13 @@ html body .vv-cm>.vv-fmt{order:89;margin:10px 0 6px}html body .vv-cm>.vv-fmt+.vv
   html body #modalRoot #mform.m-video .vv-cm-top1{position:absolute;top:22px;right:64px;height:34px;display:flex;align-items:center;margin:0!important;z-index:5;background:#fff;padding-left:8px}
   html body #modalRoot #mform.m-video .vv-cm-top1 .vv-cm-h{margin:0!important;display:flex;align-items:center;gap:10px;white-space:nowrap}
 }
+/* utómunka-prioritás jelvény (1 piros, 2 narancs, 3 szürkéskék; „P” = megadás, csak rámutatáskor látszik) */
+.bd-pr{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:18px;padding:0 5px;margin-right:6px;border-radius:6px;font:800 11px/1 inherit;border:0;vertical-align:1px;cursor:default;color:#fff}
+button.bd-pr{cursor:pointer}.bd-pr.pr-1{background:#e5484d}.bd-pr.pr-2{background:#f59e0b}.bd-pr.pr-3{background:#64748b}
+.bd-pr.pr-0{background:transparent;color:#9aa4b2;border:1px dashed #c3cad4;opacity:0;transition:opacity .15s}.bd-card:hover .bd-pr.pr-0,.bd-pr.pr-0:focus-visible{opacity:1}
+@media (hover:none){.bd-pr.pr-0{opacity:.7}}
+.vv-prio{display:inline-flex;gap:3px;margin-left:10px;vertical-align:2px}.vv-prio .bd-pr{opacity:.35;margin:0;height:22px;min-width:26px;font-size:12px}.vv-prio .bd-pr.on,.vv-prio .bd-pr:hover{opacity:1}
+html body .bd-pr,html body button.bd-pr{min-width:22px!important;height:18px!important;padding:0 5px!important;border-radius:6px!important;font:800 11px/1 inherit!important;color:#fff!important;border:0!important;box-shadow:none!important}
+html body .bd-pr.pr-1{background:#e5484d!important}html body .bd-pr.pr-2{background:#f59e0b!important}html body .bd-pr.pr-3{background:#64748b!important}
+html body .bd-pr.pr-0{background:transparent!important;color:#9aa4b2!important;border:1px dashed #c3cad4!important;opacity:0}html body .bd-card:hover .bd-pr.pr-0{opacity:1}
+html body .vv-prio .bd-pr{height:22px!important;min-width:26px!important;font-size:12px!important}
