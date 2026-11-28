@@ -476,7 +476,7 @@ document.addEventListener('keypress',e=>{if(e.key!==' ')return;const v=document.
   document.addEventListener('keydown',e=>{if(e.key==='Meta'||e.key==='Control')hint(true);});document.addEventListener('keyup',e=>{if(e.key==='Meta'||e.key==='Control'||!(e.metaKey||e.ctrlKey))hint(false);});
   window.addEventListener('blur',()=>hint(false));document.addEventListener('mousemove',e=>{const pl=document.querySelector('.vv-player');if(pl&&pl.classList.contains('pin-hint')!==(e.metaKey||e.ctrlKey))hint(e.metaKey||e.ctrlKey);},{passive:true});}
 /* A szövegmezőben az időkódok kiemelve (a mező mögötti tükörrétegen) és kattinthatók: a lejátszó odaugrik, tűnél a tű is megjelenik */
-function taHl(){const ta=$('m-vvCm');if(!ta)return;vvFmtBar(ta);let hl=ta.parentElement.querySelector('.vv-hl');
+function taHl(){const ta=$('m-vvCm');if(!ta)return;vvFmtBar(ta);try{vvUpLock();}catch(e){}let hl=ta.parentElement.querySelector('.vv-hl');
   if(!hl){hl=document.createElement('div');hl.className='vv-hl';hl.setAttribute('aria-hidden','true');ta.parentElement.insertBefore(hl,ta);
     const cs=getComputedStyle(ta);['fontFamily','fontSize','fontWeight','lineHeight','letterSpacing','paddingTop','paddingRight','paddingBottom','paddingLeft','borderTopWidth','borderRightWidth','borderBottomWidth','borderLeftWidth','boxSizing','textIndent'].forEach(k=>{hl.style[k]=cs[k];});
     ta.addEventListener('focus',taHl);ta.addEventListener('blur',taHl);ta.addEventListener('input',()=>{taHl();const v=document.querySelector('.vv-player video');if(v)pinsShow(v,v.currentTime);});ta.addEventListener('scroll',()=>{hl.scrollTop=ta.scrollTop;});new ResizeObserver(()=>{hl.style.width=ta.offsetWidth+'px';hl.style.height=ta.offsetHeight+'px';}).observe(ta);}
@@ -666,7 +666,8 @@ const fbReal=t=>String(t||'').replace(TC_RE,'').replace(/\s+/g,' ').trim().lengt
 ACT['vid-reject']=b=>{if(!$('m-vvCm')){const pid=b.dataset.pid,vid=b.dataset.vid;   // ügyfél jóváhagyására vár: nincs hozzászólás-mező – külön ablakban írjuk be, mit kér az ügyfél
     confirmLayer('↩ Az ügyfél módosítást kér','<div style="margin:0 16px" data-pid="'+esc(pid)+'" data-vid="'+esc(vid)+'"><p class="hint" style="margin:0 0 8px">Írd le, mit kér az ügyfél (akár időkóddal) – a vágó ezt kapja meg.</p><textarea class="inp" maxlength="6000" id="m-cliFb" rows="5" style="width:100%"></textarea></div>','Visszaküldés a vágónak',(bb,d)=>{const x=$('m-cliFb'),t=String((x||{}).value||'').trim();if(!fbReal(t)){toast('Írd be, mit kér az ügyfél.',true);if(x)x.focus();return;}try{txtMarkSent([x]);}catch(e){}if(d&&d.remove)d.remove();bdMove(pid,vid,'vagas',null,t);if(!vvNext())closeModal();});
     setTimeout(()=>{const x=$('m-cliFb');if(x)x.focus();},50);return;}
-  const ta=$('m-vvCm'),fb=String(ta&&ta.value||'').trim();if(!fbReal(fb)){toast(b.textContent.includes('Módosítást')?'Írd be a hozzászólás mezőbe, mit kér az ügyfél.':'Írd be a hozzászólás mezőbe, mit szeretnél módosítani.',true);if(ta)ta.focus();return;}
+  const ta=$('m-vvCm'),bx0=document.querySelector('.vv-cm'),A0=bx0?vvAtt(bx0.dataset.vid).filter(x=>x.url&&!x.cancel):[];let fb=String(ta&&ta.value||'').trim();if(!fbReal(fb)&&A0.length)fb=(fb?fb+'\n':'')+'Csatolt fájlok:';if(!fbReal(fb)){toast(b.textContent.includes('Módosítást')?'Írd be a hozzászólás mezőbe, mit kér az ügyfél.':'Írd be a hozzászólás mezőbe, mit szeretnél módosítani.',true);if(ta)ta.focus();return;}
+  if(A0.length){fb+='\n'+A0.map(x=>'[file]'+x.url+'|'+String(x.name).replace(/[|\n]/g,' ')+'|'+x.size).join('\n');S._vvAtt[bx0.dataset.vid]=[];call('vidShareFiles',{projectId:b.dataset.pid,id:b.dataset.vid}).catch(()=>{});}   /* a csatolt fájlok a módosításkéréssel együtt mennek a vágónak */
   try{txtMarkSent([ta]);}catch(e){}ta.value='';const pid=b.dataset.pid,vid=b.dataset.vid;bdMove(pid,vid,'vagas',null,fb);   /* elküldve: a megőrzött piszkozat is törlődik, különben újrarajzoláskor visszatöltődne (kétszer látszott) */if(!vvNext())closeModal();};
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='cal-cutdue'){try{localStorage.setItem('lpm_cal_cutdue',e.target.checked?'1':'0');}catch(x){}render(true);}});
 /* E-mail mezők: kis másolás gomb a mező jobb szélén (a mező közben szerkeszthető marad) */
@@ -815,7 +816,7 @@ ACT['vv-ver-del']=async b=>{const box=document.querySelector('.vv-cm');if(!box)r
 const VV_FILE_RE=/^\[file\](https:\/\/\S+?)\|([^|]*)\|(.*)$/;
 S._vvAtt=S._vvAtt||{};const vvAtt=vid=>S._vvAtt[vid]||(S._vvAtt[vid]=[]);
 const mbF=n=>n>=1048576?(Math.round(n/104857.6)/10).toString().replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' KB';
-function vvAttRender(){const bx=document.querySelector('.vv-cm'),list=document.querySelector('.vv-att-list');if(!bx||!list)return;list.innerHTML=vvAttHtml(bx.dataset.vid);}
+function vvAttRender(){const bx=document.querySelector('.vv-cm'),list=document.querySelector('.vv-att-list');if(!bx||!list)return;list.innerHTML=vvAttHtml(bx.dataset.vid);vvUpLock();}
 function vvAttHtml(vid){const A=(S._vvAtt&&S._vvAtt[vid])||[];
   return A.map((x,i)=>`<div class="vv-att-row${x.url?' ok':x.err?' bad':''}" data-i="${i}"><span class="vv-file-i">📎</span><span class="vv-att-n">${esc(x.name)}</span>${x.url||x.err?'':`<span class="vv-att-bar"><i style="width:${Math.round((x.p||0)*100)}%"></i></span>`}<span class="vv-att-st">${esc(x.url?'✓ '+x.size:x.err?'✗ '+x.err:x.st||'várakozik…')}</span><button type="button" class="vv-att-x" data-action="vv-att-x" data-i="${i}" title="${x.url?'Levétel (a feltöltött fájl a Drive kukájába kerül)':x.err?'Levétel':'Feltöltés megszakítása'}">✕</button></div>`).join('');}
 ACT['vv-att']=b=>{const inp=b.parentNode.querySelector('.vv-att-in');if(inp){inp.value='';inp.click();}};
@@ -855,7 +856,8 @@ function vvShareOnce(v){try{if(!v||ro()||!(isAdmin()||(S.me&&S.me.role==='editor
 /* Jóváhagyás belső ellenőrzésben: ha a vezető írt valamit a szövegdobozba, az tájékoztatásként megy a vágónak
    („✅ Jóváhagyva – megjegyzés: …”), a kártya nem megy vissza hozzá. Csak a ténylegesen sikerült jóváhagyás után küldjük el;
    ha az ügyfélnek küldő ablakot bezárja, nem megy el (a szöveg piszkozatként megmarad). */
-function apprNoteGrab(pid,vid){const ta=$('m-vvCm'),t=String(ta&&ta.value||'').trim();
+function apprNoteGrab(pid,vid){const ta=$('m-vvCm'),bx=document.querySelector('.vv-cm'),A=bx?vvAtt(bx.dataset.vid).filter(x=>x.url&&!x.cancel):[];let t=String(ta&&ta.value||'').trim();
+  if(A.length){t=(t&&t.replace(TC_RE,'').trim()?t:(t?t+'\n':'')+'Csatolt fájlok:')+'\n'+A.map(x=>'[file]'+x.url+'|'+String(x.name).replace(/[|\n]/g,' ')+'|'+x.size).join('\n');S._vvAtt[bx.dataset.vid]=[];call('vidShareFiles',{projectId:pid,id:vid}).catch(()=>{});}
   window._apprNote=t&&t.replace(TC_RE,'').trim()?{pid,vid,t,at:Date.now(),k:typeof txtKey==='function'&&ta?txtKey(ta):''}:null;}
 function apprNotePeek(pid,vid){const n=window._apprNote;return n&&n.pid===pid&&n.vid===vid&&Date.now()-n.at<=3600e3?n:null;}
 function apprNoteDone(n){if(window._apprNote===n)window._apprNote=null;if(n.k&&typeof txtPut==='function')txtPut(n.k,'');vvSave({draft:''});}
@@ -921,3 +923,12 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(b.dataset.vcol){b.parentNode.hidden=true;vvFmtApply(ta,'col',b.dataset.vcol);return;}
   if(b.dataset.vfmt==='col'){const p=b.parentNode.querySelector('.vv-fmt-pop');p.hidden=!p.hidden;return;}vvFmtApply(ta,b.dataset.vfmt);});
 document.addEventListener('keydown',e=>{const ta=e.target;if(!ta||ta.id!=='m-vvCm'||!(e.metaKey||e.ctrlKey)||e.altKey||e.shiftKey)return;const k={b:'b',i:'i',u:'u'}[String(e.key).toLowerCase()];if(!k)return;e.preventDefault();e.stopPropagation();vvFmtApply(ta,k);},true);
+
+/* feltöltés közben (Ervin, 2026-11-28) nem lehet jóváhagyni, módosítást kérni vagy továbbküldeni – különben a fájl lemaradna; a gombok szürkék, rámutatva megmondják, miért */
+function vvUploading(){const bx=document.querySelector('.vv-cm');return !!bx&&vvAtt(bx.dataset.vid).some(x=>!x.url&&!x.err&&!x.cancel);}
+function vvUpLock(){const f=$('mform');if(!f||!f.querySelector('.vv-cm'))return;const on=vvUploading();
+  f.querySelectorAll('.mfoot button[type=submit],.mfoot [data-action="vid-reject"],.mfoot [data-action="vv-send"],.vv-cm [data-action="vv-send"]').forEach(b=>{if(on){if(!b.dataset.upLock){b.dataset.upLock=b.title||'-';b.title='Várd meg, amíg a fájl feltöltése befejeződik';}b.classList.add('up-locked');b.setAttribute('aria-disabled','true');}
+    else if(b.dataset.upLock){b.title=b.dataset.upLock==='-'?'':b.dataset.upLock;delete b.dataset.upLock;b.classList.remove('up-locked');b.removeAttribute('aria-disabled');}});}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#mform .mfoot button[type=submit],#mform [data-action="vid-reject"],#mform [data-action="vv-send"]');if(!b||!document.querySelector('#mform .vv-cm')||!vvUploading())return;
+  e.preventDefault();e.stopImmediatePropagation();toast('Várd meg, amíg a fájl feltöltése befejeződik – utána mehet.',true);},true);
+document.addEventListener('submit',e=>{if(e.target&&e.target.id==='mform'&&e.target.querySelector('.vv-cm')&&vvUploading()){e.preventDefault();e.stopImmediatePropagation();toast('Várd meg, amíg a fájl feltöltése befejeződik – utána mehet.',true);}},true);
