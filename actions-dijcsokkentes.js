@@ -417,7 +417,7 @@ async function switchView(role,crewId,userId){
 }
 const crewSub=id=>{const c=crewById(id)||(S.viewAsCrew||[]).find(x=>x.id===id);return c?[(c.roles||[]).join(', '),c.company].filter(Boolean).join(' · '):id==='__new'?'a stáblistára is felkerül':'';};   // a választóban a név alatt
 function viewAsCrewModal(){
-  const opts=((S.me&&S.me.viewAs&&S.viewAsCrew&&S.viewAsCrew.length)?S.viewAsCrew:S.crew).filter(c=>(c.roles||[]).some(r=>r!=='Értékesítő')).slice().sort((a,b)=>a.name.localeCompare(b.name,'hu')).map(c=>[c.id,c.name]);
+  const opts=((S.me&&S.me.viewAs&&S.viewAsCrew&&S.viewAsCrew.length)?S.viewAsCrew:S.crew).filter(c=>(c.roles||[]).some(r=>r!=='Értékesítő')).slice().sort((a,b)=>(crewAct(b.id)-crewAct(a.id))||a.name.localeCompare(b.name,'hu')).map(c=>[c.id,c.name]);   // a legaktívabbak elöl (Ervin, 2026-11-28)
   if(!opts.length){toast('Nincs még munkatárs a Stáb fülön.',true);renderChrome();return;}
   openModal('Szakember nézet',`<p class="hint" style="margin:0 0 10px">Válaszd ki, kinek a szemével nézed az appot: csak azokat a projekteket fogod látni, amelyekre ő be van osztva, árak és díjak nélkül.</p><div class="fields">${ms('crewId','Szakember',[['','Válassz…'],...opts],'',{full:true})}</div>`,
     {submitLabel:'Nézet bekapcsolása',submit:async fd=>{if(!fd.get('crewId')){toast('Válaszd ki a szakembert.',true);return;}closeModal();await switchView('crew',fd.get('crewId'));},onClose:()=>renderChrome()});
@@ -746,3 +746,10 @@ function modalLock(keep){setTimeout(()=>{const f=$('mform');if(!f)return;const b
 /* lehetőségből indított új projekt: előfoglalásként a lehetőséghez kötjük (sales.js „deal-mk-proj”) */
 function npPreLink(saved){const did=window._npDeal;if(!did||!saved)return;window._npDeal='';saved.preDeal=did;
   call('projPreDeal',{projectId:saved.id,dealId:did}).then(()=>{[projById(saved.id),S.draft,S.draftBase].forEach(x=>{if(x&&x.id===saved.id)x.preDeal=did;});render(true);}).catch(e=>{saved.preDeal='';handleErr(e);});}
+
+/* szakember aktivitása: az elmúlt 90 nap és a következő 60 nap projektjei, ahol be van osztva (vagy videó vágója); a közelebbiek többet érnek */
+let CREW_ACT=null,CREW_ACT_T=0;
+function crewAct(id){if(!CREW_ACT||Date.now()-CREW_ACT_T>60000){CREW_ACT={};CREW_ACT_T=Date.now();const T=todayISO();
+  (S.projects||[]).forEach(p=>{if(p.status==='lemondva')return;const d=String(p.date||'').slice(0,10);if(!validISO(d))return;const dd=diffDays(d,T);if(dd>90||dd<-60)return;const w=Math.abs(dd)<=30?3:1;
+    const ids=new Set(crewIdsNow(p));(p.videos||[]).forEach(v=>{if(v.editor)ids.add(v.editor);});ids.forEach(x=>{CREW_ACT[x]=(CREW_ACT[x]||0)+w;});});}
+  return CREW_ACT[id]||0;}
