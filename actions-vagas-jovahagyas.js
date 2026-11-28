@@ -476,7 +476,7 @@ document.addEventListener('keypress',e=>{if(e.key!==' ')return;const v=document.
   document.addEventListener('keydown',e=>{if(e.key==='Meta'||e.key==='Control')hint(true);});document.addEventListener('keyup',e=>{if(e.key==='Meta'||e.key==='Control'||!(e.metaKey||e.ctrlKey))hint(false);});
   window.addEventListener('blur',()=>hint(false));document.addEventListener('mousemove',e=>{const pl=document.querySelector('.vv-player');if(pl&&pl.classList.contains('pin-hint')!==(e.metaKey||e.ctrlKey))hint(e.metaKey||e.ctrlKey);},{passive:true});}
 /* A szövegmezőben az időkódok kiemelve (a mező mögötti tükörrétegen) és kattinthatók: a lejátszó odaugrik, tűnél a tű is megjelenik */
-function taHl(){const ta=$('m-vvCm');if(!ta)return;let hl=ta.parentElement.querySelector('.vv-hl');
+function taHl(){const ta=$('m-vvCm');if(!ta)return;vvFmtBar(ta);let hl=ta.parentElement.querySelector('.vv-hl');
   if(!hl){hl=document.createElement('div');hl.className='vv-hl';hl.setAttribute('aria-hidden','true');ta.parentElement.insertBefore(hl,ta);
     const cs=getComputedStyle(ta);['fontFamily','fontSize','fontWeight','lineHeight','letterSpacing','paddingTop','paddingRight','paddingBottom','paddingLeft','borderTopWidth','borderRightWidth','borderBottomWidth','borderLeftWidth','boxSizing','textIndent'].forEach(k=>{hl.style[k]=cs[k];});
     ta.addEventListener('focus',taHl);ta.addEventListener('blur',taHl);ta.addEventListener('input',()=>{taHl();const v=document.querySelector('.vv-player video');if(v)pinsShow(v,v.currentTime);});ta.addEventListener('scroll',()=>{hl.scrollTop=ta.scrollTop;});new ResizeObserver(()=>{hl.style.width=ta.offsetWidth+'px';hl.style.height=ta.offsetHeight+'px';}).observe(ta);}
@@ -898,3 +898,26 @@ ACT['cl-mail-view']=async b=>{const vid=b.dataset.vid,at=b.dataset.at,p=(S.proje
     const VE=70;if(y<VE)scrollBy(0,-Math.ceil((VE-y)/4));else if(y>innerHeight-VE)scrollBy(0,Math.ceil((y-(innerHeight-VE))/4));AS.raf=requestAnimationFrame(tick);};
   document.addEventListener('dragover',e=>{if(typeof BD_DRAG==='undefined'||!BD_DRAG)return;const t=document.elementFromPoint(e.clientX,e.clientY),sc=(t&&(t.closest('.bd-proj')||hScroller(t)))||document.querySelector('.bd-proj,.bd-modal .bl');const was=!!AS;AS=Object.assign(AS||{},{x:e.clientX,y:e.clientY,sc:sc&&sc.scrollWidth>sc.clientWidth+2?sc:hScroller(sc)});if(!was)AS.raf=requestAnimationFrame(tick);},true);
   const stop=()=>{if(AS&&AS.raf)cancelAnimationFrame(AS.raf);AS=null;};document.addEventListener('dragend',stop,true);document.addEventListener('drop',stop,true);}
+
+/* Szövegformázás a belső hozzászólásban (Ervin, 2026-11-28): ugyanazok a jelölések, mint az ügyfél jóváhagyó oldalán (**félkövér**, _dőlt_, [u]aláhúzott[/u], [s]áthúzott[/s], szín, felsorolás, számozott lista) –
+   a szövegdoboz megmarad (időkódok, kiemelés, piszkozat-mentés változatlanul működik), a gombok a kijelölt szöveget jelölik meg; Ctrl/⌘+B / I / U is működik */
+const VV_COLORS=[['#d93025','Piros'],['#e37400','Narancs'],['#188038','Zöld'],['#1a73e8','Kék'],['#9334e6','Lila'],['#5f6368','Szürke']];
+function vvFmtBar(ta){const box=ta.closest('.vv-cm-new');if(!box||box.previousElementSibling&&box.previousElementSibling.classList.contains('vv-fmt'))return;
+  const bar=document.createElement('div');bar.className='vv-fmt';bar.setAttribute('role','toolbar');bar.setAttribute('aria-label','Szöveg formázása');
+  bar.innerHTML=[['b','<b>B</b>','Félkövér (Ctrl/⌘+B)'],['i','<i>I</i>','Dőlt (Ctrl/⌘+I)'],['u','<u>U</u>','Aláhúzott (Ctrl/⌘+U)'],['s','<s>S</s>','Áthúzott'],['sep'],['ul','•&nbsp;Lista','Felsorolás'],['ol','1.&nbsp;Lista','Számozott lista'],['sep'],['col','<span class="vv-fmt-a">A</span>▾','Betűszín']]
+    .map(x=>x[0]==='sep'?'<i class="vv-fmt-sep"></i>':`<button type="button" class="vv-fmt-b" data-vfmt="${x[0]}" title="${x[2]}" aria-label="${x[2]}">${x[1]}</button>`).join('')+`<span class="vv-fmt-pop" hidden>${VV_COLORS.map(([c,n])=>`<button type="button" data-vcol="${c}" title="${n}" aria-label="${n}" style="background:${c}"></button>`).join('')}</span>`;
+  box.parentNode.insertBefore(bar,box);}
+function vvFmtApply(ta,k,col){const s=ta.selectionStart,e=ta.selectionEnd,v=ta.value,sel=v.slice(s,e);let out,ns,ne;
+  if(k==='ul'||k==='ol'){const ls=v.lastIndexOf('\n',s-1)+1,le=(()=>{const i=v.indexOf('\n',e);return i<0?v.length:i;})(),lines=v.slice(ls,le).split('\n');
+    const strip=l=>l.replace(/^\s*([-•*]|\d{1,2}[.)])\s+/,''),all=lines.every(l=>k==='ul'?/^\s*[-•*]\s+/.test(l):/^\s*\d{1,2}[.)]\s+/.test(l));
+    const nl=lines.map((l,i)=>all?strip(l):(k==='ul'?'- ':(i+1)+'. ')+strip(l)).join('\n');ta.setRangeText(nl,ls,le,'end');ns=ls;ne=ls+nl.length;}
+  else{const W={b:['**','**'],i:['_','_'],u:['[u]','[/u]'],s:['[s]','[/s]'],col:['[color='+col+']','[/color]']}[k];if(!W)return;
+    const [a,z]=W,wrapped=v.slice(s-a.length,s)===a&&v.slice(e,e+z.length)===z;
+    if(wrapped&&k!=='col'){ta.setRangeText(sel,s-a.length,e+z.length,'select');ns=s-a.length;ne=ns+sel.length;}
+    else{out=a+(sel||'')+z;ta.setRangeText(out,s,e,'select');ns=s+a.length;ne=ns+sel.length;}}
+  ta.focus();ta.setSelectionRange(ns,ne);ta.dispatchEvent(new Event('input',{bubbles:true}));}
+document.addEventListener('mousedown',e=>{const b=e.target.closest&&e.target.closest('.vv-fmt button');if(b)e.preventDefault();});   // a kijelölés ne vesszen el a gombra kattintáskor
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.vv-fmt button');if(!b){document.querySelectorAll('.vv-fmt-pop:not([hidden])').forEach(p=>p.hidden=true);return;}const ta=$('m-vvCm');if(!ta)return;
+  if(b.dataset.vcol){b.parentNode.hidden=true;vvFmtApply(ta,'col',b.dataset.vcol);return;}
+  if(b.dataset.vfmt==='col'){const p=b.parentNode.querySelector('.vv-fmt-pop');p.hidden=!p.hidden;return;}vvFmtApply(ta,b.dataset.vfmt);});
+document.addEventListener('keydown',e=>{const ta=e.target;if(!ta||ta.id!=='m-vvCm'||!(e.metaKey||e.ctrlKey)||e.altKey||e.shiftKey)return;const k={b:'b',i:'i',u:'u'}[String(e.key).toLowerCase()];if(!k)return;e.preventDefault();e.stopPropagation();vvFmtApply(ta,k);},true);
