@@ -3968,3 +3968,7 @@ html body .tl-bar:hover .tl-pr.pr-0{opacity:1}
 /* a megadatlan prioritás „P” jele az idővonalon mindig látszik (a vezetőknek), hogy rögtön beállítható legyen */
 html body .tl-bar .tl-pr.pr-0{opacity:.9!important}
 html body .tl-track .tl-cut.tl-withmain>.tl-pr,html body .tl-track .tl-cut>.tl-pr{display:inline-flex!important}
+/* „Jóváhagyásra vár” sor ugyanolyan vékony, mint a vágók névsorai (Ervin, 2026-11-28) */
+html body .tl-row.tl-wsec{min-height:30px!important}
+html body .tl-row.tl-wsec .tl-lbl.tl-wline{padding:0 12px!important;min-height:30px!important;height:30px}
+html body .tl-wline .tl-pinnote{padding:1px 10px!important;line-height:20px!important;height:22px!important;font-size:12px!important;display:inline-flex!important;align-items:center}
