@@ -3957,3 +3957,4 @@ html body .bd-pr,html body button.bd-pr{min-width:22px!important;height:18px!imp
 html body .bd-pr.pr-1{background:#e5484d!important}html body .bd-pr.pr-2{background:#f59e0b!important}html body .bd-pr.pr-3{background:#64748b!important}
 html body .bd-pr.pr-0{background:transparent!important;color:#9aa4b2!important;border:1px dashed #c3cad4!important;opacity:0}html body .bd-card:hover .bd-pr.pr-0{opacity:1}
 html body .vv-prio .bd-pr{height:22px!important;min-width:26px!important;font-size:12px!important}
+html body .tl-bar .tl-pr{position:relative;z-index:2;margin:0 6px 0 2px;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.85)!important}
