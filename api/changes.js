@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "bef5e6b499",
+"at": "2026-11-28T15:33:22+01:00",
+"msg": "Videó: feltöltés közben nem lehet jóváhagyni / módosítást kérni / küldeni; a csatolt fájlok a módosításkéréssel és a jóváhagyási megjegyzéssel is mennek"
+},
+{
 "id": "2734d29047",
 "at": "2026-11-28T15:30:41+01:00",
 "msg": "Belső videó-hozzászólás: formázó sáv (félkövér, dőlt, aláhúzott, áthúzott, lista, számozott lista, betűszín) és Ctrl/⌘+B/I/U"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "cfb2cf48f3",
 "at": "2026-11-28T13:28:51+02:00",
 "msg": "Közvetlen EUR-ár, automatikus MNB-árfolyam és nettó nézet a külföldi ajánlatokhoz"
-},
-{
-"id": "9ed2936abf",
-"at": "2026-11-28T13:21:41+02:00",
-"msg": "Eurós ajánlat kiküldése közvetlen árral, külföldi nettó tételek"
 }
 ];
 const allowed = require('./_auth.js');
