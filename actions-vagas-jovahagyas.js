@@ -836,6 +836,17 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&t.classList&&t.cla
 document.addEventListener('dragover',e=>{const z=e.target.closest&&e.target.closest('.vv-cm-new');if(z&&e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){e.preventDefault();z.classList.add('vv-drop');}});
 document.addEventListener('dragleave',e=>{const z=e.target.closest&&e.target.closest('.vv-cm-new');if(z&&!z.contains(e.relatedTarget))z.classList.remove('vv-drop');});
 document.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('.vv-cm-new');if(!z||!e.dataTransfer||!e.dataTransfer.files.length)return;e.preventDefault();z.classList.remove('vv-drop');vvAttFiles(e.dataTransfer.files);});
+/* fájl behúzása az egész videó-ablakba (nem csak a szövegdobozra), és képernyőkép beillesztése (Cmd+V) a hozzászólás-mezőbe – Ervin, 2026-11-28 */
+const vvDropZone=e=>{const f=e.target&&e.target.closest&&e.target.closest('#mform');return f&&f.querySelector('.vv-cm-new')&&f.querySelector('.vv-att-in')?f:null;};
+const vvHasFiles=e=>e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('Files');
+document.addEventListener('dragover',e=>{if(!vvHasFiles(e))return;const f=vvDropZone(e);if(!f)return;e.preventDefault();e.dataTransfer.dropEffect='copy';f.classList.add('vv-dropall');const z=f.querySelector('.vv-cm-new');if(z)z.classList.add('vv-drop');});
+document.addEventListener('dragleave',e=>{const f=document.querySelector('#mform.vv-dropall');if(f&&(!e.relatedTarget||!f.contains(e.relatedTarget))){f.classList.remove('vv-dropall');const z=f.querySelector('.vv-cm-new');if(z)z.classList.remove('vv-drop');}});
+document.addEventListener('drop',e=>{if(!vvHasFiles(e))return;const f=vvDropZone(e);if(!f){if(document.querySelector('#mform .vv-cm-new'))e.preventDefault();return;}   /* mellé ejtve se nyissa meg a böngésző a fájlt */
+  if(e.target.closest('.vv-cm-new'))return;   // a szövegdoboz saját kezelője intézi
+  e.preventDefault();f.classList.remove('vv-dropall');const z=f.querySelector('.vv-cm-new');if(z)z.classList.remove('vv-drop');if(e.dataTransfer.files.length)vvAttFiles(e.dataTransfer.files);});
+document.addEventListener('drop',e=>{const f=document.querySelector('#mform.vv-dropall');if(f)f.classList.remove('vv-dropall');},true);
+document.addEventListener('paste',e=>{const t=e.target;if(!t||t.id!=='m-vvCm'||!document.querySelector('.vv-att-in'))return;const fs=[...((e.clipboardData&&e.clipboardData.files)||[])];if(!fs.length)return;e.preventDefault();
+  vvAttFiles(fs.map((x,i)=>x.name&&x.name!=='image.png'?x:new File([x],'Képernyőkép '+new Date().toISOString().slice(0,16).replace('T',' ').replace(':','.')+(fs.length>1?' ('+(i+1)+')':'')+'.'+((x.type||'image/png').split('/')[1]||'png'),{type:x.type||'image/png'})));});
 
 /* a csatolt fájlokat a projekt vágója is megnyithassa: a videó megnyitásakor (vezetőnél) egyszer megosztja vele (csendesen, a háttér) */
 function vvShareOnce(v){try{if(!v||ro()||!(isAdmin()||(S.me&&S.me.role==='editor')))return;const has=(v.cm||[]).some(c=>/^\[file\]|📎 Fájlt töltött fel/m.test(String(c.t||'')))||/^\[file\]/m.test(String(v.fb||''))||(v.upPend||[]).length;if(!has)return;

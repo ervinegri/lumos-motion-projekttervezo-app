@@ -3917,3 +3917,5 @@ html body .mfoot button[type=submit]:disabled,html body .mfoot button[type=submi
 .dn-att{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:7px 12px;border:1px solid #d8dee6;border-radius:9px;background:#fff;font:13px/1.3 inherit;color:#1f2a37;cursor:pointer;text-align:left}.dn-att:hover{background:#f3f6fa;border-color:#c5ceda}
 html body .qp .qp-parties b .qp-tax{color:#111!important}
 html body .qp>.qp-foot{margin-top:auto!important}   /* aláírás nélkül is a lap alján */
+/* fájl behúzása a videó-ablakba: az egész ablak fogadja, jól látható jelzéssel */
+html body #mform.vv-dropall::after{content:'📎 Engedd el a fájlt – a hozzászóláshoz csatoljuk';position:fixed;inset:14px;border:3px dashed #6f9fd8;border-radius:18px;background:rgba(111,159,216,.10);display:flex;align-items:center;justify-content:center;font:700 18px/1.3 inherit;color:#2a5a92;pointer-events:none;z-index:60}
