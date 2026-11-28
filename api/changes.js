@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ce77fc8861",
+"at": "2026-11-28T16:17:52+01:00",
+"msg": "Újdonságok: utómunka-prioritás, hozzászólás-formázás"
+},
+{
 "id": "00e05bf29c",
 "at": "2026-11-28T16:15:45+01:00",
 "msg": "Utómunka-prioritás (1/2/3): jelvény a kártyán, állítás a kártyán és a videóablakban, rendezés prioritás szerint"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Kiküldött ajánlat: bezáráskor visszatér a lehetőség ablakára"
 },
 {
-"id": "33163fcd4e",
-"at": "2026-11-28T13:53:26+01:00",
-"msg": "Lehetőség: mentés után nyitva marad; kiküldött ajánlatok előtöltése; új projekt előfoglalásként a lehetőségből"
-},
-{
-"id": "b60e46d414",
-"at": "2026-11-28T12:32:30Z",
+"id": "cca725b0e5",
+"at": "2026-11-28T12:53:37Z",
 "msg": "Változásnapló frissítése"
 }
 ];
