@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "9449fbfb85",
+"at": "2026-11-28T16:22:27+01:00",
+"msg": "Idővonal: prioritás-jelvény a vágási sáv jobb szélén, onnan állítható is (a projekt le nem adott videóira)"
+},
+{
 "id": "d18195752d",
 "at": "2026-11-28T16:20:31+01:00",
 "msg": "Idővonal: a vágási sávon a projekt legsürgősebb videójának prioritása"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Lehetőség: ajánlatok egy listában (a lehetőség sora a legutóbbi kiküldés, korábbiak alatta); a redundáns Kiküldött ajánlat gomb törölve"
 },
 {
-"id": "06fbb265c8",
-"at": "2026-11-28T13:56:08+01:00",
-"msg": "Lehetőség: Kiküldött ajánlatok lista azonnal (megjegyzett eredmény, háttérfrissítés, előtöltés a kártyára mutatva)"
-},
-{
-"id": "3d6aadaeab",
-"at": "2026-11-28T12:55:18Z",
+"id": "ce6972f60e",
+"at": "2026-11-28T12:56:20Z",
 "msg": "Változásnapló frissítése"
 }
 ];
