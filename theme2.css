@@ -3927,3 +3927,4 @@ html body #mform.vv-dropall::after{content:'📎 Engedd el a fájlt – a hozzá
 .vv-fmt-pop{position:absolute;top:32px;left:0;display:flex;gap:6px;padding:8px;background:#fff;border:1px solid #e1e6ec;border-radius:10px;box-shadow:0 8px 22px rgba(16,25,35,.14);z-index:20}
 .vv-fmt-pop[hidden]{display:none}.vv-fmt-pop button{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #d6dce3;cursor:pointer;padding:0}
 html body #mform .up-locked{opacity:.45!important;cursor:not-allowed!important;filter:grayscale(.4)}
+.vv-orph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;padding:8px 12px;border:1px solid #f1d27a;background:#fff8e6;border-radius:10px;font-size:13px}.vv-orph small{color:#6b7280}

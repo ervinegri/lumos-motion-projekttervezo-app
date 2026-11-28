@@ -476,7 +476,7 @@ document.addEventListener('keypress',e=>{if(e.key!==' ')return;const v=document.
   document.addEventListener('keydown',e=>{if(e.key==='Meta'||e.key==='Control')hint(true);});document.addEventListener('keyup',e=>{if(e.key==='Meta'||e.key==='Control'||!(e.metaKey||e.ctrlKey))hint(false);});
   window.addEventListener('blur',()=>hint(false));document.addEventListener('mousemove',e=>{const pl=document.querySelector('.vv-player');if(pl&&pl.classList.contains('pin-hint')!==(e.metaKey||e.ctrlKey))hint(e.metaKey||e.ctrlKey);},{passive:true});}
 /* A szövegmezőben az időkódok kiemelve (a mező mögötti tükörrétegen) és kattinthatók: a lejátszó odaugrik, tűnél a tű is megjelenik */
-function taHl(){const ta=$('m-vvCm');if(!ta)return;vvFmtBar(ta);try{vvUpLock();}catch(e){}let hl=ta.parentElement.querySelector('.vv-hl');
+function taHl(){const ta=$('m-vvCm');if(!ta)return;vvFmtBar(ta);try{vvUpLock();}catch(e){}try{vvOrphCheck();}catch(e){}let hl=ta.parentElement.querySelector('.vv-hl');
   if(!hl){hl=document.createElement('div');hl.className='vv-hl';hl.setAttribute('aria-hidden','true');ta.parentElement.insertBefore(hl,ta);
     const cs=getComputedStyle(ta);['fontFamily','fontSize','fontWeight','lineHeight','letterSpacing','paddingTop','paddingRight','paddingBottom','paddingLeft','borderTopWidth','borderRightWidth','borderBottomWidth','borderLeftWidth','boxSizing','textIndent'].forEach(k=>{hl.style[k]=cs[k];});
     ta.addEventListener('focus',taHl);ta.addEventListener('blur',taHl);ta.addEventListener('input',()=>{taHl();const v=document.querySelector('.vv-player video');if(v)pinsShow(v,v.currentTime);});ta.addEventListener('scroll',()=>{hl.scrollTop=ta.scrollTop;});new ResizeObserver(()=>{hl.style.width=ta.offsetWidth+'px';hl.style.height=ta.offsetHeight+'px';}).observe(ta);}
@@ -932,3 +932,16 @@ function vvUpLock(){const f=$('mform');if(!f||!f.querySelector('.vv-cm'))return;
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#mform .mfoot button[type=submit],#mform [data-action="vid-reject"],#mform [data-action="vv-send"]');if(!b||!document.querySelector('#mform .vv-cm')||!vvUploading())return;
   e.preventDefault();e.stopImmediatePropagation();toast('Várd meg, amíg a fájl feltöltése befejeződik – utána mehet.',true);},true);
 document.addEventListener('submit',e=>{if(e.target&&e.target.id==='mform'&&e.target.querySelector('.vv-cm')&&vvUploading()){e.preventDefault();e.stopImmediatePropagation();toast('Várd meg, amíg a fájl feltöltése befejeződik – utána mehet.',true);}},true);
+
+/* feltöltött, de el nem küldött fájlok visszahozása (pl. lemaradtak egy módosításkérésből): a mező alatt egy sor, egy kattintással csatolható mind */
+S._vvOrph=S._vvOrph||{};
+function vvOrphCheck(){const bx=document.querySelector('.vv-cm'),list=document.querySelector('.vv-att-list');if(!bx||!list||ro())return;const pid=bx.dataset.pid,vid=bx.dataset.vid,k=pid+'|'+vid,o=S._vvOrph[k];
+  if(!o){S._vvOrph[k]={loading:true};call('vidUpOrphans',{projectId:pid,id:vid}).then(r=>{S._vvOrph[k]={files:(r&&r.files)||[],t:Date.now()};vvOrphRender();}).catch(()=>{S._vvOrph[k]={files:[],t:Date.now()};});return;}
+  vvOrphRender();}
+function vvOrphRender(){const bx=document.querySelector('.vv-cm'),list=document.querySelector('.vv-att-list');if(!bx||!list)return;const k=bx.dataset.pid+'|'+bx.dataset.vid,o=S._vvOrph[k],A=vvAtt(bx.dataset.vid);
+  let w=bx.querySelector('.vv-orph');const F=((o&&o.files)||[]).filter(f=>!A.some(x=>x.fileId===f.fileId));
+  if(!F.length){if(w)w.remove();return;}
+  if(!w){w=document.createElement('div');w.className='vv-orph';list.parentNode.insertBefore(w,list);}
+  w.innerHTML=`<span>📎 <b>${F.length} feltöltött fájl még nincs elküldve</b> <small>(${F.map(f=>esc(f.name)).join(', ')})</small></span><button type="button" class="btn small" data-action="vv-orph-add">＋ Csatolom mind</button>`;}
+ACT['vv-orph-add']=()=>{const bx=document.querySelector('.vv-cm');if(!bx)return;const k=bx.dataset.pid+'|'+bx.dataset.vid,o=S._vvOrph[k],A=vvAtt(bx.dataset.vid);if(!o||!o.files)return;
+  o.files.forEach(f=>{if(!A.some(x=>x.fileId===f.fileId))A.push({name:f.name,url:f.url,fileId:f.fileId,size:f.size,p:1});});o.files=[];vvAttRender();vvOrphRender();toast('Csatolva – írj mellé pár szót, és küldd el.');const ta=$('m-vvCm');if(ta)ta.focus();};

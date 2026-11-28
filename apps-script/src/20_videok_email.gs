@@ -1523,6 +1523,19 @@ function vupShareProject_(pid, onlyText) { const em = vupEditorEmails_(pid); if 
   return vupShare_(ids.filter((x, i, A) => A.indexOf(x) === i).slice(0, 60), em); }
 function vidShareFiles_(u, a) { a = a || {}; const pid = str_(a.projectId, 64); vupCheck_(u, pid, str_(a.id, 40)); return { shared: vupShareProject_(pid) }; }
 
+/* Feltöltött, de hozzászólásba nem került fájlok (pl. régi verzióval küldött módosításkérésnél lemaradtak; Ervin, 2026-11-28):
+   a projekt „Anyagok a vágáshoz” mappájából a felhasználó által ehhez a videóhoz az elmúlt 14 napban csatolt fájlok, amelyekre egyik hozzászólás sem hivatkozik. */
+function vidUpOrphans_(u, a) {
+  a = a || {}; const pid = str_(a.projectId, 64), vid = str_(a.id, 40), x = vupCheck_(u, pid, vid);
+  const used = new Set(), scan = t => { let m; FILE_ID_RE_.lastIndex = 0; while ((m = FILE_ID_RE_.exec(String(t || '')))) used.add(m[1]); };
+  (x.v.cm || []).forEach(c => scan(c.t)); scan(x.v.fb);
+  const root = DriveApp.getFolderById(createProjectFolder_(u, { id: pid }).folderId), it = root.getFoldersByName('Anyagok a vágáshoz'); if (!it.hasNext()) return { files: [] };
+  const folder = it.next(), pre = u.name + ' csatolta a videóhoz', suf = ' · ' + x.v.name, lim = Date.now() - 14 * 864e5, out = [], fi = folder.getFiles();
+  while (fi.hasNext() && out.length < 30) { const f = fi.next(); if (f.isTrashed() || f.getDateCreated().getTime() < lim || used.has(f.getId())) continue; const d = String(f.getDescription() || '');
+    if (d.indexOf(pre) !== 0 || d.slice(-suf.length) !== suf) continue; const mb = f.getSize() / 1048576;
+    out.push({ fileId: f.getId(), name: f.getName(), url: 'https://drive.google.com/file/d/' + f.getId() + '/view', size: mb >= 1 ? (Math.round(mb * 10) / 10).toString().replace('.', ',') + ' MB' : Math.max(1, Math.round(f.getSize() / 1024)) + ' KB', at: f.getDateCreated().getTime() }); }
+  out.sort((p1, p2) => p1.at - p2.at); return { files: out };
+}
 /* a még el nem küldött csatolmány levétele: a fájl a Drive kukájába kerül (csak a saját, „Anyagok a vágáshoz” mappába feltöltött fájl) */
 function vidUpDel_(u, a) {
   a = a || {}; vupCheck_(u, str_(a.projectId, 64), str_(a.id, 40));
