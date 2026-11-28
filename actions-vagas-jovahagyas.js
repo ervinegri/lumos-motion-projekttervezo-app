@@ -954,3 +954,13 @@ ACT['vid-prio']=async(b,e)=>{if(e){e.stopPropagation();e.preventDefault();}const
   document.querySelectorAll(`.vv-prio [data-vid="${vid}"]`).forEach(x=>x.classList.toggle('on',+x.dataset.set===nx));try{bdRefresh();}catch(_){}
   try{const r=await call('videoSet',{projectId:pid,id:vid,pr:nx});const pr2=r&&r.project;if(pr2){const i=S.projects.findIndex(x=>x.id===pid);if(i>=0)S.projects[i]=normProj(pr2);[S.draft,S.draftBase].forEach(d=>{if(d&&d.id===pid)['videos','updatedAt','updatedBy'].forEach(f=>{d[f]=pr2[f];});});}
     toast(nx?nx+'. prioritás':'Prioritás törölve');try{bdRefresh();}catch(_){}}catch(err){v.pr=old;try{bdRefresh();}catch(_){}handleErr(err);}};
+
+/* idővonalról a projekt még le nem adott videóinak prioritása egyszerre állítható (1 / 2 / 3 / nincs) */
+ACT['tl-prio']=(b,e)=>{if(e){e.stopPropagation();e.preventDefault();}const p=projById(b.dataset.id);if(!p)return;document.querySelectorAll('.tl-prmenu').forEach(x=>x.remove());
+  const m=document.createElement('div');m.className='tl-prmenu';m.innerHTML='<b>Prioritás</b>'+[1,2,3].map(n=>`<button type="button" class="bd-pr pr-${n}" data-n="${n}">${n}.</button>`).join('')+'<button type="button" class="tl-prx" data-n="0">nincs</button>';
+  const r=b.getBoundingClientRect();m.style.left=Math.min(innerWidth-220,r.left)+'px';m.style.top=(r.bottom+6)+'px';document.body.appendChild(m);
+  const off=ev=>{if(!m.contains(ev.target)){m.remove();document.removeEventListener('pointerdown',off,true);}};setTimeout(()=>document.addEventListener('pointerdown',off,true),0);
+  m.addEventListener('click',async ev=>{const x=ev.target.closest('[data-n]');if(!x)return;const n=+x.dataset.n;m.remove();document.removeEventListener('pointerdown',off,true);
+    const L=(p.videos||[]).filter(v=>v.st!=='leadva'&&v.st!=='jovahagyva'&&(+v.pr||0)!==n);if(!L.length)return;const old=L.map(v=>v.pr);L.forEach(v=>{v.pr=n;});render(true);
+    try{let last=null;for(const v of L){last=await call('videoSet',{projectId:p.id,id:v.id,pr:n});}const pr2=last&&last.project;if(pr2){const i=S.projects.findIndex(x=>x.id===p.id);if(i>=0)S.projects[i]=normProj(pr2);}render(true);toast(n?n+'. prioritás – '+L.length+' videó':'Prioritás törölve');}
+    catch(err){L.forEach((v,i)=>{v.pr=old[i];});render(true);handleErr(err);}});};
