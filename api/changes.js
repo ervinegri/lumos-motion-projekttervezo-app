@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "9adedc9a66",
+"at": "2026-11-28T16:29:34+01:00",
+"msg": "Szakember nézet választó: a legaktívabb munkatársak elöl"
+},
+{
 "id": "8d4f9b0c49",
 "at": "2026-11-28T16:28:15+01:00",
 "msg": "Idővonal: a prioritás jele a forgatási sávhoz csatolt vágási sávon is látszik"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Kompakt fejléc a lehetőség ablakában és a jegyzetek teljes képernyős nézetében; az ajánlatsorban nincs külön „Ajánlat kiküldve” szakasz"
 },
 {
-"id": "50014a3d9e",
-"at": "2026-11-28T14:07:39+01:00",
-"msg": "Lehetőség jegyzetei: a kiküldött árajánlat naplósora nem törölhető (felület + háttér)"
-},
-{
-"id": "c0717ccdda",
-"at": "2026-11-28T13:06:08Z",
+"id": "a1610e43eb",
+"at": "2026-11-28T13:07:49Z",
 "msg": "Változásnapló frissítése"
 }
 ];
