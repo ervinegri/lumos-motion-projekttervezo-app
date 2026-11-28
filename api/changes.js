@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d877124a7d",
+"at": "2026-11-28T16:24:19+01:00",
+"msg": "Javítás: az idővonal prioritás-művelete az actions fájlba (betöltéskor hibát dobott)"
+},
+{
 "id": "9449fbfb85",
 "at": "2026-11-28T16:22:27+01:00",
 "msg": "Idővonal: prioritás-jelvény a vágási sáv jobb szélén, onnan állítható is (a projekt le nem adott videóira)"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Lehetőség: a kiküldött ajánlat PDF-je és a PDF-megjelenítő már az ablak megnyitásakor töltődik"
 },
 {
-"id": "e4775a70b7",
-"at": "2026-11-28T13:57:14+01:00",
-"msg": "Lehetőség: ajánlatok egy listában (a lehetőség sora a legutóbbi kiküldés, korábbiak alatta); a redundáns Kiküldött ajánlat gomb törölve"
-},
-{
-"id": "ce6972f60e",
-"at": "2026-11-28T12:56:20Z",
+"id": "350751a42a",
+"at": "2026-11-28T12:57:22Z",
 "msg": "Változásnapló frissítése"
 }
 ];
