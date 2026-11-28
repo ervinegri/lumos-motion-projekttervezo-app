@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "00e05bf29c",
+"at": "2026-11-28T16:15:45+01:00",
+"msg": "Utómunka-prioritás (1/2/3): jelvény a kártyán, állítás a kártyán és a videóablakban, rendezés prioritás szerint"
+},
+{
 "id": "2245335c68",
 "at": "2026-11-28T15:52:33+01:00",
 "msg": "Videó-ablak: verziónevek az ügyfél szemszögéből (Belső / v1 / Revision), formázó sáv a jóváhagyó oldallal egyező megjelenéssel a szövegdoboz felett, Hozzászólások + verzióváltó a cím sorában, minden szélességen teljes kijelzős"
@@ -132,14 +137,9 @@ const ITEMS = [
 "msg": "Lehetőség: mentés után nyitva marad; kiküldött ajánlatok előtöltése; új projekt előfoglalásként a lehetőségből"
 },
 {
-"id": "4aced791e0",
-"at": "2026-11-28T13:32:20+01:00",
-"msg": "Teljes képernyős videó-/fotóablak: 861–1099px (keskenyebben a telefonos elrendezés marad)"
-},
-{
-"id": "c815f23d56",
-"at": "2026-11-28T13:32:10+01:00",
-"msg": "Videó-/fotóablak közepes szélességen (701–1099px) is teljes képernyős"
+"id": "b60e46d414",
+"at": "2026-11-28T12:32:30Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
