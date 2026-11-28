@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "8d4f9b0c49",
+"at": "2026-11-28T16:28:15+01:00",
+"msg": "Idővonal: a prioritás jele a forgatási sávhoz csatolt vágási sávon is látszik"
+},
+{
 "id": "bd64b60857",
 "at": "2026-11-28T16:25:22+01:00",
 "msg": "Idővonal: a prioritás „P” jele mindig látszik"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Lehetőség jegyzetei: a kiküldött árajánlat naplósora nem törölhető (felület + háttér)"
 },
 {
-"id": "072998a1b8",
-"at": "2026-11-28T14:05:59+01:00",
-"msg": "Új ajánlat ugyanennél a lehetőségnél (a legutóbbi kiküldött alapján); kompakt ajánlatnéző fejléc; ajánlaton a készítő neve, adószám a cégnév mellett; jegyzetek teljes képernyőn; felesleges napválasztó-tipp törölve"
-},
-{
-"id": "0f13787069",
-"at": "2026-11-28T13:01:35Z",
+"id": "c0717ccdda",
+"at": "2026-11-28T13:06:08Z",
 "msg": "Változásnapló frissítése"
 }
 ];
