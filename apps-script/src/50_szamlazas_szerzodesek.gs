@@ -224,7 +224,7 @@ function szLink_(u, a) {
       else if (a.slot === 'vegszamla' || a.slot === 'szamla') { if (r.kind === 'eloleg') r.kind = 'vegszamla'; }
       putRow_('finInvoice', sh, r, row); szApplyPay_(invTargets_(r)); dbFlush_(); Object.assign(ex, r); });
     logEvent_(u, 'Számlázás', ex.buyer, 'Közös számla bővítve: ' + no + (added.length ? ' (+' + added.length + ' projekt)' : ''));
-    return Object.assign(finData_(), { invoice: ex, extended: added.length });
+    return Object.assign(finData_(), { invoice: ex, extended: added.length, mail: szLinkMail_(u, a, ex, null) });
   }
   const q = szQuery_(no, false);
   let kind = SZ_KINDS.indexOf(a.kind) >= 0 ? a.kind : q.kind || 'szamla';
@@ -236,7 +236,18 @@ function szLink_(u, a) {
     projectIds: tg.projectId ? szExtraProjects_(a, tg.projectId) : '', tigId: str_(a && a.tigId, 64) };
   withLock_(() => { putRow_('finInvoice', sheetFor_('finInvoice'), row, 0); szApplyPay_(invTargets_(row)); if (row.tigId) tigMark_(row.tigId, { status: 'szamlazva', invoiceNo: row.no }); dbFlush_(); });
   logEvent_(u, 'Számlázás', q.buyer, 'Számla hozzárendelve: ' + q.no);
-  return Object.assign(finData_(), { invoice: row });
+  return Object.assign(finData_(), { invoice: row, mail: szLinkMail_(u, a, Object.assign({ buyer: q.buyer }, row), null) });
+}
+/** Meglévő / kézi bizonylat elküldése a vevőnek a Lumos címéről (csatolt PDF-fel) – pl. az Egri Ervin E.V. számlája, amit a számlázz.hu nem küldhet.
+    a.mailTo: címzett(ek), vesszővel; pdfB64: a feltöltött PDF (különben a számlázz.hu-ból kérjük le). Hiba esetén a rögzítés megmarad, a választ jelzi. */
+function szLinkMail_(u, a, inv, pdfB64) {
+  const to = str_(a && a.mailTo, 300).split(/[,;\s]+/).map(x => x.trim()).filter(x => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
+  if (!to.length) return null;
+  try {
+    const r = szInvoiceMail_(u, { no: inv.no, kind: inv.kind, buyer: { email: to.join(',') }, due: inv.due, gross: inv.invGross, net: inv.invNet, payMethod: inv.payMethod || '', projectId: inv.projectId || (a && a.projectId) || '', pdfB64: pdfB64 || '' });
+    logEvent_(u, 'Számlázás', inv.buyer || '', (SZ_KIND_LABEL_[inv.kind] || 'Számla') + ' e-mailben elküldve (Lumos címéről): ' + inv.no + ' → ' + to.join(', '));
+    return r;
+  } catch (e) { Logger.log('Számla-levél hiba: ' + e); return { ok: false, error: String(e && e.message || e) }; }
 }
 /** Kézi bizonylat (pl. az Egri Ervin E.V. által, nem az összekötött számlázz.hu-fiókból kiállított): rögzítés vagy (id-vel) a kifizetés módosítása.
     a: {projectId|incomeId, projectIds, no, kind, issuer, date, due, invNet, invGross, paid, paidAt, b64, name, mime} */
@@ -275,7 +286,7 @@ function szManual_(u, a) {
     projectIds: tg.projectId ? szExtraProjects_(a, tg.projectId) : '', tigId: '', manual: '1', issuer: a.issuer === 'kft' ? 'kft' : 'ev', fileUrl: fileUrl };
   withLock_(() => { putRow_('finInvoice', sheetFor_('finInvoice'), row, 0); szApplyPay_(invTargets_(row)); dbFlush_(); });
   logEvent_(u, 'Számlázás', row.buyer, 'Kézi bizonylat rögzítve: ' + no + (row.issuer === 'ev' ? ' (Egri Ervin E.V.)' : ''));
-  return Object.assign(finData_(), { invoice: row });
+  return Object.assign(finData_(), { invoice: row, mail: szLinkMail_(u, a, row, a.b64 && /pdf/i.test(String(a.mime || 'application/pdf')) ? String(a.b64) : null) });
 }
 /** Több meglévő számla hozzárendelése egyszerre (import): a: {items:[{projectId|incomeId, projectIds, no, kind}]} – kb. 20 mp-ig dolgozik, a többit a felület újra elküldi. */
 function szLinkBatch_(u, a) {
@@ -1137,7 +1148,7 @@ function szInvoiceMail_(u, o) {
   const dd = String(o.due || '').replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$1. $2. $3.');
   const fn = p && p.contactName ? huFirst_(p.contactName) : '';
   const lines = [fn ? 'Kedves ' + fn + '!' : 'Sziasztok!', '', 'Csatolva küldöm ' + huArt_(o.no) + ' ' + o.no + ' számú ' + ({ szamla: 'számlát', dijbekero: 'díjbekérőt', eloleg: 'foglalószámlát', vegszamla: 'végszámlát' }[o.kind] || lbl + 'ot') + (pn ? ' (' + pn + ')' : '') + '.', '',
-    'Nettó összeg: ' + ft(o.net), 'Fizetendő: ' + ft(o.gross) + ' (bruttó)', 'Fizetési határidő: ' + dd, 'Fizetési mód: ' + (o.payMethod || '')].concat(/átutal/i.test(String(o.payMethod || '')) ? ['Közleménybe kérlek, írd be: ' + o.no] : []).concat(['', 'Ha bármi kérdésed van, válaszolj erre a levélre.']);
+    'Nettó összeg: ' + ft(o.net), 'Fizetendő: ' + ft(o.gross) + ' (bruttó)', dd ? 'Fizetési határidő: ' + dd : null, o.payMethod ? 'Fizetési mód: ' + o.payMethod : null].filter(l => l !== null).concat(/átutal/i.test(String(o.payMethod || '')) ? ['Közleménybe kérlek, írd be: ' + o.no] : []).concat(['', 'Ha bármi kérdésed van, válaszolj erre a levélre.']);
   const fillNo = t => String(t).replace(/a\(z\)\s*\[számlaszám\]/g, huArt_(o.no) + ' ' + o.no).split('[számlaszám]').join(o.no);   // a szerkesztett levélben a sorszám helye
   let body = o.text ? fillNo(o.text) : lines.join('\n');
   if (/átutal/i.test(String(o.payMethod || '')) && body.indexOf(String(o.no)) >= 0 && !/közlemény/i.test(body)) body = body.replace(/(Fizetési mód:[^\n]*)/, '$1\nKözleménybe kérlek, írd be: ' + o.no);   /* a korábban szerkesztett levélbe is bekerül */

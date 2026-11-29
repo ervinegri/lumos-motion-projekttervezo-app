@@ -574,13 +574,19 @@ function szMailInit(pn){const f=$('mform'),sj=$('m-szSubj'),tx=$('m-szText'),box
   (S._mySig!=null?Promise.resolve(S._mySig):call('mySignature').then(r=>(S._mySig=(r&&r.html)||'')).catch(()=>(S._mySig=''))).then(h=>{const g=$('sz-sig');if(g)g.innerHTML=h||'';});
   [sj,tx].forEach(x=>x.addEventListener('input',()=>{dirty=true;}));
   f.addEventListener('input',e=>{if(e.target!==sj&&e.target!==tx)setTimeout(fill,0);});f.addEventListener('change',e=>{if(e.target&&['sendEmail','mailLumos','mailSz'].includes(e.target.name)){const on=!!(f.querySelector('[name=sendEmail]')||{}).checked,L=!!(f.querySelector('[name=mailLumos]')||{}).checked,Z=!!(f.querySelector('[name=mailSz]')||{}).checked;if(box)box.hidden=!(on&&L);const vp=$('sz-via');if(vp)vp.hidden=!on;if(e.target.name!=='sendEmail')try{localStorage.setItem('lpm_sz_via',L&&Z?'lumos+szamlazz':Z?'szamlazz':'lumos');}catch(_){}}if(e.target!==sj&&e.target!==tx)setTimeout(fill,0);});}
+/* Meglévő / kézi bizonylat: elküldhető a vevőnek a Lumos címéről (csatolt PDF-fel) – pl. az Egri Ervin E.V. számlája, amit a számlázz.hu nem küldhet */
+function szLinkMailField(t,id){const c=S._szMailCtx&&S._szMailCtx.id===id?S._szMailCtx:null,to=c?c.to:((t.buyer&&t.buyer.email)||''),on=c?c.send:false;
+  return `<div class="field full sz-lmail"><div class="rolepick"><label><input type="checkbox" name="lmSend"${on&&to?' checked':''}> 📧 Elküldöm e-mailben a vevőnek a Lumos címéről (a PDF csatolva)</label></div>
+    <input class="inp" name="lmTo" type="text" maxlength="300" value="${esc(to)}" placeholder="e-mail-cím(ek), vesszővel" aria-label="Címzett" style="margin-top:6px"></div>`;}
+function szLinkMailArgs(fd){const to=String(fd.get('lmTo')||'').trim();return fd.get('lmSend')&&to?{mailTo:to}:{};}
+function szMailNote(d){const m=d&&d.mail;return !m?'':m.ok?' · e-mailben elküldve: '+m.to:' · az e-mail NEM ment ki: '+(m.error||'hiba');}
 function szLinkModal(kind,id,type,back){const t=szTargetInfo(kind,id);if(!t)return;szIdxEnsure();
   openModal('Meglévő bizonylat hozzárendelése',`<div class="fields">${mf('no','Bizonylatszám vagy cégnév',{full:true,max:60,ph:'pl. LUMOS-2026-75 vagy Kulcsár Akadémia'})}${kind==='project'?szSharedPick(id,[],false).replace('A bejelölt projekt tételként kerül a számlára; a kifizetés mindegyik projektnél megjelenik.','Ha a számla több munkáról szól, jelöld be a többit is – a számla és a kifizetése mindegyiknél megjelenik.'):''}</div>
-    <div id="sz-peek" class="sz-peek" data-pid="${esc(id)}" data-slot="${esc(type||'')}"></div><p class="hint" style="margin:0">A számlázz.hu-ban már kiállított számlát kapcsolja ehhez: <b>${esc(t.name)}</b>. Az összeg és a kifizetések onnan töltődnek be, és a fizetési állapot magától követi.</p>
+    ${szLinkMailField(t,id)}    <div id="sz-peek" class="sz-peek" data-pid="${esc(id)}" data-slot="${esc(type||'')}"></div><p class="hint" style="margin:0">A számlázz.hu-ban már kiállított számlát kapcsolja ehhez: <b>${esc(t.name)}</b>. Az összeg és a kifizetések onnan töltődnek be, és a fizetési állapot magától követi.</p>
     <p class="hint" style="margin:10px 0 0">Más fiókból (pl. <b>Egri Ervin E.V.</b>) vagy kézzel kiállított bizonylat? <button class="linkbtn" type="button" data-action="sz-manual" data-kind="${esc(kind)}" data-id="${esc(id)}" data-type="${esc(type||'szamla')}">✍️ Kézi rögzítés fájlfeltöltéssel</button></p>`,
     {submitLabel:'Hozzárendelés',submit:async fd=>{let no=String(fd.get('no')||'').trim();if(!no){toast('Add meg a számlaszámot.',true);return;}
       if(S._szPeek&&S._szPeek.q===no&&S._szPeek.r)no=S._szPeek.r.no;
-      try{const d=await call('szLink',{[kind==='project'?'projectId':'incomeId']:id,no,slot:type||'',projectIds:kind==='project'?[...document.querySelectorAll('[data-szshare]:checked')].map(x=>x.dataset.szshare):[]});back=false;closeModal();finApply(d);toast(d.extended!==undefined?'Közös számla: '+(d.invoice&&d.invoice.no)+' most már ehhez a projekthez is tartozik':'Számla hozzárendelve: '+(d.invoice&&d.invoice.no));}catch(e){handleErr(e);}}});
+      try{const d=await call('szLink',Object.assign({[kind==='project'?'projectId':'incomeId']:id,no,slot:type||'',projectIds:kind==='project'?[...document.querySelectorAll('[data-szshare]:checked')].map(x=>x.dataset.szshare):[]},szLinkMailArgs(fd)));back=false;closeModal();finApply(d);toast((d.extended!==undefined?'Közös számla: '+(d.invoice&&d.invoice.no)+' most már ehhez a projekthez is tartozik':'Számla hozzárendelve: '+(d.invoice&&d.invoice.no))+szMailNote(d));}catch(e){handleErr(e);}}});
   if(back)window.MODAL_BEFORE_CLOSE=()=>{const f=$('mform');if(!back||!f||f.getAttribute('aria-label')!=='Meglévő bizonylat hozzárendelése')return null;return ()=>{if(!$('mform'))szInvoiceModal(kind,id,{type});};};}   /* Mégse / ×: vissza a számla kiállításához */
 /* Kézi bizonylat: nem az összekötött számlázz.hu-fiókból (pl. Egri Ervin E.V.) – csak a PDF-et kell feltölteni, az adatokat az app olvassa ki belőle */
 let PDFJS=null;
@@ -622,18 +628,19 @@ function szManualModal(kind,id,type){const t=szTargetInfo(kind,id);if(!t)return;
       ${mf('no','Bizonylatszám',{max:60})}${mf('buyer','Vevő',{v:t.buyer&&t.buyer.name||'',max:200})}
       ${mf('date','Kelt',{type:'date',v:todayISO()})}${mf('due','Fizetési határidő',{type:'date'})}
       ${mf('invNet','Nettó összeg (Ft)',{im:'numeric'})}${mf('invGross','Bruttó összeg (Ft)',{im:'numeric'})}</div></div>
+    ${szLinkMailField(t,id)}
   </div><p class="hint" id="m-mhint" style="margin:0">A PDF az ügyfél Drive-mappájába kerül (Számlák / év). A foglalószámla kifizetettként kerül be (a befizetés után készül).</p>`,
   {submitLabel:'Rögzítés',submit:async fd=>{const file=($('m-mfile')||{}).files&&$('m-mfile').files[0];
     if(!file){toast('Válaszd ki a bizonylat PDF-jét.',true);return;}
     const a={[kind==='project'?'projectId':'incomeId']:id,no:String(fd.get('no')||'').trim(),kind:fd.get('mkind'),issuer:fd.get('issuer'),buyer:String(fd.get('buyer')||'').trim(),date:fd.get('date'),due:fd.get('due'),
-      invNet:moneyVal(fd.get('invNet')),invGross:moneyVal(fd.get('invGross')),projectIds:kind==='project'?[...document.querySelectorAll('[data-szshare]:checked')].map(x=>x.dataset.szshare):[]};
+      invNet:moneyVal(fd.get('invNet')),invGross:moneyVal(fd.get('invGross')),projectIds:kind==='project'?[...document.querySelectorAll('[data-szshare]:checked')].map(x=>x.dataset.szshare):[],...szLinkMailArgs(fd)};
     if(!a.no||!a.invNet){const d=$('m-mfix');if(d)d.hidden=false;toast('Nem sikerült mindent kiolvasni – add meg a bizonylatszámot és az összeget.',true);return;}
     if(file.size>30*1024*1024){toast('A fájl legfeljebb 30 MB lehet.',true);return;}
     const btn=document.querySelector('#mform button[type=submit]');if(btn){btn.disabled=true;btn.textContent='Feltöltés…';}
     try{if(a.issuer==='kft'&&S.fin.sz&&S.fin.sz.hasKey){   // a Lumos Motion Kft. számlája a bekötött számlázz.hu-fiókból jön: hozzárendeljük, a kifizetést magától követi
-        const d=await call('szLink',{[kind==='project'?'projectId':'incomeId']:id,no:a.no,kind:a.kind==='szamla'?'':a.kind,slot:type||'',projectIds:a.projectIds});closeModal();finApply(d);toast('Számla hozzárendelve: '+a.no+' – a kifizetést a számlázz.hu-ból követi');return;}
+        const d=await call('szLink',{[kind==='project'?'projectId':'incomeId']:id,no:a.no,kind:a.kind==='szamla'?'':a.kind,slot:type||'',projectIds:a.projectIds,mailTo:a.mailTo});closeModal();finApply(d);toast('Számla hozzárendelve: '+a.no+' – a kifizetést a számlázz.hu-ból követi'+szMailNote(d));return;}
       a.b64=await readB64(file);a.name=file.name;a.mime=file.type||'application/pdf';
-      const d=await call('szManual',a);closeModal();finApply(d);toast('Bizonylat rögzítve: '+a.no);}
+      const d=await call('szManual',a);closeModal();finApply(d);toast('Bizonylat rögzítve: '+a.no+szMailNote(d),!!(d.mail&&d.mail.ok===false));}
     catch(e){handleErr(e);if(btn){btn.disabled=false;btn.textContent='Rögzítés';}}}});}
 document.addEventListener('change',async e=>{if(e.target.id!=='m-mfile')return;const f=e.target.files&&e.target.files[0],box=$('m-mparse');if(!f||!box)return;
   box.innerHTML='<p class="hint" style="margin:0"><span class="spin" style="width:11px;height:11px;vertical-align:-1px"></span> A bizonylat beolvasása…</p>';
@@ -723,7 +730,8 @@ async function szSync(silent,id){if(!szOn()||!S.fin.sz.hasKey)return;if(S._szSyn
   catch(e){if(S._szLoud)handleErr(e);}finally{S._szSyncing=false;S._szLoud=false;if(S.tab==='penzugy'||S.tab==='szerzodes')render(true);}}
 Object.assign(ACT,{
   'sz-new':b=>{const k=b.dataset.kind,id=b.dataset.id;if(!S.fin.sz.hasKey){szSettingsModal('Az Agent-kulcs megadása után tudsz számlát kiállítani.');return;}szInvoiceModal(k,id,{type:k==='project'?billNextType(id):'szamla'});},
-  'sz-link':b=>szLinkModal(b.dataset.kind,b.dataset.id,(($('m-kind')||{}).value)||b.dataset.type,!!$('m-kind')),
+  'sz-link':b=>{const f=$('mform');if(f&&f.querySelector('[name=bEmail]')){const to=[...f.querySelectorAll('[name=bEmail]')].map(i=>i.value.trim()).filter(Boolean).join(', '),se=f.querySelector('[name=sendEmail]');S._szMailCtx={id:b.dataset.id,to,send:!!(se&&se.checked)};}   /* a kiállítás ablakában megadott cím és küldési szándék átkerül a hozzárendeléshez */
+    szLinkModal(b.dataset.kind,b.dataset.id,(($('m-kind')||{}).value)||b.dataset.type,!!$('m-kind'));},
   'sz-inv-info':b=>{const x=((S.fin&&S.fin.invoices)||[]).find(i=>i.id===b.dataset.id);if(x)szInvModal(x);},
   'sz-inv-db':b=>ACT['sz-inv'](b),   /* díjbekérő hivatkozás (a kártya üres részére kattintva nem ez, hanem a foglalószámla nyílik) */
   'cl-inv-open':b=>{const no=b.dataset.no;if(!no)return;const x=((S.fin&&S.fin.invoices)||[]).find(i=>i.no===no)||{no,buyer:b.dataset.buyer||''};szInvOpen(x,b);},   /* ügyfél adatai → Számlázva: a sor megnyitja a számla PDF-jét */
