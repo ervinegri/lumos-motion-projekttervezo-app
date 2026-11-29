@@ -660,6 +660,9 @@ const szPrefix=()=>{const c={};((S.fin&&S.fin.invoices)||[]).forEach(x=>{const m
 let SZPK_T=0;
 document.addEventListener('input',e=>{if(e.target.id!=='m-no'||!$('sz-peek'))return;clearTimeout(SZPK_T);const v=e.target.value.trim(),box=$('sz-peek');if(v.length<2){box.innerHTML='';S._szPeek=null;return;}
   if(!/\d/.test(v)){S._szPeek=null;if(v.length<2){box.innerHTML='';return;}szNameSearch(v,box);return;}   // betűk: keresés cégnév szerint
+  {const loc=((S.fin&&S.fin.invoices)||[]).find(x=>String(x.no).toLowerCase()===v.toLowerCase());   /* az appban már rögzített számla (pl. Egri Ervin E.V. nevére, kézzel) – nem a számlázz.hu-ban keressük */
+    if(loc){const lk=invPids(loc),ln=lk.map(id=>(projById(id)||{}).name).filter(Boolean);S._szPeek={q:v,r:Object.assign({},loc,{linked:lk})};
+      box.innerHTML=`<div class="sz-peek-ok">✓ <b>${esc(SZ_KIND[loc.kind]||'Számla')} · ${esc(loc.no)}</b>${loc.manual?` <span class="muted">(${loc.issuer==='ev'?'Egri Ervin E.V.':'kézzel rögzített'})</span>`:''} · ${esc(loc.buyer||'—')} · nettó ${ftFmt(num(loc.invNet))}${lk.includes(box.dataset.pid)?'<div class="bl-meta" style="margin-top:4px">Már ehhez a projekthez tartozik.</div>':ln.length?`<div class="bl-meta" style="margin-top:4px">🔗 Már hozzá van rendelve: <b>${esc(ln.join(', '))}</b> – ehhez is hozzáadjuk, így közös számla lesz.</div>`:''}</div>`;return;}}
   SZPK_T=setTimeout(async()=>{box.innerHTML='<div class="sz-searching"><span class="sz-radar"></span><span>Keresés a számlázz.hu-ban<span class="sz-dots"><i>.</i><i>.</i><i>.</i></span></span></div>';
     try{const r=await call('szPeek',{no:v,prefix:szPrefix()});if(($('m-no')||{}).value.trim()!==v)return;S._szPeek={q:v,r};
       const ln=(r.linked||[]).map(id=>(projById(id)||{}).name).filter(Boolean);
