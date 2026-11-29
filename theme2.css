@@ -3977,3 +3977,7 @@ html body .tl-wline .tl-pinnote{padding:1px 10px!important;line-height:20px!impo
 .tab-alert{cursor:pointer}
 .pt-row.pt-flash>td{animation:ptFlash 2.4s ease}
 @keyframes ptFlash{0%,40%{background:#fde2e1}100%{background:inherit}}
+
+/* feltöltés: a változó számok ne mozgassák a sort (egyforma széles számjegyek, rögzített szélességű állapot) */
+.vv-att-st{font-variant-numeric:tabular-nums;white-space:nowrap}
+.vv-att-row:not(.ok):not(.bad) .vv-att-st{min-width:34ch;text-align:right}

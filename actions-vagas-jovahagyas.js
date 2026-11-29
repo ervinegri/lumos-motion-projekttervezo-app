@@ -817,6 +817,7 @@ ACT['vv-ver-del']=async b=>{const box=document.querySelector('.vv-cm');if(!box)r
    kártyaként látszik (✕-szel levehető); küldéskor a hozzászólás végére kerül egy-egy [file]link|név|méret sorként, amit a hozzászólás kártyaként mutat. */
 const VV_FILE_RE=/^\[file\](https:\/\/\S+?)\|([^|]*)\|(.*)$/;
 S._vvAtt=S._vvAtt||{};const vvAtt=vid=>S._vvAtt[vid]||(S._vvAtt[vid]=[]);
+const mbP=n=>(n/1048576).toFixed(1).replace('.',',')+' MB';   /* folyamatjelzéshez: mindig egy tizedes, hogy ne ugráljon */
 const mbF=n=>n>=1048576?(Math.round(n/104857.6)/10).toString().replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' KB';
 function vvAttRender(){const bx=document.querySelector('.vv-cm'),list=document.querySelector('.vv-att-list');if(!bx||!list)return;list.innerHTML=vvAttHtml(bx.dataset.vid);vvUpLock();}
 function vvAttHtml(vid){const A=(S._vvAtt&&S._vvAtt[vid])||[];
@@ -840,11 +841,11 @@ function vvAttFiles(files){const bx=document.querySelector('.vv-cm');if(!bx)retu
       const t0=Date.now(),spd=done=>{const sec=(Date.now()-t0)/1000;return sec>2?' · '+(done/1048576/sec).toFixed(1).replace('.',',')+' MB/s':'';};
       if(!s0.direct){x.why='nincs munkamenet: '+(s0.dErr||'?');console.warn('Közvetlen feltöltés nem indult –',x.why);}
       if(s0.direct){x.st='kapcsolódás a Google Drive-hoz…';up();}
-      if(s0.direct){try{const j=await driveDirectPut(s0.direct,f,p=>{x.p=p;x.st='feltöltés… '+Math.round(p*100)+'% · '+mbF(f.size*p)+' / '+mbF(f.size)+spd(f.size*p);up();},()=>x.cancel);
-          x.st='feltöltés… befejezés';up();res=await call('vidUpDone',{upId:s0.upId,fileId:j.id});off=f.size;}catch(e){if(e.ab||x.cancel)return;if(!e.nd)throw e;x.why='Drive: '+e.message;console.warn('Közvetlen feltöltés nem sikerült –',x.why);x.p=0;off=0;res=null;x.slow=1;}}   /* nem ment közvetlenül: darabolós tartalék */
+      if(s0.direct){try{const j=await driveDirectPut(s0.direct,f,p=>{x.p=p;x.st=Math.round(p*100)+'% · '+mbP(f.size*p)+' / '+mbP(f.size)+spd(f.size*p);up();},()=>x.cancel);
+          x.st='befejezés…';up();res=await call('vidUpDone',{upId:s0.upId,fileId:j.id});off=f.size;}catch(e){if(e.ab||x.cancel)return;if(!e.nd)throw e;x.why='Drive: '+e.message;console.warn('Közvetlen feltöltés nem sikerült –',x.why);x.p=0;off=0;res=null;x.slow=1;}}   /* nem ment közvetlenül: darabolós tartalék */
       while(off<f.size){if(x.cancel)return;const blob=f.slice(off,Math.min(f.size,off+s0.chunk)),d=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>no(new Error('A fájl nem olvasható.'));r.readAsDataURL(blob);});
         let tries=0;for(;;){try{res=await call('vidUpChunk',{upId:s0.upId,offset:off,b64:d});break;}catch(e){if(++tries>=3||/lejárt|Hibás/.test(e.message))throw e;await new Promise(r=>setTimeout(r,1500*tries));}}
-        if(res&&res.done)break;off=res&&res.next!=null?res.next:off+blob.size;x.p=off/f.size;x.st=(s0.direct&&!x.slow?'':'(tartalék út – '+(x.why||'?')+') ')+'feltöltés… '+Math.round(x.p*100)+'% · '+mbF(off)+' / '+mbF(f.size)+spd(off);up();}
+        if(res&&res.done)break;off=res&&res.next!=null?res.next:off+blob.size;x.p=off/f.size;x.st=(s0.direct&&!x.slow?'':'(tartalék út – '+(x.why||'?')+') ')+Math.round(x.p*100)+'% · '+mbP(off)+' / '+mbP(f.size)+spd(off);up();}
       Object.assign(x,{url:res.url,fileId:res.fileId,name:res.name,size:res.size,p:1});if(x.cancel&&res.fileId)call('vidUpDel',{projectId:pid,id:vid,fileId:res.fileId}).catch(()=>{});up();
     }catch(e){x.err=(e&&e.message)||'hiba';up();}});});}
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('vv-att-in')&&t.files&&t.files.length)vvAttFiles(t.files);});
