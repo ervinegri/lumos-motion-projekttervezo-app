@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "5ecf847926",
+"at": "2026-11-29T14:19:33+02:00",
+"msg": "Feltöltés: nem ugrál a szöveg (egyforma széles számjegyek, rögzített szélesség, rövidebb felirat)"
+},
+{
 "id": "83c3a739d5",
 "at": "2026-11-29T14:16:42+02:00",
 "msg": "CSP: a böngésző feltölthet a Google Drive feltöltési címére (a közvetlen feltöltést eddig a tartalombiztonsági szabály tiltotta)"
@@ -120,11 +125,6 @@ const ITEMS = [
 "id": "9adedc9a66",
 "at": "2026-11-28T16:29:34+01:00",
 "msg": "Szakember nézet választó: a legaktívabb munkatársak elöl"
-},
-{
-"id": "8d4f9b0c49",
-"at": "2026-11-28T16:28:15+01:00",
-"msg": "Idővonal: a prioritás jele a forgatási sávhoz csatolt vágási sávon is látszik"
 }
 ];
 const allowed = require('./_auth.js');
