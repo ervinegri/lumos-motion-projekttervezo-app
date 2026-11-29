@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b13cf5b486",
+"at": "2026-11-29T14:00:37+02:00",
+"msg": "Fájlfeltöltés közvetlenül a böngészőből a Google Drive-ba (valós folyamatjelzés, sokkal gyorsabb); ha nem megy, marad a darabolós út"
+},
+{
 "id": "ef6d85d31f",
 "at": "2026-11-29T13:51:03+02:00",
 "msg": "Belső ellenőrzésre váró videók: jelölés a projekt sorában, a fül piros számára kattintva a lista odaugrik"
@@ -120,11 +125,6 @@ const ITEMS = [
 "id": "d18195752d",
 "at": "2026-11-28T16:20:31+01:00",
 "msg": "Idővonal: a vágási sávon a projekt legsürgősebb videójának prioritása"
-},
-{
-"id": "ce77fc8861",
-"at": "2026-11-28T16:17:52+01:00",
-"msg": "Újdonságok: utómunka-prioritás, hozzászólás-formázás"
 }
 ];
 const allowed = require('./_auth.js');
