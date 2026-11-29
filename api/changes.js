@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "6ecb75e13b",
+"at": "2026-11-29T08:09:17+02:00",
+"msg": "Open archived raw email or send pending notification from card"
+},
+{
 "id": "316605ba77",
 "at": "2026-11-29T08:09:05+02:00",
 "msg": "Archive actual raw-material notification and expose manager-only preview"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Árajánlat devizaválasztó: pénznemjelek (Ft, €, $, £)"
 },
 {
-"id": "75c7010ca1",
-"at": "2026-11-28T14:19:31+01:00",
-"msg": "Visszatérő ablak villanás nélkül; letiltott Mentés nem reagál rámutatásra; HubSpot: mentéskor Legitimate interest – Lead jogalap a kapcsolattartónál"
-},
-{
-"id": "6e9353f967",
-"at": "2026-11-28T13:18:17Z",
+"id": "4802956aeb",
+"at": "2026-11-28T13:19:39Z",
 "msg": "Változásnapló frissítése"
 }
 ];
