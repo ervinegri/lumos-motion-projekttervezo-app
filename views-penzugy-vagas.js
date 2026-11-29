@@ -686,8 +686,8 @@ function ctVidSt(p,cid){const vs=(Array.isArray(p.videos)?p.videos:[]).filter(v=
   const lbl=Object.fromEntries(VID_ST);   /* név nélkül (Ervin, 2026-11-29): a jóváhagyó neve félrevezető volt (nem mindig az ügyfél kapcsolattartója hagyja jóvá) */
   /* „jóváhagyta” csak akkor, ha az ügyfél hagyta jóvá (Ervin, 2026-11-29); belső jóváhagyásnál csak annyi: Kész */
   const cliOk=v=>v.st==='jovahagyva'&&(v.okBy?v.okBy==='client':(v.cm||[]).some(c=>/^(✅ Jóváhagyta a (videót|fotókat)|Ügyfélnek elküldve)/.test(String(c.t||''))));
-  const ok=cliOk,line=v=>ok(v)?'✅ Az ügyfél jóváhagyta':v.st==='jovahagyva'?'Kész':esc(lbl[v.st]||'');
-  if(vs.length>1&&vs.every(ok))return `<div class="ct-vst"><span class="ok-txt">✅ Az ügyfél mind a ${vs.length} videót jóváhagyta</span></div>`;
+  const ok=cliOk,line=v=>ok(v)?'✅ Jóváhagyva':v.st==='jovahagyva'?'Kész':esc(lbl[v.st]||'');
+  if(vs.length>1&&vs.every(ok))return `<div class="ct-vst"><span class="ok-txt">✅ Mind a ${vs.length} videó jóváhagyva</span></div>`;
   return `<div class="ct-vst">${vs.map(v=>`<div class="ct-vrow"><span class="ct-vn">${esc(v.name||'')}</span><span class="${ok(v)?'ok-txt':'muted'}">${line(v)}</span></div>`).join('')}</div>`;}
 function cutTasksBlock(p,cid){
   const tasks=postTasks(p).filter(t=>t.k!=='foto_db');if(!(p.crew||[]).some(a=>a.crewId===cid&&a.role==='Vágó'))return '';   // a fotók utómunkája a vágónál nem választható
