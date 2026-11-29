@@ -4086,12 +4086,21 @@ html body #mform.m-video .vv-cm-new .rte{font-size:16px}
 @media (max-width:760px){
   html body .fin-v2 .fin-r{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important;align-items:stretch}
   html body .fin-v2 .fin-r>*{grid-column:1/-1;min-width:0!important;max-width:none!important;width:auto!important;margin:0!important}
+  /* 1. sor: szerződött érték | levonások · 2. sor: levonások után | termelés (Ervin, 2026-11-29) */
   html body .fin-v2.two .fin-r>.grp-val{grid-column:1;grid-row:1}
-  html body .fin-v2.two .fin-r>.grp-net{grid-column:2;grid-row:1}
+  html body .fin-v2.two .fin-r>.grp-ded{grid-column:2;grid-row:1}
+  html body .fin-v2.two .fin-r>.grp-net{grid-column:1;grid-row:2}
+  html body .fin-v2.two .fin-r>.grp-prod{grid-column:2;grid-row:2}
+  html body .fin-v2:not(.two) .fin-r>.grp-val{grid-column:1}
+  html body .fin-v2:not(.two) .fin-r>.grp-prod{grid-column:2}
+  html body .fin-v2 .grp-ded .org-line{display:flex!important;flex-direction:column!important;gap:5px!important}
+  html body .fin-v2 .grp-ded .org-line>*{width:100%!important;min-width:0!important;flex:none!important}
+  html body .fin-v2 .grp-ded .field>label{display:flex;align-items:center;gap:4px}
+  html body .fin-v2 .grp-net .field>label,html body .fin-v2 .grp-val .field>label{display:block}
   html body .fin-v2 .fin-r>.fin-br{display:none!important}
   html body .fin-v2 .fin-grp{padding:7px 9px!important;border-radius:10px!important}
   html body .fin-v2 .fin-grp>.grp-h{font-size:10.5px!important;margin:0 0 3px!important;letter-spacing:.04em}
-  html body .fin-v2.two .fin-r>.grp-val>.grp-h,html body .fin-v2.two .fin-r>.grp-net>.grp-h{display:none}
+  html body .fin-v2 .fin-r>.grp-val>.grp-h,html body .fin-v2 .fin-r>.grp-net>.grp-h{display:none}
   html body .fin-v2 .fin-grp>.grp-b{min-width:0!important;gap:6px!important}
   html body .fin-v2 .field{margin:0!important;min-width:0!important}
   html body .fin-v2 .field>label{font-size:12px!important;margin:0 0 2px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -4099,7 +4108,8 @@ html body #mform.m-video .vv-cm-new .rte{font-size:16px}
   html body .fin-v2 .money .money-inp{height:36px!important;min-height:0!important;padding:4px 30px 4px 8px!important;font-size:16px!important;width:100%!important;min-width:0!important}
   html body .fin-v2 .money .money-unit{font-size:13px!important}
   html body .fin-v2 .grp-ded .inp:not(.money-inp){height:36px!important;min-height:0!important;padding:4px 8px!important;font-size:16px!important}
-  html body .fin-v2 .grp-prod>.grp-b{display:grid!important;grid-template-columns:84px 1fr;gap:8px!important}
+  html body .fin-v2 .grp-prod>.grp-b{display:grid!important;grid-template-columns:1fr;gap:5px!important}
+  html body .fin-v2 .grp-prod .field>label{font-size:11.5px!important}
   html body .fin-sum+.hint,html body .fin-sum .hint{font-size:12px}
   html body section .fin-sum{margin-top:4px}
 }
