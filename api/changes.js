@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "f5b113197b",
+"at": "2026-11-29T14:50:58+02:00",
+"msg": "Hozzászólás: formázott szerkesztő (mint a jóváhagyó oldalon), az időkódok kék címkék; bezáráskor nem küldi el a beírt szöveget (piszkozat marad)"
+},
+{
 "id": "a661551640",
 "at": "2026-11-29T14:41:56+02:00",
 "msg": "Nyersanyag „E-mail” gomb: megmutatja a kiküldött levelet; kézi kipipálásnál ezt mondja, és innen elküldhető a levél a vágónak; javított keresés a régi leveleknél"
@@ -105,16 +110,6 @@ const ITEMS = [
 "id": "e893651388",
 "at": "2026-11-29T08:11:03+02:00",
 "msg": "Remove email button from video Kanban cards; retain project stage button"
-},
-{
-"id": "eb97cf9a45",
-"at": "2026-11-29T08:10:32+02:00",
-"msg": "Show email button on project header post-production stage"
-},
-{
-"id": "65bd3ca7d2",
-"at": "2026-11-29T08:09:26+02:00",
-"msg": "Add email button to post-production cards"
 }
 ];
 const allowed = require('./_auth.js');
