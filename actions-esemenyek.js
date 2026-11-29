@@ -37,6 +37,15 @@ function inviteAlreadyModal_(status, projectName) {
     (yes?'✓ Elfogadtad':'✗ Nem vállalod')+'</strong>.</p>',
     {cancelLabel:'Rendben'});
 }
+/* A kiküldött nyersanyag-levél megjelenítése: fejléc (címzett, tárgy, idő), a levél törzse olvasható bekezdésekben, felsorolással, kattintható linkekkel; az aláírás halványabban */
+function rawMailView(m){const d=new Date(m.at),ok=!isNaN(d),when=ok?d.toLocaleString('hu-HU',{year:'numeric',month:'long',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'}):String(m.at||'');
+  const link=t=>t.replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/([\w.+-]+@[\w-]+\.[\w.-]+)/g,'<a href="mailto:$1">$1</a>');
+  const txt=String(m.text||'').replace(/\r/g,'').trim(),si=txt.search(/\n\s*(Üdvözlettel|Köszönettel|Üdv)[,!]?\s*\n/),body=si>=0?txt.slice(0,si):txt,sig=si>=0?txt.slice(si).trim():'';
+  const paras=body.split(/\n{2,}/).map(pq=>{const L=pq.split('\n');if(L.every(l=>/^\s*[–•\-*]\s+/.test(l)))return '<ul class="rm-ul">'+L.map(l=>'<li>'+link(esc(l.replace(/^\s*[–•\-*]\s+/,'')))+'</li>').join('')+'</ul>';
+    const head=L.length>1&&L.slice(1).every(l=>/^\s*[–•\-*]\s+/.test(l))?L[0]:null;if(head)return '<p class="rm-p">'+link(esc(head))+'</p><ul class="rm-ul">'+L.slice(1).map(l=>'<li>'+link(esc(l.replace(/^\s*[–•\-*]\s+/,'')))+'</li>').join('')+'</ul>';
+    return '<p class="rm-p">'+L.map(l=>link(esc(l))).join('<br>')+'</p>';}).join('');
+  const sigH=sig?'<div class="rm-sig">'+sig.split(/\n{2,}/).map(pq=>'<p>'+pq.split('\n').map(l=>link(esc(l))).join('<br>')+'</p>').join('')+'</div>':'';
+  return `<div class="rm-wrap"><div class="rm-head"><div class="rm-subj">${esc(m.subject||'')}</div><div class="rm-meta"><span><b>Címzett:</b> ${esc((m.to||[]).join(', '))}</span><span><b>Elküldve:</b> ${esc(when)}</span></div></div><div class="rm-body">${paras}${sigH}</div></div>`;}
 const ACT={
   'mail-toggle':b=>{const on=!S.mailOn;const go=async()=>{b.disabled=true;try{const r=await call('setMail',{on});S.mailOn=r.mailOn;if(r.mailCats)S.mailCats=r.mailCats;render(true);toast(on?'E-mail értesítések bekapcsolva':'E-mailek szüneteltetve – senki nem kap e-mailt');}catch(e){handleErr(e);b.disabled=false;}};
     if(on)confirmModal('E-mailek bekapcsolása','Ettől kezdve a lent bepipált értesítések kimennek (a többi típus kikapcsolva marad).','Bekapcsolás',go);else go();},
@@ -192,7 +201,7 @@ const ACT={
   'site-report':()=>siteModal(null),
   'raw-mail-card':async b=>{const p=projById(b.dataset.pid);if(!p||ro())return;try{const m=await call('rawMailGet',{projectId:p.id});if(!m){rawMailModal(null,p);return;}
     if(m.manual||m.missing){const txt=m.manual?`A nyersanyagot ${m.by?esc(m.by)+' ':''}kézzel jelölte feltöltöttnek${m.at?' ('+esc(dshort(m.at.slice(0,10))||'')+')':''} – a vágó erről nem kapott e-mailt.`:'Ehhez a projekthez nem találtam kiküldött „Nyersanyag feltöltve” levelet – valószínűleg kézzel lett kipipálva, vagy egy kolléga saját postafiókjából ment ki.';
-      openModal('Nyersanyag-értesítő',`<p>${txt}</p><p class="hint">Ha a vágónak még nem szóltál, innen elküldheted most.</p>`,{cancelLabel:'Bezárás',submitLabel:'✉️ E-mail küldése a vágónak',noDraft:true,submit:async()=>{setTimeout(()=>rawMailModal(null,p),0);}});return;}openModal('Kiküldött e-mail',`<p><b>Címzett:</b> ${esc(m.to.join(', '))}<br><b>Tárgy:</b> ${esc(m.subject)}<br><b>Küldés:</b> ${esc(m.at)}</p><div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(m.text)}</div>`,{cancelLabel:'Bezárás'});}catch(e){handleErr(e);}},
+      openModal('Nyersanyag-értesítő',`<p>${txt}</p><p class="hint">Ha a vágónak még nem szóltál, innen elküldheted most.</p>`,{cancelLabel:'Bezárás',submitLabel:'✉️ E-mail küldése a vágónak',noDraft:true,submit:async()=>{setTimeout(()=>rawMailModal(null,p),0);}});return;}openModal('Kiküldött e-mail',rawMailView(m),{cancelLabel:'Bezárás'});}catch(e){handleErr(e);}},
   'step-done':b=>{const d=S.draft;if(!d||ro()||d.status==='atadva')return;const v=b.dataset.v,set=new Set(String(d.stepsDone||'').split(',').filter(Boolean)),on=!set.has(v);
     if(!on){toast('A kipipált lépés nem vonható vissza.',true);return;}
     const ORD=['tervezes','helyszin','utomunka','jovahagyas'],ix=ORD.indexOf(v);

@@ -4045,3 +4045,13 @@ html body .tl-wline .tl-pinnote{padding:1px 10px!important;line-height:20px!impo
 html body #mform.m-video .vv-cm-new .rte{font-size:16px}
 @media (min-width:761px){html body #mform.m-video .vv-cm-new .rte{font-size:14px}}
 .vv-cm-new.vv-drop .rte{border-color:#2f6fdf;background:#f3f7fe}
+
+/* kiküldött nyersanyag-levél megtekintése */
+.rm-wrap{margin:0 2px;border:1px solid var(--line,#e3e3e9);border-radius:12px;overflow:hidden;background:#fff}
+.rm-head{padding:14px 16px;background:#f6f8fb;border-bottom:1px solid var(--line,#e3e3e9)}
+.rm-subj{font-weight:700;font-size:15.5px;color:#1d2a36;margin-bottom:6px}
+.rm-meta{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:#5b6876}.rm-meta b{font-weight:600;color:#3c4856}
+.rm-body{padding:16px 18px;font-size:14px;line-height:1.6;color:#1d2a36;max-height:56vh;overflow-y:auto;overflow-wrap:anywhere}
+.rm-p{margin:0 0 12px}.rm-ul{margin:-4px 0 12px 1.2em;padding:0}.rm-ul li{margin:2px 0}
+.rm-sig{margin-top:16px;padding-top:12px;border-top:1px solid #eef0f3;font-size:13px;color:#6b7684}.rm-sig p{margin:0 0 8px}
+.rm-body a{color:#1a5fb4}
