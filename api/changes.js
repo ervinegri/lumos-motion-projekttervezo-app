@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a661551640",
+"at": "2026-11-29T14:41:56+02:00",
+"msg": "Nyersanyag „E-mail” gomb: megmutatja a kiküldött levelet; kézi kipipálásnál ezt mondja, és innen elküldhető a levél a vágónak; javított keresés a régi leveleknél"
+},
+{
 "id": "e75a45bc4b",
 "at": "2026-11-29T14:28:54+02:00",
 "msg": "Az ügyfél módosításkérésének levele is „Kérlek, javítsd:” tárgyú"
@@ -110,16 +115,6 @@ const ITEMS = [
 "id": "65bd3ca7d2",
 "at": "2026-11-29T08:09:26+02:00",
 "msg": "Add email button to post-production cards"
-},
-{
-"id": "6ecb75e13b",
-"at": "2026-11-29T08:09:17+02:00",
-"msg": "Open archived raw email or send pending notification from card"
-},
-{
-"id": "ed873d8370",
-"at": "2026-11-29T06:09:12Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
