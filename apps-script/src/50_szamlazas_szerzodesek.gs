@@ -399,8 +399,13 @@ function szManualStorno_(u, a) {
   if (x.kind === 'dijbekero') throw new Error('A díjbekérő nem számla – nem kell sztornózni.');
   if (Number(x.invPaid) > 0) throw new Error('Kifizetett számlát nem lehet sztornózni.');
   const sno = str_(a && a.stornoNo, 60);
-  withLock_(() => { const sh = sheetFor_('finInvoice'), row = findRow_(sh, id); if (row) sh.deleteRow(row); if (x.tigId) tigMark_(x.tigId, { status: 'jovahagyva', invoiceNo: '' }); szApplyPay_(invTargets_(x)); dbFlush_(); });
-  logEvent_(u, 'Számlázás', x.buyer, 'Kézi számla sztornózva: ' + x.no + (sno ? ' → sztornó számla: ' + sno : '') + (x.issuer === 'ev' ? ' (Egri Ervin E.V.)' : ''));
+  const repNo = str_(a && a.replaceNo, 60);
+  withLock_(() => { const sh = sheetFor_('finInvoice'), row = findRow_(sh, id); if (row) sh.deleteRow(row); if (x.tigId) tigMark_(x.tigId, { status: 'jovahagyva', invoiceNo: '' });
+    /* a helyettesítő számla átveszi a sztornózott projektjeit is (közös számla esetén mindkét projekthez tartozik) */
+    if (repNo) { const rr = readAll_('finInvoice').find(y => y.no === repNo); if (rr) { const rrow = findRow_(sh, rr.id), r = readRow_('finInvoice', sh, rrow), ids = String(r.projectIds || '').split(',').filter(String);
+      [x.projectId].concat(String(x.projectIds || '').split(',')).filter(String).forEach(pid => { if (pid !== r.projectId && ids.indexOf(pid) < 0) ids.push(pid); }); r.projectIds = ids.join(','); putRow_('finInvoice', sh, r, rrow); szApplyPay_(invTargets_(r)); } }
+    szApplyPay_(invTargets_(x)); dbFlush_(); });
+  logEvent_(u, 'Számlázás', x.buyer, 'Kézi számla sztornózva: ' + x.no + (sno ? ' → sztornó számla: ' + sno : '') + (repNo ? ' · helyette: ' + repNo : '') + (x.issuer === 'ev' ? ' (Egri Ervin E.V.)' : ''));
   return Object.assign(finData_(), { original: x });
 }
 /** Díjbekérő „sztornó”: a számlázz.hu-ban törli a díjbekérőt (Agent, xmlszamladbkdel), és kikerül az appból (a projekthez újra kiállítható). */

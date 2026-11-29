@@ -903,7 +903,7 @@ ACT['sz-man-storno']=b=>{const x=((S.fin&&S.fin.invoices)||[]).find(i=>i.id===b.
     <div class="rolepick" style="flex-direction:column;align-items:flex-start;gap:8px;margin-top:10px">${rep.length?`<label><input type="radio" name="stm" value="only" checked> <b>Helyette a már rögzített ${rep.map(y=>esc(y.no)).join(', ')} az érvényes</b></label>`:`<label><input type="radio" name="stm" value="only" checked> <b>Csak sztornóztam</b> <span class="muted">– a projekt újra számlázható</span></label>`}
       <label><input type="radio" name="stm" value="new"> <b>Rögzítem a helyette kiállított új számlát</b></label></div>`,
     {submitLabel:'Sztornózás mentése',noDraft:true,submit:async fd=>{const mode=fd.get('stm');const btn=document.querySelector('#mform button[type=submit]');if(btn){btn.disabled=true;btn.textContent='Mentés…';}
-      try{const d=await call('szManualStorno',{id:x.id,stornoNo:String(fd.get('stno')||'')});closeModal();finApply(d);toast('↩️ Sztornózva: '+x.no+(rep.length&&mode!=='new'?' – érvényes: '+rep.map(y=>y.no).join(', '):''));
+      try{const d=await call('szManualStorno',{id:x.id,stornoNo:String(fd.get('stno')||''),replaceNo:mode!=='new'&&rep.length===1?rep[0].no:''});closeModal();finApply(d);toast('↩️ Sztornózva: '+x.no+(rep.length&&mode!=='new'?' – érvényes: '+rep.map(y=>y.no).join(', '):''));
         if(mode==='new'&&x.projectId)setTimeout(()=>szManualModal('project',x.projectId,x.kind==='vegszamla'?'vegszamla':'szamla'),0);}
       catch(e){handleErr(e);if(btn){btn.disabled=false;btn.textContent='Sztornózás mentése';}}}});};
 ACT['sz-storno']=b=>{const x=((S.fin&&S.fin.invoices)||[]).find(i=>i.id===b.dataset.id);if(!x)return;if(num(x.invPaid)>0||invPaidOk(x)){toast('Kifizetett számlát nem lehet sztornózni.',true);return;}
