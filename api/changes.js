@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "65bd3ca7d2",
+"at": "2026-11-29T08:09:26+02:00",
+"msg": "Add email button to post-production cards"
+},
+{
 "id": "6ecb75e13b",
 "at": "2026-11-29T08:09:17+02:00",
 "msg": "Open archived raw email or send pending notification from card"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "MNB-árfolyam: előtöltés mindhárom devizára, automatikus újrapróbálás, SOAP-tartalék, hosszabb CDN-gyorsítótár; devizánként megmaradó kézi árak; adószám feketével; kiküldött ajánlat naplósora és e-mailje egy bejegyzésben, csatolt PDF-fel"
 },
 {
-"id": "8edf205286",
-"at": "2026-11-28T14:19:45+01:00",
-"msg": "Árajánlat devizaválasztó: pénznemjelek (Ft, €, $, £)"
-},
-{
-"id": "4802956aeb",
-"at": "2026-11-28T13:19:39Z",
+"id": "c5a10341bf",
+"at": "2026-11-28T13:19:58Z",
 "msg": "Változásnapló frissítése"
 }
 ];
