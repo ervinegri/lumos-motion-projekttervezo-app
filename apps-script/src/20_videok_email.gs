@@ -1532,9 +1532,10 @@ function vidUpStart_(u, a) {
   const mime = /^[\w.+-]+\/[\w.+-]+$/.test(String(a.mime || '')) ? String(a.mime) : 'application/octet-stream';
   const root = DriveApp.getFolderById(createProjectFolder_(u, { id: pid }).folderId), folder = folderPath_(root, 'Anyagok a vágáshoz', {}), fname = uniqueName_(folder, name);
   const og = upOrigin_(a.origin), meta = { name: fname, parents: [folder.getId()], mimeType: mime, description: u.name + ' csatolta a videóhoz · ' + x.p.name + ' · ' + x.v.name };
-  const loc = upSession_(meta, mime, size, ''), dloc = og ? (() => { try { return upSession_(meta, mime, size, og); } catch (e) { return ''; } })() : '';   // tartalék (darabolós) és közvetlen munkamenet
+  let dErr = og ? '' : 'origin: ' + String(a.origin || '').slice(0, 80);
+  const loc = upSession_(meta, mime, size, ''), dloc = og ? (() => { try { return upSession_(meta, mime, size, og); } catch (e) { dErr = String(e.message || e).slice(0, 200); return ''; } })() : '';   // tartalék (darabolós) és közvetlen munkamenet
   const id = Utilities.getUuid(); C.put('vup_' + id, JSON.stringify({ loc: loc, p: pid, v: vid, name: fname, size: size, uid: u.id }), 21600);
-  return { upId: id, chunk: CUP_CHUNK, name: fname, direct: dloc };
+  return { upId: id, chunk: CUP_CHUNK, name: fname, direct: dloc, dErr: dErr };
 }
 function vidUpChunk_(u, a) {
   a = a || {}; const C = CacheService.getScriptCache(), upId = str_(a.upId, 64), raw = C.get('vup_' + upId); if (!raw) throw new Error('A feltöltés lejárt – kérlek, kezdd újra.');
