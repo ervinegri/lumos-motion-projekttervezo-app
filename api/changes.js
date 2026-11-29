@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "5036c3864a",
+"at": "2026-11-29T14:08:54+02:00",
+"msg": "Feltöltés: lépésenkénti állapot (indítás / kapcsolódás / feltöltés)"
+},
+{
 "id": "4ee28ec2f5",
 "at": "2026-11-29T14:07:14+02:00",
 "msg": "Feltöltés: látszik a sebesség és ha a tartalék (darabolós) út fut"
@@ -117,13 +122,8 @@ const ITEMS = [
 "msg": "Idővonal: a prioritás „P” jele mindig látszik"
 },
 {
-"id": "d877124a7d",
-"at": "2026-11-28T16:24:19+01:00",
-"msg": "Javítás: az idővonal prioritás-művelete az actions fájlba (betöltéskor hibát dobott)"
-},
-{
-"id": "9329c25a68",
-"at": "2026-11-28T15:22:37Z",
+"id": "9ed0f8b2a2",
+"at": "2026-11-28T15:24:28Z",
 "msg": "Változásnapló frissítése"
 }
 ];
