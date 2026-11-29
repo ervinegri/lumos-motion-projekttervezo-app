@@ -553,6 +553,7 @@ ACT['ark-tab']=b=>{const f=$('ark-frame');if(!f)return;const mb=document.querySe
 /* Küldés a kollégák saját címéről – a Beállítások panel gombjai (az ACT objektum az actions.js-ben jön létre, ezért itt) */
 ACT['dwd-save']=async b=>{const t=$('dwd-json');const v=t?t.value.trim():'';if(!v)return toast('Másold be a JSON-kulcsot.',true);b.disabled=true;try{S.dwd=await call('dwdSet',{json:v});toast('Kulcs mentve – most teszteld a kapcsolatot.');render(true);}catch(e){handleErr(e);}finally{b.disabled=false;}};
 ACT['dwd-clear']=async()=>{if(!confirm('Kikapcsolod? A levelek ezután ismét a központi fiókról mennek.'))return;try{S.dwd=await call('dwdSet',{clear:true});render(true);toast('Kikapcsolva.');}catch(e){handleErr(e);}};
+ACT['int-mail-test']=async b=>{b.disabled=true;try{const r=await call('intMailTest');if(!r.ok)toast('⚠️ A levél nem ment ki (az e-mail-küldés szünetelhet).');else toast(r.on?'✅ Elküldve '+r.to+' címre, feladó: '+r.from:'Elküldve '+r.to+' címre – a régi feladóról, mert az info@ még nincs beállítva.');}catch(e){handleErr(e);}finally{b.disabled=false;}};
 ACT['dwd-test']=async b=>{const m=($('dwd-mail')||{}).value||'';b.disabled=true;try{const r=await call('dwdTest',{email:m});toast('✅ Működik: az app küldhet '+r.email+' nevében.');}catch(e){handleErr(e);}finally{b.disabled=false;}};
 
 /* Árajánlat küldése: előbb kiválasztod a lehetőséget (kártyák), utána nyílik az árajánlat */

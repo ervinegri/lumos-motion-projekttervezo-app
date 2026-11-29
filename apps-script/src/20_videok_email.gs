@@ -1140,7 +1140,17 @@ function dwdSend_(from, to, subject, text, opts) {
   return true;
 }
 /** Beállítások: állapot / kulcs mentése / teszt (csak az ügyvezető). A kulcsot soha nem adjuk vissza. */
-function dwdStatus_() { const k = dwdKey_(); return { on: !!k, clientEmail: k ? k.client_email : '', clientId: k ? String(k.client_id || '') : '', scope: DWD_SCOPE }; }
+function intMailOn_() { try { return GmailApp.getAliases().map(x => String(x).toLowerCase()).indexOf(MAIL_INTERNAL) >= 0; } catch (e) { return false; } }
+function dwdStatus_() { const k = dwdKey_(); return { on: !!k, clientEmail: k ? k.client_email : '', clientId: k ? String(k.client_id || '') : '', scope: DWD_SCOPE, intMail: MAIL_INTERNAL, intOn: intMailOn_() }; }
+/** Próbalevél a belső feladó ellenőrzésére: az ügyvezető saját címére megy, pontosan úgy, mint egy belső értesítés. */
+function intMailTest_(u) {
+  const to = String(u.email || '').trim(); if (!to) throw new Error('A fiókodhoz nincs e-mail-cím.');
+  const on = intMailOn_(), when = Utilities.formatDate(new Date(), 'Europe/Budapest', 'yyyy.MM.dd. HH:mm:ss');
+  const html = '<p>Ez egy próbalevél a Projekttervezőből (' + when + ').</p><p>' + (on ? 'Ha a feladó <b>' + MAIL_INTERNAL + '</b>, a belső levelek beállítása rendben van.' : 'A(z) ' + MAIL_INTERNAL + ' még nincs „Küldés másként” címként beállítva, ezért a régi feladóról ment.') + '</p>';
+  const ok = gmailSend_(to, 'Próbalevél – belső feladó', 'Próbalevél a Projekttervezőből (' + when + ').', mailOptsFor_(u, html));
+  logEvent_(u, 'Belső feladó próbalevél', to, on ? MAIL_INTERNAL : 'régi feladó');
+  return { ok: ok !== false, to: to, from: on ? MAIL_INTERNAL : '', on: on };
+}
 function dwdSet_(u, a) {
   a = a || {};
   if (a.clear) { PropertiesService.getScriptProperties().deleteProperty(DWD_PROPERTY); logEvent_(u, 'Küldés a kollégák címéről', '', 'kikapcsolva'); return dwdStatus_(); }
