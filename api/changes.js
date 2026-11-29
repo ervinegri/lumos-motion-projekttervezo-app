@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e75a45bc4b",
+"at": "2026-11-29T14:28:54+02:00",
+"msg": "Az ügyfél módosításkérésének levele is „Kérlek, javítsd:” tárgyú"
+},
+{
 "id": "a89a5afbfa",
 "at": "2026-11-29T14:26:27+02:00",
 "msg": "Levél tárgya: „Kérlek, javítsd:”"
@@ -112,14 +117,9 @@ const ITEMS = [
 "msg": "Open archived raw email or send pending notification from card"
 },
 {
-"id": "316605ba77",
-"at": "2026-11-29T08:09:05+02:00",
-"msg": "Archive actual raw-material notification and expose manager-only preview"
-},
-{
-"id": "cb12dde994",
-"at": "2026-11-29T08:08:55+02:00",
-"msg": "Allow post-production transition with pending raw upload"
+"id": "ed873d8370",
+"at": "2026-11-29T06:09:12Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
