@@ -105,7 +105,7 @@ function videoReview_(u, a) {
     const vn = vShort_(v ? v.name : 'videó'), who = huFirst_(u.name) || u.name;
     /* a levél rögtön az utómunkás üzenetével kezdődik (a munka neve a tárgyban van); üzenet nélkül egy rövid sor */
     const text = (note ? note : who + ' ellenőrzésre küldte, üzenet nélkül.') + '\n\n' + url;   /* a feladó neve már a küldő (pl. „Fodor Kata · Lumos Motion”) – nem ismételjük */
-    const html = '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#202124;max-width:520px">' + (note ? '<p style="margin:0 0 16px">' + escapeHtml_(note).replace(/\n/g, '<br>') + '</p>' : '<p style="margin:0 0 16px">' + escapeHtml_(who) + ' ellenőrzésre küldte, üzenet nélkül.</p>')
+    const html = '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#202124;max-width:520px">' + (note ? '<p style="margin:0 0 16px">' + mdMail_(note) + '</p>' : '<p style="margin:0 0 16px">' + escapeHtml_(who) + ' ellenőrzésre küldte, üzenet nélkül.</p>')
       + '<p style="margin:0 0 18px"><a href="' + escapeHtml_(url) + '" style="display:inline-block;background:#1f2933;color:#fff;text-decoration:none;font-weight:bold;padding:10px 18px;border-radius:8px">▶ Megnézem</a></p></div>';
     return { text: text, html: html }; };
   if (a.noMail) return { project: projectView_(fullProject_(p), u), mail: false, name: v ? v.name : 'videó', pname: p.name, pid: pid, vid: vid, link: link };   // csoportos küldés: egy közös levél megy
@@ -124,7 +124,7 @@ function videoReviewBatch_(u, a) {
   let mail = false;
   tos.forEach(to => { const first = huFirst_(String((SIG_DEFAULTS_[to] || {}).name || ''));
   const text = 'Kedves ' + first + '!\n\n' + u.name + ' belső ellenőrzésre küldte:\n\n' + done.map(r => '• ' + r.name).join('\n') + (note ? '\n\nMegjegyzés:\n' + note : '') + '\n\nA projekt: ' + appUrl_() + '#p=' + done[0].pid + '\n\nEzt az értesítést a Lumos Motion Kft. Projekttervező szoftvere küldte.';
-  const html = '<p>Kedves ' + escapeHtml_(first) + '!</p><p><b>' + escapeHtml_(u.name) + '</b> belső ellenőrzésre küldte:</p><ul>' + done.map(r => '<li><a href="' + escapeHtml_(appUrl_() + '#p=' + r.pid + '&v=' + encodeURIComponent(r.vid)) + '">' + escapeHtml_(r.name) + '</a></li>').join('') + '</ul>' + (note ? '<p><b>Megjegyzés:</b><br>' + escapeHtml_(note).replace(/\n/g, '<br>') + '</p>' : '') + '<p><a href="' + escapeHtml_(appUrl_() + '#p=' + done[0].pid) + '">A projekt megnyitása</a></p><p style="color:#7b8794;font-size:12px;font-style:italic;margin-top:18px">Ezt az értesítést a Lumos Motion Kft. Projekttervező szoftvere küldte.</p>';
+  const html = '<p>Kedves ' + escapeHtml_(first) + '!</p><p><b>' + escapeHtml_(u.name) + '</b> belső ellenőrzésre küldte:</p><ul>' + done.map(r => '<li><a href="' + escapeHtml_(appUrl_() + '#p=' + r.pid + '&v=' + encodeURIComponent(r.vid)) + '">' + escapeHtml_(r.name) + '</a></li>').join('') + '</ul>' + (note ? '<p><b>Megjegyzés:</b><br>' + mdMail_(note) + '</p>' : '') + '<p><a href="' + escapeHtml_(appUrl_() + '#p=' + done[0].pid) + '">A projekt megnyitása</a></p><p style="color:#7b8794;font-size:12px;font-style:italic;margin-top:18px">Ezt az értesítést a Lumos Motion Kft. Projekttervező szoftvere küldte.</p>';
   try { if (gmailSend_(to, 'Ellenőrizd: ' + done.length + ' videó · ' + pn, text, mailOptsFor_(u, html))) mail = true; } catch (e) { Logger.log('Ellenőrzés e-mail hiba: ' + e); } });
   return { projects: Object.keys(projects).map(k => projects[k]), mail: mail, n: done.length };
 }
@@ -155,7 +155,7 @@ function videoComment_(u, a) {
     const to = own ? String(v.rvTo || '').trim() : c ? String(c.email || '').trim() : '';
     if (to && to.toLowerCase() !== String(u.email || '').toLowerCase()) { const url = appUrl_() + '#p=' + pid + '&v=' + encodeURIComponent(vid), tl = ts !== '' ? ' [' + Math.floor(ts / 60) + ':' + ('0' + ts % 60).slice(-2) + ']' : '';
       gmailSend_(to, (appr ? '✅ Jóváhagyva: ' : 'Hozzászólás: ') + vShort_(v.name) + ' · ' + p.name, u.name + (appr ? ' jóváhagyta' : ' hozzászólt') + (vShort_(v.name) !== v.name ? ': ' + v.name : '') + '\n\n' + tl.trim() + (tl ? ' ' : '') + pinStrip_(t) + '\n\n' + url,
-        Object.assign(mailOptsFor_(u, '<p><b>' + escapeHtml_(u.name) + '</b>' + (appr ? ' jóváhagyta' : ' hozzászólt') + (vShort_(v.name) !== v.name ? ': <b>' + escapeHtml_(v.name) + '</b>' : '') + '</p><p style="padding:10px 12px;background:#f3f6fb;border-left:4px solid #2f6fdf">' + (tl ? '<b>' + escapeHtml_(tl.trim()) + '</b> ' : '') + escapeHtml_(pinStrip_(t)).replace(/\n/g, '<br>') + '</p><p><a href="' + escapeHtml_(url) + '">A videó megnyitása</a></p>'), { __nk: 'vidCm' })); } } catch (e) { Logger.log('Hozzászólás e-mail hiba: ' + e); }
+        Object.assign(mailOptsFor_(u, '<p><b>' + escapeHtml_(u.name) + '</b>' + (appr ? ' jóváhagyta' : ' hozzászólt') + (vShort_(v.name) !== v.name ? ': <b>' + escapeHtml_(v.name) + '</b>' : '') + '</p><p style="padding:10px 12px;background:#f3f6fb;border-left:4px solid #2f6fdf">' + (tl ? '<b>' + escapeHtml_(tl.trim()) + '</b> ' : '') + mdMail_(pinStrip_(t)) + '</p><p><a href="' + escapeHtml_(url) + '">A videó megnyitása</a></p>'), { __nk: 'vidCm' })); } } catch (e) { Logger.log('Hozzászólás e-mail hiba: ' + e); }
   logEvent_(u, 'Videó hozzászólás', p.name, v.name);
   return { project: projectView_(fullProject_(p), u) };
 }
@@ -616,7 +616,7 @@ function clientDecide_(t, d, fb, vid) { PAID_Q_ = false;
       if (!ok) { try { const c = readAll_('crewAssign').some(z => z.projectId === r.p.id && z.crewId === r.v.editor) ? readAll_('crew').find(x => x.id === r.v.editor) : null, em = c && String(c.email || '').trim(), fn = c ? huFirst_(String(c.name || '')) : '';   // a vágó is megkapja (ügyfél említése nélkül)
         if (em && /@/.test(em) && em.toLowerCase() !== String(o.s).trim().toLowerCase()) { const fbc = pinStrip_(fb);
           const h2 = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55;color:#202124"><p style="margin:0 0 12px">Kedves ' + escapeHtml_(fn || 'Kolléga') + '!</p><p style="margin:0 0 14px"><b>Módosítást kértek</b> a videón.</p>'
-            + '<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 16px"><tr><td style="background:#fff4f2;border-left:4px solid #d93025;padding:12px 16px;border-radius:0 8px 8px 0">' + (fbc ? '<div style="font-size:14px;color:#202124"><span style="font-size:12px;color:#6b7680">A kért módosítás:</span><br>' + escapeHtml_(fbc).replace(/\n/g, '<br>') + '</div>' : '<span style="color:#6b7680">(üzenet nélkül)</span>') + '</td></tr></table>'
+            + '<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 16px"><tr><td style="background:#fff4f2;border-left:4px solid #d93025;padding:12px 16px;border-radius:0 8px 8px 0">' + (fbc ? '<div style="font-size:14px;color:#202124"><span style="font-size:12px;color:#6b7680">A kért módosítás:</span><br>' + mdMail_(fbc) + '</div>' : '<span style="color:#6b7680">(üzenet nélkül)</span>') + '</td></tr></table>'
             + '<p style="margin:22px 0 0;font-size:12px;color:#80868b;font-style:italic">Ezt az értesítést a Lumos Motion Kft. Projekttervező szoftvere küldte.</p></div>';
           gmailSend_(em, 'Kérlek, javítsd: ' + vShort_(r.v.name) + ' · ' + r.p.name, 'Kedves ' + (fn || 'Kolléga') + '!\n\nMódosítást kértek a videón.' + (fbc ? '\n\nA kért módosítás:\n' + fbc : ''), { htmlBody: h2, name: 'Lumos Motion Projekttervező', __nk: 'vidMod' }); } } catch (e) { Logger.log('Vágó értesítés (módosítás): ' + e); } } } } catch (e) { Logger.log('Ügyfél-döntés értesítés: ' + e); }
   clientSummary_(o, t);   // ha minden videóról döntött: visszaigazoló összefoglaló az ügyfélnek
@@ -643,7 +643,7 @@ function clientSummary_(o, t) {
     const next = nMod ? 'A kért módosításokon dolgozunk, és szólunk, amint elkészültek.' : 'Köszönjük a jóváhagyást!';
     const box = r => '<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 10px;width:100%;max-width:560px"><tr><td style="background:' + (r.ok ? '#eaf7ef;border-left:4px solid #2e9e62' : '#fff4f2;border-left:4px solid #d93025') + ';padding:12px 16px;border-radius:0 8px 8px 0">'
       + '<div style="font-size:15px;font-weight:bold;color:' + (r.ok ? '#1e7a46' : '#b3261e') + '">' + (r.ok ? '✓ ' : '✎ ') + escapeHtml_(r.v.name) + '</div><div style="font-size:13px;color:#4a5866;margin-top:3px">' + (r.ok ? 'Jóváhagyva' : 'Módosítást kértél') + '</div>'
-      + (r.msg ? '<div style="font-size:14px;color:#202124;margin-top:10px;padding-top:10px;border-top:1px solid ' + (r.ok ? '#cfe9d9' : '#f3d0cb') + '"><span style="font-size:12px;color:#6b7680">Az üzeneted:</span><br>' + escapeHtml_(r.msg).replace(/\n/g, '<br>') + '</div>' : '') + '</td></tr></table>';
+      + (r.msg ? '<div style="font-size:14px;color:#202124;margin-top:10px;padding-top:10px;border-top:1px solid ' + (r.ok ? '#cfe9d9' : '#f3d0cb') + '"><span style="font-size:12px;color:#6b7680">Az üzeneted:</span><br>' + mdMail_(r.msg) + '</div>' : '') + '</td></tr></table>';
     const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55;color:#202124"><p style="margin:0 0 12px">Kedves ' + escapeHtml_(nm) + '!</p><p style="margin:0 0 14px">' + escapeHtml_(lead) + '</p>'
       + rows.map(box).join('')   /* a projekt neve a tárgyban van */
       + '<p style="margin:16px 0 14px">' + escapeHtml_(next) + '</p><p style="margin:0">A videókat itt bármikor visszanézheted: <a href="' + escapeHtml_(url) + '">jóváhagyó oldal</a></p>'
@@ -660,7 +660,7 @@ const vShort_ = n => String(n || '').replace(/\s*\([^)]*\)/g, '').replace(/\s+/g
 /** Egyszerű, telefonon is áttekinthető értesítés: egy rövid mondat, opcionális kiemelt doboz, egy gomb. */
 function mailCard_(first, line, box, btnUrl, btnLabel, boxColor) {
   return '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#202124;max-width:520px">' + (first ? '<p style="margin:0 0 10px">Kedves ' + escapeHtml_(first) + '!</p>' : '') + '<p style="margin:0 0 14px">' + line + '</p>'
-    + (box ? '<p style="margin:0 0 16px;padding:10px 12px;background:' + (boxColor || '#f3f6fb') + ';border-radius:8px;font-size:14px">' + escapeHtml_(box).replace(/\n/g, '<br>') + '</p>' : '')
+    + (box ? '<p style="margin:0 0 16px;padding:10px 12px;background:' + (boxColor || '#f3f6fb') + ';border-radius:8px;font-size:14px">' + mdMail_(box) + '</p>' : '')
     + '<p style="margin:0 0 18px"><a href="' + escapeHtml_(btnUrl) + '" style="display:inline-block;background:#1f2933;color:#fff;text-decoration:none;font-weight:bold;padding:10px 18px;border-radius:8px">' + escapeHtml_(btnLabel) + '</a></p></div>';
 }
 let FB_MAIL_ = null;
@@ -851,7 +851,7 @@ function videoSet_(u, a) {
   if (FB_MAIL_) { const fm = FB_MAIL_; FB_MAIL_ = null; try { const c = readAll_('crew').find(x => x.id === fm.v.editor), em = c && String(c.email || '').trim();
     if (em) { const url = appUrl_() + '#p=' + pid + '&v=' + encodeURIComponent(fm.v.id), first = huFirst_(String(c.name || ''));
       gmailSend_(em, 'Kérlek, javítsd: ' + vShort_(fm.v.name) + ' · ' + p.name, 'Kedves ' + first + '!\n\n' + fm.by + ' átnézte, és módosítást kér' + (vShort_(fm.v.name) !== fm.v.name ? ': ' + fm.v.name : '.') + (fm.v.fb ? '\n\n' + pinStrip_(fm.v.fb) : '') + '\n\n' + url,
-        { htmlBody: '<p>Kedves ' + escapeHtml_(first) + '!</p><p><b>' + escapeHtml_(fm.by) + '</b> átnézte, és módosítást kér' + (vShort_(fm.v.name) !== fm.v.name ? ': <b>' + escapeHtml_(fm.v.name) + '</b>' : '.') + '</p>' + (fm.v.fb ? '<p style="padding:10px 12px;background:#fff4f2;border-left:4px solid #d93025">' + escapeHtml_(pinStrip_(fm.v.fb)).replace(/\n/g, '<br>') + '</p>' : '') + '<p><a href="' + escapeHtml_(url) + '">A videó megnyitása</a></p>', name: 'Lumos Motion Projekttervező', __nk: 'vidMod' }); } } catch (e) { Logger.log('Visszadobás e-mail hiba: ' + e); } }
+        { htmlBody: '<p>Kedves ' + escapeHtml_(first) + '!</p><p><b>' + escapeHtml_(fm.by) + '</b> átnézte, és módosítást kér' + (vShort_(fm.v.name) !== fm.v.name ? ': <b>' + escapeHtml_(fm.v.name) + '</b>' : '.') + '</p>' + (fm.v.fb ? '<p style="padding:10px 12px;background:#fff4f2;border-left:4px solid #d93025">' + mdMail_(pinStrip_(fm.v.fb)) + '</p>' : '') + '<p><a href="' + escapeHtml_(url) + '">A videó megnyitása</a></p>', name: 'Lumos Motion Projekttervező', __nk: 'vidMod' }); } } catch (e) { Logger.log('Visszadobás e-mail hiba: ' + e); } }
   return Object.assign({ project: projectView_(fullProject_(p), u) }, APPR_NOTE_OK_ ? { apprNote: true } : {});
 }
 function projectView_(p, u) {
@@ -1051,6 +1051,9 @@ function internalFrom_(opts, own) {
     const al = GmailApp.getAliases().map(x => String(x).toLowerCase());
     if (al.indexOf(MAIL_INTERNAL) < 0) return;   // még nincs beállítva: marad a megszokott feladó
     opts.from = MAIL_INTERNAL; delete opts.__dwd;
+    /* ha be van állítva a domainszintű megbízás, egyenesen az info@ postafiókjából megy – így az info@ Elküldött mappájában is ott van;
+       ha az info@ nem önálló postafiók (pl. csoport) vagy hibázik, a fenti „Küldés másként” úton megy (a hibát 6 órára megjegyezzük) */
+    try { if (dwdOn_() && !CacheService.getScriptCache().get('dwdfail:' + MAIL_INTERNAL)) opts.__dwd = MAIL_INTERNAL; } catch (e) {}
   } catch (e) {}
 }
 function gmailSend_(to, subject, text, opts, cat) {
@@ -1092,7 +1095,7 @@ function sendAs_(to, subject, text, opts) {
       if (auto || g === 'burst') return false;
       throw new Error('Ugyanez a levél ugyanennek a címzettnek az elmúlt 15 percben már kiment – nem küldtük el újra.'); } }
   const dwd = opts.__dwd; delete opts.__dwd; delete opts.__actor;
-  if (dwd && !opts.inlineImages) { try { dwdSend_(dwd, to, subject, text, opts); return true; } catch (e) { Logger.log('Domainszintű küldés sikertelen (' + dwd + '), a központi fiókról megy: ' + e); } }
+  if (dwd && !opts.inlineImages) { try { dwdSend_(dwd, to, subject, text, opts); return true; } catch (e) { Logger.log('Domainszintű küldés sikertelen (' + dwd + '), a központi fiókról megy: ' + e); try { CacheService.getScriptCache().put('dwdfail:' + String(dwd).toLowerCase(), '1', 21600); } catch (_) {} } }
   GmailApp.sendEmail(to, subject, text, opts); return true;
 }
 
@@ -1255,7 +1258,7 @@ function crewFinalBuild_(p, m, lead, link, changed, cm, u) {
   const note = String(cm.note || '').trim(), first = huFirst_(String(m.name));
   const text = ['Kedves ' + first + ',', '', intro].concat(note ? ['', note] : []).concat([''])   // megszólítás → bevezető → megjegyzés → beosztás   // a megjegyzés rögtön a megszólítás után
     .concat(rows.map(r => /\n/.test(String(r[1])) ? r[0] + ':\n  • ' + String(r[1]).replace(/\n/g, '\n  • ') : r[0] + ': ' + r[1])).concat(link ? ['', 'Részletek a naptárbejegyzésben: ' + link] : []).concat(['', sigText]).join('\n');
-  const html = '<p>Kedves ' + escapeHtml_(first) + ',</p><p>' + escapeHtml_(intro).replace(/\n/g, '<br>') + '</p>' + (note ? '<p>' + escapeHtml_(note).replace(/\n/g, '<br>') + '</p>' : '') + '<table cellpadding="4" style="border-collapse:collapse">'
+  const html = '<p>Kedves ' + escapeHtml_(first) + ',</p><p>' + escapeHtml_(intro).replace(/\n/g, '<br>') + '</p>' + (note ? '<p>' + mdMail_(note) + '</p>' : '') + '<table cellpadding="4" style="border-collapse:collapse">'
     + rows.map(r => '<tr><td style="color:#555;vertical-align:top">' + escapeHtml_(r[0]) + '</td><td><b>' + escapeHtml_(r[1]).replace(/\n/g, '<br>') + '</b></td></tr>').join('') + '</table>'   // több tétel: soronként
     + (link ? '<p><a href="' + link + '">Részletek a naptárbejegyzésben</a></p>' : '') + sigHtml;
   const subj = cm.subject || ((changed ? 'Módosult beosztás: ' : 'Beosztás: ') + p.name + ' – ' + range);
@@ -1408,7 +1411,7 @@ function postNoteAct_(u, a) {
     if (to.length) {
       const head = act === 'add' ? u.name + ' új ' + LBL + '-instrukciót írt' : u.name + ' hozzászólt egy ' + LBL + '-instrukcióhoz', tt = act === 'add' ? plain(t) : t, nt = plain(note.t), body = act === 'add' ? tt : tt + '\n\n(Az instrukció: ' + nt + ')';
       gmailSend_(to.join(','), (act === 'add' ? (kind === 'crew' ? 'Stáb-instrukció: ' : 'Utómunka-instrukció: ') : 'Hozzászólás az instrukcióhoz: ') + pn, head + '\n\n' + body + '\n\n' + url,   /* a projekt neve a tárgyban van – a levélben nem ismételjük */
-        mailOptsFor_(u, '<p><b>' + escapeHtml_(head) + '</b></p><p style="padding:10px 12px;background:#fff7e0;border-left:4px solid #e0a800">' + escapeHtml_(tt).replace(/\n/g, '<br>') + '</p>' + (act === 'comment' ? '<p style="color:#666;font-size:13px">Az instrukció: ' + escapeHtml_(nt).replace(/\n/g, '<br>') + '</p>' : '') + '<p><a href="' + escapeHtml_(url) + '">A projekt megnyitása</a></p>'));
+        mailOptsFor_(u, '<p><b>' + escapeHtml_(head) + '</b></p><p style="padding:10px 12px;background:#fff7e0;border-left:4px solid #e0a800">' + mdMail_(tt) + '</p>' + (act === 'comment' ? '<p style="color:#666;font-size:13px">Az instrukció: ' + mdMail_(nt) + '</p>' : '') + '<p><a href="' + escapeHtml_(url) + '">A projekt megnyitása</a></p>'));
     }
   } catch (e) { Logger.log('Instrukció e-mail: ' + e); }
   logEvent_(u, kind === 'crew' ? 'Stáb-instrukció' : 'Utómunka-instrukció', x.p.name, { add: 'új', comment: 'hozzászólás', done: a.done ? 'kész' : 'visszavonva', del: 'törölve' }[act] || act);
