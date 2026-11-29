@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ab1462e5ee",
+"at": "2026-11-29T21:10:22+02:00",
+"msg": "Kanban-kártya: „▶️ Videó megtekintése” gomb az ellenőrzésre küldött, leadott és jóváhagyott videóknál (lezárt projektben is)"
+},
+{
 "id": "a81187a4c1",
 "at": "2026-11-29T21:07:59+02:00",
 "msg": "Szerződés-tábla: azonos szerződés-állapotú projektek (pl. mind „Nem kell”) egy kártyán; a jelölés mindegyikre vonatkozik"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Szakember-kártya: dátum nélkül"
 },
 {
-"id": "ba68c4a091",
-"at": "2026-11-29T15:33:43+02:00",
-"msg": "Szakember-kártya: „Az ügyfél jóváhagyta” csak ügyféljóváhagyásnál; a háttér rögzíti, ki hagyta jóvá (okBy)"
-},
-{
-"id": "ebc02aa030",
-"at": "2026-11-29T13:32:06Z",
+"id": "73e7d05915",
+"at": "2026-11-29T13:33:53Z",
 "msg": "Változásnapló frissítése"
 }
 ];
