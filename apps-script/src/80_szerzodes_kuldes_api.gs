@@ -34,6 +34,30 @@ const FRONTEND_LABEL = FRONTEND_URL.replace(/^https?:\/\//, '').replace(/\/$/, '
 function rawMark_(u, a) { a = a || {}; const id = str_(a.projectId, 64), on = a.on !== false; let name = '';
   withLock_(() => { const sh = sheetFor_('projects'), row = findRow_(sh, id); if (!row) throw new Error('A projekt nem található.'); const p = readRow_('projects', sh, row); name = p.name; p.rawSentAt = on ? today_() : ''; putRow_('projects', sh, p, row); dataBump_(); dbFlush_(); });
   logEvent_(u, on ? 'Nyersanyag feltöltve – kipipálva' : 'Nyersanyag kipipálás visszavonva', name, ''); return { rawSentAt: on ? today_() : '' }; }
+/** Archived notification or exact historical sent-message match. */
+function rawMailGet_(u, a) {
+  const id = str_(a && a.projectId, 64), sh = sheetFor_('projects'), row = findRow_(sh,id);
+  if (!row) throw new Error('A projekt nem található.');
+  const p = readRow_('projects',sh,row), props = PropertiesService.getScriptProperties(), key = 'rawMail:'+id;
+  const saved = props.getProperty(key); if (saved) return JSON.parse(saved);
+  if (!p.rawSentAt) return null;
+  const subject = subj_('Nyersanyag feltöltve – '+p.name);
+  const day = String(p.rawSentAt).slice(0,10);
+  const q = 'in:sent subject:"Nyersanyag feltöltve" after:'+day.replace(/-/g,'/');
+  const crew = byId_(readAll_('crew'));
+  let assigned = p.crew || []; if (typeof assigned === 'string') { try { assigned = JSON.parse(assigned); } catch(e) { assigned=[]; } }
+  const emails = (Array.isArray(assigned)?assigned:[]).filter(x=>x.role==='Vágó').map(x=>String((crew[x.crewId]||{}).email||'').toLowerCase()).filter(Boolean);
+  const hits=[];
+  GmailApp.search(q,0,100).forEach(t=>t.getMessages().forEach(m=>{
+    if (m.getSubject()!==subject) return;
+    if (Utilities.formatDate(m.getDate(),'Europe/Budapest','yyyy-MM-dd')!==day) return;
+    const to=m.getTo(), addresses=(to.toLowerCase().match(/[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9.-]+\.[a-z]{2,}/g)||[]);
+    if (!emails.length || !emails.some(e=>addresses.indexOf(e)>=0)) return;
+    hits.push({to:[to],subject:m.getSubject(),text:m.getPlainBody(),at:m.getDate().toISOString()});
+  }));
+  if(hits.length!==1) return null;
+  return hits[0];
+}
 function rawNotify_(u, a) {
   a = a || {};
   const sh = sheetFor_('projects'), row = findRow_(sh, str_(a.projectId, 64)); if (!row) throw new Error('A projekt nem található.');
@@ -517,7 +541,7 @@ function rpcInner_(token, name, arg) {
     case 'decideBudgetChange': adminOnly(); return decideBudgetChange_(u, arg);
     case 'saveProject': canEdit(); return projectView_(saveProject_(u, arg), u);
     case 'rawNotify': canEdit(); return rawNotify_(u, arg);
-    case 'rawMailGet': canEdit(); return JSON.parse(PropertiesService.getScriptProperties().getProperty('rawMail:'+str_(arg.projectId,64))||'null');
+    case 'rawMailGet': canEdit(); return rawMailGet_(u,arg);
     case 'rawMark': canEdit(); return rawMark_(u, arg);
     case 'crewDeliver': return crewDeliver_(u, arg);
     case 'videoSet': return videoSet_(u, arg);
