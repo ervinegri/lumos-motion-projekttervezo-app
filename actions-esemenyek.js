@@ -190,6 +190,7 @@ const ACT={
     if(closing||(v!=='helyszin'&&d.status!==v&&!d.siteOk&&!editOnly(d))){siteModal(go,closing);return;}   // a helyszíni beszámoló csak a Helyszíni munka kipipálásakor jön fel; a „Kész” lezárásnál a díjcsökkentés miatt   // előbb a helyszíni beszámoló
     go();},
   'site-report':()=>siteModal(null),
+  'raw-mail-card':async b=>{const p=projById(b.dataset.pid);if(!p||ro())return;try{const m=await call('rawMailGet',{projectId:p.id});if(!m){if(!p.rawSentAt){rawMailModal(null,p);return;}openModal('Kiküldött e-mail','<p>A korábbi levél az e-mail-fiók Elküldött mappájában kereshető.</p>',{cancelLabel:'Bezárás'});return;}openModal('Kiküldött e-mail',`<p><b>Címzett:</b> ${esc(m.to.join(', '))}<br><b>Tárgy:</b> ${esc(m.subject)}<br><b>Küldés:</b> ${esc(m.at)}</p><div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(m.text)}</div>`,{cancelLabel:'Bezárás'});}catch(e){handleErr(e);}},
   'step-done':b=>{const d=S.draft;if(!d||ro()||d.status==='atadva')return;const v=b.dataset.v,set=new Set(String(d.stepsDone||'').split(',').filter(Boolean)),on=!set.has(v);
     if(!on){toast('A kipipált lépés nem vonható vissza.',true);return;}
     const ORD=['tervezes','helyszin','utomunka','jovahagyas'],ix=ORD.indexOf(v);
