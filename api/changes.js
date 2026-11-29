@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a89a5afbfa",
+"at": "2026-11-29T14:26:27+02:00",
+"msg": "Levél tárgya: „Kérlek, javítsd:”"
+},
+{
 "id": "60c796719e",
 "at": "2026-11-29T14:23:42+02:00",
 "msg": "Hozzászólás-szövegdoboz: a félkövér, dőlt, aláhúzott, áthúzott és színes szöveg írás közben is látszik; levél tárgya: „Javítani kell:”"
@@ -115,16 +120,6 @@ const ITEMS = [
 "id": "cb12dde994",
 "at": "2026-11-29T08:08:55+02:00",
 "msg": "Allow post-production transition with pending raw upload"
-},
-{
-"id": "dc795ed5ea",
-"at": "2026-11-28T16:42:58+01:00",
-"msg": "Idővonal: a „Jóváhagyásra vár” sor olyan vékony, mint a vágók névsorai"
-},
-{
-"id": "dc44695060",
-"at": "2026-11-28T15:39:10Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
