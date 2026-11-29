@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "2692cab325",
+"at": "2026-11-29T14:10:01+02:00",
+"msg": "Feltöltés: a tartalék út okának kiírása (hibakereséshez)"
+},
+{
 "id": "5036c3864a",
 "at": "2026-11-29T14:08:54+02:00",
 "msg": "Feltöltés: lépésenkénti állapot (indítás / kapcsolódás / feltöltés)"
@@ -117,13 +122,8 @@ const ITEMS = [
 "msg": "Idővonal: a prioritás jele a forgatási sávhoz csatolt vágási sávon is látszik"
 },
 {
-"id": "bd64b60857",
-"at": "2026-11-28T16:25:22+01:00",
-"msg": "Idővonal: a prioritás „P” jele mindig látszik"
-},
-{
-"id": "9ed0f8b2a2",
-"at": "2026-11-28T15:24:28Z",
+"id": "b1c01e1d95",
+"at": "2026-11-28T15:25:30Z",
 "msg": "Változásnapló frissítése"
 }
 ];
