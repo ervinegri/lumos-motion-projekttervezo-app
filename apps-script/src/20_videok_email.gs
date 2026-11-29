@@ -581,7 +581,7 @@ function clientPreview_(u, a) {
 function clientFirst_(p, em) { em = String(em || '').trim().toLowerCase(); const cn = String(p && p.contactName || '').trim();
   if (cn && (!em || String(p.contactEmail || '').trim().toLowerCase() === em)) return huFirst_(cn);
   const lp = em.split('@')[0].split(/[._-]/)[0]; return lp ? lp.charAt(0).toUpperCase() + lp.slice(1) : 'Ügyfél'; }
-let PAID_Q_ = false;
+let PAID_Q_ = false, PAID_N_ = 0;
 function clientDecide_(t, d, fb, vid) { PAID_Q_ = false;
   if (clientTokenRead_(t).pv) throw new Error('Ez csak előnézet – itt a gombok nem küldenek semmit.');
   const o = clientTokenRead_(t); if (o.vs && o.vs.length > 1) { vid = str_(vid, 40); if (o.vs.indexOf(vid) < 0) throw new Error('Válaszd ki a videót.'); o.v = vid; }   // közös link: a kiválasztott videóról dönt
@@ -596,7 +596,7 @@ function clientDecide_(t, d, fb, vid) { PAID_Q_ = false;
       v.cm = (v.cm || []).concat([{ by: who.name, at: now_(), t: v.k === 'foto' ? '✅ Jóváhagyta a fotókat' : '✅ Jóváhagyta a videót', ts: '' }]).slice(-100); p.videos = JSON.stringify(vids); putRow_('projects', sh, p, row); dataBump_(); dbFlush_(); });   // a hozzászólásoknál is látszik a jóváhagyás
     if (fb) withLock_(() => { const sh = sheetFor_('projects'), row = findRow_(sh, o.p); if (!row) return; const p = readRow_('projects', sh, row), vids = parseVideos_(p.videos), v = vids.find(x => x.id === o.v); if (!v) return;
       v.cm = (v.cm || []).concat([{ by: who.name, at: now_(), t: '💬 ' + fb, ts: '' }]).slice(-100); p.videos = JSON.stringify(vids); putRow_('projects', sh, p, row); dataBump_(); dbFlush_(); }); }   // jóváhagyáshoz írt üzenet
-  else if (d === 'mod') { if (!fb.length) throw new Error('Írd le röviden, mit módosítsunk.'); PAID_Q_ = vidClientRounds_(r.v) >= 2; videoSet_(who, { projectId: o.p, id: o.v, st: 'vagas', fb: fb });
+  else if (d === 'mod') { if (!fb.length) throw new Error('Írd le röviden, mit módosítsunk.'); const nR_ = vidClientRounds_(r.v); PAID_Q_ = nR_ >= 2; PAID_N_ = nR_ + 1; videoSet_(who, { projectId: o.p, id: o.v, st: 'vagas', fb: fb });
     if (PAID_Q_) withLock_(() => { const sh = sheetFor_('projects'), row = findRow_(sh, o.p); if (!row) return; const p = readRow_('projects', sh, row), vids = parseVideos_(p.videos), v = vids.find(x => x.id === o.v); if (!v) return;   /* 3. kör: fizetős – árajánlatig zárolva */
       v.pq = 'wait'; v.pqAt = now_(); v.pqSent = ''; v.pqOk = ''; v.pqReq = fb; v.cm = (v.cm || []).concat([{ by: 'Rendszer', at: now_(), t: '💰 Fizetős javítás – árajánlatra vár. A javítás az árajánlat elfogadása után indulhat.', ts: '' }]).slice(-100); p.videos = JSON.stringify(vids); putRow_('projects', sh, p, row); dataBump_(); dbFlush_(); }); }
   else throw new Error('Ismeretlen döntés.');
@@ -611,9 +611,10 @@ function clientDecide_(t, d, fb, vid) { PAID_Q_ = false;
       const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55;color:#202124">'
         + '<div style="font-size:16px;font-weight:bold;color:' + (ok ? '#1e7a46' : '#b3261e') + ';margin:0 0 8px">' + (ok ? '✓ ' : '✎ ') + escapeHtml_(r.v.name) + '</div>'
         + (msg ? '<div style="background:' + (ok ? '#eaf7ef;border-left:4px solid #2e9e62' : '#fff4f2;border-left:4px solid #d93025') + ';padding:12px 16px;border-radius:0 8px 8px 0;margin:0 0 16px;white-space:pre-wrap">' + mdMail_(msg) + '</div>' : '<p style="margin:0 0 16px;color:#4a5866">' + (ok ? 'Az ügyfél jóváhagyta, megjegyzés nélkül.' : 'Az ügyfél módosítást kért (üzenet nélkül).') + '</p>')
+        + (PAID_Q_ ? '<div style="background:#fff8e1;border:1px solid #f0d48a;border-radius:8px;padding:10px 14px;margin:0 0 16px">💰 <b>Ez már a ' + (vidClientRounds_(r.v)) + '. javítási kör</b>, ami nem része a csomagnak – az ügyfélnek azt írtuk, hogy hamarosan jelentkezünk az ajánlattal.<br>Teendő: nyisd meg a videót, és kattints a <b>„📄 Árajánlat készítése és küldése”</b> gombra. A vágó csak az árajánlat elfogadása után kap értesítést.</div>' : '')
         + '<a href="' + escapeHtml_(url) + '" style="display:inline-block;background:#1d2a38;color:#fff;text-decoration:none;padding:9px 18px;border-radius:8px;font-weight:bold">▶ Megnyitás</a></div>';
       gmailSend_(o.s, subj, (ok ? '✓ ' : '✎ ') + r.v.name + '\n\n' + (msg || (ok ? 'Jóváhagyva, megjegyzés nélkül.' : 'Módosítást kért (üzenet nélkül).')) + '\n\n' + url, { htmlBody: html, name: 'Lumos Motion Projekttervező' }); 
-      if (!ok) { try { const c = readAll_('crewAssign').some(z => z.projectId === r.p.id && z.crewId === r.v.editor) ? readAll_('crew').find(x => x.id === r.v.editor) : null, em = c && String(c.email || '').trim(), fn = c ? huFirst_(String(c.name || '')) : '';   // a vágó is megkapja (ügyfél említése nélkül)
+      if (!ok && !PAID_Q_) { try { const c = readAll_('crewAssign').some(z => z.projectId === r.p.id && z.crewId === r.v.editor) ? readAll_('crew').find(x => x.id === r.v.editor) : null, em = c && String(c.email || '').trim(), fn = c ? huFirst_(String(c.name || '')) : '';   // a vágó is megkapja (ügyfél említése nélkül)
         if (em && /@/.test(em) && em.toLowerCase() !== String(o.s).trim().toLowerCase()) { const fbc = pinStrip_(fb);
           const h2 = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55;color:#202124"><p style="margin:0 0 12px">Kedves ' + escapeHtml_(fn || 'Kolléga') + '!</p><p style="margin:0 0 14px"><b>Módosítást kértek</b> a videón.</p>'
             + '<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 16px"><tr><td style="background:#fff4f2;border-left:4px solid #d93025;padding:12px 16px;border-radius:0 8px 8px 0">' + (fbc ? '<div style="font-size:14px;color:#202124"><span style="font-size:12px;color:#6b7680">A kért módosítás:</span><br>' + mdMail_(fbc) + '</div>' : '<span style="color:#6b7680">(üzenet nélkül)</span>') + '</td></tr></table>'
