@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ef6d85d31f",
+"at": "2026-11-29T13:51:03+02:00",
+"msg": "Belső ellenőrzésre váró videók: jelölés a projekt sorában, a fül piros számára kattintva a lista odaugrik"
+},
+{
 "id": "47d63569f4",
 "at": "2026-11-29T13:44:27+02:00",
 "msg": "Szerződések (keretszerződés is) mindig a küldő saját címéről, minden más belső levél az info@-ról"
@@ -120,11 +125,6 @@ const ITEMS = [
 "id": "ce77fc8861",
 "at": "2026-11-28T16:17:52+01:00",
 "msg": "Újdonságok: utómunka-prioritás, hozzászólás-formázás"
-},
-{
-"id": "00e05bf29c",
-"at": "2026-11-28T16:15:45+01:00",
-"msg": "Utómunka-prioritás (1/2/3): jelvény a kártyán, állítás a kártyán és a videóablakban, rendezés prioritás szerint"
 }
 ];
 const allowed = require('./_auth.js');
