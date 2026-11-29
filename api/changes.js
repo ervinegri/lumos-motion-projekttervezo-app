@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "cea29c979a",
+"at": "2026-11-29T20:57:26+02:00",
+"msg": "Kézi számla sztornója: a helyettesítő számla átveszi a sztornózott összes projektjét (közös számlánál)"
+},
+{
 "id": "8c34cf20c8",
 "at": "2026-11-29T20:53:29+02:00",
 "msg": "Máshol (pl. Egri Ervin E.V.) kiállított számla sztornója: Opciók → Sztornó; a helyette rögzített számla lesz az érvényes, vagy rögzíthető az új"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "f5b113197b",
 "at": "2026-11-29T14:50:58+02:00",
 "msg": "Hozzászólás: formázott szerkesztő (mint a jóváhagyó oldalon), az időkódok kék címkék; bezáráskor nem küldi el a beírt szöveget (piszkozat marad)"
-},
-{
-"id": "a661551640",
-"at": "2026-11-29T14:41:56+02:00",
-"msg": "Nyersanyag „E-mail” gomb: megmutatja a kiküldött levelet; kézi kipipálásnál ezt mondja, és innen elküldhető a levél a vágónak; javított keresés a régi leveleknél"
 }
 ];
 const allowed = require('./_auth.js');
