@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "47d63569f4",
+"at": "2026-11-29T13:44:27+02:00",
+"msg": "Szerződések (keretszerződés is) mindig a küldő saját címéről, minden más belső levél az info@-ról"
+},
+{
 "id": "a8b9e96aaf",
 "at": "2026-11-29T13:39:26+02:00",
 "msg": "Belső levelek: a nyersanyag-feltöltés és a videóleadás értesítője is az info@ címről"
@@ -120,11 +125,6 @@ const ITEMS = [
 "id": "00e05bf29c",
 "at": "2026-11-28T16:15:45+01:00",
 "msg": "Utómunka-prioritás (1/2/3): jelvény a kártyán, állítás a kártyán és a videóablakban, rendezés prioritás szerint"
-},
-{
-"id": "2245335c68",
-"at": "2026-11-28T15:52:33+01:00",
-"msg": "Videó-ablak: verziónevek az ügyfél szemszögéből (Belső / v1 / Revision), formázó sáv a jóváhagyó oldallal egyező megjelenéssel a szövegdoboz felett, Hozzászólások + verzióváltó a cím sorában, minden szélességen teljes kijelzős"
 }
 ];
 const allowed = require('./_auth.js');
