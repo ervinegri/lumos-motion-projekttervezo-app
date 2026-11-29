@@ -47,6 +47,7 @@ function rawNotify_(u, a) {
   sendAs_(to.join(','), subj_('Nyersanyag feltöltve – ' + p.name), text + (sig ? '\n\n' + sig.text : ''), opts);
   logEvent_(u, 'Nyersanyag feltöltve', p.name, 'E-mail a vágónak: ' + to.join(', ') + (link ? ' · ' + link : ''));
   try { if (!p.rawSentAt) { withLock_(() => { const sh2 = sheetFor_('projects'), r2 = findRow_(sh2, p.id); if (!r2) return; const q = readRow_('projects', sh2, r2); q.rawSentAt = today_(); putRow_('projects', sh2, q, r2); dataBump_(); dbFlush_(); }); } } catch (e) {}   // a levél egyben a kipipálás is
+  PropertiesService.getScriptProperties().setProperty('rawMail:'+p.id, JSON.stringify({to:to,subject:subj_('Nyersanyag feltöltve – '+p.name),text:text+(sig?'\n\n'+sig.text:''),at:new Date().toISOString()}));
   return { sentTo: to };
 }
 /** A kész videók linkjeinek módosítása (lezárt projektnél is): ügyvezető / termelési vezető. a: {projectId, link, links, pass} */
@@ -516,6 +517,7 @@ function rpcInner_(token, name, arg) {
     case 'decideBudgetChange': adminOnly(); return decideBudgetChange_(u, arg);
     case 'saveProject': canEdit(); return projectView_(saveProject_(u, arg), u);
     case 'rawNotify': canEdit(); return rawNotify_(u, arg);
+    case 'rawMailGet': canEdit(); return JSON.parse(PropertiesService.getScriptProperties().getProperty('rawMail:'+str_(arg.projectId,64))||'null');
     case 'rawMark': canEdit(); return rawMark_(u, arg);
     case 'crewDeliver': return crewDeliver_(u, arg);
     case 'videoSet': return videoSet_(u, arg);
