@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "8c34cf20c8",
+"at": "2026-11-29T20:53:29+02:00",
+"msg": "Máshol (pl. Egri Ervin E.V.) kiállított számla sztornója: Opciók → Sztornó; a helyette rögzített számla lesz az érvényes, vagy rögzíthető az új"
+},
+{
 "id": "db1b49d5af",
 "at": "2026-11-29T20:45:53+02:00",
 "msg": "Kifizetések frissítése: telefonon a gomb nem szélesedik (csak a forgó jel), nem tördel új sorba"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "a661551640",
 "at": "2026-11-29T14:41:56+02:00",
 "msg": "Nyersanyag „E-mail” gomb: megmutatja a kiküldött levelet; kézi kipipálásnál ezt mondja, és innen elküldhető a levél a vágónak; javított keresés a régi leveleknél"
-},
-{
-"id": "e75a45bc4b",
-"at": "2026-11-29T14:28:54+02:00",
-"msg": "Az ügyfél módosításkérésének levele is „Kérlek, javítsd:” tárgyú"
 }
 ];
 const allowed = require('./_auth.js');
