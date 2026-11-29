@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "424afb17ce",
+"at": "2026-11-29T21:07:16+02:00",
+"msg": "Szerződés-tábla: a cégnév kattintható (ügyfél adatai), a projekt alól kikerült (redundáns)"
+},
+{
 "id": "de4a39a922",
 "at": "2026-11-29T21:05:24+02:00",
 "msg": "Közös foglaló összevonása: tesztkörnyezetben is futó ellenőrzés (invPids)"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "c9d2028ed1",
 "at": "2026-11-29T15:31:54+02:00",
 "msg": "Szakember-kártya: „Jóváhagyva · dátum” – a félrevezető jóváhagyó-név nélkül"
-},
-{
-"id": "ab00bfbc10",
-"at": "2026-11-29T15:00:16+02:00",
-"msg": "Értékelés-emlékeztető: „Nem kell” gomb a figyelmeztetésben (a figyelmeztetés eltűnik, naplózva)"
 }
 ];
 const allowed = require('./_auth.js');
