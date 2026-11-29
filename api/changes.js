@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "8996230b82",
+"at": "2026-11-29T20:34:44+02:00",
+"msg": "Telefon: a kanban a képernyő széléig ér"
+},
+{
 "id": "955a396051",
 "at": "2026-11-29T20:33:11+02:00",
 "msg": "Indítóképernyő: eltolás nélkül – az iOS az indítóképet is a tartalomterületbe illeszti, így a két logó pontosan fedi egymást"
@@ -122,9 +127,9 @@ const ITEMS = [
 "msg": "Feltöltés: nem ugrál a szöveg (egyforma széles számjegyek, rögzített szélesség, rövidebb felirat)"
 },
 {
-"id": "83c3a739d5",
-"at": "2026-11-29T14:16:42+02:00",
-"msg": "CSP: a böngésző feltölthet a Google Drive feltöltési címére (a közvetlen feltöltést eddig a tartalombiztonsági szabály tiltotta)"
+"id": "3fcc891f56",
+"at": "2026-11-29T12:16:57Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
