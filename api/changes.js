@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "de4a39a922",
+"at": "2026-11-29T21:05:24+02:00",
+"msg": "Közös foglaló összevonása: tesztkörnyezetben is futó ellenőrzés (invPids)"
+},
+{
 "id": "9ffb538559",
 "at": "2026-11-29T21:05:05+02:00",
 "msg": "Közös foglalószámla: egyetlen összevont kártya a projekteken át (mint a közös végszámlánál)"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "ab00bfbc10",
 "at": "2026-11-29T15:00:16+02:00",
 "msg": "Értékelés-emlékeztető: „Nem kell” gomb a figyelmeztetésben (a figyelmeztetés eltűnik, naplózva)"
-},
-{
-"id": "0df7350633",
-"at": "2026-11-29T14:58:56+02:00",
-"msg": "Értékelés-emlékeztető figyelmeztetés: érthetőbb szöveg (a projekt neve nem ismétlődik), és egy kattintással küldhető az emlékeztető"
 }
 ];
 const allowed = require('./_auth.js');
