@@ -3972,3 +3972,8 @@ html body .tl-track .tl-cut.tl-withmain>.tl-pr,html body .tl-track .tl-cut>.tl-p
 html body .tl-row.tl-wsec{min-height:30px!important}
 html body .tl-row.tl-wsec .tl-lbl.tl-wline{padding:0 12px!important;min-height:30px!important;height:30px}
 html body .tl-wline .tl-pinnote{padding:1px 10px!important;line-height:20px!important;height:22px!important;font-size:12px!important;display:inline-flex!important;align-items:center}
+
+/* belső ellenőrzésre váró videó: a fül piros számára kattintva a sor felvillan */
+.tab-alert{cursor:pointer}
+.pt-row.pt-flash>td{animation:ptFlash 2.4s ease}
+@keyframes ptFlash{0%,40%{background:#fde2e1}100%{background:inherit}}
