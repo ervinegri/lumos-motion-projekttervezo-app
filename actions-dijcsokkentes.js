@@ -517,12 +517,12 @@ const rawShot=p=>!editOnly(p)&&(p.crew||[]).some(a=>RAW_SHOOT.has(a.role));
 const rawPending=p=>p&&(p.status||'')==='helyszin'&&!p.rawSentAt&&rawShot(p)&&pr(p)&&pr(p).start<=todayISO()&&pr(p).start>=addDays(todayISO(),-21)&&needsDelivery(p);   // csak a friss (3 héten belüli) forgatások
 const rawEditors=p=>editorsOf(p).filter(e=>(p.crew||[]).some(a=>RAW_SHOOT.has(a.role)&&a.crewId!==e.id));
 /* Helyszíni munka → Utómunka: a termelési vezető megerősíti, hogy a nyersanyag fent van (csak utána indulhat a vágás) */
-function rawAskModal(next){const d=S.draft;if(!d)return;const eds=rawEditors(d),nm=eds.map(c=>huFirst(String(c.name))).join(', ');
-  openModal('📦 Feltöltötted a nyersanyagot?',`<p style="margin:0 0 10px">A projekt az <b>Utómunka</b> lépésbe kerül. Ehhez a nyersanyagnak fent kell lennie a NAS-on.</p><p class="hint" style="margin:0">Ha igen: ${esc(nm||'a vágó')} e-mailt kap róla, és elkezdheti a vágást. Ha még nem: a projekt a helyszíni munkánál marad – feltöltés után húzd át újra az Utómunkára.</p>`,
-    {left:`<button type="button" class="btn outline small" data-action="raw-not-yet">Még nem</button>`,submitLabel:'Igen, fent van',noDraft:true,submit:async()=>{closeModal();rawMailModal(next);}});}
-addEventListener('DOMContentLoaded',()=>{ACT['raw-not-yet']=()=>{closeModal();toast('Rendben – a projekt a helyszíni munkánál marad. Ha feltöltötted a nyersanyagot, húzd át újra a Helyszíni munkát az Utómunkára.');};});   /* az ACT később (actions-esemenyek.js) jön létre – közvetlenül itt hibát dobott, és a fájl további része nem futott le */
+function rawAskModal(next){const d=S.draft;if(!d)return;S._rawPendingNext=next;const eds=rawEditors(d),nm=eds.map(c=>huFirst(String(c.name))).join(', ');
+  openModal('📦 Feltöltötted a nyersanyagot?',`<p style="margin:0 0 10px">A projekt az <b>Utómunka</b> lépésbe kerül. Ehhez a nyersanyagnak fent kell lennie a NAS-on.</p><p class="hint" style="margin:0">Ha igen: ${esc(nm||'a vágó')} e-mailt kap róla, és elkezdheti a vágást. Függőben lévő feltöltés esetén is tovább léphetsz az Utómunkára; a vágót később értesítheted.</p>`,
+    {left:`<button type="button" class="btn outline small" data-action="raw-not-yet">Feltöltés később – tovább</button>`,submitLabel:'Igen, fent van',noDraft:true,submit:async()=>{closeModal();rawMailModal(next);}});}
+addEventListener('DOMContentLoaded',()=>{ACT['raw-not-yet']=()=>{const next=S._rawPendingNext;S._rawPendingNext=null;closeModal();if(next)next();toast('Projekt az Utómunkában – nyersanyag feltöltése függőben.');};});   /* az ACT később (actions-esemenyek.js) jön létre – közvetlenül itt hibát dobott, és a fájl további része nem futott le */
 /* Helyszíni munka után: e-mail a vágónak, hogy fent van a nyersanyag */
-function rawMailModal(next){const d=S.draft;if(!d)return;const eds=rawEditors(d),r=pr(d),due=dueDate(d),nf=nasFolder(d);
+function rawMailModal(next,project){const d=project||S.draft;if(!d)return;const eds=rawEditors(d),r=pr(d),due=dueDate(d),nf=nasFolder(d);
   const first=eds.length===1?huFirst(String(eds[0].name)):'';
   const tl=postTasks(d).map(t=>{const o=taskOwners(d,t.k).map(id=>(crewById(id)||{}).name).filter(Boolean);return `– ${t.k==='er_post_n'?t.n+' helyszín előadásainak utómunkája':t.label+': '+t.n+' db'}${eds.length>1&&o.length?' ('+o.join(', ')+')':''}`;});
   const text=`Szia${first?' '+first:''}!\n\n${(w=>w[0].toUpperCase()+w.slice(1))(huArt(d.name))} „${d.name}”${r?' ('+fmtRange(d)+')':''} nyersanyaga fent van a NAS-on.\n${due?'\nLeadási határidő: '+fmtDay(due)+'.':''}${tl.length?'\n\n'+(eds.length>1?'Feladatok:':'Amit el kell készítened:')+'\n'+tl.join('\n'):''}\n\nKöszi!`;
@@ -535,7 +535,7 @@ function rawMailModal(next){const d=S.draft;if(!d)return;const eds=rawEditors(d)
     {submitLabel:'Küldés és tovább az utómunkára',submit:async fd=>{
       const ids=fd.getAll('cut'),text=String(fd.get('rawText')||'');
       if(!ids.length){toast('Válaszd ki a vágót.',true);return;}
-      try{await call('rawNotify',{projectId:d.id,crewIds:ids,link:'',text});closeModal();setDraft({rawSentAt:todayISO()});toast('E-mail elküldve a vágónak');next();}catch(e){handleErr(e);}}});
+      try{await call('rawNotify',{projectId:d.id,crewIds:ids,link:'',text});closeModal();if(S.draft&&S.draft.id===d.id)setDraft({rawSentAt:todayISO()});const p=projById(d.id);if(p)p.rawSentAt=todayISO();toast('E-mail elküldve a vágónak');if(next)next();else render(true);}catch(e){handleErr(e);}}});
   S._rawNext=next;rawPrev();(S._mySig!=null?Promise.resolve(S._mySig):call('mySignature').then(r=>(S._mySig=(r&&r.html)||'')).catch(()=>(S._mySig=''))).then(()=>rawPrev());}
 /* a nyersanyag-levél előnézete: formázott, szerkeszthető szöveg + aláírás (mint az ügyfél-levélnél); a szerkesztés a rejtett szövegmezőbe kerül vissza */
 function rawPrev(){const box=$('raw-prev'),bd=$('m-rawText');if(!box||!bd)return;const html=bd.value.split('\n').map(l=>esc(l)).join('<br>');
