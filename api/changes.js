@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "7896a87671",
+"at": "2026-11-29T20:41:37+02:00",
+"msg": "Telefon: Pénzügyek erősen tömörítve (érték és levonás utáni összeg egymás mellett, kisebb kártyák és mezők)"
+},
+{
 "id": "b92fe2215d",
 "at": "2026-11-29T20:39:44+02:00",
 "msg": "Telefon: az utómunka-/stáb-instrukciók doboza a képernyő széléig, buborék nélkül"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "a89a5afbfa",
 "at": "2026-11-29T14:26:27+02:00",
 "msg": "Levél tárgya: „Kérlek, javítsd:”"
-},
-{
-"id": "60c796719e",
-"at": "2026-11-29T14:23:42+02:00",
-"msg": "Hozzászólás-szövegdoboz: a félkövér, dőlt, aláhúzott, áthúzott és színes szöveg írás közben is látszik; levél tárgya: „Javítani kell:”"
 }
 ];
 const allowed = require('./_auth.js');
