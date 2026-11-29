@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "83ee65f851",
+"at": "2026-11-29T13:01:15+02:00",
+"msg": "Meglévő / kézi bizonylat: elküldhető a vevőnek a Lumos címéről, csatolt PDF-fel (pl. Egri Ervin E.V. számlája) – a kiállítás ablakában megadott cím és szándék átjön"
+},
+{
 "id": "21d86d157d",
 "at": "2026-11-29T08:12:36+02:00",
 "msg": "Retrieve historical raw-material email from Gmail sent messages"
@@ -130,16 +135,6 @@ const ITEMS = [
 "id": "96255e5429",
 "at": "2026-11-28T14:31:41+01:00",
 "msg": "Kiküldött ajánlatok: csak ajánlat-levelek (számla, díjbekérő, szerződés nem); a tévesen elmentettek kiszűrve"
-},
-{
-"id": "27e7bdf27e",
-"at": "2026-11-28T14:27:05+01:00",
-"msg": "MNB: a font (és a többi deviza) a lap további tábláiból is beolvasva; diagnosztika eltávolítva"
-},
-{
-"id": "6919a31639",
-"at": "2026-11-28T13:24:34Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
