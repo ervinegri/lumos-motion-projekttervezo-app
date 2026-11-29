@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e893651388",
+"at": "2026-11-29T08:11:03+02:00",
+"msg": "Remove email button from video Kanban cards; retain project stage button"
+},
+{
 "id": "eb97cf9a45",
 "at": "2026-11-29T08:10:32+02:00",
 "msg": "Show email button on project header post-production stage"
@@ -132,14 +137,9 @@ const ITEMS = [
 "msg": "MNB: ideiglenes diagnosztika a font-árfolyamhoz"
 },
 {
-"id": "8855de2e08",
-"at": "2026-11-28T14:22:43+01:00",
-"msg": "Ajánlat PDF: a készítőnél cím helyett e-mail-cím; az alsó aláírás-blokk törölve"
-},
-{
-"id": "7bf15aa010",
-"at": "2026-11-28T14:22:19+01:00",
-"msg": "MNB-árfolyam: előtöltés mindhárom devizára, automatikus újrapróbálás, SOAP-tartalék, hosszabb CDN-gyorsítótár; devizánként megmaradó kézi árak; adószám feketével; kiküldött ajánlat naplósora és e-mailje egy bejegyzésben, csatolt PDF-fel"
+"id": "53e91d7d09",
+"at": "2026-11-28T13:22:51Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
