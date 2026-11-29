@@ -4071,3 +4071,8 @@ html body #mform.m-video .vv-cm-new .rte{font-size:16px}
   .issue .issue-links.issue-first{margin-bottom:1px}
 }
 .issue.pt-flash{animation:issFlash 2.4s ease}@keyframes issFlash{0%,40%{box-shadow:0 0 0 3px #d93025}100%{box-shadow:none}}
+
+/* telefon: az utómunka-tábla (kanban) a képernyő széléig ér – oldalra görgetve nem vágja le a doboz belső margója */
+@media (max-width:760px){
+  html body .bl:not(.bd-modal>.bl){margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px;scroll-padding-left:12px;width:auto;max-width:none}
+}
