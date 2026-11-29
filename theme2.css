@@ -4060,3 +4060,6 @@ html body #mform.m-video .vv-cm-new .rte{font-size:16px}
 @media (max-width:640px){.issue{flex-wrap:wrap}.issue .issue-act{margin-left:30px}}
 .issue .issue-acts{margin-left:auto;display:flex;gap:6px;align-self:center;flex:none}.issue .issue-acts .issue-act{margin:0}
 @media (max-width:640px){.issue .issue-acts{margin-left:30px}}
+
+/* formázott szerkesztő mellett a rejtett szövegdoboz (és a régi kiemelő réteg) ne látszódjon */
+.rte-host>textarea#m-vvCm,.rte-host>.vv-hl{display:none!important}
