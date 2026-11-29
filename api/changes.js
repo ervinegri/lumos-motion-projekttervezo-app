@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "469155a714",
+"at": "2026-11-29T19:55:39+02:00",
+"msg": "Figyelmeztetések telefonon tömörebben (ikon és szöveg egy sorban, kis gombok, rövidebb szöveg)"
+},
+{
 "id": "5ace2bb0c5",
 "at": "2026-11-29T19:55:03+02:00",
 "msg": "Telefonos indítás: az app indítóképernyőjének logója ugyanakkora és ugyanott van, mint a rendszer indítóképén (nem villan fel nagyobban)"
@@ -120,11 +125,6 @@ const ITEMS = [
 "id": "4ee28ec2f5",
 "at": "2026-11-29T14:07:14+02:00",
 "msg": "Feltöltés: látszik a sebesség és ha a tartalék (darabolós) út fut"
-},
-{
-"id": "2d83265b94",
-"at": "2026-11-29T12:00:46Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
