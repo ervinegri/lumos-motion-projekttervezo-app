@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "0404940aee",
+"at": "2026-11-29T21:13:03+02:00",
+"msg": "Kész lépés: nagyobb „📷 Fotók megnyitása” gomb"
+},
+{
 "id": "d45010fb6f",
 "at": "2026-11-29T21:12:46+02:00",
 "msg": "Szerződés-kártya: a fájl linkje és az „⬆️ Új” feltöltés egy sorban"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "76b5c088bd",
 "at": "2026-11-29T16:51:18+02:00",
 "msg": "Belső levelek egyenesen az info@ postafiókjából (domainszintű megbízással – így az info@ Elküldött mappájában is látszanak); a levelekben a formázás (félkövér, dőlt…) megjelenik, nem csillagként"
-},
-{
-"id": "6310e14da9",
-"at": "2026-11-29T15:43:31+02:00",
-"msg": "Szakember-kártya: minden jóváhagyott videónál „Jóváhagyva”"
 }
 ];
 const allowed = require('./_auth.js');
