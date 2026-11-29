@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "16ca64fda0",
+"at": "2026-11-29T15:42:43+02:00",
+"msg": "Szakember-kártya: „Jóváhagyva”"
+},
+{
 "id": "f9409d7bde",
 "at": "2026-11-29T15:35:35+02:00",
 "msg": "Szakember-kártya: dátum nélkül"
@@ -115,11 +120,6 @@ const ITEMS = [
 "id": "5d80cc13ee",
 "at": "2026-11-29T13:33:30+02:00",
 "msg": "Beállítások: belső feladó (info@) állapota és próbalevél gomb"
-},
-{
-"id": "8c1fd5b575",
-"at": "2026-11-29T11:26:22Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
