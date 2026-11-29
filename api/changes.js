@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "9153b21771",
+"at": "2026-11-29T20:35:11+02:00",
+"msg": "Indítóképernyő logó nélkül (a logó csak egyszer jelenik meg, a telefon indítóképén)"
+},
+{
 "id": "8996230b82",
 "at": "2026-11-29T20:34:44+02:00",
 "msg": "Telefon: a kanban a képernyő széléig ér"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "Feltöltés indítása gyorsabb: a mappa azonosítója gyorsítótárban, a tartalék munkamenet csak szükség esetén nyílik"
 },
 {
-"id": "5ecf847926",
-"at": "2026-11-29T14:19:33+02:00",
-"msg": "Feltöltés: nem ugrál a szöveg (egyforma széles számjegyek, rögzített szélesség, rövidebb felirat)"
-},
-{
-"id": "3fcc891f56",
-"at": "2026-11-29T12:16:57Z",
+"id": "07a942dddd",
+"at": "2026-11-29T12:19:43Z",
 "msg": "Változásnapló frissítése"
 }
 ];
