@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "eb97cf9a45",
+"at": "2026-11-29T08:10:32+02:00",
+"msg": "Show email button on project header post-production stage"
+},
+{
 "id": "65bd3ca7d2",
 "at": "2026-11-29T08:09:26+02:00",
 "msg": "Add email button to post-production cards"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "7bf15aa010",
 "at": "2026-11-28T14:22:19+01:00",
 "msg": "MNB-árfolyam: előtöltés mindhárom devizára, automatikus újrapróbálás, SOAP-tartalék, hosszabb CDN-gyorsítótár; devizánként megmaradó kézi árak; adószám feketével; kiküldött ajánlat naplósora és e-mailje egy bejegyzésben, csatolt PDF-fel"
-},
-{
-"id": "c5a10341bf",
-"at": "2026-11-28T13:19:58Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
