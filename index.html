@@ -2,7 +2,7 @@
 <html lang="hu" class="th2">
 <head>
 <meta charset="utf-8">
-<style>html{background:#fff}#splash{position:fixed;inset:0;z-index:2147483000;background:#fff;display:flex;align-items:center;justify-content:center;transition:opacity .4s ease,visibility 0s linear .4s}#splash img{width:min(58vw,300px);height:auto;display:block}html.th2:not(.booting) #splash,html.no-auth #splash{opacity:0;visibility:hidden;pointer-events:none}</style><!-- indítóképernyő: fehér háttér, középen a logó – az első kirajzolástól, amíg az app betölt (utána elhalványul) -->
+<style>html{background:#fff}#splash{position:fixed;inset:0;z-index:2147483000;background:#fff;display:flex;align-items:center;justify-content:center;transition:opacity .4s ease,visibility 0s linear .4s}#splash img{width:min(46vw,300px);height:auto;display:block}html.th2:not(.booting) #splash,html.no-auth #splash{opacity:0;visibility:hidden;pointer-events:none}</style><!-- indítóképernyő: fehér háttér, középen a logó – az első kirajzolástól, amíg az app betölt (utána elhalványul) -->
 <meta name="format-detection" content="telephone=no">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
@@ -1147,7 +1147,8 @@ html body .tl-row .tl-track .cal-chip.p.cut.tl-bar.tl-cut.cut-ok.cut-ok,html bod
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><img src="logo.png" alt="" width="1169" height="285"></div>
+<div id="splash" aria-hidden="true"><img src="logo.png" alt="" width="1169" height="285"></div><script>/* a telefonos indítókép (splash/ios-*.png) logója a képernyő 46%-a, a teljes kijelző közepén – az app saját indítóképernyője pontosan ugyanott és ugyanakkorán mutatja, hogy betöltéskor ne ugorjon (a felső állapotsor alatti eltolást kiegyenlítjük) */
+try{if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){var d=(screen.height-innerHeight)/2;if(d>0&&d<60)document.querySelector('#splash img').style.marginTop=(-2*d)+'px';}}catch(e){}</script>
 <link rel="stylesheet" href="theme2.css"><!-- a nagy stíluslap az indítókép után: a logó már előtte kirajzolódik -->
 <div id="loginGate" class="login-gate hidden" role="dialog" aria-modal="true" aria-label="Belépés">
   <form id="loginForm" class="login-card g-only lc-wait" autocomplete="off">
