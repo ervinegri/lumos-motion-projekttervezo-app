@@ -473,6 +473,7 @@ function rpcInner_(token, name, arg) {
     case 'szUnlink': adminOnly(); return szUnlink_(u, arg);
     case 'szMove': adminOnly(); return szMove_(u, arg);
     case 'szStorno': adminOnly(); return szStorno_(u, arg);
+    case 'szManualStorno': adminOnly(); return szManualStorno_(u, arg);   // máshol kiállított (kézi) számla sztornója
     case 'szDbkDelete': adminOnly(); return szDbkDelete_(u, arg);
     case 'szManual': adminOnly(); return szManual_(u, arg);
     case 'szBankSet': adminOnly(); return szBankSet_(u, arg);

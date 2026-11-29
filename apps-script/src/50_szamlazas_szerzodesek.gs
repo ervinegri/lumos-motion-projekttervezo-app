@@ -390,6 +390,19 @@ function szStorno_(u, a) {
   logEvent_(u, 'Számlázás', x.buyer, 'Sztornózva: ' + x.no + ' → ' + no);
   return Object.assign(finData_(), { stornoNo: no, original: x });
 }
+/** Kézzel rögzített (pl. Egri Ervin E.V. nevére, más programban kiállított) számla sztornója: a sztornó a kiállító programjában készült,
+    itt csak a hozzárendelést szüntetjük meg – a projekt újra számlázható, vagy a már rögzített helyettesítő számla lesz az érvényes. a: {id, stornoNo} */
+function szManualStorno_(u, a) {
+  const id = str_(a && a.id, 64), all = readAll_('finInvoice'), x = all.find(r => r.id === id);
+  if (!x) throw new Error('A számla nem található.');
+  if (!x.manual) throw new Error('Ezt a számlát a számlázz.hu-ban sztornózd (Opciók → Sztornó).');
+  if (x.kind === 'dijbekero') throw new Error('A díjbekérő nem számla – nem kell sztornózni.');
+  if (Number(x.invPaid) > 0) throw new Error('Kifizetett számlát nem lehet sztornózni.');
+  const sno = str_(a && a.stornoNo, 60);
+  withLock_(() => { const sh = sheetFor_('finInvoice'), row = findRow_(sh, id); if (row) sh.deleteRow(row); if (x.tigId) tigMark_(x.tigId, { status: 'jovahagyva', invoiceNo: '' }); szApplyPay_(invTargets_(x)); dbFlush_(); });
+  logEvent_(u, 'Számlázás', x.buyer, 'Kézi számla sztornózva: ' + x.no + (sno ? ' → sztornó számla: ' + sno : '') + (x.issuer === 'ev' ? ' (Egri Ervin E.V.)' : ''));
+  return Object.assign(finData_(), { original: x });
+}
 /** Díjbekérő „sztornó”: a számlázz.hu-ban törli a díjbekérőt (Agent, xmlszamladbkdel), és kikerül az appból (a projekthez újra kiállítható). */
 function szDbkDelete_(u, a) {
   const id = str_(a && a.id, 64), all = readAll_('finInvoice'), x = all.find(r => r.id === id);

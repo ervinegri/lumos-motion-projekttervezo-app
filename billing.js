@@ -119,8 +119,8 @@ const bsPaidStep=x=>{const ok=invPaidOk(x),st=invState(x),d=x.paidAt||x.date;
   return bsStep(ok,ok?`Kifizetve${d?` <span class="bs-in">${fmtMD(d)}</span>`:''}`:st==='part'?`Részben kifizetve <span class="bs-in">${ftFmt(num(x.invPaid))}</span>`:`Nincs kifizetve${x.due?` <span class="bs-in${st==='late'?' late':''}">· ${st==='late'?'lejárt':'határidő'} ${fmtMD(x.due)}</span>`:''}`);};
 /* Opciók gomb (⋯): jelölés fizetettnek, sztornó – a kártyán nincs véletlenül kattintható művelet */
 function bsOpts(x,all){if(!x)return '';const paid=num(x.invPaid)>0||invPaidOk(x),dbk=x.kind==='dijbekero',ref=dbk&&(all||[]).some(y=>y.ref===x.no);
-  const pay=!invPaidOk(x),sto=!paid&&(dbk?!ref&&isAdmin():!x.manual);if(!pay&&!sto)return '';
-  return `<button class="linkbtn bs-optbtn" type="button" data-action="bs-opts" data-id="${esc(x.id)}" data-pay="${pay?1:''}" data-sto="${sto?(dbk?'dbk':'inv'):''}">⋯ Opciók</button>`;}
+  const pay=!invPaidOk(x),sto=!paid&&(dbk?!ref&&isAdmin():isAdmin());if(!pay&&!sto)return '';
+  return `<button class="linkbtn bs-optbtn" type="button" data-action="bs-opts" data-id="${esc(x.id)}" data-pay="${pay?1:''}" data-sto="${sto?(dbk?'dbk':x.manual?'man':'inv'):''}">⋯ Opciók</button>`;}
 function billCells(p,i,o){i=i||billInfo(p);o=o||{};if(o.finAllG){const seen={},u=[];o.finAllG.forEach(y=>(y.finAll||[]).forEach(x=>{if(!seen[x.id]){seen[x.id]=1;u.push(x);}}));u.sort((a,c)=>String(a.date||'').localeCompare(String(c.date||'')));i=Object.assign({},i,{finAll:u,fin:u[u.length-1]||i.fin});}   // összevont kártya: a csoport összes számlája
   const b=i.b,pid=esc(p.id),val=num(p.projectValue),tot=projTotal(p),ex=extrasSum(p);
   const monthOver=!!pr(p)&&pr(p).start.slice(0,7)<todayISO().slice(0,7);   // a projekt hónapja letelt
