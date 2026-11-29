@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "bab9c35fda",
+"at": "2026-11-29T21:22:27+02:00",
+"msg": "Kanban-kártya: a „Videó megtekintése” gomb kikerült (a kártyára kattintva nyílik)"
+},
+{
 "id": "0404940aee",
 "at": "2026-11-29T21:13:03+02:00",
 "msg": "Kész lépés: nagyobb „📷 Fotók megnyitása” gomb"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "63c2e56b53",
 "at": "2026-11-29T17:34:03+02:00",
 "msg": "Hozzászólás: a rejtett szövegdoboz nem látszik a formázott szerkesztő alatt (kétszer jelent meg a mező)"
-},
-{
-"id": "76b5c088bd",
-"at": "2026-11-29T16:51:18+02:00",
-"msg": "Belső levelek egyenesen az info@ postafiókjából (domainszintű megbízással – így az info@ Elküldött mappájában is látszanak); a levelekben a formázás (félkövér, dőlt…) megjelenik, nem csillagként"
 }
 ];
 const allowed = require('./_auth.js');
