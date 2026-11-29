@@ -100,7 +100,7 @@ function billMonthRows(arr){const n=s=>String(s||'').trim().toLowerCase(),by={},
       tigSame=merge&&g.every(i=>tk(i)===tk(g[0])),finAllInv=false,finSame=sharedPendingFinal||finAllInv||merge&&g.every(i=>fk(i)&&fk(i)===fk(g[0])&&!/^adv:/.test(fk(i)));   // minden projektnek van számlája: egy kártya, az összes számlával
     const ak=i=>{const x=i.el||i.db;return x&&invPids(x).length>1?x.id:'';},advSame=merge&&(g.every(i=>i.b.mode==='egyben')||g.every(i=>ak(i)&&ak(i)===ak(g[0])));   // közös foglalószámla: egyetlen kártya a csoport összes projektjére
     const ck=i=>String(i.b.contractFileId||i.b.contractUrl||'');
-    const cMerge=merge&&((!!g[0].fw&&g.every(i=>i.fw&&i.fw.id===g[0].fw.id))||(!!ck(g[0])&&g.every(i=>ck(i)===ck(g[0]))));   // projekt-specifikus „Nem kell” állapotokat külön mutatjuk
+    const cMerge=merge&&((!!g[0].fw&&g.every(i=>i.fw&&i.fw.id===g[0].fw.id))||(!!ck(g[0])&&g.every(i=>ck(i)===ck(g[0])))||g.every(i=>!i.fw&&!ck(i)&&String(i.b.contractStatus||'')===String(g[0].b.contractStatus||'')));   // ugyanaz a szerződés-állapot (pl. mindegyiknél „Nem kell”) fájl nélkül: egy kártya – Ervin, 2026-11-29   // projekt-specifikus „Nem kell” állapotokat külön mutatjuk
     out.push({head:{name:g[0].p.client||'—',n:L,sum:advanceGroup.total,deposit:advanceGroup}});
     const runSpan=x=>{if(finSame)return x?0:L;const k=fk(g[x]);if(!merge||!/^inv:/.test(k))return 1;if(x&&fk(g[x-1])===k)return 0;let e=x;while(e+1<L&&fk(g[e+1])===k)e++;return e-x+1;};   // ugyanaz a számla egymás alatti projekteknél: egy kártya
     const nI=g.find(i=>!i.fin&&!i.noFin&&!i.full&&!i.free&&(i.b.mode==='egyben'||i.advSkip||i.db||i.el)),newT=sharedPendingFinal?null:nI?{pid:nI.p.id,type:nI.b.mode==='egyben'?'szamla':'vegszamla',label:nI.b.mode==='egyben'?'Számla':'Végszámla',name:nI.p.name||''}:null;   // ügyfélcsoport: egyetlen gomb – először a még számlázatlan projekt
@@ -124,7 +124,7 @@ function bsOpts(x,all){if(!x)return '';const paid=num(x.invPaid)>0||invPaidOk(x)
 function billCells(p,i,o){i=i||billInfo(p);o=o||{};if(o.finAllG){const seen={},u=[];o.finAllG.forEach(y=>(y.finAll||[]).forEach(x=>{if(!seen[x.id]){seen[x.id]=1;u.push(x);}}));u.sort((a,c)=>String(a.date||'').localeCompare(String(c.date||'')));i=Object.assign({},i,{finAll:u,fin:u[u.length-1]||i.fin});}   // összevont kártya: a csoport összes számlája
   const b=i.b,pid=esc(p.id),val=num(p.projectValue),tot=projTotal(p),ex=extrasSum(p);
   const monthOver=!!pr(p)&&pr(p).start.slice(0,7)<todayISO().slice(0,7);   // a projekt hónapja letelt
-  const tick=(k,on,lock,tip)=>lock?'':`<button class="stage-tick pb-tick${on?' on':''}" type="button" data-action="pb-skip" data-id="${pid}" data-k="${k}" aria-pressed="${on}" data-tip="${on?'Mégis kell':tip}">${on?'–':''}</button>`;
+  const tick=(k,on,lock,tip)=>lock?'':`<button class="stage-tick pb-tick${on?' on':''}" type="button" data-action="pb-skip" data-id="${pid}" data-k="${k}"${k==='contract'&&o.cIds?` data-ids="${esc(o.cIds.join(','))}"`:''} aria-pressed="${on}" data-tip="${on?'Mégis kell':tip}">${on?'–':''}</button>`;
   const box=(k,title,body,skip,lock,tip)=>`<div class="pb-box bs-box${skip?' skip':''}"><div class="pb-t">${title}</div>${skip?(k==='contract'?'<span class="statuspill p-mute" data-tip="Csak erre a projektre érvényes szerződéses beállítás">Nem kell · projekt</span>':'<span class="statuspill p-mute">Nem kell</span>'):body}${k?tick(k,skip,lock,tip):''}</div>`;
   const freeBox=t=>`<div class="pb-box bs-box skip"><div class="pb-t">${t}</div><span class="statuspill p-mute">🎁 Nem fizetős</span></div>`;
   // Szerződés
@@ -399,7 +399,8 @@ document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset||t.d
   catch(err){if(prev)Object.assign(f,prev);else list.splice(list.indexOf(f),1);render(true);handleErr(err);}});
 
 /* Projektoldal: a kártyák pipája = „nem kell” (szerződés / díjbekérő / végszámla) – azonnal látszik, a mentés a háttérben fut */
-ACT['pb-skip']=async btn=>{const pid=btn.dataset.id,k=btn.dataset.k,on=btn.getAttribute('aria-pressed')!=='true';if(!S.fin||!S.fin.billing)return;
+ACT['pb-skip']=async btn=>{const ids=String(btn.dataset.ids||'').split(',').filter(Boolean);if(ids.length>1){for(const id of ids)await ACT['pb-skip']({dataset:{id,k:btn.dataset.k},getAttribute:a=>btn.getAttribute(a)});return;}   /* összevont kártya: mindegyik projektre */
+  const pid=btn.dataset.id,k=btn.dataset.k,on=btn.getAttribute('aria-pressed')!=='true';if(!S.fin||!S.fin.billing)return;
   const arr=S.fin.billing;let b=arr.find(x=>x.projectId===pid);if(!b){b=Object.assign({},billOf(pid));arr.push(b);}const prev=Object.assign({},b);
   const patch=k==='contract'?{contractStatus:on?'nemkell':''}:k==='adv'?{mode:on?'egyben':'eloleg'}:k==='tig'?{tigMode:on?'nemkell':'kell'}:{noFinal:on?'1':''};
   Object.assign(b,patch);const repaint=()=>setTimeout(()=>{const p=S.draft&&S.draft.id===pid?S.draft:projById(pid);const el=$('proj-bill');if(el&&el.isConnected&&p){try{el.outerHTML=projBillingPanel(p)||'';}catch(e){render(true);}}else render(true);},0);repaint();
