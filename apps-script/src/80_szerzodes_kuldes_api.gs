@@ -33,6 +33,8 @@ const FRONTEND_LABEL = FRONTEND_URL.replace(/^https?:\/\//, '').replace(/\/$/, '
 /** A termelési vezető (vagy az ügyvezető) kipipálja: a nyersanyag fent van – ezzel indulhat a vágó (a kártya feloldódik). on=false: visszavonás. */
 function rawMark_(u, a) { a = a || {}; const id = str_(a.projectId, 64), on = a.on !== false; let name = '';
   withLock_(() => { const sh = sheetFor_('projects'), row = findRow_(sh, id); if (!row) throw new Error('A projekt nem található.'); const p = readRow_('projects', sh, row); name = p.name; p.rawSentAt = on ? today_() : ''; putRow_('projects', sh, p, row); dataBump_(); dbFlush_(); });
+  try { const P = PropertiesService.getScriptProperties(), k = 'rawMail:' + id, cur = P.getProperty(k), c = cur ? JSON.parse(cur) : null;   // kézi kipipálás: levél nem ment ki – ezt is megjegyezzük, hogy az „E-mail” gomb ne keressen hiába
+    if (on && !c) P.setProperty(k, JSON.stringify({ manual: true, by: u.name || '', at: new Date().toISOString() })); else if (!on && c && c.manual) P.deleteProperty(k); } catch (e) {}
   logEvent_(u, on ? 'Nyersanyag feltöltve – kipipálva' : 'Nyersanyag kipipálás visszavonva', name, ''); return { rawSentAt: on ? today_() : '' }; }
 /** Archived notification or exact historical sent-message match. */
 function rawMailGet_(u, a) {
@@ -41,21 +43,14 @@ function rawMailGet_(u, a) {
   const p = readRow_('projects',sh,row), props = PropertiesService.getScriptProperties(), key = 'rawMail:'+id;
   const saved = props.getProperty(key); if (saved) return JSON.parse(saved);
   if (!p.rawSentAt) return null;
-  const subject = subj_('Nyersanyag feltöltve – '+p.name);
-  const day = String(p.rawSentAt).slice(0,10);
-  const q = 'in:sent subject:"Nyersanyag feltöltve" after:'+day.replace(/-/g,'/');
-  const crew = byId_(readAll_('crew'));
-  let assigned = p.crew || []; if (typeof assigned === 'string') { try { assigned = JSON.parse(assigned); } catch(e) { assigned=[]; } }
-  const emails = (Array.isArray(assigned)?assigned:[]).filter(x=>x.role==='Vágó').map(x=>String((crew[x.crewId]||{}).email||'').toLowerCase()).filter(Boolean);
-  const hits=[];
-  GmailApp.search(q,0,100).forEach(t=>t.getMessages().forEach(m=>{
-    if (m.getSubject()!==subject) return;
-    if (Utilities.formatDate(m.getDate(),'Europe/Budapest','yyyy-MM-dd')!==day) return;
-    const to=m.getTo(), addresses=(to.toLowerCase().match(/[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9.-]+\.[a-z]{2,}/g)||[]);
-    if (!emails.length || !emails.some(e=>addresses.indexOf(e)>=0)) return;
-    hits.push({to:[to],subject:m.getSubject(),text:m.getPlainBody(),at:m.getDate().toISOString()});
-  }));
-  if(hits.length!==1) return null;
+  /* régebbi levél: a küldő postafiókjának Elküldött mappájában keressük (a projekt nevével a tárgyban, a jelölés napja körül); a találatot megjegyezzük */
+  const day = String(p.rawSentAt).slice(0,10), d0 = new Date(day + 'T00:00:00'), fmt = d => Utilities.formatDate(d, 'Europe/Budapest', 'yyyy/MM/dd');
+  const q = 'in:sent subject:"Nyersanyag feltöltve" after:' + fmt(new Date(d0.getTime() - 3 * 864e5)) + ' before:' + fmt(new Date(d0.getTime() + 4 * 864e5));
+  const want = ('Nyersanyag feltöltve – ' + p.name).toLowerCase(), hits = [];
+  try { GmailApp.search(q, 0, 50).forEach(t => t.getMessages().forEach(m => { if (String(m.getSubject()).toLowerCase().indexOf(want) < 0) return;
+    hits.push({ to: [m.getTo()], subject: m.getSubject(), text: m.getPlainBody(), at: m.getDate().toISOString() }); })); } catch (e) { Logger.log('rawMailGet: ' + e); }
+  if (!hits.length) return { missing: true };   // nincs levél: valószínűleg kézzel lett kipipálva (vagy más postafiókjából ment ki)
+  hits.sort((x, y) => y.at < x.at ? -1 : 1); try { props.setProperty(key, JSON.stringify(hits[0])); } catch (e) {}
   return hits[0];
 }
 function rawNotify_(u, a) {
