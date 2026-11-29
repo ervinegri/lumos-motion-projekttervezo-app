@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "cd5dec107a",
+"at": "2026-11-29T21:23:20+02:00",
+"msg": "Videóablak: kártyáról megnyitva az oszlop többi videója között is lapozható (‹ ›)"
+},
+{
 "id": "bab9c35fda",
 "at": "2026-11-29T21:22:27+02:00",
 "msg": "Kanban-kártya: a „Videó megtekintése” gomb kikerült (a kártyára kattintva nyílik)"
@@ -137,9 +142,9 @@ const ITEMS = [
 "msg": "Belső ellenőrzés levelének tárgya: „Jóváhagyásra vár:”"
 },
 {
-"id": "63c2e56b53",
-"at": "2026-11-29T17:34:03+02:00",
-"msg": "Hozzászólás: a rejtett szövegdoboz nem látszik a formázott szerkesztő alatt (kétszer jelent meg a mező)"
+"id": "5d3c1cc923",
+"at": "2026-11-29T15:34:11Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
