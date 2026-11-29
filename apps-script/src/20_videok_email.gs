@@ -363,6 +363,11 @@ function reviewMailAdd_(u, a) {
     if (reviewMailList_(q).some(x => x.at === a.at)) throw new Error('Ez a levél már megvan.'); reviewMailPush_(q, a); putRow_('projects', sh, q, row); dataBump_(); dbFlush_(); });
   return { ok: true };
 }
+/** Google-értékelés: az ügyvezető úgy dönt, hogy ennek az ügyfélnek nem küld emlékeztetőt (a figyelmeztetés eltűnik). a: {projectId, undo} */
+function reviewSkip_(u, a) { const pid = str_(a && a.projectId, 64); let name = '';
+  withLock_(() => { const sh = sheetFor_('projects'), row = findRow_(sh, pid); if (!row) throw new Error('A projekt nem található.'); const q = readRow_('projects', sh, row); name = q.name;
+    if (a && a.undo) { if (q.reviewRemAt === 'nemkell') q.reviewRemAt = ''; } else if (!q.reviewRemAt) q.reviewRemAt = 'nemkell'; putRow_('projects', sh, q, row); dataBump_(); dbFlush_(); });
+  logEvent_(u, a && a.undo ? 'Értékelés-emlékeztető újra javasolt' : 'Értékelés-emlékeztető: nem kell', name, ''); return { ok: true }; }
 function reviewSend_(u, a) {
   if (!(u.role === 'admin' || u.role === 'editor')) throw new Error('Nincs jogosultságod.');
   const pid = str_(a && a.projectId, 64), to = String(a && a.to || '').split(/[,;\s]+/).map(x => x.trim()).filter(Boolean);

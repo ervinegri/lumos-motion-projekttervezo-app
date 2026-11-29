@@ -4058,3 +4058,5 @@ html body #mform.m-video .vv-cm-new .rte{font-size:16px}
 .rm-sightml{margin-top:18px;overflow-x:auto}.rm-sightml img{max-width:none}
 .issue .issue-act{margin-left:auto;align-self:center;flex:none;white-space:nowrap}
 @media (max-width:640px){.issue{flex-wrap:wrap}.issue .issue-act{margin-left:30px}}
+.issue .issue-acts{margin-left:auto;display:flex;gap:6px;align-self:center;flex:none}.issue .issue-acts .issue-act{margin:0}
+@media (max-width:640px){.issue .issue-acts{margin-left:30px}}

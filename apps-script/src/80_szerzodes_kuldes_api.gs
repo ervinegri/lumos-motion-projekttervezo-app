@@ -598,7 +598,8 @@ function rpcInner_(token, name, arg) {
     case 'hsClientLinks': if (role !== 'admin' && role !== 'editor') deny(); return { portal: hsOn_() ? hsPortal_() : '', links: readAll_('hsLinks').filter(x => x.hsCompany).map(x => ({ id: x.id, co: x.hsCompany, ct: x.hsContact, pull: x.hsPull || '' })) };
     case 'videoQuote': return videoQuote_(u, arg);
     case 'videoQuoteSend': return videoQuoteSend_(u, arg);   // fizetős javítás árajánlata (ügyvezető)
-    case 'reviewSend': return reviewSend_(u, arg);   // kézi értékeléskérés
+    case 'reviewSend': return reviewSend_(u, arg);
+    case 'reviewSkip': adminOnly(); return reviewSkip_(u, arg);   // „Nem kell” emlékeztető   // kézi értékeléskérés
     case 'gbpList': canEdit(); return gbpList_(u, arg);   // a termelési vezető is látja (válaszolni / párosítani csak az ügyvezető)   // Google-értékelések
     case 'gbpConnect': adminOnly(); return gbpConnect_(u, arg);
     case 'gbpReply': adminOnly(); return gbpReply_(u, arg);
