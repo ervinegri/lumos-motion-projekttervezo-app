@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "5d80cc13ee",
+"at": "2026-11-29T13:33:30+02:00",
+"msg": "Beállítások: belső feladó (info@) állapota és próbalevél gomb"
+},
+{
 "id": "042ce91179",
 "at": "2026-11-29T13:26:13+02:00",
 "msg": "Belső levelek: Ervin belső levelei is az info@ címről, csak más saját céges címmel küldőknél (Dávid) marad a saját cím"
@@ -122,14 +127,9 @@ const ITEMS = [
 "msg": "Videó: feltöltött, de el nem küldött fájlok visszahozása egy kattintással (lemaradt csatolmányok)"
 },
 {
-"id": "bef5e6b499",
-"at": "2026-11-28T15:33:22+01:00",
-"msg": "Videó: feltöltés közben nem lehet jóváhagyni / módosítást kérni / küldeni; a csatolt fájlok a módosításkéréssel és a jóváhagyási megjegyzéssel is mennek"
-},
-{
-"id": "2734d29047",
-"at": "2026-11-28T15:30:41+01:00",
-"msg": "Belső videó-hozzászólás: formázó sáv (félkövér, dőlt, aláhúzott, áthúzott, lista, számozott lista, betűszín) és Ctrl/⌘+B/I/U"
+"id": "25c5d17108",
+"at": "2026-11-28T14:33:32Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
