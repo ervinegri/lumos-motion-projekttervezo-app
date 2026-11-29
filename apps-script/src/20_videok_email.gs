@@ -1035,12 +1035,13 @@ function isInternalMail_(em, own) {
 }
 /** Belső levelek feladója (Ervin kérése, 2026-11-29): a csapaton belüli értesítések (ellenőrzésre küldés, jóváhagyás, hozzászólás, instrukció…)
     az info@lumosmotion.com címről mennek – ha az a telepítő Gmail-fiókjában „Küldés másként” címként be van állítva. Aki saját céges címmel
-    küld (pl. david.zajacz@, ervin.egri@), annak a címe marad. Ügyfélnek menő levelekhez nem nyúl. A megjelenő név és a válaszcím a küldőé marad. */
+    küld (pl. david.zajacz@), annak a címe marad; Ervin (a telepítő) belső levelei is az info@-ról mennek. Ügyfélnek menő levelekhez nem nyúl. A megjelenő név és a válaszcím a küldőé marad. */
 const MAIL_INTERNAL = 'info@lumosmotion.com';
 function internalFrom_(opts, own) {
   try {
     const actor = String(opts.__actor || '').trim().toLowerCase();
-    if (actor && own && actor.split('@')[1] === own) return;   // saját céges címe van: arról megy (álnév vagy domainszintű megbízás)
+    let me = ''; try { me = String(Session.getEffectiveUser().getEmail() || '').toLowerCase(); } catch (e) {}
+    if (actor && own && actor !== me && actor.split('@')[1] === own) return;   // más saját céges címmel (pl. Dávid): arról megy; a telepítő (Ervin) belső levelei is az info@-ról
     const al = GmailApp.getAliases().map(x => String(x).toLowerCase());
     if (al.indexOf(MAIL_INTERNAL) < 0) return;   // még nincs beállítva: marad a megszokott feladó
     opts.from = MAIL_INTERNAL; delete opts.__dwd;
