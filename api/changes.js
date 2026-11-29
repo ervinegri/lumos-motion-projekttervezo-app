@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "f9409d7bde",
+"at": "2026-11-29T15:35:35+02:00",
+"msg": "Szakember-kártya: dátum nélkül"
+},
+{
 "id": "ba68c4a091",
 "at": "2026-11-29T15:33:43+02:00",
 "msg": "Szakember-kártya: „Az ügyfél jóváhagyta” csak ügyféljóváhagyásnál; a háttér rögzíti, ki hagyta jóvá (okBy)"
@@ -112,13 +117,8 @@ const ITEMS = [
 "msg": "Beállítások: belső feladó (info@) állapota és próbalevél gomb"
 },
 {
-"id": "042ce91179",
-"at": "2026-11-29T13:26:13+02:00",
-"msg": "Belső levelek: Ervin belső levelei is az info@ címről, csak más saját céges címmel küldőknél (Dávid) marad a saját cím"
-},
-{
-"id": "42a3987bd1",
-"at": "2026-11-29T11:24:09Z",
+"id": "8c1fd5b575",
+"at": "2026-11-29T11:26:22Z",
 "msg": "Változásnapló frissítése"
 }
 ];
