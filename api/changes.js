@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ba68c4a091",
+"at": "2026-11-29T15:33:43+02:00",
+"msg": "Szakember-kártya: „Az ügyfél jóváhagyta” csak ügyféljóváhagyásnál; a háttér rögzíti, ki hagyta jóvá (okBy)"
+},
+{
 "id": "c9d2028ed1",
 "at": "2026-11-29T15:31:54+02:00",
 "msg": "Szakember-kártya: „Jóváhagyva · dátum” – a félrevezető jóváhagyó-név nélkül"
@@ -112,9 +117,9 @@ const ITEMS = [
 "msg": "Belső levelek: Ervin belső levelei is az info@ címről, csak más saját céges címmel küldőknél (Dávid) marad a saját cím"
 },
 {
-"id": "4f0abd5645",
-"at": "2026-11-29T13:24:00+02:00",
-"msg": "Belső levelek az info@lumosmotion.com címről (ha „Küldés másként” címként be van állítva); saját céges címmel küldőknél és ügyfélleveleknél marad a régi"
+"id": "42a3987bd1",
+"at": "2026-11-29T11:24:09Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
