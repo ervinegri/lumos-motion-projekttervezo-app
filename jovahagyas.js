@@ -356,12 +356,19 @@ function bbStrip(t){return String(t||'').replace(/\[(\/?(u|s|color|font|size)(=[
     const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=()=>rej(new Error('A fájl nem olvasható.'));r.readAsDataURL(blob);});
     const fmt=n=>n>=1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' KB';
     const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    /* közvetlen feltöltés a Google Drive-ba (gyors út, valós folyamatjelzéssel); ha nem engedi, a régi darabolós út marad */
+    const directPut=(loc,f,onProg,isCancel)=>new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('PUT',loc,true);
+      x.upload.onprogress=e=>{if(e.lengthComputable)onProg(e.loaded/f.size);if(isCancel())x.abort();};
+      const nd=()=>no(Object.assign(new Error('nodirect'),{nd:1}));x.onload=()=>{if(x.status===200||x.status===201){let j={};try{j=JSON.parse(x.responseText||'{}');}catch(e){}j.id?ok(j):nd();}else nd();};
+      x.onerror=nd;x.onabort=()=>no(Object.assign(new Error('megszakítva'),{ab:1}));x.send(f);});
     let Q=Promise.resolve(),busy=0;
     const one=f=>{const li=document.createElement('li');li.innerHTML=`<span class="ui">📎</span><span class="un">${esc(f.name)}</span><span class="ub"><i></i></span><span class="us">várakozik…</span><button type="button" class="ux" title="Megszakítás" aria-label="Megszakítás">✕</button>`;list.appendChild(li);let cancel=false;li.querySelector('.ux').onclick=()=>{cancel=true;li.remove();if(li.dataset.id&&!DEMO&&!(LAST&&LAST.preview))post('clientUpDel',[t,CUR,li.dataset.id]).catch(()=>{});};   /* várakozó: kimarad; feltöltés alatt: megszakad; kész (még el nem küldött): törlődik */setTimeout(()=>{try{li.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}},30);
       const st=x=>li.querySelector('.us').textContent=x,bar=p=>li.querySelector('.ub i').style.width=Math.round(p*100)+'%';
       if(f.size>300*1024*1024){li.classList.add('u-err');st('túl nagy (max. 300 MB)');return;}
       if(DEMO||(LAST&&LAST.preview)){li.classList.add('u-pv');let k=0;const tm=setInterval(()=>{k=Math.min(1,k+0.1);bar(k);st('feltöltés… '+Math.round(k*100)+'% · '+fmt(f.size*k)+' / '+fmt(f.size));if(k>=1){clearInterval(tm);li.classList.remove('u-pv');li.classList.add('u-ok');st('✓ '+fmt(f.size));li.title='Bemutató / előnézet: a fájl valójában nem töltődött fel (az ügyfélnél feltöltődik)';const ux=li.querySelector('.ux');if(ux)ux.title='Levétel';}},120);return;}   /* belső előnézet: a folyamatjelző csak bemutató, a fájl nem kerül fel */
-      busy++;Q=Q.then(async()=>{try{if(cancel)return;st('feltöltés… 0% · '+fmt(f.size));const s0=await post('clientUpStart',[t,CUR,f.name,f.type||'',f.size]);let off=0,res=null;
+      busy++;Q=Q.then(async()=>{try{if(cancel)return;st('feltöltés… 0% · '+fmt(f.size));const s0=await post('clientUpStart',[t,CUR,f.name,f.type||'',f.size,location.origin]);let off=0,res=null;
+          if(s0.direct){try{const j=await directPut(s0.direct,f,p=>{bar(p);st('feltöltés… '+Math.round(p*100)+'% · '+fmt(f.size*p)+' / '+fmt(f.size));},()=>cancel);
+              st('feltöltés… befejezés');res=await post('clientUpDone',[t,s0.upId,j.id]);off=f.size;}catch(e){if(e.ab||cancel)return;if(!e.nd)throw e;off=0;res=null;bar(0);}}   /* nem ment közvetlenül: darabolós tartalék */
           while(off<f.size){if(cancel)return;const ch=f.slice(off,Math.min(f.size,off+s0.chunk)),d=await b64(ch);let tries=0;
             for(;;){try{res=await post('clientUpChunk',[t,s0.upId,off,d]);break;}catch(e){if(++tries>=3||/lejárt|Hibás/.test(e.message))throw e;await new Promise(r=>setTimeout(r,1500*tries));}}
             off=res&&res.next?res.next:off+ch.size;bar(Math.min(1,off/f.size));st('feltöltés… '+Math.round(Math.min(1,off/f.size)*100)+'% · '+fmt(Math.min(off,f.size))+' / '+fmt(f.size));if(res&&res.done)break;}

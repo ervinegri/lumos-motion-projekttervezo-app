@@ -824,12 +824,21 @@ function vvAttHtml(vid){const A=(S._vvAtt&&S._vvAtt[vid])||[];
 ACT['vv-att']=b=>{const inp=b.parentNode.querySelector('.vv-att-in');if(inp){inp.value='';inp.click();}};
 ACT['vv-att-x']=b=>{const bx=document.querySelector('.vv-cm');if(!bx)return;const A=vvAtt(bx.dataset.vid),x=A[+b.dataset.i];if(!x)return;x.cancel=true;A.splice(+b.dataset.i,1);vvAttRender();
   if(x.url&&x.fileId)call('vidUpDel',{projectId:bx.dataset.pid,id:bx.dataset.vid,fileId:x.fileId}).catch(()=>{});};   /* várakozó: kimarad; feltöltés alatt: megszakad; kész: a Drive kukájába kerül */
+/* Közvetlen feltöltés a Google Drive-ba (gyors út): egy kérésben, valós folyamatjelzéssel. Ha a böngésző/hálózat nem engedi, 'nodirect' hibával
+   tér vissza, és a hívó a régi, darabolós (az appon átmenő) úton tölt fel. */
+function driveDirectPut(loc,f,onProg,isCancel){return new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('PUT',loc,true);x.timeout=0;
+  x.upload.onprogress=e=>{if(e.lengthComputable)onProg(e.loaded/f.size);if(isCancel&&isCancel())x.abort();};
+  x.onload=()=>{if(x.status===200||x.status===201){let j={};try{j=JSON.parse(x.responseText||'{}');}catch(e){}j.id?ok(j):no(Object.assign(new Error('nodirect'),{nd:1}));}else no(Object.assign(new Error('nodirect'),{nd:1}));};
+  x.onerror=()=>no(Object.assign(new Error('nodirect'),{nd:1}));x.onabort=()=>no(Object.assign(new Error('megszakítva'),{ab:1}));x.send(f);});}
+window.driveDirectPut=driveDirectPut;
 let VV_ATT_Q=Promise.resolve();
 addEventListener('beforeunload',e=>{const busy=Object.values(S._vvAtt||{}).some(L=>L.some(x=>!x.url&&!x.err&&!x.cancel));if(busy){e.preventDefault();e.returnValue='';}});   /* feltöltés közben a lap bezárása / frissítése előtt a böngésző rákérdez */
 function vvAttFiles(files){const bx=document.querySelector('.vv-cm');if(!bx)return;const pid=bx.dataset.pid,vid=bx.dataset.vid,A=vvAtt(vid);
   setTimeout(()=>{const r=document.querySelector('.vv-att-list .vv-att-row:last-child');if(r)r.scrollIntoView({block:'nearest',behavior:'smooth'});},30);   /* a fájl sora rögtön látsszon (ne kelljen görgetni) */
   [...files].forEach(f=>{const x={name:f.name,p:0};A.push(x);vvAttRender();const up=()=>{if(document.querySelector('.vv-cm')&&document.querySelector('.vv-cm').dataset.vid===vid)vvAttRender();};
-    VV_ATT_Q=VV_ATT_Q.then(async()=>{if(x.cancel)return;try{x.st='feltöltés… 0% · '+mbF(f.size);up();const s0=await call('vidUpStart',{projectId:pid,id:vid,name:f.name,mime:f.type||'',size:f.size});let off=0,res=null;
+    VV_ATT_Q=VV_ATT_Q.then(async()=>{if(x.cancel)return;try{x.st='feltöltés… 0% · '+mbF(f.size);up();const s0=await call('vidUpStart',{projectId:pid,id:vid,name:f.name,mime:f.type||'',size:f.size,origin:location.origin});let off=0,res=null;
+      if(s0.direct){try{const j=await driveDirectPut(s0.direct,f,p=>{x.p=p;x.st='feltöltés… '+Math.round(p*100)+'% · '+mbF(f.size*p)+' / '+mbF(f.size);up();},()=>x.cancel);
+          x.st='feltöltés… befejezés';up();res=await call('vidUpDone',{upId:s0.upId,fileId:j.id});off=f.size;}catch(e){if(e.ab||x.cancel)return;if(!e.nd)throw e;x.p=0;off=0;res=null;}}   /* nem ment közvetlenül: darabolós tartalék */
       while(off<f.size){if(x.cancel)return;const blob=f.slice(off,Math.min(f.size,off+s0.chunk)),d=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>no(new Error('A fájl nem olvasható.'));r.readAsDataURL(blob);});
         let tries=0;for(;;){try{res=await call('vidUpChunk',{upId:s0.upId,offset:off,b64:d});break;}catch(e){if(++tries>=3||/lejárt|Hibás/.test(e.message))throw e;await new Promise(r=>setTimeout(r,1500*tries));}}
         if(res&&res.done)break;off=res&&res.next!=null?res.next:off+blob.size;x.p=off/f.size;x.st='feltöltés… '+Math.round(x.p*100)+'% · '+mbF(off)+' / '+mbF(f.size);up();}

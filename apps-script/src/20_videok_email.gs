@@ -1434,7 +1434,24 @@ function cupCtx_(t, vid) {
   if (o.vs && o.vs.length > 1) { vid = str_(vid, 40); if (o.vs.indexOf(vid) < 0) throw new Error('Válaszd ki a videót.'); o.v = vid; }
   const r = clientVideo_(o); return { o: o, r: r, who: { id: 'client', name: clientFirst_(r.p, String(o.c || '').split(',')[0]), email: '', role: 'editor', crewId: '' } };
 }
-function clientUpStart_(t, vid, name, mime, size) {
+/* Közvetlen feltöltés (2026-11-29): a böngésző a fájlt egyenesen a Google Drive-ba küldi (a háttér csak a feltöltési munkamenetet nyitja meg
+   és a végén ellenőrzi a fájlt) – így nem megy át minden 8 MB-os darab base64-ben a Vercelen és az Apps Scripten, ami lassú volt.
+   A munkamenetet a böngésző saját címével (Origin) nyitjuk, ezért a Drive engedi a böngészőből érkező feltöltést. Ha mégsem megy,
+   a felület automatikusan a régi, darabolós úton tölt fel. */
+function upOrigin_(o) { o = String(o || '').trim().replace(/\/+$/, ''); return /^https:\/\/([a-z0-9-]+\.)*lumosmotion\.(hu|com)$/i.test(o) || o === FRONTEND_URL ? o : ''; }
+function upSession_(meta, mime, size, origin) {
+  const h = { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'X-Upload-Content-Type': mime, 'X-Upload-Content-Length': String(size) }; if (origin) h.Origin = origin;
+  const res = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true&fields=id,name,size', { method: 'post', contentType: 'application/json; charset=UTF-8', muteHttpExceptions: true, headers: h, payload: JSON.stringify(meta) });
+  const loc = res.getHeaders()['Location'] || res.getHeaders()['location']; if (res.getResponseCode() >= 300 || !loc) throw new Error('A feltöltés most nem indítható (' + res.getResponseCode() + '). Kérlek, próbáld újra.');
+  return loc; }
+/** a böngészőből közvetlenül feltöltött fájl ellenőrzése: ugyanaz a név és méret, mint amire a munkamenet szólt (más fájlt így nem lehet „késznek” jelenteni) */
+function upVerify_(rec, fileId) {
+  fileId = String(fileId || ''); if (!/^[\w-]{10,200}$/.test(fileId)) throw new Error('Hibás feltöltés.');
+  const res = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(fileId) + '?fields=id,name,size,trashed&supportsAllDrives=true', { muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() } });
+  if (res.getResponseCode() !== 200) throw new Error('A feltöltött fájl nem található – kérlek, próbáld újra.');
+  const f = JSON.parse(res.getContentText() || '{}'); if (f.trashed || f.name !== rec.name || Number(f.size) !== Number(rec.size)) throw new Error('A feltöltés nem lett teljes – kérlek, próbáld újra.');
+  return f.id; }
+function clientUpStart_(t, vid, name, mime, size, origin) {
   const c = cupCtx_(t, vid); name = String(name || '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-').trim().slice(0, 150) || 'fajl'; size = Math.round(Number(size) || 0);
   if (CUP_BAD.test(name)) throw new Error('Ilyen típusú fájl (program, parancsfájl) nem tölthető fel. Ha mégis szükséges, csomagold ZIP-be.');
   if (!(size > 0)) throw new Error('Üres fájl nem tölthető fel.'); if (size > CUP_MAX) throw new Error('A fájl legfeljebb 300 MB lehet. Nagyobb anyagot (pl. videót) kérlek, letöltési linkkel küldj.');
@@ -1442,12 +1459,10 @@ function clientUpStart_(t, vid, name, mime, size) {
   mime = /^[\w.+-]+\/[\w.+-]+$/.test(String(mime || '')) ? String(mime) : 'application/octet-stream';
   const root = DriveApp.getFolderById(createProjectFolder_(c.who, { id: c.o.p }).folderId), folder = folderPath_(root, 'Ügyféltől kapott anyagok', {});
   const fname = uniqueName_(folder, name);
-  const res = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true', { method: 'post', contentType: 'application/json; charset=UTF-8', muteHttpExceptions: true,
-    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'X-Upload-Content-Type': mime, 'X-Upload-Content-Length': String(size) },
-    payload: JSON.stringify({ name: fname, parents: [folder.getId()], mimeType: mime, description: 'Az ügyfél töltötte fel a jóváhagyó oldalon · ' + c.r.p.name + ' · ' + c.r.v.name }) });
-  const loc = res.getHeaders()['Location'] || res.getHeaders()['location']; if (res.getResponseCode() >= 300 || !loc) throw new Error('A feltöltés most nem indítható (' + res.getResponseCode() + '). Kérlek, próbáld újra.');
+  const og = upOrigin_(origin), meta = { name: fname, parents: [folder.getId()], mimeType: mime, description: 'Az ügyfél töltötte fel a jóváhagyó oldalon · ' + c.r.p.name + ' · ' + c.r.v.name };
+  const loc = upSession_(meta, mime, size, ''), dloc = og ? (() => { try { return upSession_(meta, mime, size, og); } catch (e) { return ''; } })() : '';   // tartalék (darabolós) és közvetlen munkamenet
   const id = Utilities.getUuid(); C.put('cup_' + id, JSON.stringify({ loc: loc, p: c.o.p, v: c.o.v, name: fname, size: size, t: String(t).slice(0, 40) }), 21600);
-  return { upId: id, chunk: CUP_CHUNK, name: fname };
+  return { upId: id, chunk: CUP_CHUNK, name: fname, direct: dloc };
 }
 function clientUpChunk_(t, upId, offset, b64) {
   const C = CacheService.getScriptCache(), raw = C.get('cup_' + str_(upId, 64)); if (!raw) throw new Error('A feltöltés lejárt – kérlek, kezdd újra.');
@@ -1460,6 +1475,11 @@ function clientUpChunk_(t, upId, offset, b64) {
   if (code !== 200 && code !== 201) throw new Error('A feltöltés megszakadt (' + code + ') – kérlek, próbáld újra.');
   const f = JSON.parse(res.getContentText() || '{}'); C.remove('cup_' + upId);
   return cupDone_(t, u, f.id);
+}
+function clientUpDone_(t, upId, fileId) {
+  const C = CacheService.getScriptCache(), raw = C.get('cup_' + str_(upId, 64)); if (!raw) throw new Error('A feltöltés lejárt – kérlek, kezdd újra.');
+  const u = JSON.parse(raw); if (String(t).slice(0, 40) !== u.t) throw new Error('Hibás feltöltés.');
+  const fid = upVerify_(u, fileId); C.remove('cup_' + upId); return cupDone_(t, u, fid);
 }
 /** kész feltöltés: PISZKOZAT – a videónál várakozik (upPend), és az ügyfél döntésével (módosításkérés / jóváhagyás) együtt kerül a hozzászólásba és az értesítőbe.
     Ha 24 órán belül nem küldi el, az éjszakai karbantartás a Drive kukájába teszi (cupPendCleanup_). */
@@ -1511,12 +1531,10 @@ function vidUpStart_(u, a) {
   const C = CacheService.getScriptCache(), dk = 'vupN_' + u.id + '_' + today_(), n = Number(C.get(dk) || 0); if (n >= 150) throw new Error('Mára elérted a feltölthető fájlok számát.'); C.put(dk, String(n + 1), 21600);
   const mime = /^[\w.+-]+\/[\w.+-]+$/.test(String(a.mime || '')) ? String(a.mime) : 'application/octet-stream';
   const root = DriveApp.getFolderById(createProjectFolder_(u, { id: pid }).folderId), folder = folderPath_(root, 'Anyagok a vágáshoz', {}), fname = uniqueName_(folder, name);
-  const res = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true', { method: 'post', contentType: 'application/json; charset=UTF-8', muteHttpExceptions: true,
-    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'X-Upload-Content-Type': mime, 'X-Upload-Content-Length': String(size) },
-    payload: JSON.stringify({ name: fname, parents: [folder.getId()], mimeType: mime, description: u.name + ' csatolta a videóhoz · ' + x.p.name + ' · ' + x.v.name }) });
-  const loc = res.getHeaders()['Location'] || res.getHeaders()['location']; if (res.getResponseCode() >= 300 || !loc) throw new Error('A feltöltés most nem indítható (' + res.getResponseCode() + '). Kérlek, próbáld újra.');
+  const og = upOrigin_(a.origin), meta = { name: fname, parents: [folder.getId()], mimeType: mime, description: u.name + ' csatolta a videóhoz · ' + x.p.name + ' · ' + x.v.name };
+  const loc = upSession_(meta, mime, size, ''), dloc = og ? (() => { try { return upSession_(meta, mime, size, og); } catch (e) { return ''; } })() : '';   // tartalék (darabolós) és közvetlen munkamenet
   const id = Utilities.getUuid(); C.put('vup_' + id, JSON.stringify({ loc: loc, p: pid, v: vid, name: fname, size: size, uid: u.id }), 21600);
-  return { upId: id, chunk: CUP_CHUNK, name: fname };
+  return { upId: id, chunk: CUP_CHUNK, name: fname, direct: dloc };
 }
 function vidUpChunk_(u, a) {
   a = a || {}; const C = CacheService.getScriptCache(), upId = str_(a.upId, 64), raw = C.get('vup_' + upId); if (!raw) throw new Error('A feltöltés lejárt – kérlek, kezdd újra.');
@@ -1528,6 +1546,15 @@ function vidUpChunk_(u, a) {
   if (code === 308) { const rg = String(res.getHeaders()['Range'] || res.getHeaders()['range'] || ''), m = /-(\d+)$/.exec(rg); return { next: m ? Number(m[1]) + 1 : end + 1 }; }
   if (code !== 200 && code !== 201) throw new Error('A feltöltés megszakadt (' + code + ') – kérlek, próbáld újra.');
   const f = JSON.parse(res.getContentText() || '{}'); C.remove('vup_' + upId);
+  return vupFinish_(u, r, f.id);
+}
+function vidUpDone_(u, a) {
+  a = a || {}; const C = CacheService.getScriptCache(), upId = str_(a.upId, 64), raw = C.get('vup_' + upId); if (!raw) throw new Error('A feltöltés lejárt – kérlek, kezdd újra.');
+  const r = JSON.parse(raw); if (r.uid !== u.id) throw new Error('Hibás feltöltés.');
+  const fid = upVerify_(r, a.fileId); C.remove('vup_' + upId); return vupFinish_(u, r, fid);
+}
+function vupFinish_(u, r, fid) {
+  const f = { id: fid };
   const mb = r.size / 1048576, sz = mb >= 1 ? (Math.round(mb * 10) / 10).toString().replace('.', ',') + ' MB' : Math.max(1, Math.round(r.size / 1024)) + ' KB';
   try { logEvent_(u, 'Fájl csatolva a videóhoz', r.name, sz); } catch (e) {}
   try { vupShare_([f.id], vupEditorEmails_(r.p)); } catch (e) {}

@@ -563,6 +563,7 @@ function rpcInner_(token, name, arg) {
     case 'openaiSet': adminOnly(); return openaiSet_(u, arg);
     case 'vidUpStart': return vidUpStart_(u, arg);   // fájl csatolása a videó hozzászólásához
     case 'vidUpChunk': return vidUpChunk_(u, arg);
+    case 'vidUpDone': return vidUpDone_(u, arg);
     case 'vidUpDel': return vidUpDel_(u, arg);
     case 'vidUpOrphans': return vidUpOrphans_(u, arg);
     case 'vidShareFiles': return vidShareFiles_(u, arg);   // a csatolt fájlok megosztása a projekt vágójával (önjavító)
