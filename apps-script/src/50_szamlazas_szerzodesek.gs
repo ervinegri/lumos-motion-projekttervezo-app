@@ -266,7 +266,15 @@ function szManual_(u, a) {
   }
   const tg = szTarget_(a), no = str_(a.no, 60);
   if (!no) throw new Error('Add meg a bizonylatszámot.');
-  if (readAll_('finInvoice').some(x => x.no === no)) throw new Error('Ez a bizonylatszám már szerepel.');
+  { const ex = readAll_('finInvoice').find(x => x.no === no);
+    if (ex) {   /* már rögzítve (pl. a másik projekthez): közös számla lesz – ehhez a projekthez is hozzárendeljük (Ervin, 2026-11-29) */
+      if (!tg.projectId || !ex.projectId) throw new Error('Ez a bizonylatszám már szerepel (egy bevételi sornál).');
+      let added = 0;
+      withLock_(() => { const sh = sheetFor_('finInvoice'), row = findRow_(sh, ex.id), r = readRow_('finInvoice', sh, row), ids = String(r.projectIds || '').split(',').filter(String);
+        [tg.projectId].concat(szExtraProjects_(a, r.projectId).split(',').filter(String)).forEach(id => { if (id && id !== r.projectId && ids.indexOf(id) < 0) { ids.push(id); added++; } });
+        r.projectIds = ids.join(','); putRow_('finInvoice', sh, r, row); szApplyPay_(invTargets_(r)); dbFlush_(); Object.assign(ex, r); });
+      logEvent_(u, 'Számlázás', ex.buyer, 'Közös számla bővítve: ' + no + (added ? ' (+' + added + ' projekt)' : ''));
+      return Object.assign(finData_(), { invoice: ex, extended: added }); } }
   const money = v => Math.round(Number(String(v == null ? '' : v).replace(/\s/g, '').replace(',', '.'))) || 0;
   const net = money(a.invNet), gross = money(a.invGross) || net;
   if (!net) throw new Error('Add meg a nettó összeget.');

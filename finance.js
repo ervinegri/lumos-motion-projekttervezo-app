@@ -640,7 +640,7 @@ function szManualModal(kind,id,type){const t=szTargetInfo(kind,id);if(!t)return;
     try{if(a.issuer==='kft'&&S.fin.sz&&S.fin.sz.hasKey){   // a Lumos Motion Kft. számlája a bekötött számlázz.hu-fiókból jön: hozzárendeljük, a kifizetést magától követi
         const d=await call('szLink',{[kind==='project'?'projectId':'incomeId']:id,no:a.no,kind:a.kind==='szamla'?'':a.kind,slot:type||'',projectIds:a.projectIds,mailTo:a.mailTo});closeModal();finApply(d);toast('Számla hozzárendelve: '+a.no+' – a kifizetést a számlázz.hu-ból követi'+szMailNote(d));return;}
       a.b64=await readB64(file);a.name=file.name;a.mime=file.type||'application/pdf';
-      const d=await call('szManual',a);closeModal();finApply(d);toast('Bizonylat rögzítve: '+a.no+szMailNote(d),!!(d.mail&&d.mail.ok===false));}
+      const d=await call('szManual',a);closeModal();finApply(d);toast(d.extended!==undefined?'Közös számla: '+a.no+' most már ehhez a projekthez is tartozik':'Bizonylat rögzítve: '+a.no+szMailNote(d),!!(d.mail&&d.mail.ok===false));}
     catch(e){handleErr(e);if(btn){btn.disabled=false;btn.textContent='Rögzítés';}}}});}
 document.addEventListener('change',async e=>{if(e.target.id!=='m-mfile')return;const f=e.target.files&&e.target.files[0],box=$('m-mparse');if(!f||!box)return;
   box.innerHTML='<p class="hint" style="margin:0"><span class="spin" style="width:11px;height:11px;vertical-align:-1px"></span> A bizonylat beolvasása…</p>';
