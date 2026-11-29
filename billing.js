@@ -98,7 +98,7 @@ function billMonthRows(arr){const n=s=>String(s||'').trim().toLowerCase(),by={},
     const fk=i=>{const f=(i.finAll||[])[0];return f?'inv:'+f.id:i.full||i.noFin?'':(i.db||i.el)?'adv:'+i.p.id:'none';};   // foglalós projekt végszámlája külön
     const sharedDeposit=advanceGroup.shared,sharedPendingFinal=merge&&!!sharedDeposit&&sharedDeposit.kind==='eloleg'&&invPids(sharedDeposit).length===L&&Math.abs(advanceGroup.paid-num(sharedDeposit.invNet))<=1&&g.every(i=>!i.fin&&!i.noFin&&!i.full&&i.b.mode!=='egyben'),
       tigSame=merge&&g.every(i=>tk(i)===tk(g[0])),finAllInv=false,finSame=sharedPendingFinal||finAllInv||merge&&g.every(i=>fk(i)&&fk(i)===fk(g[0])&&!/^adv:/.test(fk(i)));   // minden projektnek van számlája: egy kártya, az összes számlával
-    const ak=i=>{const x=i.el||i.db;return x&&invShared(x)?x.id:'';},advSame=merge&&(g.every(i=>i.b.mode==='egyben')||g.every(i=>ak(i)&&ak(i)===ak(g[0])));   // közös foglalószámla: egyetlen kártya a csoport összes projektjére
+    const ak=i=>{const x=i.el||i.db;return x&&invPids(x).length>1?x.id:'';},advSame=merge&&(g.every(i=>i.b.mode==='egyben')||g.every(i=>ak(i)&&ak(i)===ak(g[0])));   // közös foglalószámla: egyetlen kártya a csoport összes projektjére
     const ck=i=>String(i.b.contractFileId||i.b.contractUrl||'');
     const cMerge=merge&&((!!g[0].fw&&g.every(i=>i.fw&&i.fw.id===g[0].fw.id))||(!!ck(g[0])&&g.every(i=>ck(i)===ck(g[0]))));   // projekt-specifikus „Nem kell” állapotokat külön mutatjuk
     out.push({head:{name:g[0].p.client||'—',n:L,sum:advanceGroup.total,deposit:advanceGroup}});
