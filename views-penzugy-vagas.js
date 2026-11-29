@@ -684,9 +684,7 @@ function cutWhat(p,kind=''){
 /* Szakember nézet: a saját videói állapota a kártyán (ki és mikor hagyta jóvá) */
 function ctVidSt(p,cid){const vs=(Array.isArray(p.videos)?p.videos:[]).filter(v=>vidOwner(p,v)===cid);if(!vs.length)return '';
   const lbl=Object.fromEntries(VID_ST);   /* név nélkül (Ervin, 2026-11-29): a jóváhagyó neve félrevezető volt (nem mindig az ügyfél kapcsolattartója hagyja jóvá) */
-  /* „jóváhagyta” csak akkor, ha az ügyfél hagyta jóvá (Ervin, 2026-11-29); belső jóváhagyásnál csak annyi: Kész */
-  const cliOk=v=>v.st==='jovahagyva'&&(v.okBy?v.okBy==='client':(v.cm||[]).some(c=>/^(✅ Jóváhagyta a (videót|fotókat)|Ügyfélnek elküldve)/.test(String(c.t||''))));
-  const ok=cliOk,line=v=>ok(v)?'✅ Jóváhagyva':v.st==='jovahagyva'?'Kész':esc(lbl[v.st]||'');
+  const ok=v=>v.st==='jovahagyva',line=v=>ok(v)?'✅ Jóváhagyva':esc(lbl[v.st]||'');   /* minden jóváhagyott videó (az ügyfél vagy mi hagytuk jóvá) – Ervin, 2026-11-29 */
   if(vs.length>1&&vs.every(ok))return `<div class="ct-vst"><span class="ok-txt">✅ Mind a ${vs.length} videó jóváhagyva</span></div>`;
   return `<div class="ct-vst">${vs.map(v=>`<div class="ct-vrow"><span class="ct-vn">${esc(v.name||'')}</span><span class="${ok(v)?'ok-txt':'muted'}">${line(v)}</span></div>`).join('')}</div>`;}
 function cutTasksBlock(p,cid){
