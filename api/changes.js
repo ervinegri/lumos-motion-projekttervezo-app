@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "4f0abd5645",
+"at": "2026-11-29T13:24:00+02:00",
+"msg": "Belső levelek az info@lumosmotion.com címről (ha „Küldés másként” címként be van állítva); saját céges címmel küldőknél és ügyfélleveleknél marad a régi"
+},
+{
 "id": "2a95f19671",
 "at": "2026-11-29T13:10:15+02:00",
 "msg": "Szakember által indított levelek (ellenőrzésre küldés, hozzászólás, instrukció, vállalás / visszamondás): a feladó neve a küldő, a válasz hozzá megy"
@@ -127,14 +132,9 @@ const ITEMS = [
 "msg": "Videó-hozzászólás: fájl behúzása az egész ablakba, képernyőkép beillesztése (Cmd+V) a mezőbe"
 },
 {
-"id": "3f4bf7fa88",
-"at": "2026-11-28T14:57:26+01:00",
-"msg": "Jóváhagyó oldal telefonon: kompakt fejléc (kis logó, mellette cím és adatok, rövidebb linkmásolás)"
-},
-{
-"id": "91552540a4",
-"at": "2026-11-28T14:38:06+01:00",
-"msg": "Módosításkérés: elküldés után a hozzászólás-mező nem töltődik vissza (nem látszik kétszer)"
+"id": "dfa5a87124",
+"at": "2026-11-28T13:57:41Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
