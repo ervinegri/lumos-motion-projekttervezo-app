@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "042ce91179",
+"at": "2026-11-29T13:26:13+02:00",
+"msg": "Belső levelek: Ervin belső levelei is az info@ címről, csak más saját céges címmel küldőknél (Dávid) marad a saját cím"
+},
+{
 "id": "4f0abd5645",
 "at": "2026-11-29T13:24:00+02:00",
 "msg": "Belső levelek az info@lumosmotion.com címről (ha „Küldés másként” címként be van állítva); saját céges címmel küldőknél és ügyfélleveleknél marad a régi"
@@ -125,16 +130,6 @@ const ITEMS = [
 "id": "2734d29047",
 "at": "2026-11-28T15:30:41+01:00",
 "msg": "Belső videó-hozzászólás: formázó sáv (félkövér, dőlt, aláhúzott, áthúzott, lista, számozott lista, betűszín) és Ctrl/⌘+B/I/U"
-},
-{
-"id": "0032efe4df",
-"at": "2026-11-28T15:28:18+01:00",
-"msg": "Videó-hozzászólás: fájl behúzása az egész ablakba, képernyőkép beillesztése (Cmd+V) a mezőbe"
-},
-{
-"id": "dfa5a87124",
-"at": "2026-11-28T13:57:41Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
