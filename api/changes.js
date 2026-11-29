@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "6187822390",
+"at": "2026-11-29T22:44:50+02:00",
+"msg": "Fizetős (3.+) javítási kör: a levélben teendő (árajánlat), a vágó csak elfogadás után kap levelet; zárolt alapadatoknál a jegyzet sem írható"
+},
+{
 "id": "f4e2927e85",
 "at": "2026-11-29T22:38:35+02:00",
 "msg": "Jóváhagyó oldal: a 3. és további javítási körnél „hamarosan jelentkezünk az ajánlattal”"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "5ace2bb0c5",
 "at": "2026-11-29T19:55:03+02:00",
 "msg": "Telefonos indítás: az app indítóképernyőjének logója ugyanakkora és ugyanott van, mint a rendszer indítóképén (nem villan fel nagyobban)"
-},
-{
-"id": "67de5cb5ba",
-"at": "2026-11-29T15:39:10Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
