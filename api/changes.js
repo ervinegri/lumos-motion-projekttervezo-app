@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "4ee28ec2f5",
+"at": "2026-11-29T14:07:14+02:00",
+"msg": "Feltöltés: látszik a sebesség és ha a tartalék (darabolós) út fut"
+},
+{
 "id": "b13cf5b486",
 "at": "2026-11-29T14:00:37+02:00",
 "msg": "Fájlfeltöltés közvetlenül a böngészőből a Google Drive-ba (valós folyamatjelzés, sokkal gyorsabb); ha nem megy, marad a darabolós út"
@@ -117,14 +122,9 @@ const ITEMS = [
 "msg": "Javítás: az idővonal prioritás-művelete az actions fájlba (betöltéskor hibát dobott)"
 },
 {
-"id": "9449fbfb85",
-"at": "2026-11-28T16:22:27+01:00",
-"msg": "Idővonal: prioritás-jelvény a vágási sáv jobb szélén, onnan állítható is (a projekt le nem adott videóira)"
-},
-{
-"id": "d18195752d",
-"at": "2026-11-28T16:20:31+01:00",
-"msg": "Idővonal: a vágási sávon a projekt legsürgősebb videójának prioritása"
+"id": "9329c25a68",
+"at": "2026-11-28T15:22:37Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
