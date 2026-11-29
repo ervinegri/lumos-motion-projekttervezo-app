@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "60c796719e",
+"at": "2026-11-29T14:23:42+02:00",
+"msg": "Hozzászólás-szövegdoboz: a félkövér, dőlt, aláhúzott, áthúzott és színes szöveg írás közben is látszik; levél tárgya: „Javítani kell:”"
+},
+{
 "id": "660d8c496d",
 "at": "2026-11-29T14:20:13+02:00",
 "msg": "Feltöltés indítása gyorsabb: a mappa azonosítója gyorsítótárban, a tartalék munkamenet csak szükség esetén nyílik"
@@ -117,14 +122,9 @@ const ITEMS = [
 "msg": "Idővonal: a „Jóváhagyásra vár” sor olyan vékony, mint a vágók névsorai"
 },
 {
-"id": "4840219864",
-"at": "2026-11-28T16:39:00+01:00",
-"msg": "Visszaállítva: idővonal „Jóváhagyásra vár” – ismét a teljes videónevek"
-},
-{
-"id": "6907308645",
-"at": "2026-11-28T16:38:11+01:00",
-"msg": "Idővonal „Jóváhagyásra vár”: rövid videónevek (Short videó 3 – terjedelem nélkül)"
+"id": "dc44695060",
+"at": "2026-11-28T15:39:10Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
