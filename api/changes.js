@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "526ac8191d",
+"at": "2026-11-29T14:54:46+02:00",
+"msg": "Kiküldött nyersanyag-levél: a küldő rendes (formázott, képes) aláírásával jelenik meg"
+},
+{
 "id": "7ea861a4ce",
 "at": "2026-11-29T14:53:11+02:00",
 "msg": "Kiküldött nyersanyag-levél: szép, olvasható megjelenítés (fejléc, bekezdések, felsorolás, linkek, halvány aláírás, magyar dátum)"
@@ -110,11 +115,6 @@ const ITEMS = [
 "id": "21d86d157d",
 "at": "2026-11-29T08:12:36+02:00",
 "msg": "Retrieve historical raw-material email from Gmail sent messages"
-},
-{
-"id": "e893651388",
-"at": "2026-11-29T08:11:03+02:00",
-"msg": "Remove email button from video Kanban cards; retain project stage button"
 }
 ];
 const allowed = require('./_auth.js');
