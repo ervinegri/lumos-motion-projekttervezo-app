@@ -400,6 +400,9 @@ function computeIssues(){if(typeof ro==='function'&&ro())return [];   /* csak a 
     if(!w.length&&!no.length)return;const nm=id=>huFirst((crewById(id)||{}).name||'?'),it=[];if(w.length)it.push('nem válaszolt: '+w.map(nm).join(', '));if(no.length)it.push('visszautasította: '+no.map(nm).join(', '));
     out.push({level:'warn',prep:1,text:`✉️ ${p.name||'Névtelen projekt'} – ${fmtDay(r.start)}: ${it.join('; ')}.`,pids:[p.id]});});
   /* Google-értékelés: 7 napja kértük, nem értékelt → egy emlékeztető javasolt (csak ügyvezető, a videótábla ⭐ Értékelés oszlopából küldhető) */
+  /* belső ellenőrzésre váró videók: érthetően, egy kattintással megnyitható (a fül piros száma ezt számolja) – Ervin, 2026-11-29 */
+  if(typeof revWaitN==='function')S.projects.forEach(p=>{if(!revWaitN(p))return;(p.videos||[]).filter(v=>v.st==='ellen').forEach(v=>{const ed=v.editor&&typeof crewById==='function'?crewById(v.editor):null;
+    out.push({level:'warn',text:`🔍 Belső ellenőrzésre vár: ${v.name||'videó'}${ed&&ed.name?' – '+ed.name.split(' ').slice(-1)[0]+' küldte':''}. Nézd meg, és hagyd jóvá vagy kérj javítást.`,pids:[p.id],rev:1,act:{action:'vid-view',label:'▶️ Megnézem',data:{pid:p.id,vid:v.id}}});});});
   if(isAdmin()&&typeof rvState==='function')S.projects.forEach(p=>{try{if(rvState(p)==='remind')out.push({level:'warn',text:`${diffDays(String(p.reviewAt).slice(0,10),todayISO())} napja kértünk Google-értékelést, még nem írt.`,pids:[p.id],rv:1,act:{action:'rv-send',label:'✉️ Emlékeztető küldése',data:{pid:p.id,rem:'1'}},act2:{action:'rv-skip',label:'Nem kell',data:{pid:p.id}}});}catch(e){}});
   /* felelős nélküli eszköz: minden eszköznek valakinél kell lennie */
   if(!ro())liveEq.forEach(p=>{const ids=new Set(crewIds(p));const n=(p.equipment||[]).filter(e=>!e.crewId||!ids.has(e.crewId)).length+(p.rentals||[]).filter(r=>!r.crewId).length;

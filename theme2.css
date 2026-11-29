@@ -4070,3 +4070,4 @@ html body #mform.m-video .vv-cm-new .rte{font-size:16px}
   .issue{font-size:13.5px;line-height:1.35;padding:9px 11px}
   .issue .issue-links.issue-first{margin-bottom:1px}
 }
+.issue.pt-flash{animation:issFlash 2.4s ease}@keyframes issFlash{0%,40%{box-shadow:0 0 0 3px #d93025}100%{box-shadow:none}}
