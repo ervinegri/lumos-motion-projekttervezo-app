@@ -1234,7 +1234,7 @@ function inviteCancel_(u, a) {
       const html = '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#202124;max-width:560px"><p style="margin:0 0 10px">Feltétel: <b>' + escapeHtml_(TL) + '</b>' + (terms.pct ? '<br><span style="color:#5f6368">Ledolgozás vagy kifizetés – a szakember választ (keretszerződés 2.5.5.). Igazolt, elháríthatatlan ok esetén nem jár kötbér.</span>' : '') + '</p>'
         + '<div style="background:#fff4f2;border-left:4px solid #d93025;padding:10px 14px;border-radius:0 8px 8px 0;margin:0 0 14px">' + escapeHtml_(why).replace(/\n/g, '<br>') + '</div>'
         + '<p style="margin:0"><a href="' + escapeHtml_(url) + '" style="display:inline-block;background:#1f2933;color:#fff;text-decoration:none;font-weight:bold;padding:8px 16px;border-radius:8px">Projekt megnyitása – helyettes keresése</a></p></div>';
-      gmailSend_(to.join(','), subj, 'Feltétel: ' + TL + '\n\nIndok: ' + why + '\n\n' + url, { htmlBody: html, name: 'Lumos Motion Projekttervező' }); } } catch (e) { Logger.log('Visszamondás-értesítés hiba: ' + e); }
+      gmailSend_(to.join(','), subj, 'Feltétel: ' + TL + '\n\nIndok: ' + why + '\n\n' + url, u.role === 'crew' ? mailOptsFor_(u, html) : { htmlBody: html, name: 'Lumos Motion Projekttervező' });   /* a szakember maga mondta vissza: az ő neve a feladó */ } } catch (e) { Logger.log('Visszamondás-értesítés hiba: ' + e); }
   return terms;
 }
 function inviteRespond_(u, a) {
@@ -1260,7 +1260,7 @@ function inviteRespond_(u, a) {
       const when = md(p.date) + (p.endDate && p.endDate !== p.date ? '–' + md(p.endDate) : '');
       const subj = (yes ? '✅ ' : '❌ ') + who + (isPre ? (yes ? ' szabadon tartja (előfoglalás)' : ' nem tudja szabadon tartani (előfoglalás)') : yes ? ' vállalta' : ' nem vállalta') + ' · ' + p.name + (rl ? ' · ' + rl : '') + (when ? ' · ' + when : '');
       const html = '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#202124;max-width:520px"><p style="margin:0"><a href="' + escapeHtml_(url) + '" style="display:inline-block;background:#1f2933;color:#fff;text-decoration:none;font-weight:bold;padding:8px 16px;border-radius:8px">Projekt megnyitása</a></p></div>';
-      gmailSend_(to, subj, url, { htmlBody: html, name: 'Lumos Motion Projekttervező' }); }
+      gmailSend_(to, subj, url, u.role === 'crew' ? mailOptsFor_(u, html) : { htmlBody: html, name: 'Lumos Motion Projekttervező' }); }
   } catch (e) { Logger.log('Meghívás-visszajelzés hiba: ' + e); }
   if (yes) { try { const ev = calEvent_(p.calEventId), cr = readAll_('crew').find(x => x.id === cid) || {}, em = String(cr.email || '').trim().toLowerCase();   // elfogadás: a naptárában is ott legyen (vendégként, elfogadott válasszal)
     if (ev && em && typeof Calendar !== 'undefined' && Calendar.Events) { const eid = String(ev.getId()).replace(/@google\.com$/, ''), CID = evCalId_(ev), cur = Calendar.Events.get(CID, eid), att = cur.attendees || []; let f = att.find(x => String(x.email || '').toLowerCase() === em);
