@@ -1033,9 +1033,23 @@ function isInternalMail_(em, own) {
     try { loadUsers_().forEach(u => { const x = String(u.email || '').trim().toLowerCase(); if (x) INT_MAILS_[x] = 1; }); } catch (e) {} }
   return !!INT_MAILS_[em];
 }
+/** Belső levelek feladója (Ervin kérése, 2026-11-29): a csapaton belüli értesítések (ellenőrzésre küldés, jóváhagyás, hozzászólás, instrukció…)
+    az info@lumosmotion.com címről mennek – ha az a telepítő Gmail-fiókjában „Küldés másként” címként be van állítva. Aki saját céges címmel
+    küld (pl. david.zajacz@, ervin.egri@), annak a címe marad. Ügyfélnek menő levelekhez nem nyúl. A megjelenő név és a válaszcím a küldőé marad. */
+const MAIL_INTERNAL = 'info@lumosmotion.com';
+function internalFrom_(opts, own) {
+  try {
+    const actor = String(opts.__actor || '').trim().toLowerCase();
+    if (actor && own && actor.split('@')[1] === own) return;   // saját céges címe van: arról megy (álnév vagy domainszintű megbízás)
+    const al = GmailApp.getAliases().map(x => String(x).toLowerCase());
+    if (al.indexOf(MAIL_INTERNAL) < 0) return;   // még nincs beállítva: marad a megszokott feladó
+    opts.from = MAIL_INTERNAL; delete opts.__dwd;
+  } catch (e) {}
+}
 function gmailSend_(to, subject, text, opts, cat) {
   opts = opts || {};
   { const own = ownDomain_(), rc = String(to || '').split(',').concat(opts.cc ? String(opts.cc).split(',') : []).map(x => x.trim().toLowerCase()).filter(Boolean);
+    if (rc.length && rc.every(x => isInternalMail_(x, own))) internalFrom_(opts, own);   /* belső levél: az info@ címről (kivéve, ha a küldőnek saját céges címe van) */
     if (rc.length && rc.every(x => isInternalMail_(x, own))) {   /* csak belső (céges) címzett: nincs „Ezt az értesítést … küldte” lábléc – csak helyet foglal */
       opts.__noFoot = 1; if (opts.htmlBody) opts.htmlBody = String(opts.htmlBody).replace(/<p[^>]*>\s*Ezt az értesítést a Lumos Motion Kft\. Projekttervező szoftvere küldte\.\s*<\/p>/g, '');
       text = String(text || '').replace(/\n*Ezt az értesítést a Lumos Motion Kft\. Projekttervező szoftvere küldte\.\s*$/, ''); } }
