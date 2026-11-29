@@ -3981,3 +3981,12 @@ html body .tl-wline .tl-pinnote{padding:1px 10px!important;line-height:20px!impo
 /* feltöltés: a változó számok ne mozgassák a sort (egyforma széles számjegyek, rögzített szélességű állapot) */
 .vv-att-st{font-variant-numeric:tabular-nums;white-space:nowrap}
 .vv-att-row:not(.ok):not(.bad) .vv-att-st{min-width:34ch;text-align:right}
+
+/* hozzászólás-szövegdoboz: a formázás látszik – a szövegdoboz betűi átlátszók, a mögöttes réteg mutatja a formázott szöveget */
+#m-vvCm.vv-fmton{color:transparent!important;-webkit-text-fill-color:transparent;caret-color:#1d2a36}
+#m-vvCm.vv-fmton::selection{color:transparent;background:rgba(26,115,232,.28)}
+.vv-hl.vv-fmton{color:#1d2a36}
+.vv-hl.vv-fmton mark{color:inherit}
+.vv-hl .vf-mk{color:#a9b2bd}
+.vv-hl .vf-b{font-weight:inherit;text-shadow:.35px 0 0 currentColor,-.35px 0 0 currentColor}
+.vv-hl .vf-i{font-style:oblique 9deg;font-synthesis:style}

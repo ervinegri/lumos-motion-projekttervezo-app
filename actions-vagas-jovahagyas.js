@@ -476,13 +476,22 @@ document.addEventListener('keypress',e=>{if(e.key!==' ')return;const v=document.
   document.addEventListener('keydown',e=>{if(e.key==='Meta'||e.key==='Control')hint(true);});document.addEventListener('keyup',e=>{if(e.key==='Meta'||e.key==='Control'||!(e.metaKey||e.ctrlKey))hint(false);});
   window.addEventListener('blur',()=>hint(false));document.addEventListener('mousemove',e=>{const pl=document.querySelector('.vv-player');if(pl&&pl.classList.contains('pin-hint')!==(e.metaKey||e.ctrlKey))hint(e.metaKey||e.ctrlKey);},{passive:true});}
 /* A szövegmezőben az időkódok kiemelve (a mező mögötti tükörrétegen) és kattinthatók: a lejátszó odaugrik, tűnél a tű is megjelenik */
+/* A formázás a szövegdobozban is látszik (Ervin, 2026-11-29): a jelölések (**, _, [u]…) a helyükön maradnak, halványan; a köztük lévő szöveg
+   a mögöttes rétegben félkövér / dőlt / aláhúzott / áthúzott / színes. A félkövér árnyékkal készül, a dőlt döntéssel – egyik sem változtatja
+   a betűk szélességét, így a kurzor és a kijelölés pontosan a szövegen marad (a szövegdoboz betűi ilyenkor átlátszók, a réteg látszik). */
+const VV_FMT_RE=/\*\*\S|_\S[^_]*_|\[(u|s|color=#[0-9a-fA-F]{6})\]/;
+function vvFmtHl(h){const M=x=>'<span class="vf-mk">'+x+'</span>';
+  h=h.replace(/\[u\]([\s\S]*?)\[\/u\]/g,(m,x)=>M('[u]')+'<u>'+x+'</u>'+M('[/u]')).replace(/\[s\]([\s\S]*?)\[\/s\]/g,(m,x)=>M('[s]')+'<s>'+x+'</s>'+M('[/s]'))
+     .replace(/\[color=(#[0-9a-fA-F]{6})\]([\s\S]*?)\[\/color\]/g,(m,c,x)=>M('[color='+c+']')+'<span style="color:'+c+'">'+x+'</span>'+M('[/color]'));
+  return h.replace(/\*\*(?=\S)(.+?\S)\*\*/g,(m,x)=>M('**')+'<b class="vf-b">'+x+'</b>'+M('**')).replace(/(^|[^\w])_(?=\S)([^_\n]*?\S)_(?![\w])/g,(m,a,x)=>a+M('_')+'<i class="vf-i">'+x+'</i>'+M('_'));}
 function taHl(){const ta=$('m-vvCm');if(!ta)return;vvFmtBar(ta);try{vvUpLock();}catch(e){}try{vvOrphCheck();}catch(e){}let hl=ta.parentElement.querySelector('.vv-hl');
   if(!hl){hl=document.createElement('div');hl.className='vv-hl';hl.setAttribute('aria-hidden','true');ta.parentElement.insertBefore(hl,ta);
     const cs=getComputedStyle(ta);['fontFamily','fontSize','fontWeight','lineHeight','letterSpacing','paddingTop','paddingRight','paddingBottom','paddingLeft','borderTopWidth','borderRightWidth','borderBottomWidth','borderLeftWidth','boxSizing','textIndent'].forEach(k=>{hl.style[k]=cs[k];});
     ta.addEventListener('focus',taHl);ta.addEventListener('blur',taHl);ta.addEventListener('input',()=>{taHl();const v=document.querySelector('.vv-player video');if(v)pinsShow(v,v.currentTime);});ta.addEventListener('scroll',()=>{hl.scrollTop=ta.scrollTop;});new ResizeObserver(()=>{hl.style.width=ta.offsetWidth+'px';hl.style.height=ta.offsetHeight+'px';}).observe(ta);}
   hl.style.width=ta.offsetWidth+'px';hl.style.height=ta.offsetHeight+'px';
   {const c2=getComputedStyle(ta),sb=Math.max(0,ta.offsetWidth-ta.clientWidth-(parseFloat(c2.borderLeftWidth)||0)-(parseFloat(c2.borderRightWidth)||0));hl.style.paddingRight=((parseFloat(c2.paddingRight)||0)+sb)+'px';}   /* a szövegmező görgetősávja keskenyebbé teszi a sort: a kiemelés is ugyanott törjön */
-  hl.innerHTML=esc(ta.value).replace(TC_RE,(m,a,b,sep,c,x,y)=>`<mark data-tc="${a}|${b}|${sep||''}|${c||''}"${x?` data-x="${x}" data-y="${y}"`:''}>${m}</mark>`)+(ta.value&&document.activeElement!==ta&&!ta.dataset.reply?(/\n$/.test(ta.value)?'':'\n')+'<span class="vv-ghost">'+(()=>{const v=document.querySelector('.vv-player video');return v?'['+tcFmt(v.currentTime)+']':'';})()+'</span>':'')+'\n';   /* gépelés után: a következő (élő) időkód halványan a szöveg alatt – Enterrel kerül be */hl.scrollTop=ta.scrollTop;}
+  const fm=VV_FMT_RE.test(ta.value);ta.classList.toggle('vv-fmton',fm);hl.classList.toggle('vv-fmton',fm);
+  hl.innerHTML=(fm?vvFmtHl:x=>x)(esc(ta.value)).replace(TC_RE,(m,a,b,sep,c,x,y)=>`<mark data-tc="${a}|${b}|${sep||''}|${c||''}"${x?` data-x="${x}" data-y="${y}"`:''}>${m}</mark>`)+(ta.value&&document.activeElement!==ta&&!ta.dataset.reply?(/\n$/.test(ta.value)?'':'\n')+'<span class="vv-ghost">'+(()=>{const v=document.querySelector('.vv-player video');return v?'['+tcFmt(v.currentTime)+']':'';})()+'</span>':'')+'\n';   /* gépelés után: a következő (élő) időkód halványan a szöveg alatt – Enterrel kerül be */hl.scrollTop=ta.scrollTop;}
 /* Üres mezőbe kattintva az aktuális időkód már ott van (a videó megáll) */
 document.addEventListener('focusin',e=>{const ta=e.target;if(!ta||ta.id!=='m-vvCm'||ta.value.trim()||ta.dataset.reply)return;const vd=document.querySelector('.vv-player video');if(!vd||!vd.isConnected||!vd.readyState)return;
   vd.pause();ta.value='['+tcFmt(vd.currentTime)+'] ';taHl();setTimeout(()=>{const n=ta.value.length;ta.setSelectionRange(n,n);},0);});
