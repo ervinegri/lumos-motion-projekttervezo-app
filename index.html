@@ -1160,8 +1160,7 @@ html body .tl-row .tl-track .cal-chip.p.cut.tl-bar.tl-cut.cut-ok.cut-ok,html bod
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><img src="logo.png" alt="" width="1169" height="285"></div><script>/* a telefonos indítókép (splash/ios-*.png) logója a képernyő 46%-a, a teljes kijelző közepén – az app saját indítóképernyője pontosan ugyanott és ugyanakkorán mutatja, hogy betöltéskor ne ugorjon (a felső állapotsor alatti eltolást kiegyenlítjük) */
-try{if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){var d=(screen.height-innerHeight)/2;if(d>0&&d<60)document.querySelector('#splash img').style.marginTop=(-2*d)+'px';}}catch(e){}</script>
+<div id="splash" aria-hidden="true"><img src="logo.png" alt="" width="1169" height="285"></div><!-- az indítóképernyő logója ugyanakkora (46%) és ugyanott (a tartalomterület közepén) van, mint a telefon indítóképén: az iOS az indítóképet is a tartalomterületbe illeszti, ezért nincs eltolás -->
 <link rel="stylesheet" href="theme2.css"><!-- a nagy stíluslap az indítókép után: a logó már előtte kirajzolódik -->
 <div id="loginGate" class="login-gate hidden" role="dialog" aria-modal="true" aria-label="Belépés">
   <form id="loginForm" class="login-card g-only lc-wait" autocomplete="off">
