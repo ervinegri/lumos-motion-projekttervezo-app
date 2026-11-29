@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "660d8c496d",
+"at": "2026-11-29T14:20:13+02:00",
+"msg": "Feltöltés indítása gyorsabb: a mappa azonosítója gyorsítótárban, a tartalék munkamenet csak szükség esetén nyílik"
+},
+{
 "id": "5ecf847926",
 "at": "2026-11-29T14:19:33+02:00",
 "msg": "Feltöltés: nem ugrál a szöveg (egyforma széles számjegyek, rögzített szélesség, rövidebb felirat)"
@@ -120,11 +125,6 @@ const ITEMS = [
 "id": "6907308645",
 "at": "2026-11-28T16:38:11+01:00",
 "msg": "Idővonal „Jóváhagyásra vár”: rövid videónevek (Short videó 3 – terjedelem nélkül)"
-},
-{
-"id": "9adedc9a66",
-"at": "2026-11-28T16:29:34+01:00",
-"msg": "Szakember nézet választó: a legaktívabb munkatársak elöl"
 }
 ];
 const allowed = require('./_auth.js');
