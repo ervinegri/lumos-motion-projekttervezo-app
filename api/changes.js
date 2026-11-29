@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "9ce4a84fbe",
+"at": "2026-11-29T21:11:41+02:00",
+"msg": "TIG: projekt szerint választunk (kereshető lista); az ügyfél és a hónap a projektből jön, a hónap többi projektje bejelölhető"
+},
+{
 "id": "ab1462e5ee",
 "at": "2026-11-29T21:10:22+02:00",
 "msg": "Kanban-kártya: „▶️ Videó megtekintése” gomb az ellenőrzésre küldött, leadott és jóváhagyott videóknál (lezárt projektben is)"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "f9409d7bde",
 "at": "2026-11-29T15:35:35+02:00",
 "msg": "Szakember-kártya: dátum nélkül"
-},
-{
-"id": "73e7d05915",
-"at": "2026-11-29T13:33:53Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
