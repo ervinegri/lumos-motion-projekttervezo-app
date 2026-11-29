@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "5ace2bb0c5",
+"at": "2026-11-29T19:55:03+02:00",
+"msg": "Telefonos indítás: az app indítóképernyőjének logója ugyanakkora és ugyanott van, mint a rendszer indítóképén (nem villan fel nagyobban)"
+},
+{
 "id": "78fa58b564",
 "at": "2026-11-29T17:39:00+02:00",
 "msg": "Belső ellenőrzés levelének tárgya: „Jóváhagyásra vár:”"
@@ -117,14 +122,9 @@ const ITEMS = [
 "msg": "Feltöltés: látszik a sebesség és ha a tartalék (darabolós) út fut"
 },
 {
-"id": "b13cf5b486",
-"at": "2026-11-29T14:00:37+02:00",
-"msg": "Fájlfeltöltés közvetlenül a böngészőből a Google Drive-ba (valós folyamatjelzés, sokkal gyorsabb); ha nem megy, marad a darabolós út"
-},
-{
-"id": "ef6d85d31f",
-"at": "2026-11-29T13:51:03+02:00",
-"msg": "Belső ellenőrzésre váró videók: jelölés a projekt sorában, a fül piros számára kattintva a lista odaugrik"
+"id": "2d83265b94",
+"at": "2026-11-29T12:00:46Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
