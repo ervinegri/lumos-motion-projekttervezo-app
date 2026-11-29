@@ -44,7 +44,7 @@ function rawMailView(m){const d=new Date(m.at),ok=!isNaN(d),when=ok?d.toLocaleSt
   const paras=body.split(/\n{2,}/).map(pq=>{const L=pq.split('\n');if(L.every(l=>/^\s*[–•\-*]\s+/.test(l)))return '<ul class="rm-ul">'+L.map(l=>'<li>'+link(esc(l.replace(/^\s*[–•\-*]\s+/,'')))+'</li>').join('')+'</ul>';
     const head=L.length>1&&L.slice(1).every(l=>/^\s*[–•\-*]\s+/.test(l))?L[0]:null;if(head)return '<p class="rm-p">'+link(esc(head))+'</p><ul class="rm-ul">'+L.slice(1).map(l=>'<li>'+link(esc(l.replace(/^\s*[–•\-*]\s+/,'')))+'</li>').join('')+'</ul>';
     return '<p class="rm-p">'+L.map(l=>link(esc(l))).join('<br>')+'</p>';}).join('');
-  const sigH=sig?'<div class="rm-sig">'+sig.split(/\n{2,}/).map(pq=>'<p>'+pq.split('\n').map(l=>link(esc(l))).join('<br>')+'</p>').join('')+'</div>':'';
+  const sigH=m.sigHtml?'<div class="rm-sightml">'+m.sigHtml+'</div>':sig?'<div class="rm-sig">'+sig.split(/\n{2,}/).map(pq=>'<p>'+pq.split('\n').map(l=>link(esc(l))).join('<br>')+'</p>').join('')+'</div>':'';
   return `<div class="rm-wrap"><div class="rm-head"><div class="rm-subj">${esc(m.subject||'')}</div><div class="rm-meta"><span><b>Címzett:</b> ${esc((m.to||[]).join(', '))}</span><span><b>Elküldve:</b> ${esc(when)}</span></div></div><div class="rm-body">${paras}${sigH}</div></div>`;}
 const ACT={
   'mail-toggle':b=>{const on=!S.mailOn;const go=async()=>{b.disabled=true;try{const r=await call('setMail',{on});S.mailOn=r.mailOn;if(r.mailCats)S.mailCats=r.mailCats;render(true);toast(on?'E-mail értesítések bekapcsolva':'E-mailek szüneteltetve – senki nem kap e-mailt');}catch(e){handleErr(e);b.disabled=false;}};

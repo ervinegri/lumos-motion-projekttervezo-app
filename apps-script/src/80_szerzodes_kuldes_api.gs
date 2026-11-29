@@ -41,7 +41,7 @@ function rawMailGet_(u, a) {
   const id = str_(a && a.projectId, 64), sh = sheetFor_('projects'), row = findRow_(sh,id);
   if (!row) throw new Error('A projekt nem található.');
   const p = readRow_('projects',sh,row), props = PropertiesService.getScriptProperties(), key = 'rawMail:'+id;
-  const saved = props.getProperty(key); if (saved) return JSON.parse(saved);
+  const saved = props.getProperty(key); if (saved) return rawMailSig_(JSON.parse(saved));
   if (!p.rawSentAt) return null;
   /* régebbi levél: a küldő postafiókjának Elküldött mappájában keressük (a projekt nevével a tárgyban, a jelölés napja körül); a találatot megjegyezzük */
   const day = String(p.rawSentAt).slice(0,10), d0 = new Date(day + 'T00:00:00'), fmt = d => Utilities.formatDate(d, 'Europe/Budapest', 'yyyy/MM/dd');
@@ -51,8 +51,17 @@ function rawMailGet_(u, a) {
     hits.push({ to: [m.getTo()], subject: m.getSubject(), text: m.getPlainBody(), at: m.getDate().toISOString() }); })); } catch (e) { Logger.log('rawMailGet: ' + e); }
   if (!hits.length) return { missing: true };   // nincs levél: valószínűleg kézzel lett kipipálva (vagy más postafiókjából ment ki)
   hits.sort((x, y) => y.at < x.at ? -1 : 1); try { props.setProperty(key, JSON.stringify(hits[0])); } catch (e) {}
-  return hits[0];
+  return rawMailSig_(hits[0]);
 }
+/** A kiküldött levél megjelenítéséhez a küldő rendes (képes, formázott) aláírása: a küldőt a mentett címből, régebbi levélnél az aláírásban szereplő
+    e-mail-címből ismerjük fel; a szöveges aláírás ilyenkor lemarad a levél végéről, helyette a formázott jelenik meg. */
+function rawMailSig_(m) {
+  if (!m || m.manual || m.missing) return m;
+  try { const txt = String(m.text || ''), si = txt.search(/\n\s*(Üdvözlettel|Köszönettel|Üdv)[,!]?\s*\n/), sigT = si >= 0 ? txt.slice(si) : '';
+    let em = String(m.by || '').toLowerCase(); if (!em) { const x = /[\w.+-]+@lumosmotion\.(com|hu)/i.exec(sigT); em = x ? x[0].toLowerCase() : ''; }
+    const us = em ? loadUsers_().find(x => String(x.email || '').toLowerCase() === em) : null, sig = us ? signatureFor_(us) : null;
+    if (sig && sig.html) return Object.assign({}, m, { text: si >= 0 ? txt.slice(0, si).trim() : txt, sigHtml: sigSanitize_(sig.html, 30000), byName: us.name || '' }); } catch (e) { Logger.log('rawMailSig_: ' + e); }
+  return m; }
 function rawNotify_(u, a) {
   a = a || {};
   const sh = sheetFor_('projects'), row = findRow_(sh, str_(a.projectId, 64)); if (!row) throw new Error('A projekt nem található.');
@@ -66,7 +75,7 @@ function rawNotify_(u, a) {
   sendAs_(to.join(','), subj_('Nyersanyag feltöltve – ' + p.name), text + (sig ? '\n\n' + sig.text : ''), opts);
   logEvent_(u, 'Nyersanyag feltöltve', p.name, 'E-mail a vágónak: ' + to.join(', ') + (link ? ' · ' + link : ''));
   try { if (!p.rawSentAt) { withLock_(() => { const sh2 = sheetFor_('projects'), r2 = findRow_(sh2, p.id); if (!r2) return; const q = readRow_('projects', sh2, r2); q.rawSentAt = today_(); putRow_('projects', sh2, q, r2); dataBump_(); dbFlush_(); }); } } catch (e) {}   // a levél egyben a kipipálás is
-  PropertiesService.getScriptProperties().setProperty('rawMail:'+p.id, JSON.stringify({to:to,subject:subj_('Nyersanyag feltöltve – '+p.name),text:text+(sig?'\n\n'+sig.text:''),at:new Date().toISOString()}));
+  PropertiesService.getScriptProperties().setProperty('rawMail:'+p.id, JSON.stringify({to:to,subject:subj_('Nyersanyag feltöltve – '+p.name),text:text+(sig?'\n\n'+sig.text:''),at:new Date().toISOString(),by:String(u.email||'').toLowerCase()}));
   return { sentTo: to };
 }
 /** A kész videók linkjeinek módosítása (lezárt projektnél is): ügyvezető / termelési vezető. a: {projectId, link, links, pass} */
