@@ -14,7 +14,7 @@ function contractSend_(u, a) {
   const client = str_(a.client, 160).trim(), subj = str_(a.subject, 200).trim() || ('Szerződés – ' + client), body = str_(a.body, 6000);
   const fname = str_(a.fileName, 120).replace(/[\\/:*?"<>|]+/g, '-') || 'Szerzodes.pdf';
   const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + escapeHtml_(body).replace(/\n/g, '<br>') + '</div><br>' + r.sig.html;
-  const opts = mailOptsFor_(r.owner, html); opts.attachments = [Utilities.newBlob(Utilities.base64Decode(b64), 'application/pdf', fname)];
+  const opts = mailOptsFor_(r.owner, html); opts.__keepFrom = 1; opts.attachments = [Utilities.newBlob(Utilities.base64Decode(b64), 'application/pdf', fname)];
   if (a.cc && /@/.test(String(a.cc))) opts.cc = str_(a.cc, 300);
   const live = clientMailLive_(), to = live ? tos.join(', ') : String(u.email || '');
   const ok = gmailSend_(to, (live ? '' : '[TESZT – valójában neki: ' + tos.join(', ') + '] ') + subj, body + '\n\n' + r.sig.text, opts);

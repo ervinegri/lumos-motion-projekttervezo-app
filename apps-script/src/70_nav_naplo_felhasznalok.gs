@@ -809,7 +809,7 @@ function dealQuoteSend_(u, a) {
   const eurLog = eurCents ? ' – ' + Math.floor(eurCents / 100) + '.' + String(eurCents % 100).padStart(2, '0') + ' ' + currency + ' nettó' : '';
   const fname = str_(a.fileName, 120).replace(/[\\/:*?"<>|]+/g, '-') || 'Arajanlat.pdf';
   const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + escapeHtml_(body).replace(/\n/g, '<br>') + '</div><br>' + r.sig.html;
-  const opts = mailOptsFor_(r.owner, html); opts.attachments = [Utilities.newBlob(Utilities.base64Decode(b64), 'application/pdf', fname)];
+  const opts = mailOptsFor_(r.owner, html); opts.__keepFrom = 1; opts.attachments = [Utilities.newBlob(Utilities.base64Decode(b64), 'application/pdf', fname)];
   if (a.cc && /@/.test(String(a.cc))) opts.cc = str_(a.cc, 300);
   const live = clientMailLive_(), to = live ? tos.join(', ') : String(u.email || r.owner.email || '');
   const ok = gmailSend_(to, (live ? '' : '[TESZT – valójában neki: ' + tos.join(', ') + '] ') + subj, body + '\n\n' + r.sig.text, opts);

@@ -1038,6 +1038,7 @@ function isInternalMail_(em, own) {
     küld (pl. david.zajacz@), annak a címe marad; Ervin (a telepítő) belső levelei is az info@-ról mennek. Ügyfélnek menő levelekhez nem nyúl. A megjelenő név és a válaszcím a küldőé marad. */
 const MAIL_INTERNAL = 'info@lumosmotion.com';
 function internalFrom_(opts, own) {
+  if (opts.__keepFrom) { delete opts.__keepFrom; return; }   // szerződés / ajánlat: mindig a küldő saját címéről (Ervin döntése, 2026-11-29)
   try {
     const actor = String(opts.__actor || '').trim().toLowerCase();
     let me = ''; try { me = String(Session.getEffectiveUser().getEmail() || '').toLowerCase(); } catch (e) {}
@@ -1056,7 +1057,7 @@ function gmailSend_(to, subject, text, opts, cat) {
       text = String(text || '').replace(/\n*Ezt az értesítést a Lumos Motion Kft\. Projekttervező szoftvere küldte\.\s*$/, ''); } }
   if (!opts.__noFoot && opts.name === 'Lumos Motion Projekttervező' && String(opts.htmlBody || '').indexOf(AUTO_FOOT_) < 0) {   // automatikus értesítés: egységes lábléc (dőlt)
     if (opts.htmlBody) opts.htmlBody += '<p style="color:#7b8794;font-size:12px;font-style:italic;margin-top:18px">' + AUTO_FOOT_ + '</p>';
-    text = String(text || '') + '\n\n' + AUTO_FOOT_; } const actor = opts.__actor; delete opts.__actor; delete opts.__noFoot;
+    text = String(text || '') + '\n\n' + AUTO_FOOT_; } const actor = opts.__actor; delete opts.__actor; delete opts.__keepFrom; delete opts.__noFoot;
   { const nk = opts.__nk || ({ assign: 1, eqlist: 1 }[cat] ? cat : ''); delete opts.__nk; if (nk && !crewNotifyOk_(to, nk)) { Logger.log('A címzett kikapcsolta (' + nk + '): ' + to + ' – ' + subject); return false; } }   // a szakember saját beállítása
   if (!mailOn_(cat)) { Logger.log('E-mail szünetel, nem ment ki: ' + to + ' – ' + subject); return false; }
   if (cat) { const toL = String(to).toLowerCase().split(','), cc = mailCcList_(cat, actor).concat(opts.cc ? String(opts.cc).split(',') : []).map(x => x.trim().toLowerCase()).filter(x => x && toL.indexOf(x) < 0);
