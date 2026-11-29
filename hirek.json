@@ -1,5 +1,6 @@
 {"_megjegyzes":"Újdonságok a nem ügyvezető felhasználóknak (szakemberek, termelési vezető, értékesítők) – csak nagyobb fejlesztések, pénzügyi és értékesítési tételek NÉLKÜL. Új tétel a lista elejére, egyedi id-vel.",
 "items":[
+    {"id":"hozzaszolas-formazas","at":"2026-11-29","msg":"✍️ A videók hozzászólásában írás közben is látszik a formázás (félkövér, dőlt, aláhúzott, szín, felsorolás) – ugyanúgy, mint egy szövegszerkesztőben. A fájlok feltöltése is sokkal gyorsabb lett."},
     {"id":"utomunka-prioritas","at":"2026-11-28","msg":"🔴 Prioritás az utómunkában: a videók kártyáján 1., 2., 3. jelzés mutatja, mivel érdemes kezdeni – a legsürgősebb (1.) kerül felülre."},
     {"id":"hozzaszolas-formazas","at":"2026-11-28","msg":"✍️ A videók hozzászólásaiban formázhatod a szöveget (félkövér, dőlt, lista, szín), és a fájlokat elég az ablakba húzni – képernyőkép Cmd+V-vel is beilleszthető."},
     {"id":"foto-galeria","at":"2026-11-27","msg":"📷 A fotók már az appon belül is megnézhetők: bélyegképek, kattintásra nagyítva, nyilakkal lapozva – a nagyított képből egy gombbal megjegyzés írható hozzá."},

@@ -3990,3 +3990,58 @@ html body .tl-wline .tl-pinnote{padding:1px 10px!important;line-height:20px!impo
 .vv-hl .vf-mk{color:#a9b2bd}
 .vv-hl .vf-b{font-weight:inherit;text-shadow:.35px 0 0 currentColor,-.35px 0 0 currentColor}
 .vv-hl .vf-i{font-style:oblique 9deg;font-synthesis:style}
+
+/* Hozzászólás: formázott szerkesztő (rte.js) – ugyanaz, mint az ügyfél jóváhagyó oldalán */
+.vv-cm-new .fmt-bar{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 6px}
+.vv-cm-new .fmt-bar button{font:inherit;font-size:13px;min-width:34px;height:30px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer;line-height:1}
+.vv-cm-new .fmt-bar button:hover{background:#f3f5f8}
+.vv-cm-new .fmt-bar button:focus-visible{outline:2px solid #2f6fdf;outline-offset:1px}
+.vv-cm-new .rte{position:relative;width:100%;box-sizing:border-box;min-height:72px;max-height:60vh;overflow-y:auto;font:inherit;font-size:14px;line-height:1.5;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;text-align:left;outline:none;overflow-wrap:break-word;cursor:text}
+.vv-cm-new .rte.rte-big{min-height:170px}
+.vv-cm-new .rte:focus{border-color:#2f6fdf;box-shadow:0 0 0 3px rgba(47,111,223,.15)}
+.vv-cm-new .rte.empty:before{content:attr(data-ph);color:#9aa3ad;pointer-events:none;position:absolute}
+.vv-cm-new .rte ul,.vv-cm-new .rte ol{margin:2px 0 2px 1.4em;padding:0}
+.vv-cm-new .rte div{min-height:1.5em}
+.vv-cm-new .tcc{display:inline-block;background:#dbe8fd;box-shadow:0 0 0 1px #b5cdf5;border-radius:4px;padding:0 3px;cursor:pointer;font-variant-numeric:tabular-nums;user-select:all}
+.vv-cm-new .tcc.on{background:#ffe08a;box-shadow:0 0 0 1px #f0c040}
+.vv-cm-new .fmt-bar button.on{background:#1d2a38;color:#fff;border-color:#1d2a38}
+.vv-cm-new .fmt-bar{flex-wrap:nowrap;align-items:center;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
+.vv-cm-new .fmt-bar>*{flex:none}
+.vv-cm-new .fmt-bar{gap:2px}
+.vv-cm-new .fmt-bar button{padding:0 6px;min-width:27px}
+.vv-cm-new .fb-list button.on{background:#eef2f7;font-weight:700}
+.vv-cm-new .fb-fontbtn{max-width:104px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vv-cm-new .fmt-bar small{font-size:.75em}
+.vv-cm-new .fb-pop{position:relative;display:inline-flex}
+.vv-cm-new .fb-a{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:2px;font-weight:700;margin-right:1px}
+.vv-cm-new .fb-menu{display:none;position:fixed;z-index:60;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(20,30,40,.18);padding:6px}
+.vv-cm-new .fb-pop.open .fb-menu{display:block}
+.vv-cm-new .fb-colors{width:178px}
+.vv-cm-new .fb-colors button{display:inline-block;width:18px!important;min-width:0!important;height:18px!important;padding:0!important;margin:2px;border-radius:50%!important;border:1px solid rgba(0,0,0,.15)!important;cursor:pointer}
+.vv-cm-new .fb-list button{display:block;width:100%;text-align:left;border:0!important;background:none;height:auto!important;padding:7px 10px!important;border-radius:6px!important;white-space:nowrap}
+.vv-cm-new .fb-list button:hover{background:#f3f5f8}
+.vv-cm-new .rte u{text-decoration:underline}
+.vv-cm-new .rte blockquote{margin:0 0 0 2em;padding:0;border:0}
+.vv-cm-new .fmt-bar{gap:1px!important;background:#edf2fa;border-radius:22px;padding:3px 6px!important;margin:0 0 6px!important;align-items:center}
+.vv-cm-new .fmt-bar button.fb-ib,.vv-cm-new .fmt-bar button.fb-txt{border:0!important;background:transparent!important;height:30px!important;min-width:28px!important;padding:0 3px!important;border-radius:6px!important;color:#444746!important;display:inline-flex;align-items:center;justify-content:center;gap:0}
+.vv-cm-new .fmt-bar button.fb-ib:hover,.vv-cm-new .fmt-bar button.fb-txt:hover{background:rgba(68,71,70,.09)!important}
+.vv-cm-new .fmt-bar button.fb-ib.on{background:#d3e3fd!important;color:#041e49!important}
+.vv-cm-new .fmt-bar svg{fill:currentColor;display:block}
+.vv-cm-new .fmt-bar .fb-dd{margin-left:-1px}
+.vv-cm-new .fmt-bar button.fb-txt{font-size:13px!important;font-weight:500;padding:0 2px 0 8px!important}
+.vv-cm-new .fb-fontbtn{width:96px;justify-content:space-between!important}
+.vv-cm-new .fb-sizebtn{width:80px;justify-content:space-between!important}
+.vv-cm-new .fb-fname,.vv-cm-new .fb-zname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vv-cm-new .fb-sep{display:inline-block;width:1px;height:20px;background:#c7c7c7;margin:0 2px;flex:none}
+.vv-cm-new .fb-cwrap{position:relative;display:inline-flex;flex-direction:column;align-items:center}
+.vv-cm-new .fb-cwrap svg{margin-bottom:-3px}
+.vv-cm-new .fb-cbar{display:block;width:16px;height:4px;border-radius:1px;background:#000}
+.vv-cm-new .fb-row{white-space:nowrap}
+.vv-cm-new .fb-row button{display:inline-flex!important}
+.vv-cm-new .fb-list button{display:flex!important;align-items:center;gap:8px}
+.vv-cm-new .fb-list svg{fill:#444746}
+.vv-cm-new .rte{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:14px;color:#1d2a36;min-height:96px;max-height:260px}
+.vv-cm-new .fmt-bar.rte-bar{position:static;max-width:100%}
+html body #mform.m-video .vv-cm-new .rte{font-size:16px}
+@media (min-width:761px){html body #mform.m-video .vv-cm-new .rte{font-size:14px}}
+.vv-cm-new.vv-drop .rte{border-color:#2f6fdf;background:#f3f7fe}
