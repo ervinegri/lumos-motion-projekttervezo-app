@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "316605ba77",
+"at": "2026-11-29T08:09:05+02:00",
+"msg": "Archive actual raw-material notification and expose manager-only preview"
+},
+{
 "id": "cb12dde994",
 "at": "2026-11-29T08:08:55+02:00",
 "msg": "Allow post-production transition with pending raw upload"
@@ -132,9 +137,9 @@ const ITEMS = [
 "msg": "Visszatérő ablak villanás nélkül; letiltott Mentés nem reagál rámutatásra; HubSpot: mentéskor Legitimate interest – Lead jogalap a kapcsolattartónál"
 },
 {
-"id": "5a44072b43",
-"at": "2026-11-28T14:18:08+01:00",
-"msg": "Projektek fül: piros szám, ha videó vár belső ellenőrzésre (ügyvezető, termelési vezető)"
+"id": "6e9353f967",
+"at": "2026-11-28T13:18:17Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
