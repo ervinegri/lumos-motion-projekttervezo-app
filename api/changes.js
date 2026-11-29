@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "955a396051",
+"at": "2026-11-29T20:33:11+02:00",
+"msg": "Indítóképernyő: eltolás nélkül – az iOS az indítóképet is a tartalomterületbe illeszti, így a két logó pontosan fedi egymást"
+},
+{
 "id": "ece8fe6451",
 "at": "2026-11-29T20:31:04+02:00",
 "msg": "Sötét mód: az indítóképernyő is sötét (az app sajátja a beállítást követi; a telefon indítóképe a rendszer sötét módját)"
@@ -120,11 +125,6 @@ const ITEMS = [
 "id": "83c3a739d5",
 "at": "2026-11-29T14:16:42+02:00",
 "msg": "CSP: a böngésző feltölthet a Google Drive feltöltési címére (a közvetlen feltöltést eddig a tartalombiztonsági szabály tiltotta)"
-},
-{
-"id": "2692cab325",
-"at": "2026-11-29T14:10:01+02:00",
-"msg": "Feltöltés: a tartalék út okának kiírása (hibakereséshez)"
 }
 ];
 const allowed = require('./_auth.js');
