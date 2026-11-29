@@ -822,7 +822,7 @@ function videoSet_(u, a) {
       if (mgr && u.id !== 'client' && v.st === 'ellen' && (a.st === 'leadva' || a.st === 'jovahagyva') && a.apprNote) { const n = str_(a.apprNote, 6000).trim();   /* jóváhagyáskor írt megjegyzés: hozzászólásként is bekerül, és a vágó egyetlen levélben kapja meg (nem külön „Jóváhagyva” levélben) */
         if (n) { v.cm = (v.cm || []).concat([{ by: u.name, at: now_(), t: '✅ Jóváhagyva – megjegyzés: ' + n, ts: '' }]).slice(-100); APPR_NOTE_OK_ = true; if (OK_MAIL_ && OK_MAIL_.v === v) OK_MAIL_.note = n; } }
       if (OK_MAIL_ && OK_MAIL_.v === v && a._via === 'client') OK_MAIL_.via = 'client';
-      if (a.st === 'jovahagyva' && v.st !== 'jovahagyva') v.okAt = now_();   // a jóváhagyás időpontja (a videóablakban látszik)
+      if (a.st === 'jovahagyva' && v.st !== 'jovahagyva') { v.okAt = now_(); v.okBy = (u.id === 'client' || v.st === 'leadva') ? 'client' : 'team'; }   // a jóváhagyás időpontja; okBy: az ügyfél hagyta jóvá (a jóváhagyó oldalon, vagy az ügyfélnek elküldött videónál a vezető rögzítette) vagy belső jóváhagyás
       if (a.st === 'leadva' && v.st !== 'leadva') { v.seenAt = ''; v.seenLast = ''; v.seenN = 0; }   // újbóli leadás: a korábbi megnyitás már nem számít
       v.st = a.st; if (a.st === 'leadva') v.at = today_(); if (!v.editor && !mgr && v.k !== 'foto') v.editor = u.crewId; changed += (changed ? ', ' : '') + v.name + ': ' + a.st;
     }
