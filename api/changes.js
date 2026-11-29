@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "9ffb538559",
+"at": "2026-11-29T21:05:05+02:00",
+"msg": "Közös foglalószámla: egyetlen összevont kártya a projekteken át (mint a közös végszámlánál)"
+},
+{
 "id": "17a20f1050",
 "at": "2026-11-29T21:02:40+02:00",
 "msg": "Kézi bizonylat feltöltése: ha a szám már szerepel egy másik projektnél, közös számla lesz (nem hiba)"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "0df7350633",
 "at": "2026-11-29T14:58:56+02:00",
 "msg": "Értékelés-emlékeztető figyelmeztetés: érthetőbb szöveg (a projekt neve nem ismétlődik), és egy kattintással küldhető az emlékeztető"
-},
-{
-"id": "526ac8191d",
-"at": "2026-11-29T14:54:46+02:00",
-"msg": "Kiküldött nyersanyag-levél: a küldő rendes (formázott, képes) aláírásával jelenik meg"
 }
 ];
 const allowed = require('./_auth.js');
