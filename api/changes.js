@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "21d86d157d",
+"at": "2026-11-29T08:12:36+02:00",
+"msg": "Retrieve historical raw-material email from Gmail sent messages"
+},
+{
 "id": "e893651388",
 "at": "2026-11-29T08:11:03+02:00",
 "msg": "Remove email button from video Kanban cards; retain project stage button"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "MNB: a font (és a többi deviza) a lap további tábláiból is beolvasva; diagnosztika eltávolítva"
 },
 {
-"id": "7a4bcb2bee",
-"at": "2026-11-28T14:24:24+01:00",
-"msg": "MNB: ideiglenes diagnosztika a font-árfolyamhoz"
-},
-{
-"id": "53e91d7d09",
-"at": "2026-11-28T13:22:51Z",
+"id": "6919a31639",
+"at": "2026-11-28T13:24:34Z",
 "msg": "Változásnapló frissítése"
 }
 ];
