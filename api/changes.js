@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "7ea861a4ce",
+"at": "2026-11-29T14:53:11+02:00",
+"msg": "Kiküldött nyersanyag-levél: szép, olvasható megjelenítés (fejléc, bekezdések, felsorolás, linkek, halvány aláírás, magyar dátum)"
+},
+{
 "id": "f5b113197b",
 "at": "2026-11-29T14:50:58+02:00",
 "msg": "Hozzászólás: formázott szerkesztő (mint a jóváhagyó oldalon), az időkódok kék címkék; bezáráskor nem küldi el a beírt szöveget (piszkozat marad)"
