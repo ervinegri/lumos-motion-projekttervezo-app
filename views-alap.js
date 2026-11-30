@@ -710,7 +710,7 @@ window.addEventListener('resize',()=>{clearTimeout(calLockSync._t);calLockSync._
 function ptTodayTarget(){return S.tab==='projektek'&&!S.projectId?document.querySelector('.pt-today-row')||document.querySelector('.pt-tf-first'):null;}
 function ptTodayFab(){let b=document.getElementById('ptTodayFab');const t=ptTodayTarget();
   if(!t){if(b)b.hidden=true;return;}
-  if(!b){b=document.createElement('button');b.type='button';b.id='ptTodayFab';b.className='today-fab';b.innerHTML='📍 Ma';b.setAttribute('aria-label','Ugrás a mai napra');
+  if(!b){b=document.createElement('button');b.type='button';b.id='ptTodayFab';b.className='today-fab';b.textContent='Ma';b.setAttribute('aria-label','Ugrás a mai napra');
     b.onclick=()=>{const x=ptTodayTarget();if(x)x.scrollIntoView({block:'center',behavior:'smooth'});};document.body.appendChild(b);}
   const r=t.getBoundingClientRect(),vis=r.bottom>60&&r.top<innerHeight-60;b.hidden=vis||!!document.querySelector('#modalRoot .mbox');}
 addEventListener('scroll',()=>{if(window._ptFabRaf)return;window._ptFabRaf=requestAnimationFrame(()=>{window._ptFabRaf=0;ptTodayFab();});},{passive:true});
