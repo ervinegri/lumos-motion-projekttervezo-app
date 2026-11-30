@@ -789,8 +789,8 @@ if(window.MutationObserver){let fpT=0;new MutationObserver(()=>{if(fpT)return;fp
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
 /* Összeg-mezők: számolás is beírható (pl. 150 000 + 56 100, 3 * 59 000, 412 200 / 2). Gépelés közben a kifejezés érintetlen marad,
    Enterre vagy a mezőből kilépve kiszámolódik, és onnan a mező a szokásos módon (formázva, mentve) frissül. */
-/* százalék két tizedessel, magyar tizedesvesszővel (37,96) – a felesleges nullák nélkül (40, 37,5) */
-const pctInFmt=x=>{const r=Math.round(x*100)/100;return isFinite(r)?String(r).replace('.',','):'';};
+/* százalék egy tizedessel, magyar tizedesvesszővel (38,0 helyett 38; 37,9) – a felesleges nullák nélkül (40, 37,5) */
+const pctInFmt=x=>{const r=Math.round(x*10)/10;return isFinite(r)?String(r).replace('.',','):'';};
 const MONEY_EXPR_SEL='[data-money],.money-inp:not([data-fin="budgetPct"]):not([data-sales-pct]),[data-extra-amt],[data-sales-ft]';
 const moneyExprHas=v=>/[\d)]\s*[+\-−*×xX÷/:(]/.test(String(v||'').replace(/^\s*[-−]/,''))||/^\s*\(/.test(String(v||''));
 function moneyExprEval(v){let s=String(v||'').replace(/[\s\p{Z}\u200b\u2060\ufeff]/gu,'').replace(/[−–]/g,'-').replace(/[×xX]/g,'*').replace(/[÷:]/g,'/').replace(/Ft$/i,'').replace(/(\d),(\d)/g,'$1.$2')
