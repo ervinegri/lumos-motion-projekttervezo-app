@@ -79,7 +79,7 @@ function budgetFt(p){
 const pctFmt=x=>(Math.round(x*10)/10).toLocaleString('hu-HU')+'%';
 function finPanelBody(p){
   const adm=isAdmin(),val=prodBase(p),k=budgetFt(p);
-  const pctV=p.budgetMode==='pct'?(p.budgetVal===''||p.budgetVal==null?'':String(p.budgetVal).replace('.',',')):(k!=null&&val>0?pctFmt(k/val*100):'');
+  const pctV=p.budgetMode==='pct'?(p.budgetVal===''||p.budgetVal==null?'':String(p.budgetVal).replace('.',',')):(k!=null&&val>0?pctInFmt(k/val*100):'');
   const ftV=k!=null?moneyFmt(k):'';
   if(!adm)return `<div class="fin-sum"></div>`;
   const free=isFree(p),org=!free&&orgOf(p),tov=!free&&extrasRaw(p).some(x=>x&&(x.kind==='tov'||x.kind==='sajat')),two=!!(org||tov);   // két sor csak szervezői jutaléknál / továbbszámlázott költségnél
@@ -105,7 +105,7 @@ const budgetRemainingFmt=left=>left==null?'':(left<0?'−':'')+(moneyFmt(Math.ab
 /* Termelői keret és maradék a táblázat „Összesen” sora alatt, a Díj oszlopban (mint az Excelben). */
 function keretRows(p){
   const k=budgetFt(p),sum=feeSum(p),left=k==null?null:k-sum,val=prodBase(p);
-  const pct=isAdmin()&&k!=null?(p.budgetMode==='pct'?pctFmt(num(p.budgetVal)):val>0?pctFmt(k/val*100):''):'';
+  const pct=isAdmin()&&k!=null?(p.budgetMode==='pct'?pctFmt(num(p.budgetVal)):val>0?pctInFmt(k/val*100):''):'';
   return `<tr class="keret-tr${left==null?'':left<0?' left-over':' left-ok'}"><td></td><td></td><td class="r tf-lbl fin-left-lbl">Maradt a keretből</td><td class="r fin-left ${left==null?'':left<0?'bad-txt':'ok-txt'}">${left==null?'':Math.round(left)===0?'<b class="perfekt">Pontos 🎯</b>':budgetRemainingFmt(left)}</td><td colspan="2"></td></tr>
         <tr class="keret-tr"><td></td><td></td><td class="r tf-lbl">Termelői keret</td><td class="r fin-keret-v">${k!=null?moneyFmt(k)+(pct?` <span class="muted">(${pct})</span>`:''):''}</td><td colspan="2"></td></tr>`;
 }

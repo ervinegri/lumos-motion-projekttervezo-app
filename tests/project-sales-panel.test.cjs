@@ -16,7 +16,7 @@ const fields=new Function('projDeal','isAdmin','isFree','ro','projLocked','sales
  ()=>[{userId:'seller1',name:'Egri Ervin'},{userId:'seller2',name:'Farkas Péter Ervin'}],
  ()=>({amt:2900,pct:10}),p=>p.projectValue,x=>String(x),esc,x=>String(x));
 const panel=new Function('isAdmin','prodBase','budgetFt','moneyFmt','isFree','orgOf','extrasRaw','ro','projLocked',
- 'extrasMenu','salesCommFields','orgOption','tovFields','finNet','extrasHtml','esc','num','D','pctFmt',
+ 'extrasMenu','salesCommFields','orgOption','tovFields','finNet','extrasHtml','esc','num','D','pctInFmt',
  panelCode+'\nreturn finPanelBody;')(
  ()=>true,p=>p.projectValue,p=>p.budgetVal,x=>String(x),()=>false,
  p=>p.extras.find(x=>x.kind==='org'),p=>p.extras,()=>false,()=>false,

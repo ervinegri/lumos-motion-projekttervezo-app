@@ -52,7 +52,7 @@ function histStep(dir){
   to.push(JSON.stringify(S.draft));S.draft=JSON.parse(from.pop());S.dirty=true;HIST.key='';try{document.activeElement&&document.activeElement.blur();}catch(e){}render(true);
 }
 /* A részösszegek frissítése gépelés közben (újrarajzolás nélkül). */
-function refreshFinSums(p){{const b=p?prodBase(p):0,ep=$('f-budgetPct'),ef=$('f-budgetFt'),ae=document.activeElement;if(p&&ep&&ef){if(p.budgetMode==='ft'&&ae!==ep)ep.value=b>0&&p.budgetVal!==''?pctFmt(num(p.budgetVal)/b*100):'';else if(p.budgetMode==='pct'&&ae!==ef)ef.value=b>0&&p.budgetVal!==''?moneyFmt(Math.round(b*num(p.budgetVal)/100)):'';}}   /* hatékonyság ↔ keret a „…után” összegből */
+function refreshFinSums(p){{const b=p?prodBase(p):0,ep=$('f-budgetPct'),ef=$('f-budgetFt'),ae=document.activeElement;if(p&&ep&&ef){if(p.budgetMode==='ft'&&ae!==ep)ep.value=b>0&&p.budgetVal!==''?pctInFmt(num(p.budgetVal)/b*100):'';else if(p.budgetMode==='pct'&&ae!==ef)ef.value=b>0&&p.budgetVal!==''?moneyFmt(Math.round(b*num(p.budgetVal)/100)):'';}}   /* hatékonyság ↔ keret a „…után” összegből */
 {const fn=document.querySelector('.fin-net input');if(fn&&p)fn.value=moneyFmt(salesBase(p));const d=p&&projDeal(p),e=d&&salesCommEst(p,d),sp=$('f-salesPct'),sf=$('f-salesFt');if(e&&sp&&sf&&document.activeElement!==sp&&document.activeElement!==sf){sp.value=String(e.pct).replace('.',',');sf.value=moneyFmt(e.amt);}}   // jutalék levonása utáni összeg élőben
 
   document.querySelectorAll('[data-day-sum]').forEach(el=>{el.textContent=moneyFmt(daySumOf(p,el.dataset.daySum))||0;});

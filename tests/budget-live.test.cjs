@@ -9,7 +9,7 @@ const moneyFmt=x=>Math.round(x).toLocaleString('hu-HU');
 const sum=p=>(p.fees||[]).reduce((a,x)=>a+num(x.amount),0);
 const a=view.indexOf('const budgetRemainingFmt='),b=view.indexOf('function totalCell(p)',a);
 assert(a>=0&&b>a,'budget row formatter available');
-const rowFn=new Function('budgetFt','feeSum','prodBase','pctFmt','isAdmin','num','moneyFmt',
+const rowFn=new Function('budgetFt','feeSum','prodBase','pctInFmt','isAdmin','num','moneyFmt',
   view.slice(a,b)+'\nreturn keretRows;')(
   p=>p.budgetVal,sum,()=>29000,x=>x.toFixed(1)+'%',()=>true,num,moneyFmt);
 const from=project.indexOf('function refreshFinSums(p)'),to=project.indexOf('/* Csapat véglegesítése',from);
@@ -34,7 +34,7 @@ const document={
   };}
 };
 const refresh=new Function('document','$','num','prodBase','salesBase','projDeal','salesCommEst','moneyFmt',
-  'daySumOf','otherSumOf','fieldSumOf','postSumOf','keretRows','totalCell','rentOf','rentalSum','finAside','budgetFt','feeSum','budgetRemainingFmt','pctFmt',
+  'daySumOf','otherSumOf','fieldSumOf','postSumOf','keretRows','totalCell','rentOf','rentalSum','finAside','budgetFt','feeSum','budgetRemainingFmt','pctInFmt',
   project.slice(from,to)+'\nreturn refreshFinSums;')(
   document,id=>id==='f-budgetPct'?budgetPct:id==='f-budgetFt'?budgetFt:null,
   num,()=>29000,()=>29000,()=>null,()=>null,moneyFmt,
