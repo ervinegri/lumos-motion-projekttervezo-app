@@ -4149,8 +4149,8 @@ html body .ntf-ok{color:#2e9e62;font-weight:600}
 html body .ntf-matrix .ntf-toast{border-top:0;margin-top:10px;padding:12px 8px}
 
 /* „Ma” lebegő gomb a projektlistán */
-html body .today-fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:900;display:inline-flex;align-items:center;justify-content:center;min-width:64px;padding:13px 22px;border:1px solid rgba(0,0,0,.18);border-radius:999px;background:linear-gradient(180deg,#ee5a4d 0%,#d63c2f 55%,#b92e23 100%);color:#fff;font:inherit;font-weight:800;font-size:16px;letter-spacing:.3px;text-shadow:0 1px 1px rgba(0,0,0,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.15),0 4px 0 #8f2119,0 8px 18px rgba(0,0,0,.28);cursor:pointer;transition:transform .08s,box-shadow .08s}
-html body .today-fab[hidden]{display:none}html body .today-fab:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(0,0,0,.15),0 1px 0 #8f2119,0 3px 8px rgba(0,0,0,.25)}
+html body .today-fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:900;display:inline-flex;align-items:center;justify-content:center;min-width:64px;padding:13px 22px;border:0;border-radius:999px;background:linear-gradient(180deg,#e44c40 0%,#d33a2e 100%);color:#fff;font:inherit;font-weight:800;font-size:16px;letter-spacing:.3px;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 0 #a92a20,0 6px 14px rgba(0,0,0,.22);cursor:pointer;transition:transform .08s,box-shadow .08s}
+html body .today-fab[hidden]{display:none}html body .today-fab:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 #a92a20,0 3px 8px rgba(0,0,0,.2)}
 /* szakember Kifizetések: a táblázat a hónapválasztó alatt középen (nem balra csúszva) */
 @media (min-width:701px){html body .pay-cbox .pay-wrap.pay-center{width:max-content!important;max-width:100%!important;margin-left:auto!important;margin-right:auto!important}}
 
