@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "3cd2714b7d",
+"at": "2026-11-30T20:03:04+02:00",
+"msg": "Összeg-mezők számolása: saját számoló (a CSP tiltja a Function/eval-t, ezért élesben minden számolás hibát adott)"
+},
+{
 "id": "08a35f4d42",
 "at": "2026-11-30T20:00:56+02:00",
 "msg": "Összeg-mezők számolása: bármilyen szóköz (nem törő, keskeny ezres tagoló) mellett is számol (pl. 433 300+37 300)"
@@ -147,13 +152,8 @@ const ITEMS = [
 "msg": "Számlázás: a rendezetlen projektek sárga háttérrel"
 },
 {
-"id": "7a138b12b9",
-"at": "2026-11-30T16:21:25+02:00",
-"msg": "TIG-kártya: az első lépés „TIG kiállítva”"
-},
-{
-"id": "d471a06668",
-"at": "2026-11-30T14:20:23Z",
+"id": "d3e3e5526e",
+"at": "2026-11-30T14:21:36Z",
 "msg": "Változásnapló frissítése"
 }
 ];
