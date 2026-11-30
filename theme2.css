@@ -4475,3 +4475,6 @@ html body .pcrew .pcrew-top>.who{flex:1 1 150px!important;min-width:150px!import
 html body .pcrew .pcrew-top>.who *{word-break:normal!important;overflow-wrap:normal}
 html body .pcrew .pcrew-top>.pcrew-inv-slot{flex:0 1 auto!important;max-width:100%;margin:0 34px 0 auto!important;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 html body .pcrew .pcrew-top>.pcrew-inv-slot>*{max-width:100%}
+/* a név csak a leghosszabb szaváig szűkülhet (nem lesz betűoszlop), így a Meghívás gomb is elfér mellette */
+html body .pcrew .pcrew-top>.who{flex:1 1 auto!important;min-width:min-content!important}
+html body .pcrew .pcrew-top>.pcrew-inv-slot{margin-right:30px!important}
