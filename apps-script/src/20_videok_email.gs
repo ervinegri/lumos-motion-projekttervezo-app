@@ -1074,8 +1074,39 @@ function gmailSend_(to, subject, text, opts, cat) {
   // a GmailApp a 4 bájtos karaktereket (emojik, pl. 😔) hibásan kódolja (������): a HTML-ben számkóddal (&#x1F614;) adjuk át, a szöveges változatból kivesszük
   if (opts.htmlBody) opts.htmlBody = String(opts.htmlBody).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, c => '&#x' + c.codePointAt(0).toString(16).toUpperCase() + ';').replace(/[\uD800-\uDFFF]/g, '');
   text = String(text || '').replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, '').replace(/[\uD800-\uDFFF]/g, '');
-  opts.__auto = 1; return sendAs_(to, subj_(subject), text, opts);
+  opts.__auto = 1; const sent = sendAs_(to, subj_(subject), text, opts);
+  if (sent) { try { pushFromMail_(to, subject, text, opts); } catch (e) { Logger.log('Push: ' + e); } }   // a csapatnak menő levél a telefonra is (valódi értesítésként)
+  return sent;
 }
+/* ===== Valódi (telefonos / asztali) értesítések – Web Push (Ervin, 2026-11-30) =====
+   Minden levél, ami a csapat egy tagjának (céges cím, szakember, az app felhasználója) megy ki, értesítésként is megérkezik azokra
+   az eszközeire, ahol bekapcsolta az értesítéseket. Ugyanaz a tartalom, mint a levélben – így az adatvédelem is ugyanaz.
+   A küldés és a titkosítás a Vercelen (api/push.js), a feliratkozások és a kulcs a Neonban vannak; az Apps Script a saját Google-tokenjével hitelesít. */
+const PUSH_API_URL = FRONTEND_URL.replace(/\/$/, '') + '/api/push';
+function pushApi_(op, body) {
+  const r = UrlFetchApp.fetch(PUSH_API_URL + '?op=' + encodeURIComponent(op), { method: 'post', contentType: 'application/json', muteHttpExceptions: true, payload: JSON.stringify(body || {}), headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() } });
+  let j = {}; try { j = JSON.parse(r.getContentText() || '{}'); } catch (e) {}
+  if (r.getResponseCode() >= 300) throw new Error(j.message || ('Értesítés-szolgáltatás: ' + r.getResponseCode()));
+  return j; }
+function pushFromMail_(to, subject, text, opts) {
+  const own = ownDomain_(), rc = String(to || '').split(',').map(x => x.trim().toLowerCase()).filter(x => /@/.test(x) && isInternalMail_(x, own));
+  if (!rc.length) return;
+  const base = FRONTEND_URL.replace(/\/$/, ''), html = String(opts && opts.htmlBody || ''), m = new RegExp('href="(' + base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[^"]*)"').exec(html) || new RegExp('(' + base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\S*)').exec(String(text || ''));
+  const url = m ? m[1].replace(/&amp;/g, '&') : base + '/';
+  const lines = String(text || '').split('\n').map(l => l.trim()).filter(l => l && !/^(Kedves|Szia|Hello|Üdv|Köszön|Ezt az értesítést)/i.test(l) && l.indexOf(base) < 0 && !/^https?:\/\//.test(l));
+  const body = lines.join(' · ').replace(/\*\*|\[\/?(u|s|color[^\]]*|font[^\]]*|size[^\]]*)\]/g, '').slice(0, 220);
+  pushApi_('send', { emails: rc, payload: { title: String(subject || 'Lumos Motion').slice(0, 120), body: body, url: url, tag: url } });
+}
+/** a bejelentkezett felhasználó feliratkozása erről az eszközről (a böngésző adja az adatokat) */
+function pushSub_(u, a) {
+  const em = String(u && u.email || '').trim().toLowerCase(); if (!/@/.test(em)) throw new Error('A fiókodhoz nincs e-mail-cím – kérd meg az ügyvezetőt, hogy adja meg.');
+  const r = pushApi_('sub', { email: em, sub: a && a.sub, ua: String(a && a.ua || '').slice(0, 200) }); try { logEvent_(u, 'Értesítések bekapcsolva', String(a && a.ua || '').slice(0, 80), ''); } catch (e) {}
+  return r; }
+function pushUnsub_(u, a) { return pushApi_('unsub', { endpoint: String(a && a.endpoint || '').slice(0, 1000) }); }
+/** próbaértesítés a saját eszközeimre */
+function pushTest_(u) {
+  const em = String(u && u.email || '').trim().toLowerCase(); if (!/@/.test(em)) throw new Error('A fiókodhoz nincs e-mail-cím.');
+  return pushApi_('send', { emails: [em], payload: { title: '🔔 Próbaértesítés', body: 'Így fognak megérkezni az értesítések a Projekttervezőből.', url: FRONTEND_URL.replace(/\/$/, '') + '/', tag: 'teszt' } }); }
 /** Tényleges küldés: ha van domainszintű megbízás (opts.__dwd), a kolléga saját postafiókjából, különben a központi fiókból. A tárgyat a hívó már összeállította. */
 /* ===== Hiábavaló levelek elleni védőháló (minden kimenő levél ezen megy át) =====
    1) ugyanaz a levél (címzett + tárgy + szöveg) 15 percen belül nem megy ki még egyszer – dupla kattintás, újraküldött kérés, visszatöltött szöveg ellen;
