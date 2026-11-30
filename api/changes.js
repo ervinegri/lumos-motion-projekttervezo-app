@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "5c7ecc055f",
+"at": "2026-11-30T16:22:03+02:00",
+"msg": "Számlázás: a rendezetlen projektek sárga háttérrel"
+},
+{
 "id": "7a138b12b9",
 "at": "2026-11-30T16:21:25+02:00",
 "msg": "TIG-kártya: az első lépés „TIG kiállítva”"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Terem kameraszöge egy sorban, rövidebb választók; személyes jegyzet mező eltávolítva"
 },
 {
-"id": "cb55957b34",
-"at": "2026-11-30T15:08:21+02:00",
-"msg": "Instrukció-hozzászólás: kisebb mező; az instrukcióval azonos szöveg nem küldhető hozzászólásként"
-},
-{
-"id": "f71a1a77e8",
-"at": "2026-11-30T13:07:29Z",
+"id": "3726ccc31b",
+"at": "2026-11-30T13:08:30Z",
 "msg": "Változásnapló frissítése"
 }
 ];
