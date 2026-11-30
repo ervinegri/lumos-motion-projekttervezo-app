@@ -1044,3 +1044,4 @@ document.addEventListener('submit',e=>{if(e.target&&e.target.id==='mform'&&docum
 /* „Kész” lépés: a leadott videó(k) megnyitása – több videónál ‹ › lapozással (Ervin, 2026-11-30) */
 ACT['done-vids']=(b,e)=>{if(e){e.stopPropagation();e.preventDefault();}const p=projById(b.dataset.pid);if(!p)return;const L=(p.videos||[]).filter(v=>v.k!=='foto'&&(v.link||(v.vers||[]).length));if(!L.length)return;
   window._vvList=L.length>1?{items:L.map(v=>({pid:p.id,vid:v.id})),i:0,lane:false}:null;ACT['vid-view']({dataset:{pid:p.id,vid:L[0].id,list:'1'}});};
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#mform .vv-proj,#mform .vv-prio button');if(b&&document.querySelector('#mform .vv-oldv')){e.preventDefault();e.stopImmediatePropagation();}},true);   /* korábbi verziónál a projekt és a prioritás nem érhető el innen */
