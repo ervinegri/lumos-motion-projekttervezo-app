@@ -4558,3 +4558,5 @@ html body:has(.busy-bar) .cal-grid .cal-day:not(.to-past){cursor:pointer}
   html body .cal-grid .cal-day.off-day{background:repeating-linear-gradient(135deg,#fdecea 0 7px,#fbdcd8 7px 14px)!important}
   html body .cal-grid .cal-day.off-day .cal-dh::after{content:'🚫';font-size:11px;line-height:1;margin-left:3px;vertical-align:middle}
 }
+/* a 🚫 (foglalt napok) gomb a hónapválasztó sorában – telefonon sem kerül külön sorba (2026-11-30) */
+html body .cal-toolbar .cal-mnav .cal-off-btn{flex:none!important;min-height:34px!important;padding:0 10px!important}
