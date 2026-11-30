@@ -647,11 +647,23 @@ ACT['timeoff-del']=b=>{const id=b.dataset.id;confirmLayer('Törlöd ezt a bejegy
     call('timeoffDelete',{id}).then(r=>{if(r&&Array.isArray(r.timeoff)){S.timeoff=r.timeoff;render(true);}}).catch(e=>{S.timeoff=before;render(true);handleErr(e);toast('A törlés nem sikerült – a bejegyzés visszakerült.',true);});});};
 
 /* Foglalt napok kijelölése a naptárban (🚫 gomb → koppintás a napokra → Tovább) – Ervin, 2026-11-30 */
-ACT['cal-busy-mode']=()=>{if(S.cal.busySel){S.cal.busySel=null;render(true);return;}if(ro()&&S.me&&S.me.viewAs&&!S.me.viewAs.crewId)return;if(S.cal.mode==='ido')S.cal.mode='honap';S.cal.busySel=[];render(true);};
-ACT['cal-busy-cancel']=()=>{S.cal.busySel=null;render(true);};
-ACT['cal-busy-next']=()=>{const L=(S.cal.busySel||[]).slice().sort();if(!L.length)return;S.cal.busySel=null;render(true);guard(()=>timeoffModal('',false,L));};
+ACT['cal-busy-mode']=()=>{if(S.cal.busySel){S.cal.busySel=null;S.cal.busyDel=null;render(true);return;}if(ro()&&S.me&&S.me.viewAs&&!S.me.viewAs.crewId)return;if(S.cal.mode==='ido')S.cal.mode='honap';S.cal.busySel=[];S.cal.busyDel=[];render(true);};
+ACT['cal-busy-cancel']=()=>{S.cal.busySel=null;S.cal.busyDel=null;render(true);};
+/* a szakember saját, már foglalt napja – kijelölő módban erre koppintva törlésre jelölhető (Ervin, 2026-11-30) */
+const busyOwnOn=day=>ro()&&typeof timeoffMine==='function'?timeoffMine().filter(o=>day>=o.from&&day<=(o.to||o.from)):[];
+async function busyApplyDel(del){if(!del.length)return;const D=new Set(del),before=(S.timeoff||[]).slice(),hit=timeoffMine().filter(o=>toDaysOf(o).some(d=>D.has(d)));if(!hit.length)return;
+  const runsOf=L=>{const R=[];L.forEach(d=>{const r=R[R.length-1];if(r&&addDays(r.to,1)===d)r.to=d;else R.push({from:d,to:d});});return R;};
+  const jobs=hit.map(o=>{const rest=toDaysOf(o).filter(d=>!D.has(d));return {o,runs:runsOf(rest)};});
+  /* azonnal látszik (a háttér közben dolgozik – a naptárbejegyzések frissítése lassú) */
+  let loc=before.filter(x=>!hit.includes(x));jobs.forEach(({o,runs})=>runs.forEach((r,k)=>loc.push(Object.assign({},o,{id:k?o.id+'~'+k:o.id,from:r.from,to:r.to,half:r.from===r.to?o.half:''}))));S.timeoff=loc;render(true);
+  toast('🗑 '+del.length+' nap törölve a foglaltak közül');
+  try{let last=null;for(const {o,runs} of jobs){last=runs.length?await call('timeoffSave',{id:o.id,crewId:o.crewId,kind:o.kind||'egyeb',note:o.note||'',half:o.half||'',runs}):await call('timeoffDelete',{id:o.id});}
+    if(last&&Array.isArray(last.timeoff)){S.timeoff=last.timeoff;render(true);}}
+  catch(e){S.timeoff=before;render(true);handleErr(e);toast('A törlés nem sikerült – a napok visszakerültek.',true);}}
+ACT['cal-busy-next']=()=>{const L=(S.cal.busySel||[]).slice().sort(),del=(S.cal.busyDel||[]).slice();if(!L.length&&!del.length)return;S.cal.busySel=null;S.cal.busyDel=null;render(true);
+  if(del.length)busyApplyDel(del);if(L.length)guard(()=>timeoffModal('',false,L));};
 document.addEventListener('click',e=>{if(!S.cal||!S.cal.busySel||S.tab!=='naptar')return;const d=e.target.closest&&e.target.closest('.cal-grid .cal-day[data-day]');if(!d)return;
   e.preventDefault();e.stopImmediatePropagation();const day=d.dataset.day;if(day<todayISO()){toast('Múltbeli nap nem jelölhető.',true);return;}
-  const L=S.cal.busySel,i=L.indexOf(day);if(i>=0)L.splice(i,1);else L.push(day);L.sort();
-  document.querySelectorAll('.cal-grid .cal-day[data-day="'+day+'"]').forEach(x=>x.classList.toggle('to-sel',i<0));
+  const own=busyOwnOn(day).length>0,L=own?(S.cal.busyDel=S.cal.busyDel||[]):S.cal.busySel,cls=own?'to-del':'to-sel',i=L.indexOf(day);if(i>=0)L.splice(i,1);else L.push(day);L.sort();
+  document.querySelectorAll('.cal-grid .cal-day[data-day="'+day+'"]').forEach(x=>x.classList.toggle(cls,i<0));
   const bar=document.querySelector('.busy-bar');if(bar&&typeof calBusyBar==='function')bar.outerHTML=calBusyBar();},true);
