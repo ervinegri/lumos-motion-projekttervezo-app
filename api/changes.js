@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e10c2f3c5c",
+"at": "2026-11-30T15:43:29+02:00",
+"msg": "Számlázás: ügyfelenként egy keret a projektek körül"
+},
+{
 "id": "0bb40cfa5c",
 "at": "2026-11-30T15:40:59+02:00",
 "msg": "TIG: ügyfél + hónap szerint választunk (nem projekt szerint)"
@@ -137,9 +142,9 @@ const ITEMS = [
 "msg": "Eszköz átadása: a terem kameraszöge is az új emberhez kerül (Szolgáltatások frissül), nem ugrik vissza"
 },
 {
-"id": "8bd02d7a1d",
-"at": "2026-11-30T14:18:08+02:00",
-"msg": "Eszközök áthúzása kártyák között: elfogadott meghívásnál és bérelt eszköznél is"
+"id": "4c1091f04e",
+"at": "2026-11-30T12:18:17Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
