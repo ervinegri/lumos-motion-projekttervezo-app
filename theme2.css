@@ -4387,3 +4387,4 @@ html body .pt-today-row td>span{margin:-14px 0!important;position:relative;z-ind
 html body .pt-today-row td>span>b{pointer-events:auto}
 html body .pt-today-row td{height:0!important;line-height:0}
 html body .pt-today-row td>span>b{line-height:1.3}
+html body .pt-today-row td>span{gap:0!important}
