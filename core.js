@@ -811,8 +811,10 @@ document.addEventListener('input',e=>{const t=e.target;if(!t||!t.matches||!t.mat
   if(moneyExprHas(t.value)){t.dataset.mexpr='1';t.classList.add('mexpr');t.title='Enter: kiszámolás';e.stopImmediatePropagation();
     const pos=t.value.length-(t.selectionStart==null?t.value.length:t.selectionStart),nv=t.value.replace(/(\d)[\s\u00a0\u202f](?=\d)/g,'$1').replace(/(^|[^\d,.])(\d{4,})/g,(m,a,d)=>a+d.replace(/\B(?=(\d{3})+(?!\d))/g,' '));   // a számok a kifejezésben is ezres tagolással
     if(nv!==t.value){t.value=nv;try{const p=Math.max(0,nv.length-pos);t.setSelectionRange(p,p);}catch(_){}}}else if(t.dataset.mexpr==='1'){delete t.dataset.mexpr;t.classList.remove('mexpr');}},true);
-document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&t.dataset&&t.dataset.mexpr==='1'){e.preventDefault();e.stopImmediatePropagation();moneyExprApply(t);}},true);
-document.addEventListener('blur',e=>{moneyExprApply(e.target);},true);
+/* a jelzőt a mező tartalmából is felismerjük (pl. visszatöltött piszkozat, újratöltés után) – nem csak gépeléskor */
+const moneyExprArm=t=>{if(t&&t.matches&&t.matches(MONEY_EXPR_SEL)&&moneyExprHas(t.value))t.dataset.mexpr='1';return t&&t.dataset&&t.dataset.mexpr==='1';};
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&moneyExprArm(t)){e.preventDefault();e.stopImmediatePropagation();moneyExprApply(t);}},true);
+document.addEventListener('blur',e=>{moneyExprArm(e.target);moneyExprApply(e.target);},true);
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.mexpr==='1'){e.stopImmediatePropagation();moneyExprApply(t);}},true);
 
 /* Formázott jegyzet: beillesztéskor a félkövér, dőlt, aláhúzott, felsorolás, címsor és link megmarad – minden más (stílus, betűtípus, szín) kimarad.
