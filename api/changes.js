@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "1d61fdce6b",
+"at": "2026-11-30T10:20:46+02:00",
+"msg": "Videóablak: időkód, jelölés és fájl csatolása egy sorban; a hozzászólás-oszlop nem görget oldalra"
+},
+{
 "id": "2356b1e69c",
 "at": "2026-11-30T10:19:43+02:00",
 "msg": "Videóablak: az elhalványulás színe a sötét nézet automatikus színeit követi"
@@ -147,13 +152,8 @@ const ITEMS = [
 "msg": "Naptár: jóváhagyott vágás sávja egyszínű (sötét nézetben is)"
 },
 {
-"id": "9cb351d4ab",
-"at": "2026-11-30T09:42:24+02:00",
-"msg": "Fekvő telefon, projektlista: egységes sorok (nincs rés, egyforma magasság, jobbra igazított állapot + videók)"
-},
-{
-"id": "c708d8fdd0",
-"at": "2026-11-30T07:41:03Z",
+"id": "27d1684254",
+"at": "2026-11-30T07:42:34Z",
 "msg": "Változásnapló frissítése"
 }
 ];
