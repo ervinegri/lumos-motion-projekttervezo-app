@@ -654,7 +654,7 @@ function clientSummary_(o, t) {
     const text = 'Kedves ' + nm + '!\n\n' + lead + '\n' + rows.map(r => '\n' + (r.ok ? '✓ ' : '✎ ') + r.v.name + ' – ' + (r.ok ? 'jóváhagyva' : 'módosítást kértél') + (r.msg ? '\nAz üzeneted: ' + r.msg : '')).join('\n') + '\n\n' + next + '\n\nA jóváhagyó oldal: ' + url;
     const live = clientMailLive_(), to = live ? tos.join(', ') : String(o.s || ''); if (!to) return;
     const subj = (live ? '' : '[TESZT – valójában neki: ' + tos.join(', ') + '] ') + 'Visszaigazolás: ' + sval_(p.name) + (multi ? ' – ' + rows.length + ' videó' : ' – ' + rows[0].v.name);
-    const opts = { htmlBody: html, name: 'Lumos Motion' }; if (o.s && /@/.test(o.s)) opts.replyTo = o.s;
+    const opts = { htmlBody: html, name: 'Lumos Motion', __info: 1 }; if (o.s && /@/.test(o.s)) opts.replyTo = o.s;   // az ügyfél visszaigazolása is az info@-ról (Ervin, 2026-11-30); a válasz annak megy, aki a videót küldte
     gmailSend_(to, subj, text, opts);
   } catch (e) { Logger.log('Ügyfél visszaigazolás: ' + e); }
 }
@@ -1132,7 +1132,7 @@ let MAIL_ACTOR_ = null;
 function gmailSend_(to, subject, text, opts, cat) {
   opts = opts || {};
   { const own = ownDomain_(), rc = String(to || '').split(',').concat(opts.cc ? String(opts.cc).split(',') : []).map(x => x.trim().toLowerCase()).filter(Boolean);
-    if (rc.length && rc.every(x => isInternalMail_(x, own))) internalFrom_(opts, own);   /* belső levél: az info@ címről (kivéve, ha a küldőnek saját céges címe van) */
+    if (opts.__info || (rc.length && rc.every(x => isInternalMail_(x, own)))) internalFrom_(opts, own); delete opts.__info;   /* belső levél: az info@ címről (kivéve, ha a küldőnek saját céges címe van) */
     if (rc.length && rc.every(x => isInternalMail_(x, own))) {   /* csak belső (céges) címzett: nincs „Ezt az értesítést … küldte” lábléc – csak helyet foglal */
       opts.__noFoot = 1; if (opts.htmlBody) opts.htmlBody = String(opts.htmlBody).replace(/<p[^>]*>\s*Ezt az értesítést a Lumos Motion Kft\. Projekttervező szoftvere küldte\.\s*<\/p>/g, '');
       text = String(text || '').replace(/\n*Ezt az értesítést a Lumos Motion Kft\. Projekttervező szoftvere küldte\.\s*$/, ''); } }
