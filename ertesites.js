@@ -39,7 +39,7 @@ function pushNudge(){const old=document.getElementById('pushNudge');
   let show=PUSH.st==='off'&&!!(S&&S.me)&&!(S.me&&S.me.viewAs);try{if(localStorage.getItem('lpm_push_nudge'))show=false;}catch(e){}
   if(!show){if(old)old.remove();return;}if(old)return;
   const d=document.createElement('div');d.id='pushNudge';d.className='push-nudge';d.setAttribute('role','status');
-  d.innerHTML='<span>📲 <b>Kapj értesítést a telefonodra</b> – ha új videó, jóváhagyás vagy üzenet érkezik</span><button type="button" class="btn small primary" data-action="push-on">Bekapcsolás</button><button type="button" class="bt-x" data-action="push-nudge-x" aria-label="Most nem">×</button>';
+  d.innerHTML='<span class="pn-t">📲 <b>Értesítések a telefonra</b><small>új videó, jóváhagyás, üzenet</small></span><button type="button" class="btn small primary" data-action="push-on">Bekapcsolás</button><button type="button" class="bt-x" data-action="push-nudge-x" aria-label="Most nem">×</button>';
   document.body.appendChild(d);}
 Object.assign(ACT,{
   'push-on':()=>pushOn(),'push-off':()=>pushOff(),
