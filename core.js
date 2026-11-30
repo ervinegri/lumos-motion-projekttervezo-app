@@ -791,10 +791,15 @@ if(window.MutationObserver){let fpT=0;new MutationObserver(()=>{if(fpT)return;fp
    Enterre vagy a mezőből kilépve kiszámolódik, és onnan a mező a szokásos módon (formázva, mentve) frissül. */
 const MONEY_EXPR_SEL='[data-money],.money-inp:not([data-fin="budgetPct"]):not([data-sales-pct]),[data-extra-amt],[data-sales-ft]';
 const moneyExprHas=v=>/[\d)]\s*[+\-−*×xX÷/:(]/.test(String(v||'').replace(/^\s*[-−]/,''))||/^\s*\(/.test(String(v||''));
-function moneyExprEval(v){let s=String(v||'').replace(/[\s  ]/g,'').replace(/[−–]/g,'-').replace(/[×xX]/g,'*').replace(/[÷:]/g,'/').replace(/Ft$/i,'').replace(/(\d),(\d)/g,'$1.$2');
+function moneyExprEval(v){let s=String(v||'').replace(/[\s  ]/g,'').replace(/[−–]/g,'-').replace(/[×xX]/g,'*').replace(/[÷:]/g,'/').replace(/Ft$/i,'').replace(/(\d),(\d)/g,'$1.$2')
+    .replace(/(\d+(?:\.\d+)?)(?:ezer|e|k)(?![a-z])/gi,'($1*1000)').replace(/(\d+(?:\.\d+)?)(?:millió|m)(?![a-z])/gi,'($1*1000000)')   // 400e, 400k, 1,2M
+    .replace(/[+\-*/]+$/,'');   // a végén maradt műveleti jel (pl. „400000+”) nem hiba
+  if(!s)return null;
   if(!/^[\d.+\-*/()]+$/.test(s))return null;try{const r=Function('"use strict";return ('+s+')')();return isFinite(r)?Math.round(r):null;}catch(e){return null;}}
 function moneyExprApply(t){if(!t||!t.dataset||t.dataset.mexpr!=='1')return;delete t.dataset.mexpr;t.classList.remove('mexpr');const r=moneyExprEval(t.value);
-  if(r==null){toast('A számolást nem értem – pl. 150000+56100, 3*59000, 120000/2',true);t.value='';}else t.value=String(Math.max(0,r));
+  if(r==null){if(!String(t.value).trim())return;   // üres mező: nincs mit kiszámolni, nincs hibaüzenet
+    toast('A számolást nem értem – pl. 150000+56100, 3*59000, 120000/2. A beírt szöveg megmaradt, javítsd ki.',true);t.classList.add('mexpr','mexpr-bad');t.dataset.mexpr='1';return;}   // a beírt szöveg nem vész el
+  t.classList.remove('mexpr-bad');t.value=String(Math.max(0,r));
   t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}));}
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.matches||!t.matches(MONEY_EXPR_SEL))return;
   if(moneyExprHas(t.value)){t.dataset.mexpr='1';t.classList.add('mexpr');t.title='Enter: kiszámolás';e.stopImmediatePropagation();

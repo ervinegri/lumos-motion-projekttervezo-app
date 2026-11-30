@@ -4478,3 +4478,4 @@ html body .pcrew .pcrew-top>.pcrew-inv-slot>*{max-width:100%}
 /* a név csak a leghosszabb szaváig szűkülhet (nem lesz betűoszlop), így a Meghívás gomb is elfér mellette */
 html body .pcrew .pcrew-top>.who{flex:1 1 auto!important;min-width:min-content!important}
 html body .pcrew .pcrew-top>.pcrew-inv-slot{margin-right:30px!important}
+html body input.mexpr-bad{outline:2px solid #e57368!important;outline-offset:-1px}
