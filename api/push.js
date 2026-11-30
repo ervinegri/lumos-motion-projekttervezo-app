@@ -24,6 +24,7 @@ async function ready() {
   await sql('CREATE TABLE IF NOT EXISTS push_vapid (id int PRIMARY KEY, pub text NOT NULL, priv text NOT NULL, created timestamptz DEFAULT now())');
   await sql('CREATE TABLE IF NOT EXISTS push_subs (endpoint text PRIMARY KEY, email text NOT NULL, sub jsonb NOT NULL, ua text, created timestamptz DEFAULT now(), last_ok timestamptz)');
   await sql('CREATE INDEX IF NOT EXISTS push_subs_email ON push_subs (email)');
+  await sql('ALTER TABLE push_subs ADD COLUMN IF NOT EXISTS dev text');   // eszközazonosító: egy eszköz = egy feliratkozás (különben a régi címek is kapnák)
   READY = true;
 }
 async function vapidKey() {
@@ -78,7 +79,9 @@ module.exports = async function (req, res) {
     if (op === 'sub') {
       const email = String(b.email || '').trim().toLowerCase(), sub = b.sub || {}, ep = String(sub.endpoint || '');
       if (!/@/.test(email) || !/^https:\/\//.test(ep) || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) { res.statusCode = 400; res.end(JSON.stringify({ message: 'Hibás feliratkozás.' })); return; }
-      await sql('INSERT INTO push_subs (endpoint, email, sub, ua) VALUES ($1, $2, $3, $4) ON CONFLICT (endpoint) DO UPDATE SET email = $2, sub = $3, ua = $4', [ep, email, JSON.stringify({ endpoint: ep, keys: { p256dh: String(sub.keys.p256dh), auth: String(sub.keys.auth) } }), String(b.ua || '').slice(0, 200)]);
+      const ua = String(b.ua || '').slice(0, 200), dev = String(b.dev || '').slice(0, 64);
+      await sql('INSERT INTO push_subs (endpoint, email, sub, ua, dev) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (endpoint) DO UPDATE SET email = $2, sub = $3, ua = $4, dev = $5', [ep, email, JSON.stringify({ endpoint: ep, keys: { p256dh: String(sub.keys.p256dh), auth: String(sub.keys.auth) } }), ua, dev]);
+      if (dev) await sql('DELETE FROM push_subs WHERE endpoint <> $1 AND (dev = $2 OR (dev IS NULL AND email = $3 AND ua = $4))', [ep, dev, email, ua]);   // ugyanerről az eszközről korábban mentett (régi) feliratkozások törlése
       const n = (await sql('SELECT count(*)::int AS n FROM push_subs WHERE email = $1', [email]))[0]; res.end(JSON.stringify({ ok: true, devices: n ? n.n : 1 })); return;
     }
     if (op === 'unsub') { await sql('DELETE FROM push_subs WHERE endpoint = $1', [String(b.endpoint || '')]); res.end('{"ok":true}'); return; }

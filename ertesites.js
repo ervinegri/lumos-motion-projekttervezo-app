@@ -7,6 +7,7 @@ const pushIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platf
 const pushStandalone=()=>!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
 const pushSupported=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const pushU8=b=>{const s=atob(String(b).replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((String(b).length+3)%4));return Uint8Array.from(s,c=>c.charCodeAt(0));};
+const pushDev=()=>{try{let d=localStorage.getItem('lpm_push_dev');if(!d){d=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2));localStorage.setItem('lpm_push_dev',d);}return d;}catch(e){return '';}};   /* eszközazonosító – egy eszköz egy értesítést kap */
 async function pushReg(){if(!('serviceWorker' in navigator))return null;try{return await navigator.serviceWorker.register('/sw.js',{scope:'/'});}catch(e){return null;}}
 async function pushSub(){try{const r=await navigator.serviceWorker.getRegistration('/');return r?await r.pushManager.getSubscription():null;}catch(e){return null;}}
 async function pushRefresh(){
@@ -22,7 +23,7 @@ async function pushOn(){if(PUSH.busy)return;PUSH.busy=true;
     if(perm!=='granted'){toast(perm==='denied'?'Az értesítéseket a telefon / böngésző beállításaiban tiltottad le – ott tudod engedélyezni.':'Nem engedélyezted az értesítéseket.',true);await pushRefresh();return;}
     const reg=await pushReg();if(!reg)throw new Error('Az értesítés-kezelő nem indult el.');await navigator.serviceWorker.ready;
     let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushU8(await pushKey())});
-    const r=await call('pushSub',{sub:sub.toJSON(),ua:navigator.userAgent});
+    const r=await call('pushSub',{sub:sub.toJSON(),ua:navigator.userAgent,dev:pushDev()});
     toast('✅ Értesítések bekapcsolva ezen az eszközön'+(r&&r.devices>1?' ('+r.devices+' eszközöd kap értesítést)':'')+'.');try{localStorage.setItem('lpm_push_nudge','x');}catch(e){}
   }catch(e){handleErr(e);}finally{PUSH.busy=false;await pushRefresh();}}
 async function pushOff(){if(PUSH.busy)return;PUSH.busy=true;
@@ -48,4 +49,4 @@ Object.assign(ACT,{
 /* értesítésre koppintva (az app már nyitva van): a megfelelő helyre ugrunk */
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const m=e.data||{};if(m.type!=='push-open'||!m.url)return;try{const u=new URL(m.url,location.href);if(u.origin!==location.origin)return;if(u.hash&&u.hash!==location.hash){history.replaceState(null,'',u.pathname+u.search+u.hash);location.reload();}}catch(_){}});
 /* induláskor: ha már engedélyezve van, a kezelő regisztrálva marad; az állapot kiderül (a csengő ablakához és a felajánláshoz) */
-setTimeout(()=>{if(pushSupported()&&Notification.permission==='granted')pushReg();pushRefresh();try{if(navigator.clearAppBadge)navigator.clearAppBadge();}catch(e){}},2500);
+setTimeout(async()=>{if(pushSupported()&&Notification.permission==='granted'){await pushReg();const sb=await pushSub();if(sb&&S&&S.me&&!S.me.viewAs){try{if(sessionStorage.getItem('lpm_push_sync')!==sb.endpoint){await call('pushSub',{sub:sb.toJSON(),ua:navigator.userAgent,dev:pushDev(),quiet:1});sessionStorage.setItem('lpm_push_sync',sb.endpoint);}}catch(e){}}}pushRefresh();try{if(navigator.clearAppBadge)navigator.clearAppBadge();}catch(e){}},2500);

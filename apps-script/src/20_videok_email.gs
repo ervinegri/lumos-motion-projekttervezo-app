@@ -1100,7 +1100,7 @@ function pushFromMail_(to, subject, text, opts) {
 /** a bejelentkezett felhasználó feliratkozása erről az eszközről (a böngésző adja az adatokat) */
 function pushSub_(u, a) {
   const em = String(u && u.email || '').trim().toLowerCase(); if (!/@/.test(em)) throw new Error('A fiókodhoz nincs e-mail-cím – kérd meg az ügyvezetőt, hogy adja meg.');
-  const r = pushApi_('sub', { email: em, sub: a && a.sub, ua: String(a && a.ua || '').slice(0, 200) }); try { logEvent_(u, 'Értesítések bekapcsolva', String(a && a.ua || '').slice(0, 80), ''); } catch (e) {}
+  const r = pushApi_('sub', { email: em, sub: a && a.sub, ua: String(a && a.ua || '').slice(0, 200), dev: String(a && a.dev || '').slice(0, 64) }); if (!a || !a.quiet) { try { logEvent_(u, 'Értesítések bekapcsolva', String(a && a.ua || '').slice(0, 80), ''); } catch (e) {} }
   return r; }
 function pushUnsub_(u, a) { return pushApi_('unsub', { endpoint: String(a && a.endpoint || '').slice(0, 1000) }); }
 /** próbaértesítés a saját eszközeimre */
