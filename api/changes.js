@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "893f4d7c8b",
+"at": "2026-11-30T10:26:12+02:00",
+"msg": "Belső levelek feladóneve: aki a műveletet végezte (pl. „Ervin · Projekttervező”)"
+},
+{
 "id": "ea0b20179c",
 "at": "2026-11-30T10:23:51+02:00",
 "msg": "Videóablak: a hozzászólás-oszlop a képernyő tetejéig ér"
@@ -147,13 +152,8 @@ const ITEMS = [
 "msg": "Érintőképernyő: koppintás után nem marad sárga sorkiemelés; tömörebb Ügyfelek-lista"
 },
 {
-"id": "f644b9fd34",
-"at": "2026-11-30T09:46:29+02:00",
-"msg": "Források: tömörebb stáb-táblázat fekvő telefonon és tableten"
-},
-{
-"id": "a0e1510005",
-"at": "2026-11-30T07:43:38Z",
+"id": "44d172caab",
+"at": "2026-11-30T07:46:39Z",
 "msg": "Változásnapló frissítése"
 }
 ];
