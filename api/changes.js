@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "acf3abe20e",
+"at": "2026-11-30T09:43:29+02:00",
+"msg": "Fekvő telefon, projektlista: állapot és videószám egy sorban – egyforma vastag sorok"
+},
+{
 "id": "2b9c9bc503",
 "at": "2026-11-30T09:43:08+02:00",
 "msg": "Naptár: jóváhagyott vágás sávja egyszínű (sötét nézetben is)"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "ab1462e5ee",
 "at": "2026-11-29T21:10:22+02:00",
 "msg": "Kanban-kártya: „▶️ Videó megtekintése” gomb az ellenőrzésre küldött, leadott és jóváhagyott videóknál (lezárt projektben is)"
-},
-{
-"id": "a81187a4c1",
-"at": "2026-11-29T21:07:59+02:00",
-"msg": "Szerződés-tábla: azonos szerződés-állapotú projektek (pl. mind „Nem kell”) egy kártyán; a jelölés mindegyikre vonatkozik"
 }
 ];
 const allowed = require('./_auth.js');
