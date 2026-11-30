@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "4f7b9ecc66",
+"at": "2026-11-30T15:28:58+02:00",
+"msg": "TIG-levél: nincs „Köszönöm!” a végén, nincs üres sor az aláírás felett"
+},
+{
 "id": "2e79a8443a",
 "at": "2026-11-30T15:27:24+02:00",
 "msg": "TIG-levél: a szöveg alatt látszik az aláírás, ahogy kimegy (mint a számla-levélnél)"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Legördülők: rövid listában is lehet gépelni (keresés)"
 },
 {
-"id": "86462cbba6",
-"at": "2026-11-30T13:47:31+02:00",
-"msg": "Korábbi verzió: nincs prioritás-gomb, a projekt neve nem kattintható"
-},
-{
-"id": "38e879499d",
-"at": "2026-11-30T11:45:52Z",
+"id": "b3fe346809",
+"at": "2026-11-30T11:47:47Z",
 "msg": "Változásnapló frissítése"
 }
 ];
