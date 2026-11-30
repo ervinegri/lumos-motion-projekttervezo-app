@@ -4311,3 +4311,4 @@ html body #mform.m-video .vv-cm.vv-cm-up>.vv-fmt~.vv-cm-new{margin-top:0!importa
 /* korábbi verzió nézése: nincs prioritás-gomb, és a projekt neve nem kattintható (csak szöveg) */
 html body #mform:has(.vv-oldv) .vv-prio{display:none!important}
 html body #mform:has(.vv-oldv) .vv-proj{pointer-events:none!important;color:inherit!important;cursor:default!important;text-decoration:none!important}
+html body .pos-card .inv-urgent-l{margin-top:12px}   /* a szerep-fül ne lógjon rá a „Még nincs meghívva” jelzésre */
