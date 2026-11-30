@@ -795,7 +795,13 @@ function moneyExprEval(v){let s=String(v||'').replace(/[\s\p{Z}\u200b\u2060\ufef
     .replace(/(\d+(?:\.\d+)?)(?:ezer|e|k)(?![a-z])/gi,'($1*1000)').replace(/(\d+(?:\.\d+)?)(?:millió|m)(?![a-z])/gi,'($1*1000000)')   // 400e, 400k, 1,2M
     .replace(/[+\-*/]+$/,'');   // a végén maradt műveleti jel (pl. „400000+”) nem hiba
   if(!s)return null;
-  if(!/^[\d.+\-*/()]+$/.test(s))return null;try{const r=Function('"use strict";return ('+s+')')();return isFinite(r)?Math.round(r):null;}catch(e){return null;}}
+  if(!/^[\d.+\-*/()]+$/.test(s))return null;
+  /* saját kis számoló (a biztonsági beállítás – CSP – miatt a böngésző nem futtathat szövegből kódot, ezért nem Function/eval) */
+  let i=0;const peek=()=>s[i],num=()=>{const m=/^\d+(?:\.\d+)?|^\.\d+/.exec(s.slice(i));if(!m)throw 0;i+=m[0].length;return parseFloat(m[0]);};
+  const fac=()=>{const c=peek();if(c==='+'){i++;return fac();}if(c==='-'){i++;return -fac();}if(c==='('){i++;const v=add();if(peek()!==')')throw 0;i++;return v;}return num();};
+  const mul=()=>{let v=fac();while(peek()==='*'||peek()==='/'){const o=s[i++],w=fac();v=o==='*'?v*w:v/w;}return v;};
+  const add=()=>{let v=mul();while(peek()==='+'||peek()==='-'){const o=s[i++],w=mul();v=o==='+'?v+w:v-w;}return v;};
+  try{const r=add();if(i!==s.length)return null;return isFinite(r)?Math.round(r):null;}catch(e){return null;}}
 function moneyExprApply(t){if(!t||!t.dataset||t.dataset.mexpr!=='1')return;delete t.dataset.mexpr;t.classList.remove('mexpr');const r=moneyExprEval(t.value);
   if(r==null){if(!String(t.value).trim())return;   // üres mező: nincs mit kiszámolni, nincs hibaüzenet
     toast('A számolást nem értem – pl. 150000+56100, 3*59000, 120000/2. A beírt szöveg megmaradt, javítsd ki.',true);t.classList.add('mexpr','mexpr-bad');t.dataset.mexpr='1';return;}   // a beírt szöveg nem vész el
