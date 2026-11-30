@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "fcf34b1b91",
+"at": "2026-11-30T22:55:11+02:00",
+"msg": "Naptár: a „nem ér rá” bejegyzés feltűnőbb (piros csíkos), az idővonalon is a saját stílusával"
+},
+{
 "id": "f914670aab",
 "at": "2026-11-30T21:53:04+01:00",
 "msg": "Foglalt lista: bejegyzésből Mégse / mentés / törlés után a lista jön vissza"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Aftermovie → kreatív kamera automatikusan; nem helyszíni munkatársra húzott eszköz az eredeti gazdájánál marad"
 },
 {
-"id": "fe99ef832c",
-"at": "2026-11-30T20:42:00+02:00",
-"msg": "Szabadság: a munkatársak beírhatják a nem elérhető napjaikat (közös Google Naptár, vezetői értesítés, jelzés a beosztásnál és a naptárban)"
-},
-{
-"id": "618e96b63f",
-"at": "2026-11-30T18:29:22Z",
+"id": "cc71383dd2",
+"at": "2026-11-30T18:42:19Z",
 "msg": "Változásnapló frissítése"
 }
 ];
