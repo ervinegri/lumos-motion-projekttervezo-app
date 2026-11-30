@@ -4430,3 +4430,6 @@ html body #mform .vv-nav .vv-dots i.on{background:#e2a03f;width:12px;border-radi
 html body #mform .vv-nav .vv-prog{width:54px;height:4px;border-radius:2px;background:rgba(255,255,255,.25);overflow:hidden}
 html body #mform .vv-nav .vv-prog i{display:block;height:100%;background:#e2a03f}
 html body #mform .vv-nav .vv-all{margin-left:4px}
+/* a lapozó közvetlenül a cím mellett (a videó fölött) – a hozzászólás-oszlop nem takarhatja ki */
+html body #mform.m-video .mhead:has(>.vv-nav)>h3.vv-h,html body #mform.m-video .mhead:has(>.vv-nav)>h3{flex:0 1 auto!important}
+html body #mform.m-video .mhead>.vv-nav{margin-left:18px!important;margin-right:auto!important;position:relative;z-index:6}
