@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "79a5814a8d",
+"at": "2026-11-30T13:55:33+02:00",
+"msg": "Legördülők: rövid listában is lehet gépelni (keresés)"
+},
+{
 "id": "86462cbba6",
 "at": "2026-11-30T13:47:31+02:00",
 "msg": "Korábbi verzió: nincs prioritás-gomb, a projekt neve nem kattintható"
@@ -142,13 +147,8 @@ const ITEMS = [
 "msg": "Videóablak: hozzászólás-oszlop finomhangolás (nem lóg a ✕ alá)"
 },
 {
-"id": "b0973f5c4e",
-"at": "2026-11-30T10:15:57+02:00",
-"msg": "Videóablak: a hozzászólások a ✕ alatt kezdődnek, az írómező alul rögzítve; a videó a helyén"
-},
-{
-"id": "94f9d19702",
-"at": "2026-11-30T08:14:15Z",
+"id": "933e2f5d4d",
+"at": "2026-11-30T08:16:06Z",
 "msg": "Változásnapló frissítése"
 }
 ];
