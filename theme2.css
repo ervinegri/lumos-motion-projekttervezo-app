@@ -4382,3 +4382,8 @@ html body #view tr.pt-row td.pt-extra .smallnum{font-size:13px!important;color:#
 html body #view tr.pt-row .pt-mystat{font-size:13.5px!important;color:#2d363d!important}
 html body #view tr.pt-row .statuspill{font-size:13px!important}
 html body #view tr.pt-row.pt-st-atadva .ev-sub,html body #view tr.pt-row.pt-st-atadva .pt-rel{opacity:.85}
+/* a „MA” jelölő nem foglal külön helyet: a két projektsor határára ül, a sorok között nincs hézag */
+html body .pt-today-row td>span{margin:-14px 0!important;position:relative;z-index:4;pointer-events:none}
+html body .pt-today-row td>span>b{pointer-events:auto}
+html body .pt-today-row td{height:0!important;line-height:0}
+html body .pt-today-row td>span>b{line-height:1.3}
