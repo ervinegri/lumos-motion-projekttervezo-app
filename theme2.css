@@ -4299,3 +4299,6 @@ html body #mform.m-video .mfoot>.vv-ft-tools{display:flex;align-items:center;gap
 html body #mform.m-video .mfoot>.vv-ft-tools>.vv-tcw{margin:0!important;width:auto!important}
 html body #mform.m-video .mfoot>.vv-ft-tools .vv-att-btn{height:36px;display:inline-flex;align-items:center;white-space:nowrap}
 html body #mform.m-video .mfoot>.vv-ft-tools .vv-att-in{display:none}
+/* korábbi verzió nézése: csak olvasható – nincs írómező, időkód, fájl; a jóváhagyás / módosítás kérése / küldés gombok szürkék, nem nyomhatók */
+html body #mform.m-video:has(.vv-oldv) :is(.vv-cm-new,.vv-fmt,.vv-att,.vv-ft-tools,.vv-tcw){display:none!important}
+html body #mform.m-video:has(.vv-oldv) .mfoot :is(button[type=submit],[data-action="vid-reject"],[data-action="vv-send"],[data-action="vv-all"]){opacity:.45!important;filter:grayscale(1)!important;pointer-events:none!important;cursor:default!important}

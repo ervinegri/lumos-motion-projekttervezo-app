@@ -1037,3 +1037,7 @@ function vvTcwPlace(){const t=VV_TCW_EL,f=document.getElementById('mform');if(!t
   const ab=f.querySelector('#mform .vv-att-btn');if(!ab)return;const host=ab.closest('.vv-att')||ab;if(host.previousElementSibling!==t)host.parentNode.insertBefore(t,host);t.classList.add('vv-tcw-cm');}
 function vvTcwInit(){VV_TCW_EL=document.querySelector('#mform .vv-player+.vv-tcw')||document.querySelector('#mform .vv-tcw');vvTcwPlace();
   const f=document.getElementById('mform');if(!f)return;if(VV_TCW_MO)VV_TCW_MO.disconnect();VV_TCW_MO=new MutationObserver(()=>{if(!document.body.contains(f)){VV_TCW_MO.disconnect();VV_TCW_MO=null;VV_TCW_EL=null;return;}vvTcwPlace();});VV_TCW_MO.observe(f,{childList:true,subtree:true});}
+
+/* korábbi verziónál semmi nem küldhető (a gombok szürkék) – billentyűvel sem */
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#mform .mfoot button[type=submit],#mform [data-action="vid-reject"],#mform [data-action="vv-send"],#mform [data-action="vv-all"]');if(!b||!document.querySelector('#mform .vv-oldv'))return;e.preventDefault();e.stopImmediatePropagation();toast('Ez egy korábbi verzió – a legújabbnál tudsz jóváhagyni vagy módosítást kérni.',true);},true);
+document.addEventListener('submit',e=>{if(e.target&&e.target.id==='mform'&&document.querySelector('#mform .vv-oldv')){e.preventDefault();e.stopImmediatePropagation();}},true);
