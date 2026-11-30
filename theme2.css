@@ -4248,3 +4248,11 @@ html body #view .grid2 .fin-tbl td{overflow-wrap:anywhere}
  html body .page-head.cl-head :is(.inp,.btn,button){min-height:36px!important;height:36px!important}
  html body .page-head.cl-head .inp{font-size:14px!important}
 }
+/* fekvő telefon: az Ügyfelek kereső-sora ugyanolyan vékony, mint álló nézetben (36 px-es mezők, kisebb cím) */
+@media (orientation:landscape) and (max-height:560px){
+ html body .page-head.cl-head{padding-top:0!important;padding-bottom:0!important;margin:0!important;gap:8px!important;min-height:0!important;flex-wrap:nowrap!important;align-items:center!important}
+ html body #view:has(>.page-head.cl-head){padding-top:6px!important;row-gap:6px!important;gap:6px!important}
+ html body .page-head.cl-head :is(.inp,.btn,button){min-height:36px!important;height:36px!important;font-size:14px!important;padding-top:0!important;padding-bottom:0!important}
+ html body .page-head.cl-head>.grow h2{font-size:17px!important;line-height:1.2}
+ html body .page-head.cl-head>.grow .sub{font-size:12px!important}
+}
