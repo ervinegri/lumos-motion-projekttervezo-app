@@ -2,6 +2,16 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "5fac30b8ac",
+"at": "2026-11-30T13:39:45+02:00",
+"msg": "Projekt megnyitása linkről / előzményből is: utómunkában az Utómunka szakasz nyitva"
+},
+{
+"id": "eab17f8f37",
+"at": "2026-11-30T13:39:45+02:00",
+"msg": "Videóablak: a hozzászólás-oszlop a rács teljes magasságát kitölti (nem abszolút), a cím magasságától"
+},
+{
 "id": "22a7481c9d",
 "at": "2026-11-30T13:37:36+02:00",
 "msg": "Kész lépés: videó(k) megnyitása gomb"
@@ -137,14 +147,9 @@ const ITEMS = [
 "msg": "Videóablak: hozzászólás küldése után bezárul"
 },
 {
-"id": "0162cc583d",
-"at": "2026-11-30T10:11:16+02:00",
-"msg": "Sötét nézet: videóablak Hozzászólások fejléce olvasható"
-},
-{
-"id": "6f42f3f49a",
-"at": "2026-11-30T10:03:21+02:00",
-"msg": "Kereső: gépeléskor csak a változó rész frissül (nem ugrik a lap); kisebb, mezőre igazított ✕"
+"id": "c6ab5a88af",
+"at": "2026-11-30T08:11:25Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
