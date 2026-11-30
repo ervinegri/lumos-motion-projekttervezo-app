@@ -4416,3 +4416,17 @@ html body .bl2-gcar{width:14px;color:var(--fg-3);font-size:12px;flex:none}
 html body .bl2-group.bl2-coll{padding-bottom:4px}
 html body .bl2-group.bl2-coll>:not(.bl2-client){display:none!important}
 html body .bl2-group .bl2-gok{margin-left:auto;padding:1px 9px;font-size:12px}
+/* videók közti lapozó: sötét kapszula, kerek nyílgombok, számláló + pöttyök (az aktuális kiemelve) */
+html body #mform .mhead>.vv-nav{display:inline-flex;align-items:center;gap:6px;background:#1f2a33;color:#fff;border-radius:999px;padding:4px;margin-right:44px;box-shadow:0 4px 14px rgba(20,30,40,.22)}
+html body #mform .vv-nav .vv-nb{width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .15s,transform .15s}
+html body #mform .vv-nav .vv-nb:hover:not(:disabled){background:#e2a03f;color:#1f2a33;transform:scale(1.06)}
+html body #mform .vv-nav .vv-nb:disabled{opacity:.3;cursor:default}
+html body #mform .vv-nav .vv-nc{display:inline-flex;flex-direction:column;align-items:center;gap:3px;min-width:58px;padding:0 4px}
+html body #mform .vv-nav .vv-nc>b{font-size:15px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:#fff}
+html body #mform .vv-nav .vv-nc>b small{font-size:12px;font-weight:600;opacity:.65}
+html body #mform .vv-nav .vv-dots{display:inline-flex;gap:3px}
+html body #mform .vv-nav .vv-dots i{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.3)}
+html body #mform .vv-nav .vv-dots i.on{background:#e2a03f;width:12px;border-radius:3px}
+html body #mform .vv-nav .vv-prog{width:54px;height:4px;border-radius:2px;background:rgba(255,255,255,.25);overflow:hidden}
+html body #mform .vv-nav .vv-prog i{display:block;height:100%;background:#e2a03f}
+html body #mform .vv-nav .vv-all{margin-left:4px}
