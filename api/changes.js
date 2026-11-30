@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "bad66552fe",
+"at": "2026-11-30T20:29:12+02:00",
+"msg": "Munkatárs-kártya fogaskerék: a súgó csak „Beállítások”"
+},
+{
 "id": "ed4909cd08",
 "at": "2026-11-30T20:26:51+02:00",
 "msg": "Interjúsarok videók kiválasztásakor az Interjúsarok felvétel is bekerül (rögzítés kell a vágáshoz)"
@@ -142,13 +147,8 @@ const ITEMS = [
 "msg": "Kész lépés: „📷 Fotók” (a megnyitása szó nélkül, hogy elférjen)"
 },
 {
-"id": "5ac1dad3a4",
-"at": "2026-11-30T16:39:25+02:00",
-"msg": "Videó ablak: a ‹ › lapozó a hozzászólás-oszlop tetején, az első bejegyzés fölött (újrarajzoláskor is visszakerül)"
-},
-{
-"id": "3cd059b4c4",
-"at": "2026-11-30T14:38:14Z",
+"id": "24f0ecf324",
+"at": "2026-11-30T14:39:35Z",
 "msg": "Változásnapló frissítése"
 }
 ];
