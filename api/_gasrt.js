@@ -160,7 +160,7 @@ function runOnce(raw, kv) {
     },
     fetchAll() { need('fetchAll'); }
   };
-  const blob = (bytes, type, name) => { const b = toBuf(bytes); return { getBytes: () => toSigned(b), getDataAsString: () => b.toString('utf8'), getContentType: () => type || 'application/octet-stream', setContentType(t) { type = t; return this; }, getName: () => name || '', setName(n) { name = n; return this; }, copyBlob() { return blob(b, type, name); } }; };
+  const blob = (bytes, type, name) => { const b = toBuf(bytes); return new Proxy({ getBytes: () => toSigned(b), getDataAsString: () => b.toString('utf8'), getContentType: () => type || 'application/octet-stream', setContentType(t) { type = t; return this; }, getName: () => name || '', setName(n) { name = n; return this; }, copyBlob() { return blob(b, type, name); } }, { get: (t, k) => (k in t || typeof k === 'symbol' || k === 'then' || k === 'toJSON') ? t[k] : need('Blob.' + String(k)) }); };   // minden más blob-művelet (pl. getAs PDF-re) az Apps Scriptre tereli a kérést
   const util = {
     getUuid: () => crypto.randomUUID(),
     formatDate, parseDate,
