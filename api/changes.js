@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "11f54ec89f",
+"at": "2026-11-30T21:41:18+02:00",
+"msg": "Vágói keretszerződés: ügyfél-megkerülési kötbér vissza, fotó-utómunka kivéve"
+},
+{
 "id": "bc74118f50",
 "at": "2026-11-30T21:27:23+02:00",
 "msg": "Vágói keretszerződés: teljes átírás a Projekttervező köré, belső ellenőrzés + 2 ügyfél általi javítási kör, kötbérek és díjcsökkentési szabályok nélkül"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "384c0bd4ad",
 "at": "2026-11-30T19:33:54+02:00",
 "msg": "Munkatárs-kártya: a Meghívás gomb a névvel egy sorban (ha elfér)"
-},
-{
-"id": "459772b03c",
-"at": "2026-11-30T19:30:16+02:00",
-"msg": "Kereshető legördülő: kattintásra mindig a teljes lista gördül le (csak a gépelés szűr)"
 }
 ];
 const allowed = require('./_auth.js');
