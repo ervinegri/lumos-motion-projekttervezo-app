@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "8479f27959",
+"at": "2026-11-30T20:16:21+02:00",
+"msg": "Key Account Manager: csak az választható, akinek ez a szerepköre (Ervin, Dávid)"
+},
+{
 "id": "1bbbbaaec2",
 "at": "2026-11-30T20:15:15+02:00",
 "msg": "Zárolt mezők: sima szélek (halvány keret, a háttér a kereten belül)"
@@ -142,13 +147,8 @@ const ITEMS = [
 "msg": "Videó ablak: a hozzászólás-oszlop ismét a tetejéig ér (a lapozó már a cím mellett van)"
 },
 {
-"id": "d393dc34be",
-"at": "2026-11-30T16:34:51+02:00",
-"msg": "Videó ablak: a lapozó a cím mellé került (a videó fölé), a hozzászólás-oszlop nem takarja"
-},
-{
-"id": "9fdc0432c4",
-"at": "2026-11-30T14:33:06Z",
+"id": "2d148ebd5e",
+"at": "2026-11-30T14:35:00Z",
 "msg": "Változásnapló frissítése"
 }
 ];
