@@ -4312,3 +4312,6 @@ html body #mform.m-video .vv-cm.vv-cm-up>.vv-fmt~.vv-cm-new{margin-top:0!importa
 html body #mform:has(.vv-oldv) .vv-prio{display:none!important}
 html body #mform:has(.vv-oldv) .vv-proj{pointer-events:none!important;color:inherit!important;cursor:default!important;text-decoration:none!important}
 html body .pos-card .inv-urgent-l{margin-top:12px}   /* a szerep-fül ne lógjon rá a „Még nincs meghívva” jelzésre */
+/* minden kereshető legördülő lista nyíllal jelzi, hogy lenyitható (kiválasztás után is) – mint a vágó-választó */
+html body .cmb>.cmb-in:not(.op-cutsel){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23555' stroke-width='1.6' fill='none'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important;padding-right:32px!important}
+html.dark body .cmb>.cmb-in:not(.op-cutsel){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23bbb' stroke-width='1.6' fill='none'/%3E%3C/svg%3E")!important}
