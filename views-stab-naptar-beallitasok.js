@@ -569,19 +569,19 @@ function toDaysInit(){const el=$('m-toDaysR'),h=$('m-toDays');if(!el||!h||!windo
   if(fp.altInput){fp.altInput.className=el.className+' fp-alt';fp.altInput.placeholder=el.placeholder;fp.altInput.setAttribute('aria-label','Napok');}
   function show(){if(fp.altInput)fp.altInput.value=fmt(cur());}
   fp.config.onValueUpdate.push(()=>setTimeout(show,0));fp.config.onClose.push(()=>setTimeout(show,0));show();halfF();}
-function timeoffModal(id){const asCid=ro()&&S.me&&S.me.viewAs?S.me.viewAs.crewId||'':'';   /* szakember-nézetben (ügyvezetőként) az épp nézett szakemberé lesz */const o=id?timeoffMine().find(x=>x.id===id):null,mgr=timeoffMgr(),T=todayISO();if(id&&!o){toast('A bejegyzés nem található – frissíts.',true);return;}
+function timeoffModal(id,back){const asCid=ro()&&S.me&&S.me.viewAs?S.me.viewAs.crewId||'':'';   /* szakember-nézetben (ügyvezetőként) az épp nézett szakemberé lesz */const o=id?timeoffMine().find(x=>x.id===id):null,mgr=timeoffMgr(),T=todayISO();if(id&&!o){toast('A bejegyzés nem található – frissíts.',true);return;}
   const people=mgr?(S.crew||[]).filter(c=>!c.archived).sort((a,b)=>a.name.localeCompare(b.name,'hu')):[];
   openModal(o?'🚫 Foglalt vagyok – módosítás':'🚫 Foglalt vagyok',`<div class="fields">
     ${mgr?`<div class="field full"><label for="m-toCrew">Munkatárs</label><select class="inp" id="m-toCrew" name="crewId" data-cmb="Kezdj el gépelni a nevet…"><option value=""></option>${people.map(c=>`<option value="${esc(c.id)}"${o&&o.crewId===c.id?' selected':''}>${esc(c.name)}</option>`).join('')}</select></div>`:''}
     <div class="field full"><label for="m-toDaysR">Napok</label><input class="inp" id="m-toDaysR" type="text" readonly placeholder="Kattints a napokra a naptárban – többet is kijelölhetsz"><input type="hidden" name="days" id="m-toDays" value="${esc(o?toDaysOf(o).join(','):'')}"><small class="hint">Egymás utáni és külön álló napokat is kijelölhetsz; újrakattintással kiveheted. Minden összefüggő szakasz külön bejegyzés lesz.</small></div>
     ${mf('note','Megjegyzés (nem kötelező)',{full:true,v:o?o.note:'',max:300,ph:'pl. külföldön leszek'})}</div>`,
-    {left:o?'<button type="button" class="btn outline bad" data-action="timeoff-del" data-id="'+esc(o.id)+'">🗑️ Törlés</button>':'',submitLabel:'Mentés',submit:async fd=>{
+    {left:o?'<button type="button" class="btn outline bad" data-action="timeoff-del" data-id="'+esc(o.id)+'"'+(back?' data-from="list"':'')+'>🗑️ Törlés</button>':'',submitLabel:'Mentés',submit:async fd=>{
       const days=String(fd.get('days')||'').split(',').filter(Boolean).sort();
       if(mgr&&!String(fd.get('crewId')||'')){toast('Válaszd ki a munkatársat.',true);return;}if(!days.length){toast('Válassz ki legalább egy napot.',true);return;}
       const runs=[];days.forEach(d=>{const r=runs[runs.length-1];if(r&&addDays(r.to,1)===d)r.to=d;else runs.push({from:d,to:d});});
       const base={crewId:mgr?String(fd.get('crewId')||''):asCid,kind:o&&o.kind?o.kind:'egyeb',note:String(fd.get('note')||'').trim()},half=days.length===1&&o&&o.half?o.half:'';
       try{const r=await call('timeoffSave',Object.assign({id:o?o.id:''},base,{runs:runs,half:half})),clash=r.clash||[];
-        S.timeoff=r.timeoff||S.timeoff;closeModal();toast('✓ Mentve'+(runs.length>1?' ('+runs.length+' bejegyzés)':'')+(clash.length&&mgr?' – figyelem, erre az időre be van osztva: '+clash.join(', '):''),!!(clash.length&&mgr));render(true);}
+        S.timeoff=r.timeoff||S.timeoff;if(back)modalStashDrop();closeModal();if(back)setTimeout(timeoffListModal,80);toast('✓ Mentve'+(runs.length>1?' ('+runs.length+' bejegyzés)':'')+(clash.length&&mgr?' – figyelem, erre az időre be van osztva: '+clash.join(', '):''),!!(clash.length&&mgr));render(true);}
       catch(e){handleErr(e);}}});
   setTimeout(()=>{try{cmbAuto();}catch(e){}toDaysInit();},30);}
 
