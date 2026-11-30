@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "14a2db9a93",
+"at": "2026-11-30T21:53:43+02:00",
+"msg": "Vágói keretszerződés: legfeljebb 3 belső javítási kör, 2 munkanapos belső javítás, elszámolás a forgatás (ill. az utómunka első napja) hónapjában"
+},
+{
 "id": "11f54ec89f",
 "at": "2026-11-30T21:41:18+02:00",
 "msg": "Vágói keretszerződés: ügyfél-megkerülési kötbér vissza, fotó-utómunka kivéve"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "7b69c8a1e2",
 "at": "2026-11-30T19:59:43+02:00",
 "msg": "Összeg-mezők számolása: üres mezőnél nincs hibaüzenet, a végén maradt műveleti jel nem hiba, 400e/400k/1,2M is jó; hibás kifejezésnél a beírt szöveg megmarad (piros keret)"
-},
-{
-"id": "384c0bd4ad",
-"at": "2026-11-30T19:33:54+02:00",
-"msg": "Munkatárs-kártya: a Meghívás gomb a névvel egy sorban (ha elfér)"
 }
 ];
 const allowed = require('./_auth.js');
