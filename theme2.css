@@ -4269,7 +4269,7 @@ html.dark body #modalRoot #mform.m-video .vv-cm-top1{background:transparent!impo
 html.dark body #modalRoot #mform.m-video .vv-cm-top1 .vv-cm-h{color:#eef0f6!important}
 
 /* időkód / jelölés gombok a hozzászólás-doboz alatt, a Fájl csatolása fölött */
-html body #mform.m-video .vv-tcw.vv-tcw-cm{display:flex!important;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 6px!important;width:auto!important;grid-column:auto!important;grid-row:auto!important;position:static!important;transform:none!important;justify-content:flex-start!important}
+html body #mform.m-video .vv-tcw.vv-tcw-cm{display:inline-flex!important;vertical-align:middle;align-items:center;gap:8px;flex-wrap:nowrap;margin:8px 8px 6px 0!important;width:auto!important;grid-column:auto!important;grid-row:auto!important;position:static!important;transform:none!important;justify-content:flex-start!important}
 /* sötét nézet: a szövegformázó lenyíló menük (betűtípus, méret, további) olvashatók */
 html.dark body .fb-menu{background:#262a33!important;border-color:rgba(255,255,255,.12)!important}
 html.dark body .fb-menu button,html.dark body .fb-menu button *{color:#e6e8ef!important}
@@ -4284,3 +4284,9 @@ html body #mform.m-video .vv-cm-h:empty{display:none!important}html body #mform.
  html body #mform.m-video .vv-body>.vv-cm::before{content:'';display:block;position:sticky;top:0;height:22px;margin-bottom:-22px;z-index:4;pointer-events:none;background:linear-gradient(to bottom,#fff,rgba(255,255,255,0))}
  html body #mform.m-video .vv-body>.vv-cm{scroll-padding-top:22px}
 }
+html body #mform.m-video .vv-tcw.vv-tcw-cm+.vv-att{display:inline-flex!important;vertical-align:middle;align-items:center;margin:8px 0 6px!important}
+html body #mform.m-video .vv-tcw.vv-tcw-cm>*,html body #mform.m-video .vv-tcw.vv-tcw-cm+.vv-att .vv-att-btn{height:36px!important;min-height:36px!important;box-sizing:border-box;display:inline-flex;align-items:center;white-space:nowrap}
+/* a hozzászólás-oszlop nem görgethető oldalra; a hosszú szöveg / link tördelődik */
+html body #mform.m-video .vv-cm{overflow-x:hidden!important}
+html body #mform.m-video .vv-cm *{max-width:100%;overflow-wrap:anywhere}
+html body #mform.m-video .vv-cm :is(.vv-tcw,.vv-att,.vv-att *,.vv-tcw *,.fmt-bar,.fmt-bar *,.tcc,.tcc *){overflow-wrap:normal}
