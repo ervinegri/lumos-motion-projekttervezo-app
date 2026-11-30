@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "79833a6dfa",
+"at": "2026-11-30T14:58:26+02:00",
+"msg": "Belső ellenőrzésre vár: piros, ha a leadási határidő 2 napon belül van"
+},
+{
 "id": "e686027606",
 "at": "2026-11-30T14:42:40+02:00",
 "msg": "Vágó kártya: ha minden vágnivalót más vág, jelzés + Vágó szerepkör levétele gomb"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "b891820b9f",
 "at": "2026-11-30T11:45:09+02:00",
 "msg": "Videóablak: verzióváltó a hozzászólások fölött; üres-verzió szöveg törölve"
-},
-{
-"id": "8f84547d15",
-"at": "2026-11-30T11:38:15+02:00",
-"msg": "Lehetőség: Mentés után az ablak bezárul"
 }
 ];
 const allowed = require('./_auth.js');
