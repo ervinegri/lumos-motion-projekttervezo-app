@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "443f6dba9c",
+"at": "2026-11-30T23:47:38+02:00",
+"msg": "Telefon: egységesebb stábkártya-magasság (Meghívás / Előfoglalás csak ikon, kisebb munka-csipek)"
+},
+{
 "id": "0d57da0df6",
 "at": "2026-11-30T23:40:44+02:00",
 "msg": "Naptár: foglaltság jelzése a nap jobb alsó sarkában lévő 🚫-lel (a húzásos kijelölés helyett)"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "ff74f178ab",
 "at": "2026-11-30T20:56:07+02:00",
 "msg": "„Nem ér rá” – univerzális (más munka, szabadság, betegség, egyéb); az új bejegyzés ablaka nem tűnik el"
-},
-{
-"id": "6ac1911dde",
-"at": "2026-11-30T20:54:53+02:00",
-"msg": "Szabadság: szakember-nézetben is beírható (a nézett szakemberé lesz)"
 }
 ];
 const allowed = require('./_auth.js');
