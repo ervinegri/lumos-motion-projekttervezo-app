@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "193368a7ea",
+"at": "2026-11-30T09:33:26+02:00",
+"msg": "Kifizetések (szakember): a táblázat középre igazítva"
+},
+{
 "id": "ceb00ab3f8",
 "at": "2026-11-30T09:32:49+02:00",
 "msg": "Projektlista: nem ugrik a mai napra, helyette „Ma” lebegő gomb"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Máshol (pl. Egri Ervin E.V.) kiállított számla sztornója: Opciók → Sztornó; a helyette rögzített számla lesz az érvényes, vagy rögzíthető az új"
 },
 {
-"id": "db1b49d5af",
-"at": "2026-11-29T20:45:53+02:00",
-"msg": "Kifizetések frissítése: telefonon a gomb nem szélesedik (csak a forgó jel), nem tördel új sorba"
-},
-{
-"id": "adde4a9d7b",
-"at": "2026-11-29T18:43:18Z",
+"id": "9e1be5fe36",
+"at": "2026-11-29T18:46:02Z",
 "msg": "Változásnapló frissítése"
 }
 ];
