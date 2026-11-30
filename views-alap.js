@@ -721,10 +721,14 @@ function viewSet(html,keepId){const inp=keepId&&document.getElementById(keepId);
   const oPath=[],nPath=[];for(let o=inp;o&&o!==VIEW;o=o.parentNode)oPath.unshift(o);for(let n=nInp;n&&n!==tpl.content;n=n.parentNode)nPath.unshift(n);
   if(oPath.length!==nPath.length||oPath.some((o,k)=>o.tagName!==nPath[k].tagName)){VIEW.innerHTML=html;return;}
   let oP=VIEW,nP=tpl.content;
+  /* testvérek egyeztetése: ami nem változott, az a helyén marad (nincs fölösleges DOM-csere – iOS-en ettől nem ugrik a lap) */
+  const sync=(oList,nList,ref,before)=>{const n=nList.length;let i=0;
+    for(;i<n;i++){const nn=nList[i],oo=oList[i];if(oo&&oo.isEqualNode(nn))continue;if(oo)oo.replaceWith(nn);else if(before)ref.parentNode.insertBefore(nn,ref);else ref.parentNode.appendChild(nn);}
+    for(let j=n;j<oList.length;j++)oList[j].remove();};
   for(let k=0;k<oPath.length;k++){const oC=oPath[k],nC=nPath[k];
-    while(oC.previousSibling)oP.removeChild(oC.previousSibling);while(oC.nextSibling)oP.removeChild(oC.nextSibling);
-    while(nC.previousSibling)oP.insertBefore(nC.previousSibling,oC);   /* a régi elé az új testvérek, sorrendben */
-    {let after=nC.nextSibling;while(after){const nx=after.nextSibling;oP.appendChild(after);after=nx;}}
+    const oB=[],nB=[],oA=[],nA=[];for(let x=oC.previousSibling;x;x=x.previousSibling)oB.unshift(x);for(let x=nC.previousSibling;x;x=x.previousSibling)nB.unshift(x);
+    for(let x=oC.nextSibling;x;x=x.nextSibling)if(!(x.classList&&x.classList.contains('srch-x')))oA.push(x);for(let x=nC.nextSibling;x;x=x.nextSibling)nA.push(x);
+    sync(oB,nB,oC,true);sync(oA,nA,oC,false);
     [...oC.attributes].forEach(a=>{if(!nC.hasAttribute(a.name))oC.removeAttribute(a.name);});[...nC.attributes].forEach(a=>{if(a.name!=='value'&&oC.getAttribute(a.name)!==a.value)oC.setAttribute(a.name,a.value);});
     oP=oC;nP=nC;}}
 function ptTodayTarget(){return S.tab==='projektek'&&!S.projectId?document.querySelector('.pt-today-row')||document.querySelector('.pt-tf-first'):null;}
@@ -742,7 +746,8 @@ document.addEventListener('pointerdown',e=>{if(e.target&&e.target.closest&&e.tar
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('.srch-x');if(!b)return;e.preventDefault();e.stopPropagation();const i=b.previousElementSibling;if(!i||i.tagName!=='INPUT')return;
   i.value='';i.focus({preventScroll:true});i.dispatchEvent(new Event('input',{bubbles:true}));},true);
 function srchXPos(){document.querySelectorAll('.srch-x').forEach(b=>{const i=b.previousElementSibling,p=b.parentElement;if(!i||!p)return;if(getComputedStyle(p).position==='static')p.style.position='relative';
-  b.style.top=(i.offsetTop+(i.offsetHeight-26)/2)+'px';b.style.left=(i.offsetLeft+i.offsetWidth-32)+'px';});}
+  const ir=i.getBoundingClientRect(),pr=p.getBoundingClientRect(),S0=20;if(!ir.width)return;
+  b.style.top=Math.round(ir.top-pr.top-p.clientTop+p.scrollTop+(ir.height-S0)/2)+'px';b.style.left=Math.round(ir.right-pr.left-p.clientLeft+p.scrollLeft-S0-10)+'px';});}
 addEventListener('resize',()=>{clearTimeout(window._sxT);window._sxT=setTimeout(srchXPos,80);});
 /* telefonon a keresőmező gépelés közben mindig látható marad: ha a billentyűzet / az iOS görgetése kitolná a képből,
    visszahúzzuk a látható rész tetejére (a beírt szöveg mindig olvasható) */
