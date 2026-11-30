@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "6a64ac9149",
+"at": "2026-11-30T09:40:52+02:00",
+"msg": "Naptár: jóváhagyott vágás sávja átmenet nélkül"
+},
+{
 "id": "6770c17606",
 "at": "2026-11-30T09:40:17+02:00",
 "msg": "Beosztásaim: cím, kereső és táblázatfejléc egy sorban"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "de4a39a922",
 "at": "2026-11-29T21:05:24+02:00",
 "msg": "Közös foglaló összevonása: tesztkörnyezetben is futó ellenőrzés (invPids)"
-},
-{
-"id": "9ffb538559",
-"at": "2026-11-29T21:05:05+02:00",
-"msg": "Közös foglalószámla: egyetlen összevont kártya a projekteken át (mint a közös végszámlánál)"
 }
 ];
 const allowed = require('./_auth.js');
