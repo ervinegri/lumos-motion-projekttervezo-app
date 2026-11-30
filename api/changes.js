@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "2e03d2854f",
+"at": "2026-11-30T22:07:35+02:00",
+"msg": "Vágói keretszerződés 4.2.: csak vágásnál a belső ellenőrzésen átment, ügyfélnek leadott anyag napja"
+},
+{
 "id": "6f3978c960",
 "at": "2026-11-30T22:07:21+02:00",
 "msg": "Alvállalkozói szerződés: E.V. a név után; belső javítási körök számolása (3 a díjban); csak vágásos projekt kifizetése a belső ellenőrzésen átment leadás hónapjában"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "3cd2714b7d",
 "at": "2026-11-30T20:03:04+02:00",
 "msg": "Összeg-mezők számolása: saját számoló (a CSP tiltja a Function/eval-t, ezért élesben minden számolás hibát adott)"
-},
-{
-"id": "08a35f4d42",
-"at": "2026-11-30T20:00:56+02:00",
-"msg": "Összeg-mezők számolása: bármilyen szóköz (nem törő, keskeny ezres tagoló) mellett is számol (pl. 433 300+37 300)"
 }
 ];
 const allowed = require('./_auth.js');
