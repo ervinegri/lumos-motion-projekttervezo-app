@@ -4491,3 +4491,13 @@ html body .fin table.fin-sheet td,html body .fin table.fin-sheet th{-webkit-font
 /* zárolt (csak olvasható) mezők: sima, élsimított szélek – átlátszó keret helyett halvány, a háttérrel egyező keret, a háttér a kereten belül */
 html body .ro-lock .inp,html body .ro-lock input:not([type=checkbox]):not([type=radio]),html body .ro-lock textarea,html body .ro-lock .cmb-inp,html body .ro-lock .cmb-in,html body .ro-lock .ph-cc{border:1px solid rgba(20,30,40,.07)!important;background:#f4f5f7!important;background-clip:padding-box!important}
 html.dark body .ro-lock .inp,html.dark body .ro-lock input:not([type=checkbox]):not([type=radio]),html.dark body .ro-lock textarea,html.dark body .ro-lock .cmb-inp,html.dark body .ro-lock .cmb-in,html.dark body .ro-lock .ph-cc{background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.07)!important}
+/* Szabadság (2026-11-30) */
+.cal-chip.o{background:repeating-linear-gradient(135deg,#eef6f0 0 6px,#f6faf7 6px 12px);color:#3d6b4c;border:1px dashed #b9d6c2;font-weight:500}
+.to-list{display:flex;flex-direction:column;gap:6px}
+.to-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;text-align:left;width:100%;padding:9px 12px;border:1px solid var(--line,#e5e7eb);border-radius:10px;background:#fff;cursor:pointer;font:inherit;color:inherit}
+.to-row:hover{background:#f7faf8;border-color:#b9d6c2}
+.to-row .to-d{font-weight:600}.to-row .to-k{color:#3d6b4c;font-size:.9em}.to-row .to-n{flex-basis:100%;font-size:.88em}
+.to-warn{cursor:pointer;display:block}
+.to-strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 12px;padding:8px 12px;border:1px dashed #b9d6c2;border-radius:12px;background:#f6faf7}
+.to-strip-h{font-weight:600;color:#3d6b4c;margin-right:4px}
+.to-chip{border:1px solid #b9d6c2;background:#fff;border-radius:999px;padding:3px 10px;font:inherit;font-size:.9em;cursor:pointer;color:#3d6b4c}

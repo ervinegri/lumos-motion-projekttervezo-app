@@ -623,6 +623,8 @@ function rpcInner_(token, name, arg) {
     case 'hubspotContacts': if (role !== 'admin' && role !== 'editor' && role !== 'sales') deny(); return hubspotContactsApi_(arg);   // az értékesítő a lehetőségekhez keres kapcsolattartót
     case 'sendEquipmentList': canEdit(); return sendEquipmentList_(u, arg);
     case 'saveCrew': canEdit(); return saveCrew_(u, arg);
+    case 'timeoffSave': return timeoffSave_(u, arg);   // a szakember a sajátját, a vezető bárkiét (a függvény ellenőrzi)
+    case 'timeoffDelete': return timeoffDelete_(u, arg);
     case 'deleteCrew': canEdit(); return deleteCrew_(u, arg);
     case 'saveItem': canEdit(); return saveItem_(u, arg);
     case 'deleteItem': canEdit(); return deleteItem_(u, arg);

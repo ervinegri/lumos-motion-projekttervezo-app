@@ -129,6 +129,7 @@ function bootstrap_(u, light) {   // light: nézetváltáskor a karbantartó lé
   const out = {
     me: publicUser_(u), myNotify: (() => { try { return u.crewId ? crewNotifyOf_(readAll_('crew').find(x => x.id === u.crewId)) : null; } catch (e) { return null; } })(), projects: (() => { const dst = {}; try { readAll_('deals').forEach(d => { dst[d.id] = d.stage; }); } catch (e) {} return projects.map(p => { const v = projectView_(p, u); if (p.preDeal && dst[p.preDeal] && ['nyert', 'elveszett'].indexOf(dst[p.preDeal]) < 0) { if (u.role === 'crew') v.tent = true; else v.preStage = dst[p.preDeal]; } return v; });   /* a szakember csak azt látja, hogy előfoglalás */ })(), crew: crew, inventory: inventory, clients: u.role === 'crew' ? [] : (base.clients || []),
     officeRent: u.role === 'crew' ? [] : readAll_('officeRent'),
+    timeoff: (() => { try { return timeoffList_(u); } catch (e) { return []; } })(),
     paySent: paySentList_(u),
     payStatus: u.role === 'admin' ? readAll_('payStatus') : u.role === 'crew' ? readAll_('payStatus').filter(x => u.crewId && x.crewId === u.crewId) : readAll_('payStatus').filter(x => u.crewId && x.crewId === u.crewId).map(x => ({ id: x.id, month: x.month, crewId: x.crewId, invoicedAt: x.invoicedAt ? '1' : '', paidAt: x.paidAt ? '1' : '', invoiceNo: x.invoiceNo ? '1' : '', invoiceNet: x.invoiceNo ? x.invoiceNet : '' })),   // a termelési vezető csak a bennhagyott egyenleghez szükséges adatot kapja
     payAdjust: readAll_('payAdjust').filter(x => u.role !== 'crew' || (u.crewId && x.crewId === u.crewId)),   // a szakember csak a saját korrekcióit látja
@@ -275,7 +276,7 @@ function salesBootstrap_(u) {
   const projects = cid ? base.projects.filter(p => parseFees_(p.fees).some(f => f.crewId === cid && Number(f.amount) > 0)).map(p => projectView_(p, cu)) : [];
   const own = k => cid ? readAll_(k).filter(x => x.crewId === cid) : [];
   return { me: publicUser_(u), myNotify: (() => { try { return salesNotifyOf_(loadUsers_().find(x => x.id === u.id)); } catch (e) { return null; } })(), projects: projects, crew: [], inventory: [], payStatus: own('payStatus'), payAdjust: own('payAdjust'), paySent: paySentList_(u), clients: (base.clients || []).map(c => ({ id: c.id, name: c.name, contactName: c.contactName, contactEmail: c.contactEmail, contactPhone: c.contactPhone, tax: c.tax, address: c.address })),
-    deals: dealsFor_(u), salesPeople: salesPeople_(u), officeRent: [], links: {}, crewOrder: [], mailOn: mailOn_(),
+    deals: dealsFor_(u), salesPeople: salesPeople_(u), officeRent: [], timeoff: (() => { try { return timeoffList_(u); } catch (e) { return []; } })(), links: {}, crewOrder: [], mailOn: mailOn_(),
     capabilities: { deals: true }, serverTime: now_() };
 }
 function dealCan_(u, d) { if (u.role === 'admin') return; if (u.role !== 'sales' || (d && d.ownerId !== u.id)) throw new Error('FORBIDDEN: ehhez nincs jogosultságod.'); }

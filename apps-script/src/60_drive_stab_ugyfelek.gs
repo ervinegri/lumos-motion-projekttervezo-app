@@ -524,3 +524,82 @@ function sendPayStatements_(u, a) {
   logEvent_(u, 'Díjösszesítő kiküldve', str_(list[0] && list[0].month, 7), sent.map(x => x.name).join(', ') + (failed.length ? ' · hiba: ' + failed.map(x => x.name || x.crewId).join(', ') : ''));
   return { sent: sent, failed: failed, paySent: paySentList_(u) };
 }
+
+
+/* ===== Szabadság / nem elérhető napok (Ervin, 2026-11-30) =====
+   A szakember a saját napjait írja be (jóváhagyás nincs); az ügyvezető és a termelési vezető bárkiét. A közös Google Naptárba
+   egész napos bejegyzés kerül, a vezetők értesítést kapnak – benne, ha arra a napra már be van osztva valahová. */
+const TIMEOFF_KINDS_ = { szabadsag: 'szabadság', beteg: 'betegség', egyeb: 'nem elérhető' };
+const timeoffMgr_ = u => u.role === 'admin' || u.role === 'editor';
+function timeoffList_(u) {
+  const L = readAll_('timeoff');
+  if (timeoffMgr_(u)) return L;
+  const cid = String(u.crewId || ''); return cid ? L.filter(x => x.crewId === cid) : [];   // a szakember csak a sajátját látja
+}
+function timeoffRange_(x) { const f = x.from, t = x.to || x.from; return f === t ? f.replace(/-/g, '.') + '.' : f.replace(/-/g, '.') + '. – ' + t.replace(/-/g, '.') + '.'; }
+function timeoffTitle_(x) { return '🌴 ' + x.crewName + ' – ' + (TIMEOFF_KINDS_[x.kind] || 'szabadság') + (x.half === 'de' ? ' (délelőtt)' : x.half === 'du' ? ' (délután)' : ''); }
+/* már beosztott projektek az adott napokon (a vezetőknek szóló jelzéshez) */
+function timeoffClash_(cid, from, to) {
+  return loadBase_().projects.filter(p => {
+    if (!p.date || ['lemondva', 'atadva'].indexOf(p.status) >= 0) return false;
+    const pe = p.endDate && p.endDate > p.date ? p.endDate : p.date; if (pe < from || p.date > to) return false;
+    if (p.lead === cid) return true;
+    if ((Array.isArray(p.crew) ? p.crew : []).some(c => c && c.crewId === cid)) return true;
+    const iv = parseInvites_(p.invites)[cid]; return !!iv && iv.st !== 'no';
+  }).map(p => p.name + ' (' + String(p.date).replace(/-/g, '.') + '.)');
+}
+function timeoffCal_(x, old) {
+  try { if (old && old.calEventId) { const ev = calEvent_(old.calEventId); if (ev) ev.deleteEvent(); } } catch (e) { Logger.log('Szabadság – régi naptárbejegyzés: ' + e); }
+  if (!x) return '';
+  try {
+    const d = s => { const a = s.split('-').map(Number); return new Date(a[0], a[1] - 1, a[2]); }, end = d(x.to || x.from); end.setDate(end.getDate() + 1);
+    const ev = cal_().createAllDayEvent(timeoffTitle_(x), d(x.from), end, { description: (x.note ? x.note + '\n\n' : '') + 'Felvette a Projekttervezőben: ' + (x.updatedBy || x.createdBy || '') });
+    try { ev.setTransparency(CalendarApp.EventTransparency.TRANSPARENT); } catch (e) {}
+    return ev.getId();
+  } catch (e) { Logger.log('Szabadság – naptár: ' + e); return ''; }
+}
+function timeoffSave_(u, a) {
+  a = a || {}; const mgr = timeoffMgr_(u);
+  const cid = mgr ? str_(a.crewId, 64) : String(u.crewId || '');
+  if (!cid) throw new Error(mgr ? 'Válaszd ki a munkatársat.' : 'A fiókodhoz nincs munkatárs rendelve – szólj az ügyvezetőnek.');
+  const c = readAll_('crew').find(x => x.id === cid); if (!c) throw new Error('A munkatárs nem található.');
+  const from = iso_(a.from), to = iso_(a.to) || from;
+  if (!from) throw new Error('Add meg az első napot.');
+  if (to < from) throw new Error('Az utolsó nap nem lehet korábbi az elsőnél.');
+  if ((new Date(to) - new Date(from)) / 864e5 > 366) throw new Error('Egyszerre legfeljebb egy évet adhatsz meg.');
+  const kind = TIMEOFF_KINDS_[a.kind] ? a.kind : 'szabadsag', half = from === to && (a.half === 'de' || a.half === 'du') ? a.half : '';
+  const note = str_(a.note, 300), id = a.id ? str_(a.id, 64) : '';
+  let rec = null, old = null;
+  withLock_(() => {
+    const sh = sheetFor_('timeoff');
+    if (id) { const row = findRow_(sh, id); if (!row) throw new Error('A bejegyzés nem található.'); old = readRow_('timeoff', sh, row);
+      if (!mgr && old.crewId !== String(u.crewId || '')) throw new Error('FORBIDDEN: csak a saját szabadságodat módosíthatod.');
+      rec = Object.assign({}, old, { crewId: cid, crewName: c.name, from: from, to: to, half: half, kind: kind, note: note, updatedAt: now_(), updatedBy: u.name }); putRow_('timeoff', sh, rec, row); }
+    else { rec = { id: Utilities.getUuid(), crewId: cid, crewName: c.name, from: from, to: to, half: half, kind: kind, note: note, calEventId: '', createdAt: now_(), createdBy: u.name, updatedAt: now_(), updatedBy: u.name }; putRow_('timeoff', sh, rec); }
+    dbFlush_();
+  });
+  /* közös Google Naptár */
+  const evId = timeoffCal_(rec, old);
+  if (evId !== rec.calEventId) withLock_(() => { const sh = sheetFor_('timeoff'), row = findRow_(sh, rec.id); if (row) { const r = readRow_('timeoff', sh, row); r.calEventId = evId; putRow_('timeoff', sh, r, row); dbFlush_(); } });
+  /* a vezetők értesítése (aki felvette, az nem kap) – benne a már meglévő beosztások */
+  try {
+    const clash = timeoffClash_(cid, from, to), me = String(u.email || '').trim().toLowerCase();
+    const to_ = loadUsers_().filter(x => (x.role === 'admin' || x.role === 'editor') && !x.disabled && /@/.test(String(x.email || '')) && String(x.email).trim().toLowerCase() !== me).map(x => String(x.email).trim());
+    if (to_.length) gmailSend_(to_.join(','), '🌴 Szabadság' + (id ? ' (módosítva)' : '') + ': ' + c.name + ' · ' + timeoffRange_(rec),
+      c.name + ' ' + (TIMEOFF_KINDS_[kind] === 'nem elérhető' ? 'nem elérhető' : TIMEOFF_KINDS_[kind] + ' miatt nem ér rá') + ': ' + timeoffRange_(rec) + (half ? (half === 'de' ? ' (délelőtt)' : ' (délután)') : '') + '.' + (note ? '\nMegjegyzés: ' + note : '') +
+      (clash.length ? '\n\n⚠️ Erre az időszakra már be van osztva: ' + clash.join(', ') + ' – keress helyette valakit.' : '') + '\n\nA közös Google Naptárba is bekerült.', { name: 'Lumos Motion Projekttervező' });
+  } catch (e) { Logger.log('Szabadság – értesítés: ' + e); }
+  logEvent_(u, 'Szabadság', c.name, timeoffRange_(rec) + ' · ' + (TIMEOFF_KINDS_[kind] || ''));
+  try { dataBump_(); } catch (e) {}
+  return { timeoff: timeoffList_(u), clash: timeoffClash_(cid, from, to) };
+}
+function timeoffDelete_(u, a) {
+  const id = str_(a && a.id, 64), mgr = timeoffMgr_(u); let old = null;
+  withLock_(() => { const sh = sheetFor_('timeoff'), row = findRow_(sh, id); if (!row) throw new Error('A bejegyzés nem található.'); old = readRow_('timeoff', sh, row);
+    if (!mgr && old.crewId !== String(u.crewId || '')) throw new Error('FORBIDDEN: csak a saját szabadságodat törölheted.');
+    sh.deleteRow(row); dbFlush_(); });
+  timeoffCal_(null, old);
+  logEvent_(u, 'Szabadság törölve', old.crewName, timeoffRange_(old));
+  try { dataBump_(); } catch (e) {}
+  return { timeoff: timeoffList_(u) };
+}

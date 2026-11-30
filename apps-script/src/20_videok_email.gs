@@ -968,13 +968,13 @@ function crewNotifyOk_(to, key) { try { const em = String(to || '').trim().toLow
    Kategória (miről) × csatorna (📧 e-mail, 📲 telefon, 🔔 az appban). Mindenkinek a saját beállítása, az e-mail-címéhez kötve
    (Script Properties: NTF:<email> – csak a kikapcsolt tételek). Alapból minden be van kapcsolva. A régi (csak e-mail) kapcsolók
    kikapcsolt állapota is érvényes marad. A kategóriát a levél tárgyából / típusából ismerjük fel – így minden meglévő levélre működik. */
-const NTF_KEYS_ = ['assign', 'eqlist', 'penalty', 'vidMod', 'vidOk', 'vidCm', 'vidIns', 'vidSent', 'rev', 'cliDec', 'quote', 'crewResp', 'salePay', 'dealNext', 'payIn', 'gReview'];
+const NTF_KEYS_ = ['assign', 'eqlist', 'penalty', 'vidMod', 'vidOk', 'vidCm', 'vidIns', 'vidSent', 'rev', 'cliDec', 'quote', 'crewResp', 'salePay', 'dealNext', 'payIn', 'gReview', 'timeoff'];
 const NTF_MAIL_LEGACY_ = { assign: 'assign', eqlist: 'eqlist', penalty: 'penalty', vidOk: 'vidOk', vidMod: 'vidMod', vidCm: 'vidCm', salePay: 'salePay' };
 const NTF_APP_LEGACY_ = { vidSent: 'appSent', vidOk: 'appOk', salePay: 'appPay' };
 /* azoknál, ahol az e-mail / telefon új lehetőség, alapból ki van kapcsolva (ne érjen meglepetés) */
 const NTF_DEF_OFF_ = { payIn: { m: 1, p: 1 }, gReview: { m: 1, p: 1 } };
 /* a csengő („az appban”) ezeknél a szerveren gyűlik (a többit – ellenőrzésre vár, a videóid útja, kifizetés, értékelés – az app maga számolja) */
-const NTF_FEED_KEYS_ = ['assign', 'eqlist', 'crewResp', 'cliDec', 'quote', 'vidMod', 'vidCm', 'vidIns', 'penalty', 'dealNext'];
+const NTF_FEED_KEYS_ = ['timeoff', 'assign', 'eqlist', 'crewResp', 'cliDec', 'quote', 'vidMod', 'vidCm', 'vidIns', 'penalty', 'dealNext'];
 function ntfFeedAdd_(emails, key, subject, text, opts) {
   if (!emails.length || NTF_FEED_KEYS_.indexOf(key) < 0) return;
   const d = ntfDigest_(subject, text, opts), it = { id: Utilities.getUuid().slice(0, 12), k: key, t: String(subject || '').replace(/^\[TESZT[^\]]*\]\s*/, '').slice(0, 140), b: d.body.slice(0, 200), u: d.url, at: now_() };
@@ -998,6 +998,7 @@ function ntfKey_(subject, cat) {
   if (/^📅 Mai teendők/.test(s)) return 'dealNext';
   if (/^💰 Beérkezett kifizetés/.test(s)) return 'payIn';
   if (/^⭐ Új Google-értékelés/.test(s)) return 'gReview';
+  if (/^🌴 Szabadság/.test(s)) return 'timeoff';
   if (/vállalta|visszamond|véglegesítsd|a naptárban|szabadon tart|más ajánlatot|Előfoglalás megszűnt ·/i.test(s)) return 'crewResp';
   if (cat === 'assign' || /beosztás|meghív|Előfoglalás|Lekerültél|Lemondva|Fogadd el|feladatod|Változás a projektben|^Véglegesítve:|^Elmarad:/i.test(s)) return 'assign';
   return ''; }

@@ -638,3 +638,8 @@ document.addEventListener('keydown',e=>{if(e.target.id==='m-rmTo'&&e.key==='Esca
 document.addEventListener('mousedown',e=>{const it=e.target.closest&&e.target.closest('.rm-item');if(!it)return;e.preventDefault();e.stopPropagation();const p=RM_ITEMS[Number(it.dataset.rm)];pickClose();if(!p)return;
   const ti=$('m-rmTo');if(ti){ti.value=p.email;ti.dispatchEvent(new Event('input',{bubbles:true}));pickClose();}
   const ta=$('m-rmText'),fn=huFirst(p.name);if(ta&&fn&&/Kedves …!/.test(ta.value)){ta.value=ta.value.replace('Kedves …!','Kedves '+fn+'!');rvMailBody('rm','m-rmText');}},true);
+
+/* Szabadság (2026-11-30) – az ablakok a views-stab-naptar-beallitasok.js-ben */
+ACT['timeoff-list']=()=>timeoffListModal();
+ACT['timeoff-open']=b=>{const id=b&&b.dataset?b.dataset.id:'';closeModal();setTimeout(()=>timeoffModal(id||''),0);};
+ACT['timeoff-del']=b=>{const id=b.dataset.id;confirmLayer('Törlöd ezt a szabadságot?','<p style="margin:0">A Google Naptárból is kikerül.</p>','Törlés',async()=>{try{const r=await call('timeoffDelete',{id});S.timeoff=r.timeoff||[];closeModal();toast('Szabadság törölve');render(true);}catch(e){handleErr(e);}});};
