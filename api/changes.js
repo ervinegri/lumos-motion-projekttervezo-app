@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "f914670aab",
+"at": "2026-11-30T21:53:04+01:00",
+"msg": "Foglalt lista: bejegyzésből Mégse / mentés / törlés után a lista jön vissza"
+},
+{
 "id": "26a3a48426",
 "at": "2026-11-30T21:50:47+01:00",
 "msg": "„Elfoglalt” helyett „Foglalt”; kuka minden bejegyzés végén a listában"
@@ -127,14 +132,9 @@ const ITEMS = [
 "msg": "Szabadság: a munkatársak beírhatják a nem elérhető napjaikat (közös Google Naptár, vezetői értesítés, jelzés a beosztásnál és a naptárban)"
 },
 {
-"id": "bad66552fe",
-"at": "2026-11-30T20:29:12+02:00",
-"msg": "Munkatárs-kártya fogaskerék: a súgó csak „Beállítások”"
-},
-{
-"id": "ed4909cd08",
-"at": "2026-11-30T20:26:51+02:00",
-"msg": "Interjúsarok videók kiválasztásakor az Interjúsarok felvétel is bekerül (rögzítés kell a vágáshoz)"
+"id": "618e96b63f",
+"at": "2026-11-30T18:29:22Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
