@@ -4342,3 +4342,4 @@ html body .tig-mail-h{margin:16px 0 8px;padding-top:12px;border-top:1px solid va
 html body #tig-mail{margin-bottom:8px}
 /* TIG-levél: a szöveg és alatta az aláírás, ahogy kimegy */
 html body .sz-mail textarea.tig-mtext{min-height:150px;overflow-y:auto!important;resize:vertical}
+html body .sz-mail .tig-sig{margin-top:2px}

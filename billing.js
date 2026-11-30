@@ -233,7 +233,7 @@ function tigInvoice(id){const t=tigList().find(x=>x.id===id);if(!t)return;let ro
     items:rows.map(r=>({name:(String(r.task||'').replace(/\s+/g,' ').trim()+(r.period?' – '+r.period:'')).slice(0,300),qty:1,price:num(r.amount),pid:r.pid||''}))});}
 async function tigAct(b,action){if(b)b.disabled=true;try{const d=await call('tigSave',{id:b.dataset.id,action});finApply(d);toast(action==='approve'?'TIG jóváhagyva – kiállíthatod a számlát.':action==='send'?'TIG elküldve – jóváhagyásra vár.':action==='unsend'?'TIG: elküldés visszavonva.':action==='delete'?'TIG törölve a listából.':'Jóváhagyás visszavonva.');}catch(e){handleErr(e);if(b)b.disabled=false;}}
 /* TIG küldése e-mailben: címzett a megrendelő képviselője (és a kapcsolattartó), szöveg szerkeszthető, a PDF csatolva */
-const TIG_MAIL_DEF={subject:'Teljesítésigazolás – Lumos Motion Kft. – {honap}',text:'Kedves {nev}!\n\nMellékelten küldöm a {honap} havi teljesítésigazolást ({ugyfel}). Kérlek, nézd át, és ha minden rendben, jelezz vissza, hogy jóváhagyjátok – ezután állítjuk ki a számlát.\n\nKöszönöm!'};
+const TIG_MAIL_DEF={subject:'Teljesítésigazolás – Lumos Motion Kft. – {honap}',text:'Kedves {nev}!\n\nMellékelten küldöm a {honap} havi teljesítésigazolást ({ugyfel}). Kérlek, nézd át, és ha minden rendben, jelezz vissza, hogy jóváhagyjátok – ezután állítjuk ki a számlát.'};
 const tigTpl=(s,v)=>String(s||'').replace(/\{(nev|ugyfel|honap|osszeg|tetelek)\}/g,(m,k)=>v[k]??m);
 const clTigMail=c=>{try{const o=typeof c.tigMail==='string'?JSON.parse(c.tigMail||'null'):c.tigMail;return o&&typeof o==='object'?o:null;}catch(e){return null;}};
 /* TIG küldése e-mailben: a sablon ügyfelenként személyre szabható ({nev}, {ugyfel}, {honap}, {osszeg}, {tetelek}), a PDF csatolva */
@@ -241,7 +241,7 @@ const clTigMail=c=>{try{const o=typeof c.tigMail==='string'?JSON.parse(c.tigMail
 function tigMailCtx(client,month,rows,total){const n=s=>String(s||'').trim().toLowerCase(),c=(S.clients||[]).find(x=>n(x.name)===n(client))||{},own=clTigMail(c),def=(S.fin.settings&&S.fin.settings.tigMail)||TIG_MAIL_DEF;
   const MN=['január','február','március','április','május','június','július','augusztus','szeptember','október','november','december'];
   const v={nev:huFirst((c.rep||c.contactName||''))||'Partnerünk',ugyfel:client,honap:month?month.slice(0,4)+'. '+MN[Number(month.slice(5,7))-1]:'',osszeg:ftFmt(num(total))+' + ÁFA',tetelek:(rows||[]).map(r=>'• '+r.task+(r.period?' ('+r.period+')':'')).join('\n')};
-  const tpl=own||def,to=own&&own.to?own.to:[c.repEmail,c.contactEmail].filter(Boolean).filter((x,i,l)=>l.indexOf(x)===i).join(', ');
+  const tpl0=own||def,tpl=Object.assign({},tpl0,{text:String(tpl0.text||'').replace(/\s*\n\s*Köszönöm!?\s*$/i,'')}),to=own&&own.to?own.to:[c.repEmail,c.contactEmail].filter(Boolean).filter((x,i,l)=>l.indexOf(x)===i).join(', ');
   return {c,own,v,tpl,to,cc:own&&own.cc||''};}
 /* a konkrét értékeket visszaírjuk helyőrzőkre, hogy a sablon más hónapra / más ügyfélre is jó legyen */
 const tigMailBack=(s,v)=>{let o=String(s);[['tetelek',v.tetelek],['osszeg',v.osszeg],['honap',v.honap],['ugyfel',v.ugyfel],['nev',v.nev]].forEach(([k,val])=>{if(val&&String(val).length>2)o=o.split(val).join('{'+k+'}');});return o;};

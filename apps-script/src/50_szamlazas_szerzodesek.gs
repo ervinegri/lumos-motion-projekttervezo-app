@@ -984,8 +984,8 @@ function tigSend_(u, a) {
   const fid = t.fileId || ((/\/d\/([\w-]{20,})/.exec(String(t.url || '')) || [])[1]);
   if (!fid) throw new Error('Nem található a TIG PDF-je a Drive-ban.');
   const pdf = DriveApp.getFileById(fid).getBlob().setName(t.fileName || 'TIG.pdf');
-  const text = str_(a.text, 5000), sig = signatureFor_(u), esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const html = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#111;line-height:1.5">' + esc(text).replace(/\n/g, '<br>') + '</div>' + (sig ? '<br>' + sig.html : '');
+  const text = str_(a.text, 5000).replace(/\s+$/, ''), sig = signatureFor_(u), esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const html = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#111;line-height:1.5">' + esc(text).replace(/\n/g, '<br>') + '</div>' + (sig ? sig.html : '');   // az aláírás közvetlenül a szöveg alatt (üres sor nélkül)
   const opts = mailOptsFor_(u, html); delete opts.__actor; opts.attachments = [pdf]; if (cc.length) opts.cc = cc.join(',');
   sendAs_(to.join(','), subj_(str_(a.subject, 200) || 'Teljesítésigazolás'), text + (sig ? '\n\n' + sig.text : ''), opts);
   withLock_(() => { tigMark_(t.id, Object.assign({ sentAt: now_(), sentTo: to.concat(cc).join(', ') }, t.status === 'kiallitva' ? { status: 'kikuldve' } : {})); dbFlush_(); });
