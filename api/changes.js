@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "c6a0028481",
+"at": "2026-11-30T16:28:54+02:00",
+"msg": "Projekt: az átadási link a 4. lépés (Kész) kártyáján, a külön Kész videók panel megszűnt; Számlázás: minden közös csoportbeli alprojekt vékony sor"
+},
+{
 "id": "8a2bf349d8",
 "at": "2026-11-30T16:26:38+02:00",
 "msg": "Számlázás: a „közös” alprojektek vékony, egysoros sorok"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Gyors út: a nem támogatott blob-műveletek (pl. TIG PDF-készítés, getAs) az Apps Scriptre terelik a kérést hiba helyett"
 },
 {
-"id": "8511a5054d",
-"at": "2026-11-30T15:20:29+02:00",
-"msg": "TIG/bizonylat előnézet: a linkek új lapon nyílnak (a keretben a YouTube tiltott oldalt adott)"
-},
-{
-"id": "ee9e07239d",
-"at": "2026-11-30T13:19:15Z",
+"id": "fb5968c304",
+"at": "2026-11-30T13:20:39Z",
 "msg": "Változásnapló frissítése"
 }
 ];
