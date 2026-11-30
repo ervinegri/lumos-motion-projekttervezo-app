@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "da06030916",
+"at": "2026-11-30T10:19:14+02:00",
+"msg": "Videóablak: elhalványulás maszk helyett átmenetes réteggel (a lenyíló menük nem vágódnak le)"
+},
+{
 "id": "980d3afa15",
 "at": "2026-11-30T10:18:55+02:00",
 "msg": "Videóablak: a hozzászólás-oszlop teteje finoman elhalványul (nem éles vágás)"
@@ -147,13 +152,8 @@ const ITEMS = [
 "msg": "Naptár: jóváhagyott vágás sávja átmenet nélkül"
 },
 {
-"id": "6770c17606",
-"at": "2026-11-30T09:40:17+02:00",
-"msg": "Beosztásaim: cím, kereső és táblázatfejléc egy sorban"
-},
-{
-"id": "224d88966a",
-"at": "2026-11-30T07:39:56Z",
+"id": "1f4fe2e9f1",
+"at": "2026-11-30T07:40:25Z",
 "msg": "Változásnapló frissítése"
 }
 ];
