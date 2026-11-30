@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d5422a73eb",
+"at": "2026-11-30T22:14:58+02:00",
+"msg": "Szerződés-levél: „aláírva küldd vissza”"
+},
+{
 "id": "2e03d2854f",
 "at": "2026-11-30T22:07:35+02:00",
 "msg": "Vágói keretszerződés 4.2.: csak vágásnál a belső ellenőrzésen átment, ügyfélnek leadott anyag napja"
@@ -132,14 +137,9 @@ const ITEMS = [
 "msg": "Összeg-mezők: Enterre / kilépéskor akkor is kiszámolja, ha a számolás már a mezőben volt (visszatöltött piszkozat, újratöltés)"
 },
 {
-"id": "77babb6bd1",
-"at": "2026-11-30T20:04:14+02:00",
-"msg": "Díjtáblázat: nincs kuka és díjcsökkentés-gomb a nevek mellett (a stábkártyán elérhetők); az Eszközbérlés oszlop elrejtve"
-},
-{
-"id": "3cd2714b7d",
-"at": "2026-11-30T20:03:04+02:00",
-"msg": "Összeg-mezők számolása: saját számoló (a CSP tiltja a Function/eval-t, ezért élesben minden számolás hibát adott)"
+"id": "32fdd746c6",
+"at": "2026-11-30T18:04:25Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
