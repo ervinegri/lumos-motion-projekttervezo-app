@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "5326c7af74",
+"at": "2026-11-30T15:48:53+02:00",
+"msg": "TIG-kártya tömörebb: a lépések előtt nincs „TIG”, a kiállítás dátuma és a PDF egy sorban"
+},
+{
 "id": "14a1696c96",
 "at": "2026-11-30T15:46:34+02:00",
 "msg": "Egri Ervin E.V. számla: kifizetettnek jelöléskor a banki tranzakció igazolását fel kell tölteni (Drive: ügyfél / Számlák / év / Banki igazolások), a számlához kötve; hiányzó igazolás jelzése"
@@ -135,16 +140,6 @@ const ITEMS = [
 "id": "16e96ffe6c",
 "at": "2026-11-30T14:36:54+02:00",
 "msg": "Kereshető legördülők: nyíl jelzi a lenyithatóságot (kiválasztás után is)"
-},
-{
-"id": "023fdb8295",
-"at": "2026-11-30T14:33:58+02:00",
-"msg": "Eszközök: új kategória felvétele (ügyvezető, termelési vezető)"
-},
-{
-"id": "14dc22e72c",
-"at": "2026-11-30T12:20:27Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
