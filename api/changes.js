@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "830853240f",
+"at": "2026-11-30T20:11:27+02:00",
+"msg": "Végszámla kártya: közös számlánál a projektre jutó részt veti össze a projekt értékével (nincs téves eltérés-jelzés)"
+},
+{
 "id": "3e058ad363",
 "at": "2026-11-30T20:10:52+02:00",
 "msg": "Hatékonyság %: mindig egy tizedes (38,0)"
@@ -140,16 +145,6 @@ const ITEMS = [
 "id": "ff02e39599",
 "at": "2026-11-30T16:32:36+02:00",
 "msg": "Kész lépés: ha a videók az appban megnyithatók, nincs külön Átadási link gomb"
-},
-{
-"id": "f8e336df11",
-"at": "2026-11-30T16:32:27+02:00",
-"msg": "Videók közti lapozó: látványosabb (sötét kapszula, kerek nyílgombok, számláló + pöttyök)"
-},
-{
-"id": "820e7355a7",
-"at": "2026-11-30T16:32:02+02:00",
-"msg": "Számlázás: összecsukható ügyfélcsoportok (a rendezettek alapból csukva, ✓ Rendezve jelzéssel)"
 }
 ];
 const allowed = require('./_auth.js');
