@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "1c0d4a085b",
+"at": "2026-11-30T14:10:49+02:00",
+"msg": "Lemondási díj: ha aznap másik projekten dolgozik, alapból nem fizetjük"
+},
+{
 "id": "903c6368c3",
 "at": "2026-11-30T14:09:11+02:00",
 "msg": "Levétel 7 napon belül: a lemondási díj Nándornak jár (nem büntetés), kipipálható, hogy kifizetjük-e"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "2356b1e69c",
 "at": "2026-11-30T10:19:43+02:00",
 "msg": "Videóablak: az elhalványulás színe a sötét nézet automatikus színeit követi"
-},
-{
-"id": "da06030916",
-"at": "2026-11-30T10:19:14+02:00",
-"msg": "Videóablak: elhalványulás maszk helyett átmenetes réteggel (a lenyíló menük nem vágódnak le)"
 }
 ];
 const allowed = require('./_auth.js');
