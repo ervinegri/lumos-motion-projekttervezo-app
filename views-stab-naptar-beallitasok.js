@@ -556,7 +556,7 @@ function timeoffListModal(){const T=todayISO(),mgr=timeoffMgr(),L=timeoffMine().
   openModal('🌴 '+(mgr?'Szabadságok':'Szabadságom'),`<p class="hint" style="margin:0 0 10px">${mgr?'A munkatársak által beírt (és az általad felvett) szabadságok, nem elérhető napok. Beosztásnál a munkatárs neve mellett jelezzük.':'Írd be, mely napokon nem érsz rá – így ezekre a napokra nem osztanak be.'}</p>
     <div class="to-list">${L.length?L.map(row).join(''):`<p class="muted" style="margin:6px 0">${mgr?'Nincs bejegyzett szabadság.':'Még nem írtál be szabadságot.'}</p>`}</div>`,
     {left:'<button type="button" class="btn primary" data-action="timeoff-open">＋ Új szabadság</button>',cancelLabel:'Bezárás'});}
-function timeoffModal(id){if(ro()&&S.me&&S.me.viewAs){toast('Szakember-nézetben nem írható be szabadság.',true);return;}const o=id?timeoffMine().find(x=>x.id===id):null,mgr=timeoffMgr(),T=todayISO();if(id&&!o){toast('A bejegyzés nem található – frissíts.',true);return;}
+function timeoffModal(id){const asCid=ro()&&S.me&&S.me.viewAs?S.me.viewAs.crewId||'':'';   // szakember-nézetben (ügyvezetőként) az épp nézett szakemberé leszconst o=id?timeoffMine().find(x=>x.id===id):null,mgr=timeoffMgr(),T=todayISO();if(id&&!o){toast('A bejegyzés nem található – frissíts.',true);return;}
   const people=mgr?(S.crew||[]).filter(c=>!c.archived).sort((a,b)=>a.name.localeCompare(b.name,'hu')):[];
   openModal(o?'🌴 Szabadság módosítása':'🌴 Új szabadság',`<div class="fields">
     ${mgr?`<div class="field full"><label for="m-toCrew">Munkatárs</label><select class="inp" id="m-toCrew" name="crewId" data-cmb="Kezdj el gépelni a nevet…"><option value=""></option>${people.map(c=>`<option value="${esc(c.id)}"${o&&o.crewId===c.id?' selected':''}>${esc(c.name)}</option>`).join('')}</select></div>`:''}
@@ -566,7 +566,7 @@ function timeoffModal(id){if(ro()&&S.me&&S.me.viewAs){toast('Szakember-nézetben
     ${mf('note','Megjegyzés (nem kötelező)',{full:true,v:o?o.note:'',max:300,ph:'pl. külföldön leszek'})}
     <p class="hint field full" style="margin:0">A közös Google Naptárba is bekerül, és a vezetők értesítést kapnak róla.</p></div>`,
     {left:o?'<button type="button" class="btn outline bad" data-action="timeoff-del" data-id="'+esc(o.id)+'">🗑️ Törlés</button>':'',submitLabel:'Mentés',submit:async fd=>{
-      const a={id:o?o.id:'',crewId:mgr?String(fd.get('crewId')||''):'',from:String(fd.get('from')||''),to:String(fd.get('to')||'')||String(fd.get('from')||''),kind:String(fd.get('kind')||'szabadsag'),half:String(fd.get('half')||''),note:String(fd.get('note')||'').trim()};
+      const a={id:o?o.id:'',crewId:mgr?String(fd.get('crewId')||''):asCid,from:String(fd.get('from')||''),to:String(fd.get('to')||'')||String(fd.get('from')||''),kind:String(fd.get('kind')||'szabadsag'),half:String(fd.get('half')||''),note:String(fd.get('note')||'').trim()};
       if(mgr&&!a.crewId){toast('Válaszd ki a munkatársat.',true);return;}if(!a.from){toast('Add meg az első napot.',true);return;}if(a.to<a.from){toast('Az utolsó nap nem lehet korábbi az elsőnél.',true);return;}
       if(a.half&&a.to!==a.from)a.half='';
       try{const r=await call('timeoffSave',a);S.timeoff=r.timeoff||S.timeoff;closeModal();toast('🌴 Mentve'+(r.clash&&r.clash.length&&mgr?' – figyelem, erre az időre be van osztva: '+r.clash.join(', '):''),!!(r.clash&&r.clash.length&&mgr));render(true);}
