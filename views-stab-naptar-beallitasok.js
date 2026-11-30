@@ -556,7 +556,7 @@ function timeoffListModal(){const T=todayISO(),mgr=timeoffMgr(),L=timeoffMine().
   const row=o=>`<div class="to-rw"><button type="button" class="to-row" data-action="timeoff-open" data-id="${esc(o.id)}"><span class="to-d">${esc(toRange(o))}${o.half?` <small>(${o.half==='de'?'délelőtt':'délután'})</small>`:''}</span>${mgr?`<b>${esc(o.crewName||'')}</b>`:''}<span class="to-k">${toIc(o)} ${esc(TIMEOFF_KIND[o.kind]||'foglalt')}</span>${o.note?`<span class="muted to-n">${esc(o.note)}</span>`:''}</button><button type="button" class="to-del" data-action="timeoff-del" data-id="${esc(o.id)}" data-from="list" title="Törlés" aria-label="Bejegyzés törlése">🗑</button></div>`;
   openModal('🚫 '+(mgr?'Ki mikor foglalt':'Mikor vagyok foglalt'),`<p class="hint" style="margin:0 0 10px">${mgr?'A munkatársak által beírt (és az általad felvett) napok, amikor foglaltak – szabadság, más munka, betegség. Beosztásnál a munkatárs neve mellett jelezzük.':'Írd be, mely napokon vagy foglalt (szabadság, más munka, bármi) – így ezekre a napokra nem osztanak be.'}</p>
     <div class="to-list">${L.length?L.map(row).join(''):`<p class="muted" style="margin:6px 0">${mgr?'Nincs bejegyzés.':'Még nem írtál be semmit.'}</p>`}</div>`,
-    {left:'<button type="button" class="btn primary" data-action="timeoff-open">＋ Új bejegyzés</button>',cancelLabel:'Bezárás'});}
+    {cancelLabel:'Bezárás'});}
 /* egy bejegyzés napjai (az első és utolsó nap között) */
 function toDaysOf(o){const L=[],t=o.to||o.from;for(let d=o.from;d&&d<=t&&L.length<370;d=addDays(d,1))L.push(d);return L;}
 /* naptár: tetszőleges napok kijelölése (egymás utáni és külön állók is) */
