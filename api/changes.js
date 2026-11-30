@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "023fdb8295",
+"at": "2026-11-30T14:33:58+02:00",
+"msg": "Eszközök: új kategória felvétele (ügyvezető, termelési vezető)"
+},
+{
 "id": "a1b8792bfa",
 "at": "2026-11-30T14:20:18+02:00",
 "msg": "Eszköz átadása: a terem kameraszöge is az új emberhez kerül (Szolgáltatások frissül), nem ugrik vissza"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Ügyfél-visszaigazolás az info@ címről"
 },
 {
-"id": "893f4d7c8b",
-"at": "2026-11-30T10:26:12+02:00",
-"msg": "Belső levelek feladóneve: aki a műveletet végezte (pl. „Ervin · Projekttervező”)"
-},
-{
-"id": "d7d00272c0",
-"at": "2026-11-30T08:24:04Z",
+"id": "d00742cc10",
+"at": "2026-11-30T08:26:23Z",
 "msg": "Változásnapló frissítése"
 }
 ];
