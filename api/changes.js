@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "81d19ed212",
+"at": "2026-11-30T22:56:37+02:00",
+"msg": "Naptár: foglalt napok kijelölése közvetlenül a havi rácson (húzással; szakembernek egy kattintással is)"
+},
+{
 "id": "fcf34b1b91",
 "at": "2026-11-30T22:55:11+02:00",
 "msg": "Naptár: a „nem ér rá” bejegyzés feltűnőbb (piros csíkos), az idővonalon is a saját stílusával"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "e2e298e0bd",
 "at": "2026-11-30T20:50:44+02:00",
 "msg": "Aftermovie → kreatív kamera automatikusan; nem helyszíni munkatársra húzott eszköz az eredeti gazdájánál marad"
-},
-{
-"id": "cc71383dd2",
-"at": "2026-11-30T18:42:19Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
