@@ -4479,3 +4479,7 @@ html body .pcrew .pcrew-top>.pcrew-inv-slot>*{max-width:100%}
 html body .pcrew .pcrew-top>.who{flex:1 1 auto!important;min-width:min-content!important}
 html body .pcrew .pcrew-top>.pcrew-inv-slot{margin-right:30px!important}
 html body input.mexpr-bad{outline:2px solid #e57368!important;outline-offset:-1px}
+/* díjtáblázat: az „Eszközbérlés (Ft)” oszlop elrejtve (a bérelt eszközök a stábkártyán kezelhetők) */
+html body table.fin-sheet>colgroup>col:nth-child(6){width:0!important}
+html body table.fin-sheet>thead>tr>th:nth-child(6),html body table.fin-sheet>tbody>tr>td:nth-child(6),html body table.fin-sheet>tfoot>tr>td:nth-child(6){display:none!important}
+html body table.fin-sheet>thead>tr>th:nth-child(5) .col-grip{display:none}
