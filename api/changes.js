@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "0fce1eb7d2",
+"at": "2026-11-30T18:45:40+02:00",
+"msg": "Munkatárs-kártya javítás: a név nem szűkül betűoszloppá; a meghívás-jelző/gombok ha nem férnek, a név alá törnek"
+},
+{
 "id": "598c12b5fa",
 "at": "2026-11-30T18:44:35+02:00",
 "msg": "Videók közti lapozó: látható (világos) a verzióváltó sorában, fix méret; a sor görgetéskor fent marad"
@@ -145,11 +150,6 @@ const ITEMS = [
 "id": "0c3c9f1e48",
 "at": "2026-11-30T16:08:50+02:00",
 "msg": "Egri Ervin E.V.: a kifizetett számlák banki igazolásait a háttér a Drive-ban megkeresi (közlemény = számlaszám), és átmásolja az ügyfél Számlák / év / Banki igazolások mappájába, a számlához kötve"
-},
-{
-"id": "5326c7af74",
-"at": "2026-11-30T15:48:53+02:00",
-"msg": "TIG-kártya tömörebb: a lépések előtt nincs „TIG”, a kiállítás dátuma és a PDF egy sorban"
 }
 ];
 const allowed = require('./_auth.js');
