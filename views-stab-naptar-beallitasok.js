@@ -419,15 +419,9 @@ function clDocsModal(name){const c=knownClients('').find(x=>x.company===name)||{
   if(S.tab==='ugyfelek'&&ACT['edit-client'])window.MODAL_BEFORE_CLOSE=()=>()=>{if(!$('mform'))ACT['edit-client']({dataset:{name}});};}   /* bezáráskor vissza az ügyfél adatlapjára */
 
 /* ===== Szakember: saját értesítési beállítások ===== */
-function viewMyNotify(){const n=S.myNotify||{},sales=isSales(),cut=!sales&&crewIsCutter(),pv=!!S.me.viewAs;
-  const row=([k,l,d])=>`<label class="ntf-row"><span class="ntf-tx"><b>${l}</b><small>${d}</small></span><span class="ntf-sw"><input type="checkbox" data-notify="${k}"${n[k]!==false?' checked':''}${pv?' disabled':''}><i></i></span></label>`;
-  const EM=[['assign','👥 Beosztás','Ha beosztanak egy projektre, vagy módosul a beosztásod.'],['eqlist','🎒 Eszközlista','Milyen eszköz lesz nálad egy forgatáson.']]
-    .concat(cut?[['vidOk','✅ Videó jóváhagyva','Ha jóváhagyták az általad vágott videót.'],['vidMod','✎ Módosítást kértek a videódra','Ha módosítást kértek az általad vágott videón.'],['vidCm','💬 Új hozzászólás a videódhoz','Ha valaki megjegyzést ír az általad vágott videóhoz.']]:[]);
-  const SEM=[['salePay','💰 Kifizetés érkezett','Ha az ügyfeled kifizeti a díjbekérőt, az előleget vagy a teljes összeget.']],SAP=[['appPay','💰 Kifizetés érkezett','A csengőben látszik, ha az ügyfeled fizetett.'],['appToast','🔔 Felugró értesítés','Új értesítésnél felugró ablak a jobb felső sarokban.']];
-  const AP=[['appSent','📤 Továbbküldve jóváhagyásra','A csengőben látszik, ha a videódat továbbküldték jóváhagyásra.'],['appOk','✅ Jóváhagyva','A csengőben látszik, ha a videódat jóváhagyták.'],['appToast','🔔 Felugró értesítés','Új értesítésnél felugró ablak a jobb felső sarokban.']];
-  return `<div class="ntf-page"><div class="page-head"><div class="grow"><h2>Beállítások</h2></div></div>${pv?'<div class="banner"><p>👁 Előnézet – így látja a szakember. A kapcsolókat csak ő állíthatja át a saját fiókjában.</p></div>':''}
-    <div class="panel ntf-panel"><h3>📧 E-mail értesítések</h3>${(sales?SEM:EM).map(row).join('')}<p class="hint">A díjösszesítő és a belépési meghívó mindig megérkezik.</p></div>
-    ${cut||sales?`<div class="panel ntf-panel"><h3>🔔 Értesítések az appban</h3>${(sales?SAP:AP).map(row).join('')}</div>`:''}</div>`;}
+function viewMyNotify(){const pv=!!S.me.viewAs;
+  return `<div class="ntf-page"><div class="page-head"><div class="grow"><h2>Beállítások</h2></div></div>${pv?'<div class="banner"><p>👁 Előnézet – így látja a felhasználó. A kapcsolókat csak ő állíthatja át a saját fiókjában.</p></div>':''}
+    ${ntfPanel()}<p class="hint">A díjösszesítő és a belépési meghívó mindig megérkezik.</p></div>`;}
 /* ===== Beállítások (admin) ===== */
 /* Neon adatbázis kártya: kapcsolat-teszt, átváltás, és az automatikus visszaesés jelzése */
 /* ⚡ Sebesség: mennyi ideig tartanak a mentések és lekérések (ezen az eszközön, ill. a háttérben minden felhasználónál) */
@@ -490,7 +484,7 @@ function viewSettings(){
       <p class="hint" style="margin:0 0 10px">Csak az itt felvett, aktív e-mail-címekkel lehet belépni (Google-fiókkal). Szakemberek hozzáférését veheted fel, módosíthatod, tilthatod le vagy törölheted; az ügyvezető és a termelési vezető fiókját csak az ügyvezető kezeli.</p>
       ${userTabs}<div class="alist">${users||empty('Nincs felhasználó.')}</div></div>`;   // termelési vezető: csak a hozzáférések
   return `<div class="page-head"><div class="grow"><h2>Beállítások</h2></div></div>
-    ${mailPanel}${dwdPanel()}${typeof openaiPanel==='function'?openaiPanel():''}${typeof geminiPanel==='function'?geminiPanel():''}${isAdmin()?dbPanel()+perfPanel():''}
+    ${ntfPanel()}${mailPanel}${dwdPanel()}${typeof openaiPanel==='function'?openaiPanel():''}${typeof geminiPanel==='function'?geminiPanel():''}${isAdmin()?dbPanel()+perfPanel():''}
     ${S.links.folder?`<div class="btns"><a class="mini" href="${esc(S.links.folder)}" target="_blank" rel="noopener">📁 Projektek mappa ↗</a></div>`:''}
     <div class="grid2">
       <div class="panel"><h3>👤 Hozzáférések – ki léphet be <span class="aside"><button class="btn primary small" type="button" data-action="new-user">+ Kolléga felvétele</button></span></h3>

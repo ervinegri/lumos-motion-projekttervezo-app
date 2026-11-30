@@ -962,6 +962,55 @@ const SALES_NOTIFY_KEYS_ = ['salePay', 'saleDone', 'appPay', 'appToast'];   // �
 function salesNotifyOf_(us) { const n = (us && us.notify) || {}; const o = {}; SALES_NOTIFY_KEYS_.forEach(k => { o[k] = n[k] !== false; }); return o; }
 function crewNotifyOf_(c) { let n = {}; try { n = JSON.parse(String((c && c.notify) || '{}')) || {}; } catch (e) { n = {}; } const o = {}; NOTIFY_KEYS_.forEach(k => { o[k] = n[k] !== false; }); return o; }
 function crewNotifyOk_(to, key) { try { const em = String(to || '').trim().toLowerCase(); if (!em || em.indexOf(',') >= 0) return true; const c = readAll_('crew').find(x => String(x.email || '').trim().toLowerCase() === em); return !c || crewNotifyOf_(c)[key] !== false; } catch (e) { return true; } }
+/* ===== Értesítési beállítások – egységes, csatornánként (Ervin, 2026-11-30; mint a HubSpotban) =====
+   Kategória (miről) × csatorna (📧 e-mail, 📲 telefon, 🔔 az appban). Mindenkinek a saját beállítása, az e-mail-címéhez kötve
+   (Script Properties: NTF:<email> – csak a kikapcsolt tételek). Alapból minden be van kapcsolva. A régi (csak e-mail) kapcsolók
+   kikapcsolt állapota is érvényes marad. A kategóriát a levél tárgyából / típusából ismerjük fel – így minden meglévő levélre működik. */
+const NTF_KEYS_ = ['assign', 'eqlist', 'penalty', 'vidMod', 'vidOk', 'vidCm', 'vidIns', 'vidSent', 'rev', 'cliDec', 'quote', 'crewResp', 'salePay', 'dealNext', 'payIn', 'gReview'];
+const NTF_MAIL_LEGACY_ = { assign: 'assign', eqlist: 'eqlist', penalty: 'penalty', vidOk: 'vidOk', vidMod: 'vidMod', vidCm: 'vidCm', salePay: 'salePay' };
+const NTF_APP_LEGACY_ = { vidSent: 'appSent', vidOk: 'appOk', salePay: 'appPay' };
+function ntfKey_(subject, cat) {
+  const s = String(subject || '').replace(/^\[TESZT[^\]]*\]\s*/, '');
+  if (cat === 'eqlist') return 'eqlist'; if (cat === 'penalty') return 'penalty'; if (cat === 'payStatement' || cat === 'invite' || cat === 'invoice' || cat === 'penAdmin') return '';
+  if (/^Jóváhagyásra vár:/.test(s)) return 'rev';
+  if (/^Kérlek, javítsd:/.test(s)) return 'vidMod';
+  if (/^✅ Jóváhagyva:/.test(s)) return 'vidOk';
+  if (/^Ügyfélnek továbbküldve/.test(s)) return 'vidSent';
+  if (/Fizetős|árajánlat/i.test(s)) return 'quote';
+  if (/^(Jóváhagyta|Módosítást kér):/.test(s)) return 'cliDec';
+  if (/instrukció/i.test(s)) return 'vidIns';
+  if (/^Hozzászólás/.test(s)) return 'vidCm';
+  if (/^(Kifizetés érkezett|Átadva):/.test(s)) return 'salePay';
+  if (/^📅 Mai teendők/.test(s)) return 'dealNext';
+  if (/vállalta|visszamond|véglegesítsd|a naptárban|szabadon tart|más ajánlatot|Előfoglalás megszűnt ·/i.test(s)) return 'crewResp';
+  if (cat === 'assign' || /beosztás|meghív|Előfoglalás|Lekerültél|Lemondva|Fogadd el|feladatod|Változás a projektben|^Véglegesítve:|^Elmarad:/i.test(s)) return 'assign';
+  return ''; }
+function ntfPrefs_(email) {
+  const em = String(email || '').trim().toLowerCase(), out = {}; if (!em) return out;
+  try { const legacy = {}; const c = readAll_('crew').find(x => String(x.email || '').trim().toLowerCase() === em); if (c) Object.assign(legacy, crewNotifyOf_(c));
+    const us = loadUsers_().find(x => String(x.email || '').trim().toLowerCase() === em); if (us && us.notify) Object.keys(us.notify).forEach(k => { if (us.notify[k] === false) legacy[k] = false; });
+    Object.keys(NTF_MAIL_LEGACY_).forEach(k => { if (legacy[NTF_MAIL_LEGACY_[k]] === false) (out[k] = out[k] || {}).m = false; });
+    Object.keys(NTF_APP_LEGACY_).forEach(k => { if (legacy[NTF_APP_LEGACY_[k]] === false) (out[k] = out[k] || {}).a = false; });
+    if (legacy.appToast === false) out.toast = { a: false }; } catch (e) {}
+  try { const st = JSON.parse(PropertiesService.getScriptProperties().getProperty('NTF:' + em) || '{}') || {};
+    Object.keys(st).forEach(k => { out[k] = Object.assign(out[k] || {}, st[k]); }); } catch (e) {}
+  return out; }
+function ntfOn_(email, key, ch) { if (!key) return true; const p = ntfPrefs_(email)[key]; return !(p && p[ch] === false); }
+/** saját beállítások: lekérés, ill. egy kapcsoló átállítása. a: {key, ch: 'm'|'p'|'a', on} */
+function ntfMine_(u, a) {
+  const em = String(u && u.email || '').trim().toLowerCase(); if (!/@/.test(em)) throw new Error('A fiókodhoz nincs e-mail-cím.');
+  if (a && a.key != null) {
+    if (u.realRole) throw new Error('Előnézetben csak megnézni lehet – a beállítást a felhasználó maga módosíthatja.');
+    const key = String(a.key), ch = String(a.ch || ''), on = !!a.on;
+    if ((NTF_KEYS_.indexOf(key) < 0 && key !== 'toast') || ['m', 'p', 'a'].indexOf(ch) < 0) throw new Error('Ismeretlen értesítéstípus.');
+    withLock_(() => { const P = PropertiesService.getScriptProperties(), k = 'NTF:' + em; let st = {}; try { st = JSON.parse(P.getProperty(k) || '{}') || {}; } catch (e) {}
+      st[key] = st[key] || {}; if (on) delete st[key][ch]; else st[key][ch] = false; if (!Object.keys(st[key]).length) delete st[key]; P.setProperty(k, JSON.stringify(st)); });
+    /* a régi kapcsolók is igazodnak (a csengő és a régebbi részek ezeket olvassák) */
+    const lk = ch === 'm' ? NTF_MAIL_LEGACY_[key] : ch === 'a' ? (key === 'toast' ? 'appToast' : NTF_APP_LEGACY_[key]) : '';
+    if (lk) { try { if (u.role === 'sales' ? SALES_NOTIFY_KEYS_.indexOf(lk) >= 0 : (u.crewId && NOTIFY_KEYS_.indexOf(lk) >= 0)) myNotify_(u, { key: lk, on: on }); } catch (e) { Logger.log('ntf legacy: ' + e); } }
+    try { logEvent_(u, 'Értesítési beállítás', key + '/' + ch, on ? 'be' : 'ki'); } catch (e) {} }
+  let legacy = null; try { legacy = u.role === 'sales' ? salesNotifyOf_(loadUsers_().find(x => x.id === u.id)) : u.crewId ? crewNotifyOf_(readAll_('crew').find(x => x.id === u.crewId)) : null; } catch (e) {}
+  return { prefs: ntfPrefs_(em), notify: legacy }; }
 /** Saját értesítési beállítások lekérése / módosítása (a bejelentkezett szakember). a: {key, on} – kulcs nélkül csak lekérés. */
 function myNotify_(u, a) {
   if (u.role === 'sales') { const key = a && a.key; if (key != null && SALES_NOTIFY_KEYS_.indexOf(key) < 0) throw new Error('Ismeretlen értesítéstípus.');
@@ -1067,15 +1116,21 @@ function gmailSend_(to, subject, text, opts, cat) {
   if (!opts.__noFoot && opts.name === 'Lumos Motion Projekttervező' && String(opts.htmlBody || '').indexOf(AUTO_FOOT_) < 0) {   // automatikus értesítés: egységes lábléc (dőlt)
     if (opts.htmlBody) opts.htmlBody += '<p style="color:#7b8794;font-size:12px;font-style:italic;margin-top:18px">' + AUTO_FOOT_ + '</p>';
     text = String(text || '') + '\n\n' + AUTO_FOOT_; } const actor = opts.__actor; delete opts.__actor; delete opts.__keepFrom; delete opts.__noFoot;
-  { const nk = opts.__nk || ({ assign: 1, eqlist: 1 }[cat] ? cat : ''); delete opts.__nk; if (nk && !crewNotifyOk_(to, nk)) { Logger.log('A címzett kikapcsolta (' + nk + '): ' + to + ' – ' + subject); return false; } }   // a szakember saját beállítása
-  if (!mailOn_(cat)) { Logger.log('E-mail szünetel, nem ment ki: ' + to + ' – ' + subject); return false; }
+  let pushTo = [];
+  { const nk = opts.__nk; delete opts.__nk; const key = ntfKey_(subject, cat) || (nk && NTF_KEYS_.indexOf(nk) >= 0 ? nk : ''), own = ownDomain_();
+    const rcs = String(to || '').split(',').map(x => x.trim()).filter(Boolean), keep = [];
+    rcs.forEach(r => { const internal = isInternalMail_(r.toLowerCase(), own); if (internal && ntfOn_(r, key, 'p')) pushTo.push(r.toLowerCase()); if (!internal || ntfOn_(r, key, 'm')) keep.push(r); else Logger.log('A címzett kikapcsolta az e-mailt (' + key + '): ' + r + ' – ' + subject); });
+    opts.__push = { to: pushTo, key: key };
+    if (!keep.length) { try { pushFromMail_(pushTo.join(','), subject, text, opts); } catch (e) { Logger.log('Push: ' + e); } return false; }   // e-mailt nem kér, telefonra igen
+    to = keep.join(','); }   // a szakember saját beállítása
+  if (!mailOn_(cat)) { Logger.log('E-mail szünetel, nem ment ki: ' + to + ' – ' + subject); if (opts.__push && opts.__push.to.length) { try { pushFromMail_(opts.__push.to.join(','), subject, text, opts); } catch (e) {} } delete opts.__push; return false; }
   if (cat) { const toL = String(to).toLowerCase().split(','), cc = mailCcList_(cat, actor).concat(opts.cc ? String(opts.cc).split(',') : []).map(x => x.trim().toLowerCase()).filter(x => x && toL.indexOf(x) < 0);
     const uniq = cc.filter((m, k) => cc.indexOf(m) === k); if (uniq.length) opts.cc = uniq.join(','); else delete opts.cc; }
   // a GmailApp a 4 bájtos karaktereket (emojik, pl. 😔) hibásan kódolja (������): a HTML-ben számkóddal (&#x1F614;) adjuk át, a szöveges változatból kivesszük
   if (opts.htmlBody) opts.htmlBody = String(opts.htmlBody).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, c => '&#x' + c.codePointAt(0).toString(16).toUpperCase() + ';').replace(/[\uD800-\uDFFF]/g, '');
   text = String(text || '').replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, '').replace(/[\uD800-\uDFFF]/g, '');
-  opts.__auto = 1; const sent = sendAs_(to, subj_(subject), text, opts);
-  if (sent) { try { pushFromMail_(to, subject, text, opts); } catch (e) { Logger.log('Push: ' + e); } }   // a csapatnak menő levél a telefonra is (valódi értesítésként)
+  const pz = opts.__push; delete opts.__push; opts.__auto = 1; const sent = sendAs_(to, subj_(subject), text, opts);
+  if (pz && pz.to.length) { try { pushFromMail_(pz.to.join(','), subject, text, opts); } catch (e) { Logger.log('Push: ' + e); } }   // a csapatnak menő levél a telefonra is (valódi értesítésként)
   return sent;
 }
 /* ===== Valódi (telefonos / asztali) értesítések – Web Push (Ervin, 2026-11-30) =====
@@ -1091,6 +1146,7 @@ function pushApi_(op, body) {
 function pushFromMail_(to, subject, text, opts) {
   const own = ownDomain_(), rc = String(to || '').split(',').map(x => x.trim().toLowerCase()).filter(x => /@/.test(x) && isInternalMail_(x, own));
   if (!rc.length) return;
+  try { const C = CacheService.getScriptCache(), k = 'pdup_' + mailHash_(rc.slice().sort().join(',') + '\n' + subject + '\n' + String(text || '').replace(/\s+/g, ' ').slice(0, 400)); if (C.get(k)) return; C.put(k, '1', 900); } catch (e) {}   // ugyanaz az értesítés 15 percen belül nem megy ki kétszer
   const base = FRONTEND_URL.replace(/\/$/, ''), html = String(opts && opts.htmlBody || ''), m = new RegExp('href="(' + base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[^"]*)"').exec(html) || new RegExp('(' + base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\S*)').exec(String(text || ''));
   const url = m ? m[1].replace(/&amp;/g, '&') : base + '/';
   const lines = String(text || '').split('\n').map(l => l.trim()).filter(l => l && !/^(Kedves|Szia|Hello|Üdv|Köszön|Ezt az értesítést)/i.test(l) && l.indexOf(base) < 0 && !/^https?:\/\//.test(l));
