@@ -718,11 +718,11 @@ function vvFitTcw(){const f=document.getElementById('mform'),pl=document.querySe
 /* gép: a hozzászólás-oszlop a cím magasságától a lábléc gombjaiig ér (a ✕ a jobb felső sarokban marad). Negatív felső margóval húzzuk feljebb,
    és ugyanennyivel magasabb lehet – így a rácsban ugyanannyi helyet foglal, a videó nem mozdul. */
 function vvCmTop(){const f=document.getElementById('mform'),cm=f&&f.querySelector('.vv-body>.vv-cm');if(!cm)return;
-  ['margin-top','margin-bottom','max-height'].forEach(k=>cm.style.removeProperty(k));cm.classList.remove('vv-cm-up');if(innerWidth<1100||!f.classList.contains('m-video'))return;
+  ['margin-top','margin-bottom','max-height','height'].forEach(k=>cm.style.removeProperty(k));cm.classList.remove('vv-cm-up');if(innerWidth<1100||!f.classList.contains('m-video'))return;
   const h=f.querySelector('.mhead h3'),ft=f.querySelector('.mfoot'),r=cm.getBoundingClientRect(),mh=parseFloat(getComputedStyle(cm).maxHeight)||r.height;
   const T1=h?h.getBoundingClientRect().top:f.getBoundingClientRect().top+16,B0=r.top+mh,B1=ft&&ft.offsetHeight?ft.getBoundingClientRect().top-10:B0;   /* teteje: a cím (pl. „Aftermovie”) magassága; alja: a lábléc gombjai fölött */
   const up=Math.round(r.top-T1),down=Math.round(B1-B0);if(up<4&&down<4)return;
-  cm.style.setProperty('margin-top',(-Math.max(0,up))+'px','important');cm.style.setProperty('margin-bottom',(-Math.max(0,down))+'px','important');cm.style.setProperty('max-height',Math.round(B1-T1)+'px','important');cm.classList.add('vv-cm-up');
+  cm.style.setProperty('margin-top',(-Math.max(0,up))+'px','important');cm.style.setProperty('margin-bottom',(-Math.max(0,down))+'px','important');cm.style.setProperty('max-height',Math.round(B1-T1)+'px','important');cm.style.setProperty('height',Math.round(B1-T1)+'px','important');cm.classList.add('vv-cm-up');
   requestAnimationFrame(()=>{const x=f.querySelector('.mhead .x'),t1=cm.querySelector('.vv-cm-top1');if(!x)return;x.style.removeProperty('top');if(t1&&t1.offsetHeight){const r1=t1.getBoundingClientRect();x.style.setProperty('top',Math.round(r1.top+(r1.height-26)/2)+'px','important');}});}   /* a ✕ egy sorban a verzióváltóval */   /* a negatív margók miatt a rácsban ugyanannyi helyet foglal – a videó nem mozdul */
 addEventListener('resize',()=>{clearTimeout(window._vcT);window._vcT=setTimeout(vvCmTop,100);});
 
@@ -1029,11 +1029,7 @@ ACT['tl-prio']=(b,e)=>{if(e){e.stopPropagation();e.preventDefault();}const p=pro
    A hozzászólás-oszlop újrarajzolásakor is visszakerülnek a helyükre (ugyanaz az elem, így az időkód-kijelzés tovább frissül). */
 let VV_TCW_EL=null,VV_TCW_MO=null;
 function vvTcwPlace(){const t=VV_TCW_EL,f=document.getElementById('mform');if(!t||!f)return;const ft=f.querySelector('.mfoot');
-  if(innerWidth>=1100&&ft){   /* gép: az időkód, a jelölés és a fájl csatolása a lábléc gombsorában, a jóváhagyás / küldés gombok mellett (balra) */
-    let w=ft.querySelector(':scope>.vv-ft-tools');if(!w){w=document.createElement('div');w.className='vv-ft-tools';ft.insertBefore(w,ft.firstChild);}
-    if(t.parentNode!==w){w.insertBefore(t,w.firstChild);t.classList.add('vv-tcw-cm');}
-    const ab=f.querySelector('.vv-cm .vv-att-btn');if(ab){const inp=ab.parentNode.querySelector('.vv-att-in');w.querySelectorAll('.vv-att-btn,.vv-att-in').forEach(x=>x.remove());w.appendChild(ab);if(inp)w.appendChild(inp);}
-    return;}
+  {const w=ft&&ft.querySelector(':scope>.vv-ft-tools');if(w)w.remove();}
   const ab=f.querySelector('#mform .vv-att-btn');if(!ab)return;const host=ab.closest('.vv-att')||ab;if(host.previousElementSibling!==t)host.parentNode.insertBefore(t,host);t.classList.add('vv-tcw-cm');}
 function vvTcwInit(){VV_TCW_EL=document.querySelector('#mform .vv-player+.vv-tcw')||document.querySelector('#mform .vv-tcw');vvTcwPlace();
   const f=document.getElementById('mform');if(!f)return;if(VV_TCW_MO)VV_TCW_MO.disconnect();VV_TCW_MO=new MutationObserver(()=>{if(!document.body.contains(f)){VV_TCW_MO.disconnect();VV_TCW_MO=null;VV_TCW_EL=null;return;}vvTcwPlace();});VV_TCW_MO.observe(f,{childList:true,subtree:true});}
