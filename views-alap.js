@@ -744,3 +744,10 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.targ
 function srchXPos(){document.querySelectorAll('.srch-x').forEach(b=>{const i=b.previousElementSibling,p=b.parentElement;if(!i||!p)return;if(getComputedStyle(p).position==='static')p.style.position='relative';
   b.style.top=(i.offsetTop+(i.offsetHeight-26)/2)+'px';b.style.left=(i.offsetLeft+i.offsetWidth-32)+'px';});}
 addEventListener('resize',()=>{clearTimeout(window._sxT);window._sxT=setTimeout(srchXPos,80);});
+/* telefonon a keresőmező gépelés közben mindig látható marad: ha a billentyűzet / az iOS görgetése kitolná a képből,
+   visszahúzzuk a látható rész tetejére (a beírt szöveg mindig olvasható) */
+function srchVis(i){if(!i||!i.isConnected||document.activeElement!==i||!matchMedia('(hover:none)').matches)return;const vv=window.visualViewport,r=i.getBoundingClientRect(),top=vv?vv.offsetTop:0,h=vv?vv.height:innerHeight;
+  if(r.top<top+6||r.bottom>top+h-6){const d=r.top-top-8;try{scrollBy(0,d);}catch(e){}}}
+document.addEventListener('focusin',e=>{const i=e.target;if(!i||i.tagName!=='INPUT'||i.type!=='search')return;[120,350,700].forEach(t=>setTimeout(()=>srchVis(i),t));},true);
+document.addEventListener('input',e=>{const i=e.target;if(!i||i.tagName!=='INPUT'||i.type!=='search')return;requestAnimationFrame(()=>{srchVis(i);setTimeout(()=>srchVis(i),120);});},true);
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{const a=document.activeElement;if(a&&a.tagName==='INPUT'&&a.type==='search')setTimeout(()=>srchVis(a),60);});
