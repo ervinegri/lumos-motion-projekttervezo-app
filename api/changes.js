@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "0162cc583d",
+"at": "2026-11-30T10:11:16+02:00",
+"msg": "Sötét nézet: videóablak Hozzászólások fejléce olvasható"
+},
+{
 "id": "6f42f3f49a",
 "at": "2026-11-30T10:03:21+02:00",
 "msg": "Kereső: gépeléskor csak a változó rész frissül (nem ugrik a lap); kisebb, mezőre igazított ✕"
@@ -145,11 +150,6 @@ const ITEMS = [
 "id": "b82868bf3a",
 "at": "2026-11-30T09:28:31+02:00",
 "msg": "Értesítések: minden kategóriánál e-mail, telefon és app; szerveroldali csengő-tételek; kifizetés és Google-értékelés e-mailben/telefonra is"
-},
-{
-"id": "bb8a0a5735",
-"at": "2026-11-30T09:22:29+02:00",
-"msg": "Beállítások: a régi E-mail értesítések és a Gemini panel eltávolítva"
 }
 ];
 const allowed = require('./_auth.js');
