@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "1a138ec8fb",
+"at": "2026-11-30T15:34:27+02:00",
+"msg": "TIG: a hónap összes (még nem igazolt) tétele alapból ki van pipálva"
+},
+{
 "id": "780292eca2",
 "at": "2026-11-30T15:33:02+02:00",
 "msg": "TIG-levél előnézet: a szövegmező a szöveghez igazodik, nincs üres hely az aláírás felett"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "e1cce3e99a",
 "at": "2026-11-30T14:04:39+02:00",
 "msg": "Beosztás átadása elfogadott meghívásnál is: megerősítés + értesítő, mint a levételnél"
-},
-{
-"id": "d958565232",
-"at": "2026-11-30T13:59:31+02:00",
-"msg": "Stábkártya: a „Még nincs meghívva” jelzés nem csúszik a szerep-fül alá"
 }
 ];
 const allowed = require('./_auth.js');
