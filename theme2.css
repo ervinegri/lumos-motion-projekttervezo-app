@@ -4334,3 +4334,6 @@ html body .room-eq .cmb:has(.room-lens-sel)>.cmb-in,html body .room-eq .room-len
 html body .pcrew .pcrew-inv-slot{height:30px!important;min-height:30px!important;flex:0 0 30px!important;margin-bottom:2px}
 html body .pcrew .pcrew-inv-slot .inv-chip{padding:2px 8px!important;line-height:1.3}
 html body .pcrew>.pcrew-del.pcrew-gear,html body .pcrew .pcrew-top>.pcrew-gear{top:6px}
+/* meghívás-jelző a név sorában, jobbra (a fogaskerék előtt) */
+html body .pcrew .pcrew-top>.pcrew-inv-slot{height:auto!important;min-height:0!important;flex:0 0 auto!important;margin:0 34px 0 auto!important}
+html body .pcrew .pcrew-top>.who{min-width:0;flex:1 1 auto}
