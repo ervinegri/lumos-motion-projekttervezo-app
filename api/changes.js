@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "214363abc6",
+"at": "2026-11-30T21:22:12+01:00",
+"msg": "Nem érek rá: a Típus mező kivéve (az új bejegyzés általános; a régieké megmarad)"
+},
+{
 "id": "f756397212",
 "at": "2026-11-30T21:20:03+01:00",
 "msg": "Ügyfél adatai: megnyitáskor nem nyílik le a cégjavaslat-lista"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Hatékonyság % két tizedessel (pl. 37,96); díjtáblázat: a kurzor villogása nem rontja a betűket (külön rajzolt dobozok)"
 },
 {
-"id": "9b8b40d7b6",
-"at": "2026-11-30T20:05:11+02:00",
-"msg": "Díjtáblázat: nem görgethető vízszintesen (az elrejtett oszlop nem számít a szélességbe)"
-},
-{
-"id": "569cc9bbcf",
-"at": "2026-11-30T18:05:02Z",
+"id": "4373c96ec5",
+"at": "2026-11-30T18:05:21Z",
 "msg": "Változásnapló frissítése"
 }
 ];
