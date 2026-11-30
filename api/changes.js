@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e0f8441a57",
+"at": "2026-11-30T21:10:36+02:00",
+"msg": "Vágói (utómunka) alvállalkozói keretszerződés: új sablon, választható az „Új szerződés” ablakban (helyszíni / vágói)"
+},
+{
 "id": "db7ecbea70",
 "at": "2026-11-30T21:05:01+02:00",
 "msg": "Nem ér rá: „Teljes nap” választható napszakként"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Előfoglalt projekt: a „— nincs —” választható a listában (a párosítás levehető)"
 },
 {
-"id": "d6f95fdfc4",
-"at": "2026-11-30T19:25:35+02:00",
-"msg": "Kereshető legördülő: üres mezőnél nincs előre kijelölt elem – az Enter nem választja csendben az elsőt (pl. Előfoglalt projekt rossz párosítás)"
-},
-{
-"id": "8be3a650fa",
-"at": "2026-11-30T16:45:52Z",
+"id": "5972517ad1",
+"at": "2026-11-30T17:25:45Z",
 "msg": "Változásnapló frissítése"
 }
 ];
