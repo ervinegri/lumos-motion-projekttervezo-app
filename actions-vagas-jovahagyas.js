@@ -596,8 +596,9 @@ function vvGo(i){const VL=window._vvList;if(!VL||i<0||i>=VL.items.length)return 
   const x=VL.items[i];ACT['vid-view']({dataset:{pid:x.pid,vid:x.vid,list:'1',lane:VL.lane?'1':''}});return true;}
 /* a ‹ › lapozó a hozzászólás-oszlop elején: az oszlop tartalma újrarajzolódik (új hozzászólás, verzióváltás) – ilyenkor visszakerül */
 function vvNavPlace(){const cm=document.querySelector('#mform .vv-body>.vv-cm');if(!cm||!window._vvList||!window._vvNavH)return false;
-  if(!cm.querySelector(':scope>.vv-nav'))cm.insertAdjacentHTML('afterbegin',window._vvNavH);
-  if(!cm._navObs){cm._navObs=new MutationObserver(()=>{if(window._vvList&&window._vvNavH&&!cm.querySelector(':scope>.vv-nav'))cm.insertAdjacentHTML('afterbegin',window._vvNavH);});cm._navObs.observe(cm,{childList:true});}
+  /* ha van verzióváltó sor, abba kerül (egy sorban vele), különben az oszlop elejére */
+  const put=()=>{if(cm.querySelector('.vv-nav'))return;const t1=cm.querySelector('.vv-cm-top1');if(t1)t1.insertAdjacentHTML('beforeend',window._vvNavH.replace('vv-nav-cm','vv-nav-cm vv-nav-in'));else cm.insertAdjacentHTML('afterbegin',window._vvNavH);};put();
+  if(!cm._navObs){cm._navObs=new MutationObserver(()=>{if(window._vvList&&window._vvNavH)put();});cm._navObs.observe(cm,{childList:true});}
   return true;}
 function vvNext(){const VL=window._vvList;if(!VL)return false;return vvGo(VL.i+1);}
 ACT['vv-nav']=b=>{const VL=window._vvList;if(VL)vvGo(VL.i+Number(b.dataset.d||0));};

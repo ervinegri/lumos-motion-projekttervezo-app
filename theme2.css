@@ -4453,3 +4453,6 @@ html body #mform .vv-cm>.vv-nav.vv-nav-cm .vv-nc>b{color:#1f2a33;font-size:13px;
 html body #mform .vv-cm>.vv-nav.vv-nav-cm .vv-dots i{width:4px;height:4px;background:#cfd6dc}
 html body #mform .vv-cm>.vv-nav.vv-nav-cm .vv-dots i.on{background:#7b8790;width:9px}
 html body #mform .vv-cm>.vv-nav.vv-nav-cm .vv-prog{background:#e3e7eb}html body #mform .vv-cm>.vv-nav.vv-nav-cm .vv-prog i{background:#7b8790}
+/* lapozó a verzióváltó sorában, mellette */
+html body #mform .vv-cm-top1>.vv-nav.vv-nav-in{position:static!important;margin:0 0 0 12px!important;flex:none}
+html body #mform .vv-cm-top1:has(>.vv-nav){display:flex!important;align-items:center}
