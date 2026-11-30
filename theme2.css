@@ -4438,3 +4438,6 @@ html body #mform .vv-player>.vv-nav.vv-nav-ov{position:absolute!important;top:12
 html body #mform .vv-player>.vv-nav.vv-nav-ov{display:inline-flex;align-items:center;gap:6px;color:#fff;border-radius:999px;padding:4px;box-shadow:0 4px 14px rgba(0,0,0,.35);white-space:nowrap}
 /* lapozó a hozzászólás-oszlop tetején, az első bejegyzés fölött (görgetéskor is fent marad) */
 html body #mform .vv-cm>.vv-nav.vv-nav-cm{display:flex;align-self:center;width:max-content;margin:0 auto 10px!important;align-items:center;gap:6px;background:#1f2a33;color:#fff;border-radius:999px;padding:4px;box-shadow:0 4px 14px rgba(20,30,40,.22);position:sticky;top:0;z-index:6;white-space:nowrap}
+/* Kész lépés: a gombok nem futnak a pipa alá (ha nem férnek, új sorba törnek) */
+html body .stage[data-v="atadva"] .t-row{flex-wrap:wrap;row-gap:6px;padding-right:44px;min-width:0}
+html body .stage[data-v="atadva"] .t-row .stage-site{white-space:nowrap}
