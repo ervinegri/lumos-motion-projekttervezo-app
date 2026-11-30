@@ -4561,8 +4561,8 @@ html body:has(.busy-bar) .cal-grid .cal-day:not(.to-past){cursor:pointer}
 /* a 🚫 (foglalt napok) gomb a hónapválasztó sorában – telefonon sem kerül külön sorba (2026-11-30) */
 html body .cal-toolbar .cal-mnav .cal-off-btn{flex:none!important;min-height:34px!important;padding:0 10px!important}
 /* kijelölő módban törlésre jelölt foglalt nap – 2026-11-30 */
-html body .cal-grid .cal-day.to-del{background:#f2f4f7!important;box-shadow:inset 0 0 0 2px #667085!important}
-html body .cal-grid .cal-day.to-del .cal-dn{text-decoration:line-through}
-html body .cal-grid .cal-day.to-del .cal-dh::after{content:none!important;display:none!important}
-html body .cal-grid .cal-day.to-del .cal-chip.o{opacity:.35;text-decoration:line-through}
+html body .cal-grid .cal-day.to-delday{background:#f2f4f7!important;box-shadow:inset 0 0 0 2px #667085!important}
+html body .cal-grid .cal-day.to-delday .cal-dn{text-decoration:line-through}
+html body .cal-grid .cal-day.to-delday .cal-dh::after{content:none!important;display:none!important}
+html body .cal-grid .cal-day.to-delday .cal-chip.o{opacity:.35;text-decoration:line-through}
 html body .busy-bar .bb-del{color:#344054}

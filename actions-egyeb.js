@@ -664,6 +664,6 @@ ACT['cal-busy-next']=()=>{const L=(S.cal.busySel||[]).slice().sort(),del=(S.cal.
   if(del.length)busyApplyDel(del);if(L.length)guard(()=>timeoffModal('',false,L));};
 document.addEventListener('click',e=>{if(!S.cal||!S.cal.busySel||S.tab!=='naptar')return;const d=e.target.closest&&e.target.closest('.cal-grid .cal-day[data-day]');if(!d)return;
   e.preventDefault();e.stopImmediatePropagation();const day=d.dataset.day;if(day<todayISO()){toast('Múltbeli nap nem jelölhető.',true);return;}
-  const own=busyOwnOn(day).length>0,L=own?(S.cal.busyDel=S.cal.busyDel||[]):S.cal.busySel,cls=own?'to-del':'to-sel',i=L.indexOf(day);if(i>=0)L.splice(i,1);else L.push(day);L.sort();
+  const own=busyOwnOn(day).length>0,L=own?(S.cal.busyDel=S.cal.busyDel||[]):S.cal.busySel,cls=own?'to-delday':'to-sel',i=L.indexOf(day);if(i>=0)L.splice(i,1);else L.push(day);L.sort();
   document.querySelectorAll('.cal-grid .cal-day[data-day="'+day+'"]').forEach(x=>x.classList.toggle(cls,i<0));
   const bar=document.querySelector('.busy-bar');if(bar&&typeof calBusyBar==='function')bar.outerHTML=calBusyBar();},true);
