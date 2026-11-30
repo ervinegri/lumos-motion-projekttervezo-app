@@ -209,7 +209,7 @@ function viewBilling(){
   const sz=S.fin.sz||{},nCl=l=>new Set(l.map(i=>String(i.p.client||'').trim().toLowerCase()||i.p.id)).size;   // ügyfelek száma
   return `<div class="page-head bill-head"><div class="grow"><h2>Szerződés és számlázás</h2>${monthNav('bill-month',[...new Set(all.map(i=>pr(i.p).start.slice(0,7)).concat([todayISO().slice(0,7)]))].sort().reverse(),curM)}</div>
       ${sz.hasKey?`<button class="btn outline small" type="button" data-action="sz-sync"${S._szSyncing?' disabled':''} title="${S._szSyncing?'Lekérdezés a számlázz.hu-ból…':esc(sz.lastSync?'Utoljára: '+sz.lastSync:'')}">${S._szSyncing?'<span class="spin sm"></span><span class="bh-lg2"> Kifizetések…</span>':'🔄<span class="bh-lg2"> Kifizetések</span>'}</button>`:''}
-      <button class="btn outline small" type="button" data-action="tig-new">📝 TIG<span class="bh-lg"> kiállítása</span></button><button class="btn outline small" type="button" data-action="sz-settings">🧾<span class="bh-lg"> Számlázás beállításai</span></button></div>
+      <button class="btn outline small" type="button" data-action="sz-settings">🧾<span class="bh-lg"> Számlázás beállításai</span></button><button class="btn outline small" type="button" data-action="tig-new">📝 TIG<span class="bh-lg"> kiállítása</span></button></div>
     ${sz.hasKey?'':`<div class="banner"><p>A számlák kiállításához és a kifizetések követéséhez add meg a számlázz.hu Agent-kulcsot a <b>Számlázás beállításai</b> gombbal.</p></div>`}
     <div class="tiles fin-tiles">
       <div class="tile-search"><input class="inp search" id="q-bill" type="search" placeholder="🔍 Projekt, ügyfél, számlaszám…" value="${esc(f.q)}" aria-label="Keresés"></div>
