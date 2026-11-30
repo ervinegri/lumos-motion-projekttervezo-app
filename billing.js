@@ -237,23 +237,28 @@ const TIG_MAIL_DEF={subject:'Teljesítésigazolás – Lumos Motion Kft. – {ho
 const tigTpl=(s,v)=>String(s||'').replace(/\{(nev|ugyfel|honap|osszeg|tetelek)\}/g,(m,k)=>v[k]??m);
 const clTigMail=c=>{try{const o=typeof c.tigMail==='string'?JSON.parse(c.tigMail||'null'):c.tigMail;return o&&typeof o==='object'?o:null;}catch(e){return null;}};
 /* TIG küldése e-mailben: a sablon ügyfelenként személyre szabható ({nev}, {ugyfel}, {honap}, {osszeg}, {tetelek}), a PDF csatolva */
-function tigMailModal(id){const t=tigList().find(x=>x.id===id);if(!t){toast('A TIG még nem töltődött be – frissíts.',true);return;}
-  const n=s=>String(s||'').trim().toLowerCase(),c=(S.clients||[]).find(x=>n(x.name)===n(t.client))||{},own=clTigMail(c),def=(S.fin.settings&&S.fin.settings.tigMail)||TIG_MAIL_DEF;
-  const MN=['január','február','március','április','május','június','július','augusztus','szeptember','október','november','december'];let rows=[];try{rows=JSON.parse(t.rows||'[]');}catch(e){}
-  const v={nev:huFirst((c.rep||c.contactName||''))||'Partnerünk',ugyfel:t.client,honap:t.month?t.month.slice(0,4)+'. '+MN[Number(t.month.slice(5,7))-1]:'',osszeg:ftFmt(num(t.total))+' + ÁFA',tetelek:rows.map(r=>'• '+r.task+(r.period?' ('+r.period+')':'')).join('\n')};
+/* a TIG-levél adatai (ügyfél, hónap, tételek, összeg alapján) – a TIG-ablak és az utólagos küldés is ezt használja */
+function tigMailCtx(client,month,rows,total){const n=s=>String(s||'').trim().toLowerCase(),c=(S.clients||[]).find(x=>n(x.name)===n(client))||{},own=clTigMail(c),def=(S.fin.settings&&S.fin.settings.tigMail)||TIG_MAIL_DEF;
+  const MN=['január','február','március','április','május','június','július','augusztus','szeptember','október','november','december'];
+  const v={nev:huFirst((c.rep||c.contactName||''))||'Partnerünk',ugyfel:client,honap:month?month.slice(0,4)+'. '+MN[Number(month.slice(5,7))-1]:'',osszeg:ftFmt(num(total))+' + ÁFA',tetelek:(rows||[]).map(r=>'• '+r.task+(r.period?' ('+r.period+')':'')).join('\n')};
   const tpl=own||def,to=own&&own.to?own.to:[c.repEmail,c.contactEmail].filter(Boolean).filter((x,i,l)=>l.indexOf(x)===i).join(', ');
-  openModal('TIG küldése e-mailben',`<div class="fields">${mf('mto','Címzett',{full:true,v:to,ph:'nev@ceg.hu',max:300})}${mf('mcc','Másolat (nem kötelező)',{full:true,v:own&&own.cc||'',max:300})}${mf('msubj','Tárgy',{full:true,v:tigTpl(tpl.subject,v),max:200})}
-    <div class="field full"><label for="m-mtext">Üzenet</label><textarea class="inp" id="m-mtext" name="mtext" rows="8" maxlength="5000">${esc(tigTpl(tpl.text,v))}</textarea></div>
-    <div class="field full tm-save"><label><input type="checkbox" name="saveCl"> Mentés sablonként <b>${esc(t.client)}</b> ügyfélhez (címzettek, másolat, szöveg)</label><label><input type="checkbox" name="saveDef"> Mentés alapsablonként minden ügyfélhez</label>
-      <small class="hint" style="margin:2px 0 0">${own?'✓ Ennek az ügyfélnek saját sablonja van. ':''}A sablonban a nevek helyett helyőrzők kerülnek mentésre: {nev}, {ugyfel}, {honap}, {osszeg}, {tetelek}.</small></div></div>
-    <p class="hint" style="margin:0">📎 Csatolva: <b>${esc(t.fileName||'TIG.pdf')}</b> · Az aláírásod a levél aljára kerül.</p>`,
-    {submitLabel:'Küldés',submit:async fd=>{const a={id,to:String(fd.get('mto')||'').trim(),cc:String(fd.get('mcc')||'').trim(),subject:String(fd.get('msubj')||'').trim(),text:String(fd.get('mtext')||'')};
+  return {c,own,v,tpl,to,cc:own&&own.cc||''};}
+/* a konkrét értékeket visszaírjuk helyőrzőkre, hogy a sablon más hónapra / más ügyfélre is jó legyen */
+const tigMailBack=(s,v)=>{let o=String(s);[['tetelek',v.tetelek],['osszeg',v.osszeg],['honap',v.honap],['ugyfel',v.ugyfel],['nev',v.nev]].forEach(([k,val])=>{if(val&&String(val).length>2)o=o.split(val).join('{'+k+'}');});return o;};
+const tigMailSave=(fd,x,a)=>{if(fd.get('saveCl')&&x.c.id)saveClientRec(Object.assign({},x.c,{oldName:'',tigMail:{to:a.to,cc:a.cc,subject:tigMailBack(a.subject,x.v),text:tigMailBack(a.text,x.v)}})).then(()=>toast('Sablon mentve: '+x.v.ugyfel)).catch(handleErr);
+  if(fd.get('saveDef'))call('finSettings',{tigMail:{subject:tigMailBack(a.subject,x.v),text:tigMailBack(a.text,x.v)}}).then(r=>{finApply(r);toast('Alapsablon mentve');}).catch(handleErr);};
+const tigMailFields=(x,file)=>`${mf('mto','Címzett',{full:true,v:x.to,ph:'nev@ceg.hu',max:300})}${mf('mcc','Másolat (nem kötelező)',{full:true,v:x.cc,max:300})}${mf('msubj','Tárgy',{full:true,v:tigTpl(x.tpl.subject,x.v),max:200})}
+    <div class="field full"><label for="m-mtext">Üzenet</label><textarea class="inp" id="m-mtext" name="mtext" rows="8" maxlength="5000">${esc(tigTpl(x.tpl.text,x.v))}</textarea></div>
+    <div class="field full tm-save"><label><input type="checkbox" name="saveCl"> Mentés sablonként <b class="tm-cl">${esc(x.v.ugyfel)}</b> ügyfélhez (címzettek, másolat, szöveg)</label><label><input type="checkbox" name="saveDef"> Mentés alapsablonként minden ügyfélhez</label>
+      <small class="hint" style="margin:2px 0 0">${x.own?'✓ Ennek az ügyfélnek saját sablonja van. ':''}A sablonban a nevek helyett helyőrzők kerülnek mentésre: {nev}, {ugyfel}, {honap}, {osszeg}, {tetelek}.</small></div>
+    <p class="hint field full" style="margin:0">📎 Csatolva: <b>${esc(file||'a TIG PDF-je')}</b> · Az aláírásod a levél aljára kerül.</p>`;
+const tigMailRead=fd=>({to:String(fd.get('mto')||'').trim(),cc:String(fd.get('mcc')||'').trim(),subject:String(fd.get('msubj')||'').trim(),text:String(fd.get('mtext')||'')});
+function tigMailModal(id){const t=tigList().find(x=>x.id===id);if(!t){toast('A TIG még nem töltődött be – frissíts.',true);return;}
+  let rows=[];try{rows=JSON.parse(t.rows||'[]');}catch(e){}const x=tigMailCtx(t.client,t.month,rows,t.total);
+  openModal('TIG küldése e-mailben',`<div class="fields">${tigMailFields(x,t.fileName||'TIG.pdf')}</div>`,
+    {submitLabel:'Küldés',submit:async fd=>{const a=Object.assign({id},tigMailRead(fd));
       if(!a.to){toast('Add meg a címzettet.',true);return;}
-      // a konkrét értékeket visszaírjuk helyőrzőkre, hogy a sablon más hónapra / más ügyfélre is jó legyen
-      const back=s=>{let o=String(s);[['tetelek',v.tetelek],['osszeg',v.osszeg],['honap',v.honap],['ugyfel',v.ugyfel],['nev',v.nev]].forEach(([k,val])=>{if(val&&String(val).length>2)o=o.split(val).join('{'+k+'}');});return o;};
-      try{const d=await call('tigSend',a);closeModal();finApply(d);toast('TIG elküldve: '+a.to);
-        if(fd.get('saveCl')&&c.id)saveClientRec(Object.assign({},c,{oldName:'',tigMail:{to:a.to,cc:a.cc,subject:back(a.subject),text:back(a.text)}})).then(()=>toast('Sablon mentve: '+t.client)).catch(handleErr);
-        if(fd.get('saveDef'))call('finSettings',{tigMail:{subject:back(a.subject),text:back(a.text)}}).then(r=>{finApply(r);toast('Alapsablon mentve');}).catch(handleErr);}
+      try{const d=await call('tigSend',a);closeModal();finApply(d);toast('TIG elküldve: '+a.to);tigMailSave(fd,x,a);}
       catch(e){handleErr(e);}}});}
 Object.assign(ACT,{'tig-mail':b=>tigMailModal(b.dataset.id),'tig-send':b=>tigAct(b,b.dataset.st),'tig-approve':b=>tigAct(b,'approve'),'tig-unapprove':b=>tigAct(b,'unapprove'),'tig-invoice':b=>tigInvoice(b.dataset.id),
   'tig-del':b=>openModal('TIG törlése a listából?','<p style="margin:0">A PDF a Drive-ban megmarad, csak a nyilvántartásból kerül ki.</p>',{submitLabel:'Törlés',submit:async()=>{closeModal();await tigAct(b,'delete');}})});
@@ -438,15 +443,20 @@ function tigModal(pre){const prevM=shiftMonth(todayISO().slice(0,7),-1),m0=(pre&
     <input type="hidden" id="m-tigAddr" name="tigAddr"><input type="hidden" id="m-tigTax" name="tigTax"><input type="hidden" id="m-tigRep" name="tigRep"><div class="field full" id="tig-cl"></div>
     <div class="field full"><label>Tételek <span class="muted">– díjazás: a projekt nettó értéke + ÁFA (a projektben módosítható); a videó linkje a feladat alá kerül</span></label><div id="tig-rows">${c0?tigRowsHtml(c0,m00,p0.id):'<p class="hint">Válaszd ki a projektet.</p>'}</div>
       <div class="tig-sum" id="tig-sum"></div></div>
-  </div><div id="tig-prev"></div><p class="hint" style="margin:0">A PDF az ügyfél Drive-mappájába kerül (Teljesítésigazolások / év), aláírásra kész.</p>`,{left:'<button type="button" class="btn outline" data-action="tig-preview">👁 Előnézet</button>',submitLabel:'TIG elkészítése',submit:async fd=>{
+  </div><div id="tig-prev"></div><div class="tig-mail-h"><b>✉️ A levél</b> <span class="muted">– a PDF az ügyfél Drive-mappájába is bekerül (Teljesítésigazolások / év)</span></div><div class="fields" id="tig-mail">${c0?tigMailFields(tigMailCtx(c0,m00,[],0)):'<p class="hint field full">Válaszd ki a projektet.</p>'}</div>`,{left:'<button type="button" class="btn outline" data-action="tig-preview">👁 Előnézet</button>',submitLabel:'✉️ TIG küldése e-mailben',submit:async fd=>{
     const client=String(fd.get('client')||''),rows=tigRowsRead();
     if(!client){toast('Válaszd ki az ügyfelet.',true);return;}if(!rows.length){toast('Legalább egy tétel kell.',true);return;}
     const rep=String(fd.get('tigRep')||'').trim();if(rep.length<3){toast('Az ügyfélnél nincs megadva a cég képviselője – pótold az Ügyfelek fülön.',true);return;}
-    const btn=document.querySelector('#mform button[type=submit]');if(btn){btn.disabled=true;btn.textContent='Készül…';}
-    try{const r=await call('tigCreate',{client,month:fd.get('tigMonth'),issuer:fd.get('tigIssuer'),date:fd.get('tigDate'),clientAddress:fd.get('tigAddr'),clientTax:fd.get('tigTax'),clientRep:fd.get('tigRep'),rows});
-      closeModal();S.clDocs=null;S._clDocsForce=true;S._clDocsLoading=false;
-      finApply(r);openModal('TIG elkészült',`<p style="margin:0 0 12px"><b>${esc(r.name)}</b> · ${ftFmt(r.total)} + ÁFA</p><div class="btns"><button class="btn primary" type="button" data-action="tig-mail" data-id="${esc(r.tig&&r.tig.id||'')}">✉️ Küldés e-mailben</button><a class="btn outline" href="${esc(r.url)}" target="_blank" rel="noopener">📄 Megnyitás ↗</a></div><p class="hint" style="margin:12px 0 0">Ha az ügyfél jóváhagyta, a <b>Teljesítésigazolások</b> listában jelöld (Szerződés és számlázás fül alja), és onnan egy kattintással kiállíthatod a számlát az összes tételre.</p>`,{cancelLabel:'Bezárás'});}
-    catch(e){handleErr(e);if(btn){btn.disabled=false;btn.textContent='TIG elkészítése';}}}});
+    const mail=tigMailRead(fd);if(!mail.to){toast('Add meg a levél címzettjét.',true);$('m-mto')&&$('m-mto').focus();return;}if(!mail.subject){toast('Add meg a levél tárgyát.',true);return;}
+    const ml=v=>String(v||'').split(/[,;]\s*/).map(z=>z.trim()).filter(Boolean);if(!ml(mail.to).concat(ml(mail.cc)).every(z=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(z))){toast('Hibás e-mail-cím a címzettnél vagy a másolatnál.',true);return;}
+    const btn=document.querySelector('#mform button[type=submit]'),lbl=t=>{if(btn)btn.textContent=t;};if(btn)btn.disabled=true;lbl('PDF készül…');
+    let r;try{r=await call('tigCreate',{client,month:fd.get('tigMonth'),issuer:fd.get('tigIssuer'),date:fd.get('tigDate'),clientAddress:fd.get('tigAddr'),clientTax:fd.get('tigTax'),clientRep:fd.get('tigRep'),rows});}
+    catch(e){handleErr(e);if(btn){btn.disabled=false;lbl('✉️ TIG küldése e-mailben');}return;}
+    finApply(r);S.clDocs=null;S._clDocsForce=true;S._clDocsLoading=false;const tid=r.tig&&r.tig.id||'',x=tigMailCtx(client,String(fd.get('tigMonth')||''),rows,r.total);
+    lbl('Küldés…');
+    try{const d=await call('tigSend',Object.assign({id:tid},mail));closeModal();finApply(d);tigMailSave(fd,x,mail);
+      toast(`✓ TIG elküldve: ${mail.to}`);}
+    catch(e){closeModal();handleErr(e);toast('A TIG elkészült, de a levél nem ment ki – próbáld újra innen.',true);if(tid)setTimeout(()=>tigMailModal(tid),50);}}});
   setTimeout(()=>{try{cmbAuto();}catch(e){}tigFill();},30);}
 /* Másik lapon módosított projekt: a TIG-sor neve, összege, linkje frissül */
 function tigSyncRows(p){document.querySelectorAll(`#tig-rows .tig-row[data-pid="${CSS.escape(p.id)}"]`).forEach(r=>{const t=r.querySelector('.tig-task'),a=r.querySelector('.tig-amt'),l=r.querySelector('.tig-link');
@@ -455,7 +465,12 @@ function tigSyncRows(p){document.querySelectorAll(`#tig-rows .tig-row[data-pid="
 function tigFill(){const c=($('m-tigClient')||{}).value;if(!c)return tigSum();const it=knownClients('').find(x=>x.company===c)||{};
   const a=$('m-tigAddr'),t=$('m-tigTax'),r=$('m-tigRep'),rep=[it.rep,it.repTitle].filter(Boolean).join(', ');if(a)a.value=it.address||'';if(t)t.value=it.tax||'';if(r)r.value=rep;
   const box=$('tig-cl');if(box)box.innerHTML=`<div class="tig-cl"><span>Megrendelő adatai <span class="muted">(az ügyfél adataiból)</span></span><b>${esc(it.address||'⚠️ nincs székhely')} · ${esc(it.tax?'adószám: '+it.tax:'⚠️ nincs adószám')} · ${it.rep?esc('aláíró: '+rep):'<span class="bad-txt">⚠️ nincs megadva a cég képviselője</span>'}</b>${!it.rep||!it.address?`<small class="hint" style="margin:2px 0 0">Pótold az Ügyfelek fülön a cég adatainál, majd nyisd meg újra a TIG-et.</small>`:''}</div>`;tigSum();}
-function tigSum(){const el=$('tig-sum');if(!el)return;const s=[...document.querySelectorAll('#tig-rows .tig-row')].filter(r=>r.querySelector('.tig-on').checked).reduce((a,r)=>a+(moneyVal(r.querySelector('.tig-amt').value)||0),0);el.innerHTML=`Díjazás összesen: <b>${ftFmt(s)}</b> + ÁFA`;}
+/* a TIG-ablak levélrésze: ügyfélváltáskor újra kitöltjük; tétel- / összegváltozáskor a tárgy és a szöveg frissül, amíg kézzel nem írtad át */
+function tigMailRefresh(full){const box=$('tig-mail'),c=($('m-tigClient')||{}).value;if(!box||!c)return;const m=($('m-tigMonth')||{}).value,rows=tigRowsRead(),tot=rows.reduce((a,r)=>a+(num(r.amount)||0),0),x=tigMailCtx(c,m,rows,tot);
+  if(full||box.dataset.cl!==c){box.dataset.cl=c;box.innerHTML=tigMailFields(x);return;}
+  const sj=$('m-msubj'),tx=$('m-mtext');if(sj&&!sj.dataset.touched)sj.value=tigTpl(x.tpl.subject,x.v);if(tx&&!tx.dataset.touched)tx.value=tigTpl(x.tpl.text,x.v);}
+document.addEventListener('input',e=>{const t=e.target;if(t&&(t.id==='m-msubj'||t.id==='m-mtext')&&t.closest('#tig-mail'))t.dataset.touched='1';if(t&&t.closest&&t.closest('#tig-rows'))tigMailRefresh();});
+function tigSum(){tigMailRefresh();const el=$('tig-sum');if(!el)return;const s=[...document.querySelectorAll('#tig-rows .tig-row')].filter(r=>r.querySelector('.tig-on').checked).reduce((a,r)=>a+(moneyVal(r.querySelector('.tig-amt').value)||0),0);el.innerHTML=`Díjazás összesen: <b>${ftFmt(s)}</b> + ÁFA`;}
 document.addEventListener('change',e=>{const id=e.target.id;if(id==='m-tigProj'){const p=projById(e.target.value),c=$('m-tigClient'),m=$('m-tigMonth'),box=$('tig-rows');if(!p||!c||!m)return;
     c.value=p.client.trim();m.value=pr(p).start.slice(0,7);['m-tigAddr','m-tigTax','m-tigRep'].forEach(k=>{const x=$(k);if(x)x.value='';});if(box)box.innerHTML=tigRowsHtml(c.value,m.value,p.id);tigFill();return;}
   if(id==='m-tigClient'||id==='m-tigMonth'){const c=($('m-tigClient')||{}).value,m=($('m-tigMonth')||{}).value,box=$('tig-rows');
