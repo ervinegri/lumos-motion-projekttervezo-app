@@ -4469,3 +4469,9 @@ html body #mform .vv-cm .vv-nav.vv-nav-cm .vv-dots i{border-radius:2px;display:b
 /* a verzióváltó + lapozó sora görgetéskor is fent marad a hozzászólás-oszlopban */
 @media (min-width:1100px){html body #modalRoot #mform.m-video .vv-cm .vv-cm-top1:has(.vv-nav){position:sticky!important;top:0!important;z-index:6!important;background:#fff!important;padding-top:2px!important;padding-bottom:6px!important}}
 html.dark body #modalRoot #mform.m-video .vv-cm .vv-cm-top1:has(.vv-nav){background:var(--surface,#1b1f27)!important}
+/* javítás: a meghívás-jelző (és gombjai) a név sorában – ha nem fér el, a név alá tör; a név sosem szűkül betűoszloppá */
+html body .pcrew .pcrew-top{flex-wrap:wrap!important;row-gap:6px}
+html body .pcrew .pcrew-top>.who{flex:1 1 150px!important;min-width:150px!important}
+html body .pcrew .pcrew-top>.who *{word-break:normal!important;overflow-wrap:normal}
+html body .pcrew .pcrew-top>.pcrew-inv-slot{flex:0 1 auto!important;max-width:100%;margin:0 34px 0 auto!important;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+html body .pcrew .pcrew-top>.pcrew-inv-slot>*{max-width:100%}
