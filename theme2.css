@@ -4368,3 +4368,7 @@ html body .bl2-chip.cur{border-color:currentColor}
 html body .bl2-car{flex:none;width:16px;color:var(--fg-3);font-size:13px;text-align:center}
 html body .bl2-det{margin:0!important;padding:12px 14px 14px;cursor:default}
 @media (max-width:760px){html body .bl2-row{flex-wrap:wrap;gap:8px 10px}html body .bl2-chips{flex-basis:100%;justify-content:flex-start;order:3}html body .bl2-car{order:2}}
+/* ügyfélenként egy keret: a fejléc és a projektkártyák együtt */
+html body .bl2-group{background:#f6f8fa;border:1px solid var(--line,#e2e6eb);border-radius:16px;padding:4px 10px 10px;display:flex;flex-direction:column;gap:8px}
+html body .bl2-group>.bl2-client{margin:6px 4px 0}
+html body .bl2-list{gap:12px}

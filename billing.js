@@ -132,11 +132,12 @@ function billMonthRows(arr){const n=s=>String(s||'').trim().toLowerCase(),by={},
     const nI=g.find(i=>!i.fin&&!i.noFin&&!i.full&&!i.free&&(i.b.mode==='egyben'||i.advSkip||i.db||i.el)),newT=sharedPendingFinal?null:nI?{pid:nI.p.id,type:nI.b.mode==='egyben'?'szamla':'vegszamla',label:nI.b.mode==='egyben'?'Számla':'Végszámla',name:nI.p.name||''}:null;   // ügyfélcsoport: egyetlen gomb – először a még számlázatlan projekt
     const spans=g.map((_,x)=>runSpan(x)),lastFin=spans.map((s,x)=>s).reduce((a,s,x)=>s?x:a,0);
     const rowsG=[];g.forEach((i,x)=>{const it={i,o:{aSpan:advSame?(x?0:L):1,cfirst:!x&&ci>0,cshade:ci%2===1,cSpan:cMerge?(x?0:L):1,cIds:cMerge&&!x?g.map(y=>y.p.id):null,advGroup:advanceGroup,tigSpan:tigSame?(x?0:L):1,finSpan:spans[x],group:finSame?g:spans[x]>1?g.slice(x,x+spans[x]):null,moreBtn:!merge||x===lastFin,noAdd:merge&&L>1&&!finSame,moreNew:merge&&L>1&&!finSame&&x===lastFin?newT:null,finAllG:finAllInv&&!x?g:null,rows:rowsG,x}};rowsG.push(it);out.push(it);});});
-  return out.map(r=>r.head?(() => {
+  /* minden ügyfél projektjei egy keretben (fejléc + projektkártyák) */
+  let opened=false;return out.map(r=>r.head?(opened?'</div>':'')+((opened=true),'<div class="bl2-group">')+(() => {
     const h=r.head,a=h.deposit;
     const metrics=h.n>1&&h.sum?`<span class="bl-gmetrics"><span>Teljes érték: <b>${ftFmt(h.sum)}</b> nettó</span><span>Foglaló beérkezett: <b>${ftFmt(a.paid)}</b> nettó</span><span>Foglaló után fennmaradó: <b>${ftFmt(a.remaining)}</b> nettó</span>${a.candidate?'<span class="bl-gwarning">⚠ Közös foglaló párosítása szükséges</span>':''}</span>`:'';
     return `<div class="bl2-client">${h.name&&h.name!=='—'?`<button type="button" class="linkbtn bl-cname" data-action="edit-client" data-name="${esc(h.name)}" title="Ügyfél adatai">🏢 ${esc(h.name)}</button>`:'<span class="bl-cname">🏢 —</span>'}<span class="muted"> · ${h.n} projekt${h.n===1&&h.sum?' · '+ftFmt(h.sum)+' nettó':''}</span>${metrics}</div>`;
-  })():billRow(r.i,r.o)).join('');}
+  })():billRow(r.i,r.o)).join('')+(opened?'</div>':'');}
 /* A táblázat cellái lépésenként: Szerződés (elküldve, aláírva), TIG (elküldve, jóváhagyva), Díjbekérő (elküldve, fizetve), Végszámla (elküldve, fizetve) */
 const bsStep=(on,label,extra,act)=>`<div class="bs-step${on?' on':''}">${act?`<button type="button" class="bs-dot" ${act} aria-pressed="${on}" title="${on?'Visszavonás':'Megtörtént'}">${on?'✓':''}</button>`:`<span class="bs-dot">${on?'✓':''}</span>`}<span class="bs-l${/^\d{2}\.\d{2}\.$/.test(String(extra||''))?' inl':''}"><span>${label}</span>${extra?`<span class="bs-x">${extra}</span>`:''}</span></div>`;
 const bsSent=(label,x)=>bsStep(true,label+' elküldve',`${x.date?fmtMD(x.date)+' · ':''}<button class="bl-no" type="button" data-action="sz-inv" data-id="${esc(x.id)}" title="Számla megnyitása (PDF)">${esc(x.no)}</button>`);
