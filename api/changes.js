@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e69a2cc6e4",
+"at": "2026-11-30T15:10:46+02:00",
+"msg": "Terem kameraszöge egy sorban, rövidebb választók; személyes jegyzet mező eltávolítva"
+},
+{
 "id": "cb55957b34",
 "at": "2026-11-30T15:08:21+02:00",
 "msg": "Instrukció-hozzászólás: kisebb mező; az instrukcióval azonos szöveg nem küldhető hozzászólásként"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "972fef623d",
 "at": "2026-11-30T12:15:18+02:00",
 "msg": "Videóablak: korábbi verziónál nincs írás, a jóváhagyás/módosítás gombok szürkék"
-},
-{
-"id": "5c711c8b91",
-"at": "2026-11-30T12:14:38+02:00",
-"msg": "Videóablak: időkód, jelölés, fájl csatolása a lábléc gombsorában"
 }
 ];
 const allowed = require('./_auth.js');
