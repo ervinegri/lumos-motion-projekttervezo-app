@@ -71,6 +71,7 @@ function billInfo(p){
 /* A projekt legutóbbi, még nem számlázott TIG-je */
 const tigList=()=>((S.fin&&S.fin.tigs)||[]);
 const tigPids=t=>String(t.projectIds||'').split(',').filter(Boolean);
+const tigDone=()=>{const n=x=>String(x||'').trim().toLowerCase(),out=new Set();tigList().forEach(t=>{const ids=tigPids(t);if(ids.length)ids.forEach(i=>out.add(i));else if(t.client&&t.month)S.projects.forEach(p=>{if(n(p.client)===n(t.client)&&pr(p)&&pr(p).start.slice(0,7)===t.month)out.add(p.id);});});return out;};   // azok a projektek, amelyekről már készült TIG
 const tigOf=pid=>tigList().filter(t=>t.status!=='szamlazva'&&tigPids(t).includes(pid)).pop()||null;
 /* A következő kiállítandó bizonylat típusa */
 function billNextType(pid){const p=projById(pid);if(!p)return 'szamla';const i=billInfo(p);if(i.b.mode==='egyben')return 'szamla';if(!i.db&&!i.el)return 'dijbekero';if(i.db&&invPaidOk(i.db)&&!i.el&&!i.db.ref)return 'eloleg';return i.el&&i.el.advType==='szamla'?'szamla':'vegszamla';}   /* díjbekérő alapján készült sima számla után a maradékról sima számla (nincs mit levonni) */
@@ -416,16 +417,16 @@ async function tigPreview(btn){const f=$('mform');if(!f)return;const fd=new Form
   catch(e){handleErr(e);}finally{btn.disabled=false;btn.textContent='👁 Előnézet';}}
 /* ===== Teljesítésigazolás (TIG): az ügyfél adott havi munkái egy dokumentumban (PDF a Drive-ba, az ügyfél mappájába) ===== */
 const TIG_MN=['január','február','március','április','május','június','július','augusztus','szeptember','október','november','december'];
-function tigProjects(client,month){const n=s=>String(s||'').trim().toLowerCase();
-  return S.projects.filter(p=>p.status!=='lemondva'&&n(p.client)===n(client)&&pr(p)&&pr(p).start.slice(0,7)===month).sort(byStart);}
-function tigRowsHtml(client,month,sel){const ps=tigProjects(client,month);
-  if(!ps.length)return `<p class="hint">Ebben a hónapban nincs projekt ennél az ügyfélnél.</p>`;
+function tigProjects(client,month,sel){const n=s=>String(s||'').trim().toLowerCase();
+  const done=tigDone();return S.projects.filter(p=>p.status!=='lemondva'&&n(p.client)===n(client)&&pr(p)&&pr(p).start.slice(0,7)===month&&(!done.has(p.id)||p.id===sel)).sort(byStart);}
+function tigRowsHtml(client,month,sel){const ps=tigProjects(client,month,sel);
+  if(!ps.length)return `<p class="hint">Ebben a hónapban nincs olyan projekt ennél az ügyfélnél, amelyről még nem készült TIG.</p>`;
   return ps.map((p,i)=>{const r=pr(p),per=r.start===r.end?`${TIG_MN[Number(r.start.slice(5,7))-1]} ${Number(r.start.slice(8))}.`:`${TIG_MN[Number(r.start.slice(5,7))-1]} ${Number(r.start.slice(8))}–${Number(r.end.slice(8))}.`;
     return tigRow({period:per,task:p.name||'',link:/^https:\/\//i.test(p.deliveryLink||'')?p.deliveryLink:'',amount:projTotal(p),pid:p.id,off:!!sel&&p.id!==sel},i);}).join('');}
 const tigRow=(r,i)=>`<div class="tig-row"${r.pid?` data-pid="${esc(r.pid)}"`:''}><input type="checkbox" class="tig-on"${r.off?'':' checked'} aria-label="Bekerül"><input class="inp tig-per" value="${esc(r.period||'')}" placeholder="pl. október 6." aria-label="Időszak">${r.pid?`<span class="tig-lw"><input class="inp tig-task" value="${esc(r.task||'')}" placeholder="Feladat" aria-label="Feladat"><a class="tig-open" href="${location.pathname}#p=${esc(r.pid)}" target="_blank" rel="noopener" title="Projekt megnyitása új lapon">📂</a></span>`:`<input class="inp tig-task" value="${esc(r.task||'')}" placeholder="Feladat" aria-label="Feladat">`}<span class="tig-lw"><input class="inp tig-link" value="${esc(r.link||'')}" placeholder="Videó linkje (https://…)" aria-label="Link"><a class="tig-open" href="${esc(/^https:\/\//i.test(r.link||'')?r.link:'#')}" target="_blank" rel="noopener" title="Videó megnyitása"${/^https:\/\//i.test(r.link||'')?'':' hidden'}>↗</a></span>${r.pid?`<span class="tig-aw"><input class="inp tig-amt" readonly tabindex="-1" title="A projekt nettó értéke – a projektben módosítható" value="${esc(moneyFmt(r.amount||''))}" inputmode="numeric" data-money="1" placeholder="0" aria-label="Díjazás (nettó Ft)"><span class="tig-afa">Ft + ÁFA</span></span>`:`<span class="tig-aw"><input class="inp tig-amt" value="${esc(moneyFmt(r.amount||''))}" inputmode="numeric" data-money="1" placeholder="0" aria-label="Díjazás (nettó Ft)"><span class="tig-afa">Ft + ÁFA</span></span>`}</div>`;
 function tigModal(pre){const prevM=shiftMonth(todayISO().slice(0,7),-1),m0=(pre&&pre.month)||(todayISO().slice(8)<'15'?prevM:todayISO().slice(0,7));
   /* projekt szerint választunk (Ervin, 2026-11-29): az ügyfél és a hónap a projektből jön; a hónap többi projektje bejelölhető */
-  const lim=shiftMonth(todayISO().slice(0,7),-14),projs=S.projects.filter(p=>p.client&&p.status!=='lemondva'&&!isFree(p)&&pr(p)&&pr(p).start.slice(0,7)>=lim).sort((a,b)=>String(pr(b).start).localeCompare(String(pr(a).start)));
+  const lim=shiftMonth(todayISO().slice(0,7),-14),curM=todayISO().slice(0,7),tigged=tigDone(),projs=S.projects.filter(p=>p.client&&p.status!=='lemondva'&&!isFree(p)&&pr(p)&&pr(p).start.slice(0,7)>=lim&&pr(p).start.slice(0,7)<=curM&&(!tigged.has(p.id)||(pre&&pre.pid===p.id))).sort((a,b)=>String(pr(b).start).localeCompare(String(pr(a).start)));
   const p0=pre&&pre.pid?projById(pre.pid):pre&&pre.client?projs.find(p=>p.client.trim()===pre.client&&(!pre.month||pr(p).start.slice(0,7)===pre.month)):null,c0=p0?p0.client.trim():'',m00=p0?pr(p0).start.slice(0,7):'';
   openModal('Teljesítésigazolás (TIG) kiállítása',`<div class="fields">
     <div class="field full"><label for="m-tigProj">Projekt</label><select class="inp" id="m-tigProj" data-cmb="Keress projektre vagy ügyfélre…"><option value=""></option>${projs.map(p=>`<option value="${esc(p.id)}"${p0&&p.id===p0.id?' selected':''}>${esc(pr(p).start.replace(/-/g,'.'))}. · ${esc(p.name||'Névtelen projekt')} · ${esc(p.client)}</option>`).join('')}</select></div>
