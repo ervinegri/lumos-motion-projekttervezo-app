@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "f8d9e8ea0b",
+"at": "2026-11-30T11:49:15+02:00",
+"msg": "Videóablak: verzióváltó a formázó sáv fölött"
+},
+{
 "id": "b891820b9f",
 "at": "2026-11-30T11:45:09+02:00",
 "msg": "Videóablak: verzióváltó a hozzászólások fölött; üres-verzió szöveg törölve"
@@ -142,13 +147,8 @@ const ITEMS = [
 "msg": "Ügyfelek álló nézet: tömörebb kereső-sáv, a címkék nem vágódnak le"
 },
 {
-"id": "a1ca3eb7b3",
-"at": "2026-11-30T09:52:41+02:00",
-"msg": "Keresés: gépelés közben nem ugrik el a lap; nincs névjegy-ajánlás a keresőben"
-},
-{
-"id": "1324a89ac4",
-"at": "2026-11-30T07:52:08Z",
+"id": "04bfba0ec6",
+"at": "2026-11-30T07:52:51Z",
 "msg": "Változásnapló frissítése"
 }
 ];
