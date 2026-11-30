@@ -4566,3 +4566,7 @@ html body .cal-grid .cal-day.to-delday .cal-dn{text-decoration:line-through}
 html body .cal-grid .cal-day.to-delday .cal-dh::after{content:none!important;display:none!important}
 html body .cal-grid .cal-day.to-delday .cal-chip.o{opacity:.35;text-decoration:line-through}
 html body .busy-bar .bb-del{color:#344054}
+/* „lakat” nyitva: a naptár napjai koppinthatók (2026-11-30) */
+html body .cal-toolbar .cal-off-btn.on{box-shadow:0 0 0 3px rgba(217,45,32,.25)!important}
+html body .page:has(.cal-off-btn.on) .cal-grid .cal-day:not(.to-past):not(.out){cursor:pointer}
+html body .page:has(.cal-off-btn.on) .cal-grid{outline:2px dashed #e5534b;outline-offset:-2px}
