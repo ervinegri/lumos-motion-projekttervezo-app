@@ -4488,3 +4488,6 @@ html body table.fin-sheet>thead>tr>th:nth-child(5) .col-grip{display:none}
 /* rajzolási hiba ellen: a kurzor villogása ne „karcolja” a táblázat betűit (a dobozok külön rajzolódnak) */
 html body .fin .sheet-wrap,html body .fin .fin-grp,html body .fin .money{contain:paint;isolation:isolate}
 html body .fin table.fin-sheet td,html body .fin table.fin-sheet th{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+/* zárolt (csak olvasható) mezők: sima, élsimított szélek – átlátszó keret helyett halvány, a háttérrel egyező keret, a háttér a kereten belül */
+html body .ro-lock .inp,html body .ro-lock input:not([type=checkbox]):not([type=radio]),html body .ro-lock textarea,html body .ro-lock .cmb-inp,html body .ro-lock .cmb-in,html body .ro-lock .ph-cc{border:1px solid rgba(20,30,40,.07)!important;background:#f4f5f7!important;background-clip:padding-box!important}
+html.dark body .ro-lock .inp,html.dark body .ro-lock input:not([type=checkbox]):not([type=radio]),html.dark body .ro-lock textarea,html.dark body .ro-lock .cmb-inp,html.dark body .ro-lock .cmb-in,html.dark body .ro-lock .ph-cc{background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.07)!important}
