@@ -579,7 +579,7 @@ function viewProjects(){
   // egyetlen lista dátum szerint csökkenő sorrendben; a jelölő sor a mai (és még tartó) projektek alatt, a jövő / mai / lezajlott sorok eltérő jelöléssel
   const closedOpen=(()=>{try{return localStorage.getItem('lpm_closed_open')==='1';}catch(e){return false;}})(),hideClosed=crewOld?true:!q;   // lezárt (kész / lemondott) projektek: külön, lenyitható csoportban
   const all=list.filter(p=>!(hideClosed&&!crewOld&&closed(p))).sort((a,b)=>!pr(a)?-1:!pr(b)?1:byStart(b,a));
-  let marked=false;const todayRow=`<tr class="pt-today-row"><td colspan="${cols}"><span><b>📍 Ma · ${esc(fmtDay(T))} · <span class="pt-clock">${nowHM()}</span></b></span></td></tr>`;
+  let marked=false;const todayRow=`<tr class="pt-today-row"><td colspan="${cols}"><span><b>📍 Ma · ${esc(new Intl.DateTimeFormat('hu-HU',{month:'short',day:'numeric',timeZone:'UTC'}).format(toDate(T)))} ${esc(new Intl.DateTimeFormat('hu-HU',{weekday:'long',timeZone:'UTC'}).format(toDate(T)))} · <span class="pt-clock">${nowHM()}</span></b></span></td></tr>`;
   let lastM=null;const monthRow=m=>'';   // hónap-elválasztó sorok nincsenek (a dátumkártya mutatja a hónapot)
   // a mai projektek piros keretben, a keret tetején a „MA · …” jelölővel
   const isTd=p=>{const r=pr(p);return !!r&&r.start<=T&&r.end>=T;};
@@ -709,6 +709,8 @@ window.addEventListener('resize',()=>{clearTimeout(calLockSync._t);calLockSync._
 /* 📍 „Ma” lebegő gomb a projektlistán: a mai piros vonalra görget; csak akkor látszik, ha a vonal nincs a képernyőn */
 function ptTodayTarget(){return S.tab==='projektek'&&!S.projectId?document.querySelector('.pt-today-row')||document.querySelector('.pt-tf-first'):null;}
 function ptTodayFab(){let b=document.getElementById('ptTodayFab');const t=ptTodayTarget();
+  {const sp=document.querySelector('.pt-today-row td>span');if(sp){let sc=sp.parentElement;while(sc&&sc!==document.body&&!(sc.scrollWidth>sc.clientWidth+2&&/auto|scroll/.test(getComputedStyle(sc).overflowX)))sc=sc.parentElement;   /* széles (vízszintesen görgethető) táblázatnál a vonal a látható szélességhez igazodik, így a dátum tényleg középen van */
+    if(sc&&sc!==document.body){const w=sc.clientWidth+'px';if(sp.style.width!==w){sp.style.width=w;sp.classList.add('pt-fit');}}else if(sp.classList.contains('pt-fit')){sp.style.width='';sp.classList.remove('pt-fit');}}}
   if(!t){if(b)b.hidden=true;return;}
   if(!b){b=document.createElement('button');b.type='button';b.id='ptTodayFab';b.className='today-fab';b.textContent='Ma';b.setAttribute('aria-label','Ugrás a mai napra');
     b.onclick=()=>{const x=ptTodayTarget();if(x)x.scrollIntoView({block:'center',behavior:'smooth'});};document.body.appendChild(b);}

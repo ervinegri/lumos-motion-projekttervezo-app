@@ -4161,3 +4161,4 @@ html.dark body .bd-lane-m .mfoot .btn.primary{background:#3a404e!important;color
 html.dark body .bd-lane-m .mfoot .btn.primary:hover{background:#454c5c!important}
 /* a mai piros vonalon a dátum középen (minden nézetben) */
 html body .pt-today-row td>span{justify-content:center}html body .pt-today-row td>span::before{flex:1;width:auto}
+html body .pt-today-row td>span.pt-fit{position:sticky;left:0;box-sizing:border-box}
