@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "97d81fe161",
+"at": "2026-11-30T09:50:51+02:00",
+"msg": "Álló telefon: vékonyabb Ügyfelek-sorok"
+},
+{
 "id": "6927da4ca1",
 "at": "2026-11-30T09:49:28+02:00",
 "msg": "Fekvő telefon: Ügyfelek egy sorban; Pénzügyek két hasábja nem csúszik egymásra"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "0404940aee",
 "at": "2026-11-29T21:13:03+02:00",
 "msg": "Kész lépés: nagyobb „📷 Fotók megnyitása” gomb"
-},
-{
-"id": "d45010fb6f",
-"at": "2026-11-29T21:12:46+02:00",
-"msg": "Szerződés-kártya: a fájl linkje és az „⬆️ Új” feltöltés egy sorban"
 }
 ];
 const allowed = require('./_auth.js');
