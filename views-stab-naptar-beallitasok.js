@@ -563,7 +563,7 @@ function toDaysOf(o){const L=[],t=o.to||o.from;for(let d=o.from;d&&d<=t&&L.lengt
 function toDaysInit(){const el=$('m-toDaysR'),h=$('m-toDays');if(!el||!h||!window.flatpickr||el._flatpickr)return;
   const cur=()=>h.value.split(',').filter(Boolean);
   const fmt=L=>!L.length?'':L.length===1?new Intl.DateTimeFormat('hu-HU',{year:'numeric',month:'long',day:'numeric',weekday:'long'}).format(new Date(L[0]+'T12:00:00')):(typeof dDaysFmt==='function'?dDaysFmt(L,true):L.join(', '))+' · '+L.length+' nap';
-  const halfF=()=>{const f=$('m-toHalf'),fl=f&&f.closest('.field'),nf=$('m-note')&&$('m-note').closest('.field');if(fl)fl.hidden=cur().length>1;if(nf)nf.classList.toggle('full',cur().length>1);};
+  const halfF=()=>{};
   const fp=flatpickr(el,{mode:'multiple',locale:fpLocale(),dateFormat:'Y-m-d',conjunction:',',altInput:true,altFormat:'Y. F j.',disableMobile:true,closeOnSelect:false,defaultDate:cur(),
     onChange:(sel,str,inst)=>{const L=sel.map(x=>inst.formatDate(x,'Y-m-d')).filter((x,i,A)=>A.indexOf(x)===i).sort();h.value=L.join(',');halfF();setTimeout(show,0);const f=h.form;if(f)f.dispatchEvent(new Event('input',{bubbles:true}));}});
   if(fp.altInput){fp.altInput.className=el.className+' fp-alt';fp.altInput.placeholder=el.placeholder;fp.altInput.setAttribute('aria-label','Napok');}
@@ -574,13 +574,12 @@ function timeoffModal(id){const asCid=ro()&&S.me&&S.me.viewAs?S.me.viewAs.crewId
   openModal(o?'🚫 Elfoglalt vagyok – módosítás':'🚫 Elfoglalt vagyok',`<div class="fields">
     ${mgr?`<div class="field full"><label for="m-toCrew">Munkatárs</label><select class="inp" id="m-toCrew" name="crewId" data-cmb="Kezdj el gépelni a nevet…"><option value=""></option>${people.map(c=>`<option value="${esc(c.id)}"${o&&o.crewId===c.id?' selected':''}>${esc(c.name)}</option>`).join('')}</select></div>`:''}
     <div class="field full"><label for="m-toDaysR">Napok</label><input class="inp" id="m-toDaysR" type="text" readonly placeholder="Kattints a napokra a naptárban – többet is kijelölhetsz"><input type="hidden" name="days" id="m-toDays" value="${esc(o?toDaysOf(o).join(','):'')}"><small class="hint">Egymás utáni és külön álló napokat is kijelölhetsz; újrakattintással kiveheted. Minden összefüggő szakasz külön bejegyzés lesz.</small></div>
-    <div class="field"><label for="m-toHalf">Napszak <span class="muted">(egy napnál)</span></label><select class="inp" id="m-toHalf" name="half" data-cmb="Napszak"><option value="egesz"${o&&o.half?'':' selected'}>Teljes nap</option><option value="de"${o&&o.half==='de'?' selected':''}>Csak délelőtt</option><option value="du"${o&&o.half==='du'?' selected':''}>Csak délután</option></select></div>
-    ${mf('note','Megjegyzés (nem kötelező)',{v:o?o.note:'',max:300,ph:'pl. külföldön leszek'})}</div>`,
+    ${mf('note','Megjegyzés (nem kötelező)',{full:true,v:o?o.note:'',max:300,ph:'pl. külföldön leszek'})}</div>`,
     {left:o?'<button type="button" class="btn outline bad" data-action="timeoff-del" data-id="'+esc(o.id)+'">🗑️ Törlés</button>':'',submitLabel:'Mentés',submit:async fd=>{
       const days=String(fd.get('days')||'').split(',').filter(Boolean).sort();
       if(mgr&&!String(fd.get('crewId')||'')){toast('Válaszd ki a munkatársat.',true);return;}if(!days.length){toast('Válassz ki legalább egy napot.',true);return;}
       const runs=[];days.forEach(d=>{const r=runs[runs.length-1];if(r&&addDays(r.to,1)===d)r.to=d;else runs.push({from:d,to:d});});
-      const base={crewId:mgr?String(fd.get('crewId')||''):asCid,kind:o&&o.kind?o.kind:'egyeb',note:String(fd.get('note')||'').trim()},half=days.length===1?(h=>h==='de'||h==='du'?h:'')(String(fd.get('half')||'')):'';
+      const base={crewId:mgr?String(fd.get('crewId')||''):asCid,kind:o&&o.kind?o.kind:'egyeb',note:String(fd.get('note')||'').trim()},half=days.length===1&&o&&o.half?o.half:'';
       try{let r=null;const clash=[];for(let k=0;k<runs.length;k++){r=await call('timeoffSave',Object.assign({id:k===0&&o?o.id:''},base,runs[k],{half:half}));(r.clash||[]).forEach(x=>clash.indexOf(x)<0&&clash.push(x));}
         S.timeoff=r.timeoff||S.timeoff;closeModal();toast('✓ Mentve'+(runs.length>1?' ('+runs.length+' bejegyzés)':'')+(clash.length&&mgr?' – figyelem, erre az időre be van osztva: '+clash.join(', '):''),!!(clash.length&&mgr));render(true);}
       catch(e){handleErr(e);}}});
