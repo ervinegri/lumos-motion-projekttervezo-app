@@ -409,11 +409,13 @@ ACT['pb-skip']=async btn=>{const ids=String(btn.dataset.ids||'').split(',').filt
   catch(e){Object.assign(b,prev);repaint();handleErr(e);}};
 
 function tigRowsRead(){return [...document.querySelectorAll('#tig-rows .tig-row')].filter(r=>r.querySelector('.tig-on').checked).map(r=>({period:r.querySelector('.tig-per').value.trim(),task:r.querySelector('.tig-task').value.trim(),link:r.querySelector('.tig-link').value.trim(),amount:moneyVal(r.querySelector('.tig-amt').value)||0,pid:r.dataset.pid||''})).filter(r=>r.task);}
+/* előnézet: a benne lévő linkek (pl. a videó) új lapon nyílnak – a keretben a YouTube nem jelenhet meg */
+function tigPrevDoc(h){h=String(h||'');const b='<base target="_blank">';return /<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,m=>m+b):b+h;}
 async function tigPreview(btn){const f=$('mform');if(!f)return;const fd=new FormData(f),client=String(fd.get('client')||''),rows=tigRowsRead();
   if(!client){toast('Válaszd ki a projektet.',true);return;}if(!rows.length){toast('Legalább egy tétel kell.',true);return;}
   btn.disabled=true;btn.textContent='Előnézet…';
   try{const r=await call('tigCreate',{preview:true,client,month:fd.get('tigMonth'),issuer:fd.get('tigIssuer'),date:fd.get('tigDate'),clientAddress:fd.get('tigAddr'),clientTax:fd.get('tigTax'),clientRep:fd.get('tigRep'),rows});
-    const box=$('tig-prev');if(box){box.innerHTML='<div class="tig-prev-h"><b>Előnézet</b> <span class="muted">– így néz ki a PDF; ha minden rendben, „TIG elkészítése”</span></div><iframe class="tig-frame" title="TIG előnézet" sandbox></iframe>';const fr=box.querySelector('iframe');fr.srcdoc=r.html;box.scrollIntoView({block:'nearest',behavior:'smooth'});}}
+    const box=$('tig-prev');if(box){box.innerHTML='<div class="tig-prev-h"><b>Előnézet</b> <span class="muted">– így néz ki a PDF; ha minden rendben, „TIG elkészítése”</span></div><iframe class="tig-frame" title="TIG előnézet" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>';const fr=box.querySelector('iframe');fr.srcdoc=tigPrevDoc(r.html);box.scrollIntoView({block:'nearest',behavior:'smooth'});}}
   catch(e){handleErr(e);}finally{btn.disabled=false;btn.textContent='👁 Előnézet';}}
 /* ===== Teljesítésigazolás (TIG): az ügyfél adott havi munkái egy dokumentumban (PDF a Drive-ba, az ügyfél mappájába) ===== */
 const TIG_MN=['január','február','március','április','május','június','július','augusztus','szeptember','október','november','december'];
