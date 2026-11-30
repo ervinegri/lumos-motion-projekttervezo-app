@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "db7ecbea70",
+"at": "2026-11-30T21:05:01+02:00",
+"msg": "Nem ér rá: „Teljes nap” választható napszakként"
+},
+{
 "id": "a8ba06c1dd",
 "at": "2026-11-30T21:01:21+02:00",
 "msg": "Nem ér rá: az „Új bejegyzés” ablak újra megnyílik (egy megjegyzés kikommentelte a kód többi részét)"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Kereshető legördülő: üres mezőnél nincs előre kijelölt elem – az Enter nem választja csendben az elsőt (pl. Előfoglalt projekt rossz párosítás)"
 },
 {
-"id": "0fce1eb7d2",
-"at": "2026-11-30T18:45:40+02:00",
-"msg": "Munkatárs-kártya javítás: a név nem szűkül betűoszloppá; a meghívás-jelző/gombok ha nem férnek, a név alá törnek"
-},
-{
-"id": "91e53ce78b",
-"at": "2026-11-30T16:44:45Z",
+"id": "8be3a650fa",
+"at": "2026-11-30T16:45:52Z",
 "msg": "Változásnapló frissítése"
 }
 ];
