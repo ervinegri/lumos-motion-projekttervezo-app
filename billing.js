@@ -252,7 +252,10 @@ const tigMailFields=(x,file)=>`${mf('mto','Címzett',{full:true,v:x.to,ph:'nev@c
     <div class="field full tm-save"><label><input type="checkbox" name="saveCl"> Mentés sablonként <b class="tm-cl">${esc(x.v.ugyfel)}</b> ügyfélhez (címzettek, másolat, szöveg)</label><label><input type="checkbox" name="saveDef"> Mentés alapsablonként minden ügyfélhez</label>
       <small class="hint" style="margin:2px 0 0">${x.own?'✓ Ennek az ügyfélnek saját sablonja van. ':''}A sablonban a nevek helyett helyőrzők kerülnek mentésre: {nev}, {ugyfel}, {honap}, {osszeg}, {tetelek}.</small></div>
     <p class="hint field full" style="margin:0">📎 Csatolva: <b>${esc(file||'a TIG PDF-je')}</b></p>`;
-const tigSigLoad=()=>(S._mySig!=null?Promise.resolve(S._mySig):call('mySignature').then(r=>(S._mySig=(r&&r.html)||'')).catch(()=>(S._mySig=''))).then(h=>document.querySelectorAll('.tig-sig').forEach(g=>{g.innerHTML=h||'';}));
+/* a levél szövegmezője pontosan akkora, mint a szöveg – az aláírás közvetlenül alatta, ahogy a levélben */
+const tigTaFit=()=>document.querySelectorAll('textarea.tig-mtext').forEach(t=>{if(!t.offsetParent)return;t.style.height='0px';t.style.height=Math.max(60,t.scrollHeight+2)+'px';});
+document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('tig-mtext'))tigTaFit();});
+const tigSigLoad=()=>(S._mySig!=null?Promise.resolve(S._mySig):call('mySignature').then(r=>(S._mySig=(r&&r.html)||'')).catch(()=>(S._mySig=''))).then(h=>{document.querySelectorAll('.tig-sig').forEach(g=>{g.innerHTML=h||'';});tigTaFit();});
 const tigMailRead=fd=>({to:String(fd.get('mto')||'').trim(),cc:String(fd.get('mcc')||'').trim(),subject:String(fd.get('msubj')||'').trim(),text:String(fd.get('mtext')||'')});
 function tigMailModal(id){const t=tigList().find(x=>x.id===id);if(!t){toast('A TIG még nem töltődött be – frissíts.',true);return;}
   let rows=[];try{rows=JSON.parse(t.rows||'[]');}catch(e){}const x=tigMailCtx(t.client,t.month,rows,t.total);
@@ -477,7 +480,7 @@ function tigFill(){const c=($('m-tigClient')||{}).value;if(!c)return tigSum();co
 /* a TIG-ablak levélrésze: ügyfélváltáskor újra kitöltjük; tétel- / összegváltozáskor a tárgy és a szöveg frissül, amíg kézzel nem írtad át */
 function tigMailRefresh(full){const box=$('tig-mail'),c=($('m-tigClient')||{}).value;if(!box||!c)return;const m=($('m-tigMonth')||{}).value,rows=tigRowsRead(),tot=rows.reduce((a,r)=>a+(num(r.amount)||0),0),x=tigMailCtx(c,m,rows,tot);
   if(full||box.dataset.cl!==c){box.dataset.cl=c;box.innerHTML=tigMailFields(x);tigSigLoad();return;}
-  const sj=$('m-msubj'),tx=$('m-mtext');if(sj&&!sj.dataset.touched)sj.value=tigTpl(x.tpl.subject,x.v);if(tx&&!tx.dataset.touched)tx.value=tigTpl(x.tpl.text,x.v);}
+  const sj=$('m-msubj'),tx=$('m-mtext');if(sj&&!sj.dataset.touched)sj.value=tigTpl(x.tpl.subject,x.v);if(tx&&!tx.dataset.touched){tx.value=tigTpl(x.tpl.text,x.v);tigTaFit();}}
 document.addEventListener('input',e=>{const t=e.target;if(t&&(t.id==='m-msubj'||t.id==='m-mtext')&&t.closest('#tig-mail'))t.dataset.touched='1';if(t&&t.closest&&t.closest('#tig-rows')){tigMailRefresh();tigAutoPrev();}});
 function tigSum(){tigMailRefresh();tigAutoPrev();const el=$('tig-sum');if(!el)return;const s=[...document.querySelectorAll('#tig-rows .tig-row')].filter(r=>r.querySelector('.tig-on').checked).reduce((a,r)=>a+(moneyVal(r.querySelector('.tig-amt').value)||0),0);el.innerHTML=`Díjazás összesen: <b>${ftFmt(s)}</b> + ÁFA`;}
 document.addEventListener('change',e=>{const id=e.target.id;if(id==='m-tigProj'){const p=projById(e.target.value),c=$('m-tigClient'),m=$('m-tigMonth'),box=$('tig-rows');if(!p||!c||!m)return;
