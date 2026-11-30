@@ -4164,13 +4164,14 @@ html body .pt-today-row td>span{justify-content:center}html body .pt-today-row t
 html body .pt-today-row td>span.pt-fit{position:sticky;left:0;box-sizing:border-box}
 /* jóváhagyott vágás sávja: egyszínű zöld, a forgatás színéből induló átmenet nélkül (sötét nézetben is) */
 html body .tl-row .tl-track .cal-chip.p.cut.tl-bar.tl-cut.tl-joined.cut-ok.cut-ok.cut-ok.cut-ok.cut-ok,html body .cal-chip.p.cut.tl-joined.cut-ok.cut-ok.cut-ok.cut-ok.cut-ok{background:#cdeedd!important;background-image:none!important}
-/* fekvő telefon, projektlista: egységes sorok – a két cella egy darab (nincs rés, egyforma magasság, közös háttér),
-   jobb oldalt az állapot és alatta a videók száma, jobbra igazítva, függőlegesen középen */
+/* fekvő telefon, projektlista: egységes, egyforma vastag sorok – a két cella egy darab (nincs rés, közös háttér),
+   jobb oldalt egy sorban az állapot és a videók száma, jobbra igazítva, függőlegesen középen */
 @media (orientation:landscape) and (max-height:560px){
  html body #view tr.pt-row{align-items:stretch!important;gap:0!important}
  html body #view tr.pt-row>td.pt-proj{padding-right:10px!important}
  html body #view tr.pt-row>td.pt-status{display:flex!important;align-items:center;justify-content:flex-end;padding-right:12px!important}
- html body #view tr.pt-row td.pt-status .pt-pills{flex-direction:column!important;flex-wrap:nowrap!important;align-items:flex-end!important;justify-content:center!important;gap:4px!important;width:100%}
- html body #view tr.pt-row td.pt-status .pt-vids{justify-content:flex-end!important;margin:0!important}
- html body #view tr.pt-row td.pt-status .pt-vids>summary,html body #view tr.pt-row td.pt-status .pt-vids>*{justify-content:flex-end}
+ html body #view tr.pt-row td.pt-status .pt-pills{flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;width:100%}
+ html body #view tr.pt-row td.pt-status .pt-vids{display:inline-flex!important;flex:0 0 auto;align-items:center;margin:0!important;white-space:nowrap!important;width:auto!important}
+ html body #view tr.pt-row td.pt-status .pt-vtog{display:inline-flex!important;align-items:center;gap:4px;white-space:nowrap!important;padding:0!important;margin:0!important;min-height:0!important}
+ html body #view tr.pt-row td.pt-status .pt-vtog *{white-space:nowrap!important}
 }
