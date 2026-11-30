@@ -5,20 +5,28 @@
    az utolsó szerepkör (lekerül a projektről) → a Megrendelő lemondása (keretszerződés 2.7.: 7 napon belül a díj 50%-a jár) */
 const posArt_=w=>/^[aáeéiíoóöőuúüű]/i.test(String(w||'').trim())?'az':'a';
 function rolesOfCrew_(d,id){return [d.lead===id?'Projektvezető':''].concat((d.crew||[]).filter(a=>a.crewId===id).map(a=>a.role)).filter((x,i,l)=>x&&l.indexOf(x)===i);}
+/* kiküldés előtti levél-előnézet (ugyanaz a levél, ami kimegy): fejléc + a levél a saját keretében */
+function mailPrevShow(box,r){if(!box)return;if(!r){box.innerHTML='';return;}
+  box.innerHTML=`<div class="inv-prev"><div class="inv-h"><div><span>Címzett:</span> ${esc(r.to||'')}${r.noMail?' <b style="color:var(--bad)">– nincs e-mail-címe, nem kap levelet</b>':''}</div><div><span>Tárgy:</span> <b>${esc(r.subject||'')}</b></div></div></div>`;
+  const f=document.createElement('iframe');f.className='mail-frame';f.style.minHeight='220px';f.title='A kiküldendő levél';f.setAttribute('sandbox','allow-same-origin');f.srcdoc='<!DOCTYPE html><meta charset="utf-8"><body style="margin:0;padding:12px;font-family:Arial,sans-serif">'+String(r.html||'')+'</body>';
+  f.onload=()=>{try{f.style.height=Math.min(520,f.contentDocument.body.scrollHeight+30)+'px';}catch(e){}};box.querySelector('.inv-prev').appendChild(f);}
+async function posPrevLoad(args){const box=$('posPrev');if(!box)return;box.innerHTML='<p class="hint">Előnézet betöltése…</p>';try{const r=await call('crewPosNotify',Object.assign({},args,{preview:1}));if($('posPrev')===box)mailPrevShow(box,r);}catch(e){box.innerHTML='<p class="hint">Az előnézet most nem tölthető be.</p>';}}
 function acceptedPosGate_(id,removed,proceed){const d=S.draft,iv=d&&d.invites&&d.invites[id];
   if(!iv||iv.st!=='yes'||iv.via==='self'){proceed();return;}
   const c=crewById(id),name=c&&c.name||'A munkatárs',first=huFirst(name)||name,all=rolesOfCrew_(d,id),kept=all.filter(r=>!removed.includes(r)),lc=a=>a.map(r=>String(r).toLowerCase()),rmT=lc(removed).join(' és ');
   if(kept.length){const line=`Módosult a beosztásod: ${posArt_(rmT)} ${rmT} szerepkör lekerült, ${posArt_(lc(kept)[0])} ${lc(kept).join(' és ')} marad.`;
-    openModal('Szerepkör levétele',`<p style="margin:0 0 10px"><b>${esc(name)}</b> már elfogadta a meghívást. Ha leveszed ${posArt_(rmT)} <b>${esc(rmT)}</b> szerepkört, erről automatikus e-mailt kap:</p><div class="banner" style="margin:0"><p>„${esc(line)}”</p></div>`,
-      {submitLabel:'Levétel és értesítés',cancelLabel:'Mégse',noDraft:true,submit:async()=>{closeModal();proceed();if(S.dirty)saveDraft();try{await call('crewPosNotify',{projectId:d.id,crewId:id,removed,kept});toast(first+' e-mailt kapott a módosításról');}catch(e){handleErr(e);}}});return;}
+    openModal('Szerepkör levétele',`<p style="margin:0 0 10px"><b>${esc(name)}</b> már elfogadta a meghívást. Ha leveszed ${posArt_(rmT)} <b>${esc(rmT)}</b> szerepkört, erről ezt az automatikus e-mailt kapja:</p><div id="posPrev"></div>`,
+      {submitLabel:'Levétel és értesítés',cancelLabel:'Mégse',noDraft:true,submit:async()=>{closeModal();proceed();if(S.dirty)saveDraft();try{await call('crewPosNotify',{projectId:d.id,crewId:id,removed,kept});toast(first+' e-mailt kapott a módosításról');}catch(e){handleErr(e);}}});posPrevLoad({projectId:d.id,crewId:id,removed,kept});return;}
   const busy=(S.projects||[]).find(q=>q.id!==d.id&&q.status!=='lemondva'&&validISO(d.date)&&(q.date===d.date||(q.eventDays||[]).includes(d.date))&&(q.lead===id||(q.crew||[]).some(a=>a.crewId===id)));   /* aznap máshol dolgozik → nem esik el munkától */
   const days=validISO(d.date)?diffDays(todayISO(),d.date):99,f=(d.fees||[]).find(x=>x.crewId===id),fee=f?num(f.amount):0,late=days>=0&&days<=7,half=Math.round(fee/2);
   openModal('⚠️ Lekerül a projektről',`<p style="margin:0 0 10px"><b>${esc(name)}</b> már elfogadta a meghívást. Ha leveszed az utolsó szerepkörét is, lekerül a projektről – ez a mi részünkről a projekt lemondásának számít.</p>
     <div class="banner${late?' warn':''}" style="margin:0 0 10px"><p>${late?`A projekt <b>${days?days+' nap múlva':'ma'}</b> kezdődik. A keretszerződés 2.7. pontja szerint ilyenkor <b>a díja 50%-a${fee?' ('+huf(half)+', nettó)':''} kártalanításként jár neki</b> – ezt mi fizetjük neki, nem büntetés.${fee?`<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:600"><input type="checkbox" name="lateFee"${busy?'':' checked'}> Kifizetjük neki a ${huf(half)} lemondási díjat (a projekt költségei közé kerül)</label>${busy?`<span class="hint" style="display:block;margin-top:4px">Aznap másik projekten dolgozik (${esc(busy.name||'')}) – nem esik el munkától, ezért alapból nem fizetjük.</span>`:''}`:''}`:`A projekt ${days} nap múlva kezdődik – 7 napnál korábbi lemondásnál nem jár lemondási díj.`}</p></div>
-    <p class="hint" style="margin:0">${esc(first)} automatikus e-mailt kap arról, hogy mégsem lesz rá szükség a projekten.</p>`,
+    <p class="hint" style="margin:0 0 4px">${esc(first)} ezt a levelet kapja:</p><div id="posPrev"></div>`,
     {submitLabel:'Levétel és értesítés',danger:true,cancelLabel:'Mégse',noDraft:true,submit:async fd=>{const pay=late&&half&&!!(fd&&fd.get('lateFee'));closeModal();proceed();
       if(pay)setDraft({fees:(S.draft.fees||[]).concat([{kind:'fixed',name:name+' – lemondási díj (keretszerződés 2.7.)',amount:half,rent:''}])});
-      if(S.dirty)saveDraft();try{await call('crewPosNotify',{projectId:d.id,crewId:id,removed:all,kept:[],all:true,fee:pay?half:0});toast(first+' e-mailt kapott – lekerült a projektről');}catch(e){handleErr(e);}}});}
+      if(S.dirty)saveDraft();try{await call('crewPosNotify',{projectId:d.id,crewId:id,removed:all,kept:[],all:true,fee:pay?half:0});toast(first+' e-mailt kapott – lekerült a projektről');}catch(e){handleErr(e);}}});
+  {const pa=()=>({projectId:d.id,crewId:id,removed:all,kept:[],all:true,fee:late&&half&&document.querySelector('#modalRoot input[name=lateFee]:checked')?half:0});posPrevLoad(pa());
+    const cb=document.querySelector('#modalRoot input[name=lateFee]');if(cb)cb.addEventListener('change',()=>posPrevLoad(pa()));}   /* a pipa átállításakor a levél is frissül (díjjal / díj nélkül) */}
 function crewAcceptedLock_(id) {
   const d=S.draft, iv=d&&d.invites&&d.invites[id];
   if (!iv||iv.st!=='yes'||iv.via==='self') return false;   /* saját beosztás: szabadon módosítható */

@@ -1332,8 +1332,9 @@ function inviteDue_(p, atMs) {
     all: az utolsó szerepkör is lekerült (a Megrendelő lemondása – keretszerződés 2.7.; fee: a 7 napon belül járó díjrész). */
 function crewPosNotify_(u, a) {
   const pid = str_(a && a.projectId, 64), cid = str_(a && a.crewId, 64), L = v => (Array.isArray(v) ? v : []).map(x => str_(x, 40)).filter(Boolean).slice(0, 10);
-  const removed = L(a && a.removed), kept = L(a && a.kept), all = !!(a && a.all) || !kept.length, fee = Math.max(0, Math.round(Number(a && a.fee) || 0)); let p;
-  withLock_(() => { const sh = sheetFor_('projects'), r = findRow_(sh, pid); if (!r) throw new Error('A projekt nem található.'); p = readRow_('projects', sh, r);
+  const removed = L(a && a.removed), kept = L(a && a.kept), all = !!(a && a.all) || !kept.length, fee = Math.max(0, Math.round(Number(a && a.fee) || 0)), pv = !!(a && a.preview); let p;
+  if (pv) { p = readAll_('projects').find(x => x.id === pid); if (!p) throw new Error('A projekt nem található.'); }   /* előnézet: semmit nem módosít, nem küld */
+  else withLock_(() => { const sh = sheetFor_('projects'), r = findRow_(sh, pid); if (!r) throw new Error('A projekt nem található.'); p = readRow_('projects', sh, r);
     const inv = parseInvites_(p.invites); if (!inv[cid]) return;
     if (all) inv[cid] = Object.assign(inv[cid], { st: 'no', via: 'levéve', ans: now_() }); else inv[cid].roles = kept;
     p.invites = JSON.stringify(inv); putRow_('projects', sh, p, r); dataBump_(); dbFlush_(); });
@@ -1341,9 +1342,11 @@ function crewPosNotify_(u, a) {
   const art = w => /^[aáeéiíoóöőuúüű]/i.test(String(w || '')) ? 'az' : 'a', lc = l => l.map(x => x.toLowerCase()).join(' és ');
   const line = all ? 'Mégsem lesz szükség a közreműködésedre ezen a projekten.' + (fee ? ' A keretszerződés 2.7. pontja szerint a díjad 50%-át (' + fee.toLocaleString('hu-HU') + ' Ft) kifizetjük.' : '')
     : 'Módosult a beosztásod: ' + art(lc(removed)) + ' ' + lc(removed) + ' szerepkör lekerült, ' + art(lc(kept)) + ' ' + lc(kept) + ' marad.';
-  let mail = false;
-  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { try { mail = gmailSend_(em, (all ? 'Lekerültél a projektről: ' : 'Módosult a beosztásod: ') + p.name, 'Kedves ' + first + '!\n\n' + line + (p.date ? '\n\n📅 ' + preHuDate_(p.date) : '') + '\n\n' + appUrl_() + '#p=' + pid,
-      { htmlBody: mailCard_(first, escapeHtml_(line), p.date ? '📅 ' + preHuDate_(p.date) : '', appUrl_() + (all ? '' : '#p=' + pid), all ? 'Projekttervező' : 'Projekt megnyitása'), name: 'Lumos Motion Projekttervező' }, 'assign'); } catch (e) { Logger.log('Szerepkör-értesítés hiba: ' + e); } }
+  let mail = false; const subj = (all ? 'Lekerültél a projektről: ' : 'Módosult a beosztásod: ') + p.name,
+    html = mailCard_(first, escapeHtml_(line), p.date ? '📅 ' + preHuDate_(p.date) : '', appUrl_() + (all ? '' : '#p=' + pid), all ? 'Projekttervező' : 'Projekt megnyitása');
+  if (pv) return { to: c.name ? c.name + (em ? ' <' + em + '>' : '') : em, noMail: !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em), subject: subj, html: html };
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { try { mail = gmailSend_(em, subj, 'Kedves ' + first + '!\n\n' + line + (p.date ? '\n\n📅 ' + preHuDate_(p.date) : '') + '\n\n' + appUrl_() + '#p=' + pid,
+      { htmlBody: html, name: 'Lumos Motion Projekttervező' }, 'assign'); } catch (e) { Logger.log('Szerepkör-értesítés hiba: ' + e); } }
   logEvent_(u, all ? 'Szakember levéve a projektről' : 'Szerepkör levéve', p.name, (c.name || cid) + ' · ' + removed.join(', ') + (fee ? ' · lemondási díj: ' + fee : ''));
   return { mail: mail };
 }
