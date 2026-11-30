@@ -312,6 +312,29 @@ function szManual_(u, a) {
   logEvent_(u, 'Számlázás', row.buyer, 'Kézi bizonylat rögzítve: ' + no + (row.issuer === 'ev' ? ' (Egri Ervin E.V.)' : ''));
   return Object.assign(finData_(), { invoice: row, mail: szLinkMail_(u, a, row, a.b64 && /pdf/i.test(String(a.mime || 'application/pdf')) ? String(a.b64) : null) });
 }
+/** Egri Ervin E.V. – a már kifizetett számlák banki igazolásainak automatikus összegyűjtése (önjavítás):
+ *  a Drive-ban keresi azt a PDF-et (pl. az OTP „transaction….pdf” értesítőjét), amelynek közleményében a számla sorszáma szerepel,
+ *  és átmásolja az ügyfél „Számlák / év / Banki igazolások” mappájába; a másolat linkje a számla igazolása lesz.
+ *  Az eredeti fájl a helyén marad. Egy hívás legfeljebb 10 számlát dolgoz fel. */
+function szProofAuto_(u) {
+  const todo = readAll_('finInvoice').filter(x => x.issuer === 'ev' && !x.payProof && x.no && Number(x.invPaid) > 0 && x.projectId).slice(0, 10);
+  const done = [], miss = [];
+  todo.forEach(x => {
+    try {
+      const no = String(x.no).replace(/["'\\]/g, ''), it = DriveApp.searchFiles('fullText contains "' + no + '" and mimeType = "application/pdf" and trashed = false');
+      let src = null; while (it.hasNext()) { const f = it.next(); if (/fizetési igazolás/i.test(f.getName())) continue; if (!src || /^transaction/i.test(f.getName())) src = f; }
+      if (!src) { miss.push(x.no); return; }
+      const p0 = readRow_('projects', sheetFor_('projects'), findRow_(sheetFor_('projects'), x.projectId)), cf = p0 && p0.client ? clientFolder_(p0.client) : null;
+      if (!cf) { miss.push(x.no); return; }
+      const folder = folderPath_(cf, 'Számlák/' + String(x.paidAt || x.date || today_()).slice(0, 4) + '/Banki igazolások', {});
+      const cp = src.makeCopy(uniqueName_(folder, String(x.no).replace(/[\\/:*?"<>|]+/g, '-') + ' – fizetési igazolás.pdf'), folder);
+      withLock_(() => { const sh = sheetFor_('finInvoice'), row = findRow_(sh, x.id); if (!row) return; const r = readRow_('finInvoice', sh, row); if (r.payProof) return; r.payProof = cp.getUrl(); putRow_('finInvoice', sh, r, row); dbFlush_(); });
+      done.push(x.no);
+    } catch (e) { miss.push(x.no); }
+  });
+  if (done.length) logEvent_(u, 'Számlázás', 'Egri Ervin E.V.', 'Banki igazolások csatolva: ' + done.join(', '));
+  return Object.assign(finData_(), { proofDone: done, proofMiss: miss });
+}
 /** Több meglévő számla hozzárendelése egyszerre (import): a: {items:[{projectId|incomeId, projectIds, no, kind}]} – kb. 20 mp-ig dolgozik, a többit a felület újra elküldi. */
 function szLinkBatch_(u, a) {
   const items = (Array.isArray(a && a.items) ? a.items : []).slice(0, 60), started = Date.now(), have = {}, rows = [], done = [], errors = [];

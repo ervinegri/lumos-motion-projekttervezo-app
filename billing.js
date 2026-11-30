@@ -217,8 +217,11 @@ function tigRepliesLoad(force){if(!billOn()||(S._tigRep&&!force)||S._tigRepBusy)
   call('tigReplies',{}).then(r=>{S._tigRep=r||{};S._tigRepBusy=0;if(Object.keys(S._tigRep).length&&(S.tab==='szerzodes'||S.projectId))render(true);}).catch(()=>{S._tigRepBusy=0;S._tigRep={};});}
 const tigReplyHtml=t=>{const r=S._tigRep&&S._tigRep[t.id];if(!r||t.status!=='kikuldve')return '';
   return `<div class="tig-reply${r.approve?' ok':''}" data-tip="${esc(r.from+' · '+r.at+'\n'+r.text)}">📩 <b>Válasz érkezett</b> <span class="muted">${esc(r.from)} · ${esc(String(r.at).slice(5,10).replace('-','.'))}.</span><div class="tig-rq">„${esc(r.text.slice(0,140))}${r.text.length>140?'…':''}”</div>${r.approve?`<button class="btn primary small" type="button" data-action="tig-approve" data-id="${esc(t.id)}">✓ Jóváhagyottnak jelölöm</button>`:''}</div>`;};
+/* Egri Ervin E.V.: a kifizetett, igazolás nélküli számlákhoz a háttér megkeresi a Drive-ban a banki igazolást (közlemény = számlaszám) – munkamenetenként egyszer */
+function szProofAutoRun(){if(S._proofAuto||!S.fin||!billOn())return;if(!((S.fin.invoices)||[]).some(x=>x.issuer==='ev'&&!x.payProof&&num(x.invPaid)>0&&x.projectId))return;S._proofAuto=1;
+  call('szProofAuto',{}).then(d=>{finApply(d);if(d&&d.proofDone&&d.proofDone.length){toast('🏦 Banki igazolás csatolva: '+d.proofDone.join(', '));render(true);}}).catch(()=>{});}
 function viewBilling(){
-  setTimeout(()=>tigRepliesLoad(),0);
+  setTimeout(()=>tigRepliesLoad(),0);setTimeout(szProofAutoRun,0);
   if(typeof szIdxEnsure==='function')setTimeout(szIdxEnsure,0);   // a számlajegyzék előtöltése a háttérben (gyors cégnév-kereséshez)
   if(!billOn())return `<div class="panel">${empty('Ez a fül a háttérkód frissítése után érhető el.')}</div>`;
   if(!S.fin)return finLoadingView();
