@@ -4444,16 +4444,28 @@ html body .stage[data-v="atadva"] .t-row .stage-site{white-space:nowrap}
 html body .stage[data-v="atadva"] .t-row{flex-wrap:nowrap!important;gap:6px!important;padding-right:40px}
 html body .stage[data-v="atadva"] .t-row .stage-site{padding:4px 9px!important;font-size:13px!important;margin:0!important}
 /* videók közti lapozó: visszafogott (világos, vékony keret, mint a verzióváltó) */
-html body #mform .vv-cm>.vv-nav.vv-nav-cm{background:#fff!important;color:#1f2a33!important;border:1px solid var(--line,#dfe4e9);box-shadow:none!important;padding:2px!important;gap:2px!important}
-html body #mform .vv-cm>.vv-nav.vv-nav-cm .vv-nb{width:26px;height:26px;background:transparent;color:#4a5560}
-html body #mform .vv-cm>.vv-nav.vv-nav-cm .vv-nb svg{width:13px;height:13px}
-html body #mform .vv-cm>.vv-nav.vv-nav-cm .vv-nb:hover:not(:disabled){background:#eef1f4;color:#1f2a33;transform:none}
-html body #mform .vv-cm>.vv-nav.vv-nav-cm .vv-nc{min-width:44px;gap:2px}
-html body #mform .vv-cm>.vv-nav.vv-nav-cm .vv-nc>b{color:#1f2a33;font-size:13px;font-weight:700}
-html body #mform .vv-cm>.vv-nav.vv-nav-cm .vv-dots i{width:4px;height:4px;background:#cfd6dc}
-html body #mform .vv-cm>.vv-nav.vv-nav-cm .vv-dots i.on{background:#7b8790;width:9px}
-html body #mform .vv-cm>.vv-nav.vv-nav-cm .vv-prog{background:#e3e7eb}html body #mform .vv-cm>.vv-nav.vv-nav-cm .vv-prog i{background:#7b8790}
+html body #mform .vv-cm .vv-nav.vv-nav-cm{background:#fff!important;color:#1f2a33!important;border:1px solid var(--line,#dfe4e9);box-shadow:none!important;padding:2px!important;gap:2px!important}
+html body #mform .vv-cm .vv-nav.vv-nav-cm .vv-nb{width:26px;height:26px;background:transparent;color:#4a5560}
+html body #mform .vv-cm .vv-nav.vv-nav-cm .vv-nb svg{width:13px;height:13px}
+html body #mform .vv-cm .vv-nav.vv-nav-cm .vv-nb:hover:not(:disabled){background:#eef1f4;color:#1f2a33;transform:none}
+html body #mform .vv-cm .vv-nav.vv-nav-cm .vv-nc{min-width:44px;gap:2px}
+html body #mform .vv-cm .vv-nav.vv-nav-cm .vv-nc>b{color:#1f2a33;font-size:13px;font-weight:700}
+html body #mform .vv-cm .vv-nav.vv-nav-cm .vv-dots i{width:4px;height:4px;background:#cfd6dc}
+html body #mform .vv-cm .vv-nav.vv-nav-cm .vv-dots i.on{background:#7b8790;width:9px}
+html body #mform .vv-cm .vv-nav.vv-nav-cm .vv-prog{background:#e3e7eb}html body #mform .vv-cm .vv-nav.vv-nav-cm .vv-prog i{background:#7b8790}
 /* lapozó a verzióváltó sorában, mellette */
 html body #mform .vv-cm-top1>.vv-nav.vv-nav-in{position:static!important;margin:0 0 0 12px!important;flex:none}
 html body #mform .vv-cm-top1:has(>.vv-nav){display:flex!important;align-items:center}
 html body #mform .mhead>.vv-all{margin-left:12px;flex:none}
+
+/* a lapozó a verzióváltó sorában: mindig ugyanakkora, nem tolja el a sort (nem ugrik) */
+html body #mform .vv-cm .vv-nav.vv-nav-cm{display:inline-flex!important;align-items:center;height:32px;box-sizing:border-box;border-radius:999px;position:static!important;white-space:nowrap}
+html body #mform .vv-cm .vv-nav.vv-nav-cm .vv-nb{border:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;padding:0;cursor:pointer}
+html body #mform .vv-cm .vv-nav.vv-nav-cm .vv-nb:disabled{opacity:.3;cursor:default}
+html body #mform .vv-cm .vv-nav.vv-nav-cm .vv-nc{display:inline-flex;flex-direction:column;align-items:center}
+html body #mform .vv-cm .vv-nav.vv-nav-cm .vv-nc>b small{color:#7b8790;font-weight:600}
+html body #mform .vv-cm .vv-nav.vv-nav-cm .vv-dots{display:inline-flex;gap:3px}
+html body #mform .vv-cm .vv-nav.vv-nav-cm .vv-dots i{border-radius:2px;display:block}
+/* a verzióváltó + lapozó sora görgetéskor is fent marad a hozzászólás-oszlopban */
+@media (min-width:1100px){html body #modalRoot #mform.m-video .vv-cm .vv-cm-top1:has(.vv-nav){position:sticky!important;top:0!important;z-index:6!important;background:#fff!important;padding-top:2px!important;padding-bottom:6px!important}}
+html.dark body #modalRoot #mform.m-video .vv-cm .vv-cm-top1:has(.vv-nav){background:var(--surface,#1b1f27)!important}
