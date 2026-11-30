@@ -120,7 +120,7 @@ function gearNeed(p,cid){if(!p||!cid||editOnly(p))return '';const rl=(p.crew||[]
 const roomVidCams=r=>ROOM_CAMS.filter(c=>c.k!=='er_slides'&&num(r[c.k])>0);   /* videót rögzítő kameraszögek (a diák nem videófelvétel) */
 const recPostNeed=p=>postN(p)>0||num(p.er_summary)>0||num(p.er_clips)>0;   /* előadásokból készülő utómunka */
 const roomOps=r=>roomCams(r).length?1:0;
-const camOwner=(p,rid,k,j)=>(slotOwners(p,rid+'_op')||[])[0]||'';   // a kamera gazdája: a 2.+ közelinél a saját operatőre, egyébként a terem operatőre   // egy operatőr egy termet visz, akárhány kamera van
+const camOwner=(p,rid,k,j)=>fieldOwners(p,rid+'_'+k)[0]||(slotOwners(p,rid+'_op')||[])[0]||'';   /* ha egy kameraszögnek saját operatőre van (pl. az eszközt kézzel neki adták), az övé */   // a kamera gazdája: a 2.+ közelinél a saját operatőre, egyébként a terem operatőre   // egy operatőr egy termet visz, akárhány kamera van
 /* Egy beosztás-kulcs gazdái; a terem operatőreinél (<teremId>_op) a korábbi kameránkénti és régi (összesített) beosztások is számítanak */
 function slotOwners(p,k){const m=/^(r[a-z0-9]+)_op$/.exec(k);if(!m)return fieldOwners(p,k);
   let ids=fieldOwners(p,k).concat(...ROOM_CAMS.map(c=>fieldOwners(p,m[1]+'_'+c.k)));

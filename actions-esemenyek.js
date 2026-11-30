@@ -561,7 +561,11 @@ document.addEventListener('change',e=>{
   if(t.dataset.eqAuto!==undefined&&d){const id=t.value;if(!id)return;const key=t.dataset.eqAuto,equipment=clone(d.equipment||[]);
     let moved=false;if(key){const ui=equipment.findIndex(e=>e.itemId===id&&!e.crewId&&num(e.qty)>0);if(ui>=0){moved=true;equipment[ui].qty=num(equipment[ui].qty)-1;if(equipment[ui].qty<=0)equipment.splice(ui,1);}}   // a senkihez nem rendelt darab kerül hozzá (nem foglal újat)
     const ex=equipment.find(e=>e.itemId===id&&(e.crewId||'')===key);
-    if(ex)ex.qty=num(ex.qty)+1;else equipment.push({itemId:id,qty:1,crewId:key});setDraft({equipment});if(moved){const it=itemById(id),c=crewById(key);toast((it?it.name:'Eszköz')+' → '+(c?c.name:'')+' (a senkihez nem rendeltek közül)');}return;}
+    const et=key?eqSlotClaim(d,id,key):null;
+    if(et&&!moved){/* terem kameraszögén lévő eszköz: nem foglalunk új darabot, hanem átkerül az új emberhez (a szöggel együtt) */
+      const prev=equipment.find(e=>e.itemId===id&&(e.crewId||'')!==key);if(prev){const pc=prev.crewId;if(num(prev.qty)>1)prev.qty=num(prev.qty)-1;else equipment.splice(equipment.indexOf(prev),1);
+        if(ex)ex.qty=num(ex.qty)+1;else equipment.push({itemId:id,qty:1,crewId:key});setDraft({equipment,editTasks:et});const it=itemById(id),c=crewById(key),o=crewById(pc);toast((it?it.name:'Eszköz')+' → '+(c?c.name:'')+(o?' (eddig '+o.name+' vitte – a Szolgáltatásoknál is átírva)':''));return;}}
+    if(ex)ex.qty=num(ex.qty)+1;else equipment.push({itemId:id,qty:1,crewId:key});setDraft(et?{equipment,editTasks:et}:{equipment});if(moved){const it=itemById(id),c=crewById(key);toast((it?it.name:'Eszköz')+' → '+(c?c.name:'')+' (a senkihez nem rendeltek közül)');}return;}
   if(t.id==='add-eq-item'){S.addEq.item=t.value;return;}
   if(t.id==='crew-role-filter'){S.cf.role=t.value;render(true);return;}
   if(t.id==='inv-cat'){S.inf.cat=t.value;render(true);return;}

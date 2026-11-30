@@ -26,6 +26,10 @@ document.addEventListener('change',e=>{if(e.target.id!=='lead-pick'||!S.draft||!
 /* editTasks összeállítása: a vágók mostani (akár kimondatlan) utómunkái + a terepi kiosztások (f_ kulcsok) megmaradnak */
 function etWithField(d){const et0=editTasksOf(d),et={};Object.keys(et0).forEach(id=>{const f=(et0[id]||[]).filter(k=>/^f_/.test(k));if(f.length)et[id]=f.slice();});
   cutterIds(d).forEach(id=>{et[id]=(et[id]||[]).concat(taskKeysOf(d,id));});return et;}
+/* Eszköz kézi átadása (hozzárendelés / áthúzás): ha az eszköz egy terem kameraszögén van, a szög operatőre az új gazda lesz –
+   így a Szolgáltatások rész is frissül, és az eszköz nem ugrik vissza a terem operatőréhez (Ervin, 2026-11-30). Visszaadja a módosított feladat-listát (vagy null). */
+function eqSlotClaim(d,itemId,to){if(!d||!itemId)return null;const keys=[];recRoomsOf(d).forEach(r=>Object.keys(ROOM_EQ).forEach(k=>{if(roomEq(r,k).concat(roomLens(r,k)).includes(itemId))keys.push(r.id+'_'+k);}));if(!keys.length)return null;
+  const et=etWithField(d);let ch=false;keys.forEach(key=>{const f='f_'+key;Object.keys(et).forEach(id=>{if(id!==to&&(et[id]||[]).includes(f)){et[id]=et[id].filter(x=>x!==f);ch=true;}});if(to&&!(et[to]||[]).includes(f)){(et[to]=et[to]||[]).push(f);ch=true;}});return ch?et:null;}
 /* Terepi feladat kiosztása az összesítőben: a munkatárs a szereppel a stábba is bekerül; újra kiválasztva lekerül a feladatról */
 document.addEventListener('change',e=>{const t=e.target,d=S.draft;if(!t.dataset||t.dataset.osField===undefined||!d||ro()||projLocked())return;const k=t.dataset.osField,role=opRoleFor(k,t.dataset.role),id=t.value;if(!id)return;
   const et=etWithField(d),crew=clone(d.crew||[]),c=crewById(id),has=(et[id]||[]).includes('f_'+k);
@@ -164,7 +168,7 @@ ACT['crew-revert']=()=>{const d=S.draft,f=d&&d.crewFinal;if(!d||ro()||!f||!f.sig
     S.eqPersonEdit=S.eqPersonEdit||{};[fromCid,to].forEach(cid=>{if(cid)S.eqPersonEdit[d.id+'|'+cid]=true;});   // elfogadott meghívásnál: a kártya módosíthatóvá válik (mentéskor értesítés megy)
     let name='';
     if(kind==='rent'){src.crewId=to;name=src.name||'Bérelt eszköz';setDraft({rentals:list});}
-    else{const j=list.findIndex((x,k)=>x.itemId===src.itemId&&(x.crewId||'')===to);if(j>=0){list[j].qty=num(list[j].qty)+num(src.qty);list.splice(list.indexOf(src),1);}else src.crewId=to;const it=itemById(src.itemId);name=it?it.name:'Eszköz';setDraft({equipment:list});}
+    else{const j=list.findIndex((x,k)=>x.itemId===src.itemId&&(x.crewId||'')===to);if(j>=0){list[j].qty=num(list[j].qty)+num(src.qty);list.splice(list.indexOf(src),1);}else src.crewId=to;const it=itemById(src.itemId);name=it?it.name:'Eszköz';const et=eqSlotClaim(d,src.itemId,to);setDraft(et?{equipment:list,editTasks:et}:{equipment:list});}
     const who=to?(crewById(to)||{}).name:'a közös eszközökhöz';if(typeof toast==='function')toast(`${name} → ${who} – mentsd a módosítást`);});
 })();
 
