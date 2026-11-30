@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "62e87ee2d0",
+"at": "2026-11-30T09:05:56+02:00",
+"msg": "Értesítés-felajánló sáv: jó tördelés telefonon (rövid szöveg, széles sáv, jól látható gomb)"
+},
+{
 "id": "b7f5e40448",
 "at": "2026-11-30T08:46:03+02:00",
 "msg": "Valódi értesítések (Web Push): bekapcsolás eszközönként a csengőnél, a csapatnak menő levelek értesítésként is megérkeznek; kulcs és feliratkozások a szerveren (Neon)"
@@ -135,16 +140,6 @@ const ITEMS = [
 "id": "955a396051",
 "at": "2026-11-29T20:33:11+02:00",
 "msg": "Indítóképernyő: eltolás nélkül – az iOS az indítóképet is a tartalomterületbe illeszti, így a két logó pontosan fedi egymást"
-},
-{
-"id": "ece8fe6451",
-"at": "2026-11-29T20:31:04+02:00",
-"msg": "Sötét mód: az indítóképernyő is sötét (az app sajátja a beállítást követi; a telefon indítóképe a rendszer sötét módját)"
-},
-{
-"id": "53cec866b1",
-"at": "2026-11-29T17:58:49Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
