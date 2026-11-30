@@ -326,7 +326,7 @@ function coRender(){const inp=$('m-client');if(!inp||inp.readOnly)return;let box
   S._coL=L.map(x=>x.c);
   if(!L.length){box.innerHTML='<p class="hint" style="margin:6px 10px">Nincs ilyen cég a saját adatainkban – az adószámmal töltsd be (NAV).</p>';box.hidden=false;return;}
   box.innerHTML=S._coL.map((c,i)=>`<button type="button" class="co-it" data-action="co-pick" data-i="${i}"><b>${esc(c.n)}</b><small>${esc([c.t?'Adószám: '+c.t:'',c.a].filter(Boolean).join(' · ')||c.s)}</small></button>`).join('');box.hidden=false;}
-document.addEventListener('focusin',e=>{if(e.target.id==='m-client'&&$('mform')&&$('m-clientTax')){coLoad().then(coRender);}});
+document.addEventListener('focusin',e=>{if(e.target.id==='m-client'&&$('mform')&&$('m-clientTax')){coLoad();}});   /* megnyitáskor / fókuszkor csak előtölt – a találatok gépeléskor jelennek meg (Ervin, 2026-11-30) */
 document.addEventListener('input',e=>{if(e.target.id==='m-client'&&$('m-clientTax')){if(CO_IDX)coRender();else coLoad().then(coRender);}});
 document.addEventListener('keydown',e=>{if(e.target.id==='m-client'&&e.key==='Escape'){const b=$('coSug');if(b&&!b.hidden){b.hidden=true;e.stopPropagation();}}},true);
 document.addEventListener('mousedown',e=>{const b=$('coSug');if(b&&!b.hidden&&!e.target.closest('#coSug')&&e.target.id!=='m-client')b.hidden=true;});
