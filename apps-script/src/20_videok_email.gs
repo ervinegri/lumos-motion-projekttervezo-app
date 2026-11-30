@@ -1127,6 +1127,8 @@ function internalFrom_(opts, own) {
     try { if (dwdOn_() && !CacheService.getScriptCache().get('dwdfail:' + MAIL_INTERNAL)) opts.__dwd = MAIL_INTERNAL; } catch (e) {}
   } catch (e) {}
 }
+/* aki a levelet kiváltotta (a bejelentkezett felhasználó, aki a műveletet végezte) – a belső levelek feladóneve: „Ervin · Projekttervező” */
+let MAIL_ACTOR_ = null;
 function gmailSend_(to, subject, text, opts, cat) {
   opts = opts || {};
   { const own = ownDomain_(), rc = String(to || '').split(',').concat(opts.cc ? String(opts.cc).split(',') : []).map(x => x.trim().toLowerCase()).filter(Boolean);
@@ -1136,7 +1138,10 @@ function gmailSend_(to, subject, text, opts, cat) {
       text = String(text || '').replace(/\n*Ezt az értesítést a Lumos Motion Kft\. Projekttervező szoftvere küldte\.\s*$/, ''); } }
   if (!opts.__noFoot && opts.name === 'Lumos Motion Projekttervező' && String(opts.htmlBody || '').indexOf(AUTO_FOOT_) < 0) {   // automatikus értesítés: egységes lábléc (dőlt)
     if (opts.htmlBody) opts.htmlBody += '<p style="color:#7b8794;font-size:12px;font-style:italic;margin-top:18px">' + AUTO_FOOT_ + '</p>';
-    text = String(text || '') + '\n\n' + AUTO_FOOT_; } const actor = opts.__actor; delete opts.__actor; delete opts.__keepFrom; delete opts.__noFoot;
+    text = String(text || '') + '\n\n' + AUTO_FOOT_; }
+  try { const own = ownDomain_(), rc = String(to || '').split(',').concat(opts.cc ? String(opts.cc).split(',') : []).map(x => x.trim().toLowerCase()).filter(Boolean), A = MAIL_ACTOR_;
+    if (A && A.name && !A.realRole && rc.length && rc.every(x => isInternalMail_(x, own)) && (!opts.name || opts.name === 'Lumos Motion Projekttervező')) opts.name = huFirst_(String(A.name)) + ' · Projekttervező'; } catch (e) {}   /* belső levél egy kolléga műveletéről: az ő neve a feladó */
+  const actor = opts.__actor; delete opts.__actor; delete opts.__keepFrom; delete opts.__noFoot;
   let pushTo = [];
   { const nk = opts.__nk; delete opts.__nk; const key = ntfKey_(subject, cat) || (nk && NTF_KEYS_.indexOf(nk) >= 0 ? nk : ''), own = ownDomain_();
     const rcs = String(to || '').split(',').map(x => x.trim()).filter(Boolean), keep = [];

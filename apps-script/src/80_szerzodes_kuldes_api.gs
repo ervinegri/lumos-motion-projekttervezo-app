@@ -401,7 +401,7 @@ function rpc(token, name, arg) {
   return res;
 }
 function rpcInner_(token, name, arg) {
-  const u = authUser_(token);
+  const u = authUser_(token); MAIL_ACTOR_ = u || null;
   const role = u.role;
   const deny = () => { throw new Error('FORBIDDEN: ehhez nincs jogosultságod.'); };
   const canEdit = () => { if (role !== 'admin' && role !== 'editor') deny(); };
