@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "5c6cd2fae0",
+"at": "2026-11-30T15:14:06+02:00",
+"msg": "Munkatárs-kártya teteje tömörebb"
+},
+{
 "id": "e69a2cc6e4",
 "at": "2026-11-30T15:10:46+02:00",
 "msg": "Terem kameraszöge egy sorban, rövidebb választók; személyes jegyzet mező eltávolítva"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "0af05cd61b",
 "at": "2026-11-30T12:15:55+02:00",
 "msg": "Videóablak: időkód/jelölés/fájl vissza a jobb oszlopba; az írórész az oszlop alján, a lábléc gombjai fölött"
-},
-{
-"id": "972fef623d",
-"at": "2026-11-30T12:15:18+02:00",
-"msg": "Videóablak: korábbi verziónál nincs írás, a jóváhagyás/módosítás gombok szürkék"
 }
 ];
 const allowed = require('./_auth.js');
