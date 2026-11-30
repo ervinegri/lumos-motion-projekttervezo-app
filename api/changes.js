@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e9e5fd8d52",
+"at": "2026-11-30T23:53:45+02:00",
+"msg": "Naptár: a 🚫 gépen csak rámutatáskor látszik, telefonon a cellákban nincs – ott a kiválasztott nap alatt „Foglalt vagyok ezen a napon” gomb"
+},
+{
 "id": "528db68796",
 "at": "2026-11-30T23:51:21+02:00",
 "msg": "Foglalt bejegyzés törlése: azonnal eltűnik (a háttér közben töröl), a már törölt bejegyzés nem ad hibát"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "a8ba06c1dd",
 "at": "2026-11-30T21:01:21+02:00",
 "msg": "Nem ér rá: az „Új bejegyzés” ablak újra megnyílik (egy megjegyzés kikommentelte a kód többi részét)"
-},
-{
-"id": "383ecde378",
-"at": "2026-11-30T20:58:55+02:00",
-"msg": "Naptár: az eszköztár gombjai nem ugrálnak nézetváltáskor; vezetőnél a „Nem ér rá” gomb csak ikon"
 }
 ];
 const allowed = require('./_auth.js');
