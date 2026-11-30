@@ -791,7 +791,7 @@ if(window.MutationObserver){let fpT=0;new MutationObserver(()=>{if(fpT)return;fp
    Enterre vagy a mezőből kilépve kiszámolódik, és onnan a mező a szokásos módon (formázva, mentve) frissül. */
 const MONEY_EXPR_SEL='[data-money],.money-inp:not([data-fin="budgetPct"]):not([data-sales-pct]),[data-extra-amt],[data-sales-ft]';
 const moneyExprHas=v=>/[\d)]\s*[+\-−*×xX÷/:(]/.test(String(v||'').replace(/^\s*[-−]/,''))||/^\s*\(/.test(String(v||''));
-function moneyExprEval(v){let s=String(v||'').replace(/[\s  ]/g,'').replace(/[−–]/g,'-').replace(/[×xX]/g,'*').replace(/[÷:]/g,'/').replace(/Ft$/i,'').replace(/(\d),(\d)/g,'$1.$2')
+function moneyExprEval(v){let s=String(v||'').replace(/[\s\p{Z}\u200b\u2060\ufeff]/gu,'').replace(/[−–]/g,'-').replace(/[×xX]/g,'*').replace(/[÷:]/g,'/').replace(/Ft$/i,'').replace(/(\d),(\d)/g,'$1.$2')
     .replace(/(\d+(?:\.\d+)?)(?:ezer|e|k)(?![a-z])/gi,'($1*1000)').replace(/(\d+(?:\.\d+)?)(?:millió|m)(?![a-z])/gi,'($1*1000000)')   // 400e, 400k, 1,2M
     .replace(/[+\-*/]+$/,'');   // a végén maradt műveleti jel (pl. „400000+”) nem hiba
   if(!s)return null;
