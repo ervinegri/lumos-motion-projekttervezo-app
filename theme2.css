@@ -4322,3 +4322,6 @@ html body .room-eq .cmb>.cmb-in{padding-right:26px!important;background-position
 html body .room-eq .cmb:has(.room-lens-sel)>.cmb-in,html body .room-eq .room-lens-sel{min-width:200px}
 /* a munkatárs-kártya személyes jegyzete nem nő a kártya fölé: legfeljebb ~5 sor, utána görgethető */
 html body .pcrew textarea.pcrew-note{max-height:120px!important;overflow-y:auto!important;resize:vertical}
+/* instrukció-hozzászólás mezője: egysoros, gépeléskor nő (legfeljebb ~5 sor) */
+html body .pn-reply textarea.inp{min-height:38px!important;height:38px;max-height:120px!important;overflow-y:auto;resize:none;padding-top:8px!important;padding-bottom:8px!important}
+html body .pn-reply{align-items:flex-end}
