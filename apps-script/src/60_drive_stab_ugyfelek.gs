@@ -595,9 +595,10 @@ function timeoffSave_(u, a) {
 }
 function timeoffDelete_(u, a) {
   const id = str_(a && a.id, 64), mgr = timeoffMgr_(u); let old = null;
-  withLock_(() => { const sh = sheetFor_('timeoff'), row = findRow_(sh, id); if (!row) throw new Error('A bejegyzés nem található.'); old = readRow_('timeoff', sh, row);
+  withLock_(() => { const sh = sheetFor_('timeoff'), row = findRow_(sh, id); if (!row) return; old = readRow_('timeoff', sh, row);   /* már nincs meg (pl. egy korábbi, lassú kérés törölte): nem hiba */
     if (!mgr && old.crewId !== String(u.crewId || '')) throw new Error('FORBIDDEN: csak a saját szabadságodat törölheted.');
     sh.deleteRow(row); dbFlush_(); });
+  if (!old) return { timeoff: timeoffList_(u), gone: true };
   timeoffCal_(null, old);
   logEvent_(u, 'Foglalt – törölve', old.crewName, timeoffRange_(old));
   try { dataBump_(); } catch (e) {}
