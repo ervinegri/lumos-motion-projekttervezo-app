@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a0b2c0080c",
+"at": "2026-12-01T00:21:03+02:00",
+"msg": "Naptár: a 🚫 lakatként működik – kinyitva a napokra koppintva azonnal foglalt / szabad, lezárva a szokásos naptár (nincs Mégse / Tovább)"
+},
+{
 "id": "53404efd4a",
 "at": "2026-12-01T00:10:32+02:00",
 "msg": "Naptár kijelölő sáv: a Bejegyzések gomb kivéve"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "f756397212",
 "at": "2026-11-30T21:20:03+01:00",
 "msg": "Ügyfél adatai: megnyitáskor nem nyílik le a cégjavaslat-lista"
-},
-{
-"id": "d5422a73eb",
-"at": "2026-11-30T22:14:58+02:00",
-"msg": "Szerződés-levél: „aláírva küldd vissza”"
 }
 ];
 const allowed = require('./_auth.js');
