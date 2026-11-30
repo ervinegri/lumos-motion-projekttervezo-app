@@ -4294,3 +4294,8 @@ html body #mform.m-video .vv-body>.vv-cm.vv-cm-up{position:relative;z-index:2}ht
 @media (min-width:1100px){html body #modalRoot #mform.m-video:has(.vv-cm-up) .mhead .x{position:fixed!important;top:6px!important;right:8px!important;z-index:20!important;width:26px;height:26px;display:flex;align-items:center;justify-content:center}}   /* ✕ a képernyő jobb felső sarkában, a hozzászólás-oszlop fölött */
 /* gép: a verzióváltó (v1 · Revision 1 …) a hozzászólás-oszlop tetején, a hozzászólások fölött (nem lóg rájuk) */
 @media (min-width:1100px){html body #modalRoot #mform.m-video .vv-cm-top1{position:static!important;top:auto!important;right:auto!important;height:auto!important;background:transparent!important;padding:0 40px 0 0!important;margin:0 0 10px!important;justify-content:flex-start;z-index:auto;order:-1}}   /* a verzióváltó a hozzászólás-oszlop tetején, egy sorban a ✕-szel */
+/* gép: időkód · jelölés · fájl csatolása a lábléc gombsorában, balra */
+html body #mform.m-video .mfoot>.vv-ft-tools{display:flex;align-items:center;gap:8px;margin-right:auto;flex-wrap:nowrap}
+html body #mform.m-video .mfoot>.vv-ft-tools>.vv-tcw{margin:0!important;width:auto!important}
+html body #mform.m-video .mfoot>.vv-ft-tools .vv-att-btn{height:36px;display:inline-flex;align-items:center;white-space:nowrap}
+html body #mform.m-video .mfoot>.vv-ft-tools .vv-att-in{display:none}

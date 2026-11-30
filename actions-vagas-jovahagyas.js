@@ -869,7 +869,7 @@ const mbF=n=>n>=1048576?(Math.round(n/104857.6)/10).toString().replace('.',',')+
 function vvAttRender(){const bx=document.querySelector('.vv-cm'),list=document.querySelector('.vv-att-list');if(!bx||!list)return;list.innerHTML=vvAttHtml(bx.dataset.vid);vvUpLock();}
 function vvAttHtml(vid){const A=(S._vvAtt&&S._vvAtt[vid])||[];
   return A.map((x,i)=>`<div class="vv-att-row${x.url?' ok':x.err?' bad':''}" data-i="${i}"><span class="vv-file-i">📎</span><span class="vv-att-n">${esc(x.name)}</span>${x.url||x.err?'':`<span class="vv-att-bar"><i style="width:${Math.round((x.p||0)*100)}%"></i></span>`}<span class="vv-att-st">${esc(x.url?'✓ '+x.size:x.err?'✗ '+x.err:x.st||'várakozik…')}</span><button type="button" class="vv-att-x" data-action="vv-att-x" data-i="${i}" title="${x.url?'Levétel (a feltöltött fájl a Drive kukájába kerül)':x.err?'Levétel':'Feltöltés megszakítása'}">✕</button></div>`).join('');}
-ACT['vv-att']=b=>{const inp=b.parentNode.querySelector('.vv-att-in');if(inp){inp.value='';inp.click();}};
+ACT['vv-att']=b=>{const inp=b.parentNode.querySelector('.vv-att-in')||document.querySelector('#mform .vv-att-in');if(inp){inp.value='';inp.click();}};
 ACT['vv-att-x']=b=>{const bx=document.querySelector('.vv-cm');if(!bx)return;const A=vvAtt(bx.dataset.vid),x=A[+b.dataset.i];if(!x)return;x.cancel=true;A.splice(+b.dataset.i,1);vvAttRender();
   if(x.url&&x.fileId)call('vidUpDel',{projectId:bx.dataset.pid,id:bx.dataset.vid,fileId:x.fileId}).catch(()=>{});};   /* várakozó: kimarad; feltöltés alatt: megszakad; kész: a Drive kukájába kerül */
 /* Közvetlen feltöltés a Google Drive-ba (gyors út): egy kérésben, valós folyamatjelzéssel. Ha a böngésző/hálózat nem engedi, 'nodirect' hibával
@@ -1028,7 +1028,12 @@ ACT['tl-prio']=(b,e)=>{if(e){e.stopPropagation();e.preventDefault();}const p=pro
 /* az „Időkód beszúrása” / „Jelölés” gombok a hozzászólás-doboz alatt, a „Fájl csatolása” fölött (Ervin, 2026-11-30).
    A hozzászólás-oszlop újrarajzolásakor is visszakerülnek a helyükre (ugyanaz az elem, így az időkód-kijelzés tovább frissül). */
 let VV_TCW_EL=null,VV_TCW_MO=null;
-function vvTcwPlace(){const t=VV_TCW_EL;if(!t)return;const ab=document.querySelector('#mform .vv-att-btn');if(!ab){return;}
-  const host=ab.closest('.vv-att')||ab;if(host.previousElementSibling!==t)host.parentNode.insertBefore(t,host);t.classList.add('vv-tcw-cm');}
+function vvTcwPlace(){const t=VV_TCW_EL,f=document.getElementById('mform');if(!t||!f)return;const ft=f.querySelector('.mfoot');
+  if(innerWidth>=1100&&ft){   /* gép: az időkód, a jelölés és a fájl csatolása a lábléc gombsorában, a jóváhagyás / küldés gombok mellett (balra) */
+    let w=ft.querySelector(':scope>.vv-ft-tools');if(!w){w=document.createElement('div');w.className='vv-ft-tools';ft.insertBefore(w,ft.firstChild);}
+    if(t.parentNode!==w){w.insertBefore(t,w.firstChild);t.classList.add('vv-tcw-cm');}
+    const ab=f.querySelector('.vv-cm .vv-att-btn');if(ab){const inp=ab.parentNode.querySelector('.vv-att-in');w.querySelectorAll('.vv-att-btn,.vv-att-in').forEach(x=>x.remove());w.appendChild(ab);if(inp)w.appendChild(inp);}
+    return;}
+  const ab=f.querySelector('#mform .vv-att-btn');if(!ab)return;const host=ab.closest('.vv-att')||ab;if(host.previousElementSibling!==t)host.parentNode.insertBefore(t,host);t.classList.add('vv-tcw-cm');}
 function vvTcwInit(){VV_TCW_EL=document.querySelector('#mform .vv-player+.vv-tcw')||document.querySelector('#mform .vv-tcw');vvTcwPlace();
   const f=document.getElementById('mform');if(!f)return;if(VV_TCW_MO)VV_TCW_MO.disconnect();VV_TCW_MO=new MutationObserver(()=>{if(!document.body.contains(f)){VV_TCW_MO.disconnect();VV_TCW_MO=null;VV_TCW_EL=null;return;}vvTcwPlace();});VV_TCW_MO.observe(f,{childList:true,subtree:true});}
