@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "7b69c8a1e2",
+"at": "2026-11-30T19:59:43+02:00",
+"msg": "Összeg-mezők számolása: üres mezőnél nincs hibaüzenet, a végén maradt műveleti jel nem hiba, 400e/400k/1,2M is jó; hibás kifejezésnél a beírt szöveg megmarad (piros keret)"
+},
+{
 "id": "384c0bd4ad",
 "at": "2026-11-30T19:33:54+02:00",
 "msg": "Munkatárs-kártya: a Meghívás gomb a névvel egy sorban (ha elfér)"
@@ -147,13 +152,8 @@ const ITEMS = [
 "msg": "TIG-kártya: kiállított TIG-nél nincs „TIG” cím az első sorban"
 },
 {
-"id": "5476ace0e3",
-"at": "2026-11-30T16:19:13+02:00",
-"msg": "Számlázás: a nem fizetős projektek a hónap aljára kerülnek"
-},
-{
-"id": "7c7870dda2",
-"at": "2026-11-30T14:18:09Z",
+"id": "2ef9ddac41",
+"at": "2026-11-30T14:19:27Z",
 "msg": "Változásnapló frissítése"
 }
 ];
