@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "eff68d9382",
+"at": "2026-11-30T23:54:42+02:00",
+"msg": "Naptár: foglalt napok kijelölése – 🚫 gomb, majd koppintás a napokra, Tovább (a cellánkénti ikonok helyett)"
+},
+{
 "id": "e9e5fd8d52",
 "at": "2026-11-30T23:53:45+02:00",
 "msg": "Naptár: a 🚫 gépen csak rámutatáskor látszik, telefonon a cellákban nincs – ott a kiválasztott nap alatt „Foglalt vagyok ezen a napon” gomb"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "db7ecbea70",
 "at": "2026-11-30T21:05:01+02:00",
 "msg": "Nem ér rá: „Teljes nap” választható napszakként"
-},
-{
-"id": "a8ba06c1dd",
-"at": "2026-11-30T21:01:21+02:00",
-"msg": "Nem ér rá: az „Új bejegyzés” ablak újra megnyílik (egy megjegyzés kikommentelte a kód többi részét)"
 }
 ];
 const allowed = require('./_auth.js');
