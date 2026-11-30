@@ -4264,3 +4264,6 @@ html body .srch-x{position:absolute!important;flex:none!important;width:20px!imp
 html body .srch-x:active{background:#9aa3ad!important}
 html body input[type=search]:placeholder-shown+.srch-x{display:none!important}
 html.dark body .srch-x{background:#5a606c!important;color:#eef0f6!important}
+/* sötét nézet: a videóablak jobb felső „Hozzászólások” fejléce ne legyen fehér folt (a fejléc hátterét veszi fel) */
+html.dark body #modalRoot #mform.m-video .vv-cm-top1{background:transparent!important}
+html.dark body #modalRoot #mform.m-video .vv-cm-top1 .vv-cm-h{color:#eef0f6!important}
