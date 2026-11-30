@@ -4146,3 +4146,4 @@ html body .ntf-tbl tr.ntf-g th{text-align:left;font-size:11.5px;text-transform:u
 html body .ntf-tbl td.ntf-na{color:#c3c9d1}html body .ntf-tbl .ntf-sw{display:inline-block;vertical-align:middle}
 html body .ntf-ok{color:#2e9e62;font-weight:600}
 @media (max-width:640px){html body .ntf-tbl thead th{width:48px;font-size:18px}html body .ntf-tbl thead th span{display:none}html body .ntf-tbl th,html body .ntf-tbl td{padding:9px 4px}html body .ntf-tbl td.ntf-l small{font-size:12px}}
+html body .ntf-matrix .ntf-toast{border-top:0;margin-top:10px;padding:12px 8px}

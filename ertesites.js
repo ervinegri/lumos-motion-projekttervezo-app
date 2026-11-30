@@ -54,28 +54,28 @@ setTimeout(async()=>{if(pushSupported()&&Notification.permission==='granted'){aw
 /* ===== Értesítési beállítások – kategória × csatorna (mint a HubSpotban) – Ervin, 2026-11-30 =====
    Sorok: miről szól az értesítés; oszlopok: 📧 E-mail · 📲 Telefon · 🔔 Az appban (csengő). Mindenki a sajátját állítja (az e-mail-címéhez kötve). */
 const NTF_ROWS=[
-  {g:'Beosztás',k:'assign',l:'👥 Meghívó és beosztás',d:'Meghívás, előfoglalás, beosztás változása, lemondás.',who:'crew',ch:'mp'},
-  {g:'Beosztás',k:'eqlist',l:'🎒 Eszközlista',d:'Milyen eszköz lesz nálad egy forgatáson.',who:'crew',ch:'mp'},
-  {g:'Beosztás',k:'crewResp',l:'🙋 Szakember válasza',d:'Vállalta, visszamondta, a naptárban jelzett, lejár az előfoglalás.',who:'mgr',ch:'mp'},
+  {g:'Beosztás',k:'assign',l:'👥 Meghívó és beosztás',d:'Meghívás, előfoglalás, beosztás változása, lemondás.',who:'crew',ch:'mpa'},
+  {g:'Beosztás',k:'eqlist',l:'🎒 Eszközlista',d:'Milyen eszköz lesz nálad egy forgatáson.',who:'crew',ch:'mpa'},
+  {g:'Beosztás',k:'crewResp',l:'🙋 Szakember válasza',d:'Vállalta, visszamondta, a naptárban jelzett, lejár az előfoglalás.',who:'mgr',ch:'mpa'},
   {g:'Videók',k:'rev',l:'🔍 Belső ellenőrzésre vár',d:'Egy vágó ellenőrzésre küldött egy videót vagy fotókat.',who:'mgr',ch:'mpa'},
-  {g:'Videók',k:'cliDec',l:'⭐ Az ügyfél döntött',d:'Az ügyfél jóváhagyta a videót, vagy javítást kért.',who:'mgr',ch:'mp'},
-  {g:'Videók',k:'quote',l:'💰 Fizetős javítás',d:'3. javítási kör kérése, árajánlat elfogadása vagy elutasítása.',who:'mgr',ch:'mp'},
-  {g:'Videók',k:'vidMod',l:'✎ Javítást kértek',d:'Javítást kértek a videódon.',who:'cut',ch:'mp'},
+  {g:'Videók',k:'cliDec',l:'⭐ Az ügyfél döntött',d:'Az ügyfél jóváhagyta a videót, vagy javítást kért.',who:'mgr',ch:'mpa'},
+  {g:'Videók',k:'quote',l:'💰 Fizetős javítás',d:'3. javítási kör kérése, árajánlat elfogadása vagy elutasítása.',who:'mgr',ch:'mpa'},
+  {g:'Videók',k:'vidMod',l:'✎ Javítást kértek',d:'Javítást kértek a videódon.',who:'cut',ch:'mpa'},
   {g:'Videók',k:'vidOk',l:'✅ Videó jóváhagyva',d:'Jóváhagyták a videódat.',who:'cut',ch:'mpa'},
   {g:'Videók',k:'vidSent',l:'📤 Továbbküldve az ügyfélnek',d:'A videódat elküldték az ügyfélnek jóváhagyásra.',who:'cut',ch:'mpa'},
-  {g:'Videók',k:'vidCm',l:'💬 Hozzászólás',d:'Valaki hozzászólt egy videóhoz.',who:'cut,mgr',ch:'mp'},
-  {g:'Videók',k:'vidIns',l:'📝 Instrukció',d:'Új utómunka- vagy stáb-instrukció, hozzászólás az instrukcióhoz.',who:'crew,mgr',ch:'mp'},
-  {g:'Pénzügy',k:'penalty',l:'➖ Díjcsökkentés',d:'Ha csökken a díjad egy projekten.',who:'crew',ch:'mp'},
+  {g:'Videók',k:'vidCm',l:'💬 Hozzászólás',d:'Valaki hozzászólt egy videóhoz.',who:'cut,mgr',ch:'mpa'},
+  {g:'Videók',k:'vidIns',l:'📝 Instrukció',d:'Új utómunka- vagy stáb-instrukció, hozzászólás az instrukcióhoz.',who:'crew,mgr',ch:'mpa'},
+  {g:'Pénzügy',k:'penalty',l:'➖ Díjcsökkentés',d:'Ha csökken a díjad egy projekten.',who:'crew',ch:'mpa'},
   {g:'Pénzügy',k:'salePay',l:'💰 Kifizetés érkezett',d:'Az ügyfeled fizetett (díjbekérő, előleg, teljes összeg), ill. átadtuk a projektet.',who:'sales',ch:'mpa'},
-  {g:'Pénzügy',k:'payIn',l:'💰 Beérkezett kifizetés',d:'Kifizetett számla vagy díjbekérő az elmúlt napokban.',who:'admin',ch:'a'},
-  {g:'Értékesítés',k:'dealNext',l:'📅 Mai teendők',d:'Reggeli összefoglaló a mai és lejárt teendőidről.',who:'sales,admin',ch:'mp'},
-  {g:'Értékesítés',k:'gReview',l:'⭐ Új Google-értékelés',d:'Új értékelés a Google-profilon.',who:'admin',ch:'a'}];
+  {g:'Pénzügy',k:'payIn',l:'💰 Beérkezett kifizetés',d:'Kifizették egy projekt díjbekérőjét, előlegét vagy a teljes összeget.',who:'admin',ch:'mpa'},
+  {g:'Értékesítés',k:'dealNext',l:'📅 Mai teendők',d:'Reggeli összefoglaló a mai és lejárt teendőidről.',who:'sales,admin',ch:'mpa'},
+  {g:'Értékesítés',k:'gReview',l:'⭐ Új Google-értékelés',d:'Új értékelés a Google-profilon.',who:'admin',ch:'mpa'}];
 const ntfOn=(k,ch)=>{const p=S.myNtf&&S.myNtf[k];return !(p&&p[ch]===false);};
 const ntfA=k=>ntfOn(k,'a');
 function ntfWho(){const r=S.me&&S.me.role,cut=typeof crewIsCutter==='function'&&!isSales()&&crewIsCutter();const w=new Set();
   if(isSales())w.add('sales');else if(isAdmin()){w.add('admin');w.add('mgr');}else if(r==='editor')w.add('mgr');else{w.add('crew');if(cut)w.add('cut');}
   if(S.me&&S.me.crewId&&!isSales())w.add('crew');return w;}
-async function ntfLoad(){if(S._ntfL)return;S._ntfL=1;try{const r=await call('ntfMine',{});S.myNtf=r.prefs||{};if(r.notify)S.myNotify=r.notify;}catch(e){S._ntfL=0;}if(S.tab==='ertesitesek'||S.tab==='beallitasok')render();try{bellRender();}catch(e){}}
+async function ntfLoad(){if(S._ntfL)return;S._ntfL=1;try{const r=await call('ntfMine',{});S.myNtf=r.prefs||{};S.ntfFeed=r.feed||[];if(r.notify)S.myNotify=r.notify;}catch(e){S._ntfL=0;}if(S.tab==='ertesitesek'||S.tab==='beallitasok')render();try{bellRender();}catch(e){}}
 function ntfPanel(){if(!S.myNtf){ntfLoad();return '<div class="panel ntf-panel"><h3>🔔 Értesítések</h3><div class="loading"><span class="spin"></span>Betöltés…</div></div>';}
   const W=ntfWho(),pv=!!(S.me&&S.me.viewAs),rows=NTF_ROWS.filter(r=>r.who.split(',').some(x=>W.has(x)));
   const cell=(r,ch)=>r.ch.indexOf(ch)<0?'<td class="ntf-na" title="Ehhez nincs ilyen értesítés">—</td>':`<td><label class="ntf-sw"><input type="checkbox" data-ntf="${r.k}|${ch}"${ntfOn(r.k,ch)?' checked':''}${pv?' disabled':''} aria-label="${esc(r.l.replace(/^\S+\s/,''))} – ${ch==='m'?'e-mail':ch==='p'?'telefon':'az appban'}"><i></i></label></td>`;
@@ -83,10 +83,20 @@ function ntfPanel(){if(!S.myNtf){ntfLoad();return '<div class="panel ntf-panel">
   const st=PUSH.st;const pnote=st==='on'?'<span class="ntf-ok">✓ ezen az eszközön bekapcsolva</span>':st==='off'?'<button type="button" class="btn small primary" data-action="push-on">Bekapcsolás ezen az eszközön</button>':st==='install'?'<span class="muted">iPhone-on a kezdőképernyőről megnyitva</span>':st==='denied'?'<span class="muted">a telefon beállításaiban letiltva</span>':'';
   return `<div class="panel ntf-panel ntf-matrix"><h3>🔔 Értesítések</h3><p class="hint">Állítsd be, miről és hogyan kapj értesítést. 📲 Telefon: a zárolt képernyőn is megjelenik – eszközönként kell bekapcsolni. ${pnote}${st==='on'?' <button type="button" class="linkbtn" data-action="push-test">Próba</button>':''}</p>
     <div class="tbl-wrap"><table class="ntf-tbl"><thead><tr><th></th><th>📧<span> E-mail</span></th><th>📲<span> Telefon</span></th><th>🔔<span> Az appban</span></th></tr></thead><tbody>${body}
-    <tr class="ntf-g"><th colspan="4">Az appban</th></tr><tr><td class="ntf-l"><b>🔔 Felugró értesítés</b><small>Új értesítésnél felugró ablak a jobb felső sarokban.</small></td><td class="ntf-na">—</td><td class="ntf-na">—</td><td><label class="ntf-sw"><input type="checkbox" data-ntf="toast|a"${ntfOn('toast','a')?' checked':''}${pv?' disabled':''} aria-label="Felugró értesítés"><i></i></label></td></tr>
-    </tbody></table></div>${pv?'<p class="hint">👁 Előnézet – a kapcsolókat csak a felhasználó maga állíthatja át.</p>':''}</div>`;}
+    </tbody></table></div>
+    <label class="ntf-row ntf-toast"><span class="ntf-tx"><b>🔔 Felugró ablak az appban</b><small>Új értesítésnél felugró ablak a jobb felső sarokban (ha a 🔔 oszlopban be van kapcsolva).</small></span><span class="ntf-sw"><input type="checkbox" data-ntf="toast|a"${ntfOn('toast','a')?' checked':''}${pv?' disabled':''}><i></i></span></label>${pv?'<p class="hint">👁 Előnézet – a kapcsolókat csak a felhasználó maga állíthatja át.</p>':''}</div>`;}
 document.addEventListener('change',async e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.ntf)return;const [k,ch]=t.dataset.ntf.split('|'),on=t.checked;
   S.myNtf=S.myNtf||{};S.myNtf[k]=Object.assign({},S.myNtf[k]||{});if(on)delete S.myNtf[k][ch];else S.myNtf[k][ch]=false;
   try{const r=await call('ntfMine',{key:k,ch,on});S.myNtf=r.prefs||S.myNtf;if(r.notify)S.myNotify=r.notify;toast(on?'Bekapcsolva':'Kikapcsolva');try{bellRender();}catch(_){}}
   catch(err){t.checked=!on;if(on)S.myNtf[k][ch]=false;else delete S.myNtf[k][ch];handleErr(err);}});
 setTimeout(()=>{if(S&&S.me)ntfLoad();},3500);
+
+/* 🔔 a szerveren gyűlő csengő-tételek (beosztás, ügyfél döntése, hozzászólás, instrukció…) – a beállításod szerint */
+const NTF_IC={assign:'👥',eqlist:'🎒',crewResp:'🙋',cliDec:'⭐',quote:'💰',vidMod:'✎',vidCm:'💬',vidIns:'📝',penalty:'➖',dealNext:'📅'};
+function bellFeed(){if(!S.me||S.me.viewAs)return [];return (S.ntfFeed||[]).filter(x=>ntfA(x.k)).map(x=>({f:x,at:String(x.at||''),key:'nf|'+x.id}));}
+function bellFeedHtml(x){const f=x.f;return `<button type="button" class="bell-it" data-action="bell-feed" data-u="${esc(f.u||'')}"><span class="bell-k">${NTF_IC[f.k]||'🔔'} ${esc((NTF_ROWS.find(r=>r.k===f.k)||{l:''}).l.replace(/^\S+\s/,''))}</span><b>${esc(f.t)}</b>${f.b?`<small>${esc(f.b.slice(0,140))}</small>`:''}<small>${esc(String(f.at).slice(5,16).replace('-','.').replace('T',' '))}</small></button>`;}
+ACT['bell-feed']=b=>{const pop=$('bellPop');if(pop)pop.hidden=true;try{const u=new URL(b.dataset.u||'/',location.href);if(u.origin!==location.origin)return;const h=u.hash||'';
+  const pm=HASH_P.exec(h),vm=/[#&]v=([^&]+)/.exec(h),pp=pm&&projFromHash(pm[1]);if(pp&&vm&&ACT['vid-view']){ACT['vid-view']({dataset:{pid:pp.id,vid:decodeURIComponent(vm[1])}});return;}
+  if(h&&h!==location.hash){history.pushState(null,'',location.pathname+location.search+h);dispatchEvent(new PopStateEvent('popstate'));}}catch(e){}};
+async function ntfFeedPoll(){if(!S||!S.me||S.me.viewAs||document.hidden)return;try{const r=await call('ntfMine',{});S.myNtf=r.prefs||S.myNtf;S.ntfFeed=r.feed||[];bellRender();}catch(e){}}
+setInterval(ntfFeedPoll,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ntfFeedPoll();});

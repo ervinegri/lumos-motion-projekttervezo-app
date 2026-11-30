@@ -110,7 +110,7 @@ function szApplyPay_(targets) {
     if (!st) return;
     if (t.projectId) { let was = ''; try { const pp = readAll_('projects').find(x => x.id === t.projectId); was = String((pp && pp.payStatus) || ''); } catch (e) {}
       try { writeProjectPay_(t.projectId, st); } catch (e) {}
-      if (st !== was && (st === 'teljes' || (st === 'eloleg' && was !== 'teljes'))) salesNotify_(t.projectId, 'pay', st); }
+      if (st !== was && (st === 'teljes' || (st === 'eloleg' && was !== 'teljes'))) { salesNotify_(t.projectId, 'pay', st); try { const pp = readAll_('projects').find(x => x.id === t.projectId); if (pp) adminNtf_('payIn', '💰 Beérkezett kifizetés: ' + sval_(pp.name), (st === 'teljes' ? 'Kifizetve a teljes összeg.' : 'Beérkezett az előleg / díjbekérő.') + (pp.client ? '\nÜgyfél: ' + sval_(pp.client) : '') + '\n\n' + appUrl_() + '#p=' + pp.id); } catch (e) {} } }
     else { const sh = sheetFor_('finIncome'), row = findRow_(sh, t.incomeId); if (row) { const r = readRow_('finIncome', sh, row); if (r.payStatus !== st) { r.payStatus = st; putRow_('finIncome', sh, r, row); } } }
   });
   dataBump_();
