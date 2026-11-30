@@ -4279,3 +4279,7 @@ html body #mform.m-video .vv-cm-new .rte{min-height:140px!important;max-height:4
 @media (max-width:760px){html body #mform.m-video .vv-cm-new .rte{min-height:130px!important}}
 html body #mform.m-video .vv-cm-h:empty{display:none!important}html body #mform.m-video .vv-cm-top1:not(:has(> :not(:empty))){display:none!important}
 }
+/* gép: a görgetett hozzászólás-oszlop teteje nem éles vágás, hanem finoman elhalványul (látszik, hogy fölötte is van még) */
+@media (min-width:1100px){
+ html body #mform.m-video .vv-body>.vv-cm{padding-top:14px!important;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 22px,#000 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 22px,#000 100%);scroll-padding-top:22px}
+}
