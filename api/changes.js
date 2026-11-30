@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "3fdf45e2f8",
+"at": "2026-12-01T00:03:10+02:00",
+"msg": "Foglalt lista: az „Új bejegyzés” gomb kivéve (új foglaltság a naptárban jelölhető)"
+},
+{
 "id": "58ef160b62",
 "at": "2026-12-01T00:00:29+02:00",
 "msg": "Naptár: a 🚫 gomb a hónapválasztó sorában (telefonon sem kerül új sorba)"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Vágói keretszerződés: legfeljebb 3 belső javítási kör, 2 munkanapos belső javítás, elszámolás a forgatás (ill. az utómunka első napja) hónapjában"
 },
 {
-"id": "11f54ec89f",
-"at": "2026-11-30T21:41:18+02:00",
-"msg": "Vágói keretszerződés: ügyfél-megkerülési kötbér vissza, fotó-utómunka kivéve"
-},
-{
-"id": "993fd8112a",
-"at": "2026-11-30T19:27:40Z",
+"id": "8e35234b1d",
+"at": "2026-11-30T19:41:28Z",
 "msg": "Változásnapló frissítése"
 }
 ];
