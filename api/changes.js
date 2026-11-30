@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a1b8792bfa",
+"at": "2026-11-30T14:20:18+02:00",
+"msg": "Eszköz átadása: a terem kameraszöge is az új emberhez kerül (Szolgáltatások frissül), nem ugrik vissza"
+},
+{
 "id": "8bd02d7a1d",
 "at": "2026-11-30T14:18:08+02:00",
 "msg": "Eszközök áthúzása kártyák között: elfogadott meghívásnál és bérelt eszköznél is"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Belső levelek feladóneve: aki a műveletet végezte (pl. „Ervin · Projekttervező”)"
 },
 {
-"id": "ea0b20179c",
-"at": "2026-11-30T10:23:51+02:00",
-"msg": "Videóablak: a hozzászólás-oszlop a képernyő tetejéig ér"
-},
-{
-"id": "6a1a3d06c7",
-"at": "2026-11-30T08:21:41Z",
+"id": "d7d00272c0",
+"at": "2026-11-30T08:24:04Z",
 "msg": "Változásnapló frissítése"
 }
 ];
