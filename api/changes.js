@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b7f5e40448",
+"at": "2026-11-30T08:46:03+02:00",
+"msg": "Valódi értesítések (Web Push): bekapcsolás eszközönként a csengőnél, a csapatnak menő levelek értesítésként is megérkeznek; kulcs és feliratkozások a szerveren (Neon)"
+},
+{
 "id": "9c4d5d3e74",
 "at": "2026-11-30T08:33:22+02:00",
 "msg": "Kifizetési tábla: a fejléc „Projekt neve” cellája is rögzítve marad (fekvő telefon / tablet)"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Sötét mód: az indítóképernyő is sötét (az app sajátja a beállítást követi; a telefon indítóképe a rendszer sötét módját)"
 },
 {
-"id": "135a98749b",
-"at": "2026-11-29T19:58:40+02:00",
-"msg": "Belső ellenőrzésre váró videó: érthető figyelmeztetés „▶️ Megnézem” gombbal; a fül piros száma ide visz"
-},
-{
-"id": "d81d9004c6",
-"at": "2026-11-29T17:55:48Z",
+"id": "53cec866b1",
+"at": "2026-11-29T17:58:49Z",
 "msg": "Változásnapló frissítése"
 }
 ];
