@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e2e298e0bd",
+"at": "2026-11-30T20:50:44+02:00",
+"msg": "Aftermovie → kreatív kamera automatikusan; nem helyszíni munkatársra húzott eszköz az eredeti gazdájánál marad"
+},
+{
 "id": "fe99ef832c",
 "at": "2026-11-30T20:42:00+02:00",
 "msg": "Szabadság: a munkatársak beírhatják a nem elérhető napjaikat (közös Google Naptár, vezetői értesítés, jelzés a beosztásnál és a naptárban)"
@@ -140,16 +145,6 @@ const ITEMS = [
 "id": "012e383034",
 "at": "2026-11-30T16:51:02+02:00",
 "msg": "Kész lépés: a gombok egy sorban (tömörebbek)"
-},
-{
-"id": "979b3954b6",
-"at": "2026-11-30T16:50:11+02:00",
-"msg": "Kész lépés: a gombok nem futnak a pipa alá"
-},
-{
-"id": "efddc345a1",
-"at": "2026-11-30T14:50:05Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
