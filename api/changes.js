@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "9802f5173b",
+"at": "2026-11-30T09:16:24+02:00",
+"msg": "Értesítési beállítások kategória × csatorna mátrixban (e-mail, telefon, app); fizetős körnél 'Igen, várom az ajánlatot' gomb"
+},
+{
 "id": "97c4a7e14e",
 "at": "2026-11-30T09:06:53+02:00",
 "msg": "Értesítések: egy eszköz egy értesítést kap (eszközazonosító; a korábbi, ugyanarról az eszközről mentett feliratkozások törlődnek)"
@@ -132,14 +137,9 @@ const ITEMS = [
 "msg": "Telefon: a projekt kanbanja a képernyő széléig ér (a görgető doboz kapta a szélességet)"
 },
 {
-"id": "9153b21771",
-"at": "2026-11-29T20:35:11+02:00",
-"msg": "Indítóképernyő logó nélkül (a logó csak egyszer jelenik meg, a telefon indítóképén)"
-},
-{
-"id": "8996230b82",
-"at": "2026-11-29T20:34:44+02:00",
-"msg": "Telefon: a kanban a képernyő széléig ér"
+"id": "a0134b6bac",
+"at": "2026-11-29T18:35:20Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
