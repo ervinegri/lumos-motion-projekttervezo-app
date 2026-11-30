@@ -39,7 +39,7 @@ const refresh=new Function('document','$','num','prodBase','salesBase','projDeal
   document,id=>id==='f-budgetPct'?budgetPct:id==='f-budgetFt'?budgetFt:null,
   num,()=>29000,()=>29000,()=>null,()=>null,moneyFmt,
   ()=>0,()=>0,()=>0,()=>0,rowFn,p=>moneyFmt(sum(p)),()=>0,()=>0,()=>'',p=>p.budgetVal,sum,
-  left=>(left<0?'−':'')+moneyFmt(Math.abs(left)),x=>String(Math.round(x*100)/100).replace('.',','));
+  left=>(left<0?'−':'')+moneyFmt(Math.abs(left)),x=>(Math.round(x*10)/10).toFixed(1).replace('.',','));
 const p={budgetMode:'ft',budgetVal:10000,fees:[{amount:12000}]};
 refresh(p);
 assert.equal(blocks.length,4,'multi-day table has two pairs of summaries');

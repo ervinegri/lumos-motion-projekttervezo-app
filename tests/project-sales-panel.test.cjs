@@ -21,7 +21,7 @@ const panel=new Function('isAdmin','prodBase','budgetFt','moneyFmt','isFree','or
  ()=>true,p=>p.projectValue,p=>p.budgetVal,x=>String(x),()=>false,
  p=>p.extras.find(x=>x.kind==='org'),p=>p.extras,()=>false,()=>false,
  ()=>'<select>Extrák</select>',fields,()=>'<aside>org</aside>',()=>'<aside>tov</aside>',
- ()=>'<aside>nettó</aside>',()=>'',esc,x=>Number(x)||0,()=>'',x=>String(Math.round(x*100)/100).replace('.',',') );
+ ()=>'<aside>nettó</aside>',()=>'',esc,x=>Number(x)||0,()=>'',x=>(Math.round(x*10)/10).toFixed(1).replace('.',',') );
 const html=panel(pp);
 assert.match(html,/💼 Ki értékesítette\?/,'renamed blue section');
 assert(html.indexOf('grp-val')<html.indexOf('grp-sales')&&html.indexOf('grp-sales')<html.indexOf('grp-prod'),'order: contract value card, sales, then production (Ervin, 2026-11-15)');
