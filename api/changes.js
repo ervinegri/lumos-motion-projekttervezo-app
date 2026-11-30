@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "3a17f47600",
+"at": "2026-11-30T21:23:32+01:00",
+"msg": "Nem érek rá: egy naptárban több nap is kijelölhető (külön álló napok is)"
+},
+{
 "id": "214363abc6",
 "at": "2026-11-30T21:22:12+01:00",
 "msg": "Nem érek rá: a Típus mező kivéve (az új bejegyzés általános; a régieké megmarad)"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "SÜRGŐS javítás: pctFmt már létezett (views-penzugy-vagas.js) – a kétszeres const miatt a projektnézet nem töltődött be; az új neve pctInFmt"
 },
 {
-"id": "7eec9c53c1",
-"at": "2026-11-30T20:07:44+02:00",
-"msg": "Hatékonyság % két tizedessel (pl. 37,96); díjtáblázat: a kurzor villogása nem rontja a betűket (külön rajzolt dobozok)"
-},
-{
-"id": "4373c96ec5",
-"at": "2026-11-30T18:05:21Z",
+"id": "93c7006c35",
+"at": "2026-11-30T18:07:54Z",
 "msg": "Változásnapló frissítése"
 }
 ];
