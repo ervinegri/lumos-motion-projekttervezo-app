@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a9f2a1cf78",
+"at": "2026-11-30T23:58:11+02:00",
+"msg": "Foglalt vagyok: új bejegyzésnél a mentés gomb azonnal aktív (a megjegyzés nem kötelező)"
+},
+{
 "id": "eff68d9382",
 "at": "2026-11-30T23:54:42+02:00",
 "msg": "Naptár: foglalt napok kijelölése – 🚫 gomb, majd koppintás a napokra, Tovább (a cellánkénti ikonok helyett)"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "e0f8441a57",
 "at": "2026-11-30T21:10:36+02:00",
 "msg": "Vágói (utómunka) alvállalkozói keretszerződés: új sablon, választható az „Új szerződés” ablakban (helyszíni / vágói)"
-},
-{
-"id": "db7ecbea70",
-"at": "2026-11-30T21:05:01+02:00",
-"msg": "Nem ér rá: „Teljes nap” választható napszakként"
 }
 ];
 const allowed = require('./_auth.js');
