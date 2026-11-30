@@ -4267,3 +4267,14 @@ html.dark body .srch-x{background:#5a606c!important;color:#eef0f6!important}
 /* sötét nézet: a videóablak jobb felső „Hozzászólások” fejléce ne legyen fehér folt (a fejléc hátterét veszi fel) */
 html.dark body #modalRoot #mform.m-video .vv-cm-top1{background:transparent!important}
 html.dark body #modalRoot #mform.m-video .vv-cm-top1 .vv-cm-h{color:#eef0f6!important}
+
+/* időkód / jelölés gombok a hozzászólás-doboz alatt, a Fájl csatolása fölött */
+html body #mform.m-video .vv-tcw.vv-tcw-cm{display:flex!important;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 6px!important;width:auto!important;grid-column:auto!important;grid-row:auto!important;position:static!important;transform:none!important;justify-content:flex-start!important}
+/* sötét nézet: a szövegformázó lenyíló menük (betűtípus, méret, további) olvashatók */
+html.dark body .fb-menu{background:#262a33!important;border-color:rgba(255,255,255,.12)!important}
+html.dark body .fb-menu button,html.dark body .fb-menu button *{color:#e6e8ef!important}
+html.dark body .fb-menu button:hover{background:rgba(255,255,255,.08)!important}
+/* a hozzászólás írómezője magasabb (géppel: kb. 8 sor) */
+html body #mform.m-video .vv-cm-new .rte{min-height:190px!important;max-height:50vh!important}
+@media (max-width:760px){html body #mform.m-video .vv-cm-new .rte{min-height:130px!important}}
+html body #mform.m-video .vv-cm-h:empty{display:none!important}html body #mform.m-video .vv-cm-top1:not(:has(> :not(:empty))){display:none!important}
