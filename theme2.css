@@ -4399,3 +4399,4 @@ html body .bl2-item.bl2-shared>.bl2-row:hover,html body .bl2-item.bl2-shared.ope
 html body .bl2-sh-ic{flex:0 0 52px;height:44px;display:flex;align-items:center;justify-content:center;font-size:20px;border-radius:12px;background:#fff;border:1px solid var(--line,#e2e6eb)}
 html body .bl2-shared .bl2-title b{font-size:15px}
 html body .bl2-det.bl2-det-n3{grid-template-columns:repeat(3,minmax(0,1fr))}html body .bl2-det.bl2-det-n2{grid-template-columns:repeat(2,minmax(0,1fr))}html body .bl2-det.bl2-det-n1{grid-template-columns:minmax(0,1fr)}
+html body .bl2-item.bl2-noown>.bl2-row{cursor:default}

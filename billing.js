@@ -111,11 +111,12 @@ function billRow(i,o){o=o||{};const p=i.p,b=i.b,r=pr(p),val=projTotal(p),G=(o.ro
       ${open?`<div class="bl2-det pb-grid">${ks.map(k=>k==='f'?`<div class="pb-stack">${C.fin}</div>`:C[keys[k]]).join('')}</div>`:''}</div>`;}
   const C=billCells(p,i,o),cell=k=>SK[k]?'':k==='f'?`<div class="pb-stack">${C.fin}</div>`:C[keys[k]];
   const open=BL2_OPEN.has(p.id),tone=i.late.length?'bad':i.closed?'ok':i.free?'mute':i.todo?'todo':'warn',nSh=Object.values(SK).filter(Boolean).length;
-  return `<div class="bl2-item bl2-${tone}${open?' open':''}${i.closed?' bl-closed':''}" data-pid="${esc(p.id)}"><div class="bl2-row" data-action="bl2-tog" data-id="${esc(p.id)}" role="button" tabindex="0" aria-expanded="${open}">
+  const own=nSh<4;   // ha minden lépés közös, a projektsor csak a projektet mutatja (nincs mit lenyitni)
+  return `<div class="bl2-item bl2-${tone}${open&&own?' open':''}${i.closed?' bl-closed':''}${own?'':' bl2-noown'}" data-pid="${esc(p.id)}"><div class="bl2-row"${own?` data-action="bl2-tog" data-id="${esc(p.id)}" role="button" tabindex="0" aria-expanded="${open}"`:''}>
     ${calBlock(r&&r.start)}<div class="bl2-main"><div class="bl2-title"><button class="linkbtn bl-name" type="button" data-action="open-project" data-id="${esc(p.id)}">${esc(p.name||'Névtelen projekt')}</button></div>
       <div class="bl2-sub">${val?ftFmt(val)+' <span class="muted">nettó</span>':isFree(p)?'<span class="muted">nem fizetős</span>':'<span class="muted">nincs érték megadva</span>'}${i.late.length?` · <span class="bad-txt">lejárt: ${ftFmt(i.lateSum)}</span>`:i.openSum?` · kintlévő: ${ftFmt(i.openSum)}`:''}${b.note?` · <span title="${esc(b.note)}">📝 ${esc(b.note.slice(0,40))}${b.note.length>40?'…':''}</span>`:''}</div></div>
-    <div class="bl2-chips">${bl2Chips(p,i,SK)}</div><span class="bl2-car" aria-hidden="true">${open?'▾':'▸'}</span></div>
-    ${open?`<div class="bl2-det pb-grid${nSh?' bl2-det-n'+(4-nSh):''}">${cell('c')}${cell('a')}${cell('t')}${cell('f')}</div>`:''}</div>`;}
+    <div class="bl2-chips">${own?bl2Chips(p,i,SK):'<span class="bl2-chip mute" data-tip="A szerződés, a TIG és a számla a csoport „Közös” sorában">🔗 közös</span>'}</div>${own?`<span class="bl2-car" aria-hidden="true">${open?'▾':'▸'}</span>`:''}</div>
+    ${open&&own?`<div class="bl2-det pb-grid${nSh?' bl2-det-n'+(4-nSh):''}">${cell('c')}${cell('a')}${cell('t')}${cell('f')}</div>`:''}</div>`;}
 ACT['bl2-tog']=b=>{const id=b.dataset.id;if(BL2_OPEN.has(id))BL2_OPEN.delete(id);else BL2_OPEN.add(id);render(true);};
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const r=e.target.classList&&e.target.classList.contains('bl2-row')?e.target:null;if(!r)return;e.preventDefault();ACT['bl2-tog'](r);});
 /* Egy hónapon belül az azonos megrendelő projektjei egymás után; a közös TIG és a közös végszámla egy (összevont) cellában */
