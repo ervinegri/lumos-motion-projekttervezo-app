@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d6f95fdfc4",
+"at": "2026-11-30T19:25:35+02:00",
+"msg": "Kereshető legördülő: üres mezőnél nincs előre kijelölt elem – az Enter nem választja csendben az elsőt (pl. Előfoglalt projekt rossz párosítás)"
+},
+{
 "id": "0fce1eb7d2",
 "at": "2026-11-30T18:45:40+02:00",
 "msg": "Munkatárs-kártya javítás: a név nem szűkül betűoszloppá; a meghívás-jelző/gombok ha nem férnek, a név alá törnek"
@@ -145,11 +150,6 @@ const ITEMS = [
 "id": "dd196db179",
 "at": "2026-11-30T16:13:51+02:00",
 "msg": "Projektlista: a kisbetűs szövegek nagyobbak és sötétebbek"
-},
-{
-"id": "0c3c9f1e48",
-"at": "2026-11-30T16:08:50+02:00",
-"msg": "Egri Ervin E.V.: a kifizetett számlák banki igazolásait a háttér a Drive-ban megkeresi (közlemény = számlaszám), és átmásolja az ügyfél Számlák / év / Banki igazolások mappájába, a számlához kötve"
 }
 ];
 const allowed = require('./_auth.js');
