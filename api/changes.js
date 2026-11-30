@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b0973f5c4e",
+"at": "2026-11-30T10:15:57+02:00",
+"msg": "Videóablak: a hozzászólások a ✕ alatt kezdődnek, az írómező alul rögzítve; a videó a helyén"
+},
+{
 "id": "ffdf4f7c04",
 "at": "2026-11-30T10:14:05+02:00",
 "msg": "Videóablak: a hozzászólás-oszlop lejjebb ér, az írómező alul"
@@ -147,13 +152,8 @@ const ITEMS = [
 "msg": "Ma gomb: tű nélkül, térhatású; mai vonal dátuma középen telefonon/tableten"
 },
 {
-"id": "88a327c155",
-"at": "2026-11-30T09:34:41+02:00",
-"msg": "Sötét nézet: világosabb videókártyák, visszafogott Projekt megnyitása gomb"
-},
-{
-"id": "680a0fe397",
-"at": "2026-11-30T07:33:40Z",
+"id": "498ab10913",
+"at": "2026-11-30T07:34:50Z",
 "msg": "Változásnapló frissítése"
 }
 ];
