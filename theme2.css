@@ -4281,6 +4281,6 @@ html body #mform.m-video .vv-cm-h:empty{display:none!important}html body #mform.
 /* gép: a hozzászólás-oszlop a fejléc tetejétől (a ✕ alatt) a láblécig ér; a régi hozzászólások görgethetők,
    az írómező (formázó sáv, időkód, fájl) mindig alul látszik. A rácsban ugyanannyi helyet foglal, mint eddig – a videó nem mozdul. */
 @media (min-width:1100px){
- html body #mform.m-video .vv-body:not(.side)>.vv-cm{display:flex!important;flex-direction:column;height:calc(100vh - 134px)!important;max-height:calc(100vh - 134px)!important;margin-top:-56px!important;overflow-y:auto;box-sizing:border-box}
+ html body #mform.m-video .vv-body:not(.side)>.vv-cm{display:flex!important;flex-direction:column;height:calc(100vh - 172px)!important;max-height:calc(100vh - 172px)!important;margin-top:-18px!important;overflow-y:auto;box-sizing:border-box}
  html body #mform.m-video .vv-body:not(.side)>.vv-cm>.vv-cm-new{margin-top:auto!important;position:sticky;bottom:0;z-index:2;background:#fff;padding-top:8px}
 }
