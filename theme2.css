@@ -4301,7 +4301,7 @@ html body #mform.m-video .mfoot>.vv-ft-tools .vv-att-btn{height:36px;display:inl
 html body #mform.m-video .mfoot>.vv-ft-tools .vv-att-in{display:none}
 /* korábbi verzió nézése: csak olvasható – nincs írómező, időkód, fájl; a jóváhagyás / módosítás kérése / küldés gombok szürkék, nem nyomhatók */
 html body #mform.m-video:has(.vv-oldv) :is(.vv-cm-new,.vv-fmt,.vv-att,.vv-ft-tools,.vv-tcw){display:none!important}
-html body #mform.m-video:has(.vv-oldv) .mfoot :is(button[type=submit],[data-action="vid-reject"],[data-action="vv-send"],[data-action="vv-all"]){opacity:.45!important;filter:grayscale(1)!important;pointer-events:none!important;cursor:default!important}
+html body #mform.m-video:has(.vv-oldv) .mfoot :is(button[type=submit],[data-action="vid-reject"],[data-action="vv-send"],[data-action="vv-all"]){opacity:.45!important;filter:grayscale(1)!important;cursor:not-allowed!important}
 /* gép: a hozzászólás-oszlopban az írórész (formázó sáv, írómező, időkód, jelölés, fájl) lent, a lábléc gombjai fölött */
 html body #mform.m-video .vv-cm.vv-cm-up>.vv-fmt{margin-top:auto!important}
 html body #mform.m-video .vv-cm.vv-cm-up>.vv-cm-new{margin-top:auto!important}

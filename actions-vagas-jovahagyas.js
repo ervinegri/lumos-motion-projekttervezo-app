@@ -816,7 +816,9 @@ ACT['vv-ver']=b=>{const box=document.querySelector('.vv-cm');if(!box)return;cons
   if(cur){const emb=vidEmbed(link,v.name);cur.outerHTML=emb?`<div class="vv-player" data-link="${esc(link)}">${emb}</div>`:`<div class="vv-noembed">${link?'Ez a link nem játszható le itt.':'Ennek a verziónak a videója nem maradt meg (még a verziókövetés előtt készült) – a hozzászólásai mellette olvashatók.'}${link?` <a href="${esc(link)}" target="_blank" rel="noopener">Megnyitás új lapon ↗</a>`:''}</div>`;
     pcloudLoad();vidTsTick();const seek=()=>{const nv=document.querySelector('.vv-player video');if(!nv){if((seek.n=(seek.n||0)+1)<40)setTimeout(seek,250);return;}const set=()=>{try{nv.currentTime=Math.min(t,(nv.duration||t)-0.05);}catch(e){}};if(nv.readyState)set();else nv.addEventListener('loadedmetadata',set,{once:true});};void seek;}   /* másik verzió = új videó: az elejéről indul (Ervin, 2026-11-30) */
   const ta=$('m-vvCm'),keep=ta?ta.value:'';box.innerHTML=vidCmHtml(v);const t2=$('m-vvCm');if(t2&&keep){t2.value=keep;taHl();}
-  const mf=document.querySelector('#mform');if(mf)mf.classList.toggle('vv-oldver',k<n);};
+  const mf=document.querySelector('#mform');if(mf){mf.classList.toggle('vv-oldver',k<n);
+    mf.querySelectorAll('.mfoot button[type=submit],.mfoot [data-action="vid-reject"],.mfoot [data-action="vv-send"],.mfoot [data-action="vv-all"]').forEach(b=>{if(k<n){if(!b.dataset.tip0)b.dataset.tip0=b.getAttribute('data-tip')||'-';b.setAttribute('data-tip','Ez egy korábbi verzió (v'+k+') – erre már nem lehet módosítást kérni vagy jóváhagyni. Válts a legújabbra (›).');b.setAttribute('aria-disabled','true');}
+      else{if(b.dataset.tip0){if(b.dataset.tip0==='-')b.removeAttribute('data-tip');else b.setAttribute('data-tip',b.dataset.tip0);delete b.dataset.tip0;}b.removeAttribute('aria-disabled');}});}};   /* a szürke gombon súgó: miért nem nyomható */
 
 /* Levélből érkező videólink: ha a friss adatok betöltése (újrarajzolás) közben a videóablak bezárult vagy még nem nyílt meg, újranyitjuk */
 function vvPendCheck(){const pd=S._vvPend;if(!pd)return;if(Date.now()>pd.until){S._vvPend=null;return;}const o=pd.o;let n=0;
