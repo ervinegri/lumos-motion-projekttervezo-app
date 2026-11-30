@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "fe0a9e4ea7",
+"at": "2026-11-30T15:23:11+02:00",
+"msg": "Számlázás fejléce: a Számlázás beállításai és a TIG kiállítása gomb helyet cserélt"
+},
+{
 "id": "2727e41a58",
 "at": "2026-11-30T15:22:22+02:00",
 "msg": "Gyors út: a nem támogatott blob-műveletek (pl. TIG PDF-készítés, getAs) az Apps Scriptre terelik a kérést hiba helyett"
@@ -137,14 +142,9 @@ const ITEMS = [
 "msg": "Verzióváltáskor a videó az elejéről indul"
 },
 {
-"id": "5fac30b8ac",
-"at": "2026-11-30T13:39:45+02:00",
-"msg": "Projekt megnyitása linkről / előzményből is: utómunkában az Utómunka szakasz nyitva"
-},
-{
-"id": "eab17f8f37",
-"at": "2026-11-30T13:39:45+02:00",
-"msg": "Videóablak: a hozzászólás-oszlop a rács teljes magasságát kitölti (nem abszolút), a cím magasságától"
+"id": "74de45c33a",
+"at": "2026-11-30T11:39:54Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
