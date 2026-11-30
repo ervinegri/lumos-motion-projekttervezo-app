@@ -564,7 +564,7 @@ function toDaysInit(){const el=$('m-toDaysR'),h=$('m-toDays');if(!el||!h||!windo
   const cur=()=>h.value.split(',').filter(Boolean);
   const fmt=L=>!L.length?'':L.length===1?new Intl.DateTimeFormat('hu-HU',{year:'numeric',month:'long',day:'numeric',weekday:'long'}).format(new Date(L[0]+'T12:00:00')):(typeof dDaysFmt==='function'?dDaysFmt(L,true):L.join(', '))+' · '+L.length+' nap';
   const halfF=()=>{};
-  const fp=flatpickr(el,{mode:'multiple',locale:fpLocale(),dateFormat:'Y-m-d',conjunction:',',altInput:true,altFormat:'Y. F j.',disableMobile:true,closeOnSelect:false,defaultDate:cur(),
+  const fp=flatpickr(el,{mode:'multiple',locale:fpLocale(),dateFormat:'Y-m-d',conjunction:',',altInput:true,altFormat:'Y. F j.',disableMobile:true,closeOnSelect:false,defaultDate:cur(),minDate:(c=>c.length&&c[0]<todayISO()?c[0]:todayISO())(cur()),
     onChange:(sel,str,inst)=>{const L=sel.map(x=>inst.formatDate(x,'Y-m-d')).filter((x,i,A)=>A.indexOf(x)===i).sort();h.value=L.join(',');halfF();setTimeout(show,0);const f=h.form;if(f)f.dispatchEvent(new Event('input',{bubbles:true}));}});
   if(fp.altInput){fp.altInput.className=el.className+' fp-alt';fp.altInput.placeholder=el.placeholder;fp.altInput.setAttribute('aria-label','Napok');}
   function show(){if(fp.altInput)fp.altInput.value=fmt(cur());}
