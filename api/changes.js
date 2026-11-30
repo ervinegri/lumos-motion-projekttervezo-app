@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "0d57da0df6",
+"at": "2026-11-30T23:40:44+02:00",
+"msg": "Naptár: foglaltság jelzése a nap jobb alsó sarkában lévő 🚫-lel (a húzásos kijelölés helyett)"
+},
+{
 "id": "2b42ad6fce",
 "at": "2026-11-30T21:56:58+01:00",
 "msg": "Foglalt lista: a megjegyzés a dátum mellett, ugyanabban a sorban"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "6ac1911dde",
 "at": "2026-11-30T20:54:53+02:00",
 "msg": "Szabadság: szakember-nézetben is beírható (a nézett szakemberé lesz)"
-},
-{
-"id": "d6b63d39e6",
-"at": "2026-11-30T20:54:25+02:00",
-"msg": "Szabadság: „Jóváhagyás nem kell” szöveg törölve"
 }
 ];
 const allowed = require('./_auth.js');
