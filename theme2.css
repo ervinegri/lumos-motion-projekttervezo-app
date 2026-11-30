@@ -4409,3 +4409,10 @@ html body .bl2-item.bl2-thin .bl2-main{display:flex;align-items:baseline;gap:10p
 html body .bl2-item.bl2-thin .bl2-title .bl-name{font-size:14px}
 html body .bl2-item.bl2-thin .bl2-sub{margin:0}
 html body .bl2-item.bl2-thin .bl2-chip{padding:1px 8px;font-size:12px}
+/* összecsukható ügyfélcsoport */
+html body .bl2-group>.bl2-client{cursor:pointer;border-radius:10px;padding:2px 4px}
+html body .bl2-group>.bl2-client:hover{background:#eef1f4}
+html body .bl2-gcar{width:14px;color:var(--fg-3);font-size:12px;flex:none}
+html body .bl2-group.bl2-coll{padding-bottom:4px}
+html body .bl2-group.bl2-coll>:not(.bl2-client){display:none!important}
+html body .bl2-group .bl2-gok{margin-left:auto;padding:1px 9px;font-size:12px}
