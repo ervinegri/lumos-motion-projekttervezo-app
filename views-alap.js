@@ -249,6 +249,9 @@ function render(force){try{fixLegacyRoles();}catch(e){}setTimeout(appReveal,0);s
   document.body.classList.toggle('proj-locked',projLocked());
   const ae=document.activeElement;
   const keep=ae&&ae.id&&VIEW.contains(ae)&&ae.tagName!=='SELECT'?{id:ae.id,s:ae.selectionStart,e:ae.selectionEnd}:null;
+  /* gépelés közben (kereső) a lap ne ugorjon el: a görgetési hely és a lap magassága megmarad, amíg a mezőben írsz */
+  const typing=!!(keep&&ae&&ae.tagName==='INPUT'&&/^(search|text)$/.test(ae.type||'text')),sy=typing?scrollY:null;
+  if(typing){if(!VIEW.style.minHeight)VIEW.style.minHeight=VIEW.offsetHeight+'px';}else if(VIEW.style.minHeight)VIEW.style.minHeight='';
   renderChrome();
   if(!S.loaded)return;
   const pwK=()=>S.tab+'|'+(S.payMonth||'')+'|'+((S.cal&&S.cal.month)||'')+'|'+((S.cal&&S.cal.mode)||''),pwO=VIEW.querySelector('.dock-wrap')||VIEW.querySelector('.pay-wrap'),pwS=pwO?{t:pwO.scrollTop,l:pwO.scrollLeft,k:pwK()}:null;   /* Fizetések tábla / naptár idővonal: a görgetett helyzet frissítéskor megmarad */   /* Fizetések tábla: a görgetett helyzet frissítéskor megmarad */
@@ -271,6 +274,8 @@ function render(force){try{fixLegacyRoles();}catch(e){}setTimeout(appReveal,0);s
   syncHash();
   anchorFix();
   if(keep){const el=$(keep.id);if(el){el.focus({preventScroll:true});try{if(keep.s!=null&&el.setSelectionRange)el.setSelectionRange(keep.s,keep.e);}catch(e){}}}
+  if(sy!=null&&Math.abs(scrollY-sy)>1)scrollTo(0,sy);
+  VIEW.querySelectorAll('input[type=search]:not([autocomplete])').forEach(i=>{i.setAttribute('autocomplete','off');i.setAttribute('autocorrect','off');i.setAttribute('autocapitalize','off');i.setAttribute('spellcheck','false');});   /* a telefon ne ajánljon fel névjegyet / e-mail-címet a keresőben */
 }
 
 /* Kötelező alapadatok jelölése: csillag a címkén, piros keret az üres mezőn. */
