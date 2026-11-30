@@ -4436,3 +4436,5 @@ html body #mform.m-video .mhead>.vv-nav{margin-left:18px!important;margin-right:
 /* lapozó a videó tetején, középen lebegve */
 html body #mform .vv-player>.vv-nav.vv-nav-ov{position:absolute!important;top:12px;left:50%;transform:translateX(-50%);z-index:8;margin:0!important;background:rgba(20,28,36,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 html body #mform .vv-player>.vv-nav.vv-nav-ov{display:inline-flex;align-items:center;gap:6px;color:#fff;border-radius:999px;padding:4px;box-shadow:0 4px 14px rgba(0,0,0,.35);white-space:nowrap}
+/* lapozó a hozzászólás-oszlop tetején, az első bejegyzés fölött (görgetéskor is fent marad) */
+html body #mform .vv-cm>.vv-nav.vv-nav-cm{display:flex;align-self:center;width:max-content;margin:0 auto 10px!important;align-items:center;gap:6px;background:#1f2a33;color:#fff;border-radius:999px;padding:4px;box-shadow:0 4px 14px rgba(20,30,40,.22);position:sticky;top:0;z-index:6;white-space:nowrap}
