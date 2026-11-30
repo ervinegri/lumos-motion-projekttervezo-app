@@ -623,9 +623,10 @@ function crewRoleSwap(cid){const d=S.draft;if(!d)return;const mine=(d.crew||[]).
 function crewHandover(cid){const d=S.draft;if(!d)return;const c=crewById(cid),ids=new Set([d.lead].concat((d.crew||[]).map(a=>a.crewId)));
   const cand=(S.crew||[]).filter(x=>!x.inactive&&!ids.has(x.id)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'hu'));
   openModal('Beosztás átadása – '+(c?c.name:''),`<p class="hint" style="margin:0 0 8px">Az új munkatárs megkapja a szerepköreit, a vágói feladatait és a nála lévő eszközöket. A meghívást neki külön kell elküldeni.</p><div class="field full"><label for="m-ho">Kinek adod át?</label><select class="inp" id="m-ho" name="to" data-cmb="Kezdd el gépelni a nevet…" data-cmb-sub="crew"><option value=""></option>${cand.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></div>`,
-    {submitLabel:'Átadás',noDraft:true,submit:fd=>{const to=String(fd.get('to')||'');if(!to){toast('Válaszd ki, kinek adod át.',true);return;}const iv=(d.invites||{})[cid];if(iv&&iv.st==='yes'&&iv.via!=='self'){toast('Elfogadott meghívású munkatárs beosztását nem lehet átadni – előbb beszéld meg vele.',true);return;}
+    {submitLabel:'Átadás',noDraft:true,submit:fd=>{const to=String(fd.get('to')||'');if(!to){toast('Válaszd ki, kinek adod át.',true);return;}const go=()=>{const d=S.draft;
       const crew=(d.crew||[]).map(a=>a.crewId===cid?Object.assign({},a,{crewId:to}):a),equipment=(d.equipment||[]).map(e=>e.crewId===cid?Object.assign({},e,{crewId:to}):e),et=etWithField(d);if(et[cid]){et[to]=(et[to]||[]).concat(et[cid]);delete et[cid];}
-      const ch={crew,equipment,editTasks:et};if(d.lead===cid)ch.lead=to;closeModal();setDraft(ch);toast('Átadva '+((crewById(to)||{}).name||'')+' részére – mentés után küldd ki neki a meghívót');}});}
+      const ch={crew,equipment,editTasks:et};if(d.lead===cid)ch.lead=to;setDraft(ch);toast('Átadva '+((crewById(to)||{}).name||'')+' részére – mentés után küldd ki neki a meghívót');};
+      closeModal();acceptedPosGate_(cid,rolesOfCrew_(d,cid),go);}});}   /* elfogadott meghívásnál: ugyanaz, mint a levételnél – megerősítés, értesítő e-mail, 7 napon belül lemondási díj (Ervin, 2026-11-30) */
 document.addEventListener('click',e=>{if(e.target.closest&&!e.target.closest('#crewGearMenu')&&!e.target.closest('[data-action="crew-gear"]'))crewGearClose();},true);
 
 /* lezárt (véglegesített) eszközlista: szerepkör / ember levétele csak feloldás után */
