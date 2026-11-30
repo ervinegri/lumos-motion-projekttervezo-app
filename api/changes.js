@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "2e79a8443a",
+"at": "2026-11-30T15:27:24+02:00",
+"msg": "TIG-levél: a szöveg alatt látszik az aláírás, ahogy kimegy (mint a számla-levélnél)"
+},
+{
 "id": "82ba021c96",
 "at": "2026-11-30T15:26:23+02:00",
 "msg": "TIG: egy lépésben elkészül és e-mailben kimegy (a levél a TIG-ablakban szerkeszthető)"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Korábbi verzió: nincs prioritás-gomb, a projekt neve nem kattintható"
 },
 {
-"id": "13277f7acc",
-"at": "2026-11-30T13:45:41+02:00",
-"msg": "Korábbi verzió: súgó a szürke gombokon, miért nem nyomhatók"
-},
-{
-"id": "3a4a897439",
-"at": "2026-11-30T11:45:12Z",
+"id": "38e879499d",
+"at": "2026-11-30T11:45:52Z",
 "msg": "Változásnapló frissítése"
 }
 ];
