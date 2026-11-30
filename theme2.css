@@ -4188,3 +4188,14 @@ html body .tl-row .tl-track .cal-chip.p.cut.tl-bar.tl-cut.tl-joined.cut-ok.cut-o
  html body .crew-tbl td:nth-child(5) .copy{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
  html body .crew-tbl td:last-child .btn,html body .crew-tbl td:last-child button{min-height:30px!important;min-width:30px!important;height:30px!important;padding:0 8px!important}
 }
+/* érintőképernyőn nincs „ráhúzás”: koppintás után ne maradjon sárgán kiemelve a sor (Források, Ügyfelek, Pénzügyek, Kifizetések, Számlák) */
+@media (hover:none){
+ html body #view .crew-tbl tbody tr:hover>td,html body #view .inv-wrap table tbody tr:hover>td,html body #view .cl-wrap table tbody tr:hover>td,html body #view .pay-sheet tbody tr:hover>td,html body #view .bill-tbl tbody tr:hover>td,html body #view .imp-tbl tbody tr:hover>td,html body #view .fin-tbl tbody tr:hover>td,html body #view .pay-sheet tfoot tr:hover>*,
+ html body #view .crew-tbl tbody tr:hover>td:first-child,html body #view .inv-wrap table tbody tr:hover>td:first-child,html body #view .cl-wrap table tbody tr:hover>td:first-child,html body #view .pay-sheet tbody tr:hover>td:first-child,html body #view .bill-tbl tbody tr:hover>td:first-child,html body #view .imp-tbl tbody tr:hover>td:first-child,html body #view .fin-tbl tbody tr:hover>td:first-child,html body #view .pay-sheet tfoot tr:hover>:first-child{box-shadow:none!important}
+}
+/* fekvő telefon és tablet: az Ügyfelek lista sorai is tömörebbek */
+@media (orientation:landscape) and (max-height:560px),(min-width:701px) and (max-width:1366px){
+ html body #view tr.cl-row>td{padding-top:7px!important;padding-bottom:7px!important;line-height:1.3!important;vertical-align:middle}
+ html body #view tr.cl-row .cl-name{font-size:15px!important}
+ html body #view tr.cl-row .ser{font-size:12.5px!important;margin-top:1px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
