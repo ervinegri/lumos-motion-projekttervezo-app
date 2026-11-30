@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "026ba7cd45",
+"at": "2026-11-30T20:25:10+02:00",
+"msg": "Helyszíni értékesítő / Értékesítő szerepre csak az értékesítők választhatók"
+},
+{
 "id": "8479f27959",
 "at": "2026-11-30T20:16:21+02:00",
 "msg": "Key Account Manager: csak az választható, akinek ez a szerepköre (Ervin, Dávid)"
@@ -142,13 +147,8 @@ const ITEMS = [
 "msg": "Videó ablak: a ‹ › lapozó a videó tetején lebeg (semmi nem takarhatja), verzióváltáskor is megmarad"
 },
 {
-"id": "a697996ed0",
-"at": "2026-11-30T16:36:48+02:00",
-"msg": "Videó ablak: a hozzászólás-oszlop ismét a tetejéig ér (a lapozó már a cím mellett van)"
-},
-{
-"id": "2d148ebd5e",
-"at": "2026-11-30T14:35:00Z",
+"id": "606f3488de",
+"at": "2026-11-30T14:36:57Z",
 "msg": "Változásnapló frissítése"
 }
 ];
