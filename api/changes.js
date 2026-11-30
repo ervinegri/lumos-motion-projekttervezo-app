@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "820e7355a7",
+"at": "2026-11-30T16:32:02+02:00",
+"msg": "Számlázás: összecsukható ügyfélcsoportok (a rendezettek alapból csukva, ✓ Rendezve jelzéssel)"
+},
+{
 "id": "77a039a574",
 "at": "2026-11-30T16:30:44+02:00",
 "msg": "Videó / fotó ablak: a hozzászólás-oszlop nem takarja ki a fejléc kezelőit (‹ › lapozás, Mind jóváhagyása) – ami fedné, az alatt kezdődik"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "TIG: egy lépésben elkészül és e-mailben kimegy (a levél a TIG-ablakban szerkeszthető)"
 },
 {
-"id": "fe0a9e4ea7",
-"at": "2026-11-30T15:23:11+02:00",
-"msg": "Számlázás fejléce: a Számlázás beállításai és a TIG kiállítása gomb helyet cserélt"
-},
-{
-"id": "dc388677f2",
-"at": "2026-11-30T13:22:32Z",
+"id": "2e64bb4a9c",
+"at": "2026-11-30T13:23:21Z",
 "msg": "Változásnapló frissítése"
 }
 ];
