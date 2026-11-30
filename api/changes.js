@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "f12958f6ae",
+"at": "2026-11-30T15:35:53+02:00",
+"msg": "TIG-levél: Címzett és Másolat egy sorban"
+},
+{
 "id": "1a138ec8fb",
 "at": "2026-11-30T15:34:27+02:00",
 "msg": "TIG: a hónap összes (még nem igazolt) tétele alapból ki van pipálva"
@@ -137,9 +142,9 @@ const ITEMS = [
 "msg": "Levétel 7 napon belül: a lemondási díj Nándornak jár (nem büntetés), kipipálható, hogy kifizetjük-e"
 },
 {
-"id": "e1cce3e99a",
-"at": "2026-11-30T14:04:39+02:00",
-"msg": "Beosztás átadása elfogadott meghívásnál is: megerősítés + értesítő, mint a levételnél"
+"id": "0d69483f43",
+"at": "2026-11-30T12:04:49Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
