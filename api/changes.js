@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e686027606",
+"at": "2026-11-30T14:42:40+02:00",
+"msg": "Vágó kártya: ha minden vágnivalót más vág, jelzés + Vágó szerepkör levétele gomb"
+},
+{
 "id": "4e7631096d",
 "at": "2026-11-30T14:38:24+02:00",
 "msg": "Vágnivalóról levett vágó: ha nincs más utómunkája, a Vágó szerepkör is lekerül"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "8f84547d15",
 "at": "2026-11-30T11:38:15+02:00",
 "msg": "Lehetőség: Mentés után az ablak bezárul"
-},
-{
-"id": "4a5c0cbe39",
-"at": "2026-11-30T10:33:24+02:00",
-"msg": "Videóablak: ✕ a jobb felső sarokban; a hozzászólás-oszlop a cím magasságától a lábléc gombjaiig ér"
 }
 ];
 const allowed = require('./_auth.js');
