@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "85e9958349",
+"at": "2026-11-30T09:52:00+02:00",
+"msg": "Ügyfelek álló nézet: értékelés és szerződés előre"
+},
+{
 "id": "1937a7035f",
 "at": "2026-11-30T09:51:45+02:00",
 "msg": "Álló telefon: egyforma vastag Ügyfelek-sorok"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "cd5dec107a",
 "at": "2026-11-29T21:23:20+02:00",
 "msg": "Videóablak: kártyáról megnyitva az oszlop többi videója között is lapozható (‹ ›)"
-},
-{
-"id": "bab9c35fda",
-"at": "2026-11-29T21:22:27+02:00",
-"msg": "Kanban-kártya: a „Videó megtekintése” gomb kikerült (a kártyára kattintva nyílik)"
 }
 ];
 const allowed = require('./_auth.js');
