@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "77a039a574",
+"at": "2026-11-30T16:30:44+02:00",
+"msg": "Videó / fotó ablak: a hozzászólás-oszlop nem takarja ki a fejléc kezelőit (‹ › lapozás, Mind jóváhagyása) – ami fedné, az alatt kezdődik"
+},
+{
 "id": "c6a0028481",
 "at": "2026-11-30T16:28:54+02:00",
 "msg": "Projekt: az átadási link a 4. lépés (Kész) kártyáján, a külön Kész videók panel megszűnt; Számlázás: minden közös csoportbeli alprojekt vékony sor"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Számlázás fejléce: a Számlázás beállításai és a TIG kiállítása gomb helyet cserélt"
 },
 {
-"id": "2727e41a58",
-"at": "2026-11-30T15:22:22+02:00",
-"msg": "Gyors út: a nem támogatott blob-műveletek (pl. TIG PDF-készítés, getAs) az Apps Scriptre terelik a kérést hiba helyett"
-},
-{
-"id": "fb5968c304",
-"at": "2026-11-30T13:20:39Z",
+"id": "dc388677f2",
+"at": "2026-11-30T13:22:32Z",
 "msg": "Változásnapló frissítése"
 }
 ];
