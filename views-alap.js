@@ -272,9 +272,8 @@ function render(force){try{fixLegacyRoles();}catch(e){}setTimeout(appReveal,0);s
   VIEW.querySelectorAll('textarea.inp').forEach(autoGrow);
   markReq();zebra(VIEW);
   syncHash();
-  anchorFix();
+  if(!typing)anchorFix();   /* gépelés közben nem igazítunk görgetést (a mező a helyén marad) – iOS-en a billentyűzet görgetésével ütközne */
   if(keep){const el=$(keep.id);if(el){el.focus({preventScroll:true});try{if(keep.s!=null&&el.setSelectionRange)el.setSelectionRange(keep.s,keep.e);}catch(e){}}}
-  if(sy!=null&&Math.abs(scrollY-sy)>1)scrollTo(0,sy);
   VIEW.querySelectorAll('input[type=search]:not([autocomplete])').forEach(i=>{i.setAttribute('autocomplete','off');i.setAttribute('autocorrect','off');i.setAttribute('autocapitalize','off');i.setAttribute('spellcheck','false');if(!i.name)i.name='kereso-'+(i.id||'q');i.setAttribute('data-1p-ignore','');i.setAttribute('data-lpignore','true');});   /* a telefon ne ajánljon fel névjegyet / e-mail-címet a keresőben */
 }
 
