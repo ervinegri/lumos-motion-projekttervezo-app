@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "9698310856",
+"at": "2026-11-30T09:38:40+02:00",
+"msg": "Ma gomb: visszafogottabb térhatás"
+},
+{
 "id": "2003caf5d0",
 "at": "2026-11-30T09:38:09+02:00",
 "msg": "Mai vonal dátuma gépen is középen"
@@ -132,9 +137,9 @@ const ITEMS = [
 "msg": "Kézi bizonylat feltöltése: ha a szám már szerepel egy másik projektnél, közös számla lesz (nem hiba)"
 },
 {
-"id": "e9615b7782",
-"at": "2026-11-29T21:02:11+02:00",
-"msg": "Meglévő számla hozzárendelése: az appban már rögzített (pl. Egri Ervin E.V.) számlát is megtalálja, és közössé teszi"
+"id": "cc2b7ecbeb",
+"at": "2026-11-29T19:02:20Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
