@@ -999,7 +999,7 @@ function ntfKey_(subject, cat) {
   if (/^📅 Mai teendők/.test(s)) return 'dealNext';
   if (/^💰 Beérkezett kifizetés/.test(s)) return 'payIn';
   if (/^⭐ Új Google-értékelés/.test(s)) return 'gReview';
-  if (/^(🌴 Szabadság|🚫 Nem ér rá)/.test(s)) return 'timeoff';
+  if (/^(🌴 Szabadság|🚫 Nem ér rá|🚫 Elfoglalt)/.test(s)) return 'timeoff';
   if (/vállalta|visszamond|véglegesítsd|a naptárban|szabadon tart|más ajánlatot|Előfoglalás megszűnt ·/i.test(s)) return 'crewResp';
   if (cat === 'assign' || /beosztás|meghív|Előfoglalás|Lekerültél|Lemondva|Fogadd el|feladatod|Változás a projektben|^Véglegesítve:|^Elmarad:/i.test(s)) return 'assign';
   return ''; }
