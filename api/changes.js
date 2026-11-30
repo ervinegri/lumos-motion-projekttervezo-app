@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e13ff4aab8",
+"at": "2026-11-30T09:39:47+02:00",
+"msg": "Mai vonal: teljes napnév, széles táblázatnál is középen"
+},
+{
 "id": "9698310856",
 "at": "2026-11-30T09:38:40+02:00",
 "msg": "Ma gomb: visszafogottabb térhatás"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Közös foglalószámla: egyetlen összevont kártya a projekteken át (mint a közös végszámlánál)"
 },
 {
-"id": "17a20f1050",
-"at": "2026-11-29T21:02:40+02:00",
-"msg": "Kézi bizonylat feltöltése: ha a szám már szerepel egy másik projektnél, közös számla lesz (nem hiba)"
-},
-{
-"id": "cc2b7ecbeb",
-"at": "2026-11-29T19:02:20Z",
+"id": "4aafdebfbf",
+"at": "2026-11-29T19:02:49Z",
 "msg": "Változásnapló frissítése"
 }
 ];
