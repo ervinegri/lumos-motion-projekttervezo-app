@@ -4456,3 +4456,4 @@ html body #mform .vv-cm>.vv-nav.vv-nav-cm .vv-prog{background:#e3e7eb}html body 
 /* lapozó a verzióváltó sorában, mellette */
 html body #mform .vv-cm-top1>.vv-nav.vv-nav-in{position:static!important;margin:0 0 0 12px!important;flex:none}
 html body #mform .vv-cm-top1:has(>.vv-nav){display:flex!important;align-items:center}
+html body #mform .mhead>.vv-all{margin-left:12px;flex:none}
