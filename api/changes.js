@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "24d2bcc43d",
+"at": "2026-11-30T13:45:03+02:00",
+"msg": "Verzióváltáskor a videó az elejéről indul"
+},
+{
 "id": "5fac30b8ac",
 "at": "2026-11-30T13:39:45+02:00",
 "msg": "Projekt megnyitása linkről / előzményből is: utómunkában az Utómunka szakasz nyitva"
@@ -142,13 +147,8 @@ const ITEMS = [
 "msg": "Videóablak: időkód/jelölés a Fájl csatolása fölött, magasabb írómező, Hozzászólások felirat törölve; sötét formázó menük olvashatók"
 },
 {
-"id": "55925f2ba5",
-"at": "2026-11-30T10:11:53+02:00",
-"msg": "Videóablak: hozzászólás küldése után bezárul"
-},
-{
-"id": "c6ab5a88af",
-"at": "2026-11-30T08:11:25Z",
+"id": "c07a218c0b",
+"at": "2026-11-30T08:12:09Z",
 "msg": "Változásnapló frissítése"
 }
 ];
