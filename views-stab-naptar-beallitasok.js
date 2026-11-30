@@ -557,21 +557,35 @@ function timeoffListModal(){const T=todayISO(),mgr=timeoffMgr(),L=timeoffMine().
   openModal('🚫 '+(mgr?'Ki mikor nem ér rá':'Mikor nem érek rá'),`<p class="hint" style="margin:0 0 10px">${mgr?'A munkatársak által beírt (és az általad felvett) napok, amikor nem érnek rá – szabadság, más munka, betegség. Beosztásnál a munkatárs neve mellett jelezzük.':'Írd be, mely napokon nem érsz rá (szabadság, más munka, bármi) – így ezekre a napokra nem osztanak be.'}</p>
     <div class="to-list">${L.length?L.map(row).join(''):`<p class="muted" style="margin:6px 0">${mgr?'Nincs bejegyzés.':'Még nem írtál be semmit.'}</p>`}</div>`,
     {left:'<button type="button" class="btn primary" data-action="timeoff-open">＋ Új bejegyzés</button>',cancelLabel:'Bezárás'});}
+/* egy bejegyzés napjai (az első és utolsó nap között) */
+function toDaysOf(o){const L=[],t=o.to||o.from;for(let d=o.from;d&&d<=t&&L.length<370;d=addDays(d,1))L.push(d);return L;}
+/* naptár: tetszőleges napok kijelölése (egymás utáni és külön állók is) */
+function toDaysInit(){const el=$('m-toDaysR'),h=$('m-toDays');if(!el||!h||!window.flatpickr||el._flatpickr)return;
+  const cur=()=>h.value.split(',').filter(Boolean);
+  const fmt=L=>!L.length?'':L.length===1?new Intl.DateTimeFormat('hu-HU',{year:'numeric',month:'long',day:'numeric',weekday:'long'}).format(new Date(L[0]+'T12:00:00')):(typeof dDaysFmt==='function'?dDaysFmt(L,true):L.join(', '))+' · '+L.length+' nap';
+  const halfF=()=>{const f=$('m-toHalf'),fl=f&&f.closest('.field');if(fl)fl.hidden=cur().length>1;};
+  const fp=flatpickr(el,{mode:'multiple',locale:fpLocale(),dateFormat:'Y-m-d',conjunction:',',altInput:true,altFormat:'Y. F j.',disableMobile:true,closeOnSelect:false,defaultDate:cur(),
+    onChange:(sel,str,inst)=>{const L=sel.map(x=>inst.formatDate(x,'Y-m-d')).filter((x,i,A)=>A.indexOf(x)===i).sort();h.value=L.join(',');halfF();setTimeout(show,0);const f=h.form;if(f)f.dispatchEvent(new Event('input',{bubbles:true}));}});
+  if(fp.altInput){fp.altInput.className=el.className+' fp-alt';fp.altInput.placeholder=el.placeholder;fp.altInput.setAttribute('aria-label','Napok');}
+  function show(){if(fp.altInput)fp.altInput.value=fmt(cur());}
+  fp.config.onValueUpdate.push(()=>setTimeout(show,0));fp.config.onClose.push(()=>setTimeout(show,0));show();halfF();}
 function timeoffModal(id){const asCid=ro()&&S.me&&S.me.viewAs?S.me.viewAs.crewId||'':'';   /* szakember-nézetben (ügyvezetőként) az épp nézett szakemberé lesz */const o=id?timeoffMine().find(x=>x.id===id):null,mgr=timeoffMgr(),T=todayISO();if(id&&!o){toast('A bejegyzés nem található – frissíts.',true);return;}
   const people=mgr?(S.crew||[]).filter(c=>!c.archived).sort((a,b)=>a.name.localeCompare(b.name,'hu')):[];
   openModal(o?'🚫 Nem érek rá – módosítás':'🚫 Nem érek rá',`<div class="fields">
     ${mgr?`<div class="field full"><label for="m-toCrew">Munkatárs</label><select class="inp" id="m-toCrew" name="crewId" data-cmb="Kezdj el gépelni a nevet…"><option value=""></option>${people.map(c=>`<option value="${esc(c.id)}"${o&&o.crewId===c.id?' selected':''}>${esc(c.name)}</option>`).join('')}</select></div>`:''}
-    ${mf('from','Első nap',{type:'date',v:o?o.from:'',req:true})}${mf('to','Utolsó nap',{type:'date',v:o?(o.to||o.from):''})}
+    <div class="field full"><label for="m-toDaysR">Napok</label><input class="inp" id="m-toDaysR" type="text" readonly placeholder="Kattints a napokra a naptárban – többet is kijelölhetsz"><input type="hidden" name="days" id="m-toDays" value="${esc(o?toDaysOf(o).join(','):'')}"><small class="hint">Egymás utáni és külön álló napokat is kijelölhetsz; újrakattintással kiveheted. Minden összefüggő szakasz külön bejegyzés lesz.</small></div>
     <div class="field full"><label for="m-toHalf">Napszak <span class="muted">(egy napnál)</span></label><select class="inp" id="m-toHalf" name="half" data-cmb="Napszak"><option value="egesz"${o&&o.half?'':' selected'}>Teljes nap</option><option value="de"${o&&o.half==='de'?' selected':''}>Csak délelőtt</option><option value="du"${o&&o.half==='du'?' selected':''}>Csak délután</option></select></div>
     ${mf('note','Megjegyzés (nem kötelező)',{full:true,v:o?o.note:'',max:300,ph:'pl. külföldön leszek'})}
     <p class="hint field full" style="margin:0">A közös Google Naptárba is bekerül, és a vezetők értesítést kapnak róla.</p></div>`,
     {left:o?'<button type="button" class="btn outline bad" data-action="timeoff-del" data-id="'+esc(o.id)+'">🗑️ Törlés</button>':'',submitLabel:'Mentés',submit:async fd=>{
-      const a={id:o?o.id:'',crewId:mgr?String(fd.get('crewId')||''):asCid,from:String(fd.get('from')||''),to:String(fd.get('to')||'')||String(fd.get('from')||''),kind:o&&o.kind?o.kind:'egyeb',half:(h=>h==='de'||h==='du'?h:'')(String(fd.get('half')||'')),note:String(fd.get('note')||'').trim()};
-      if(mgr&&!a.crewId){toast('Válaszd ki a munkatársat.',true);return;}if(!a.from){toast('Add meg az első napot.',true);return;}if(a.to<a.from){toast('Az utolsó nap nem lehet korábbi az elsőnél.',true);return;}
-      if(a.half&&a.to!==a.from)a.half='';
-      try{const r=await call('timeoffSave',a);S.timeoff=r.timeoff||S.timeoff;closeModal();toast('✓ Mentve'+(r.clash&&r.clash.length&&mgr?' – figyelem, erre az időre be van osztva: '+r.clash.join(', '):''),!!(r.clash&&r.clash.length&&mgr));render(true);}
+      const days=String(fd.get('days')||'').split(',').filter(Boolean).sort();
+      if(mgr&&!String(fd.get('crewId')||'')){toast('Válaszd ki a munkatársat.',true);return;}if(!days.length){toast('Válassz ki legalább egy napot.',true);return;}
+      const runs=[];days.forEach(d=>{const r=runs[runs.length-1];if(r&&addDays(r.to,1)===d)r.to=d;else runs.push({from:d,to:d});});
+      const base={crewId:mgr?String(fd.get('crewId')||''):asCid,kind:o&&o.kind?o.kind:'egyeb',note:String(fd.get('note')||'').trim()},half=days.length===1?(h=>h==='de'||h==='du'?h:'')(String(fd.get('half')||'')):'';
+      try{let r=null;const clash=[];for(let k=0;k<runs.length;k++){r=await call('timeoffSave',Object.assign({id:k===0&&o?o.id:''},base,runs[k],{half:half}));(r.clash||[]).forEach(x=>clash.indexOf(x)<0&&clash.push(x));}
+        S.timeoff=r.timeoff||S.timeoff;closeModal();toast('✓ Mentve'+(runs.length>1?' ('+runs.length+' bejegyzés)':'')+(clash.length&&mgr?' – figyelem, erre az időre be van osztva: '+clash.join(', '):''),!!(clash.length&&mgr));render(true);}
       catch(e){handleErr(e);}}});
-  setTimeout(()=>{try{cmbAuto();}catch(e){}},30);}
+  setTimeout(()=>{try{cmbAuto();}catch(e){}toDaysInit();},30);}
 
 /* Beosztásaim fölött: a saját közelgő szabadságok + beírás gomb */
 function myTimeoffStrip(){const T=todayISO(),L=timeoffMine().filter(o=>(o.to||o.from)>=T).sort((a,b)=>a.from.localeCompare(b.from)).slice(0,4);
