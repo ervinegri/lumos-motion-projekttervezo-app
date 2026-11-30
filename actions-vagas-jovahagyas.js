@@ -717,13 +717,19 @@ function vvFitTcw(){const f=document.getElementById('mform'),pl=document.querySe
 {const _vv0=ACT['vid-view'];ACT['vid-view']=b=>{const r=_vv0(b);requestAnimationFrame(()=>{vvFitTcw();vvCmTop();});setTimeout(()=>{vvFitTcw();vvCmTop();},400);return r;};}
 /* gép: a hozzászólás-oszlop a cím magasságától a lábléc gombjaiig ér (a ✕ a jobb felső sarokban marad). Negatív felső margóval húzzuk feljebb,
    és ugyanennyivel magasabb lehet – így a rácsban ugyanannyi helyet foglal, a videó nem mozdul. */
-function vvCmTop(){const f=document.getElementById('mform'),cm=f&&f.querySelector('.vv-body>.vv-cm');if(!cm)return;
-  ['margin-top','margin-bottom','max-height','height'].forEach(k=>cm.style.removeProperty(k));cm.classList.remove('vv-cm-up');if(innerWidth<1100||!f.classList.contains('m-video'))return;
-  const h=f.querySelector('.mhead h3'),ft=f.querySelector('.mfoot'),r=cm.getBoundingClientRect(),mh=parseFloat(getComputedStyle(cm).maxHeight)||r.height;
-  const T1=h?h.getBoundingClientRect().top:f.getBoundingClientRect().top+16,B0=r.top+mh,B1=ft&&ft.offsetHeight?ft.getBoundingClientRect().top-10:B0;   /* teteje: a cím (pl. „Aftermovie”) magassága; alja: a lábléc gombjai fölött */
-  const up=Math.round(r.top-T1),down=Math.round(B1-B0);if(up<4&&down<4)return;
-  cm.style.setProperty('margin-top',(-Math.max(0,up))+'px','important');cm.style.setProperty('margin-bottom',(-Math.max(0,down))+'px','important');cm.style.setProperty('max-height',Math.round(B1-T1)+'px','important');cm.style.setProperty('height',Math.round(B1-T1)+'px','important');cm.classList.add('vv-cm-up');
-  requestAnimationFrame(()=>{const x=f.querySelector('.mhead .x'),t1=cm.querySelector('.vv-cm-top1');if(!x)return;x.style.removeProperty('top');if(t1&&t1.offsetHeight){const r1=t1.getBoundingClientRect();x.style.setProperty('top',Math.round(r1.top+(r1.height-26)/2)+'px','important');}});}   /* a ✕ egy sorban a verzióváltóval */   /* a negatív margók miatt a rácsban ugyanannyi helyet foglal – a videó nem mozdul */
+function vvCmTop(){const f=document.getElementById('mform'),cm=f&&f.querySelector('.vv-body>.vv-cm');if(!cm)return;const body=cm.parentElement;
+  ['margin-top','margin-bottom','max-height','height','position','top','left','width'].forEach(k=>cm.style.removeProperty(k));cm.classList.remove('vv-cm-up');body.style.removeProperty('position');body.style.removeProperty('min-height');
+  const x0=f.querySelector('.mhead .x');if(x0)x0.style.removeProperty('top');
+  if(innerWidth<1100||!f.classList.contains('m-video'))return;
+  /* gép: a hozzászólás-oszlop kikerül a rács sorrendjéből (abszolút helyzet a saját oszlopában) – így a videó helye és függőleges középre igazítása
+     egyáltalán nem függ tőle. Teteje: a cím (pl. „Aftermovie”) magassága; alja: a lábléc gombjai fölött. */
+  const h=f.querySelector('.mhead h3'),ft=f.querySelector('.mfoot'),r=cm.getBoundingClientRect(),br=body.getBoundingClientRect();if(!r.width)return;
+  const T1=h?h.getBoundingClientRect().top:f.getBoundingClientRect().top+16,B1=ft&&ft.offsetHeight?ft.getBoundingClientRect().top-10:br.bottom;
+  body.style.setProperty('position','relative');body.style.setProperty('min-height',Math.round(br.height)+'px');   /* a rács magassága nem változik (a lábléc a helyén marad) */
+  cm.style.setProperty('position','absolute','important');cm.style.setProperty('left',Math.round(r.left-br.left)+'px','important');cm.style.setProperty('width',Math.round(r.width)+'px','important');
+  cm.style.setProperty('top',Math.round(T1-br.top)+'px','important');cm.style.setProperty('height',Math.round(B1-T1)+'px','important');cm.style.setProperty('max-height',Math.round(B1-T1)+'px','important');cm.style.setProperty('margin','0','important');
+  cm.classList.add('vv-cm-up');
+  requestAnimationFrame(()=>{const x=f.querySelector('.mhead .x'),t1=cm.querySelector('.vv-cm-top1');if(!x)return;if(t1&&t1.offsetHeight){const r1=t1.getBoundingClientRect();x.style.setProperty('top',Math.round(r1.top+(r1.height-26)/2)+'px','important');}});}   /* a ✕ egy sorban a verzióváltóval */
 addEventListener('resize',()=>{clearTimeout(window._vcT);window._vcT=setTimeout(vvCmTop,100);});
 
 /* szakember: saját értesítési beállítás kapcsolója */
