@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "6e0e5bb8c6",
+"at": "2026-11-30T13:59:05+02:00",
+"msg": "Meghívó: „Meghívót kapott:” felirat"
+},
+{
 "id": "79a5814a8d",
 "at": "2026-11-30T13:55:33+02:00",
 "msg": "Legördülők: rövid listában is lehet gépelni (keresés)"
@@ -142,13 +147,8 @@ const ITEMS = [
 "msg": "Fájl csatolása: rövidebb súgó"
 },
 {
-"id": "9379acffd8",
-"at": "2026-11-30T10:16:14+02:00",
-"msg": "Videóablak: hozzászólás-oszlop finomhangolás (nem lóg a ✕ alá)"
-},
-{
-"id": "933e2f5d4d",
-"at": "2026-11-30T08:16:06Z",
+"id": "b0854f2773",
+"at": "2026-11-30T08:16:24Z",
 "msg": "Változásnapló frissítése"
 }
 ];
