@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a8ba06c1dd",
+"at": "2026-11-30T21:01:21+02:00",
+"msg": "Nem ér rá: az „Új bejegyzés” ablak újra megnyílik (egy megjegyzés kikommentelte a kód többi részét)"
+},
+{
 "id": "383ecde378",
 "at": "2026-11-30T20:58:55+02:00",
 "msg": "Naptár: az eszköztár gombjai nem ugrálnak nézetváltáskor; vezetőnél a „Nem ér rá” gomb csak ikon"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Munkatárs-kártya javítás: a név nem szűkül betűoszloppá; a meghívás-jelző/gombok ha nem férnek, a név alá törnek"
 },
 {
-"id": "598c12b5fa",
-"at": "2026-11-30T18:44:35+02:00",
-"msg": "Videók közti lapozó: látható (világos) a verzióváltó sorában, fix méret; a sor görgetéskor fent marad"
-},
-{
-"id": "66e87cee6e",
-"at": "2026-11-30T15:01:35Z",
+"id": "91e53ce78b",
+"at": "2026-11-30T16:44:45Z",
 "msg": "Változásnapló frissítése"
 }
 ];
