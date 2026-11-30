@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "55925f2ba5",
+"at": "2026-11-30T10:11:53+02:00",
+"msg": "Videóablak: hozzászólás küldése után bezárul"
+},
+{
 "id": "0162cc583d",
 "at": "2026-11-30T10:11:16+02:00",
 "msg": "Sötét nézet: videóablak Hozzászólások fejléce olvasható"
@@ -145,11 +150,6 @@ const ITEMS = [
 "id": "ceb00ab3f8",
 "at": "2026-11-30T09:32:49+02:00",
 "msg": "Projektlista: nem ugrik a mai napra, helyette „Ma” lebegő gomb"
-},
-{
-"id": "b82868bf3a",
-"at": "2026-11-30T09:28:31+02:00",
-"msg": "Értesítések: minden kategóriánál e-mail, telefon és app; szerveroldali csengő-tételek; kifizetés és Google-értékelés e-mailben/telefonra is"
 }
 ];
 const allowed = require('./_auth.js');
