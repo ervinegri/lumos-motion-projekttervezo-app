@@ -4441,3 +4441,5 @@ html body #mform .vv-cm>.vv-nav.vv-nav-cm{display:flex;align-self:center;width:m
 /* Kész lépés: a gombok nem futnak a pipa alá (ha nem férnek, új sorba törnek) */
 html body .stage[data-v="atadva"] .t-row{flex-wrap:wrap;row-gap:6px;padding-right:44px;min-width:0}
 html body .stage[data-v="atadva"] .t-row .stage-site{white-space:nowrap}
+html body .stage[data-v="atadva"] .t-row{flex-wrap:nowrap!important;gap:6px!important;padding-right:40px}
+html body .stage[data-v="atadva"] .t-row .stage-site{padding:4px 9px!important;font-size:13px!important;margin:0!important}
