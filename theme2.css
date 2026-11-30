@@ -4315,3 +4315,8 @@ html body .pos-card .inv-urgent-l{margin-top:12px}   /* a szerep-fül ne lógjon
 /* minden kereshető legördülő lista nyíllal jelzi, hogy lenyitható (kiválasztás után is) – mint a vágó-választó */
 html body .cmb>.cmb-in:not(.op-cutsel){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23555' stroke-width='1.6' fill='none'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important;padding-right:32px!important}
 html.dark body .cmb>.cmb-in:not(.op-cutsel){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23bbb' stroke-width='1.6' fill='none'/%3E%3C/svg%3E")!important}
+/* terem kameraszögei: a pipa + felirat függőlegesen középen a választókkal; a választókban a szöveg nem fut rá a nyílra */
+html body .tc-list>.cam-row.has-eq{align-items:center!important}
+html body .tc-list>.cam-row.has-eq>.toggle{align-items:center!important;align-self:center!important;margin:0!important}
+html body .room-eq .cmb>.cmb-in{padding-right:26px!important;background-position:right 9px center!important;text-overflow:ellipsis}
+html body .room-eq .cmb:has(.room-lens-sel)>.cmb-in,html body .room-eq .room-lens-sel{min-width:200px}
