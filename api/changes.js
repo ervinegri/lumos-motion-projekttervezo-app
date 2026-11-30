@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ceb00ab3f8",
+"at": "2026-11-30T09:32:49+02:00",
+"msg": "Projektlista: nem ugrik a mai napra, helyette „Ma” lebegő gomb"
+},
+{
 "id": "b82868bf3a",
 "at": "2026-11-30T09:28:31+02:00",
 "msg": "Értesítések: minden kategóriánál e-mail, telefon és app; szerveroldali csengő-tételek; kifizetés és Google-értékelés e-mailben/telefonra is"
@@ -127,14 +132,9 @@ const ITEMS = [
 "msg": "Kifizetések frissítése: telefonon a gomb nem szélesedik (csak a forgó jel), nem tördel új sorba"
 },
 {
-"id": "44a1a6d8ea",
-"at": "2026-11-29T20:43:08+02:00",
-"msg": "Telefon, Pénzügyek: 1. sor szerződött érték + levonások, 2. sor levonások után + termelés"
-},
-{
-"id": "7896a87671",
-"at": "2026-11-29T20:41:37+02:00",
-"msg": "Telefon: Pénzügyek erősen tömörítve (érték és levonás utáni összeg egymás mellett, kisebb kártyák és mezők)"
+"id": "adde4a9d7b",
+"at": "2026-11-29T18:43:18Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
