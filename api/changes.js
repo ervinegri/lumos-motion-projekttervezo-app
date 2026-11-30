@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "9ece1f54ce",
+"at": "2026-12-01T00:07:43+02:00",
+"msg": "Naptár: a törlésre jelölt nap osztályneve ütközött a lista kuka-gombjával (keskeny doboz) – átnevezve"
+},
+{
 "id": "1a0f37d36c",
 "at": "2026-12-01T00:06:44+02:00",
 "msg": "Naptár: törlésre jelölt napon nincs kuka a cellában"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Szerződés-levél: „aláírva küldd vissza”"
 },
 {
-"id": "2e03d2854f",
-"at": "2026-11-30T22:07:35+02:00",
-"msg": "Vágói keretszerződés 4.2.: csak vágásnál a belső ellenőrzésen átment, ügyfélnek leadott anyag napja"
-},
-{
-"id": "f8f5d6147b",
-"at": "2026-11-30T20:07:32Z",
+"id": "1a179ce4df",
+"at": "2026-11-30T20:07:44Z",
 "msg": "Változásnapló frissítése"
 }
 ];
