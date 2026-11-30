@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e0e50009be",
+"at": "2026-11-30T10:21:32+02:00",
+"msg": "Videóablak: a hozzászólás-oszlop a ✕ alatt kezdődik (a videó helye nem változik)"
+},
+{
 "id": "1d61fdce6b",
 "at": "2026-11-30T10:20:46+02:00",
 "msg": "Videóablak: időkód, jelölés és fájl csatolása egy sorban; a hozzászólás-oszlop nem görget oldalra"
@@ -147,13 +152,8 @@ const ITEMS = [
 "msg": "Fekvő telefon, projektlista: állapot és videószám egy sorban – egyforma vastag sorok"
 },
 {
-"id": "2b9c9bc503",
-"at": "2026-11-30T09:43:08+02:00",
-"msg": "Naptár: jóváhagyott vágás sávja egyszínű (sötét nézetben is)"
-},
-{
-"id": "27d1684254",
-"at": "2026-11-30T07:42:34Z",
+"id": "2472ccc82b",
+"at": "2026-11-30T07:43:17Z",
 "msg": "Változásnapló frissítése"
 }
 ];
