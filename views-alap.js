@@ -65,7 +65,7 @@ function bootFromCache(){
     try{if(d&&d.migNote){let seen='';try{seen=localStorage.getItem('lm_migNote')||'';}catch(e){}if(seen!==d.migNote){toast(d.migNote,/hiba|nem módosítottam|nem található/.test(d.migNote));try{localStorage.setItem('lm_migNote',d.migNote);}catch(e){}}}}catch(e){}   /* egyszeri háttér-javítás eredménye az ügyvezetőnek */
     try{const pp=S._payPrevOn,k=pp&&pp.month+'|'+pp.cid;if(pp&&$('payPrev')&&!(S._payEdit&&S._payEdit[k]))setTimeout(()=>{try{if($('payPrev')){payPreview._auto=true;payPreview(pp.month,pp.cid,true);}}catch(e){}},0);}catch(e){}   /* friss adat érkezett, nyitott díjösszesítő-előnézet: a levél is a friss adatokból (pl. közben módosított korrekció) */
     const hm=HASH_P.exec(location.hash||''),hp=hm&&projFromHash(hm[1]);
-    if(hp){S.tab='projektek';S.projectId=hp.id;S.draft=prepDraft(hp);S.draftBase=clone(S.draft);}
+    if(hp){S.tab='projektek';if(S.projectId!==hp.id&&typeof foldInit==='function')foldInit(hp);S.projectId=hp.id;S.draft=prepDraft(hp);S.draftBase=clone(S.draft);}
     const ht=/^#t=([a-z]+)$/.exec(location.hash||'');if(ht&&!S.projectId&&TABS().some(t=>t.id===ht[1]))S.tab=ht[1];
     if(!TABS().some(t=>t.id===S.tab))S.tab=TABS()[0].id;
     render(true);restoreScroll();try{vvRestore();}catch(e){}try{modalRestore();}catch(e){}return true;
@@ -93,7 +93,7 @@ async function load(quiet,announce,pre){
     if(S.me&&S.me.role==='admin'&&S.capabilities&&S.capabilities.finance)finLoad(!!S.fin);else{S.fin=null;try{localStorage.removeItem('lumos_pm_fin_v1');}catch(e){}}   // az ügyvezetőnek előre betöltjük (gyorsítótárból azonnal, a friss adat a háttérben)   // a pénzügyi adatok frissítése
     if((S.tab==='stab'||S.tab==='statisztak'||S.tab==='leltar'||S.tab==='ugyfelek')&&ro())S.tab='projektek';
     const hm=HASH_P.exec(location.hash||''),hp=hm&&projFromHash(hm[1]);   // projektlink (naptáreseményből, levélből vagy frissítés után)
-    if(hp&&!S.dirty&&S.projectId!==hp.id){S.tab='projektek';S.projectId=hp.id;S.draft=prepDraft(hp);S.draftBase=clone(S.draft);}
+    if(hp&&!S.dirty&&S.projectId!==hp.id){S.tab='projektek';if(S.projectId!==hp.id&&typeof foldInit==='function')foldInit(hp);S.projectId=hp.id;S.draft=prepDraft(hp);S.draftBase=clone(S.draft);}
     const ht=/^#t=([a-z]+)$/.exec(location.hash||'');   // fül frissítés után
     if(ht&&!S.projectId&&TABS().some(t=>t.id===ht[1]))S.tab=ht[1];
     try{pendPatchState();}catch(e){}if(!pre)setTimeout(()=>{try{pendReplay();}catch(e){}},0);
@@ -223,7 +223,7 @@ window.addEventListener('popstate',()=>{if(MD_HIST.skip>0){MD_HIST.skip--;return
   if(document.querySelector('#modalRoot .mbox')){mdHistBack();return;}   // nyitott felugró ablaknál a Vissza az ablakot zárja
   const h=location.hash||'';
   const go=()=>{const pm=HASH_P.exec(h),tm=/^#t=([a-z]+)$/.exec(h),pp=pm&&projFromHash(pm[1]);
-    if(pp){S.tab='projektek';S.projectId=pp.id;S.draft=prepDraft(pp);S.draftBase=clone(S.draft);}
+    if(pp){S.tab='projektek';if(S.projectId!==pp.id&&typeof foldInit==='function')foldInit(pp);S.projectId=pp.id;S.draft=prepDraft(pp);S.draftBase=clone(S.draft);}
     else{S.projectId=null;S.draft=null;S.tab=tm&&TABS().some(t=>t.id===tm[1])?tm[1]:'projektek';}
     const was=S._histReady;S._histReady=false;render(true);S._histReady=was;scrollTo(0,0);};
   if(typeof guard==='function')guard(go,()=>{S._histReady=true;syncHash();});else go();});
