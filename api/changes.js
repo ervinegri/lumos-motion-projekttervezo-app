@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "08a35f4d42",
+"at": "2026-11-30T20:00:56+02:00",
+"msg": "Összeg-mezők számolása: bármilyen szóköz (nem törő, keskeny ezres tagoló) mellett is számol (pl. 433 300+37 300)"
+},
+{
 "id": "7b69c8a1e2",
 "at": "2026-11-30T19:59:43+02:00",
 "msg": "Összeg-mezők számolása: üres mezőnél nincs hibaüzenet, a végén maradt műveleti jel nem hiba, 400e/400k/1,2M is jó; hibás kifejezésnél a beírt szöveg megmarad (piros keret)"
@@ -147,13 +152,8 @@ const ITEMS = [
 "msg": "TIG-kártya: az első lépés „TIG kiállítva”"
 },
 {
-"id": "fa0394f4a3",
-"at": "2026-11-30T16:20:13+02:00",
-"msg": "TIG-kártya: kiállított TIG-nél nincs „TIG” cím az első sorban"
-},
-{
-"id": "2ef9ddac41",
-"at": "2026-11-30T14:19:27Z",
+"id": "d471a06668",
+"at": "2026-11-30T14:20:23Z",
 "msg": "Változásnapló frissítése"
 }
 ];
