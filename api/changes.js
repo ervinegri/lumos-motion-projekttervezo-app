@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "88a327c155",
+"at": "2026-11-30T09:34:41+02:00",
+"msg": "Sötét nézet: világosabb videókártyák, visszafogott Projekt megnyitása gomb"
+},
+{
 "id": "193368a7ea",
 "at": "2026-11-30T09:33:26+02:00",
 "msg": "Kifizetések (szakember): a táblázat középre igazítva"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Kézi számla sztornója: a helyettesítő számla átveszi a sztornózott összes projektjét (közös számlánál)"
 },
 {
-"id": "8c34cf20c8",
-"at": "2026-11-29T20:53:29+02:00",
-"msg": "Máshol (pl. Egri Ervin E.V.) kiállított számla sztornója: Opciók → Sztornó; a helyette rögzített számla lesz az érvényes, vagy rögzíthető az új"
-},
-{
-"id": "9e1be5fe36",
-"at": "2026-11-29T18:46:02Z",
+"id": "3736da8cf0",
+"at": "2026-11-29T18:53:39Z",
 "msg": "Változásnapló frissítése"
 }
 ];
