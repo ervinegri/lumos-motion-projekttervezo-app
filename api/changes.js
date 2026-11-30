@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d393dc34be",
+"at": "2026-11-30T16:34:51+02:00",
+"msg": "Videó ablak: a lapozó a cím mellé került (a videó fölé), a hozzászólás-oszlop nem takarja"
+},
+{
 "id": "ff02e39599",
 "at": "2026-11-30T16:32:36+02:00",
 "msg": "Kész lépés: ha a videók az appban megnyithatók, nincs külön Átadási link gomb"
@@ -137,14 +142,9 @@ const ITEMS = [
 "msg": "TIG-előnézet: a tételek kipipálásával / átírásával magától frissül"
 },
 {
-"id": "4f7b9ecc66",
-"at": "2026-11-30T15:28:58+02:00",
-"msg": "TIG-levél: nincs „Köszönöm!” a végén, nincs üres sor az aláírás felett"
-},
-{
-"id": "2e79a8443a",
-"at": "2026-11-30T15:27:24+02:00",
-"msg": "TIG-levél: a szöveg alatt látszik az aláírás, ahogy kimegy (mint a számla-levélnél)"
+"id": "2f1257ef6d",
+"at": "2026-11-30T13:29:08Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
