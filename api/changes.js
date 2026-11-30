@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "320c5cef87",
+"at": "2026-11-30T20:04:52+02:00",
+"msg": "Összeg-mezők: Enterre / kilépéskor akkor is kiszámolja, ha a számolás már a mezőben volt (visszatöltött piszkozat, újratöltés)"
+},
+{
 "id": "77babb6bd1",
 "at": "2026-11-30T20:04:14+02:00",
 "msg": "Díjtáblázat: nincs kuka és díjcsökkentés-gomb a nevek mellett (a stábkártyán elérhetők); az Eszközbérlés oszlop elrejtve"
@@ -147,13 +152,8 @@ const ITEMS = [
 "msg": "Számlázás: a csoport közös kártyái (TIG, számla, szerződés, foglaló) egyszer, egy „Közös a(z) N projektre” sorban; a projektsorokban csak a saját lépések"
 },
 {
-"id": "bfd57fbd97",
-"at": "2026-11-30T16:22:58+02:00",
-"msg": "TIG-kártya: a „kiállítva” és az „elküldve” egy sorban (TIG elküldve · dátum · PDF)"
-},
-{
-"id": "6e7ee4b0fa",
-"at": "2026-11-30T14:22:13Z",
+"id": "241d09d433",
+"at": "2026-11-30T14:23:09Z",
 "msg": "Változásnapló frissítése"
 }
 ];
