@@ -137,7 +137,9 @@ const FOTO_COUNT={k:'x_foto_n',label:'Fotós a helyszínen',max:10,min:0};
 const postN=p=>num(p.er_post_n)||(p.er_post?1:0),fotoN=p=>num(p.x_foto_n)||(p.x_foto?1:0);   // régi adatnál a pipa = 1
 /* Léptetős tartalommezők: a hozzájuk tartozó pipát is beállítjuk (a régi háttér a pipát menti). */
 function stepPatch(d,k,n){if(k==='er_post_n')return {er_post_n:n,er_post:n>0};if(k==='x_foto_n')return Object.assign({x_foto_n:n,x_foto:n>0},n>0?(num(d&&d.foto_db)>0?{}:{foto_db:200}):{foto_db:0});   // fotózással automatikusan jár a fotók utómunkája (200 kép), fotózás nélkül nincs   // fotózás nélkül nincs fotó-utómunka
-  if((k==='er_clips'||k==='er_subs'||k==='er_summary')&&n>0)return {[k]:n,er_post:true,er_post_n:Math.max(1,postN(d))};return {[k]:n};}
+  if((k==='er_clips'||k==='er_subs'||k==='er_summary')&&n>0)return {[k]:n,er_post:true,er_post_n:Math.max(1,postN(d))};
+  if(k==='int_sarok'&&n>0&&!(d&&d.i_sarok))return {[k]:n,i_sarok:true};   // interjúsarok videóhoz a helyszínen interjúsarok-felvétel kell (Ervin, 2026-11-30)
+  return {[k]:n};}
 const hasRec=p=>REC_CAMS.some(c=>p[c.k])||REC_LIVE.some(c=>p[c.k]);
 /* Terepi interjúforgatás (Interjúk / imázsfilmek videózása) */
 const INT_FLAGS=[
