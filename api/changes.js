@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "81742f7867",
+"at": "2026-11-30T15:36:36+02:00",
+"msg": "TIG-levél: egy üres sor az „Üdvözlettel,” előtt"
+},
+{
 "id": "f12958f6ae",
 "at": "2026-11-30T15:35:53+02:00",
 "msg": "TIG-levél: Címzett és Másolat egy sorban"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Lemondási díj: ha aznap másik projekten dolgozik, alapból nem fizetjük"
 },
 {
-"id": "903c6368c3",
-"at": "2026-11-30T14:09:11+02:00",
-"msg": "Levétel 7 napon belül: a lemondási díj Nándornak jár (nem büntetés), kipipálható, hogy kifizetjük-e"
-},
-{
-"id": "0d69483f43",
-"at": "2026-11-30T12:04:49Z",
+"id": "3f9b03155a",
+"at": "2026-11-30T12:09:20Z",
 "msg": "Változásnapló frissítése"
 }
 ];
