@@ -4325,3 +4325,8 @@ html body .pcrew textarea.pcrew-note{max-height:120px!important;overflow-y:auto!
 /* instrukció-hozzászólás mezője: egysoros, gépeléskor nő (legfeljebb ~5 sor) */
 html body .pn-reply textarea.inp{min-height:38px!important;height:38px;max-height:120px!important;overflow-y:auto;resize:none;padding-top:8px!important;padding-bottom:8px!important}
 html body .pn-reply{align-items:flex-end}
+/* terem kameraszöge: a felirat egy sorban, a választók rövidebbek, hogy kiférjen */
+html body .tc-list>.cam-row.has-eq>.toggle{white-space:nowrap!important;min-width:0!important;flex:0 0 auto!important}
+html body .room-eqs{min-width:0!important}
+html body .room-eq .room-cam-sel,html body .room-eq .cmb>.cmb-in{min-width:150px!important;max-width:170px!important}
+html body .room-eq .cmb:has(.room-lens-sel)>.cmb-in,html body .room-eq .room-lens-sel{min-width:170px!important;max-width:190px!important}
