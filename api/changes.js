@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "13277f7acc",
+"at": "2026-11-30T13:45:41+02:00",
+"msg": "Korábbi verzió: súgó a szürke gombokon, miért nem nyomhatók"
+},
+{
 "id": "24d2bcc43d",
 "at": "2026-11-30T13:45:03+02:00",
 "msg": "Verzióváltáskor a videó az elejéről indul"
@@ -142,13 +147,8 @@ const ITEMS = [
 "msg": "Videóablak: a hozzászólás-oszlop lejjebb ér, az írómező alul"
 },
 {
-"id": "2e8131f34e",
-"at": "2026-11-30T10:13:42+02:00",
-"msg": "Videóablak: időkód/jelölés a Fájl csatolása fölött, magasabb írómező, Hozzászólások felirat törölve; sötét formázó menük olvashatók"
-},
-{
-"id": "c07a218c0b",
-"at": "2026-11-30T08:12:09Z",
+"id": "e8334e8321",
+"at": "2026-11-30T08:13:52Z",
 "msg": "Változásnapló frissítése"
 }
 ];
