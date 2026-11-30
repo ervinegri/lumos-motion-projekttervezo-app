@@ -4229,7 +4229,7 @@ html body #view .grid2 .fin-tbl td{overflow-wrap:anywhere}
 }
 /* álló telefon: minden ügyfélsor pontosan egyforma vastag – 1. sor: név (+ fizetési jelzés), 2. sor: cím, 3. sor: az adatok (ami nem fér ki egy sorba, az a szerkesztőben látszik) */
 @media (max-width:700px) and (orientation:portrait){
- html body .cl-wrap tr.cl-row{display:flex!important;flex-wrap:wrap!important;align-content:flex-start!important;align-items:center!important;box-sizing:border-box;height:76px!important;overflow:hidden;padding:7px 14px!important;gap:2px 10px!important}
+ html body .cl-wrap tr.cl-row{display:flex!important;flex-wrap:wrap!important;align-content:flex-start!important;align-items:center!important;box-sizing:border-box;height:73px!important;overflow:hidden;padding:7px 14px!important;gap:2px 10px!important}
  html body .cl-wrap tr.cl-row>td.cl-main{flex:1 1 100%!important;display:grid!important;grid-template-columns:max-content minmax(0,1fr);grid-template-rows:20px 17px;column-gap:8px;align-items:baseline;overflow:hidden;min-width:0}
  html body .cl-wrap tr.cl-row>td.cl-main>.cl-name{grid-row:1;grid-column:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 40px)}
  html body .cl-wrap tr.cl-row>td.cl-main>:not(.cl-name):not(.ser){grid-row:1;grid-column:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -4238,4 +4238,11 @@ html body #view .grid2 .fin-tbl td{overflow-wrap:anywhere}
  html body .cl-wrap tr.cl-row>td:not(.cl-main) *{white-space:nowrap!important}
  html body .cl-wrap tr.cl-row>td.cl-em{max-width:58%!important;text-overflow:ellipsis;flex:0 1 auto}
  html body .cl-wrap tr.cl-row>td.cl-tax{order:1}html body .cl-wrap tr.cl-row>td.cl-g{order:2}html body .cl-wrap tr.cl-row>td.cl-ctrc{order:3}html body .cl-wrap tr.cl-row>td.cl-ct{order:4}html body .cl-wrap tr.cl-row>td.cl-ph{order:5}html body .cl-wrap tr.cl-row>td.cl-em{order:6}   /* az értékelés és a szerződés mindig látsszon; a kapcsolattartó adatai a sor végén (ha nem fér ki, a szerkesztőben) */
+}
+/* álló telefon, Ügyfelek: a címkék (kértük, értékelés) beférnek a 20 px-es adatsorba; a kereső-sáv tömörebb */
+@media (max-width:700px) and (orientation:portrait){
+ html body .cl-wrap tr.cl-row>td:not(.cl-main) :is(.statuspill,.btn,button,a.btn){line-height:16px!important;height:18px!important;padding:0 7px!important;margin:0!important;font-size:11.5px!important;vertical-align:middle;box-sizing:border-box;display:inline-flex!important;align-items:center}
+ html body .page-head.cl-head{padding-top:6px!important;padding-bottom:6px!important;margin-bottom:0!important;gap:6px!important}
+ html body .page-head.cl-head :is(.inp,.btn,button){min-height:36px!important;height:36px!important}
+ html body .page-head.cl-head .inp{font-size:14px!important}
 }
