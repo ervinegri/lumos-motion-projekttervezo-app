@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e2fae94ffb",
+"at": "2026-11-30T21:29:51+01:00",
+"msg": "„Nem ér rá” helyett mindenhol „elfoglalt”"
+},
+{
 "id": "a0ab7e098a",
 "at": "2026-11-30T21:28:07+01:00",
 "msg": "Nem érek rá: nincs e-mail értesítés a mentésekor"
@@ -132,18 +137,8 @@ const ITEMS = [
 "msg": "Végszámla kártya: közös számlánál a projektre jutó részt veti össze a projekt értékével (nincs téves eltérés-jelzés)"
 },
 {
-"id": "3e058ad363",
-"at": "2026-11-30T20:10:52+02:00",
-"msg": "Hatékonyság %: mindig egy tizedes (38,0)"
-},
-{
-"id": "02f5a2370f",
-"at": "2026-11-30T20:10:42+02:00",
-"msg": "Hatékonyság %: egy tizedes"
-},
-{
-"id": "8da5c22053",
-"at": "2026-11-30T18:09:46Z",
+"id": "d8095ab7e5",
+"at": "2026-11-30T18:11:02Z",
 "msg": "Változásnapló frissítése"
 }
 ];
