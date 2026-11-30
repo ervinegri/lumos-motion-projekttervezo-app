@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "980d3afa15",
+"at": "2026-11-30T10:18:55+02:00",
+"msg": "Videóablak: a hozzászólás-oszlop teteje finoman elhalványul (nem éles vágás)"
+},
+{
 "id": "697db87d30",
 "at": "2026-11-30T10:17:32+02:00",
 "msg": "Videóablak: hozzászólás-oszlop méretezés visszaállítva (a videó a helyén), mérsékelt írómező-magasság"
@@ -147,13 +152,8 @@ const ITEMS = [
 "msg": "Beosztásaim: cím, kereső és táblázatfejléc egy sorban"
 },
 {
-"id": "e13ff4aab8",
-"at": "2026-11-30T09:39:47+02:00",
-"msg": "Mai vonal: teljes napnév, széles táblázatnál is középen"
-},
-{
-"id": "01914799ef",
-"at": "2026-11-30T07:38:48Z",
+"id": "224d88966a",
+"at": "2026-11-30T07:39:56Z",
 "msg": "Változásnapló frissítése"
 }
 ];
