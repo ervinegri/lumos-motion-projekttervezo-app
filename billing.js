@@ -117,7 +117,7 @@ const invNetR=x=>{const g=num(x.invGross),n=num(x.invNet);return g>0&&n>0?n/g:1/
 function billMonthRows(arr){const n=s=>String(s||'').trim().toLowerCase(),by={},order=[];
   arr.forEach(i=>{const k=n(i.p.client)||('#'+i.p.id);if(!by[k]){by[k]=[];order.push(k);}by[k].push(i);});
   const invs=g=>g.flatMap(i=>(i.finAll||[]).concat(i.db?[i.db]:[],i.el?[i.el]:[])).filter(x=>x&&x.kind!=='storno');
-  const rank=g=>{const L=invs(g),un=L.filter(x=>!invPaidOk(x));if(un.some(x=>invState(x)==='late'))return 0;if(un.length)return 1;return L.length&&g.every(i=>(i.finAll||[]).length||i.full||i.noFin||i.free)?3:2;};   // lejárt kifizetetlen → kifizetetlen → még nincs számla → kifizetve
+  const rank=g=>{if(g.every(i=>i.free))return 4;const L=invs(g),un=L.filter(x=>!invPaidOk(x));if(un.some(x=>invState(x)==='late'))return 0;if(un.length)return 1;return L.length&&g.every(i=>(i.finAll||[]).length||i.full||i.noFin||i.free)?3:2;};   // lejárt kifizetetlen → kifizetetlen → még nincs számla → kifizetve → nem fizetős (a hónap alján)
   order.sort((a,b)=>rank(by[a])-rank(by[b]));
   const out=[];order.forEach((k,ci)=>{const g=by[k],L=g.length,merge=L>1&&g.every(i=>!i.free),advanceGroup=billGroupAdvance(g);
     const tk=i=>{const tg=tigList().filter(t=>tigPids(t).includes(i.p.id)).pop();return tg?'tig:'+tg.id:'none';};
