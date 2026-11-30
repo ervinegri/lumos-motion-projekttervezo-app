@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "0bb40cfa5c",
+"at": "2026-11-30T15:40:59+02:00",
+"msg": "TIG: ügyfél + hónap szerint választunk (nem projekt szerint)"
+},
+{
 "id": "a87d7c9fde",
 "at": "2026-11-30T15:40:37+02:00",
 "msg": "Szerződés és számlázás: táblázat helyett kártyasoros lista (Projektek mintájára), lépés-jelzésekkel; kattintásra lenyílnak a részletek"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "8bd02d7a1d",
 "at": "2026-11-30T14:18:08+02:00",
 "msg": "Eszközök áthúzása kártyák között: elfogadott meghívásnál és bérelt eszköznél is"
-},
-{
-"id": "e0da73d8ab",
-"at": "2026-11-30T14:14:45+02:00",
-"msg": "Levétel / szerepkör-levétel: a kiküldendő levél előnézete a megerősítő ablakban"
 }
 ];
 const allowed = require('./_auth.js');
