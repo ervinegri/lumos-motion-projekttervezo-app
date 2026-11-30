@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ee3f4af5be",
+"at": "2026-11-30T19:26:55+02:00",
+"msg": "Előfoglalt projekt: a „— nincs —” választható a listában (a párosítás levehető)"
+},
+{
 "id": "d6f95fdfc4",
 "at": "2026-11-30T19:25:35+02:00",
 "msg": "Kereshető legördülő: üres mezőnél nincs előre kijelölt elem – az Enter nem választja csendben az elsőt (pl. Előfoglalt projekt rossz párosítás)"
@@ -147,9 +152,9 @@ const ITEMS = [
 "msg": "Projektlista: a MA-jelölő a két sor határán, nem foglal külön helyet"
 },
 {
-"id": "dd196db179",
-"at": "2026-11-30T16:13:51+02:00",
-"msg": "Projektlista: a kisbetűs szövegek nagyobbak és sötétebbek"
+"id": "f0a4ef76c9",
+"at": "2026-11-30T14:14:01Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
