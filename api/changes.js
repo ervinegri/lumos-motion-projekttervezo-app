@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "8a2bf349d8",
+"at": "2026-11-30T16:26:38+02:00",
+"msg": "Számlázás: a „közös” alprojektek vékony, egysoros sorok"
+},
+{
 "id": "9b08bd4fc2",
 "at": "2026-11-30T16:24:32+02:00",
 "msg": "Számlázás: ha minden lépés közös, a projektsor nem nyitható (🔗 közös jelzés)"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "TIG/bizonylat előnézet: a linkek új lapon nyílnak (a keretben a YouTube tiltott oldalt adott)"
 },
 {
-"id": "a9f6c4e693",
-"at": "2026-11-30T15:19:05+02:00",
-"msg": "TIG: a projektválasztóban csak azok, amelyekről még nem készült TIG (jövőbeli hónapok nélkül)"
-},
-{
-"id": "45cd6df781",
-"at": "2026-11-30T13:15:19Z",
+"id": "ee9e07239d",
+"at": "2026-11-30T13:19:15Z",
 "msg": "Változásnapló frissítése"
 }
 ];
