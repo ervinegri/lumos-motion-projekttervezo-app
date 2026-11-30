@@ -255,7 +255,7 @@ function render(force){try{fixLegacyRoles();}catch(e){}setTimeout(appReveal,0);s
   renderChrome();
   if(!S.loaded)return;
   const pwK=()=>S.tab+'|'+(S.payMonth||'')+'|'+((S.cal&&S.cal.month)||'')+'|'+((S.cal&&S.cal.mode)||''),pwO=VIEW.querySelector('.dock-wrap')||VIEW.querySelector('.pay-wrap'),pwS=pwO?{t:pwO.scrollTop,l:pwO.scrollLeft,k:pwK()}:null;   /* Fizetések tábla / naptár idővonal: a görgetett helyzet frissítéskor megmarad */   /* Fizetések tábla: a görgetett helyzet frissítéskor megmarad */
-  VIEW.innerHTML=finSubNav()+(S.tab==='projektek'?viewProjects():S.tab==='naptar'?viewCalendar():S.tab==='vagas'?viewCutBoard():S.tab==='stab'||S.tab==='ertekesitok'||S.tab==='statisztak'?viewCrew():S.tab==='leltar'?viewInventory():S.tab==='ugyfelek'?viewClients():S.tab==='kifizetesek'?viewPayouts():S.tab==='penzugy'?viewFinance():S.tab==='szerzodes'?viewBilling():S.tab==='beallitasok'?kkWrap(viewSettings,true):S.tab==='ertesitesek'?kkWrap(viewMyNotify,true):S.tab==='ertekesites'?viewSales():viewProjects());
+  viewSet(finSubNav()+(S.tab==='projektek'?viewProjects():S.tab==='naptar'?viewCalendar():S.tab==='vagas'?viewCutBoard():S.tab==='stab'||S.tab==='ertekesitok'||S.tab==='statisztak'?viewCrew():S.tab==='leltar'?viewInventory():S.tab==='ugyfelek'?viewClients():S.tab==='kifizetesek'?viewPayouts():S.tab==='penzugy'?viewFinance():S.tab==='szerzodes'?viewBilling():S.tab==='beallitasok'?kkWrap(viewSettings,true):S.tab==='ertesitesek'?kkWrap(viewMyNotify,true):S.tab==='ertekesites'?viewSales():viewProjects()),typing?keep.id:'');
   {const L=window.POST_RENDER||[];window.POST_RENDER=[];L.forEach(f=>{try{f();}catch(e){}});}
   try{ptTodayFab();}catch(e){}   // más fülön / megnyitott projektnél a „Ma” gomb eltűnik
   if(S.tab==='naptar')calLockSync();   /* a naptár napjaiban a beférő események száma még a kirajzolás ELŐTT áll be (különben egy pillanatra több esemény / más „+N” villan fel) */
@@ -275,7 +275,7 @@ function render(force){try{fixLegacyRoles();}catch(e){}setTimeout(appReveal,0);s
   anchorFix();
   if(keep){const el=$(keep.id);if(el){el.focus({preventScroll:true});try{if(keep.s!=null&&el.setSelectionRange)el.setSelectionRange(keep.s,keep.e);}catch(e){}}}
   if(sy!=null&&Math.abs(scrollY-sy)>1)scrollTo(0,sy);
-  VIEW.querySelectorAll('input[type=search]:not([autocomplete])').forEach(i=>{i.setAttribute('autocomplete','off');i.setAttribute('autocorrect','off');i.setAttribute('autocapitalize','off');i.setAttribute('spellcheck','false');});   /* a telefon ne ajánljon fel névjegyet / e-mail-címet a keresőben */
+  VIEW.querySelectorAll('input[type=search]:not([autocomplete])').forEach(i=>{i.setAttribute('autocomplete','off');i.setAttribute('autocorrect','off');i.setAttribute('autocapitalize','off');i.setAttribute('spellcheck','false');if(!i.name)i.name='kereso-'+(i.id||'q');i.setAttribute('data-1p-ignore','');i.setAttribute('data-lpignore','true');});   /* a telefon ne ajánljon fel névjegyet / e-mail-címet a keresőben */
 }
 
 /* Kötelező alapadatok jelölése: csillag a címkén, piros keret az üres mezőn. */
@@ -712,6 +712,20 @@ function calFit(){try{const lock=document.documentElement.classList.contains('ca
 window.addEventListener('resize',()=>{clearTimeout(calLockSync._t);calLockSync._t=setTimeout(calLockSync,120);});
 
 /* 📍 „Ma” lebegő gomb a projektlistán: a mai piros vonalra görget; csak akkor látszik, ha a vonal nincs a képernyőn */
+/* nézet cseréje; gépelés közben a beviteli mező a helyén marad (nem cseréljük ki) – így nem veszti el a fókuszt,
+   és a telefon nem görgeti el a lapot (iOS az újra fókuszált mezőhöz ugrik) */
+function viewSet(html,keepId){const inp=keepId&&document.getElementById(keepId);if(!inp||!VIEW.contains(inp)){VIEW.innerHTML=html;return;}
+  const tpl=document.createElement('template');tpl.innerHTML=html;const nInp=tpl.content.getElementById?tpl.content.getElementById(keepId):tpl.content.querySelector('#'+CSS.escape(keepId));
+  if(!nInp||nInp.tagName!==inp.tagName){VIEW.innerHTML=html;return;}
+  const oPath=[],nPath=[];for(let o=inp;o&&o!==VIEW;o=o.parentNode)oPath.unshift(o);for(let n=nInp;n&&n!==tpl.content;n=n.parentNode)nPath.unshift(n);
+  if(oPath.length!==nPath.length||oPath.some((o,k)=>o.tagName!==nPath[k].tagName)){VIEW.innerHTML=html;return;}
+  let oP=VIEW,nP=tpl.content;
+  for(let k=0;k<oPath.length;k++){const oC=oPath[k],nC=nPath[k];
+    while(oC.previousSibling)oP.removeChild(oC.previousSibling);while(oC.nextSibling)oP.removeChild(oC.nextSibling);
+    while(nC.previousSibling)oP.insertBefore(nC.previousSibling,oC);   /* a régi elé az új testvérek, sorrendben */
+    {let after=nC.nextSibling;while(after){const nx=after.nextSibling;oP.appendChild(after);after=nx;}}
+    [...oC.attributes].forEach(a=>{if(!nC.hasAttribute(a.name))oC.removeAttribute(a.name);});[...nC.attributes].forEach(a=>{if(a.name!=='value'&&oC.getAttribute(a.name)!==a.value)oC.setAttribute(a.name,a.value);});
+    oP=oC;nP=nC;}}
 function ptTodayTarget(){return S.tab==='projektek'&&!S.projectId?document.querySelector('.pt-today-row')||document.querySelector('.pt-tf-first'):null;}
 function ptTodayFab(){let b=document.getElementById('ptTodayFab');const t=ptTodayTarget();
   {const sp=document.querySelector('.pt-today-row td>span');if(sp){let sc=sp.parentElement;while(sc&&sc!==document.body&&!(sc.scrollWidth>sc.clientWidth+2&&/auto|scroll/.test(getComputedStyle(sc).overflowX)))sc=sc.parentElement;   /* széles (vízszintesen görgethető) táblázatnál a vonal a látható szélességhez igazodik, így a dátum tényleg középen van */
