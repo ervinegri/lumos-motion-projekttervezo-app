@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "9379acffd8",
+"at": "2026-11-30T10:16:14+02:00",
+"msg": "Videóablak: hozzászólás-oszlop finomhangolás (nem lóg a ✕ alá)"
+},
+{
 "id": "b0973f5c4e",
 "at": "2026-11-30T10:15:57+02:00",
 "msg": "Videóablak: a hozzászólások a ✕ alatt kezdődnek, az írómező alul rögzítve; a videó a helyén"
@@ -147,13 +152,8 @@ const ITEMS = [
 "msg": "Mai vonal dátuma gépen is középen"
 },
 {
-"id": "81501ce9a0",
-"at": "2026-11-30T09:35:33+02:00",
-"msg": "Ma gomb: tű nélkül, térhatású; mai vonal dátuma középen telefonon/tableten"
-},
-{
-"id": "498ab10913",
-"at": "2026-11-30T07:34:50Z",
+"id": "e89676689f",
+"at": "2026-11-30T07:35:43Z",
 "msg": "Változásnapló frissítése"
 }
 ];
