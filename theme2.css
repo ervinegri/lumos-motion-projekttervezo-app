@@ -4518,3 +4518,4 @@ html body .cal-chip.o:hover{filter:brightness(.97);box-shadow:0 2px 6px rgba(217
 /* foglalt napok kijelölése a havi naptárban (húzással) – 2026-11-30 */
 html.to-selecting,html.to-selecting *{user-select:none!important;-webkit-user-select:none!important;cursor:cell!important}
 html body .cal-grid .cal-day.to-sel{background:#fde4e1!important;box-shadow:inset 0 0 0 2px #e5534b!important}
+.to-row .to-n{flex:1 1 120px!important;flex-basis:120px!important;min-width:0}
