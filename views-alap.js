@@ -254,6 +254,7 @@ function render(force){try{fixLegacyRoles();}catch(e){}setTimeout(appReveal,0);s
   const pwK=()=>S.tab+'|'+(S.payMonth||'')+'|'+((S.cal&&S.cal.month)||'')+'|'+((S.cal&&S.cal.mode)||''),pwO=VIEW.querySelector('.dock-wrap')||VIEW.querySelector('.pay-wrap'),pwS=pwO?{t:pwO.scrollTop,l:pwO.scrollLeft,k:pwK()}:null;   /* Fizetések tábla / naptár idővonal: a görgetett helyzet frissítéskor megmarad */   /* Fizetések tábla: a görgetett helyzet frissítéskor megmarad */
   VIEW.innerHTML=finSubNav()+(S.tab==='projektek'?viewProjects():S.tab==='naptar'?viewCalendar():S.tab==='vagas'?viewCutBoard():S.tab==='stab'||S.tab==='ertekesitok'||S.tab==='statisztak'?viewCrew():S.tab==='leltar'?viewInventory():S.tab==='ugyfelek'?viewClients():S.tab==='kifizetesek'?viewPayouts():S.tab==='penzugy'?viewFinance():S.tab==='szerzodes'?viewBilling():S.tab==='beallitasok'?kkWrap(viewSettings,true):S.tab==='ertesitesek'?kkWrap(viewMyNotify,true):S.tab==='ertekesites'?viewSales():viewProjects());
   {const L=window.POST_RENDER||[];window.POST_RENDER=[];L.forEach(f=>{try{f();}catch(e){}});}
+  try{ptTodayFab();}catch(e){}   // más fülön / megnyitott projektnél a „Ma” gomb eltűnik
   if(S.tab==='naptar')calLockSync();   /* a naptár napjaiban a beférő események száma még a kirajzolás ELŐTT áll be (különben egy pillanatra több esemény / más „+N” villan fel) */
   let pwN=VIEW.querySelector('.pay-wrap,.tl-wrap');const pwKeep=!!(pwS&&pwN&&pwS.k===pwK());
   try{payFit();}catch(e){}try{payHFit();}catch(e){}   /* fizetések táblája: a munkatársak oszlopa pont a legszélesebb összegnyi */   // még a kirajzolás előtt (pl. az idővonal görgetési helyzete) – nincs villanás
@@ -587,7 +588,7 @@ function viewProjects(){
       return h+row(p).replace('class="pt-row ','class="pt-row pt-tf'+(first?' pt-tf-first':'')+(last?' pt-tf-last':'')+' ');}
     if(!marked&&r&&(r.end||r.start)<T){marked=true;h=(h&&h.indexOf('pt-month-sep')>=0&&m===T.slice(0,7)?h+todayRow:todayRow+h);}return h+row(p);}).join('')+(marked?'':todayRow)
     +(hideClosed&&done.length?`<tr class="pt-closed-h"><td colspan="${cols}"><button type="button" class="pt-closed-tog" data-action="pt-closed-tog" aria-expanded="${closedOpen}"><span class="pt-closed-car">${closedOpen?'▾':'▸'}</span> ${crewOld?(()=>{const d=new Date(T+'T12:00:00');d.setDate(1);d.setMonth(d.getMonth()-1);const m=['Januári','Februári','Márciusi','Áprilisi','Májusi','Júniusi','Júliusi','Augusztusi','Szeptemberi','Októberi','Novemberi','Decemberi'][d.getMonth()];return m+' projektek';})():'Lezárt projektek'} <span class="muted">${done.length}</span></button></td></tr>${closedOpen?(()=>{let lm=null;return done.map(p=>{const m=pr(p)?pr(p).start.slice(0,7):'';const h=m!==lm?monthRow(m):'';lm=m;return h+row(p);}).join('');})():''}`:'');
-  (window.POST_RENDER=window.POST_RENDER||[]).push(()=>{ptFrames();requestAnimationFrame(ptFrames);if(S._ptScrollPending){S._ptScrollPending=false;requestAnimationFrame(()=>{const t=document.querySelector('.pt-tf-first,.pt-today-row');if(t&&!f.q)t.scrollIntoView({block:'center'});});}});
+  (window.POST_RENDER=window.POST_RENDER||[]).push(()=>{ptFrames();requestAnimationFrame(ptFrames);S._ptScrollPending=false;ptTodayFab();});   /* érkezéskor a lap tetején marad (figyelmeztetések) – a „Ma” lebegő gomb visz a mai vonalra (Ervin, 2026-11-30) */
   const qIn=`<input class="inp search pt-q" id="q-projects" type="search" placeholder="Keresés név, ügyfél, helyszín szerint" value="${esc(f.q)}" aria-label="Projektek keresése">`;   // a keresőmező a táblázat „Projekt” fejlécében
   const mob=!ro()&&!!(window.matchMedia&&matchMedia('(max-width:700px)').matches);   /* telefonon: a kereső és az „Új projekt” egy sorban, a fül neve már kimondja, hol vagyunk */
   if(mob)return `<div class="page-head ph-mob">${qIn.replace('placeholder="Keresés név, ügyfél, helyszín szerint"','placeholder="Keresés: név, ügyfél, helyszín"')}<button class="btn primary w" type="button" data-action="new-project">+ Új</button></div>
@@ -704,3 +705,13 @@ function calFit(){try{const lock=document.documentElement.classList.contains('ca
     let n=lock?ch.length:Math.min(4,ch.length);const show=k=>{ch.forEach((x,i)=>{x.style.display=i<k?'':'none';});if(more){const rest=ch.length-k;more.hidden=rest<=0;more.textContent='+'+rest+' további';}};
     show(n);if(lock)while(n>0&&day.scrollHeight>day.clientHeight+1){n--;show(n);} });}catch(e){}}
 window.addEventListener('resize',()=>{clearTimeout(calLockSync._t);calLockSync._t=setTimeout(calLockSync,120);});
+
+/* 📍 „Ma” lebegő gomb a projektlistán: a mai piros vonalra görget; csak akkor látszik, ha a vonal nincs a képernyőn */
+function ptTodayTarget(){return S.tab==='projektek'&&!S.projectId?document.querySelector('.pt-today-row')||document.querySelector('.pt-tf-first'):null;}
+function ptTodayFab(){let b=document.getElementById('ptTodayFab');const t=ptTodayTarget();
+  if(!t){if(b)b.hidden=true;return;}
+  if(!b){b=document.createElement('button');b.type='button';b.id='ptTodayFab';b.className='today-fab';b.innerHTML='📍 Ma';b.setAttribute('aria-label','Ugrás a mai napra');
+    b.onclick=()=>{const x=ptTodayTarget();if(x)x.scrollIntoView({block:'center',behavior:'smooth'});};document.body.appendChild(b);}
+  const r=t.getBoundingClientRect(),vis=r.bottom>60&&r.top<innerHeight-60;b.hidden=vis||!!document.querySelector('#modalRoot .mbox');}
+addEventListener('scroll',()=>{if(window._ptFabRaf)return;window._ptFabRaf=requestAnimationFrame(()=>{window._ptFabRaf=0;ptTodayFab();});},{passive:true});
+addEventListener('resize',()=>ptTodayFab());

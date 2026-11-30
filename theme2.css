@@ -4147,3 +4147,7 @@ html body .ntf-tbl td.ntf-na{color:#c3c9d1}html body .ntf-tbl .ntf-sw{display:in
 html body .ntf-ok{color:#2e9e62;font-weight:600}
 @media (max-width:640px){html body .ntf-tbl thead th{width:48px;font-size:18px}html body .ntf-tbl thead th span{display:none}html body .ntf-tbl th,html body .ntf-tbl td{padding:9px 4px}html body .ntf-tbl td.ntf-l small{font-size:12px}}
 html body .ntf-matrix .ntf-toast{border-top:0;margin-top:10px;padding:12px 8px}
+
+/* „Ma” lebegő gomb a projektlistán */
+html body .today-fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:900;display:inline-flex;align-items:center;gap:6px;padding:12px 18px;border:0;border-radius:999px;background:#d93a3a;color:#fff;font:inherit;font-weight:700;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.22);cursor:pointer}
+html body .today-fab[hidden]{display:none}html body .today-fab:active{transform:scale(.96)}
