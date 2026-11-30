@@ -4237,4 +4237,5 @@ html body #view .grid2 .fin-tbl td{overflow-wrap:anywhere}
  html body .cl-wrap tr.cl-row>td:not(.cl-main){white-space:nowrap;line-height:20px;height:20px;overflow:hidden;flex:0 0 auto}
  html body .cl-wrap tr.cl-row>td:not(.cl-main) *{white-space:nowrap!important}
  html body .cl-wrap tr.cl-row>td.cl-em{max-width:58%!important;text-overflow:ellipsis;flex:0 1 auto}
+ html body .cl-wrap tr.cl-row>td.cl-tax{order:1}html body .cl-wrap tr.cl-row>td.cl-g{order:2}html body .cl-wrap tr.cl-row>td.cl-ctrc{order:3}html body .cl-wrap tr.cl-row>td.cl-ct{order:4}html body .cl-wrap tr.cl-row>td.cl-ph{order:5}html body .cl-wrap tr.cl-row>td.cl-em{order:6}   /* az értékelés és a szerződés mindig látsszon; a kapcsolattartó adatai a sor végén (ha nem fér ki, a szerkesztőben) */
 }
