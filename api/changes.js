@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ed4909cd08",
+"at": "2026-11-30T20:26:51+02:00",
+"msg": "Interjúsarok videók kiválasztásakor az Interjúsarok felvétel is bekerül (rögzítés kell a vágáshoz)"
+},
+{
 "id": "026ba7cd45",
 "at": "2026-11-30T20:25:10+02:00",
 "msg": "Helyszíni értékesítő / Értékesítő szerepre csak az értékesítők választhatók"
@@ -142,13 +147,8 @@ const ITEMS = [
 "msg": "Videó ablak: a ‹ › lapozó a hozzászólás-oszlop tetején, az első bejegyzés fölött (újrarajzoláskor is visszakerül)"
 },
 {
-"id": "9f640dc111",
-"at": "2026-11-30T16:37:58+02:00",
-"msg": "Videó ablak: a ‹ › lapozó a videó tetején lebeg (semmi nem takarhatja), verzióváltáskor is megmarad"
-},
-{
-"id": "606f3488de",
-"at": "2026-11-30T14:36:57Z",
+"id": "3cd059b4c4",
+"at": "2026-11-30T14:38:14Z",
 "msg": "Változásnapló frissítése"
 }
 ];
