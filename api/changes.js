@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "bae508b56c",
+"at": "2026-11-30T21:48:35+01:00",
+"msg": "Elfoglalt: több szakasz egyetlen háttérhívásban mentődik (gyorsabb)"
+},
+{
 "id": "953e134e3e",
 "at": "2026-11-30T21:46:39+01:00",
 "msg": "Elfoglalt: visszamenőleg nem jelölhető ki nap"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Helyszíni értékesítő / Értékesítő szerepre csak az értékesítők választhatók"
 },
 {
-"id": "8479f27959",
-"at": "2026-11-30T20:16:21+02:00",
-"msg": "Key Account Manager: csak az választható, akinek ez a szerepköre (Ervin, Dávid)"
-},
-{
-"id": "67c2eb6fe0",
-"at": "2026-11-30T18:15:27Z",
+"id": "6a46892487",
+"at": "2026-11-30T18:16:33Z",
 "msg": "Változásnapló frissítése"
 }
 ];
