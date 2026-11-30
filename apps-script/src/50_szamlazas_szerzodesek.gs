@@ -253,12 +253,28 @@ function szLinkMail_(u, a, inv, pdfB64) {
     a: {projectId|incomeId, projectIds, no, kind, issuer, date, due, invNet, invGross, paid, paidAt, b64, name, mime} */
 function szManual_(u, a) {
   a = a || {};
+  let proofUrl = '';
+  if (a.id && a.paid) {   /* Egri Ervin E.V. számlája: a kifizetéshez a banki tranzakció igazolása kell (a könyveléshez) – a Drive-ba, az ügyfél „Számlák / év / Banki igazolások” mappájába */
+    const r1 = readAll_('finInvoice').find(x => x.id === str_(a.id, 64));
+    if (r1 && r1.issuer === 'ev' && !r1.payProof) {
+      if (!a.b64) throw new Error('Egri Ervin E.V. számlájánál töltsd fel a banki tranzakció igazolását (PDF vagy kép).');
+      const b64 = String(a.b64); if (b64.length > 41 * 1024 * 1024) throw new Error('A fájl legfeljebb 30 MB lehet.');
+      const mime = /^[\w.+-]+\/[\w.+-]+$/.test(String(a.mime || '')) ? String(a.mime) : 'application/pdf';
+      const pid = r1.projectId, p0 = pid ? readRow_('projects', sheetFor_('projects'), findRow_(sheetFor_('projects'), pid)) : null;
+      const cf = p0 && p0.client ? clientFolder_(p0.client) : null, year = String(iso_(a.paidAt) || today_()).slice(0, 4), ext = (/\.[a-z0-9]{2,5}$/i.exec(String(a.name || '')) || ['.pdf'])[0];
+      const folder = cf ? folderPath_(cf, 'Számlák/' + year + '/Banki igazolások', {}) : pid ? DriveApp.getFolderById(createProjectFolder_(u, { id: pid }).folderId) : null;
+      if (!folder) throw new Error('Nem található mappa az igazolásnak (a bizonylat nincs projekthez kötve).');
+      const f = folder.createFile(Utilities.newBlob(Utilities.base64Decode(b64), mime, uniqueName_(folder, String(r1.no || 'szamla').replace(/[\\/:*?"<>|]+/g, '-') + ' – fizetési igazolás' + ext)));
+      proofUrl = f.getUrl();
+    }
+  }
   if (a.id && a.paid) {   /* számlázz.hu-s bizonylat: a kifizetést ott is rögzítjük (jóváírás), és csak siker esetén jelöljük nálunk */
     const r0 = readAll_('finInvoice').find(x => x.id === str_(a.id, 64)), rest = r0 ? Math.round((Number(r0.invGross) || 0) - (Number(r0.invPaid) || 0)) : 0;
     if (r0 && !r0.manual && r0.no && rest > 0) szCredit_(r0.no, iso_(a.paidAt) || today_(), rest, r0.payMethod);
   }
   if (a.id) {
     withLock_(() => { const sh = sheetFor_('finInvoice'), row = findRow_(sh, str_(a.id, 64)); if (!row) throw new Error('A bizonylat nem található.'); const r = readRow_('finInvoice', sh, row);
+      if (proofUrl) r.payProof = proofUrl;
       if (!r.manual && !a.paid) r.checkedAt = '';   // számlázz.hu-s számla: visszavonásnál a következő frissítés újra lekérdezi
       r.invPaid = a.paid ? r.invGross : 0; r.paidAt = a.paid ? (iso_(a.paidAt) || today_()) : ''; r.checkedAt = now_(); putRow_('finInvoice', sh, r, row); szApplyPay_(invTargets_(r)); dbFlush_();
       logEvent_(u, 'Számlázás', r.buyer, 'Kézi bizonylat ' + r.no + (a.paid ? ' kifizetve' : ' – kifizetés visszavonva')); });
