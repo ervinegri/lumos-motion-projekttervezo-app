@@ -4400,3 +4400,12 @@ html body .bl2-sh-ic{flex:0 0 52px;height:44px;display:flex;align-items:center;j
 html body .bl2-shared .bl2-title b{font-size:15px}
 html body .bl2-det.bl2-det-n3{grid-template-columns:repeat(3,minmax(0,1fr))}html body .bl2-det.bl2-det-n2{grid-template-columns:repeat(2,minmax(0,1fr))}html body .bl2-det.bl2-det-n1{grid-template-columns:minmax(0,1fr)}
 html body .bl2-item.bl2-noown>.bl2-row{cursor:default}
+/* „közös” alprojekt: vékony, egysoros sor (kis dátum, név, érték egy sorban) */
+html body .bl2-item.bl2-noown>.bl2-row{padding:6px 14px 6px 16px;gap:10px}
+html body .bl2-item.bl2-noown .cal{flex:0 0 auto;height:auto;flex-direction:row;gap:4px;padding:3px 8px;border-radius:8px}
+html body .bl2-item.bl2-noown .cal .cal-m,html body .bl2-item.bl2-noown .cal .cal-d{font-size:12.5px;line-height:1.2}
+html body .bl2-item.bl2-noown .cal .cal-w{display:none}
+html body .bl2-item.bl2-noown .bl2-main{display:flex;align-items:baseline;gap:10px;min-width:0}
+html body .bl2-item.bl2-noown .bl2-title .bl-name{font-size:14px}
+html body .bl2-item.bl2-noown .bl2-sub{margin:0}
+html body .bl2-item.bl2-noown .bl2-chip{padding:1px 8px;font-size:12px}
