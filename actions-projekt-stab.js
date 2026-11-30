@@ -166,8 +166,11 @@ ACT['crew-revert']=()=>{const d=S.draft,f=d&&d.crewFinal;if(!d||ro()||!f||!f.sig
   document.addEventListener('dragstart',e=>{const r=e.target.closest&&e.target.closest('.eqrow[data-eq-drag],.eqrow[data-rent-drag]');if(!r||ro()||!S.draft)return;kind=r.dataset.rentDrag!=null?'rent':'eq';from=Number(kind==='rent'?r.dataset.rentDrag:r.dataset.eqDrag);r.classList.add('dragging');try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',kind+':'+from);}catch(_){}});
   document.addEventListener('dragend',()=>{document.querySelectorAll('.eqrow.dragging').forEach(x=>x.classList.remove('dragging'));clr();from=null;});
   const tgt=e=>{if(from==null)return null;const c=e.target.closest&&e.target.closest('.pcrew[data-eq-drop]');if(!c)return null;const it=L()[from];if(!it||(it.crewId||'')===c.dataset.eqDrop)return null;return c;};
-  document.addEventListener('dragover',e=>{const c=tgt(e);if(!c)return;e.preventDefault();try{e.dataTransfer.dropEffect='move';}catch(_){}if(!c.classList.contains('eq-drop-hi')){clr();c.classList.add('eq-drop-hi');}});
+  /* nem helyszíni munkatárs (csak vágó, remote vezető…) nem kaphat eszközt: az eszköz az eredeti gazdájánál marad (Ervin, 2026-11-30) */
+  const offSite=c=>{const to=c&&c.dataset.eqDrop;return !!to&&!!S.draft&&!onSiteIds(S.draft).has(to)&&!((S.draft.crew||[]).some(a=>a.crewId===to)&&feeSales(S.draft,to));};
+  document.addEventListener('dragover',e=>{const c=tgt(e);if(!c)return;e.preventDefault();if(offSite(c)){try{e.dataTransfer.dropEffect='none';}catch(_){}clr();return;}try{e.dataTransfer.dropEffect='move';}catch(_){}if(!c.classList.contains('eq-drop-hi')){clr();c.classList.add('eq-drop-hi');}});
   document.addEventListener('drop',e=>{const c=tgt(e);clr();if(!c)return;e.preventDefault();const d=S.draft;if(!d||ro()||projLocked()||eqLocked(d))return;
+    if(offSite(c)){const it=L()[from],own=it&&it.crewId?(crewById(it.crewId)||{}).name:'';from=null;toast(`${(crewById(c.dataset.eqDrop)||{}).name||'Ő'} nincs a helyszínen, nem kaphat eszközt – az eszköz ${own?own+' kártyáján':'a helyén'} maradt.`,true);return;}
     const to=c.dataset.eqDrop,list=clone(L()),src=list[from];if(!src)return;const fromCid=src.crewId||'';from=null;
     S.eqPersonEdit=S.eqPersonEdit||{};[fromCid,to].forEach(cid=>{if(cid)S.eqPersonEdit[d.id+'|'+cid]=true;});   // elfogadott meghívásnál: a kártya módosíthatóvá válik (mentéskor értesítés megy)
     let name='';
