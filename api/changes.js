@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "9c4d5d3e74",
+"at": "2026-11-30T08:33:22+02:00",
+"msg": "Kifizetési tábla: a fejléc „Projekt neve” cellája is rögzítve marad (fekvő telefon / tablet)"
+},
+{
 "id": "6187822390",
 "at": "2026-11-29T22:44:50+02:00",
 "msg": "Fizetős (3.+) javítási kör: a levélben teendő (árajánlat), a vágó csak elfogadás után kap levelet; zárolt alapadatoknál a jegyzet sem írható"
@@ -137,14 +142,9 @@ const ITEMS = [
 "msg": "Belső ellenőrzésre váró videó: érthető figyelmeztetés „▶️ Megnézem” gombbal; a fül piros száma ide visz"
 },
 {
-"id": "469155a714",
-"at": "2026-11-29T19:55:39+02:00",
-"msg": "Figyelmeztetések telefonon tömörebben (ikon és szöveg egy sorban, kis gombok, rövidebb szöveg)"
-},
-{
-"id": "5ace2bb0c5",
-"at": "2026-11-29T19:55:03+02:00",
-"msg": "Telefonos indítás: az app indítóképernyőjének logója ugyanakkora és ugyanott van, mint a rendszer indítóképén (nem villan fel nagyobban)"
+"id": "d81d9004c6",
+"at": "2026-11-29T17:55:48Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
