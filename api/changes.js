@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ea0b20179c",
+"at": "2026-11-30T10:23:51+02:00",
+"msg": "Videóablak: a hozzászólás-oszlop a képernyő tetejéig ér"
+},
+{
 "id": "e0e50009be",
 "at": "2026-11-30T10:21:32+02:00",
 "msg": "Videóablak: a hozzászólás-oszlop a ✕ alatt kezdődik (a videó helye nem változik)"
@@ -147,13 +152,8 @@ const ITEMS = [
 "msg": "Források: tömörebb stáb-táblázat fekvő telefonon és tableten"
 },
 {
-"id": "acf3abe20e",
-"at": "2026-11-30T09:43:29+02:00",
-"msg": "Fekvő telefon, projektlista: állapot és videószám egy sorban – egyforma vastag sorok"
-},
-{
-"id": "2472ccc82b",
-"at": "2026-11-30T07:43:17Z",
+"id": "a0e1510005",
+"at": "2026-11-30T07:43:38Z",
 "msg": "Változásnapló frissítése"
 }
 ];
