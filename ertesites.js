@@ -56,7 +56,7 @@ setTimeout(async()=>{if(pushSupported()&&Notification.permission==='granted'){aw
 const NTF_ROWS=[
   {g:'Beosztás',k:'assign',l:'👥 Meghívó és beosztás',d:'Meghívás, előfoglalás, beosztás változása, lemondás.',who:'crew',ch:'mpa'},
   {g:'Beosztás',k:'eqlist',l:'🎒 Eszközlista',d:'Milyen eszköz lesz nálad egy forgatáson.',who:'crew',ch:'mpa'},
-  {g:'Beosztás',k:'timeoff',l:'🌴 Szabadság',d:'Egy munkatárs beírta (vagy módosította) a szabadságát – benne, ha arra az időre már be van osztva.',who:'mgr',ch:'mpa'},
+  {g:'Beosztás',k:'timeoff',l:'🚫 Nem ér rá',d:'Egy munkatárs beírta (vagy módosította), mikor nem ér rá (szabadság, más munka…) – benne, ha arra az időre már be van osztva.',who:'mgr',ch:'mpa'},
   {g:'Beosztás',k:'crewResp',l:'🙋 Szakember válasza',d:'Vállalta, visszamondta, a naptárban jelzett, lejár az előfoglalás.',who:'mgr',ch:'mpa'},
   {g:'Videók',k:'rev',l:'🔍 Belső ellenőrzésre vár',d:'Egy vágó ellenőrzésre küldött egy videót vagy fotókat.',who:'mgr',ch:'mpa'},
   {g:'Videók',k:'cliDec',l:'⭐ Az ügyfél döntött',d:'Az ügyfél jóváhagyta a videót, vagy javítást kért.',who:'mgr',ch:'mpa'},

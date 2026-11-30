@@ -1,6 +1,6 @@
 {"_megjegyzes":"Újdonságok a nem ügyvezető felhasználóknak (szakemberek, termelési vezető, értékesítők) – csak nagyobb fejlesztések, pénzügyi és értékesítési tételek NÉLKÜL. Új tétel a lista elejére, egyedi id-vel.",
 "items":[
-    {"id":"szabadsag","at":"2026-11-30","msg":"🌴 Szabadság beírása: a Beosztásaim fölött (vagy a Naptárban) beírhatod, mely napokon nem érsz rá – így ezekre a napokra nem osztanak be."},
+    {"id":"szabadsag","at":"2026-11-30","msg":"🚫 „Mikor nem érek rá”: a Beosztásaim fölött (vagy a Naptárban) beírhatod – szabadság, más munka, bármi –, mely napokon nem érsz rá – így ezekre a napokra nem osztanak be."},
     {"id":"ertesites-matrix","at":"2026-11-30","msg":"🔔 Új értesítési beállítások: a Beállításokban témánként választhatod ki, hogy e-mailben, a telefonodon vagy az appban kapj-e értesítést."},
     {"id":"push-ertesites","at":"2026-11-30","msg":"📲 Értesítések a telefonra: a 🔔 csengőnél bekapcsolhatod, és ha új videó, jóváhagyás, javításkérés vagy üzenet érkezik, a telefonod azonnal jelez – a zárolt képernyőn is. iPhone-on a kezdőképernyőre tett appban működik."},
     {"id":"hozzaszolas-formazas","at":"2026-11-29","msg":"✍️ A videók hozzászólásában írás közben is látszik a formázás (félkövér, dőlt, aláhúzott, szín, felsorolás) – ugyanúgy, mint egy szövegszerkesztőben. A fájlok feltöltése is sokkal gyorsabb lett."},
