@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "bc74118f50",
+"at": "2026-11-30T21:27:23+02:00",
+"msg": "Vágói keretszerződés: teljes átírás a Projekttervező köré, belső ellenőrzés + 2 ügyfél általi javítási kör, kötbérek és díjcsökkentési szabályok nélkül"
+},
+{
 "id": "e0f8441a57",
 "at": "2026-11-30T21:10:36+02:00",
 "msg": "Vágói (utómunka) alvállalkozói keretszerződés: új sablon, választható az „Új szerződés” ablakban (helyszíni / vágói)"
@@ -135,16 +140,6 @@ const ITEMS = [
 "id": "459772b03c",
 "at": "2026-11-30T19:30:16+02:00",
 "msg": "Kereshető legördülő: kattintásra mindig a teljes lista gördül le (csak a gépelés szűr)"
-},
-{
-"id": "ee3f4af5be",
-"at": "2026-11-30T19:26:55+02:00",
-"msg": "Előfoglalt projekt: a „— nincs —” választható a listában (a párosítás levehető)"
-},
-{
-"id": "5972517ad1",
-"at": "2026-11-30T17:25:45Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
