@@ -529,7 +529,7 @@ function sendPayStatements_(u, a) {
 /* ===== Szabadság / nem elérhető napok (Ervin, 2026-11-30) =====
    A szakember a saját napjait írja be (jóváhagyás nincs); az ügyvezető és a termelési vezető bárkiét. A közös Google Naptárba
    egész napos bejegyzés kerül, a vezetők értesítést kapnak – benne, ha arra a napra már be van osztva valahová. */
-const TIMEOFF_KINDS_ = { szabadsag: 'szabadság', munka: 'más munka', beteg: 'betegség', egyeb: 'elfoglalt' }, TIMEOFF_IC_ = { szabadsag: '🌴', munka: '💼', beteg: '🤒', egyeb: '🚫' };
+const TIMEOFF_KINDS_ = { szabadsag: 'szabadság', munka: 'más munka', beteg: 'betegség', egyeb: 'foglalt' }, TIMEOFF_IC_ = { szabadsag: '🌴', munka: '💼', beteg: '🤒', egyeb: '🚫' };
 const timeoffMgr_ = u => u.role === 'admin' || u.role === 'editor';
 function timeoffList_(u) {
   const L = readAll_('timeoff');
@@ -537,7 +537,7 @@ function timeoffList_(u) {
   const cid = String(u.crewId || ''); return cid ? L.filter(x => x.crewId === cid) : [];   // a szakember csak a sajátját látja
 }
 function timeoffRange_(x) { const f = x.from, t = x.to || x.from; return f === t ? f.replace(/-/g, '.') + '.' : f.replace(/-/g, '.') + '. – ' + t.replace(/-/g, '.') + '.'; }
-function timeoffTitle_(x) { return (TIMEOFF_IC_[x.kind] || '🚫') + ' ' + x.crewName + ' – ' + (TIMEOFF_KINDS_[x.kind] || 'elfoglalt') + (x.half === 'de' ? ' (délelőtt)' : x.half === 'du' ? ' (délután)' : ''); }
+function timeoffTitle_(x) { return (TIMEOFF_IC_[x.kind] || '🚫') + ' ' + x.crewName + ' – ' + (TIMEOFF_KINDS_[x.kind] || 'foglalt') + (x.half === 'de' ? ' (délelőtt)' : x.half === 'du' ? ' (délután)' : ''); }
 /* már beosztott projektek az adott napokon (a vezetőknek szóló jelzéshez) */
 function timeoffClash_(cid, from, to) {
   return loadBase_().projects.filter(p => {
@@ -587,8 +587,8 @@ function timeoffSave_(u, a) {
   const evIds = recs.map((rec, k) => timeoffCal_(rec, olds[k]));
   if (evIds.some((e, k) => e !== recs[k].calEventId)) withLock_(() => { const sh = sheetFor_('timeoff');
     recs.forEach((rec, k) => { if (evIds[k] === rec.calEventId) return; const row = findRow_(sh, rec.id); if (row) { const r = readRow_('timeoff', sh, row); r.calEventId = evIds[k]; putRow_('timeoff', sh, r, row); } }); dbFlush_(); });
-  /* nincs e-mail értesítés (Ervin, 2026-11-30) – a bejegyzés a naptárban és a Ki mikor elfoglalt listában látszik */
-  logEvent_(u, 'Elfoglalt', c.name, recs.map(timeoffRange_).join('; ') + ' · ' + (TIMEOFF_KINDS_[kind] || ''));
+  /* nincs e-mail értesítés (Ervin, 2026-11-30) – a bejegyzés a naptárban és a Ki mikor foglalt listában látszik */
+  logEvent_(u, 'Foglalt', c.name, recs.map(timeoffRange_).join('; ') + ' · ' + (TIMEOFF_KINDS_[kind] || ''));
   try { dataBump_(); } catch (e) {}
   const clash = []; if (mgr) recs.forEach(r => timeoffClash_(cid, r.from, r.to).forEach(x => clash.indexOf(x) < 0 && clash.push(x)));
   return { timeoff: timeoffList_(u), clash: clash };
@@ -599,7 +599,7 @@ function timeoffDelete_(u, a) {
     if (!mgr && old.crewId !== String(u.crewId || '')) throw new Error('FORBIDDEN: csak a saját szabadságodat törölheted.');
     sh.deleteRow(row); dbFlush_(); });
   timeoffCal_(null, old);
-  logEvent_(u, 'Elfoglalt – törölve', old.crewName, timeoffRange_(old));
+  logEvent_(u, 'Foglalt – törölve', old.crewName, timeoffRange_(old));
   try { dataBump_(); } catch (e) {}
   return { timeoff: timeoffList_(u) };
 }

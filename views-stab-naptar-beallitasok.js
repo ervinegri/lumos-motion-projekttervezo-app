@@ -166,7 +166,7 @@ function calItems(month){
     .filter(e=>!ro()||(!!myMail&&(e.guests||[]).includes(myMail))).filter(e=>!(e.projectId&&projById(e.projectId))&&!(typeof vagoiProjects==='function'&&vagoiProjects(e).open)).forEach(e=>{const dl=S.cal.mode!=='ido';items.push({kind:'v',id:e.id,title:e.title||'(nincs cím)',date:dl?(e.endDate||e.date):e.date,endDate:e.endDate||e.date,time:e.start||'',venue:e.location||'',lp:vLinkProj(e)});});
   /* szabadságok (a szakember csak a sajátját kapja meg a háttértől) – halvány sávként */
   if(calKind()!=='cut')timeoffMine().forEach(o=>{const t=o.to||o.from;if(!o.from||t<r.start||o.from>r.end)return;if(!ro()&&S.cal.cutter&&o.crewId!==S.cal.cutter)return;
-    items.push({kind:'o',id:o.id,title:toIc(o)+' '+(ro()?'':shortName(o.crewName||'')+' – ')+(TIMEOFF_KIND[o.kind]||'elfoglalt')+(o.half==='de'?' (de.)':o.half==='du'?' (du.)':''),date:o.from,endDate:t,time:'',venue:''});});
+    items.push({kind:'o',id:o.id,title:toIc(o)+' '+(ro()?'':shortName(o.crewName||'')+' – ')+(TIMEOFF_KIND[o.kind]||'foglalt')+(o.half==='de'?' (de.)':o.half==='du'?' (du.)':''),date:o.from,endDate:t,time:'',venue:''});});
   if(ro())return items.sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'99').localeCompare(b.time||'99'));
   (S.cal.events[month]||[]).forEach(e=>{if(linked.has(e.id)||(e.projectId&&projById(e.projectId)))return;if(/^(🌴|🚫|💼|🤒)/.test(e.title||''))return;   // a szabadság az app saját listájából jön
     items.push({kind:'g',id:e.id,title:e.title||'(nincs cím)',date:e.date,endDate:e.endDate||e.date,time:e.start||'',venue:e.location||''});});
@@ -313,7 +313,7 @@ function viewCalendar(){
       ${readOnly&&crewIsCutter()?`<div class="seg cal-kind" role="group" aria-label="Munkák szűrése">${[['','Minden munka'],['site','📍 Helyszíni'],['cut','✂️ Utómunka']].map(([k,l])=>`<button type="button" data-action="cal-kind" data-v="${k}" aria-pressed="${calKind()===k}">${l}</button>`).join('')}</div>`:''}
       ${!readOnly&&S.cal.mode!=='ido'?`<label class="cal-tog"><input type="checkbox" id="cal-cutdue"${calCutDue()?' checked':''}> 🎬 <span class="ct-lg">Utómunka-határidők</span><span class="ct-sm">Határidők</span></label>`:''}
       ${cutters.length?`<span class="cal-cutsel"><select class="inp" id="cal-cutter" data-cmb="Utómunka-felelős kiválasztása…" data-cmb-hover="1" aria-label="Melyik utómunka-felelős munkáit mutassa"><option value="__all"${S.cal.cutter?'':' selected'}>🎬 Minden utómunka felelős</option>${cutters.map(c=>{const n=cutN(c.id);return `<option value="${esc(c.id)}"${S.cal.cutter===c.id?' selected':''}>${esc(c.name)} (${n})</option>`;}).join('')}</select></span>`:''}
-      <button class="btn outline small cal-off-btn" type="button" data-action="timeoff-list" title="Szabadság, más munka – ki mikor elfoglalt" aria-label="Mikor elfoglalt">🚫${readOnly?'<span class="cm-lbl"> Elfoglalt vagyok</span>':''}</button>
+      <button class="btn outline small cal-off-btn" type="button" data-action="timeoff-list" title="Szabadság, más munka – ki mikor foglalt" aria-label="Mikor foglalt">🚫${readOnly?'<span class="cm-lbl"> Foglalt vagyok</span>':''}</button>
       ${readOnly?'':`<div class="btns"><button class="btn primary small" type="button" data-action="cal-new">+<span class="cm-lbl"> Új projekt</span></button>
         <a class="btn ghost small" href="https://calendar.google.com/calendar/u/0/r/month/${r.first.replace(/-/g,'/')}" target="_blank" rel="noopener" title="Google Naptár">Google<span class="cm-lbl"> Naptár</span> ↗</a></div>`}</div>
     ${cutterError?`<div class="bad-txt">A Vágói naptár most nem érhető el: ${esc(cutterError)}</div>`:''}
@@ -543,7 +543,7 @@ function tlPrN(p){let m=9;(p.videos||[]).forEach(v=>{if(v.st==='leadva'||v.st===
 
 /* ===== Szabadság / nem elérhető napok (Ervin, 2026-11-30) – a szakember a sajátját írja be, jóváhagyás nincs;
    a vezető (ügyvezető, termelési vezető) bárkiét látja és írhatja. A háttér a közös Google Naptárba is beteszi. ===== */
-const TIMEOFF_KIND={szabadsag:'szabadság',munka:'más munka',beteg:'betegség',egyeb:'elfoglalt'},TIMEOFF_IC={szabadsag:'🌴',munka:'💼',beteg:'🤒',egyeb:'🚫'};   /* univerzális: bármi, ami miatt elfoglalt (Ervin, 2026-11-30) */
+const TIMEOFF_KIND={szabadsag:'szabadság',munka:'más munka',beteg:'betegség',egyeb:'foglalt'},TIMEOFF_IC={szabadsag:'🌴',munka:'💼',beteg:'🤒',egyeb:'🚫'};   /* univerzális: bármi, ami miatt foglalt (Ervin, 2026-11-30) */
 const toIc=o=>TIMEOFF_IC[o&&o.kind]||'🚫';
 const timeoffMgr=()=>!ro()&&!!S.me&&(S.me.role==='admin'||S.me.role==='editor');
 /* látható bejegyzések: a vezetőnek mind; szakember-nézetben (az ügyvezető „szemével” is) csak az adott szakemberé */
@@ -553,8 +553,8 @@ const toRange=o=>{const f=o.from,t=o.to||o.from,fm=d=>F_SHORT.format(toDate(d));
 function offOn(cid,days){if(!cid||!days||!days.length)return null;return (S.timeoff||[]).find(o=>o.crewId===cid&&days.some(d=>d>=o.from&&d<=(o.to||o.from)))||null;}
 function offForProj(cid,p){const r=p&&pr(p);if(!r)return null;const ds=[];for(let d=r.start;d<=r.end&&ds.length<60;d=addDays(d,1))ds.push(d);return offOn(cid,ds);}
 function timeoffListModal(){const T=todayISO(),mgr=timeoffMgr(),L=timeoffMine().filter(o=>(o.to||o.from)>=T).sort((a,b)=>a.from.localeCompare(b.from));
-  const row=o=>`<button type="button" class="to-row" data-action="timeoff-open" data-id="${esc(o.id)}"><span class="to-d">${esc(toRange(o))}${o.half?` <small>(${o.half==='de'?'délelőtt':'délután'})</small>`:''}</span>${mgr?`<b>${esc(o.crewName||'')}</b>`:''}<span class="to-k">${toIc(o)} ${esc(TIMEOFF_KIND[o.kind]||'elfoglalt')}</span>${o.note?`<span class="muted to-n">${esc(o.note)}</span>`:''}</button>`;
-  openModal('🚫 '+(mgr?'Ki mikor elfoglalt':'Mikor vagyok elfoglalt'),`<p class="hint" style="margin:0 0 10px">${mgr?'A munkatársak által beírt (és az általad felvett) napok, amikor elfoglaltak – szabadság, más munka, betegség. Beosztásnál a munkatárs neve mellett jelezzük.':'Írd be, mely napokon vagy elfoglalt (szabadság, más munka, bármi) – így ezekre a napokra nem osztanak be.'}</p>
+  const row=o=>`<div class="to-rw"><button type="button" class="to-row" data-action="timeoff-open" data-id="${esc(o.id)}"><span class="to-d">${esc(toRange(o))}${o.half?` <small>(${o.half==='de'?'délelőtt':'délután'})</small>`:''}</span>${mgr?`<b>${esc(o.crewName||'')}</b>`:''}<span class="to-k">${toIc(o)} ${esc(TIMEOFF_KIND[o.kind]||'foglalt')}</span>${o.note?`<span class="muted to-n">${esc(o.note)}</span>`:''}</button><button type="button" class="to-del" data-action="timeoff-del" data-id="${esc(o.id)}" data-from="list" title="Törlés" aria-label="Bejegyzés törlése">🗑</button></div>`;
+  openModal('🚫 '+(mgr?'Ki mikor foglalt':'Mikor vagyok foglalt'),`<p class="hint" style="margin:0 0 10px">${mgr?'A munkatársak által beírt (és az általad felvett) napok, amikor foglaltak – szabadság, más munka, betegség. Beosztásnál a munkatárs neve mellett jelezzük.':'Írd be, mely napokon vagy foglalt (szabadság, más munka, bármi) – így ezekre a napokra nem osztanak be.'}</p>
     <div class="to-list">${L.length?L.map(row).join(''):`<p class="muted" style="margin:6px 0">${mgr?'Nincs bejegyzés.':'Még nem írtál be semmit.'}</p>`}</div>`,
     {left:'<button type="button" class="btn primary" data-action="timeoff-open">＋ Új bejegyzés</button>',cancelLabel:'Bezárás'});}
 /* egy bejegyzés napjai (az első és utolsó nap között) */
@@ -571,7 +571,7 @@ function toDaysInit(){const el=$('m-toDaysR'),h=$('m-toDays');if(!el||!h||!windo
   fp.config.onValueUpdate.push(()=>setTimeout(show,0));fp.config.onClose.push(()=>setTimeout(show,0));show();halfF();}
 function timeoffModal(id){const asCid=ro()&&S.me&&S.me.viewAs?S.me.viewAs.crewId||'':'';   /* szakember-nézetben (ügyvezetőként) az épp nézett szakemberé lesz */const o=id?timeoffMine().find(x=>x.id===id):null,mgr=timeoffMgr(),T=todayISO();if(id&&!o){toast('A bejegyzés nem található – frissíts.',true);return;}
   const people=mgr?(S.crew||[]).filter(c=>!c.archived).sort((a,b)=>a.name.localeCompare(b.name,'hu')):[];
-  openModal(o?'🚫 Elfoglalt vagyok – módosítás':'🚫 Elfoglalt vagyok',`<div class="fields">
+  openModal(o?'🚫 Foglalt vagyok – módosítás':'🚫 Foglalt vagyok',`<div class="fields">
     ${mgr?`<div class="field full"><label for="m-toCrew">Munkatárs</label><select class="inp" id="m-toCrew" name="crewId" data-cmb="Kezdj el gépelni a nevet…"><option value=""></option>${people.map(c=>`<option value="${esc(c.id)}"${o&&o.crewId===c.id?' selected':''}>${esc(c.name)}</option>`).join('')}</select></div>`:''}
     <div class="field full"><label for="m-toDaysR">Napok</label><input class="inp" id="m-toDaysR" type="text" readonly placeholder="Kattints a napokra a naptárban – többet is kijelölhetsz"><input type="hidden" name="days" id="m-toDays" value="${esc(o?toDaysOf(o).join(','):'')}"><small class="hint">Egymás utáni és külön álló napokat is kijelölhetsz; újrakattintással kiveheted. Minden összefüggő szakasz külön bejegyzés lesz.</small></div>
     ${mf('note','Megjegyzés (nem kötelező)',{full:true,v:o?o.note:'',max:300,ph:'pl. külföldön leszek'})}</div>`,
@@ -587,4 +587,4 @@ function timeoffModal(id){const asCid=ro()&&S.me&&S.me.viewAs?S.me.viewAs.crewId
 
 /* Beosztásaim fölött: a saját közelgő szabadságok + beírás gomb */
 function myTimeoffStrip(){const T=todayISO(),L=timeoffMine().filter(o=>(o.to||o.from)>=T).sort((a,b)=>a.from.localeCompare(b.from)).slice(0,4);
-  return `<div class="to-strip"><span class="to-strip-h">🚫 Mikor vagyok elfoglalt</span>${L.map(o=>`<button type="button" class="chip to-chip" data-action="timeoff-open" data-id="${esc(o.id)}">${toIc(o)} ${esc(toRange(o))}${o.half?(o.half==='de'?' de.':' du.'):''}</button>`).join('')}<button type="button" class="btn outline small" data-action="timeoff-open">＋ Beírás</button></div>`;}
+  return `<div class="to-strip"><span class="to-strip-h">🚫 Mikor vagyok foglalt</span>${L.map(o=>`<button type="button" class="chip to-chip" data-action="timeoff-open" data-id="${esc(o.id)}">${toIc(o)} ${esc(toRange(o))}${o.half?(o.half==='de'?' de.':' du.'):''}</button>`).join('')}<button type="button" class="btn outline small" data-action="timeoff-open">＋ Beírás</button></div>`;}

@@ -642,4 +642,4 @@ document.addEventListener('mousedown',e=>{const it=e.target.closest&&e.target.cl
 /* Szabadság (2026-11-30) – az ablakok a views-stab-naptar-beallitasok.js-ben */
 ACT['timeoff-list']=()=>timeoffListModal();
 ACT['timeoff-open']=b=>{const id=b&&b.dataset?b.dataset.id:'';timeoffModal(id||'');};   // a listából közvetlenül nyílik (a bezárás + késleltetett nyitás eltüntette az új ablakot)
-ACT['timeoff-del']=b=>{const id=b.dataset.id;confirmLayer('Törlöd ezt a bejegyzést?','<p style="margin:0">A Google Naptárból is kikerül.</p>','Törlés',async()=>{try{const r=await call('timeoffDelete',{id});S.timeoff=r.timeoff||[];closeModal();toast('Szabadság törölve');render(true);}catch(e){handleErr(e);}});};
+ACT['timeoff-del']=b=>{const id=b.dataset.id;confirmLayer('Törlöd ezt a bejegyzést?','<p style="margin:0">A Google Naptárból is kikerül.</p>','Törlés',async()=>{try{const r=await call('timeoffDelete',{id});S.timeoff=r.timeoff||[];closeModal();toast('Bejegyzés törölve');render(true);if(b.dataset.from==='list')setTimeout(timeoffListModal,80);}catch(e){handleErr(e);}});};
