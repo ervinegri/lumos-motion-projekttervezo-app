@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "7eec9c53c1",
+"at": "2026-11-30T20:07:44+02:00",
+"msg": "Hatékonyság % két tizedessel (pl. 37,96); díjtáblázat: a kurzor villogása nem rontja a betűket (külön rajzolt dobozok)"
+},
+{
 "id": "9b8b40d7b6",
 "at": "2026-11-30T20:05:11+02:00",
 "msg": "Díjtáblázat: nem görgethető vízszintesen (az elrejtett oszlop nem számít a szélességbe)"
@@ -147,13 +152,8 @@ const ITEMS = [
 "msg": "Számlázás: a „közös” alprojektek vékony, egysoros sorok"
 },
 {
-"id": "9b08bd4fc2",
-"at": "2026-11-30T16:24:32+02:00",
-"msg": "Számlázás: ha minden lépés közös, a projektsor nem nyitható (🔗 közös jelzés)"
-},
-{
-"id": "518ebe17db",
-"at": "2026-11-30T14:24:26Z",
+"id": "9a22ec62c1",
+"at": "2026-11-30T14:24:48Z",
 "msg": "Változásnapló frissítése"
 }
 ];
