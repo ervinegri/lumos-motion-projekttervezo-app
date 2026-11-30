@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "17dda14950",
+"at": "2026-11-30T13:35:27+02:00",
+"msg": "Jóváhagyott fotó/videó: nincs link-csere és prioritás"
+},
+{
 "id": "e748b7135f",
 "at": "2026-11-30T13:34:34+02:00",
 "msg": "Videóablak: a hozzászólás-oszlop abszolút helyzetben – a videó középen marad"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "8d3c0c95a0",
 "at": "2026-11-30T10:01:01+02:00",
 "msg": "Telefon: a keresőmező gépelés közben mindig látható marad"
-},
-{
-"id": "ef6bc2ccea",
-"at": "2026-11-30T10:00:20+02:00",
-"msg": "Keresőmezők: ✕ gomb a mező végén a szöveg törléséhez"
 }
 ];
 const allowed = require('./_auth.js');
