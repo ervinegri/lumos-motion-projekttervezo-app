@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a53f2e7986",
+"at": "2026-11-30T16:01:25+01:00",
+"msg": "Videó hozzászólások szövege telefonon is kijelölhető"
+},
+{
 "id": "a5b4747618",
 "at": "2026-11-30T16:54:30+02:00",
 "msg": "Videók közti lapozó: a hozzászólás-oszlop része (verzióváltó sora), így újrarajzoláskor sem tűnik el; „Mind jóváhagyása” a cím mellett"
@@ -142,13 +147,8 @@ const ITEMS = [
 "msg": "TIG-kártya tömörebb: a lépések előtt nincs „TIG”, a kiállítás dátuma és a PDF egy sorban"
 },
 {
-"id": "14a1696c96",
-"at": "2026-11-30T15:46:34+02:00",
-"msg": "Egri Ervin E.V. számla: kifizetettnek jelöléskor a banki tranzakció igazolását fel kell tölteni (Drive: ügyfél / Számlák / év / Banki igazolások), a számlához kötve; hiányzó igazolás jelzése"
-},
-{
-"id": "10fc6481db",
-"at": "2026-11-30T13:43:39Z",
+"id": "c0bf35e58c",
+"at": "2026-11-30T13:46:48Z",
 "msg": "Változásnapló frissítése"
 }
 ];
