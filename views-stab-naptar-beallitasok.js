@@ -580,7 +580,7 @@ function timeoffModal(id){const asCid=ro()&&S.me&&S.me.viewAs?S.me.viewAs.crewId
       if(mgr&&!String(fd.get('crewId')||'')){toast('Válaszd ki a munkatársat.',true);return;}if(!days.length){toast('Válassz ki legalább egy napot.',true);return;}
       const runs=[];days.forEach(d=>{const r=runs[runs.length-1];if(r&&addDays(r.to,1)===d)r.to=d;else runs.push({from:d,to:d});});
       const base={crewId:mgr?String(fd.get('crewId')||''):asCid,kind:o&&o.kind?o.kind:'egyeb',note:String(fd.get('note')||'').trim()},half=days.length===1&&o&&o.half?o.half:'';
-      try{let r=null;const clash=[];for(let k=0;k<runs.length;k++){r=await call('timeoffSave',Object.assign({id:k===0&&o?o.id:''},base,runs[k],{half:half}));(r.clash||[]).forEach(x=>clash.indexOf(x)<0&&clash.push(x));}
+      try{const r=await call('timeoffSave',Object.assign({id:o?o.id:''},base,{runs:runs,half:half})),clash=r.clash||[];
         S.timeoff=r.timeoff||S.timeoff;closeModal();toast('✓ Mentve'+(runs.length>1?' ('+runs.length+' bejegyzés)':'')+(clash.length&&mgr?' – figyelem, erre az időre be van osztva: '+clash.join(', '):''),!!(clash.length&&mgr));render(true);}
       catch(e){handleErr(e);}}});
   setTimeout(()=>{try{cmbAuto();}catch(e){}toDaysInit();},30);}

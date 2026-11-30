@@ -559,32 +559,39 @@ function timeoffCal_(x, old) {
   } catch (e) { Logger.log('Szabadság – naptár: ' + e); return ''; }
 }
 function timeoffSave_(u, a) {
+  /* a.runs: több összefüggő szakasz egyetlen hívásban (egy zár, egy mentés, egy naptár-kör) – az első szakasz a meglévő bejegyzést (a.id) módosítja */
   a = a || {}; const mgr = timeoffMgr_(u);
   const cid = mgr ? str_(a.crewId, 64) : String(u.crewId || '');
   if (!cid) throw new Error(mgr ? 'Válaszd ki a munkatársat.' : 'A fiókodhoz nincs munkatárs rendelve – szólj az ügyvezetőnek.');
   const c = readAll_('crew').find(x => x.id === cid); if (!c) throw new Error('A munkatárs nem található.');
-  const from = iso_(a.from), to = iso_(a.to) || from;
-  if (!from) throw new Error('Add meg az első napot.');
-  if (to < from) throw new Error('Az utolsó nap nem lehet korábbi az elsőnél.');
-  if ((new Date(to) - new Date(from)) / 864e5 > 366) throw new Error('Egyszerre legfeljebb egy évet adhatsz meg.');
-  const kind = TIMEOFF_KINDS_[a.kind] ? a.kind : 'szabadsag', half = from === to && (a.half === 'de' || a.half === 'du') ? a.half : '';
-  const note = str_(a.note, 300), id = a.id ? str_(a.id, 64) : '';
-  let rec = null, old = null;
+  const src = Array.isArray(a.runs) && a.runs.length ? a.runs.slice(0, 60) : [{ from: a.from, to: a.to }];
+  const runs = src.map(r => { const from = iso_(r.from), to = iso_(r.to) || from;
+    if (!from) throw new Error('Add meg az első napot.');
+    if (to < from) throw new Error('Az utolsó nap nem lehet korábbi az elsőnél.');
+    if ((new Date(to) - new Date(from)) / 864e5 > 366) throw new Error('Egyszerre legfeljebb egy évet adhatsz meg.');
+    return { from: from, to: to }; });
+  const kind = TIMEOFF_KINDS_[a.kind] ? a.kind : 'szabadsag', note = str_(a.note, 300), id = a.id ? str_(a.id, 64) : '';
+  const recs = [], olds = [];
   withLock_(() => {
     const sh = sheetFor_('timeoff');
-    if (id) { const row = findRow_(sh, id); if (!row) throw new Error('A bejegyzés nem található.'); old = readRow_('timeoff', sh, row);
-      if (!mgr && old.crewId !== String(u.crewId || '')) throw new Error('FORBIDDEN: csak a saját szabadságodat módosíthatod.');
-      rec = Object.assign({}, old, { crewId: cid, crewName: c.name, from: from, to: to, half: half, kind: kind, note: note, updatedAt: now_(), updatedBy: u.name }); putRow_('timeoff', sh, rec, row); }
-    else { rec = { id: Utilities.getUuid(), crewId: cid, crewName: c.name, from: from, to: to, half: half, kind: kind, note: note, calEventId: '', createdAt: now_(), createdBy: u.name, updatedAt: now_(), updatedBy: u.name }; putRow_('timeoff', sh, rec); }
+    runs.forEach((r, k) => {
+      const half = r.from === r.to && (a.half === 'de' || a.half === 'du') ? a.half : '';
+      if (k === 0 && id) { const row = findRow_(sh, id); if (!row) throw new Error('A bejegyzés nem található.'); const old = readRow_('timeoff', sh, row);
+        if (!mgr && old.crewId !== String(u.crewId || '')) throw new Error('FORBIDDEN: csak a saját szabadságodat módosíthatod.');
+        const rec = Object.assign({}, old, { crewId: cid, crewName: c.name, from: r.from, to: r.to, half: half, kind: kind, note: note, updatedAt: now_(), updatedBy: u.name }); putRow_('timeoff', sh, rec, row); recs.push(rec); olds.push(old); }
+      else { const rec = { id: Utilities.getUuid(), crewId: cid, crewName: c.name, from: r.from, to: r.to, half: half, kind: kind, note: note, calEventId: '', createdAt: now_(), createdBy: u.name, updatedAt: now_(), updatedBy: u.name }; putRow_('timeoff', sh, rec); recs.push(rec); olds.push(null); }
+    });
     dbFlush_();
   });
   /* közös Google Naptár */
-  const evId = timeoffCal_(rec, old);
-  if (evId !== rec.calEventId) withLock_(() => { const sh = sheetFor_('timeoff'), row = findRow_(sh, rec.id); if (row) { const r = readRow_('timeoff', sh, row); r.calEventId = evId; putRow_('timeoff', sh, r, row); dbFlush_(); } });
+  const evIds = recs.map((rec, k) => timeoffCal_(rec, olds[k]));
+  if (evIds.some((e, k) => e !== recs[k].calEventId)) withLock_(() => { const sh = sheetFor_('timeoff');
+    recs.forEach((rec, k) => { if (evIds[k] === rec.calEventId) return; const row = findRow_(sh, rec.id); if (row) { const r = readRow_('timeoff', sh, row); r.calEventId = evIds[k]; putRow_('timeoff', sh, r, row); } }); dbFlush_(); });
   /* nincs e-mail értesítés (Ervin, 2026-11-30) – a bejegyzés a naptárban és a Ki mikor elfoglalt listában látszik */
-  logEvent_(u, 'Elfoglalt', c.name, timeoffRange_(rec) + ' · ' + (TIMEOFF_KINDS_[kind] || ''));
+  logEvent_(u, 'Elfoglalt', c.name, recs.map(timeoffRange_).join('; ') + ' · ' + (TIMEOFF_KINDS_[kind] || ''));
   try { dataBump_(); } catch (e) {}
-  return { timeoff: timeoffList_(u), clash: timeoffClash_(cid, from, to) };
+  const clash = []; if (mgr) recs.forEach(r => timeoffClash_(cid, r.from, r.to).forEach(x => clash.indexOf(x) < 0 && clash.push(x)));
+  return { timeoff: timeoffList_(u), clash: clash };
 }
 function timeoffDelete_(u, a) {
   const id = str_(a && a.id, 64), mgr = timeoffMgr_(u); let old = null;
