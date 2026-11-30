@@ -4552,3 +4552,9 @@ html body .busy-bar .bb-b{display:flex;gap:6px;flex-wrap:wrap}
 html body .cal-grid .cal-day.to-sel{background:repeating-linear-gradient(135deg,#fde4e1 0 8px,#fbd0cb 8px 16px)!important;box-shadow:inset 0 0 0 2px #e5534b!important}
 html body .cal-grid .cal-day.to-past{opacity:.55}
 html body:has(.busy-bar) .cal-grid .cal-day:not(.to-past){cursor:pointer}
+/* Telefonon a foglalt nap: a cella halvány piros csíkos háttere + 🚫 a nap száma mellett (a csík-esemény helyett, ami ott torzul) – 2026-11-30 */
+@media (pointer:coarse),(max-width:700px){
+  html body .cal-grid .cal-day .cal-chip.o{display:none!important}
+  html body .cal-grid .cal-day.off-day{background:repeating-linear-gradient(135deg,#fdecea 0 7px,#fbdcd8 7px 14px)!important}
+  html body .cal-grid .cal-day.off-day .cal-dh::after{content:'🚫';font-size:11px;line-height:1;margin-left:3px;vertical-align:middle}
+}
