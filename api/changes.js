@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d547761100",
+"at": "2026-11-30T09:56:27+02:00",
+"msg": "Kereső: gépelés közben nincs görgetés-igazítás (iOS-en elugrott a lap)"
+},
+{
 "id": "963aa63523",
 "at": "2026-11-30T09:55:15+02:00",
 "msg": "Ügyfelek (telefon): üres sávok a kereső fölött/alatt eltávolítva"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Értesítés-felajánló sáv: jó tördelés telefonon (rövid szöveg, széles sáv, jól látható gomb)"
 },
 {
-"id": "b7f5e40448",
-"at": "2026-11-30T08:46:03+02:00",
-"msg": "Valódi értesítések (Web Push): bekapcsolás eszközönként a csengőnél, a csapatnak menő levelek értesítésként is megérkeznek; kulcs és feliratkozások a szerveren (Neon)"
-},
-{
-"id": "868a20cfb9",
-"at": "2026-11-30T06:33:33Z",
+"id": "1da488aa45",
+"at": "2026-11-30T06:46:12Z",
 "msg": "Változásnapló frissítése"
 }
 ];
