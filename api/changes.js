@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a5b4747618",
+"at": "2026-11-30T16:54:30+02:00",
+"msg": "Videók közti lapozó: a hozzászólás-oszlop része (verzióváltó sora), így újrarajzoláskor sem tűnik el; „Mind jóváhagyása” a cím mellett"
+},
+{
 "id": "e4a2805561",
 "at": "2026-11-30T16:53:16+02:00",
 "msg": "Videók közti lapozó: a verzióváltó sorában, mellette"
@@ -142,13 +147,8 @@ const ITEMS = [
 "msg": "Egri Ervin E.V. számla: kifizetettnek jelöléskor a banki tranzakció igazolását fel kell tölteni (Drive: ügyfél / Számlák / év / Banki igazolások), a számlához kötve; hiányzó igazolás jelzése"
 },
 {
-"id": "e10c2f3c5c",
-"at": "2026-11-30T15:43:29+02:00",
-"msg": "Számlázás: ügyfelenként egy keret a projektek körül"
-},
-{
-"id": "4a1cbadc31",
-"at": "2026-11-30T13:41:08Z",
+"id": "10fc6481db",
+"at": "2026-11-30T13:43:39Z",
 "msg": "Változásnapló frissítése"
 }
 ];
