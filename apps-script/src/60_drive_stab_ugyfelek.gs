@@ -581,14 +581,7 @@ function timeoffSave_(u, a) {
   /* közös Google Naptár */
   const evId = timeoffCal_(rec, old);
   if (evId !== rec.calEventId) withLock_(() => { const sh = sheetFor_('timeoff'), row = findRow_(sh, rec.id); if (row) { const r = readRow_('timeoff', sh, row); r.calEventId = evId; putRow_('timeoff', sh, r, row); dbFlush_(); } });
-  /* a vezetők értesítése (aki felvette, az nem kap) – benne a már meglévő beosztások */
-  try {
-    const clash = timeoffClash_(cid, from, to), me = String(u.email || '').trim().toLowerCase();
-    const to_ = loadUsers_().filter(x => (x.role === 'admin' || x.role === 'editor') && !x.disabled && /@/.test(String(x.email || '')) && String(x.email).trim().toLowerCase() !== me).map(x => String(x.email).trim());
-    if (to_.length) gmailSend_(to_.join(','), '🚫 Nem ér rá' + (id ? ' (módosítva)' : '') + ': ' + c.name + ' – ' + TIMEOFF_KINDS_[kind] + ' · ' + timeoffRange_(rec),
-      c.name + ' nem ér rá (' + TIMEOFF_KINDS_[kind] + ') '+ ': ' + timeoffRange_(rec) + (half ? (half === 'de' ? ' (délelőtt)' : ' (délután)') : '') + '.' + (note ? '\nMegjegyzés: ' + note : '') +
-      (clash.length ? '\n\n⚠️ Erre az időszakra már be van osztva: ' + clash.join(', ') + ' – keress helyette valakit.' : '') + '\n\nA közös Google Naptárba is bekerült.', { name: 'Lumos Motion Projekttervező' });
-  } catch (e) { Logger.log('Szabadság – értesítés: ' + e); }
+  /* nincs e-mail értesítés (Ervin, 2026-11-30) – a bejegyzés a naptárban és a Ki mikor nem ér rá listában látszik */
   logEvent_(u, 'Nem ér rá', c.name, timeoffRange_(rec) + ' · ' + (TIMEOFF_KINDS_[kind] || ''));
   try { dataBump_(); } catch (e) {}
   return { timeoff: timeoffList_(u), clash: timeoffClash_(cid, from, to) };
