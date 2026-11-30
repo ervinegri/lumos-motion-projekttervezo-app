@@ -104,8 +104,8 @@ function videoReview_(u, a) {
   const mk = em => { const first = huFirst_(String((SIG_DEFAULTS_[em] || {}).name || ''));
     const vn = vShort_(v ? v.name : 'videó'), who = huFirst_(u.name) || u.name;
     /* a levél rögtön az utómunkás üzenetével kezdődik (a munka neve a tárgyban van); üzenet nélkül egy rövid sor */
-    const text = (note ? note : who + ' ellenőrzésre küldte, üzenet nélkül.') + '\n\n' + url;   /* a feladó neve már a küldő (pl. „Fodor Kata · Lumos Motion”) – nem ismételjük */
-    const html = '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#202124;max-width:520px">' + (note ? '<p style="margin:0 0 16px">' + mdMail_(note) + '</p>' : '<p style="margin:0 0 16px">' + escapeHtml_(who) + ' ellenőrzésre küldte, üzenet nélkül.</p>')
+    const text = (note ? note : who + ' ellenőrzésre küldte.') + '\n\n' + url;   /* a feladó neve már a küldő (pl. „Fodor Kata · Lumos Motion”) – nem ismételjük */
+    const html = '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#202124;max-width:520px">' + (note ? '<p style="margin:0 0 16px">' + mdMail_(note) + '</p>' : '<p style="margin:0 0 16px">' + escapeHtml_(who) + ' ellenőrzésre küldte.</p>')
       + '<p style="margin:0 0 18px"><a href="' + escapeHtml_(url) + '" style="display:inline-block;background:#1f2933;color:#fff;text-decoration:none;font-weight:bold;padding:10px 18px;border-radius:8px">▶ Megnézem</a></p></div>';
     return { text: text, html: html }; };
   if (a.noMail) return { project: projectView_(fullProject_(p), u), mail: false, name: v ? v.name : 'videó', pname: p.name, pid: pid, vid: vid, link: link };   // csoportos küldés: egy közös levél megy
