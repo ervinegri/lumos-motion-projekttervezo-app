@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "384c0bd4ad",
+"at": "2026-11-30T19:33:54+02:00",
+"msg": "Munkatárs-kártya: a Meghívás gomb a névvel egy sorban (ha elfér)"
+},
+{
 "id": "459772b03c",
 "at": "2026-11-30T19:30:16+02:00",
 "msg": "Kereshető legördülő: kattintásra mindig a teljes lista gördül le (csak a gépelés szűr)"
@@ -147,13 +152,8 @@ const ITEMS = [
 "msg": "Számlázás: a nem fizetős projektek a hónap aljára kerülnek"
 },
 {
-"id": "9ac52807bb",
-"at": "2026-11-30T16:17:56+02:00",
-"msg": "MA-jelölő: a piros vonal hézag nélkül éri a címkét"
-},
-{
-"id": "c7ac8f33a4",
-"at": "2026-11-30T14:17:16Z",
+"id": "7c7870dda2",
+"at": "2026-11-30T14:18:09Z",
 "msg": "Változásnapló frissítése"
 }
 ];
