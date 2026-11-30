@@ -723,8 +723,7 @@ function vvCmTop(){const f=document.getElementById('mform'),cm=f&&f.querySelecto
   /* gép: a hozzászólás-oszlop a rács teljes magasságát kitölti (CSS: align-self:stretch), és negatív felső margóval a cím magasságáig ér.
      A rács magassága rögzített (a lábléc fölötti hely), így ez a videó helyét nem befolyásolja. */
   const h=f.querySelector('.mhead h3'),br=body.getBoundingClientRect();let T1=h?h.getBoundingClientRect().top:br.top;
-  /* a fejléc kezelőelemei (pl. ‹ › lapozás, „Mind jóváhagyása”, állapotcímke) ne kerüljenek a hozzászólás-oszlop alá: ami vízszintesen fedné az oszlopot, az alatt kezdődik */
-  const cr0=cm.getBoundingClientRect();f.querySelectorAll('.mhead>*:not(h3):not(.x), .mhead h3 *').forEach(el=>{const r=el.getBoundingClientRect();if(!r.width||!r.height)return;if(r.right>cr0.left-4&&r.left<cr0.right+4)T1=Math.max(T1,r.bottom+8);});
+  /* a ‹ › lapozó a cím mellett van (a videó fölött), így az oszlop a tetejéig érhet */
   const up=Math.round(br.top-T1);
   cm.classList.add('vv-cm-up');if(up>0)cm.style.setProperty('margin-top',(-up)+'px','important');
   requestAnimationFrame(()=>{const x=f.querySelector('.mhead .x'),t1=cm.querySelector('.vv-cm-top1');if(!x)return;if(t1&&t1.offsetHeight){const r1=t1.getBoundingClientRect();x.style.setProperty('top',Math.round(r1.top+(r1.height-26)/2)+'px','important');}});}   /* a ✕ egy sorban a verzióváltóval */
