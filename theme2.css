@@ -4175,3 +4175,16 @@ html body .tl-row .tl-track .cal-chip.p.cut.tl-bar.tl-cut.tl-joined.cut-ok.cut-o
  html body #view tr.pt-row td.pt-status .pt-vtog{display:inline-flex!important;align-items:center;gap:4px;white-space:nowrap!important;padding:0!important;margin:0!important;min-height:0!important}
  html body #view tr.pt-row td.pt-status .pt-vtog *{white-space:nowrap!important}
 }
+/* fekvő telefon és tablet: a Források (stáb) táblázat sorai tömörebbek – egysoros név, cég, szerepek, e-mail (levágva …-val, teljes a szerkesztőben) */
+@media (orientation:landscape) and (max-height:560px),(min-width:701px) and (max-width:1366px){
+ html body .crew-tbl td,html body .crew-tbl th{padding-top:7px!important;padding-bottom:7px!important;padding-left:8px!important;padding-right:8px!important;font-size:13.5px!important;line-height:1.3!important;vertical-align:middle}
+ html body .crew-tbl td .nm,html body .crew-tbl td .ser,html body .crew-tbl td .crw-l1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:100%}
+ html body .crew-tbl td .nm{display:flex!important;flex-wrap:nowrap}
+ html body .crew-tbl td .ser{font-size:12px!important;margin-top:1px!important}
+ html body .crew-tbl td:nth-child(1){max-width:170px}html body .crew-tbl td:nth-child(2){max-width:260px}
+ html body .crew-tbl td:nth-child(5){max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal!important;overflow-wrap:normal!important}
+ html body .crew-tbl td:nth-child(5) *{white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important}
+ html body .crew-tbl td:nth-child(4){white-space:nowrap}
+ html body .crew-tbl td:nth-child(5) .copy{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+ html body .crew-tbl td:last-child .btn,html body .crew-tbl td:last-child button{min-height:30px!important;min-width:30px!important;height:30px!important;padding:0 8px!important}
+}
