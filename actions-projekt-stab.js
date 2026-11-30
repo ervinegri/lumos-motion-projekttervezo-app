@@ -151,17 +151,21 @@ ACT['crew-revert']=()=>{const d=S.draft,f=d&&d.crewFinal;if(!d||ro()||!f||!f.sig
     if(ti===ci+1&&TK.includes(cur)&&!done.has(cur))ACT['step-done']({dataset:{v:cur}});   // a következő lépésre: mintha kipipálnád (a beszámoló, nyersanyag-levél stb. ugyanúgy feljön)
     else ACT.stage({dataset:{v:t.dataset.v}});});})();
 
-/* Eszköz áthúzása egyik munkatárs kártyájáról a másikra (vagy a közös eszközökhöz) */
-(()=>{let from=null;const clr=()=>document.querySelectorAll('.pcrew.eq-drop-hi').forEach(x=>x.classList.remove('eq-drop-hi'));
-  document.addEventListener('dragstart',e=>{const r=e.target.closest&&e.target.closest('.eqrow[data-eq-drag]');if(!r||ro()||!S.draft)return;from=Number(r.dataset.eqDrag);r.classList.add('dragging');try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','eq:'+from);}catch(_){}});
+/* Eszköz áthúzása egyik munkatárs kártyájáról a másikra (vagy a közös eszközökhöz). Leltári és bérelt eszköz is (a saját eszköz a tulajdonosánál marad).
+   Elfogadott meghívásnál is: a két érintett kártya módosíthatóvá válik, mentéskor mindketten e-mailt kapnak a változásról (Ervin, 2026-11-30). */
+(()=>{let from=null,kind='eq';const clr=()=>document.querySelectorAll('.pcrew.eq-drop-hi').forEach(x=>x.classList.remove('eq-drop-hi'));
+  const L=()=>kind==='rent'?(S.draft.rentals||[]):(S.draft.equipment||[]);
+  document.addEventListener('dragstart',e=>{const r=e.target.closest&&e.target.closest('.eqrow[data-eq-drag],.eqrow[data-rent-drag]');if(!r||ro()||!S.draft)return;kind=r.dataset.rentDrag!=null?'rent':'eq';from=Number(kind==='rent'?r.dataset.rentDrag:r.dataset.eqDrag);r.classList.add('dragging');try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',kind+':'+from);}catch(_){}});
   document.addEventListener('dragend',()=>{document.querySelectorAll('.eqrow.dragging').forEach(x=>x.classList.remove('dragging'));clr();from=null;});
-  const tgt=e=>{if(from==null)return null;const c=e.target.closest&&e.target.closest('.pcrew[data-eq-drop]');if(!c)return null;if(typeof eqPersonLocked==='function'&&eqPersonLocked(S.draft,c.dataset.eqDrop))return null;const eq=(S.draft.equipment||[])[from];if(!eq||(eq.crewId||'')===c.dataset.eqDrop)return null;return c;};
+  const tgt=e=>{if(from==null)return null;const c=e.target.closest&&e.target.closest('.pcrew[data-eq-drop]');if(!c)return null;const it=L()[from];if(!it||(it.crewId||'')===c.dataset.eqDrop)return null;return c;};
   document.addEventListener('dragover',e=>{const c=tgt(e);if(!c)return;e.preventDefault();try{e.dataTransfer.dropEffect='move';}catch(_){}if(!c.classList.contains('eq-drop-hi')){clr();c.classList.add('eq-drop-hi');}});
   document.addEventListener('drop',e=>{const c=tgt(e);clr();if(!c)return;e.preventDefault();const d=S.draft;if(!d||ro()||projLocked()||eqLocked(d))return;
-    const to=c.dataset.eqDrop,equipment=clone(d.equipment||[]),src=equipment[from];if(!src)return;from=null;
-    const j=equipment.findIndex((x,k)=>x.itemId===src.itemId&&(x.crewId||'')===to);
-    if(j>=0){equipment[j].qty=num(equipment[j].qty)+num(src.qty);equipment.splice(equipment.indexOf(src),1);}else src.crewId=to;
-    setDraft({equipment});const it=itemById(src.itemId),who=to?(crewById(to)||{}).name:'a közös eszközökhöz';if(typeof toast==='function')toast(`${it?it.name:'Eszköz'} → ${who}`);});
+    const to=c.dataset.eqDrop,list=clone(L()),src=list[from];if(!src)return;const fromCid=src.crewId||'';from=null;
+    S.eqPersonEdit=S.eqPersonEdit||{};[fromCid,to].forEach(cid=>{if(cid)S.eqPersonEdit[d.id+'|'+cid]=true;});   // elfogadott meghívásnál: a kártya módosíthatóvá válik (mentéskor értesítés megy)
+    let name='';
+    if(kind==='rent'){src.crewId=to;name=src.name||'Bérelt eszköz';setDraft({rentals:list});}
+    else{const j=list.findIndex((x,k)=>x.itemId===src.itemId&&(x.crewId||'')===to);if(j>=0){list[j].qty=num(list[j].qty)+num(src.qty);list.splice(list.indexOf(src),1);}else src.crewId=to;const it=itemById(src.itemId);name=it?it.name:'Eszköz';setDraft({equipment:list});}
+    const who=to?(crewById(to)||{}).name:'a közös eszközökhöz';if(typeof toast==='function')toast(`${name} → ${who} – mentsd a módosítást`);});
 })();
 
 /* Több választós legördülő: gépeléssel szűr, és ahol engedett (data-add), Enterrel új elemet is fel lehet venni */
