@@ -4372,3 +4372,13 @@ html body .bl2-det{margin:0!important;padding:12px 14px 14px;cursor:default}
 html body .bl2-group{background:#f6f8fa;border:1px solid var(--line,#e2e6eb);border-radius:16px;padding:4px 10px 10px;display:flex;flex-direction:column;gap:8px}
 html body .bl2-group>.bl2-client{margin:6px 4px 0}
 html body .bl2-list{gap:12px}
+/* projektlista: a kisbetűs részek nagyobbak és sötétebbek (olvashatóbb) */
+html body #view tr.pt-row .ev-sub{font-size:14px!important;color:#3f4a52!important}
+html body #view tr.pt-row .ev-team{font-size:13.5px!important;color:#3f4a52!important}
+html body #view tr.pt-row .pt-rel{font-size:12.5px!important}
+html body #view tr.pt-row .pt-rel.past{color:#4f5a61!important;background:#e6eaed!important}
+html body #view tr.pt-row td.pt-extra{color:#3f4a52!important;font-size:13.5px}
+html body #view tr.pt-row td.pt-extra .smallnum{font-size:13px!important;color:#3f4a52!important}
+html body #view tr.pt-row .pt-mystat{font-size:13.5px!important;color:#2d363d!important}
+html body #view tr.pt-row .statuspill{font-size:13px!important}
+html body #view tr.pt-row.pt-st-atadva .ev-sub,html body #view tr.pt-row.pt-st-atadva .pt-rel{opacity:.85}
