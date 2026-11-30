@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "bbaf76ee45",
+"at": "2026-11-30T16:24:16+02:00",
+"msg": "Számlázás: a csoport közös kártyái (TIG, számla, szerződés, foglaló) egyszer, egy „Közös a(z) N projektre” sorban; a projektsorokban csak a saját lépések"
+},
+{
 "id": "bfd57fbd97",
 "at": "2026-11-30T16:22:58+02:00",
 "msg": "TIG-kártya: a „kiállítva” és az „elküldve” egy sorban (TIG elküldve · dátum · PDF)"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Munkatárs-kártya: a meghívás-jelző a név sorába került"
 },
 {
-"id": "5c6cd2fae0",
-"at": "2026-11-30T15:14:06+02:00",
-"msg": "Munkatárs-kártya teteje tömörebb"
-},
-{
-"id": "bd38414ac9",
-"at": "2026-11-30T13:10:56Z",
+"id": "827cac2116",
+"at": "2026-11-30T13:14:15Z",
 "msg": "Változásnapló frissítése"
 }
 ];
