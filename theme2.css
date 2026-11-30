@@ -4290,3 +4290,4 @@ html body #mform.m-video .vv-tcw.vv-tcw-cm>*,html body #mform.m-video .vv-tcw.vv
 html body #mform.m-video .vv-cm{overflow-x:hidden!important}
 html body #mform.m-video .vv-cm *{max-width:100%;overflow-wrap:anywhere}
 html body #mform.m-video .vv-cm :is(.vv-tcw,.vv-att,.vv-att *,.vv-tcw *,.fmt-bar,.fmt-bar *,.tcc,.tcc *){overflow-wrap:normal}
+html body #mform.m-video .vv-body>.vv-cm.vv-cm-up{position:relative;z-index:2}html body #mform.m-video .mhead .x{position:relative;z-index:5}
