@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a0ab7e098a",
+"at": "2026-11-30T21:28:07+01:00",
+"msg": "Nem érek rá: nincs e-mail értesítés a mentésekor"
+},
+{
 "id": "8ba8936f91",
 "at": "2026-11-30T21:25:22+01:00",
 "msg": "Nem érek rá: napszak és megjegyzés egy sorban, a naptár-értesítő szöveg törölve"
@@ -137,8 +142,8 @@ const ITEMS = [
 "msg": "Hatékonyság %: egy tizedes"
 },
 {
-"id": "660a7ae6ce",
-"at": "2026-11-30T18:09:13Z",
+"id": "8da5c22053",
+"at": "2026-11-30T18:09:46Z",
 "msg": "Változásnapló frissítése"
 }
 ];
