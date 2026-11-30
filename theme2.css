@@ -4163,7 +4163,7 @@ html.dark body .bd-lane-m .mfoot .btn.primary:hover{background:#454c5c!important
 html body .pt-today-row td>span{justify-content:center}html body .pt-today-row td>span::before{flex:1;width:auto}
 html body .pt-today-row td>span.pt-fit{position:sticky;left:0;box-sizing:border-box}
 /* jóváhagyott vágás sávja: egyszínű zöld, a forgatás színéből induló átmenet nélkül (sötét nézetben is) */
-html body .cal-chip.cut-ok.tl-joined{--from:#cdeedd!important}
+html body .tl-row .tl-track .cal-chip.p.cut.tl-bar.tl-cut.tl-joined.cut-ok.cut-ok.cut-ok.cut-ok.cut-ok,html body .cal-chip.p.cut.tl-joined.cut-ok.cut-ok.cut-ok.cut-ok.cut-ok{background:#cdeedd!important;background-image:none!important}
 /* fekvő telefon, projektlista: egységes sorok – a két cella egy darab (nincs rés, egyforma magasság, közös háttér),
    jobb oldalt az állapot és alatta a videók száma, jobbra igazítva, függőlegesen középen */
 @media (orientation:landscape) and (max-height:560px){
