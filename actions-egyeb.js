@@ -644,22 +644,5 @@ ACT['timeoff-list']=()=>timeoffListModal();
 ACT['timeoff-open']=b=>{const id=b&&b.dataset?b.dataset.id:'';const back=!!(b&&b.closest&&b.closest('#modalRoot')&&document.querySelector('#modalRoot .to-list'));if(back)modalStash();timeoffModal(id||'',back);};   /* a listából nyitva Mégse / × után a lista jön vissza */   // a listából közvetlenül nyílik (a bezárás + késleltetett nyitás eltüntette az új ablakot)
 ACT['timeoff-del']=b=>{const id=b.dataset.id;confirmLayer('Törlöd ezt a bejegyzést?','<p style="margin:0">A Google Naptárból is kikerül.</p>','Törlés',async()=>{try{const r=await call('timeoffDelete',{id});S.timeoff=r.timeoff||[];if(b.dataset.from==='list')modalStashDrop();closeModal();toast('Bejegyzés törölve');render(true);if(b.dataset.from==='list')setTimeout(timeoffListModal,80);}catch(e){handleErr(e);}});};
 
-/* Naptár (havi nézet, gépen): foglalt napok kijelölése közvetlenül a rácson – húzással több nap, a szakembernek egy kattintással egy nap is;
-   felengedéskor a „Foglalt vagyok” ablak a kijelölt napokkal nyílik (Ervin, 2026-11-30). A vezetőnél az egy kattintás marad „új projekt”. */
-(()=>{let st=null,skip=0;const cells=()=>[...document.querySelectorAll('.cal-grid .cal-day[data-day]')];
-  const range=(a,b)=>{if(a>b)[a,b]=[b,a];const L=[];for(let d=a;d<=b&&L.length<120;d=addDays(d,1))L.push(d);return L;};
-  const paint=()=>{const L=st?new Set(range(st.a,st.b)):new Set();cells().forEach(c=>c.classList.toggle('to-sel',L.has(c.dataset.day)));};
-  const ok=e=>S.tab==='naptar'&&S.cal&&S.cal.mode!=='ido'&&!(typeof CAL_MOB==='function'&&CAL_MOB())&&!(ro()&&S.me&&S.me.viewAs&&!S.me.viewAs.crewId);
-  document.addEventListener('pointerdown',e=>{if(e.button!==0||!ok(e))return;const d=e.target.closest&&e.target.closest('.cal-grid .cal-day[data-day]');if(!d||e.target.closest('button,a,.cal-chip,.cal-more'))return;
-    st={a:d.dataset.day,b:d.dataset.day,moved:false};document.documentElement.classList.add('to-selecting');paint();});
-  document.addEventListener('pointerover',e=>{if(!st)return;const d=e.target.closest&&e.target.closest('.cal-grid .cal-day[data-day]');if(!d||d.dataset.day===st.b)return;st.b=d.dataset.day;st.moved=st.moved||st.b!==st.a;paint();});
-  const end=()=>{if(!st)return;const s=st;st=null;document.documentElement.classList.remove('to-selecting');
-    if(!s.moved&&!ro()){paint();return;}   /* vezető: egy kattintás = új projekt (a meglévő kezelő) */
-    const T=todayISO(),L=range(s.a,s.b).filter(d=>d>=T);skip=Date.now();
-    setTimeout(()=>{paint();},150);
-    if(!L.length){toast('Múltbeli napra nem írható be foglaltság.',true);return;}
-    if(typeof timeoffModal==='function')guard(()=>timeoffModal('',false,L));};
-  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',()=>{st=null;document.documentElement.classList.remove('to-selecting');paint();});
-  /* a kijelölés utáni kattintás ne nyisson új projektet / ne jelöljön napot */
-  document.addEventListener('click',e=>{if(Date.now()-skip<400&&e.target.closest&&e.target.closest('.cal-grid')){e.stopImmediatePropagation();e.preventDefault();}},true);
-})();
+/* Naptár: a nap jobb alsó sarkában lévő 🚫 – csak erre kattintva jelezhető foglaltság az adott napra (Ervin, 2026-11-30) */
+ACT['cal-busy']=b=>{const d=b.dataset.d;if(!d)return;if(d<todayISO()){toast('Múltbeli napra nem írható be foglaltság.',true);return;}guard(()=>timeoffModal('',false,[d]));};
