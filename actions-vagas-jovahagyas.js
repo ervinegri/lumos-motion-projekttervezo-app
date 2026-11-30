@@ -1043,3 +1043,7 @@ function vvTcwInit(){VV_TCW_EL=document.querySelector('#mform .vv-player+.vv-tcw
 /* korábbi verziónál semmi nem küldhető (a gombok szürkék) – billentyűvel sem */
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#mform .mfoot button[type=submit],#mform [data-action="vid-reject"],#mform [data-action="vv-send"],#mform [data-action="vv-all"]');if(!b||!document.querySelector('#mform .vv-oldv'))return;e.preventDefault();e.stopImmediatePropagation();toast('Ez egy korábbi verzió – a legújabbnál tudsz jóváhagyni vagy módosítást kérni.',true);},true);
 document.addEventListener('submit',e=>{if(e.target&&e.target.id==='mform'&&document.querySelector('#mform .vv-oldv')){e.preventDefault();e.stopImmediatePropagation();}},true);
+
+/* „Kész” lépés: a leadott videó(k) megnyitása – több videónál ‹ › lapozással (Ervin, 2026-11-30) */
+ACT['done-vids']=(b,e)=>{if(e){e.stopPropagation();e.preventDefault();}const p=projById(b.dataset.pid);if(!p)return;const L=(p.videos||[]).filter(v=>v.k!=='foto'&&(v.link||(v.vers||[]).length));if(!L.length)return;
+  window._vvList=L.length>1?{items:L.map(v=>({pid:p.id,vid:v.id})),i:0,lane:false}:null;ACT['vid-view']({dataset:{pid:p.id,vid:L[0].id,list:'1'}});};
