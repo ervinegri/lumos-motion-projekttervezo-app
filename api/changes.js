@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "1bbbbaaec2",
+"at": "2026-11-30T20:15:15+02:00",
+"msg": "Zárolt mezők: sima szélek (halvány keret, a háttér a kereten belül)"
+},
+{
 "id": "830853240f",
 "at": "2026-11-30T20:11:27+02:00",
 "msg": "Végszámla kártya: közös számlánál a projektre jutó részt veti össze a projekt értékével (nincs téves eltérés-jelzés)"
@@ -142,9 +147,9 @@ const ITEMS = [
 "msg": "Videó ablak: a lapozó a cím mellé került (a videó fölé), a hozzászólás-oszlop nem takarja"
 },
 {
-"id": "ff02e39599",
-"at": "2026-11-30T16:32:36+02:00",
-"msg": "Kész lépés: ha a videók az appban megnyithatók, nincs külön Átadási link gomb"
+"id": "9fdc0432c4",
+"at": "2026-11-30T14:33:06Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
