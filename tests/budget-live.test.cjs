@@ -34,12 +34,12 @@ const document={
   };}
 };
 const refresh=new Function('document','$','num','prodBase','salesBase','projDeal','salesCommEst','moneyFmt',
-  'daySumOf','otherSumOf','fieldSumOf','postSumOf','keretRows','totalCell','rentOf','rentalSum','finAside','budgetFt','feeSum','budgetRemainingFmt',
+  'daySumOf','otherSumOf','fieldSumOf','postSumOf','keretRows','totalCell','rentOf','rentalSum','finAside','budgetFt','feeSum','budgetRemainingFmt','pctFmt',
   project.slice(from,to)+'\nreturn refreshFinSums;')(
   document,id=>id==='f-budgetPct'?budgetPct:id==='f-budgetFt'?budgetFt:null,
   num,()=>29000,()=>29000,()=>null,()=>null,moneyFmt,
   ()=>0,()=>0,()=>0,()=>0,rowFn,p=>moneyFmt(sum(p)),()=>0,()=>0,()=>'',p=>p.budgetVal,sum,
-  left=>(left<0?'−':'')+moneyFmt(Math.abs(left)));
+  left=>(left<0?'−':'')+moneyFmt(Math.abs(left)),x=>String(Math.round(x*100)/100).replace('.',','));
 const p={budgetMode:'ft',budgetVal:10000,fees:[{amount:12000}]};
 refresh(p);
 assert.equal(blocks.length,4,'multi-day table has two pairs of summaries');

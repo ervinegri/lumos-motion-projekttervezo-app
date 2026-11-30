@@ -16,12 +16,12 @@ const fields=new Function('projDeal','isAdmin','isFree','ro','projLocked','sales
  ()=>[{userId:'seller1',name:'Egri Ervin'},{userId:'seller2',name:'Farkas Péter Ervin'}],
  ()=>({amt:2900,pct:10}),p=>p.projectValue,x=>String(x),esc,x=>String(x));
 const panel=new Function('isAdmin','prodBase','budgetFt','moneyFmt','isFree','orgOf','extrasRaw','ro','projLocked',
- 'extrasMenu','salesCommFields','orgOption','tovFields','finNet','extrasHtml','esc','num','D',
+ 'extrasMenu','salesCommFields','orgOption','tovFields','finNet','extrasHtml','esc','num','D','pctFmt',
  panelCode+'\nreturn finPanelBody;')(
  ()=>true,p=>p.projectValue,p=>p.budgetVal,x=>String(x),()=>false,
  p=>p.extras.find(x=>x.kind==='org'),p=>p.extras,()=>false,()=>false,
  ()=>'<select>Extrák</select>',fields,()=>'<aside>org</aside>',()=>'<aside>tov</aside>',
- ()=>'<aside>nettó</aside>',()=>'',esc,x=>Number(x)||0,()=>'' );
+ ()=>'<aside>nettó</aside>',()=>'',esc,x=>Number(x)||0,()=>'',x=>String(Math.round(x*100)/100).replace('.',',') );
 const html=panel(pp);
 assert.match(html,/💼 Ki értékesítette\?/,'renamed blue section');
 assert(html.indexOf('grp-val')<html.indexOf('grp-sales')&&html.indexOf('grp-sales')<html.indexOf('grp-prod'),'order: contract value card, sales, then production (Ervin, 2026-11-15)');

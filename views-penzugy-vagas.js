@@ -79,7 +79,7 @@ function budgetFt(p){
 const pctFmt=x=>(Math.round(x*10)/10).toLocaleString('hu-HU')+'%';
 function finPanelBody(p){
   const adm=isAdmin(),val=prodBase(p),k=budgetFt(p);
-  const pctV=p.budgetMode==='pct'?(p.budgetVal===''||p.budgetVal==null?'':String(p.budgetVal).replace('.',',')):(k!=null&&val>0?String(Math.round(k/val*1000)/10).replace('.',','):'');
+  const pctV=p.budgetMode==='pct'?(p.budgetVal===''||p.budgetVal==null?'':String(p.budgetVal).replace('.',',')):(k!=null&&val>0?pctFmt(k/val*100):'');
   const ftV=k!=null?moneyFmt(k):'';
   if(!adm)return `<div class="fin-sum"></div>`;
   const free=isFree(p),org=!free&&orgOf(p),tov=!free&&extrasRaw(p).some(x=>x&&(x.kind==='tov'||x.kind==='sajat')),two=!!(org||tov);   // két sor csak szervezői jutaléknál / továbbszámlázott költségnél

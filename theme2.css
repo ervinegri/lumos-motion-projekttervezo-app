@@ -4485,3 +4485,6 @@ html body table.fin-sheet>thead>tr>th:nth-child(6),html body table.fin-sheet>tbo
 html body table.fin-sheet>thead>tr>th:nth-child(5) .col-grip{display:none}
 /* díjtáblázat: nincs vízszintes görgetés asztali nézetben */
 @media (min-width:900px){html body .fin .sheet-wrap{overflow-x:hidden!important}html body table.fin-sheet{min-width:0!important;table-layout:fixed}}
+/* rajzolási hiba ellen: a kurzor villogása ne „karcolja” a táblázat betűit (a dobozok külön rajzolódnak) */
+html body .fin .sheet-wrap,html body .fin .fin-grp,html body .fin .money{contain:paint;isolation:isolate}
+html body .fin table.fin-sheet td,html body .fin table.fin-sheet th{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
