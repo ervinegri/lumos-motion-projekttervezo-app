@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "383ecde378",
+"at": "2026-11-30T20:58:55+02:00",
+"msg": "Naptár: az eszköztár gombjai nem ugrálnak nézetváltáskor; vezetőnél a „Nem ér rá” gomb csak ikon"
+},
+{
 "id": "ff74f178ab",
 "at": "2026-11-30T20:56:07+02:00",
 "msg": "„Nem ér rá” – univerzális (más munka, szabadság, betegség, egyéb); az új bejegyzés ablaka nem tűnik el"
@@ -137,14 +142,9 @@ const ITEMS = [
 "msg": "Videók közti lapozó: látható (világos) a verzióváltó sorában, fix méret; a sor görgetéskor fent marad"
 },
 {
-"id": "a53f2e7986",
-"at": "2026-11-30T16:01:25+01:00",
-"msg": "Videó hozzászólások szövege telefonon is kijelölhető"
-},
-{
-"id": "a5b4747618",
-"at": "2026-11-30T16:54:30+02:00",
-"msg": "Videók közti lapozó: a hozzászólás-oszlop része (verzióváltó sora), így újrarajzoláskor sem tűnik el; „Mind jóváhagyása” a cím mellett"
+"id": "66e87cee6e",
+"at": "2026-11-30T15:01:35Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
