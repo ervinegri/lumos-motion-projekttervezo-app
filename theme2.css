@@ -4483,3 +4483,5 @@ html body input.mexpr-bad{outline:2px solid #e57368!important;outline-offset:-1p
 html body table.fin-sheet>colgroup>col:nth-child(6){width:0!important}
 html body table.fin-sheet>thead>tr>th:nth-child(6),html body table.fin-sheet>tbody>tr>td:nth-child(6),html body table.fin-sheet>tfoot>tr>td:nth-child(6){display:none!important}
 html body table.fin-sheet>thead>tr>th:nth-child(5) .col-grip{display:none}
+/* díjtáblázat: nincs vízszintes görgetés asztali nézetben */
+@media (min-width:900px){html body .fin .sheet-wrap{overflow-x:hidden!important}html body table.fin-sheet{min-width:0!important;table-layout:fixed}}
