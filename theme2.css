@@ -4278,8 +4278,9 @@ html.dark body .fb-menu button:hover{background:rgba(255,255,255,.08)!important}
 html body #mform.m-video .vv-cm-new .rte{min-height:190px!important;max-height:50vh!important}
 @media (max-width:760px){html body #mform.m-video .vv-cm-new .rte{min-height:130px!important}}
 html body #mform.m-video .vv-cm-h:empty{display:none!important}html body #mform.m-video .vv-cm-top1:not(:has(> :not(:empty))){display:none!important}
-/* gép: a hozzászólás-oszlop lent a lábléc fölé ér – a régi hozzászólások fent, az írómező (formázó sáv, időkód, fájl) alul */
+/* gép: a hozzászólás-oszlop a fejléc tetejétől (a ✕ alatt) a láblécig ér; a régi hozzászólások görgethetők,
+   az írómező (formázó sáv, időkód, fájl) mindig alul látszik. A rácsban ugyanannyi helyet foglal, mint eddig – a videó nem mozdul. */
 @media (min-width:1100px){
- html body #mform.m-video .vv-body>.vv-cm{display:flex!important;flex-direction:column;min-height:calc(100vh - 230px)}
- html body #mform.m-video .vv-body>.vv-cm>.vv-cm-new{margin-top:auto!important}
+ html body #mform.m-video .vv-body:not(.side)>.vv-cm{display:flex!important;flex-direction:column;height:calc(100vh - 134px)!important;max-height:calc(100vh - 134px)!important;margin-top:-56px!important;overflow-y:auto;box-sizing:border-box}
+ html body #mform.m-video .vv-body:not(.side)>.vv-cm>.vv-cm-new{margin-top:auto!important;position:sticky;bottom:0;z-index:2;background:#fff;padding-top:8px}
 }
