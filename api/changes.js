@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "528db68796",
+"at": "2026-11-30T23:51:21+02:00",
+"msg": "Foglalt bejegyzés törlése: azonnal eltűnik (a háttér közben töröl), a már törölt bejegyzés nem ad hibát"
+},
+{
 "id": "443f6dba9c",
 "at": "2026-11-30T23:47:38+02:00",
 "msg": "Telefon: egységesebb stábkártya-magasság (Meghívás / Előfoglalás csak ikon, kisebb munka-csipek)"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "383ecde378",
 "at": "2026-11-30T20:58:55+02:00",
 "msg": "Naptár: az eszköztár gombjai nem ugrálnak nézetváltáskor; vezetőnél a „Nem ér rá” gomb csak ikon"
-},
-{
-"id": "ff74f178ab",
-"at": "2026-11-30T20:56:07+02:00",
-"msg": "„Nem ér rá” – univerzális (más munka, szabadság, betegség, egyéb); az új bejegyzés ablaka nem tűnik el"
 }
 ];
 const allowed = require('./_auth.js');
