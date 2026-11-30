@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "9cb351d4ab",
+"at": "2026-11-30T09:42:24+02:00",
+"msg": "Fekvő telefon, projektlista: egységes sorok (nincs rés, egyforma magasság, jobbra igazított állapot + videók)"
+},
+{
 "id": "6a64ac9149",
 "at": "2026-11-30T09:40:52+02:00",
 "msg": "Naptár: jóváhagyott vágás sávja átmenet nélkül"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "424afb17ce",
 "at": "2026-11-29T21:07:16+02:00",
 "msg": "Szerződés-tábla: a cégnév kattintható (ügyfél adatai), a projekt alól kikerült (redundáns)"
-},
-{
-"id": "de4a39a922",
-"at": "2026-11-29T21:05:24+02:00",
-"msg": "Közös foglaló összevonása: tesztkörnyezetben is futó ellenőrzés (invPids)"
 }
 ];
 const allowed = require('./_auth.js');
