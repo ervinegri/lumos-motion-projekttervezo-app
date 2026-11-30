@@ -13,11 +13,11 @@ function acceptedPosGate_(id,removed,proceed){const d=S.draft,iv=d&&d.invites&&d
       {submitLabel:'Levétel és értesítés',cancelLabel:'Mégse',noDraft:true,submit:async()=>{closeModal();proceed();if(S.dirty)saveDraft();try{await call('crewPosNotify',{projectId:d.id,crewId:id,removed,kept});toast(first+' e-mailt kapott a módosításról');}catch(e){handleErr(e);}}});return;}
   const days=validISO(d.date)?diffDays(todayISO(),d.date):99,f=(d.fees||[]).find(x=>x.crewId===id),fee=f?num(f.amount):0,late=days>=0&&days<=7,half=Math.round(fee/2);
   openModal('⚠️ Lekerül a projektről',`<p style="margin:0 0 10px"><b>${esc(name)}</b> már elfogadta a meghívást. Ha leveszed az utolsó szerepkörét is, lekerül a projektről – ez a mi részünkről a projekt lemondásának számít.</p>
-    <div class="banner warn" style="margin:0 0 10px"><p>${late?`A projekt <b>${days?days+' nap múlva':'ma'}</b> kezdődik, ezért a keretszerződés 2.7. pontja szerint <b>a díja 50%-át${fee?' ('+huf(half)+')':''} ki kell fizetni</b>.${fee?' Ezt egyéb költségként rögzítem a projekten.':''}`:`A projekt ${days} nap múlva kezdődik – 7 napnál korábbi lemondásnál nem jár lemondási díj.`}</p></div>
+    <div class="banner${late?' warn':''}" style="margin:0 0 10px"><p>${late?`A projekt <b>${days?days+' nap múlva':'ma'}</b> kezdődik. A keretszerződés 2.7. pontja szerint ilyenkor <b>a díja 50%-a${fee?' ('+huf(half)+', nettó)':''} kártalanításként jár neki</b> – ezt mi fizetjük neki, nem büntetés.${fee?`<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:600"><input type="checkbox" name="lateFee" checked> Kifizetjük neki a ${huf(half)} lemondási díjat (a projekt költségei közé kerül)</label>`:''}`:`A projekt ${days} nap múlva kezdődik – 7 napnál korábbi lemondásnál nem jár lemondási díj.`}</p></div>
     <p class="hint" style="margin:0">${esc(first)} automatikus e-mailt kap arról, hogy mégsem lesz rá szükség a projekten.</p>`,
-    {submitLabel:'Levétel és értesítés',danger:true,cancelLabel:'Mégse',noDraft:true,submit:async()=>{closeModal();proceed();
-      if(late&&half)setDraft({fees:(S.draft.fees||[]).concat([{kind:'fixed',name:name+' – lemondási díj (keretszerződés 2.7.)',amount:half,rent:''}])});
-      if(S.dirty)saveDraft();try{await call('crewPosNotify',{projectId:d.id,crewId:id,removed:all,kept:[],all:true,fee:late?half:0});toast(first+' e-mailt kapott – lekerült a projektről');}catch(e){handleErr(e);}}});}
+    {submitLabel:'Levétel és értesítés',danger:true,cancelLabel:'Mégse',noDraft:true,submit:async fd=>{const pay=late&&half&&!!(fd&&fd.get('lateFee'));closeModal();proceed();
+      if(pay)setDraft({fees:(S.draft.fees||[]).concat([{kind:'fixed',name:name+' – lemondási díj (keretszerződés 2.7.)',amount:half,rent:''}])});
+      if(S.dirty)saveDraft();try{await call('crewPosNotify',{projectId:d.id,crewId:id,removed:all,kept:[],all:true,fee:pay?half:0});toast(first+' e-mailt kapott – lekerült a projektről');}catch(e){handleErr(e);}}});}
 function crewAcceptedLock_(id) {
   const d=S.draft, iv=d&&d.invites&&d.invites[id];
   if (!iv||iv.st!=='yes'||iv.via==='self') return false;   /* saját beosztás: szabadon módosítható */
