@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "fe99ef832c",
+"at": "2026-11-30T20:42:00+02:00",
+"msg": "Szabadság: a munkatársak beírhatják a nem elérhető napjaikat (közös Google Naptár, vezetői értesítés, jelzés a beosztásnál és a naptárban)"
+},
+{
 "id": "bad66552fe",
 "at": "2026-11-30T20:29:12+02:00",
 "msg": "Munkatárs-kártya fogaskerék: a súgó csak „Beállítások”"
@@ -142,13 +147,8 @@ const ITEMS = [
 "msg": "Kész lépés: a gombok nem futnak a pipa alá"
 },
 {
-"id": "3c85dbd337",
-"at": "2026-11-30T16:49:52+02:00",
-"msg": "Kész lépés: „📷 Fotók” (a megnyitása szó nélkül, hogy elférjen)"
-},
-{
-"id": "24f0ecf324",
-"at": "2026-11-30T14:39:35Z",
+"id": "efddc345a1",
+"at": "2026-11-30T14:50:05Z",
 "msg": "Változásnapló frissítése"
 }
 ];
