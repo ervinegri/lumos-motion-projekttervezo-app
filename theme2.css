@@ -4162,3 +4162,5 @@ html.dark body .bd-lane-m .mfoot .btn.primary:hover{background:#454c5c!important
 /* a mai piros vonalon a dátum középen (minden nézetben) */
 html body .pt-today-row td>span{justify-content:center}html body .pt-today-row td>span::before{flex:1;width:auto}
 html body .pt-today-row td>span.pt-fit{position:sticky;left:0;box-sizing:border-box}
+/* jóváhagyott vágás sávja: egyszínű zöld, a forgatás színéből induló átmenet nélkül (sötét nézetben is) */
+html body .cal-chip.cut-ok.tl-joined{--from:#cdeedd!important}
