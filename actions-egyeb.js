@@ -646,5 +646,12 @@ ACT['timeoff-del']=b=>{const id=b.dataset.id;confirmLayer('Törlöd ezt a bejegy
     const before=(S.timeoff||[]).slice(),fromList=b.dataset.from==='list';S.timeoff=before.filter(x=>x.id!==id);if(fromList)modalStashDrop();closeModal();render(true);if(fromList)setTimeout(timeoffListModal,60);toast('Bejegyzés törölve');
     call('timeoffDelete',{id}).then(r=>{if(r&&Array.isArray(r.timeoff)){S.timeoff=r.timeoff;render(true);}}).catch(e=>{S.timeoff=before;render(true);handleErr(e);toast('A törlés nem sikerült – a bejegyzés visszakerült.',true);});});};
 
-/* Naptár: a nap jobb alsó sarkában lévő 🚫 – csak erre kattintva jelezhető foglaltság az adott napra (Ervin, 2026-11-30) */
-ACT['cal-busy']=b=>{const d=b.dataset.d;if(!d)return;if(d<todayISO()){toast('Múltbeli napra nem írható be foglaltság.',true);return;}guard(()=>timeoffModal('',false,[d]));};
+/* Foglalt napok kijelölése a naptárban (🚫 gomb → koppintás a napokra → Tovább) – Ervin, 2026-11-30 */
+ACT['cal-busy-mode']=()=>{if(S.cal.busySel){S.cal.busySel=null;render(true);return;}if(ro()&&S.me&&S.me.viewAs&&!S.me.viewAs.crewId)return;if(S.cal.mode==='ido')S.cal.mode='honap';S.cal.busySel=[];render(true);};
+ACT['cal-busy-cancel']=()=>{S.cal.busySel=null;render(true);};
+ACT['cal-busy-next']=()=>{const L=(S.cal.busySel||[]).slice().sort();if(!L.length)return;S.cal.busySel=null;render(true);guard(()=>timeoffModal('',false,L));};
+document.addEventListener('click',e=>{if(!S.cal||!S.cal.busySel||S.tab!=='naptar')return;const d=e.target.closest&&e.target.closest('.cal-grid .cal-day[data-day]');if(!d)return;
+  e.preventDefault();e.stopImmediatePropagation();const day=d.dataset.day;if(day<todayISO()){toast('Múltbeli nap nem jelölhető.',true);return;}
+  const L=S.cal.busySel,i=L.indexOf(day);if(i>=0)L.splice(i,1);else L.push(day);L.sort();
+  document.querySelectorAll('.cal-grid .cal-day[data-day="'+day+'"]').forEach(x=>x.classList.toggle('to-sel',i<0));
+  const bar=document.querySelector('.busy-bar');if(bar&&typeof calBusyBar==='function')bar.outerHTML=calBusyBar();},true);
