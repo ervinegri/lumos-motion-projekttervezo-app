@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "02f5a2370f",
+"at": "2026-11-30T20:10:42+02:00",
+"msg": "Hatékonyság %: egy tizedes"
+},
+{
 "id": "97f8f83089",
 "at": "2026-11-30T20:09:03+02:00",
 "msg": "SÜRGŐS javítás: pctFmt már létezett (views-penzugy-vagas.js) – a kétszeres const miatt a projektnézet nem töltődött be; az új neve pctInFmt"
@@ -142,13 +147,8 @@ const ITEMS = [
 "msg": "Számlázás: összecsukható ügyfélcsoportok (a rendezettek alapból csukva, ✓ Rendezve jelzéssel)"
 },
 {
-"id": "77a039a574",
-"at": "2026-11-30T16:30:44+02:00",
-"msg": "Videó / fotó ablak: a hozzászólás-oszlop nem takarja ki a fejléc kezelőit (‹ › lapozás, Mind jóváhagyása) – ami fedné, az alatt kezdődik"
-},
-{
-"id": "e9a5c5e1e8",
-"at": "2026-11-30T14:29:04Z",
+"id": "c6f628c842",
+"at": "2026-11-30T14:30:54Z",
 "msg": "Változásnapló frissítése"
 }
 ];
