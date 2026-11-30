@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "26a3a48426",
+"at": "2026-11-30T21:50:47+01:00",
+"msg": "„Elfoglalt” helyett „Foglalt”; kuka minden bejegyzés végén a listában"
+},
+{
 "id": "bae508b56c",
 "at": "2026-11-30T21:48:35+01:00",
 "msg": "Elfoglalt: több szakasz egyetlen háttérhívásban mentődik (gyorsabb)"
@@ -130,16 +135,6 @@ const ITEMS = [
 "id": "ed4909cd08",
 "at": "2026-11-30T20:26:51+02:00",
 "msg": "Interjúsarok videók kiválasztásakor az Interjúsarok felvétel is bekerül (rögzítés kell a vágáshoz)"
-},
-{
-"id": "026ba7cd45",
-"at": "2026-11-30T20:25:10+02:00",
-"msg": "Helyszíni értékesítő / Értékesítő szerepre csak az értékesítők választhatók"
-},
-{
-"id": "6a46892487",
-"at": "2026-11-30T18:16:33Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
