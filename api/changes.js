@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "6f3978c960",
+"at": "2026-11-30T22:07:21+02:00",
+"msg": "Alvállalkozói szerződés: E.V. a név után; belső javítási körök számolása (3 a díjban); csak vágásos projekt kifizetése a belső ellenőrzésen átment leadás hónapjában"
+},
+{
 "id": "14a2db9a93",
 "at": "2026-11-30T21:53:43+02:00",
 "msg": "Vágói keretszerződés: legfeljebb 3 belső javítási kör, 2 munkanapos belső javítás, elszámolás a forgatás (ill. az utómunka első napja) hónapjában"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "08a35f4d42",
 "at": "2026-11-30T20:00:56+02:00",
 "msg": "Összeg-mezők számolása: bármilyen szóköz (nem törő, keskeny ezres tagoló) mellett is számol (pl. 433 300+37 300)"
-},
-{
-"id": "7b69c8a1e2",
-"at": "2026-11-30T19:59:43+02:00",
-"msg": "Összeg-mezők számolása: üres mezőnél nincs hibaüzenet, a végén maradt műveleti jel nem hiba, 400e/400k/1,2M is jó; hibás kifejezésnél a beírt szöveg megmarad (piros keret)"
 }
 ];
 const allowed = require('./_auth.js');
