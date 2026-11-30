@@ -289,7 +289,7 @@ function crewModal(c){
     ${isAdmin()&&c&&(c.roles||[]).includes('Értékesítő')?(()=>{const sp=(S.salesPeople||[]).find(x=>x.crewId===c.id);return `<div class="field full"><span class="lbl">💼 Értékesítői jutalék</span><div class="t-row" style="gap:10px;align-items:center">${sp?`<span>${esc(commTierTxt(sp))}${num(sp.salary)?' · fix '+huf(sp.salary)+' (nettó)':''}</span>`:'<span class="muted">Még nincs értékesítői belépése – a jutalékot a belépéssel együtt állítod be.</span>'}<button type="button" class="mini" data-action="crew-comm" data-id="${esc(c.id)}">${sp?'Jutalék módosítása':'Értékesítői belépés + jutalék'}</button></div></div>`;})():''}
     ${crewDocSection(c)}
   </div>`,{left:c?`<button type="button" class="btn danger small" data-action="del-crew" data-id="${esc(c.id)}">Törlés${uses?` (${uses} projektben szerepel)`:''}</button>`:'',
-  submit:async(fd,form)=>{
+  submit:async(fd,form)=>{if(fd.get('category')==='__newcat'&&String(fd.get('catNew')||'').trim().length<2){toast('Írd be az új kategória nevét.',true);const x=$('m-catNew');if(x)x.focus();return;}
     if(!needName(form))return;
     {const em=String(fd.get('email')||'').trim(),inp=form.querySelector('[name=email]');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast('Az e-mail-cím kötelező a Stáb listában – erre mennek a meghívók, a nyersanyag-levél és a csatolt fájlok.',true);if(inp){inp.focus();inp.classList.add('bad');}return;}}   /* szabály (Ervin, 2026-11-25): minden stábtagnak legyen e-mail-címe */
     const data={id:c?c.id:uuid(),baseUpdatedAt:c?c.updatedAt:'',name:fd.get('name').trim(),roles:fd.getAll('roles'),type:fd.get('type'),dayRate:moneyVal(fd.get('dayRate')),phone:fd.get('phone').trim(),email:fd.get('email').trim(),note:fd.get('note').trim(),priority:'',company:fd.get('company').trim(),skills:fd.getAll('skills'),vat:fd.get('vat')==='afa'?'afa':'aam',tax:String(fd.get('tax')||'').trim(),nick:String(fd.get('nick')||'').trim()};
@@ -305,7 +305,8 @@ function itemModal(it,after){
   const uses=it?S.projects.filter(p=>eqQty(p,it.id)>0).length:0;
   openModal(it?'Eszköz szerkesztése':'Új eszköz',`<div class="fields">
     ${mf('name','Megnevezés',{full:true,v:v.name,ph:'pl. Sony FX3',max:160})}
-    ${ms('category','Kategória',INV_CATS,v.category||'Kamera')}
+    ${ms('category','Kategória',invCats().concat(isAdmin()||(S.me&&S.me.role==='editor')?[['__newcat','＋ Új kategória…']]:[]),v.category||'Kamera')}
+    <div class="field" id="m-catNewF" hidden><label for="m-catNew">Új kategória neve</label><input class="inp" id="m-catNew" name="catNew" maxlength="40" placeholder="pl. Teleprompter"></div>
     ${mf('qty','Darabszám',{type:'number',min:0,v:v.qty??1,im:'numeric'})}
     ${ms('condition','Állapot',Object.entries(CONDITIONS),v.condition||'ok')}
     <div class="field" id="m-fmtF"${/^(Kamera|Objektív)/i.test(v.category||'Kamera')?'':' hidden'}><label for="m-format">Szenzorméret</label><select class="inp" id="m-format" name="format" data-cmb="Válassz szenzorméretet…"><option value="__none"${invFmt(v)?'':' selected'}>Nincs megadva</option><option value="ff"${invFmt(v)==='ff'?' selected':''}>Full Frame</option><option value="crop"${invFmt(v)==='crop'?' selected':''}>Crop (APS-C / Super 35)</option></select><span class="hint" style="margin:2px 0 0">Crop objektív nem rakható Full Frame vázra.</span></div>
@@ -316,7 +317,7 @@ function itemModal(it,after){
   </div>`,{left:it?`<button type="button" class="btn danger small" data-action="del-item" data-id="${esc(it.id)}">Törlés${uses?` (${uses} projektben szerepel)`:''}</button>`:'',
   submit:async(fd,form)=>{
     if(!needName(form,'Add meg az eszköz nevét.'))return;
-    const data={id:it?it.id:uuid(),baseUpdatedAt:it?it.updatedAt:'',name:fd.get('name').trim(),category:fd.get('category'),qty:fd.get('qty'),condition:fd.get('condition'),value:moneyVal(fd.get('value')),serial:fd.get('serial').trim(),location:String(fd.get('location')||'').trim(),format:/^(Kamera|Objektív)/i.test(fd.get('category')||'')&&['ff','crop'].includes(fd.get('format'))?fd.get('format'):'',note:fd.get('note').trim()};
+    const data={id:it?it.id:uuid(),baseUpdatedAt:it?it.updatedAt:'',name:fd.get('name').trim(),category:fd.get('category')==='__newcat'?String(fd.get('catNew')||'').trim():fd.get('category'),qty:fd.get('qty'),condition:fd.get('condition'),value:moneyVal(fd.get('value')),serial:fd.get('serial').trim(),location:String(fd.get('location')||'').trim(),format:/^(Kamera|Objektív)/i.test(fd.get('category')||'')&&['ff','crop'].includes(fd.get('format'))?fd.get('format'):'',note:fd.get('note').trim()};
     try{const saved=await call('saveItem',data);const i=S.inventory.findIndex(x=>x.id===saved.id);if(i>=0)S.inventory[i]=saved;else S.inventory.push(saved);if(!after)entRec('item',(it?'eszköz módosítása: ':'eszköz felvétele: ')+saved.name,saved.id,it?clone(it):null,clone(saved));closeModal();render(true);if(after)after(saved);else toast(it?'Mentve':'Eszköz felvéve');}
     catch(e){handleErr(e);}
   }});
@@ -753,3 +754,6 @@ function crewAct(id){if(!CREW_ACT||Date.now()-CREW_ACT_T>60000){CREW_ACT={};CREW
   (S.projects||[]).forEach(p=>{if(p.status==='lemondva')return;const d=String(p.date||'').slice(0,10);if(!validISO(d))return;const dd=diffDays(d,T);if(dd>90||dd<-60)return;const w=Math.abs(dd)<=30?3:1;
     const ids=new Set(crewIdsNow(p));(p.videos||[]).forEach(v=>{if(v.editor)ids.add(v.editor);});ids.forEach(x=>{CREW_ACT[x]=(CREW_ACT[x]||0)+w;});});}
   return CREW_ACT[id]||0;}
+
+/* új eszköz: „＋ Új kategória…” választásakor megjelenik a név mezője */
+document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='m-category')return;const f=$('m-catNewF');if(!f)return;const on=t.value==='__newcat';f.hidden=!on;if(on)setTimeout(()=>{const x=$('m-catNew');if(x)x.focus();},30);});

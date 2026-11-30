@@ -9,7 +9,7 @@ function eqNote(e,it,p){
 const CAT_ICON={'Kamera':'📷','Objektív':'🔭','Hang':'🎤','Fény':'💡','Drón':'🚁','Képkeverés / stream':'🎛️','GoPro / akciókamera':'🎥','Gimbal / állvány':'🎚️','Akku / powerbank / táp':'🔋','Adathordozó':'💾','Laptop / tablet / telefon':'💻','Monitor / nyomtató':'🖥️','Kocsi / szállítás':'🚐','Kábel':'🔌','Egyéb':'📦'};
 const catLbl=c=>(CAT_ICON[c]||'📦')+' '+c;
 function itemOptions(p,cid){
-  return INV_CATS.map(cat=>{const items=S.inventory.filter(i=>(i.category||'Egyéb')===cat&&i.condition!=='selejt').sort((a,b)=>a.name.localeCompare(b.name,'hu'));
+  return invCats().map(cat=>{const items=S.inventory.filter(i=>(i.category||'Egyéb')===cat&&i.condition!=='selejt').sort((a,b)=>a.name.localeCompare(b.name,'hu'));
     if(!items.length)return '';return `<optgroup label="${esc(catLbl(cat))}">${items.map(i=>{const un=eqUnassigned(p,i.id),free=num(i.qty)-usedElsewhere(i.id,p,cid)-eqQty(p,i.id);return `<option value="${esc(i.id)}"${free+un<=0?' disabled':''}>${esc(i.name)} — ${un?un+' itt, senkinél'+(free>0?' · ':''):''}${un&&free<=0?'':Math.max(0,free)+'/'+num(i.qty)+' szabad'}${i.condition&&i.condition!=='ok'?' ('+CONDITIONS[i.condition].toLowerCase()+')':''}${cid&&pr(p)?(()=>{const q=allProjects().find(q=>q.id!==p.id&&q.status!=='lemondva'&&clash(p,q)&&eqQtyBy(q,i.id,cid)>0);return q?' · nála van ekkor: '+esc(q.name):'';})():''}</option>`;}).join('')}</optgroup>`;}).join('');
 }
 /* elfogadott meghívó után a szakember eszközei zárolva (kártyánként „✏️ Módosítás”); mentéskor e-mailt kap a változásról */
@@ -762,7 +762,7 @@ function viewProject(p){
   const personOpts=sortedCrew.slice().sort((a,b)=>prioNum(a)-prioNum(b)||a.name.localeCompare(b.name,'hu')).map(cr=>{const busy=busyFor(cr.id,p);return `<option value="${esc(cr.id)}"${cr.id===sel?' selected':''}>${prioNum(cr)<9?'P'+prioNum(cr)+' · ':''}${esc(cr.name)}${(cr.roles||[]).length?' ('+esc(cr.roles.slice(0,2).join(', '))+')':''}${busy.length?' — foglalt: '+esc(busy.map(q=>q.name).join(', ')):''}</option>`;}).join('');
   const eqList=(p.equipment||[]).map(e=>({e,it:itemById(e.itemId)}));
   const catOf=x=>x.it?x.it.category||'Egyéb':'Törölt eszköz';
-  const cats=[...new Set(eqList.map(catOf))].sort((a,b)=>INV_CATS.indexOf(a)-INV_CATS.indexOf(b));
+  const cats=[...new Set(eqList.map(catOf))].sort((a,b)=>invCats().indexOf(a)-invCats().indexOf(b));
   const eqHtml=cats.map(cat=>`<div class="eq-cat">${esc(cat)}</div>`+eqList.filter(x=>catOf(x)===cat).map(({e,it})=>{
     let note='';
     if(it){const free=num(it.qty)-usedElsewhere(it.id,p);
@@ -773,7 +773,7 @@ function viewProject(p){
       <input class="inp qty" type="number" min="1" inputmode="numeric" data-eq-qty="${esc(e.itemId)}" value="${num(e.qty)}" aria-label="Darabszám"${D()}>
       <button class="x w" type="button" data-action="eq-remove" data-id="${esc(e.itemId)}" aria-label="Eltávolítás">×</button></div>`;}).join('')).join('');
   const eqSel=S.addEq.item&&itemById(S.addEq.item)?S.addEq.item:'';
-  const itemOpts=INV_CATS.map(cat=>{const items=S.inventory.filter(i=>(i.category||'Egyéb')===cat&&i.condition!=='selejt').sort((a,b)=>a.name.localeCompare(b.name,'hu'));
+  const itemOpts=invCats().map(cat=>{const items=S.inventory.filter(i=>(i.category||'Egyéb')===cat&&i.condition!=='selejt').sort((a,b)=>a.name.localeCompare(b.name,'hu'));
     if(!items.length)return '';return `<optgroup label="${esc(cat)}">${items.map(i=>{const free=num(i.qty)-usedElsewhere(i.id,p);return `<option value="${esc(i.id)}"${i.id===eqSel?' selected':''}>${esc(i.name)} — ${free}/${num(i.qty)} szabad${i.condition&&i.condition!=='ok'?' ('+CONDITIONS[i.condition].toLowerCase()+')':''}</option>`;}).join('')}</optgroup>`;}).join('');
   const folder=ro()?'':p.folderId?`<a class="mini" href="${esc(driveUrl(p.folderId))}" target="_blank" rel="noopener">📁 Projektmappa megnyitása ↗</a>`:ro()?'':`<button class="mini" type="button" data-action="make-folder">📁 Projektmappa létrehozása</button>`;
   const histBtn=ro()?'':`<button class="mini" type="button" data-action="proj-history" data-id="${esc(p.id)}">ℹ️ Részletek</button>`;

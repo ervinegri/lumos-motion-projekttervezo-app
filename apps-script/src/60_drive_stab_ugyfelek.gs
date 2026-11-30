@@ -214,7 +214,7 @@ function saveItem_(u, a) {
   const id = str_(a.id, 64);
   if (!ID_RE.test(id)) throw new Error('Hibás azonosító.');
   const it = {
-    id: id, name: str_(a.name, 160), category: INV_CATS.indexOf(a.category) >= 0 ? a.category : 'Egyéb',
+    id: id, name: str_(a.name, 160), category: INV_CATS.indexOf(a.category) >= 0 ? a.category : (String(a.category || '').trim() && u && (u.role === 'admin' || u.role === 'editor') ? str_(String(a.category).trim(), 40) : (readAll_('inventory').some(x => x.category === a.category) ? a.category : 'Egyéb')),   // új kategóriát az ügyvezető / termelési vezető vihet fel
     qty: int_(a.qty, 0, 9999, 1), condition: CONDITIONS.indexOf(a.condition) >= 0 ? a.condition : 'ok',
     serial: str_(a.serial, 200), location: str_(a.location, 120), format: a.format === 'ff' || a.format === 'crop' ? a.format : '', value: (a.value === '' || a.value == null) ? null : int_(a.value, 0, 1e9, null), note: str_(a.note, 500)
   };

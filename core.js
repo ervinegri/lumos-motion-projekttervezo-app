@@ -61,6 +61,8 @@ const isEmployee=c=>/^(Alkalmazott|Bérszámfejtett)/.test(String(c&&c.type||'')
 const CREW_SKILLS=['Statív','Gimbal','Előadásvágás','Kreatív vágás','Werk','Saját kamera','Eszközbérlés'];
 const PRIO_LABEL={1:'Elsődleges',2:'Másodlagos',3:'Tartalék'};
 const INV_CATS=['Kamera','Objektív','Hang','Fény','Drón','Képkeverés / stream','GoPro / akciókamera','Gimbal / állvány','Akku / powerbank / táp','Adathordozó','Laptop / tablet / telefon','Monitor / nyomtató','Kocsi / szállítás','Kábel','Egyéb'];
+/* eszközkategóriák: a beépítettek + a leltárban már használt egyedi kategóriák (az ügyvezető / termelési vezető vihet fel újat); az „Egyéb” mindig a végén */
+function invCats(){const base=INV_CATS.filter(c=>c!=='Egyéb'),seen=new Set(INV_CATS),x=[];(S.inventory||[]).forEach(i=>{const c=String(i&&i.category||'').trim();if(c&&!seen.has(c)){seen.add(c);x.push(c);}});return base.concat(x.sort((a,b)=>a.localeCompare(b,'hu')),['Egyéb']);}
 const CONDITIONS={ok:'Üzemképes',javitas:'Javításra vár',szerviz:'Szervizben',selejt:'Selejtezett'};
 const DELIVERABLES=[
   {k:'int_sarok',label:'Interjúsarok videók',w:.20,max:15,g:'int'},
