@@ -147,13 +147,8 @@ const ITEMS = [
 "msg": "Videó / fotó ablak: a hozzászólás-oszlop nem takarja ki a fejléc kezelőit (‹ › lapozás, Mind jóváhagyása) – ami fedné, az alatt kezdődik"
 },
 {
-"id": "c6a0028481",
-"at": "2026-11-30T16:28:54+02:00",
-"msg": "Projekt: az átadási link a 4. lépés (Kész) kártyáján, a külön Kész videók panel megszűnt; Számlázás: minden közös csoportbeli alprojekt vékony sor"
-},
-{
-"id": "6dadfb53c5",
-"at": "2026-11-30T14:26:48Z",
+"id": "e9a5c5e1e8",
+"at": "2026-11-30T14:29:04Z",
 "msg": "Változásnapló frissítése"
 }
 ];
