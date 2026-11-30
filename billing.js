@@ -81,35 +81,41 @@ function invLine(x,label){if(!x)return '';const s=invState(x);
   return `<div class="bl-doc"><button class="bl-no" type="button" data-action="sz-inv" data-id="${esc(x.id)}" title="${esc((SZ_KIND[x.kind]||'')+' · bruttó '+ftFmt(num(x.invGross)))}">${label?`<span class="muted">${label}</span> `:''}${esc(x.no)}</button><span class="bl-sub">${ftFmt(num(x.invGross))} · ${st}</span>${invShared(x)?`<span class="bl-shared" title="${esc(invPids(x).map(id=>(projById(id)||{}).name||'?').join(' · '))}">🔗 közös számla · ${invPids(x).length} projekt</span>`:''}</div>`;}
 const billAddBtn=(pid,type,label,strong,ids)=>typeof isTent==='function'&&isTent(projById(pid))?`<span class="bl-tent" data-tip="Előfoglalás – a lehetőség még tárgyalás alatt van. Számlázni a szerződés (Szerződve) után lehet.">🤝 Szerződés után</span>`:`<button class="btn ${strong?'primary':'outline'} small bl-add" type="button" data-action="bill-inv" data-id="${esc(pid)}"${ids&&ids.length>1?` data-ids="${esc(ids.join(','))}"`:''} data-type="${type}">+ ${label}</button>`;
 /* Számlázás sor (a Projektek fül mintájára): dátumkártya, projekt + érték, a négy lépés egy-egy jelzéssel; kattintásra lenyílnak a lépések kártyái */
-function bl2Chips(p,i){if(i.free)return '<span class="bl2-chip mute">🎁 Nem fizetős</span>';
+function bl2Chips(p,i,skip){skip=skip||{};if(i.free)return '<span class="bl2-chip mute">🎁 Nem fizetős</span>';
   const b=i.b,cs=b.contractStatus||'',k=(i.steps[i.nextI]||[])[0]||'',cur=x=>k&&{c:['contract'],a:['advIssued','advPaid'],f:['finIssued','finPaid']}[x].includes(k)?' cur':'';
   const ch=(cls,ico,t,tip,c)=>`<span class="bl2-chip ${cls}${c||''}"${tip?` data-tip="${esc(tip)}"`:''}><i>${ico}</i>${esc(t)}</span>`,L=[];
   // szerződés
-  if(i.fw)L.push(i.fw.mode==='nemkell'?ch('mute','–','Szerződés','Az ügyfél nem igényel szerződést'):ch('ok','✓','Keretszerződés'));
+  if(skip.c);else if(i.fw)L.push(i.fw.mode==='nemkell'?ch('mute','–','Szerződés','Az ügyfél nem igényel szerződést'):ch('ok','✓','Keretszerződés'));
   else if(cs!=='nemkell')L.push(cs==='alairva'?ch('ok','✓','Szerződés',b.signedAt?'Aláírva: '+b.signedAt:'Aláírva'):cs==='kikuldve'?ch('warn','⏳','Szerződés','Aláírásra vár',cur('c')):cs==='visszakuldve'?ch('bad','↩','Szerződés','Módosítást kértek',cur('c')):ch(isTent(p)?'mute':'bad','!','Szerződés','Hiányzik',cur('c')));
   // díjbekérő / foglaló
-  if(!(b.mode==='egyben'||i.advSkip)){const dx=i.db||i.el,paid=!!((i.db&&invPaidOk(i.db))||(i.el&&invPaidOk(i.el)));
+  if(!skip.a&&!(b.mode==='egyben'||i.advSkip)){const dx=i.db||i.el,paid=!!((i.db&&invPaidOk(i.db))||(i.el&&invPaidOk(i.el)));
     L.push(dx?(paid?ch('ok','✓','Foglaló','Foglaló kifizetve'):invState(i.el||i.db)==='late'?ch('bad','!','Foglaló','Lejárt fizetés',cur('a')):ch('warn','⏳','Foglaló','Díjbekérő elküldve, fizetésre vár',cur('a'))):ch(cur('a')?'todo':'mute','○','Díjbekérő','Még nincs kiállítva',cur('a')));}
   // TIG
   const tg=tigList().filter(t=>tigPids(t).includes(p.id)).pop()||null,need=!!tg||b.tigMode==='kell'||(b.tigMode!=='nemkell'&&tigList().some(t=>String(t.client||'').trim().toLowerCase()===String(p.client||'').trim().toLowerCase()));
-  if(need){const over=!!pr(p)&&pr(p).start.slice(0,7)<todayISO().slice(0,7);
+  if(need&&!skip.t){const over=!!pr(p)&&pr(p).start.slice(0,7)<todayISO().slice(0,7);
     L.push(!tg?ch(over?'bad':'mute','○','TIG',over?'Letelt a hónap – még nincs TIG':'Még nincs kiállítva'):tg.status==='jovahagyva'||tg.status==='szamlazva'?ch('ok','✓','TIG','Jóváhagyva'):tg.sentAt||tg.status==='kikuldve'?ch('warn','⏳','TIG','Jóváhagyásra vár'):ch('warn','✉️','TIG','Elküldésre vár'));}
   // számla
-  if(!i.noFin&&!(i.full&&!i.fin)){const t=b.mode==='egyben'||i.advSkip?'Számla':'Végszámla',fa=i.finAll||[];
+  if(!skip.f&&!i.noFin&&!(i.full&&!i.fin)){const t=b.mode==='egyben'||i.advSkip?'Számla':'Végszámla',fa=i.finAll||[];
     L.push(i.fin?(fa.every(invPaidOk)?ch('ok','✓',t,'Kifizetve'):fa.some(x=>invState(x)==='late')?ch('bad','!',t,'Lejárt fizetés',cur('f')):ch('warn','⏳',t,'Kiállítva, fizetésre vár',cur('f'))):ch(cur('f')&&projDone(p)?'todo':'mute','○',t,projDone(p)?'Kiállítható':'A projekt után',cur('f')));}
-  if(i.gap)L.push(ch('bad','⚠',(i.gap>0?'Kiszámlázatlan ':'Túlszámlázva ')+ftFmt(Math.abs(i.gap))));
+  if(i.gap&&!skip.f)L.push(ch('bad','⚠',(i.gap>0?'Kiszámlázatlan ':'Túlszámlázva ')+ftFmt(Math.abs(i.gap))));
   return L.join('');}
 const BL2_OPEN=new Set();
-function billRow(i,o){o=o||{};const p=i.p,b=i.b,r=pr(p),val=projTotal(p);
-  // összevont (közös) kártya: a csoport első soráé – a részleteknél minden projektnél ugyanaz látszik
-  const lead=k=>{const L=o.rows||[],x=o.x||0;if(!L.length)return null;if(k==='fin'){let y=x;while(y>0&&!L[y].o.finSpan)y--;return L[y];}return L[0];};
-  const C=billCells(p,i,o),cell=(k,sp)=>{if(sp!==0)return C[k];const l=lead(k);return l?billCells(l.i.p,l.i,l.o)[k]:C[k];};
-  const open=BL2_OPEN.has(p.id),tone=i.late.length?'bad':i.closed?'ok':i.free?'mute':i.todo?'todo':'warn';
+function billRow(i,o){o=o||{};const p=i.p,b=i.b,r=pr(p),val=projTotal(p),G=(o.rows||[]).length;
+  // a teljes ügyfélcsoportra közös kártya (pl. egy TIG, egy számla a 3 projektre): egyszer, a csoport „Közös” sorában látszik
+  const sh=sp=>G>1&&(sp===0||sp===G),SK={c:sh(o.cSpan),a:sh(o.aSpan),t:sh(o.tigSpan),f:sh(o.finSpan)},keys={c:'contract',a:'adv',t:'tig',f:'fin'};
+  if(o.shared){const C=billCells(p,i,o),ks=Object.keys(o.shared),key='g:'+p.id,open=BL2_OPEN.has(key);
+    const names=(o.rows||[]).map(x=>x.i.p.name).filter(Boolean);
+    return `<div class="bl2-item bl2-shared${open?' open':''}"><div class="bl2-row" data-action="bl2-tog" data-id="${esc(key)}" role="button" tabindex="0" aria-expanded="${open}">
+      <span class="bl2-sh-ic" aria-hidden="true">🔗</span><div class="bl2-main"><div class="bl2-title"><b>Közös a(z) ${G} projektre</b></div><div class="bl2-sub" title="${esc(names.join(', '))}">${esc(names.join(' · '))}</div></div>
+      <div class="bl2-chips">${bl2Chips(p,i,{c:!o.shared.c,a:!o.shared.a,t:!o.shared.t,f:!o.shared.f})}</div><span class="bl2-car" aria-hidden="true">${open?'▾':'▸'}</span></div>
+      ${open?`<div class="bl2-det pb-grid">${ks.map(k=>k==='f'?`<div class="pb-stack">${C.fin}</div>`:C[keys[k]]).join('')}</div>`:''}</div>`;}
+  const C=billCells(p,i,o),cell=k=>SK[k]?'':k==='f'?`<div class="pb-stack">${C.fin}</div>`:C[keys[k]];
+  const open=BL2_OPEN.has(p.id),tone=i.late.length?'bad':i.closed?'ok':i.free?'mute':i.todo?'todo':'warn',nSh=Object.values(SK).filter(Boolean).length;
   return `<div class="bl2-item bl2-${tone}${open?' open':''}${i.closed?' bl-closed':''}" data-pid="${esc(p.id)}"><div class="bl2-row" data-action="bl2-tog" data-id="${esc(p.id)}" role="button" tabindex="0" aria-expanded="${open}">
     ${calBlock(r&&r.start)}<div class="bl2-main"><div class="bl2-title"><button class="linkbtn bl-name" type="button" data-action="open-project" data-id="${esc(p.id)}">${esc(p.name||'Névtelen projekt')}</button></div>
       <div class="bl2-sub">${val?ftFmt(val)+' <span class="muted">nettó</span>':isFree(p)?'<span class="muted">nem fizetős</span>':'<span class="muted">nincs érték megadva</span>'}${i.late.length?` · <span class="bad-txt">lejárt: ${ftFmt(i.lateSum)}</span>`:i.openSum?` · kintlévő: ${ftFmt(i.openSum)}`:''}${b.note?` · <span title="${esc(b.note)}">📝 ${esc(b.note.slice(0,40))}${b.note.length>40?'…':''}</span>`:''}</div></div>
-    <div class="bl2-chips">${bl2Chips(p,i)}</div><span class="bl2-car" aria-hidden="true">${open?'▾':'▸'}</span></div>
-    ${open?`<div class="bl2-det pb-grid">${cell('contract',o.cSpan)}${cell('adv',o.aSpan)}${cell('tig',o.tigSpan)}<div class="pb-stack">${cell('fin',o.finSpan)}</div></div>`:''}</div>`;}
+    <div class="bl2-chips">${bl2Chips(p,i,SK)}</div><span class="bl2-car" aria-hidden="true">${open?'▾':'▸'}</span></div>
+    ${open?`<div class="bl2-det pb-grid${nSh?' bl2-det-n'+(4-nSh):''}">${cell('c')}${cell('a')}${cell('t')}${cell('f')}</div>`:''}</div>`;}
 ACT['bl2-tog']=b=>{const id=b.dataset.id;if(BL2_OPEN.has(id))BL2_OPEN.delete(id);else BL2_OPEN.add(id);render(true);};
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const r=e.target.classList&&e.target.classList.contains('bl2-row')?e.target:null;if(!r)return;e.preventDefault();ACT['bl2-tog'](r);});
 /* Egy hónapon belül az azonos megrendelő projektjei egymás után; a közös TIG és a közös végszámla egy (összevont) cellában */
@@ -131,7 +137,9 @@ function billMonthRows(arr){const n=s=>String(s||'').trim().toLowerCase(),by={},
     const runSpan=x=>{if(finSame)return x?0:L;const k=fk(g[x]);if(!merge||!/^inv:/.test(k))return 1;if(x&&fk(g[x-1])===k)return 0;let e=x;while(e+1<L&&fk(g[e+1])===k)e++;return e-x+1;};   // ugyanaz a számla egymás alatti projekteknél: egy kártya
     const nI=g.find(i=>!i.fin&&!i.noFin&&!i.full&&!i.free&&(i.b.mode==='egyben'||i.advSkip||i.db||i.el)),newT=sharedPendingFinal?null:nI?{pid:nI.p.id,type:nI.b.mode==='egyben'?'szamla':'vegszamla',label:nI.b.mode==='egyben'?'Számla':'Végszámla',name:nI.p.name||''}:null;   // ügyfélcsoport: egyetlen gomb – először a még számlázatlan projekt
     const spans=g.map((_,x)=>runSpan(x)),lastFin=spans.map((s,x)=>s).reduce((a,s,x)=>s?x:a,0);
-    const rowsG=[];g.forEach((i,x)=>{const it={i,o:{aSpan:advSame?(x?0:L):1,cfirst:!x&&ci>0,cshade:ci%2===1,cSpan:cMerge?(x?0:L):1,cIds:cMerge&&!x?g.map(y=>y.p.id):null,advGroup:advanceGroup,tigSpan:tigSame?(x?0:L):1,finSpan:spans[x],group:finSame?g:spans[x]>1?g.slice(x,x+spans[x]):null,moreBtn:!merge||x===lastFin,noAdd:merge&&L>1&&!finSame,moreNew:merge&&L>1&&!finSame&&x===lastFin?newT:null,finAllG:finAllInv&&!x?g:null,rows:rowsG,x}};rowsG.push(it);out.push(it);});});
+    const rowsG=[];g.forEach((i,x)=>{const it={i,o:{aSpan:advSame?(x?0:L):1,cfirst:!x&&ci>0,cshade:ci%2===1,cSpan:cMerge?(x?0:L):1,cIds:cMerge&&!x?g.map(y=>y.p.id):null,advGroup:advanceGroup,tigSpan:tigSame?(x?0:L):1,finSpan:spans[x],group:finSame?g:spans[x]>1?g.slice(x,x+spans[x]):null,moreBtn:!merge||x===lastFin,noAdd:merge&&L>1&&!finSame,moreNew:merge&&L>1&&!finSame&&x===lastFin?newT:null,finAllG:finAllInv&&!x?g:null,rows:rowsG,x}};rowsG.push(it);out.push(it);});
+    const G=rowsG.length,o0=rowsG[0].o,shK={};if(G>1){if(o0.cSpan===G)shK.c=1;if(o0.aSpan===G)shK.a=1;if(o0.tigSpan===G)shK.t=1;if(o0.finSpan===G)shK.f=1;}
+    if(Object.keys(shK).length)out.splice(out.indexOf(rowsG[0]),0,{i:rowsG[0].i,o:Object.assign({},o0,{shared:shK,cSpan:-1,aSpan:-1,tigSpan:-1})});});
   /* minden ügyfél projektjei egy keretben (fejléc + projektkártyák) */
   let opened=false;return out.map(r=>r.head?(opened?'</div>':'')+((opened=true),'<div class="bl2-group">')+(() => {
     const h=r.head,a=h.deposit;
