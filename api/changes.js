@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "3c85dbd337",
+"at": "2026-11-30T16:49:52+02:00",
+"msg": "Kész lépés: „📷 Fotók” (a megnyitása szó nélkül, hogy elférjen)"
+},
+{
 "id": "5ac1dad3a4",
 "at": "2026-11-30T16:39:25+02:00",
 "msg": "Videó ablak: a ‹ › lapozó a hozzászólás-oszlop tetején, az első bejegyzés fölött (újrarajzoláskor is visszakerül)"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "f12958f6ae",
 "at": "2026-11-30T15:35:53+02:00",
 "msg": "TIG-levél: Címzett és Másolat egy sorban"
-},
-{
-"id": "1a138ec8fb",
-"at": "2026-11-30T15:34:27+02:00",
-"msg": "TIG: a hónap összes (még nem igazolt) tétele alapból ki van pipálva"
 }
 ];
 const allowed = require('./_auth.js');
