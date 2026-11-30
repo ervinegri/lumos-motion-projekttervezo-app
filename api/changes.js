@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e4a2805561",
+"at": "2026-11-30T16:53:16+02:00",
+"msg": "Videók közti lapozó: a verzióváltó sorában, mellette"
+},
+{
 "id": "309a43d45a",
 "at": "2026-11-30T16:52:11+02:00",
 "msg": "Videók közti lapozó: visszafogottabb (világos, kisebb)"
@@ -142,13 +147,8 @@ const ITEMS = [
 "msg": "Számlázás: ügyfelenként egy keret a projektek körül"
 },
 {
-"id": "0bb40cfa5c",
-"at": "2026-11-30T15:40:59+02:00",
-"msg": "TIG: ügyfél + hónap szerint választunk (nem projekt szerint)"
-},
-{
-"id": "f3c76acbdb",
-"at": "2026-11-30T13:40:48Z",
+"id": "4a1cbadc31",
+"at": "2026-11-30T13:41:08Z",
 "msg": "Változásnapló frissítése"
 }
 ];
