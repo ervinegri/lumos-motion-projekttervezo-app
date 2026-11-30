@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b91c15d234",
+"at": "2026-11-30T21:46:07+01:00",
+"msg": "Elfoglalt: a Napszak mező kivéve"
+},
+{
 "id": "e2fae94ffb",
 "at": "2026-11-30T21:29:51+01:00",
 "msg": "„Nem ér rá” helyett mindenhol „elfoglalt”"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Zárolt mezők: sima szélek (halvány keret, a háttér a kereten belül)"
 },
 {
-"id": "830853240f",
-"at": "2026-11-30T20:11:27+02:00",
-"msg": "Végszámla kártya: közös számlánál a projektre jutó részt veti össze a projekt értékével (nincs téves eltérés-jelzés)"
-},
-{
-"id": "d8095ab7e5",
-"at": "2026-11-30T18:11:02Z",
+"id": "925b282740",
+"at": "2026-11-30T18:11:38Z",
 "msg": "Változásnapló frissítése"
 }
 ];
