@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "459772b03c",
+"at": "2026-11-30T19:30:16+02:00",
+"msg": "Kereshető legördülő: kattintásra mindig a teljes lista gördül le (csak a gépelés szűr)"
+},
+{
 "id": "ee3f4af5be",
 "at": "2026-11-30T19:26:55+02:00",
 "msg": "Előfoglalt projekt: a „— nincs —” választható a listában (a párosítás levehető)"
@@ -147,13 +152,8 @@ const ITEMS = [
 "msg": "MA-jelölő: a piros vonal hézag nélkül éri a címkét"
 },
 {
-"id": "e69c0ef9b8",
-"at": "2026-11-30T16:17:06+02:00",
-"msg": "Projektlista: a MA-jelölő a két sor határán, nem foglal külön helyet"
-},
-{
-"id": "f0a4ef76c9",
-"at": "2026-11-30T14:14:01Z",
+"id": "c7ac8f33a4",
+"at": "2026-11-30T14:17:16Z",
 "msg": "Változásnapló frissítése"
 }
 ];
