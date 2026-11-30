@@ -4283,5 +4283,4 @@ html body #mform.m-video .vv-cm-h:empty{display:none!important}html body #mform.
 @media (min-width:1100px){
  html body #mform.m-video .vv-body>.vv-cm::before{content:'';display:block;position:sticky;top:0;height:22px;margin-bottom:-22px;z-index:4;pointer-events:none;background:linear-gradient(to bottom,#fff,rgba(255,255,255,0))}
  html body #mform.m-video .vv-body>.vv-cm{scroll-padding-top:22px}
- html.dark body #mform.m-video .vv-body>.vv-cm::before{background:linear-gradient(to bottom,#1a1a1c,rgba(26,26,28,0))!important}
 }
