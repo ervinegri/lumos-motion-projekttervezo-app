@@ -4443,3 +4443,13 @@ html body .stage[data-v="atadva"] .t-row{flex-wrap:wrap;row-gap:6px;padding-righ
 html body .stage[data-v="atadva"] .t-row .stage-site{white-space:nowrap}
 html body .stage[data-v="atadva"] .t-row{flex-wrap:nowrap!important;gap:6px!important;padding-right:40px}
 html body .stage[data-v="atadva"] .t-row .stage-site{padding:4px 9px!important;font-size:13px!important;margin:0!important}
+/* videók közti lapozó: visszafogott (világos, vékony keret, mint a verzióváltó) */
+html body #mform .vv-cm>.vv-nav.vv-nav-cm{background:#fff!important;color:#1f2a33!important;border:1px solid var(--line,#dfe4e9);box-shadow:none!important;padding:2px!important;gap:2px!important}
+html body #mform .vv-cm>.vv-nav.vv-nav-cm .vv-nb{width:26px;height:26px;background:transparent;color:#4a5560}
+html body #mform .vv-cm>.vv-nav.vv-nav-cm .vv-nb svg{width:13px;height:13px}
+html body #mform .vv-cm>.vv-nav.vv-nav-cm .vv-nb:hover:not(:disabled){background:#eef1f4;color:#1f2a33;transform:none}
+html body #mform .vv-cm>.vv-nav.vv-nav-cm .vv-nc{min-width:44px;gap:2px}
+html body #mform .vv-cm>.vv-nav.vv-nav-cm .vv-nc>b{color:#1f2a33;font-size:13px;font-weight:700}
+html body #mform .vv-cm>.vv-nav.vv-nav-cm .vv-dots i{width:4px;height:4px;background:#cfd6dc}
+html body #mform .vv-cm>.vv-nav.vv-nav-cm .vv-dots i.on{background:#7b8790;width:9px}
+html body #mform .vv-cm>.vv-nav.vv-nav-cm .vv-prog{background:#e3e7eb}html body #mform .vv-cm>.vv-nav.vv-nav-cm .vv-prog i{background:#7b8790}
