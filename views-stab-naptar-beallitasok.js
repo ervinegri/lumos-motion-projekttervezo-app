@@ -440,22 +440,6 @@ function dbPanel(){const d=S.dbInfo||{},m=d.mode,fb=d.fallback;
   return `<div class="panel db-panel"><h3>🗄️ Neon adatbázis</h3><p class="hint">A Kapcsolat-teszt csak megnézi, elérhető-e a Neon – nem kapcsol át. Ha a Neon leáll, az app nem vált át magától (a táblázat csak az éjszakai mentés állapotát tartalmazza) – e-mailben szól, és itt te döntesz.</p>${st}${fbTxt}<div class="btns"><button class="btn outline small" type="button" data-action="db-ping">Kapcsolat-teszt</button>${sw}</div>${d.msg?`<p class="${/^Hiba/.test(d.msg)?'bad-txt':'hint'}">${esc(d.msg)}</p>`:''}</div>`;}
 function viewSettings(){
   if(S.users===null||S.log===null){loadSettings();return '<div class="loading"><span class="spin"></span>Betöltés…</div>';}
-  const MC=[['assign','👥 Beosztás','Szakemberek','A stáb véglegesítésekor (és módosításkor) megkapják a beosztásukat: időpont, helyszín, szerep, stáb.'],
-    ['calendar','📅 Naptármeghívó','Meghívott vendégek','A kézzel létrehozott naptárbejegyzések meghívói. A stábtagok a projekt eseményébe külön Google-levél nélkül kerülnek be – őket a beosztásos levél értesíti, benne a naptárlinkkel.'],
-    ['eqlist','🎒 Eszközlista','A kiválasztott stábtagok','Az „Eszközök véglegesítése” után kiküldött levél azoknak, akiknél eszköz van: ki mit visz, személyes megjegyzés.'],
-    ['penalty','⚠️ Díjcsökkentés','Az érintett szakember','Jóváhagyott díjcsökkentésről (késés, hiba, kártérítés) értesítés.'],
-    ['penAdmin','🔔 Jóváhagyásra váró díjcsökkentés','Ügyvezetők','Ha a termelési vezető díjcsökkentést javasol, az ügyvezető jóváhagyást kér.'],
-    ['invoice','🧾 Számla, díjbekérő','Az ügyfél (vevő)','A számlázz.hu e-mailben elküldi a kiállított bizonylatot a vevő e-mail-címére.'],
-    ['invite','✉️ Meghívó','Az új kolléga','Belépési meghívó, amikor új felhasználót veszel fel.'],
-    ['dealNext','📅 Értékesítési teendők','A lehetőség értékesítője','Hétköznap reggel 7 és 8 között, ha a lehetőségein aznapra esik (vagy már lejárt) a következő lépés.'],
-    ['payStatement','💰 Díjösszesítő','Az érintett szakember','A havi díjösszesítő a Fizetések oldal „Díjösszesítő kiküldése” gombjával: tételek, levonások, számlázási adatok.']],mc=S.mailCats||{},cc=S.mailCc||{};
-  const CC=[['actor','aki küldi'],['editor','termelési vezetők'],['admin','ügyvezetők']];
-  const MG=[['👷 Szakembereknek',['assign','eqlist','penalty','payStatement']],['🤝 Ügyfeleknek és vendégeknek',['invoice','calendar']],['💼 Belső',['penAdmin','invite','dealNext']]],MCo=Object.fromEntries(MC.map(x=>[x[0],x]));
-  const mRow=k=>{const [,l,to,d]=MCo[k],on=mc[k]!==false,dis=!S.mailOn;return `<div class="mrow${on?'':' off'}"><label class="mrow-main"><span class="ntf-tx"><b>${l}</b><small>${d}</small><span class="mrow-to">Címzett: ${to}</span></span><span class="ntf-sw"><input type="checkbox" data-mailcat="${k}"${on?' checked':''}${dis?' disabled':''}><i></i></span></label>
-      ${cc[k]?`<div class="mail-cc"><span class="muted">Másolatot kap:</span>${CC.map(([r,rl])=>`<label class="cc-chip${cc[k].includes(r)?' on':''}"><input type="checkbox" data-mailcc="${k}" data-role="${r}"${cc[k].includes(r)?' checked':''}${S.mailOn&&on?'':' disabled'}> ${rl}</label>`).join('')}</div>`:''}</div>`;};
-  const mailPanel=S.mailOn===undefined?'':`<div class="panel mail-panel2${S.mailOn?'':' off'}"><div class="mp-head"><div class="grow"><h3>📧 E-mail értesítések</h3><p class="hint">${S.mailOn?'Az app leveleket küld. Típusonként is kikapcsolhatod őket, és beállíthatod, ki kapjon másolatot.':'Szünetel – most senki nem kap e-mailt az apptól.'}</p></div>
-      <button type="button" class="mp-master${S.mailOn?' on':''}" data-action="mail-toggle" aria-pressed="${!!S.mailOn}"><span class="mp-lbl">${S.mailOn?'Bekapcsolva':'Szünetel'}</span><span class="mp-sw"><i></i></span></button></div>
-    <div class="mp-groups${S.mailOn?'':' dis'}">${MG.map(([g,ks])=>`<section class="mp-group"><h4>${g}</h4>${ks.filter(k=>MCo[k]).map(mRow).join('')}</section>`).join('')}</div></div>`;
   if(Date.now()-(S._settingsAt||0)>30000)setTimeout(loadSettings,0);
   const crewName=id=>{const c=crewById(id);return c?c.name:'';};
   const UT=[['all','Mind'],['admin','Ügyvezető'],['editor','Termelési vezetők'],['crew','Szakemberek'],['sales','Értékesítők']].filter(([k])=>k==='all'||S.users.some(u=>u.role===k));
@@ -484,7 +468,7 @@ function viewSettings(){
       <p class="hint" style="margin:0 0 10px">Csak az itt felvett, aktív e-mail-címekkel lehet belépni (Google-fiókkal). Szakemberek hozzáférését veheted fel, módosíthatod, tilthatod le vagy törölheted; az ügyvezető és a termelési vezető fiókját csak az ügyvezető kezeli.</p>
       ${userTabs}<div class="alist">${users||empty('Nincs felhasználó.')}</div></div>`;   // termelési vezető: csak a hozzáférések
   return `<div class="page-head"><div class="grow"><h2>Beállítások</h2></div></div>
-    ${ntfPanel()}${mailPanel}${dwdPanel()}${typeof openaiPanel==='function'?openaiPanel():''}${typeof geminiPanel==='function'?geminiPanel():''}${isAdmin()?dbPanel()+perfPanel():''}
+    ${ntfPanel()}${dwdPanel()}${typeof openaiPanel==='function'?openaiPanel():''}${isAdmin()?dbPanel()+perfPanel():''}
     ${S.links.folder?`<div class="btns"><a class="mini" href="${esc(S.links.folder)}" target="_blank" rel="noopener">📁 Projektek mappa ↗</a></div>`:''}
     <div class="grid2">
       <div class="panel"><h3>👤 Hozzáférések – ki léphet be <span class="aside"><button class="btn primary small" type="button" data-action="new-user">+ Kolléga felvétele</button></span></h3>
