@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "953e134e3e",
+"at": "2026-11-30T21:46:39+01:00",
+"msg": "Elfoglalt: visszamenőleg nem jelölhető ki nap"
+},
+{
 "id": "b91c15d234",
 "at": "2026-11-30T21:46:07+01:00",
 "msg": "Elfoglalt: a Napszak mező kivéve"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Key Account Manager: csak az választható, akinek ez a szerepköre (Ervin, Dávid)"
 },
 {
-"id": "1bbbbaaec2",
-"at": "2026-11-30T20:15:15+02:00",
-"msg": "Zárolt mezők: sima szélek (halvány keret, a háttér a kereten belül)"
-},
-{
-"id": "925b282740",
-"at": "2026-11-30T18:11:38Z",
+"id": "67c2eb6fe0",
+"at": "2026-11-30T18:15:27Z",
 "msg": "Változásnapló frissítése"
 }
 ];
