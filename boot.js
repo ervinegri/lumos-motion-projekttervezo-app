@@ -188,3 +188,10 @@ document.addEventListener('dragstart',e=>{const t=e.target;if(t&&t.closest&&t.cl
     const top=w.getBoundingClientRect().top+scrollY,h=Math.max(260,Math.round(innerHeight-top-12));w.style.setProperty('max-height',h+'px','important');};
   const sch=()=>{clearTimeout(pfT);pfT=setTimeout(payFit,120);};addEventListener('resize',sch);addEventListener('orientationchange',sch);
   try{new MutationObserver(sch).observe(document.getElementById('view')||document.body,{childList:true,subtree:false});}catch(e){}}
+
+/* iOS (kezdőképernyős app): elforgatás után néha üres sáv marad a lap tetején (az álló nézet állapotsorának helye) –
+   elforgatáskor egy apró görgetéssel újraszámoltatjuk a nézetet, így a felső menü a képernyő tetejére kerül */
+(()=>{let lastO=innerWidth>innerHeight;const fix=()=>{const y=scrollY;try{scrollTo(0,y+1);scrollTo(0,y);}catch(e){}
+  try{document.documentElement.style.minHeight='calc(100% + 1px)';requestAnimationFrame(()=>{document.documentElement.style.minHeight='';});}catch(e){}};
+  const chk=()=>{const o=innerWidth>innerHeight;if(o===lastO)return;lastO=o;[50,300,700].forEach(t=>setTimeout(fix,t));};
+  addEventListener('orientationchange',()=>[100,400,900].forEach(t=>setTimeout(fix,t)));addEventListener('resize',chk);})();
