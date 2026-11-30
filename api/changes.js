@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e1cce3e99a",
+"at": "2026-11-30T14:04:39+02:00",
+"msg": "Beosztás átadása elfogadott meghívásnál is: megerősítés + értesítő, mint a levételnél"
+},
+{
 "id": "d958565232",
 "at": "2026-11-30T13:59:31+02:00",
 "msg": "Stábkártya: a „Még nincs meghívva” jelzés nem csúszik a szerep-fül alá"
@@ -140,16 +145,6 @@ const ITEMS = [
 "id": "980d3afa15",
 "at": "2026-11-30T10:18:55+02:00",
 "msg": "Videóablak: a hozzászólás-oszlop teteje finoman elhalványul (nem éles vágás)"
-},
-{
-"id": "697db87d30",
-"at": "2026-11-30T10:17:32+02:00",
-"msg": "Videóablak: hozzászólás-oszlop méretezés visszaállítva (a videó a helyén), mérsékelt írómező-magasság"
-},
-{
-"id": "c8a69a800c",
-"at": "2026-11-30T08:17:06Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
