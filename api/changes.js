@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "3e058ad363",
+"at": "2026-11-30T20:10:52+02:00",
+"msg": "Hatékonyság %: mindig egy tizedes (38,0)"
+},
+{
 "id": "02f5a2370f",
 "at": "2026-11-30T20:10:42+02:00",
 "msg": "Hatékonyság %: egy tizedes"
@@ -145,11 +150,6 @@ const ITEMS = [
 "id": "820e7355a7",
 "at": "2026-11-30T16:32:02+02:00",
 "msg": "Számlázás: összecsukható ügyfélcsoportok (a rendezettek alapból csukva, ✓ Rendezve jelzéssel)"
-},
-{
-"id": "c6f628c842",
-"at": "2026-11-30T14:30:54Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
