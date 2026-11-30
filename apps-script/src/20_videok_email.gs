@@ -827,6 +827,7 @@ function videoSet_(u, a) {
       if (OK_MAIL_ && OK_MAIL_.v === v && a._via === 'client') OK_MAIL_.via = 'client';
       if (a.st === 'jovahagyva' && v.st !== 'jovahagyva') { v.okAt = now_(); v.okBy = (u.id === 'client' || v.st === 'leadva') ? 'client' : 'team'; }   // a jóváhagyás időpontja; okBy: az ügyfél hagyta jóvá (a jóváhagyó oldalon, vagy az ügyfélnek elküldött videónál a vezető rögzítette) vagy belső jóváhagyás
       if (a.st === 'leadva' && v.st !== 'leadva') { v.seenAt = ''; v.seenLast = ''; v.seenN = 0; }   // újbóli leadás: a korábbi megnyitás már nem számít
+      if (u.id !== 'client' && v.st === 'ellen' && (a.st === 'leadva' || a.st === 'jovahagyva') && !v.rvAt) v.rvAt = today_();   /* átment a belső ellenőrzésen – csak vágásos projektnél ennek a napja a kifizetés hónapja */
       v.st = a.st; if (a.st === 'leadva') v.at = today_(); if (!v.editor && !mgr && v.k !== 'foto') v.editor = u.crewId; changed += (changed ? ', ' : '') + v.name + ': ' + a.st;
     }
     p.videos = JSON.stringify(vids);

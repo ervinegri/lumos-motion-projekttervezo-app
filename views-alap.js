@@ -399,7 +399,10 @@ function salesPayOf(month,cid){const sp=(S.salesPeople||[]).find(x=>x.crewId===c
   return salary||comm?{salary,comm,base:num(m.base),items,sp,total:salary+comm}:null;}
 const commTierTxt=s=>`${num(s.commLow)}% ${ftFmt(num(s.commLimit))}-ig, felette ${num(s.commHigh)}%`;
 /* Mikorra számít a szakember díja: mindig a projekt (első) napjára – a vágó díja sem válik le külön vágási határidőre */
-function payDate(p,cid){return pr(p).start;}
+/* Kifizetés hónapja: forgatásos projektnél a forgatás (első) napja; csak vágásos projektnél (Videóvágás) az a nap, amikor az első videó átment a belső
+   ellenőrzésen (ügyfélnek leadva) – amíg ez nincs meg, a leadási határidő (Ervin, 2026-11-30; a vágói keretszerződés 4.2. pontja is így szól) */
+function editDelivDate(p){let d='';(p&&p.videos||[]).forEach(v=>{const x=String(v.rvAt||((v.st==='leadva'||v.st==='jovahagyva')?(v.at||v.okAt||''):'')).slice(0,10);if(/^\d{4}-\d{2}-\d{2}$/.test(x)&&(!d||x<d))d=x;});return d;}
+function payDate(p,cid){return (editOnly(p)&&editDelivDate(p))||pr(p).start;}
 const payMonth=(p,cid)=>payDate(p,cid).slice(0,7);
 function payStatementData(month,cid){
   const rows=[],pens=[],stamp=s=>{const d=String(s||'').slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(d)?d.replace(/-/g,'.')+'.':'';};
@@ -408,7 +411,7 @@ function payStatementData(month,cid){
     const ds=projDays(p).length>1&&!isPostOnly(p,cid)?crewDaysOf(p,cid).slice().sort():[];if(!ds.length)return dl(r);
     const runs=[];ds.forEach(d=>{const last=runs[runs.length-1];if(last&&diffDays(last.e,d)===1)last.e=d;else runs.push({s:d,e:d});});
     return runs.map((x,i)=>{const lbl=dl({start:x.s,end:x.e});return i&&runs[i-1].s.slice(0,7)===x.s.slice(0,7)?lbl.replace(/^\D+\s*/,''):lbl;}).join(', ');};
-  S.projects.filter(p=>p.status!=='lemondva'&&pr(p)&&(pr(p).start.slice(0,7)===month||payMonth(p,cid)===month)).sort(byStart).forEach(p=>{const r=pr(p),pd=payDate(p,cid),mine=pd.slice(0,7)===month,refOk=pr(p).start.slice(0,7)===month,dTxt=pd.slice(0,7)!==r.start.slice(0,7)?fmtShort(pd)+' (vágási határidő)':null;
+  S.projects.filter(p=>p.status!=='lemondva'&&pr(p)&&(pr(p).start.slice(0,7)===month||payMonth(p,cid)===month)).sort(byStart).forEach(p=>{const r=pr(p),pd=payDate(p,cid),mine=pd.slice(0,7)===month,refOk=pr(p).start.slice(0,7)===month,dTxt=pd.slice(0,7)!==r.start.slice(0,7)?fmtShort(pd)+' (leadva az ügyfélnek)':null;
     (p.fees||[]).forEach(f=>{
       if(f.kind==='fixed'){if(f.refCrewId===cid&&num(f.amount)&&refOk)rows.push({date:dl(r),name:'Ajánlói jutalék – '+(p.name||''),roles:'',fee:num(f.amount),ded:0});return;}
       if(f.crewId!==cid||!num(f.amount)||!mine)return;const ded=penDeduct(p,cid,f.amount);
