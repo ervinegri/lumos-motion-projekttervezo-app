@@ -274,7 +274,9 @@ function render(force){try{fixLegacyRoles();}catch(e){}setTimeout(appReveal,0);s
   syncHash();
   if(!typing)anchorFix();   /* gépelés közben nem igazítunk görgetést (a mező a helyén marad) – iOS-en a billentyűzet görgetésével ütközne */
   if(keep){const el=$(keep.id);if(el){el.focus({preventScroll:true});try{if(keep.s!=null&&el.setSelectionRange)el.setSelectionRange(keep.s,keep.e);}catch(e){}}}
-  VIEW.querySelectorAll('input[type=search]:not([autocomplete])').forEach(i=>{i.setAttribute('autocomplete','off');i.setAttribute('autocorrect','off');i.setAttribute('autocapitalize','off');i.setAttribute('spellcheck','false');if(!i.name)i.name='kereso-'+(i.id||'q');i.setAttribute('data-1p-ignore','');i.setAttribute('data-lpignore','true');});   /* a telefon ne ajánljon fel névjegyet / e-mail-címet a keresőben */
+  VIEW.querySelectorAll('input[type=search]:not([autocomplete])').forEach(i=>{i.setAttribute('autocomplete','off');i.setAttribute('autocorrect','off');i.setAttribute('autocapitalize','off');i.setAttribute('spellcheck','false');if(!i.name)i.name='kereso-'+(i.id||'q');i.setAttribute('data-1p-ignore','');i.setAttribute('data-lpignore','true');});
+  VIEW.querySelectorAll('input[type=search]').forEach(i=>{const n=i.nextElementSibling;if(n&&n.classList.contains('srch-x'))return;const b=document.createElement('button');b.type='button';b.className='srch-x';b.setAttribute('aria-label','Keresés törlése');b.textContent='×';i.insertAdjacentElement('afterend',b);});
+  srchXPos();   /* ✕ a kereső végén: egy koppintással törli a szöveget */   /* a telefon ne ajánljon fel névjegyet / e-mail-címet a keresőben */
 }
 
 /* Kötelező alapadatok jelölése: csillag a címkén, piros keret az üres mezőn. */
@@ -735,3 +737,10 @@ function ptTodayFab(){let b=document.getElementById('ptTodayFab');const t=ptToda
   const r=t.getBoundingClientRect(),vis=r.bottom>60&&r.top<innerHeight-60;b.hidden=vis||!!document.querySelector('#modalRoot .mbox');}
 addEventListener('scroll',()=>{if(window._ptFabRaf)return;window._ptFabRaf=requestAnimationFrame(()=>{window._ptFabRaf=0;ptTodayFab();});},{passive:true});
 addEventListener('resize',()=>ptTodayFab());
+
+document.addEventListener('pointerdown',e=>{if(e.target&&e.target.closest&&e.target.closest('.srch-x'))e.preventDefault();},true);   /* a mező ne veszítse el a fókuszt (a billentyűzet nyitva marad) */
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('.srch-x');if(!b)return;e.preventDefault();e.stopPropagation();const i=b.previousElementSibling;if(!i||i.tagName!=='INPUT')return;
+  i.value='';i.focus({preventScroll:true});i.dispatchEvent(new Event('input',{bubbles:true}));},true);
+function srchXPos(){document.querySelectorAll('.srch-x').forEach(b=>{const i=b.previousElementSibling,p=b.parentElement;if(!i||!p)return;if(getComputedStyle(p).position==='static')p.style.position='relative';
+  b.style.top=(i.offsetTop+(i.offsetHeight-26)/2)+'px';b.style.left=(i.offsetLeft+i.offsetWidth-32)+'px';});}
+addEventListener('resize',()=>{clearTimeout(window._sxT);window._sxT=setTimeout(srchXPos,80);});
