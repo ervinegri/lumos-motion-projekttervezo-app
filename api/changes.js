@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "9b8b40d7b6",
+"at": "2026-11-30T20:05:11+02:00",
+"msg": "Díjtáblázat: nem görgethető vízszintesen (az elrejtett oszlop nem számít a szélességbe)"
+},
+{
 "id": "320c5cef87",
 "at": "2026-11-30T20:04:52+02:00",
 "msg": "Összeg-mezők: Enterre / kilépéskor akkor is kiszámolja, ha a számolás már a mezőben volt (visszatöltött piszkozat, újratöltés)"
@@ -147,13 +152,8 @@ const ITEMS = [
 "msg": "Számlázás: ha minden lépés közös, a projektsor nem nyitható (🔗 közös jelzés)"
 },
 {
-"id": "bbaf76ee45",
-"at": "2026-11-30T16:24:16+02:00",
-"msg": "Számlázás: a csoport közös kártyái (TIG, számla, szerződés, foglaló) egyszer, egy „Közös a(z) N projektre” sorban; a projektsorokban csak a saját lépések"
-},
-{
-"id": "241d09d433",
-"at": "2026-11-30T14:23:09Z",
+"id": "518ebe17db",
+"at": "2026-11-30T14:24:26Z",
 "msg": "Változásnapló frissítése"
 }
 ];
