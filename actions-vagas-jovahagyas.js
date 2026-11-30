@@ -715,12 +715,14 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='cal-cutdue'){
 /* videóablak: az alsó „Időkód beszúrása” / „Jelölés” gombok a videó alatt, középen (a videó szélességéhez igazítva) */
 function vvFitTcw(){const f=document.getElementById('mform'),pl=document.querySelector('#mform .vv-player');if(!f||!pl)return;const set=()=>f.style.setProperty('--vvw',pl.offsetWidth+'px');set();if(window.ResizeObserver&&!pl._tcwRo){pl._tcwRo=new ResizeObserver(set);pl._tcwRo.observe(pl);}}
 {const _vv0=ACT['vid-view'];ACT['vid-view']=b=>{const r=_vv0(b);requestAnimationFrame(()=>{vvFitTcw();vvCmTop();});setTimeout(()=>{vvFitTcw();vvCmTop();},400);return r;};}
-/* gép: a hozzászólás-oszlop a képernyő tetejéig ér (a fejléc jobb oldali részét is kihasználja; a jobb felső ✕ helyett a lábléc „Bezárás” gombja és az Esc zár). Negatív felső margóval húzzuk feljebb,
+/* gép: a hozzászólás-oszlop a cím magasságától a lábléc gombjaiig ér (a ✕ a jobb felső sarokban marad). Negatív felső margóval húzzuk feljebb,
    és ugyanennyivel magasabb lehet – így a rácsban ugyanannyi helyet foglal, a videó nem mozdul. */
-function vvCmTop(){const f=document.getElementById('mform'),cm=f&&f.querySelector('.vv-body>.vv-cm'),x=f&&f.querySelector('.mhead .x');if(!cm)return;
-  cm.style.marginTop='';cm.style.maxHeight='';cm.classList.remove('vv-cm-up');if(innerWidth<1100||!f.classList.contains('m-video'))return;
-  const top=f.getBoundingClientRect().top+16,d=Math.round(cm.getBoundingClientRect().top-top);if(d<8)return;
-  const mh=parseFloat(getComputedStyle(cm).maxHeight);cm.style.setProperty('margin-top',(-d)+'px','important');if(mh>0)cm.style.setProperty('max-height',(mh+d)+'px','important');cm.classList.add('vv-cm-up');}
+function vvCmTop(){const f=document.getElementById('mform'),cm=f&&f.querySelector('.vv-body>.vv-cm');if(!cm)return;
+  ['margin-top','margin-bottom','max-height'].forEach(k=>cm.style.removeProperty(k));cm.classList.remove('vv-cm-up');if(innerWidth<1100||!f.classList.contains('m-video'))return;
+  const h=f.querySelector('.mhead h3'),ft=f.querySelector('.mfoot'),r=cm.getBoundingClientRect(),mh=parseFloat(getComputedStyle(cm).maxHeight)||r.height;
+  const T1=h?h.getBoundingClientRect().top:f.getBoundingClientRect().top+16,B0=r.top+mh,B1=ft&&ft.offsetHeight?ft.getBoundingClientRect().top-10:B0;   /* teteje: a cím (pl. „Aftermovie”) magassága; alja: a lábléc gombjai fölött */
+  const up=Math.round(r.top-T1),down=Math.round(B1-B0);if(up<4&&down<4)return;
+  cm.style.setProperty('margin-top',(-Math.max(0,up))+'px','important');cm.style.setProperty('margin-bottom',(-Math.max(0,down))+'px','important');cm.style.setProperty('max-height',Math.round(B1-T1)+'px','important');cm.classList.add('vv-cm-up');}   /* a negatív margók miatt a rácsban ugyanannyi helyet foglal – a videó nem mozdul */
 addEventListener('resize',()=>{clearTimeout(window._vcT);window._vcT=setTimeout(vvCmTop,100);});
 
 /* szakember: saját értesítési beállítás kapcsolója */
