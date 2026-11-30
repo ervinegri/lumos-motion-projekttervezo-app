@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "888657898e",
+"at": "2026-11-30T12:13:53+02:00",
+"msg": "Videóablak: verzióváltó és ✕ egy sorban az oszlop tetején"
+},
+{
 "id": "d6a2779958",
 "at": "2026-11-30T11:50:58+02:00",
 "msg": "Ellenőrzésre küldés értesítő: „X ellenőrzésre küldte.”"
@@ -140,16 +145,6 @@ const ITEMS = [
 "id": "963aa63523",
 "at": "2026-11-30T09:55:15+02:00",
 "msg": "Ügyfelek (telefon): üres sávok a kereső fölött/alatt eltávolítva"
-},
-{
-"id": "ac15917524",
-"at": "2026-11-30T09:54:31+02:00",
-"msg": "Kereső: gépelés közben a mező a helyén marad (nem ugrik el a lap); iOS névjegy-kitöltés kikapcsolva"
-},
-{
-"id": "24243dfd84",
-"at": "2026-11-30T07:53:30Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
