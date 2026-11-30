@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "2727e41a58",
+"at": "2026-11-30T15:22:22+02:00",
+"msg": "Gyors út: a nem támogatott blob-műveletek (pl. TIG PDF-készítés, getAs) az Apps Scriptre terelik a kérést hiba helyett"
+},
+{
 "id": "8511a5054d",
 "at": "2026-11-30T15:20:29+02:00",
 "msg": "TIG/bizonylat előnézet: a linkek új lapon nyílnak (a keretben a YouTube tiltott oldalt adott)"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "eab17f8f37",
 "at": "2026-11-30T13:39:45+02:00",
 "msg": "Videóablak: a hozzászólás-oszlop a rács teljes magasságát kitölti (nem abszolút), a cím magasságától"
-},
-{
-"id": "22a7481c9d",
-"at": "2026-11-30T13:37:36+02:00",
-"msg": "Kész lépés: videó(k) megnyitása gomb"
 }
 ];
 const allowed = require('./_auth.js');
