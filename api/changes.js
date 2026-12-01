@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d1b00c9f05",
+"at": "2026-12-01T22:46:02+01:00",
+"msg": "Lejátszó tekerősáv: vissza az eredeti működésre"
+},
+{
 "id": "aab20de4a7",
 "at": "2026-12-01T22:44:02+01:00",
 "msg": "Álló videó telefonon még 10%-kal nagyobb"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Fizetések: Összesen (levonás előtt) → 🚨 Díjcsökkentések → Összesen levonásokkal; a cellák a levonás előtti díjat mutatják"
 },
 {
-"id": "2726640d0e",
-"at": "2026-12-01T20:53:42Z",
-"msg": "Értesítésre koppintás: a valódi ok – window.S mindig undefined volt (az S const), így az app sosem tudta, hogy betöltött"
-},
-{
-"id": "2ac4f9d20b",
-"at": "2026-12-01T20:53:36Z",
+"id": "e46e2a8169",
+"at": "2026-12-01T20:53:54Z",
 "msg": "Változásnapló frissítése"
 }
 ];
