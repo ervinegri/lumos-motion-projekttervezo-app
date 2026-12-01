@@ -471,11 +471,11 @@ function dealNextDaily() {
     em = String(em || '').trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return; (by[em] = by[em] || { nm: nm, today: [], late: [] })[d.nextDate === T ? 'today' : 'late'].push(d); });
   const li = d => '<li style="margin:0 0 8px"><b>' + escapeHtml_(d.title || 'Lehetőség') + '</b>' + (d.client ? ' – ' + escapeHtml_(d.client) : '') + '<br><span style="color:#2f5f93">➜ ' + escapeHtml_(d.nextStep || 'Teendő') + '</span>' + (d.nextDate < T ? ' <span style="color:#a33">(lejárt: ' + d.nextDate.replace(/-/g, '.') + '.)</span>' : '') + '</li>';
   Object.keys(by).forEach(em => { const o = by[em];
-    const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' +   /* köszönés nélkül: a tárgyból látszik, miről szól */
-      (o.today.length ? '<b>Mai teendők a lehetőségeiden (' + o.today.length + '):</b><ul style="padding-left:18px">' + o.today.map(li).join('') + '</ul>' : '') +
-      (o.late.length ? '<b>Lejárt teendők (' + o.late.length + '):</b><ul style="padding-left:18px">' + o.late.map(li).join('') + '</ul>' : '') +
+    const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' +   /* köszönés és „Mai teendők” fejléc nélkül: a tárgy már kimondja (Ervin, 2026-12-01) */
+      (o.today.length ? (o.late.length ? '<b>Ma:</b>' : '') + '<ul style="padding-left:18px;margin-top:4px">' + o.today.map(li).join('') + '</ul>' : '') +
+      (o.late.length ? (o.today.length ? '<b>Lejárt:</b>' : '') + '<ul style="padding-left:18px;margin-top:4px">' + o.late.map(li).join('') + '</ul>' : '') +
       '<a href="' + FRONTEND_URL.replace(/[#/]*$/, '') + '/#t=ertekesites" style="display:inline-block;background:#1d2a38;color:#fff;text-decoration:none;padding:9px 16px;border-radius:999px;font-weight:600">Értékesítés megnyitása</a></div>';
-    const text = (o.today.length ? 'Mai teendők:\n' + o.today.map(d => '• ' + d.title + ' – ' + (d.nextStep || '')).join('\n') + '\n\n' : '') + (o.late.length ? 'Lejárt teendők:\n' + o.late.map(d => '• ' + d.title + ' – ' + (d.nextStep || '') + ' (' + d.nextDate + ')').join('\n') + '\n\n' : '') + FRONTEND_URL;
+    const text = (o.today.length ? (o.late.length ? 'Ma:\n' : '') + o.today.map(d => '• ' + d.title + ' – ' + (d.nextStep || '')).join('\n') + '\n\n' : '') + (o.late.length ? (o.today.length ? 'Lejárt:\n' : '') + o.late.map(d => '• ' + d.title + ' – ' + (d.nextStep || '') + ' (' + d.nextDate + ')').join('\n') + '\n\n' : '') + FRONTEND_URL;
     try { gmailSend_(em, '📅 Mai teendők – ' + (o.today.length ? o.today.length + ' lehetőség' : '') + (o.today.length && o.late.length ? ', ' : '') + (o.late.length ? o.late.length + ' lejárt' : ''), text, { htmlBody: html, name: 'Lumos Motion Projekttervező' }, 'dealNext'); } catch (e) { Logger.log('Teendő-emlékeztető: ' + e); } });
 }
 
