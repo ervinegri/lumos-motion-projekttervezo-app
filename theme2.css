@@ -4714,3 +4714,5 @@ html body .pn-box[data-pn^="shoot:"] .vv-cm-new .fmt-bar{background:#e6dcfd}
 html body .pn-box[data-pn^="shoot:"] .vv-cm-new .fmt-bar button.fb-ib.on{background:#cdb9fa!important;color:#2e1065!important}
 html body .pn-box[data-pn]:not([data-pn^="crew:"]):not([data-pn^="shoot:"]) .vv-cm-new .fmt-bar{background:#d9e8fd}
 html body .pn-box[data-pn]:not([data-pn^="crew:"]):not([data-pn^="shoot:"]) .vv-cm-new .fmt-bar button.fb-ib.on{background:#b9d3fb!important;color:#041e49!important}
+/* asztali idővonal: ha kifér a képernyőre, az oldal nem görgethető (csak az idővonal) – nem csúszhat fel, alatta nem látszik üres sáv */
+html.tl-lock,html.tl-lock body{overflow-y:hidden!important;overscroll-behavior-y:none!important}

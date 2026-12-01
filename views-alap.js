@@ -682,12 +682,17 @@ window.addEventListener('resize',()=>{try{payFit();}catch(e){}try{payHFit();}cat
    akkor is, ha kevés a sor – a CSS-es kitöltés (flex) mellett pixelre is beállítjuk, mert egyes böngészőkben / állapotokban a keret
    csak a 420 px-es alapméretig nőtt (Ervin, 2026-12-01: „miért nem megy a képernyő aljáig a táblázat?”). Telefonon a dokkolt nézet kezeli. */
 function tlHFit(){const w=document.querySelector('#view .tl-wrap:not(.dock-wrap)'),t=w&&w.querySelector(':scope>.tl');
-  if(!w||!t||document.body.classList.contains('pay-dock')){if(w&&!w.classList.contains('dock-wrap')){w.style.removeProperty('height');w.style.removeProperty('max-height');}return;}
+  const de=document.documentElement;
+  if(!w||!t||document.body.classList.contains('pay-dock')){de.classList.remove('tl-lock');if(w&&!w.classList.contains('dock-wrap')){w.style.removeProperty('height');w.style.removeProperty('max-height');}return;}
   const vh=(window.visualViewport&&visualViewport.height)||innerHeight,top=w.getBoundingClientRect().top+window.scrollY,h=Math.max(320,Math.floor(vh-top-2));
+  /* ha az idővonal kifér, az oldal maga nem görgethető: különben egy felugró ablak (pl. a videótábla, az instrukciók összecsukásakor) vagy egy
+     görgetés lefelé tolta az oldalt, és alul üres, szürke sáv látszott (Ervin, 2026-12-01). Alacsony ablakban marad a görgetés. */
+  const fits=vh-top-2>=320;de.classList.toggle('tl-lock',fits);if(fits&&window.scrollY)window.scrollTo(window.scrollX,0);
   w.style.setProperty('height',h+'px','important');w.style.setProperty('max-height',h+'px','important');w.style.setProperty('flex','0 0 auto','important');
   t.style.setProperty('min-height',w.clientHeight+'px','important');   /* a kitöltő sor (tl-fill) a maradék helyet foglalja el – rácsvonalakkal */
   if(!w._tlRo&&window.ResizeObserver){const tb=document.querySelector('.topbar'),bar=w.previousElementSibling;w._tlRo=new ResizeObserver(()=>{if(!w.isConnected){w._tlRo.disconnect();return;}requestAnimationFrame(()=>{try{tlHFit();}catch(e){}});});[tb,bar].forEach(x=>{if(x)w._tlRo.observe(x);});}}
-if(window.visualViewport)visualViewport.addEventListener('resize',()=>{try{tlHFit();}catch(e){}});   /* forgatáskor újraszámol */
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{try{tlHFit();}catch(e){}});
+window.addEventListener('scroll',()=>{if(window.scrollY&&document.documentElement.classList.contains('tl-lock')&&document.querySelector('#view .tl-wrap:not(.dock-wrap)'))window.scrollTo(window.scrollX,0);},{passive:true});   /* forgatáskor újraszámol */
 /* Asztali gép: a Fizetések tábla kerete pontosan a képernyő aljáig ér, így csak a tábla görget – az oldal nem húzható le, nem rugózik */
 function payHFit(){const de=document.documentElement,w=document.querySelector('#view .pay-wrap:not(.dock-wrap)'),on=!!w&&matchMedia('(min-width:701px)').matches&&!matchMedia('(orientation:landscape) and (max-height:560px)').matches;
   de.classList.toggle('pay-lock',on);if(!on){if(w)w.style.removeProperty('max-height');return;}
