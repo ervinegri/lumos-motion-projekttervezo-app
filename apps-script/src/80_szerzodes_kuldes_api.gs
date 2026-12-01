@@ -586,6 +586,9 @@ function rpcInner_(token, name, arg) {
     case 'vidShareFiles': return vidShareFiles_(u, arg);   // a csatolt fájlok megosztása a projekt vágójával (önjavító)
     case 'postNotes': return postNotes_(u, arg);
     case 'postNoteAct': return postNoteAct_(u, arg);
+    case 'pnUpStart': return pnUpStart_(u, arg);   // dokumentum csatolása az instrukcióhoz (stáb / utómunka)
+    case 'pnUpChunk': return pnUpChunk_(u, arg);
+    case 'pnUpDone': return pnUpDone_(u, arg);
     case 'videoCommentDel': return videoCommentDel_(u, arg);
     case 'videoCmDone': return videoCmDone_(u, arg);
     case 'myNotify': return myNotify_(u, arg);

@@ -4629,3 +4629,11 @@ html body .pc-panel .pc-err{color:#8a1f12}
 html.dark body .pcup-ok{background:#16301f;color:#9fe0b4}
 html.dark body .pcup-err{background:#3a1713;border-color:#6b2a22;color:#f6b4aa}
 html.pc-cb body{visibility:hidden}
+
+/* instrukció: csatolt dokumentumok (Ervin, 2026-12-01) */
+.pn-att{margin-top:6px}
+.pn-new.pn-drop .vv-att-btn{border:2px dashed #2f6fdf!important;background:#eaf2fe!important;color:#1f5fc9!important;box-shadow:0 0 0 4px rgba(47,111,223,.14);padding:9px 16px!important}
+.pn-new.pn-drop .vv-att-btn::after{content:' – engedd el, és csatoljuk'!important;opacity:1}
+.pn-files{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.pn-file{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border:1px solid var(--line,#d5dbe3);border-radius:999px;background:#fff;font-size:13px;text-decoration:none;color:#1f3b5c}
+.pn-file:hover{background:#f3f7fe;border-color:#b9cbe8}

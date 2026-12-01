@@ -1,5 +1,6 @@
 {"_megjegyzes":"Újdonságok a nem ügyvezető felhasználóknak (szakemberek, termelési vezető, értékesítők) – csak nagyobb fejlesztések, pénzügyi és értékesítési tételek NÉLKÜL. Új tétel a lista elejére, egyedi id-vel.",
 "items":[
+    {"id":"instrukcio-dokumentum","at":"2026-12-01","msg":"📎 Az instrukciókhoz dokumentumok is tartozhatnak (pl. menetrend, térkép PDF-ben): az instrukció alatt egy kattintással megnyithatod őket, és az értesítő e-mailben is benne vannak."},
     {"id":"video-csatolas-gyorsabb","at":"2026-12-01","msg":"📎 Videó-hozzászólás: a fájlcsatolás gyorsabban indul, több fájl egyszerre töltődik, és látszik, hány másodperce tart egy lépés. Behúzáskor már csak a „Fájl csatolása” gomb jelez, a gombok pedig egy sorban vannak – telefonon is."},
     {"id":"foglalt-lakat-javitas","at":"2026-12-01","msg":"🔒 Foglalt napok: a lakattal kijelölt napok most már mind megmaradnak (akkor is, ha gyorsan, sok napot jelölsz egymás után), az idővonalon pedig a foglalt nap egész oszlopa satírozva látszik, üres napon is."},
     {"id":"szabadsag","at":"2026-11-30","msg":"🚫 „Mikor vagyok foglalt”: a Beosztásaim fölött (vagy a Naptárban) beírhatod – szabadság, más munka, bármi –, mely napokon vagy foglalt – így ezekre a napokra nem osztanak be."},

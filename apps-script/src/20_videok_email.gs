@@ -1510,12 +1510,14 @@ function postNoteAct_(u, a) {
   a = a || {}; const kind = a.kind === 'crew' ? 'crew' : 'post', LBL = kind === 'crew' ? 'stáb' : 'utómunka', pid = str_(a.projectId, 64), act = String(a.act || ''), t = str_(a.text, act === 'add' ? 12000 : 1000).trim();
   const plain = v => String(v || '').replace(/<\s*br\s*\/?>/gi, '\n').replace(/<\/(p|div|li|h\d)>/gi, '\n').replace(/<li[^>]*>/gi, '• ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/\n{3,}/g, '\n\n').trim();   // a formázott instrukció az e-mailben szövegként
   const x = pnCan_(u, pid, act === 'add' || act === 'del' ? 'lead' : 'any', kind);
+  const files = act === 'add' ? pnFilesCheck_(u, pid, kind, a.files) : [];   // csatolt dokumentumok: csak a projekt saját anyag-mappájába feltöltött fájl
+  if (files.length) { try { vupShare_(files.map(f => f.id), x.crew.map(c => String(c.email || '').trim().toLowerCase()).filter(e => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)).slice(0, 25)); } catch (e) { Logger.log('Instrukció-megosztás: ' + e); } }   // csak az adott projekt stábja kap (csendes) megtekintési jogot
   let note = null;
   withLock_(() => {
     const l = pnLoad_(pid, kind);
-    if (act === 'add') { if (plain(t).length < 2) throw new Error('Írd be az instrukciót.');
+    if (act === 'add') { if (plain(t).length < 2 && !files.length) throw new Error('Írd be az instrukciót.');
       { const dup = l.find(n => n.by === u.name && n.t === t && String(n.at) >= Utilities.formatDate(new Date(Date.now() - 600000), SHEET_TZ, 'yyyy-MM-dd HH:mm:ss')); if (dup) { note = dup; a.notify = false; return; } }   /* ugyanaz a bejegyzés másodszor (dupla koppintás / hálózati újrapróbálás): nem kerül be újra, levél sem megy ki kétszer */
-      note = { id: Utilities.getUuid().slice(0, 8), at: now_(), by: u.name, t: t, done: null, cm: [] }; l.unshift(note); }
+      note = { id: Utilities.getUuid().slice(0, 8), at: now_(), by: u.name, t: t, done: null, cm: [] }; if (files.length) note.files = files; l.unshift(note); }
     else { note = l.find(n => n.id === str_(a.id, 20)); if (!note) throw new Error('A bejegyzés nem található.');
       if (act === 'comment') { if (t.length < 1) throw new Error('Írj valamit.'); { const lc = (note.cm || [])[(note.cm || []).length - 1]; if (lc && lc.by === u.name && lc.t === t && String(lc.at) >= Utilities.formatDate(new Date(Date.now() - 600000), SHEET_TZ, 'yyyy-MM-dd HH:mm:ss')) { a.__dup = 1; return; } } note.cm = (note.cm || []).concat([{ at: now_(), by: u.name, t: t }]).slice(-30); }
       else if (act === 'done') note.done = a.done ? { by: u.name, at: now_() } : null;
@@ -1532,12 +1534,55 @@ function postNoteAct_(u, a) {
     to = to.filter((m, i) => m && /@/.test(m) && m.toLowerCase() !== me && to.indexOf(m) === i);
     if (to.length) {
       const head = act === 'add' ? u.name + ' új ' + LBL + '-instrukciót írt' : u.name + ' hozzászólt egy ' + LBL + '-instrukcióhoz', tt = act === 'add' ? plain(t) : t, nt = plain(note.t), body = act === 'add' ? tt : tt + '\n\n(Az instrukció: ' + nt + ')';
-      gmailSend_(to.join(','), (act === 'add' ? (kind === 'crew' ? 'Stáb-instrukció: ' : 'Utómunka-instrukció: ') : 'Hozzászólás az instrukcióhoz: ') + pn, head + '\n\n' + body + '\n\n' + url,   /* a projekt neve a tárgyban van – a levélben nem ismételjük */
-        mailOptsFor_(u, '<p><b>' + escapeHtml_(head) + '</b></p><p style="padding:10px 12px;background:#fff7e0;border-left:4px solid #e0a800">' + mdMail_(tt) + '</p>' + (act === 'comment' ? '<p style="color:#666;font-size:13px">Az instrukció: ' + mdMail_(nt) + '</p>' : '') + '<p><a href="' + escapeHtml_(url) + '">A projekt megnyitása</a></p>'));
+      const F = act === 'add' ? (note.files || []) : [], ft = F.length ? '\n\nCsatolt dokumentumok:\n' + F.map(f => '• ' + f.name + ' (' + f.size + '): ' + f.url).join('\n') : '', fh = F.length ? '<p style="margin:12px 0 4px"><b>Csatolt dokumentumok:</b></p><ul style="margin:0 0 12px;padding-left:18px">' + F.map(f => '<li>📎 <a href="' + escapeHtml_(f.url) + '">' + escapeHtml_(f.name) + '</a> <span style="color:#667788">(' + escapeHtml_(f.size) + ')</span></li>').join('') + '</ul>' : '';
+      gmailSend_(to.join(','), (act === 'add' ? (kind === 'crew' ? 'Stáb-instrukció: ' : 'Utómunka-instrukció: ') : 'Hozzászólás az instrukcióhoz: ') + pn, head + '\n\n' + body + ft + '\n\n' + url,   /* a projekt neve a tárgyban van – a levélben nem ismételjük */
+        mailOptsFor_(u, '<p><b>' + escapeHtml_(head) + '</b></p><p style="padding:10px 12px;background:#fff7e0;border-left:4px solid #e0a800">' + mdMail_(tt) + '</p>' + (act === 'comment' ? '<p style="color:#666;font-size:13px">Az instrukció: ' + mdMail_(nt) + '</p>' : '') + fh + '<p><a href="' + escapeHtml_(url) + '">A projekt megnyitása</a></p>'));
     }
   } catch (e) { Logger.log('Instrukció e-mail: ' + e); }
   logEvent_(u, kind === 'crew' ? 'Stáb-instrukció' : 'Utómunka-instrukció', x.p.name, { add: 'új', comment: 'hozzászólás', done: a.done ? 'kész' : 'visszavonva', del: 'törölve' }[act] || act);
   return pnOut_(u, x, pnLoad_(pid, kind));
+}
+
+/* ===== Dokumentumok csatolása az instrukcióhoz (Ervin, 2026-12-01: „lehessen dokumentumokat feltölteni”) =====
+   Ugyanaz a feltöltés, mint a videó hozzászólásánál: a böngésző közvetlenül a Drive-ba tölt (tartalék: darabolva az appon át).
+   Helye: a projekt Drive-mappája / „Stáb-anyagok” (stáb-instrukció) vagy „Utómunka-anyagok”. Csak a vezetők csatolhatnak; a fájlt a bejegyzés
+   mentésekor a projekt adott csapata (és csak az) kapja meg csendes megtekintési joggal. */
+const PN_SUB_ = kind => kind === 'crew' ? 'Stáb-anyagok' : 'Utómunka-anyagok';
+function pnUpStart_(u, a) {
+  a = a || {}; const kind = a.kind === 'crew' ? 'crew' : 'post', pid = str_(a.projectId, 64); pnCan_(u, pid, 'lead', kind);
+  const name = String(a.name || '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-').trim().slice(0, 150) || 'dokumentum', size = Math.round(Number(a.size) || 0);
+  if (CUP_BAD.test(name)) throw new Error('Ilyen típusú fájl (program, parancsfájl) nem tölthető fel. Ha mégis szükséges, csomagold ZIP-be.');
+  if (!(size > 0)) throw new Error('Üres fájl nem tölthető fel.'); if (size > CUP_MAX) throw new Error('A fájl legfeljebb 300 MB lehet. Nagyobb anyagot letöltési linkkel küldj.');
+  const C = CacheService.getScriptCache(), dk = 'vupN_' + u.id + '_' + today_(), n = Number(C.get(dk) || 0); if (n >= 150) throw new Error('Mára elérted a feltölthető fájlok számát.'); C.put(dk, String(n + 1), 21600);
+  const mime = /^[\w.+-]+\/[\w.+-]+$/.test(String(a.mime || '')) ? String(a.mime) : 'application/octet-stream';
+  const folder = upFolder_(u, pid, PN_SUB_(kind)), fname = uniqueName_(folder, name);
+  const og = upOrigin_(a.origin), meta = { name: fname, parents: [folder.getId()], mimeType: mime, description: u.name + ' csatolta az instrukcióhoz' };
+  let dErr = og ? '' : 'origin: ' + String(a.origin || '').slice(0, 80);
+  const dloc = og ? (() => { try { return upSession_(meta, mime, size, og); } catch (e) { dErr = String(e.message || e).slice(0, 200); return ''; } })() : '', loc = dloc ? '' : upSession_(meta, mime, size, '');
+  const id = Utilities.getUuid(); C.put('pup_' + id, JSON.stringify({ loc: loc, meta: meta, mime: mime, p: pid, kind: kind, name: fname, size: size, uid: u.id }), 21600);
+  return { upId: id, chunk: CUP_CHUNK, name: fname, direct: dloc, dErr: dErr };
+}
+function pnUpRec_(u, upId) { const raw = CacheService.getScriptCache().get('pup_' + str_(upId, 64)); if (!raw) throw new Error('A feltöltés lejárt – kérlek, kezdd újra.'); const r = JSON.parse(raw); if (r.uid !== u.id) throw new Error('Hibás feltöltés.'); return r; }
+function pnUpOut_(r, fid) { const mb = r.size / 1048576; return { done: true, fileId: fid, name: r.name, url: 'https://drive.google.com/file/d/' + fid + '/view', size: mb >= 1 ? (Math.round(mb * 10) / 10).toString().replace('.', ',') + ' MB' : Math.max(1, Math.round(r.size / 1024)) + ' KB' }; }
+function pnUpChunk_(u, a) {
+  a = a || {}; const upId = str_(a.upId, 64), r = pnUpRec_(u, upId);
+  const bytes = Utilities.base64Decode(String(a.b64 || '')), off = Math.round(Number(a.offset) || 0), end = off + bytes.length - 1;
+  if (!bytes.length || end >= r.size || (bytes.length !== CUP_CHUNK && end !== r.size - 1)) throw new Error('Hibás feltöltési darab.');
+  const res = UrlFetchApp.fetch(upLoc_(r, 'pup_' + upId), { method: 'put', contentType: 'application/octet-stream', payload: bytes, muteHttpExceptions: true, headers: { 'Content-Range': 'bytes ' + off + '-' + end + '/' + r.size } });
+  const code = res.getResponseCode();
+  if (code === 308) { const rg = String(res.getHeaders()['Range'] || res.getHeaders()['range'] || ''), m = /-(\d+)$/.exec(rg); return { next: m ? Number(m[1]) + 1 : end + 1 }; }
+  if (code !== 200 && code !== 201) throw new Error('A feltöltés megszakadt (' + code + ') – kérlek, próbáld újra.');
+  const f = JSON.parse(res.getContentText() || '{}'); CacheService.getScriptCache().remove('pup_' + upId); return pnUpOut_(r, f.id);
+}
+function pnUpDone_(u, a) { a = a || {}; const upId = str_(a.upId, 64), r = pnUpRec_(u, upId), fid = upVerify_(r, a.fileId); CacheService.getScriptCache().remove('pup_' + upId); return pnUpOut_(r, fid); }
+/* a bejegyzéshez csatolt fájlok ellenőrzése: legfeljebb 10, mindegyik a projekt adott anyag-mappájában van (más fájlt így nem lehet „csatolni”) */
+function pnFilesCheck_(u, pid, kind, L) {
+  if (!Array.isArray(L) || !L.length) return []; if (L.length > 10) throw new Error('Egy instrukcióhoz legfeljebb 10 dokumentum csatolható.');
+  const folderId = upFolder_(u, pid, PN_SUB_(kind)).getId();
+  return L.map(x => { const id = String(x && x.id || ''); if (!/^[\w-]{10,200}$/.test(id)) throw new Error('Hibás csatolmány.');
+    const f = DriveApp.getFileById(id), par = f.getParents(); let ok = false; while (par.hasNext()) if (par.next().getId() === folderId) { ok = true; break; }
+    if (!ok || f.isTrashed()) throw new Error('A csatolmány nem található – töltsd fel újra.');
+    const mb = f.getSize() / 1048576; return { id: id, name: String(f.getName()).slice(0, 150), url: 'https://drive.google.com/file/d/' + id + '/view', size: mb >= 1 ? (Math.round(mb * 10) / 10).toString().replace('.', ',') + ' MB' : Math.max(1, Math.round(f.getSize() / 1024)) + ' KB' }; });
 }
 
 /** Egyszeri pótlás: a nyitott projekteknél az előadásrögzítés utómunkái (előadások, összefoglaló, kivágások) is megjelennek a vágási táblán. */
