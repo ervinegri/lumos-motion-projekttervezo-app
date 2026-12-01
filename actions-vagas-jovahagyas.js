@@ -28,6 +28,7 @@ async function bdMove(pid,vid,st,extra,fb){const p=projById(pid);const v=p&&(p.v
   if(v.st==='leadva'&&(st==='vagas'||st==='modositas'||st==='vagasra')&&fb===undefined&&!extra&&!ro()){   /* jóváhagyásra várból vissza: az ügyfél más úton (telefon, e-mail) kért módosítást – beírható, mintha a jóváhagyó oldalon írta volna */
     confirmLayer('↩ Az ügyfél módosítást kér','<div style="margin:0 16px" data-pid="'+esc(pid)+'" data-vid="'+esc(vid)+'"><p class="hint" style="margin:0 0 8px">Írd le, mit kér az ügyfél (akár időkóddal, pl. [0:12]) – a vágó ezt kapja meg. Ha nem írsz semmit, megjegyzés nélkül kerül vissza.</p><textarea class="inp" maxlength="6000" id="m-cliFb2" rows="5" style="width:100%"></textarea></div>','Visszaküldés a vágónak',(bb,d)=>{const t=String(($('m-cliFb2')||{}).value||'').trim();if(d&&d.remove)d.remove();bdMove(pid,vid,st,null,t);});
     setTimeout(()=>{const x=$('m-cliFb2');if(x)x.focus();},50);return;}
+  if(['ellen','leadva','jovahagyva'].includes(st)&&!extra&&['vagasra','vagas','modositas'].includes(v.st)&&vfOf(p).ni){autoModal(pid,[vid]);return;}   /* belső jóváhagyás nélkül: rögtön az ügyfélhez (megerősítéssel) */
   if(st==='ellen'&&!extra){reviewModal(pid,vid);return;}
   if(st==='leadva'&&!extra){clientModal(pid,vid);return;}   /* az ügyfélhez kerül: ki kapja az e-mailt (vagy e-mail nélkül) */
   if(st==='jovahagyva'&&!extra&&v.st==='ellen'&&vfOf(p).nc&&!ro()&&(isAdmin()||(S.me&&S.me.role==='editor'))){autoModal(pid,[vid]);return;}   /* ügyfél-jóváhagyás nélkül: a jóváhagyással együtt ki is megy (vagy e-mail nélkül) */
@@ -91,7 +92,7 @@ const clFill=(t,o)=>fixArt(String(t||'').replace(/\{nev\}/g,o.nev||'').replace(/
 function clPrevGet(){const pid=window._clPid,vid=window._clVid,link=String(($('m-clLink')||{}).value||'').trim(),ids=window._clMulti||undefined,key=[pid,vid,link,(ids||[]).join(',')].join('|');
   if(window._clPrev&&window._clPrev.key===key)return window._clPrev.pr;const pr=call('clientPreview',{projectId:pid,id:vid,link,ids});window._clPrev={key,pr};pr.catch(()=>{if(window._clPrev&&window._clPrev.key===key)window._clPrev=null;});return pr;}
 function clPrevWarm(){clearTimeout(window._clPrevT);window._clPrevT=setTimeout(()=>{if($('m-clLink')||window._clVid)clPrevGet().catch(()=>{});},700);}
-function clientModal(pid,vid,multi){window._clPid=pid;window._clVid=vid;const p=projById(pid),v0=p&&(p.videos||[]).find(x=>x.id===vid);if(!v0)return;if(vfOf(p).nc&&!ro()&&(isAdmin()||(S.me&&S.me.role==='editor'))&&['ellen','vagas','vagasra','modositas'].includes(v0.st)){autoModal(pid,multi&&multi.length>1?multi:[vid]);return;}   /* ügyfél-jóváhagyás nélküli projekt: véglegesként megy */const MV=multi&&multi.length>1?multi.map(id=>(p.videos||[]).find(x=>x.id===id)).filter(Boolean):null;
+function clientModal(pid,vid,multi){window._clPid=pid;window._clVid=vid;const p=projById(pid),v0=p&&(p.videos||[]).find(x=>x.id===vid);if(!v0)return;if((vfOf(p).ni&&['vagas','vagasra','modositas'].includes(v0.st))||(vfOf(p).nc&&!ro()&&(isAdmin()||(S.me&&S.me.role==='editor'))&&['ellen','vagas','vagasra','modositas'].includes(v0.st))){autoModal(pid,multi&&multi.length>1?multi:[vid]);return;}   /* ügyfél-jóváhagyás nélküli projekt: véglegesként megy */const MV=multi&&multi.length>1?multi.map(id=>(p.videos||[]).find(x=>x.id===id)).filter(Boolean):null;
   if(MV&&MV.some(x=>!x.link)){toast('Minden videónak legyen linkje, mielőtt az ügyfélnek küldöd.',true);return;}
   const v=MV?Object.assign({},v0,{name:MV.map(x=>x.name).join('”, „')}):v0;window._clMulti=MV?MV.map(x=>x.id):null;if(!(isAdmin()||(S.me&&S.me.role==='editor'))||ro()){toast('Az ügyfélnek csak az ügyvezető vagy a termelési vezető küldheti el a videót.',true);return;}const lane=laneToUnder();window._clLane='';
   const CC=clientContacts(p),cl=clClient(p),first=huFirst(String((CC[0]&&CC[0].name)||p.contactName||'').replace(/\([^)]*\)/g,''))||'',o={nev:first,video:vShort(v.name),projekt:p.name||'',link:v.link||''};
@@ -204,8 +205,8 @@ function vfToModal(pid,nx){const p=projById(pid);if(!p)return;const F=vfOf(p),wa
       if(await vfSave(pid,want,to.join(', ')))closeModal();else if(btn){btn.disabled=false;btn.textContent=SL;}}});}
 ACT['vf-to']=b=>vfToModal(b.dataset.pid);
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.vf===undefined)return;const p=projById(t.dataset.pid);if(!p)return;const F=vfOf(p),nx={ni:F.ni,nc:F.nc};nx[t.dataset.vf]=t.checked;
-  if((nx.ni||nx.nc)&&!F.to){t.checked=!t.checked;vfToModal(p.id,nx);return;}   /* első bekapcsoláskor: kinek menjen */
-  t.disabled=true;vfSave(p.id,nx,F.to);});
+  let to=F.to;if((nx.ni||nx.nc)&&!to){const c0=clientContacts(p)[0];if(c0)to=c0.email;else{t.checked=!t.checked;vfToModal(p.id,nx);return;}}   /* a címzett magától a projekt kapcsolattartója (Ervin, 2026-12-01: ne kérdezzen); csak ha nincs elmentett cím, akkor kérdezünk */
+  t.disabled=true;vfSave(p.id,nx,to);});
 /* a kiküldés megerősítése: link (új verziónál kötelezően új), belső megjegyzés, és egy pipa, hogy ez a kész / végleges változat */
 function autoModal(pid,vids){const p=projById(pid);if(!p)return;const VS=vids.map(id=>(p.videos||[]).find(x=>x.id===id)).filter(Boolean);if(!VS.length)return;
   const F=vfOf(p),v=VS[0],multi=VS.length>1,mgr=!ro()&&(isAdmin()||(S.me&&S.me.role==='editor')),pre=v.st!=='ellen',fin=pre?F.nc:true,foto=!multi&&v.k==='foto';

@@ -433,6 +433,7 @@ const vfOf=p=>{let o=p&&p.vidFlow;if(typeof o==='string'){try{o=JSON.parse(o||'{
 function bdAllowed(p,v,to){if(v&&(v.pq==='wait'||v.pq==='sent'))return false;   /* fizetős javítás: az árajánlat elfogadásáig zárolva */if(!p||!v||p.status==='atadva'||p.status==='lemondva'||v.st==='jovahagyva')return false;if(v.st==='vagasra'&&typeof rawWait==='function'&&rawWait(p,v))return false;
   const mgr=!ro()&&(isAdmin()||(S.me&&S.me.role==='editor')),me=ro()?boardMe():String(S.me&&S.me.crewId||''),ow=vidOwner(p,v),mine=!ow||(!!me&&ow===me);
   if(['vagasra','vagas','modositas'].includes(v.st)&&to==='leadva'&&mgr&&!!me&&ow===me)return true;   /* a saját utómunkáját az ügyvezető / termelési vezető belső ellenőrzés nélkül, egyenesen az ügyfélnek adhatja */
+  if(['vagasra','vagas','modositas'].includes(v.st)&&vfOf(p).ni&&(to==='leadva'||(to==='jovahagyva'&&vfOf(p).nc))&&mine)return true;   /* belső jóváhagyás nélkül: a vágó egyenesen az ügyfélnek adja (a kiküldő ablak rákérdez) */
   if(BD_PRE.includes(v.st)&&BD_PRE.includes(to)){if(!mine)return false;if(mgr)return true;
     if(to==='vagasra')return v.st==='vagas';return ['vagas','ellen'].includes(to)&&!(v.st==='ellen'&&to!=='ellen');}
   if(v.st==='ellen')return mgr&&['leadva','jovahagyva'].includes(to);
@@ -465,10 +466,10 @@ function boardCards(only){const me=boardMe(),f=S.boardCut||'';const out=[];   //
 /* „Utómunkára vár” kártya a vágónál: nem nyílik meg ablak, csak ez a hint jelenik meg a kártyán (Ervin, 2026-12-01) */
 const BD_START_HINT=drag=>'✂️ A kezdéshez húzd át az „Utómunka alatt” oszlopba'+(drag?' (vagy nyomd meg a → gombot)':'')+'.';
 function boardLanes(cards,opt){opt=opt||{};const mgr=!ro()&&(isAdmin()||(S.me&&S.me.role==='editor')),T=todayISO();
-  const showMod=cards.some(c=>c.v.st==='modositas'),COLS=BOARD_COLS.filter(([k])=>k!=='modositas'||showMod).concat(mgr?[['ertekeles','⭐ Értékelés']]:[]);   /* az értékelés oszlop: projektenként egy kártya, ha minden videó jóváhagyva – a kérést kézzel küldjük */
+  const showMod=cards.some(c=>c.v.st==='modositas'),allF=f=>cards.length>0&&cards.every(c=>vfOf(c.p)[f]),noCol={ellen:allF('ni')&&!cards.some(c=>c.v.st==='ellen'),leadva:allF('nc')&&!cards.some(c=>c.v.st==='leadva')},COLS=BOARD_COLS.filter(([k])=>(k!=='modositas'||showMod)&&!noCol[k]).concat(mgr?[['ertekeles','⭐ Értékelés']]:[]);   /* az értékelés oszlop: projektenként egy kártya, ha minden videó jóváhagyva – a kérést kézzel küldjük */
   const canMove=(c,to)=>bdAllowed(c.p,c.v,to);   // a vágó csak „Utómunka alatt” és „Belső ellenőrzés” oszlopba húzhat; az ügyfél-jóváhagyásba csak ügyvezető / termelési vezető
-  const nextOf=st=>({modositas:'vagas',vagasra:'vagas',vagas:'ellen',ellen:mgr?'leadva':''})[st]||'';
-  const card=c=>{const nx=nextOf(c.v.st),nl=nx?(BOARD_COLS.find(x=>x[0]===nx)||[])[1]:'',drag=canMove(c,nx||c.v.st);
+  const nextOf=(st,p)=>{const F=vfOf(p);return ({modositas:'vagas',vagasra:'vagas',vagas:F.ni?(F.nc?'jovahagyva':'leadva'):'ellen',ellen:mgr?(F.nc?'jovahagyva':'leadva'):''})[st]||'';};   /* jóváhagyás nélküli projektnél a kihagyott oszlop helyett a következőbe */
+  const card=c=>{const nx=nextOf(c.v.st,c.p),nl=nx?(BOARD_COLS.find(x=>x[0]===nx)||[])[1]:'',drag=canMove(c,nx||c.v.st);
     const rw=c.v.st==='vagasra'?rawWait(c.p,c.v):'';
     if(c.v._new)return `<div class="bd-card bd-new st-vagasra" data-tip="Mentéskor jön létre"><div class="bd-t">${esc(vNameShort(c.v,c.p))}</div><div class="bd-m"><span class="bd-who">${esc('✂️ '+(nmShort((crewById(c.v.editor)||{}).name||'')||'Kiosztásra vár'))}</span><span class="bd-newtag">új · mentéskor</span></div></div>`;
     return `<div class="bd-card st-${esc(c.v.st)}${c.v.link?' has-link':''}${rw?' bd-wait':''}"${rw?` data-tip="${esc(rw)}"`:!mgr&&c.v.st==='vagasra'?` data-tip="${esc(BD_START_HINT(drag))}"`:''}${drag?' draggable="true"':''} data-action="vid-view" data-pid="${esc(c.p.id)}" data-vid="${esc(c.v.id)}" data-bd-pid="${esc(c.p.id)}" data-bd-vid="${esc(c.v.id)}" data-bd-st="${esc(c.v.st)}"><div class="bd-t"${c.v.k==='foto'?'':` title="${esc(c.v.name)}"`}>${prChip(c.p,c.v,mgr)}${esc(c.v.k==='foto'?'📷 Fotók utómunkája':vNameShort(c.v,c.p))}</div>${(()=>{const tg=revPill(c.v)+seenPill(c.v);return tg?`<div class="bd-tags">${tg}</div>`:'';})()}

@@ -292,7 +292,7 @@ function videoAuto_(u, a) {
   vs.forEach(v => {
     if (v.pq === 'wait' || v.pq === 'sent') throw new Error('„' + v.name + '”: ez a fizetős javítás árajánlatra vár – az árajánlat elfogadása előtt nem küldhető ki.');
     let f;
-    if (PRE.indexOf(v.st) >= 0) { if (!fl.ni) throw new Error('„' + v.name + '”: ennél a projektnél a videó előbb belső ellenőrzésre megy.'); f = fl.nc; }
+    if (PRE.indexOf(v.st) >= 0) { if (!fl.ni && !(mgr && fl.nc)) throw new Error('„' + v.name + '”: ennél a projektnél a videó előbb belső ellenőrzésre megy.'); f = fl.nc; }   // a vezető saját utómunkája belső ellenőrzés nélkül is mehet
     else if (v.st === 'ellen') { if (!mgr) throw new Error('FORBIDDEN: A belső ellenőrzésben lévő videót a vezető küldi tovább.'); if (!fl.nc) throw new Error('„' + v.name + '”: ennél a projektnél az ügyfél jóváhagyja a videót – a szokásos küldéssel menjen.'); f = true; }
     else throw new Error('„' + v.name + '” már az ügyfélnél van (vagy jóvá van hagyva).');
     if (fin !== null && fin !== f) throw new Error('A kijelölt videók más-más módon mennének ki – küldd őket külön.'); fin = f;
