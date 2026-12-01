@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "5d379e721e",
+"at": "2026-12-01T22:06:57Z",
+"msg": "Beállítások: a kollégák / info@ címéről történő közvetlen küldés utolsó hibája látható"
+},
+{
 "id": "16df133940",
 "at": "2026-12-01T22:03:45Z",
 "msg": "Belső feladó: a Beállításokban látszik, hogy az info@ postafiókjából megy-e a levél, vagy csak álnévként (és miért); a megbízás hibájának oka mentve"
@@ -140,16 +145,6 @@ const ITEMS = [
 "id": "2fdffadb68",
 "at": "2026-12-01T21:28:55Z",
 "msg": "Videóablak: alsó Bezárás gomb nélkül (× és Esc zár)"
-},
-{
-"id": "2fbb9e1713",
-"at": "2026-12-01T21:27:02Z",
-"msg": "Videóablak: hozzászólás küldése után nyitva marad"
-},
-{
-"id": "670c0787d2",
-"at": "2026-12-01T21:26:51Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
