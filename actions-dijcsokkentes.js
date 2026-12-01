@@ -14,10 +14,7 @@ function penModal(cid){
       <div class="field" id="m-penPctF" style="display:none"><label for="m-penPct">Mérték</label><select class="inp" id="m-penPct" name="pct" data-cmb="Mérték…">${[10,20,30,40,50].map(v=>`<option value="${v}">${v}%</option>`).join('')}</select></div>
       <div class="field" id="m-penAmtF" style="display:none"><label for="m-penAmt">Kártérítés összege (Ft)</label><input class="inp" id="m-penAmt" name="amount" inputmode="numeric" data-money="1" placeholder="pl. 50 000"></div>
       ${cds.length?`<div class="field" id="m-penDayF"><label for="m-penDay">Melyik napi munkájára?</label><select class="inp" id="m-penDay" name="day" data-cmb="Nap…">${cds.map(x=>`<option value="${x}">${esc(dayLbl(x))} – ${ftFmt(num(da[x]))}</option>`).join('')}<option value="">Teljes díj (minden nap) – ${ftFmt(fee)}</option></select></div>`:''}
-      <div class="field full"><div class="pen-cases" id="m-penCase" data-cid="${esc(cid)}" role="group" aria-label="Eset(ek)">${penCaseOpts('light','caseText',cid)}</div></div>
-      <div class="field full"><label for="m-penLink">Bizonyíték (link, nem kötelező)</label><input class="inp" id="m-penLink" name="link" type="url" placeholder="https://drive.google.com/…"></div>
-      <div class="field full">${penCopyBox('copyMe')}</div>
-      <div class="field full"><label for="m-penReason">A levél, amit ${esc(c?c.name:'a munkatárs')} kap <span class="muted" style="font-weight:600">– az indoklást (3.6. pont, kötelező) írd bele a levélbe</span></label>
+      <div class="field full">
         <div class="cl-prev-box pen-mbox"><div class="inv-h pe-head mail-head"><div><span>Feladó:</span> ${esc((S.me&&S.me.name)||'')} · Lumos Motion</div><div><span>Címzett:</span> ${c&&c.email?esc(c.name)+' &lt;'+esc(c.email)+'&gt;':'<b class="pen-nomail">nincs e-mail-címe – levél nem megy ki</b>'}</div><div><span>Tárgy:</span> Díjcsökkentés – ${esc(d.name||'')}</div></div>
           <div class="pen-mail"><div id="m-penMailTop"></div><div class="pen-mail-l">Indoklás:</div><div class="vv-cm-new pen-reason-ed"><textarea class="inp" id="m-penReason" name="reason" rows="4" maxlength="3000" aria-label="Indoklás" placeholder="Mi történt, mikor, milyen következménnyel…"></textarea></div><div id="m-penMailBot"></div></div></div></div>
     </div>`,{submitLabel:isAdmin()?'Kiróvás és e-mail küldése':'Javaslat küldése jóváhagyásra',submit:async fd=>{
@@ -46,7 +43,7 @@ function penMail(){const top=$('m-penMailTop'),bot=$('m-penMailBot'),k=$('m-penK
   bot.innerHTML='<br>Ha nem értesz egyet, a projekt oldalán a „Kifogásolom” gombbal írásban jelezheted: <a href="#" onclick="return false">'+esc(url)+'</a><br><br>Üdvözlettel:<br>Lumos Motion';}
 document.addEventListener('input',e=>{const id=e.target.id;if(id==='m-penAmt'||id==='m-penLink')penMail();else if(e.target.name==='caseText'&&e.target.closest('#m-penCase'))penMail();});
 document.addEventListener('change',e=>{if(e.target.name==='caseText'&&e.target.closest&&e.target.closest('#m-penCase'))penMail();});
-document.addEventListener('change',e=>{if(e.target.id==='m-penKind'){$('m-penCase').innerHTML=penCaseOpts(e.target.value,'caseText',$('m-penCase').dataset.cid);penCalc();}else if(e.target.id==='m-penPct'||e.target.id==='m-penDay')penCalc();});
+document.addEventListener('change',e=>{if(e.target.id==='m-penKind'){penCalc();}else if(e.target.id==='m-penPct'||e.target.id==='m-penDay')penCalc();});
 function penObjectModal(pid,id){
   openModal('Kifogás a díjcsökkentés ellen',`<p class="hint" style="margin:0 0 10px">Írd le, miért nem értesz egyet. Az ügyvezető e-mailben értesítést kap, és megvizsgálja.</p><div class="fields"><div class="field full"><label for="m-objText">Kifogás</label><textarea class="inp" id="m-objText" name="text" rows="5" maxlength="3000"></textarea></div></div>`,
     {submitLabel:'Kifogás elküldése',submit:async fd=>{const text=String(fd.get('text')||'').trim();if(text.length<5){toast('Írd le röviden a kifogásodat.',true);return;}
