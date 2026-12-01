@@ -187,7 +187,7 @@ function myFeePanel(p){
     <div class="kv"><span>Eredeti díj</span><b>${ftFmt(a)} nettó</b></div>${d?`<div class="kv"><span>Díjcsökkentés${pens.some(x=>x.day)?'':` (${penPct(p,cid)}%)`}</span><b class="bad-txt">−${ftFmt(d)}</b></div>`:''}
     <div class="kv"><span>Kifizetendő</span><b class="my-fee-amt">${ftFmt(a-d)} <span class="fee-net">nettó</span></b></div>${dmg?`<div class="kv"><span>Kártérítési követelés</span><b class="bad-txt">${ftFmt(dmg)}</b></div>`:''}
     ${pens.map(x=>{const k=PEN_KINDS[x.kind]||{};return `<div class="pen-row approved"><div class="pen-main"><b>${esc(k.label||'')}</b>${x.kind==='damage'?' · '+ftFmt(x.amount):' · '+num(x.pct)+'%'+(x.day?' a '+esc(dayLbl(x.day))+' napi díjból':'')} <span class="muted">(szerződés ${esc(k.ref||'')} pont)</span>
-      ${x.caseText?`<div class="pen-case">${esc(x.caseText)}</div>`:''}<div class="pen-reason">${esc(x.reason)}</div>${x.link?`<a class="linkbtn" href="${esc(x.link)}" target="_blank" rel="noopener">Bizonyíték ↗</a>`:''}
+      ${x.caseText?`<div class="pen-case">${esc(x.caseText)}</div>`:''}<div class="pen-reason">${penRich(x.reason)}</div>${x.link?`<a class="linkbtn" href="${esc(x.link)}" target="_blank" rel="noopener">Bizonyíték ↗</a>`:''}
       ${x.objection?`<div class="pen-obj"><b>Kifogásod</b> (${esc(x.objection.at)}): ${esc(x.objection.text)}</div>`:`<button class="btn outline small" type="button" data-action="pen-object" data-pid="${esc(p.id)}" data-id="${esc(x.id)}" style="margin-top:8px">Kifogásolom</button>`}</div></div>`;}).join('')}</div>`;
 }
 function penCellNote(p,f,dd,first){   // dd: napi táblázat (több napos projekt) – a napra szabott levonás ott jelenik meg
@@ -204,7 +204,7 @@ function penCellNote(p,f,dd,first){   // dd: napi táblázat (több napos projek
 /* A díjcsökkentés részletei a súgóban (a piros összeg fölé víve) */
 function penTipText(x){const k=PEN_KINDS[x.kind]||{};
   return [`${k.label||'Díjcsökkentés'}${x.kind==='damage'?' · '+ftFmt(x.amount):' · '+num(x.pct)+'%'}${x.day?' · '+dayLbl(x.day)+' napi díjából':''}${k.ref?' (szerződés '+k.ref+' pont)':''}`,
-    x.caseText?'Eset: '+x.caseText:'',x.reason?'Indoklás: '+x.reason:'',`Kirótta: ${x.by||''}${x.at?' · '+x.at:''}${x.status==='approved'&&x.decidedBy&&x.decidedBy!==x.by?' · jóváhagyta: '+x.decidedBy:''}`].filter(Boolean).join('\n');}
+    x.caseText?'Eset: '+x.caseText:'',x.reason?'Indoklás: '+penPlain(x.reason):'',`Kirótta: ${x.by||''}${x.at?' · '+x.at:''}${x.status==='approved'&&x.decidedBy&&x.decidedBy!==x.by?' · jóváhagyta: '+x.decidedBy:''}`].filter(Boolean).join('\n');}
 /* Díjcsökkentések listája a pénzügyi panel alján (vezetőknek) */
 /* Ügyvezető: a levonás áthelyezhető másik napra (több napos projektnél). */
 function penDaySelect(p,x){
@@ -217,7 +217,7 @@ function penPanel(p){
   return `<div class="pen-panel"><h4 class="sub-h">🚨 Díjcsökkentések</h4>${list.map(x=>{const k=PEN_KINDS[x.kind]||{},c=crewById(x.crewId),amt=penAmt(p,x);
     const pill=x.status==='approved'?'<span class="statuspill p-bad">Jóváhagyva</span>':x.status==='rejected'?'<span class="statuspill">Elutasítva</span>':'<span class="statuspill p-warn">Jóváhagyásra vár</span>';
     return `<div class="pen-row ${x.status}"><div class="pen-main"><b>${esc(c?c.name:(S.crewNames||{})[x.crewId]||'Munkatárs')}</b> · ${esc(k.label||'')}${x.kind==='damage'?'':` <b>${num(x.pct)}%</b>`}${x.day?' · '+esc(dayLbl(x.day))+' napi díjából':''} · ${x.kind==='damage'?'kártérítés':'levonás'}: <b>${ftFmt(amt)}</b> ${pill}
-      ${x.caseText?`<div class="pen-case">${esc(x.caseText)}</div>`:''}<div class="pen-reason">${esc(x.reason)}</div>
+      ${x.caseText?`<div class="pen-case">${esc(x.caseText)}</div>`:''}<div class="pen-reason">${penRich(x.reason)}</div>
       ${x.link?`<a class="linkbtn" href="${esc(x.link)}" target="_blank" rel="noopener">Bizonyíték ↗</a>`:''}
       <div class="ser">Kirótta: ${esc(x.by)} · ${esc(x.at)}${x.decidedAt&&x.status!=='pending'?` · ${x.status==='approved'?'jóváhagyta':'elutasította'}: ${esc(x.decidedBy)}${x.decisionNote?' – '+esc(x.decisionNote):''}`:''}</div>
       ${x.objection?`<div class="pen-obj"><b>Kifogás</b> (${esc(x.objection.at)}): ${esc(x.objection.text)}</div>`:''}</div>

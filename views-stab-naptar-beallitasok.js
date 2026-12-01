@@ -9,7 +9,7 @@ function penStrikeNote(cid){   // az elmúlt 12 hónap összes jóváhagyott hib
   if(!all.length)return '';const n=penStrikes(cid),by={};all.forEach(({x})=>{by[x.kind]=(by[x.kind]||0)+1;});
   const ORD=['critical','severe','unfit','prestige','light','damage'],SH={critical:'kritikus',severe:'súlyos',unfit:'alkalmatlan állapot',prestige:'presztízsveszteség',light:'enyhe',damage:'kártérítés'};
   const parts=ORD.filter(k=>by[k]).map(k=>by[k]+' '+SH[k]);
-  const tip=all.sort((a,b)=>String(b.x.at).localeCompare(String(a.x.at))).map(({p,x})=>`${fmtShort(pr(p)?pr(p).start:String(x.at).slice(0,10))} · ${p.name||''} – ${(PEN_KINDS[x.kind]||{}).label||''}${x.kind==='damage'?' '+ftFmt(x.amount):' '+num(x.pct)+'%'}${x.reason?': '+String(x.reason).replace(/\s+/g,' ').slice(0,90):''}`).join('\n');
+  const tip=all.sort((a,b)=>String(b.x.at).localeCompare(String(a.x.at))).map(({p,x})=>`${fmtShort(pr(p)?pr(p).start:String(x.at).slice(0,10))} · ${p.name||''} – ${(PEN_KINDS[x.kind]||{}).label||''}${x.kind==='damage'?' '+ftFmt(x.amount):' '+num(x.pct)+'%'}${x.reason?': '+penPlain(x.reason).replace(/\s+/g,' ').slice(0,90):''}`).join('\n');
   return `<p class="pen-strike${n>=3?' bad':''}" data-tip="${esc(tip)}" tabindex="0">⚠️ ${all.length} hiba az elmúlt 12 hónapban: ${parts.join(', ')}${n>=3?' – a szerződés 3.7. pontja szerint (3 súlyos/kritikus hiba) azonnali hatályú felmondásra van jogotok.':''}</p>`;}
 /* Értékesítő a stábban: akinek értékesítői fiókja van, vagy csak értékesítői (és ajánlói) szerepe */
 const isExtraCrew=c=>(c.roles||[]).some(r=>r==='Szereplő'||r==='Statiszta')&&(c.roles||[]).every(r=>r==='Szereplő'||r==='Statiszta');   /* statiszta / modell: külön alfül */

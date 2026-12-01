@@ -626,6 +626,9 @@ function phoneField(o){
 }
 
 /* ===== Díjcsökkentés (megbízási szerződés minőségi melléklete) ===== */
+/* Az indoklás formázott (rte-jelölések: **félkövér**, _dőlt_, [u]…): listában formázva, buborékban / sima szövegben jelölések nélkül */
+function penPlain(t){return String(t||'').replace(/\[(\/?(u|s|color|font|size)(=[^\]]*)?|center|right|justify|indent=\d)\]/g,'').replace(/\*\*(?=\S)([\s\S]*?\S)\*\*/g,'$1').replace(/(^|[^\w])_(?=\S)([^_\n]*?\S)_(?!\w)/g,'$1$2');}
+function penRich(t){return typeof rteHtml==='function'?rteHtml(String(t||'')):esc(String(t||'')).replace(/\n/g,'<br>');}
 const PEN_KINDS={
   /* esetek: [szöveg, területek] – a szerződés 10.2–10.4. pontjainak „különösen” felsorolása + forgatási példák; az ablak csak az illető munkájához illőket mutatja (penScopes) */
   light:{label:'Enyhe szakmai hiba',pct:10,ref:'3.1.',cases:[

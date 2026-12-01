@@ -279,17 +279,18 @@ function penAmount_(p, x) {
   }
   return Math.round(base * x.pct / 100);
 }
+function penPlain_(t) { return bbStrip(t).replace(/\*\*(?=\S)([\s\S]*?\S)\*\*/g, '$1').replace(/(^|[^\w])_(?=\S)([^_\n]*?\S)_(?!\w)/g, '$1$2'); }
 function penMailCrew_(u, p, x) {
   try {
     const c = readAll_('crew').find(r => r.id === x.crewId); if (!c || !c.email) return false;
-    const k = PEN_KINDS_[x.kind], amt = penAmount_(p, x), url = projLink_(p);
+    const k = PEN_KINDS_[x.kind], amt = penAmount_(p, x), url = projLink_(p), RS = '\u0000INDOKLAS';   // az indoklás formázott (rte-jelölések): HTML-ben mdMail_, szövegben jelölések nélkül
     const lines = ['Kedves ' + c.name + '!', '', 'A(z) „' + p.name + '” projekten (' + (fmtHuDate_(p.date) || p.date || '') + ') a megbízási szerződés minőségi mellékletének ' + k.ref + ' pontja alapján díjcsökkentés történt.', '',
       'Kategória: ' + k.label + (x.kind === 'damage' ? '' : ' (' + x.pct + '%' + (x.day ? ', a ' + (fmtHuDate_(x.day) || x.day) + ' napi díjból' : '') + ')'), x.kind === 'damage' ? 'Kártérítés összege: ' + amt.toLocaleString('hu-HU') + ' Ft' : 'Levont összeg: ' + amt.toLocaleString('hu-HU') + ' Ft',
-      x.caseText ? 'Eset: ' + x.caseText : '', '', 'Indoklás:', x.reason, '',
+      x.caseText ? 'Eset: ' + x.caseText : '', x.link ? 'Bizonyíték: ' + x.link : '', '', 'Indoklás:', RS, '',
       'Ha nem értesz egyet, a projekt oldalán a „Kifogásolom” gombbal írásban jelezheted: ' + url, '', 'Üdvözlettel:', 'Lumos Motion'].filter((l, i, a) => l !== '' || a[i - 1] !== '');
-    const html = lines.map(l => escapeHtml_(l).replace(/\n/g, '<br>')).join('<br>');   // az indoklás tördelése is megmarad
+    const html = lines.map(l => l === RS ? mdMail_(x.reason) : escapeHtml_(l).replace(/\n/g, '<br>')).join('<br>');   // az indoklás formázása és tördelése is megmarad
     const opts = mailOptsFor_(u, html), cc = penCopyList_(u, x, c.email); if (cc.length) opts.cc = cc.join(',');
-    return gmailSend_(c.email, 'Díjcsökkentés – ' + p.name, lines.join('\n'), opts, 'penalty');
+    return gmailSend_(c.email, 'Díjcsökkentés – ' + p.name, lines.map(l => l === RS ? penPlain_(x.reason) : l).join('\n'), opts, 'penalty');
   } catch (e) { Logger.log('Díjcsökkentés e-mail hiba: ' + e); return false; }
 }
 /* Díjcsökkentés másolata: ha az ügyvezető küldi, a termelési vezető kapja, és fordítva; kérésre a kiróvó is */
@@ -327,7 +328,7 @@ function addPenalty_(u, a) {
   logEvent_(u, 'Díjcsökkentés ' + (x.status === 'approved' ? 'kiróva' : 'javasolva'), r.p.name, crewName + ' · ' + k.label + (pct ? ' ' + pct + '%' : ' ' + amount + ' Ft'));
   let mailed = false;
   if (x.status === 'approved') mailed = penMailCrew_(u, r.p, x);
-  else penMailAdmins_(u, 'Jóváhagyásra vár: díjcsökkentés – ' + r.p.name, u.name + ' díjcsökkentést javasolt.\n\nProjekt: ' + r.p.name + '\nSzakember: ' + crewName + '\nKategória: ' + k.label + (pct ? ' (' + pct + '%)' : ' (' + amount + ' Ft)') + '\nIndoklás: ' + reason + '\n\nJóváhagyás az appban: ' + projLink_(r.p));
+  else penMailAdmins_(u, 'Jóváhagyásra vár: díjcsökkentés – ' + r.p.name, u.name + ' díjcsökkentést javasolt.\n\nProjekt: ' + r.p.name + '\nSzakember: ' + crewName + '\nKategória: ' + k.label + (pct ? ' (' + pct + '%)' : ' (' + amount + ' Ft)') + '\nIndoklás: ' + penPlain_(reason) + '\n\nJóváhagyás az appban: ' + projLink_(r.p));
   return { penalties: r.list, mailed: mailed };
 }
 function decidePenalty_(u, a) {
@@ -430,7 +431,7 @@ function payStatementBuild_(u, a) {
   const li = (l, v) => '<tr><td style="padding:3px 10px 3px 0;color:#667788;font-size:13px;white-space:nowrap;vertical-align:top">' + l + '</td><td style="padding:3px 0;font-size:13px">' + v + '</td></tr>';
   const penHtml = pens.map((x, i) => '<div style="border:1px solid #f0d0c8;background:#fff8f6;border-radius:8px;padding:10px 12px;margin:0 0 10px"><div style="font-size:14px;margin-bottom:4px"><b>' + (i + 1) + '. ' + e(x.project) + '</b> <span style="color:' + RED + ';white-space:nowrap"><b>' + pm(-x.amount) + '</b></span></div><table cellpadding="0" cellspacing="0">'
     + li('Kategória', e(x.kind + (x.pct ? ', ' + x.pct + '%' : '') + (x.ref ? ' (szerződés ' + x.ref + ' pont)' : ''))) + (x.day ? li('Érintett', e(x.day)) : '') + (x.caseText ? li('Eset', e(x.caseText)) : '')
-    + li('Indoklás', e(x.reason).replace(/\n/g, '<br>')) + (x.by ? li('', '<span style="color:#667788">' + e(x.by) + '</span>') : '') + '</table></div>').join('');
+    + li('Indoklás', mdMail_(x.reason)) + (x.by ? li('', '<span style="color:#667788">' + e(x.by) + '</span>') : '') + '</table></div>').join('');
   const adjHtml = adjs.map(x => '<div style="border:1px solid #d6dcf5;background:#f6f8ff;border-radius:8px;padding:10px 12px;margin:0 0 10px;font-size:13px"><div style="font-size:14px;margin-bottom:4px"><b>' + (x.amount < 0 ? 'Levonás' : 'Hozzáadás') + '</b> <span style="white-space:nowrap;color:' + (x.amount < 0 ? RED : GRN) + '"><b>' + pm(x.amount, true) + '</b></span></div>' + (x.note ? 'Megjegyzés: ' + e(x.note) + '<br>' : '') + (x.by ? '<span style="color:#667788">Rögzítette: ' + e(x.by) + '</span>' : '') + '</div>').join('');
   const inv = [['Vevő', '<b>' + PAY_COMPANY_.name + '</b>'], ['Adószám', PAY_COMPANY_.tax], ['Székhely', e(PAY_COMPANY_.seat)], ['Összeg', '<b>' + pm(total) + '</b>' + (vat ? ' · ÁFA (27%): ' + payMoney_(vatAmt) + ' · <b>bruttó: ' + payMoney_(total + vatAmt) + '</b>' : '')],
     ['Számla megjegyzése', '„' + (prevSum ? ymLbl(prev[0].m) + '–' + HU_MONTHS_[m - 1] : mLbl) + ' – ' + noteTxt + '”'], ['Teljesítés dátuma', '<b>' + y + '. ' + HU_MONTHS_[m - 1] + ' ' + new Date(Date.UTC(y, m, 0)).getUTCDate() + '.</b>'], ['Fizetési határidő', PAY_COMPANY_.payDays + ' nap'], ['Számla kiállításának határideje', '<b>' + nextLbl(PAY_COMPANY_.invoiceDay) + '</b>'], ['Hová küldd', '<a href="mailto:' + PAY_COMPANY_.finance + '">' + PAY_COMPANY_.finance + '</a>']]
@@ -448,7 +449,7 @@ function payStatementBuild_(u, a) {
     ].concat(sumLines.map(x => x[0] + ': ' + pm(x[1])), rent ? ['Irodabérleti és termelési vezetői díj: ' + pm(rent, true)] : [], rent ? ['Díjak összesen: ' + pm(gross)] : [],
     dedSum ? ['Díjcsökkentések (' + pens.length + ' tétel): ' + pm(-dedSum)] : [], adjs.map(x => '± Korrekció: ' + pm(x.amount, true) + (x.note ? ' – ' + x.note : '')), prev.map(x => 'Korábbi hónap, még ki nem számlázva: ' + ymLbl(x.m) + ': ' + pm(x.amt)), ['Kifizetendő összesen: ' + pm(total)].concat(vat ? ['ÁFA (27%): ' + payMoney_(vatAmt), 'Számla végösszege (bruttó): ' + payMoney_(total + vatAmt)] : [], ['', onlySales ? 'TÉTELEK' : 'PROJEKTEK']),
     rows.map(r => r.date + ' · ' + r.name + (r.roles ? ' (' + r.roles + ')' : '') + ': ' + pm(r.fee) + (r.ded ? ' − ' + pm(r.ded) + ' = ' + pm(r.fee - r.ded) : '')),
-    pens.length ? ['', 'DÍJCSÖKKENTÉSEK'] : [], pens.map((x, i) => (i + 1) + '. ' + x.project + ' – ' + pm(-x.amount) + '\n   ' + x.kind + (x.pct ? ', ' + x.pct + '%' : '') + (x.day ? '\n   Érintett: ' + x.day : '') + (x.caseText ? '\n   Eset: ' + x.caseText : '') + '\n   Indoklás: ' + x.reason + (x.by ? '\n   ' + x.by : '')),
+    pens.length ? ['', 'DÍJCSÖKKENTÉSEK'] : [], pens.map((x, i) => (i + 1) + '. ' + x.project + ' – ' + pm(-x.amount) + '\n   ' + x.kind + (x.pct ? ', ' + x.pct + '%' : '') + (x.day ? '\n   Érintett: ' + x.day : '') + (x.caseText ? '\n   Eset: ' + x.caseText : '') + '\n   Indoklás: ' + penPlain_(x.reason) + (x.by ? '\n   ' + x.by : '')),
     ['', 'SZÁMLÁZÁS', 'Vevő: ' + PAY_COMPANY_.name, 'Adószám: ' + PAY_COMPANY_.tax, 'Székhely: ' + PAY_COMPANY_.seat, 'Összeg: ' + pm(total) + (vat ? ' · ÁFA (27%): ' + payMoney_(vatAmt) + ' · bruttó: ' + payMoney_(total + vatAmt) : ''), 'Számla megjegyzése: „' + (prevSum ? ymLbl(prev[0].m) + '–' + HU_MONTHS_[m - 1] : mLbl) + ' – ' + noteTxt + '”', 'Teljesítés dátuma: ' + y + '. ' + HU_MONTHS_[m - 1] + ' ' + new Date(Date.UTC(y, m, 0)).getUTCDate() + '.',
       'Fizetési határidő: ' + PAY_COMPANY_.payDays + ' nap', 'Számla kiállításának határideje: ' + nextLbl(PAY_COMPANY_.invoiceDay), 'Hová küldd: ' + PAY_COMPANY_.finance, ''].concat(retained ? ['Bennhagyott egyenleged a korábbi hónapokból: ' + pm(retained) + '. Ha szeretnéd, ezt is kiszámlázhatod – akár ezzel a számlával együtt, akár később.', ''] : [], [
       (onlySales ? 'Az értékesítéseidet és a jutalékodat' : 'A projektjeidet') + ' a projekttervező applikációban is megnézheted: ' + url, '', 'Ha bármi eltérést találsz, kérlek, ' + nextIg(PAY_COMPANY_.replyDay) + ' válaszolj erre a levélre, hogy a számla kiállítása előtt javíthassuk.', '', sig ? sig.text : MAIL_SIGNATURE_TEXT]));
