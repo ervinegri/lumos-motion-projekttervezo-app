@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "5249f38269",
+"at": "2026-12-01T21:56:50Z",
+"msg": "Fizetések: a másik hónapba átvitt (↪) cella sem halvány"
+},
+{
 "id": "44f95fdc34",
 "at": "2026-12-01T21:56:16Z",
 "msg": "Fizetések tábla / idővonal: a tábla mellett görgetve is a tábla görget"
@@ -137,9 +142,9 @@ const ITEMS = [
 "msg": "Díjösszesítő: a számla megjegyzése a szerepkörből (vágó → videóvágás); a korrekció külön doboza törölve (redundáns), a rögzítő a tábla sorában"
 },
 {
-"id": "fcc36ae0cf",
-"at": "2026-12-01T21:11:19Z",
-"msg": "Díjösszesítő: Levonás oszlop csak díjcsökkentésnél, egyébként egy Díj oszlop (korrekció mínuszos sorként)"
+"id": "6e485674d2",
+"at": "2026-12-01T21:11:35Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
