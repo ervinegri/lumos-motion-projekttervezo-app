@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "aab20de4a7",
+"at": "2026-12-01T22:44:02+01:00",
+"msg": "Álló videó telefonon még 10%-kal nagyobb"
+},
+{
 "id": "d2cbfdba0b",
 "at": "2026-12-01T22:39:53+01:00",
 "msg": "Álló videó telefonon 20%-kal nagyobb"
@@ -127,9 +132,9 @@ const ITEMS = [
 "msg": "Értesítésre koppintás: a valódi ok – window.S mindig undefined volt (az S const), így az app sosem tudta, hogy betöltött"
 },
 {
-"id": "71affc9b9a",
-"at": "2026-12-01T20:53:18Z",
-"msg": "Díjösszesítő: a bennhagyott egyenleg sorként a Kifizetendő összesen előtt, és hozzáadódik a kifizetendőhöz"
+"id": "2ac4f9d20b",
+"at": "2026-12-01T20:53:36Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
