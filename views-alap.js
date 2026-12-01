@@ -393,7 +393,7 @@ function penReasons(p,cid){return penOf(p,cid,'approved').filter(x=>x.kind!=='da
 function retainedBal(cid,month,incl){const items=[];let bal=0;
   (S.payStatus||[]).filter(x=>x.crewId===cid&&x.invoicedAt&&(incl?String(x.month)<=month:String(x.month)<month)).sort((a,b)=>String(a.month).localeCompare(String(b.month))).forEach(x=>{
     const s=(S.paySent||[]).find(y=>y.crewId===cid&&String(y.month)===String(x.month));if(!s)return;
-    const due=Math.round(num(s.amount)),inv=x.invoiceNo?Math.round(num(x.invoiceNet)):due,d=due-inv;if(!d)return;bal+=d;items.push({m:String(x.month),due,inv,d});});
+    const due=Math.round(num(s.amount))-payRetDeep(s),inv=x.invoiceNo?Math.round(num(x.invoiceNet)):Math.round(num(s.amount)),d=due-inv;   /* a díjösszesítőbe foglalt bennhagyott egyenleg nem saját díj: ha kiszámlázta, az egyenleg ennyivel csökken */if(!d)return;bal+=d;items.push({m:String(x.month),due,inv,d});});
   return {bal,items};}
 /* Értékesítő díjazása egy hónapra: fix fizetés + a hónapban szerződött lehetőségek jutaléka (csak az ügyvezető és maga az értékesítő kapja meg az adatot) */
 /* Fiók nélküli értékesítő (munkatárs): a jutaléka projektenként, a projekt hónapjában – úgy, mint egy díj */
@@ -436,12 +436,17 @@ function payStatementData(month,cid){
     if(sp.comm)rows.push({date:mn,name:'Értékesítési jutalék',roles:`jutalékalap ${ftFmt(sp.base)} (kifizetett nettó bevétel: ${sp.items.map(d=>d.name).filter((x,i,a)=>a.indexOf(x)===i).join(', ')}) · ${commTierTxt(sp.sp)}`,fee:sp.comm,ded:0,kind:'sales'});}}
   const ajs=(S.payAdjust||[]).filter(x=>x.crewId===cid&&String(x.month)===month&&num(x.amount)),adj=ajs.reduce((s,x)=>s+num(x.amount),0);
   const total=rows.reduce((s,r)=>s+r.fee-r.ded,0)+rent+adj;
-  return {month,crewId:cid,rows,pens,rent,adj,adjs:ajs.map(x=>({amount:num(x.amount),note:x.note||'',by:[x.updatedBy,stamp(x.updatedAt)].filter(Boolean).join(', ')})),total,retained:Math.max(0,retainedBal(cid,month,false).bal)};}
+  return {month,crewId:cid,rows,pens,rent,adj,adjs:ajs.map(x=>({amount:num(x.amount),note:x.note||'',by:[x.updatedBy,stamp(x.updatedAt)].filter(Boolean).join(', ')})),total,retained:Math.max(0,retainedBal(cid,month,false).bal-payRetPending(cid,month))};}   // a még ki nem számlázott, korábban kiküldött összesítőbe már belefoglalt rész nem kerül bele újra
 /* Korábbi hónapok elmaradása egy díjösszesítőben: a kiküldött összesítő „incl” mezője sorolja fel, mely korábbi hónapok összegét foglalta magába.
    Az így belefoglalt hónap külön már nem fizetendő (az egyenlegben a későbbi hónap viszi), és nem küldünk rá külön összesítőt. */
 const nextYM=x=>{const y=+x.slice(0,4),k=+x.slice(5,7);return new Date(Date.UTC(y,k,1)).toISOString().slice(0,7);};
 function payIncl(y){if(!y||!y.incl)return [];try{const v=typeof y.incl==='string'?JSON.parse(y.incl):y.incl;return Array.isArray(v)?v.filter(z=>z&&/^\d{4}-\d{2}$/.test(String(z.m))):[];}catch(e){return [];}}
 const payInclSum=y=>payIncl(y).reduce((a,z)=>a+num(z.amt),0);
+/* a díjösszesítőbe foglalt bennhagyott egyenleg (paySent.incl {ret} tétele); Deep: a belefoglalt korábbi hónapok összesítőiével együtt */
+function payRet(y){if(!y||!y.incl)return 0;try{const v=typeof y.incl==='string'?JSON.parse(y.incl):y.incl;return Array.isArray(v)?v.reduce((a,z)=>a+(z&&z.ret?Math.round(num(z.ret)):0),0):0;}catch(e){return 0;}}
+function payRetDeep(y,dep){dep=dep||0;if(!y||dep>24)return 0;return payRet(y)+payIncl(y).reduce((a,z)=>a+payRetDeep((S.paySent||[]).find(q=>q.crewId===y.crewId&&String(q.month)===String(z.m)),dep+1),0);}
+/* kiküldött, de még ki nem számlázott (és máshová be nem foglalt) korábbi összesítőkben lévő bennhagyott egyenleg – ezt nem tesszük bele újra */
+function payRetPending(cid,month){return (S.paySent||[]).filter(y=>y.crewId===cid&&String(y.month)<month&&!payRolledInto(cid,String(y.month))&&!((S.payStatus||[]).find(x=>x.crewId===cid&&String(x.month)===String(y.month))||{}).invoicedAt).reduce((a,y)=>a+payRetDeep(y),0);}
 function payRolledInto(cid,m){return (S.paySent||[]).find(y=>y.crewId===cid&&String(y.month)>m&&payIncl(y).some(z=>String(z.m)===m))||null;}
 /* a kiválasztott hónap előtti, még ki nem számlázott és ki nem fizetett hónapok (ezek tehetők bele a mostani összesítőbe); a már kiszámlázott, de még nem fizetett hónap külön marad */
 function payPrevOpen(month,cid){const items=[],skip=[];for(let m=PAY_START;m<month;m=nextYM(m)){if(payRolledInto(cid,m))continue;
@@ -484,7 +489,7 @@ function viewPayouts(){
   const nameOf=c=>(crewById(c)||{}).name||(S.crewNames||{})[c]||(crewMode?(S.me.viewAs&&S.me.viewAs.crewName)||S.me.name:'Munkatárs');
   const stCell=(c,f)=>{if(f!=='paid'&&empC(c))return `<td class="r pay-st"><span class="muted" data-tip="Bérszámfejtett (munkaviszony / megbízás) – a könyvelő számfejti, nem állít ki számlát">bér</span></td>`;
     const ro2=payRolledInto(c,sel);if(ro2){const ml=F_YM.format(toDate(ro2.month+'-01'));return `<td class="r pay-st"><span class="pst-sent" tabindex="0" data-tip="${esc(`↪ Ennek a hónapnak az összege a ${ml}i díjösszesítővel együtt ment ki (${ro2.sentAt||''}) – a számla és a kifizetés ott követhető.`)}">↪ ${esc(ml.replace(/^\d{4}\.\s*/,''))}</span></td>`;}
-    const adm=isAdmin()&&!crewMode,sx=sentOf(c),cur=Math.round(colSum(c))+(sx?payInclSum(sx):0);   // a korábbi hónapokat is magába foglaló összesítőnél azok összege is hozzáadódik
+    const adm=isAdmin()&&!crewMode,sx=sentOf(c),cur=Math.round(colSum(c))+(sx?payInclSum(sx)+payRet(sx):0);   // a korábbi hónapokat is magába foglaló összesítőnél azok összege is hozzáadódik
     if(f==='sent'){const s=sx,chg=s&&Math.round(num(s.amount))!==cur;
       const tip=s?esc(`📧 Kiküldve: ${s.sentAt}${s.sentBy?' · '+s.sentBy:''}\nCímzett: ${s.email||'–'}\nÖsszeg: ${ftFmt(num(s.amount))}${s.subject?'\nTárgy: '+s.subject:''}${chg?`\nℹ️ Azóta változott: most ${ftFmt(cur)} – érdemes újraküldeni`:''}`):'';
       const sendBtn=adm?`<button class="pst-act${s?'':' full'}" type="button" data-action="pay-mail" data-month="${sel}" data-cid="${esc(c)}" data-tip="${esc((s?'Díjösszesítő újraküldése: ':'Díjösszesítő kiküldése: ')+nameOf(c))}">${s?'újraküldés':'küldés'} 📧</button>`:'';
@@ -516,7 +521,7 @@ function viewPayouts(){
   const owe=c=>{const items=[];let bal=0;   // még kifizetendő: hónaponként a kiküldött díjösszesítő (ha még nem ment ki, az aktuális összeg), mínusz amit már kifizettünk – PAY_START-tól a kiválasztott hónapig
     for(let m=PAY_START;m<=sel;m=(x=>{const y=Number(x.slice(0,4)),k=Number(x.slice(5,7));return new Date(Date.UTC(y,k,1)).toISOString().slice(0,7);})(m)){
       if(payRolledInto(c,m))continue;   // egy későbbi díjösszesítő már magába foglalta
-      const sx=(S.paySent||[]).find(y=>y.crewId===c&&String(y.month)===m),due=sx?Math.round(num(sx.amount)):Math.round(crewMode?monthDue(m,c):payStatementData(m,c).total);if(!due)continue;
+      const sx=(S.paySent||[]).find(y=>y.crewId===c&&String(y.month)===m),due=sx?Math.round(num(sx.amount))-payRetDeep(sx):Math.round(crewMode?monthDue(m,c):payStatementData(m,c).total);if(!due)continue;
       const st=(S.payStatus||[]).find(y=>y.crewId===c&&String(y.month)===m)||{},paid=st.paidAt?(st.invoiceNo?Math.round(num(st.invoiceNet)):due):0;bal+=due-paid;items.push({m,due,paid,sent:!!sx});}
     return {bal,items};};
   const retB=Object.fromEntries(cids.map(c=>[c,owe(c)])),retTot=cids.reduce((a,c)=>a+retB[c].bal,0);
