@@ -561,7 +561,7 @@ ACT['rev-link-copy']=async()=>{try{await navigator.clipboard.writeText(REVIEW_UR
 ACT['rev-qr']=async()=>{let img='',qr=null;try{await loadQr();qr=qrcode(0,'M');qr.addData(REVIEW_URL);qr.make();img=qr.createDataURL(12,0);}catch(e){toast('A QR-kód most nem készíthető el.',true);return;}
   const ov=document.createElement('div');ov.className='rq-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Értékelési QR-kód');
   ov.innerHTML=`<div class="rq-wrap"><div class="rq-card"><img class="rq-logo" src="mail/lumos-motion-stacked.png?v=2" alt="Lumos Motion"><div class="rq-stars" aria-label="5 csillag">★★★★★</div>
-    <h2 class="rq-t">Elégedett voltál velünk?</h2><p class="rq-s">Értékelj minket a Google-ön – csak egy perc,<br>és nekünk nagyon sokat jelent.</p>
+    <h2 class="rq-t">Elégedett voltál velünk?</h2><p class="rq-s">Értékelj minket a Google-ön!</p>
     <div class="rq-qr"><img src="${img}" alt="QR-kód: Google-értékelés"></div></div></div>`;   /* gombok nélkül: tisztán a kártya, az ügyfélnek mutatható; bezárás a kártyán kívülre koppintva vagy Esc-cel */
   const close=()=>{ov.remove();document.removeEventListener('keydown',kd,true);},kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}};
   ov.addEventListener('click',e=>{if(!e.target.closest('.rq-card'))close();});
