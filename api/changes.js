@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ce2e0659fd",
+"at": "2026-12-01T11:39:57Z",
+"msg": "Értesítések: a Próba gomb kikerült (a csengő panelről és a beállításokból)"
+},
+{
 "id": "1448664eb9",
 "at": "2026-12-01T11:29:57Z",
 "msg": "Menüpontok: a kattintás nem vész el a háttérbeli újrarajzolás miatt (a felső menü csak változáskor rajzolódik újra, lenyomás közben a rajzolás vár)"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "ca0ea3f1be",
 "at": "2026-12-01T08:12:26Z",
 "msg": "Videóablak: gombok egy sorban, szerepfüggő helyőrző, gyorsabb fájlcsatolás, behúzáskor csak a csatolás gomb jelez"
-},
-{
-"id": "26a913a620",
-"at": "2026-12-01T08:05:23Z",
-"msg": "Foglalt napok: nyitott lakatnál a húzás (idővonal lapozása) nem jelöl ki napot, csak a helyben maradó kattintás"
 }
 ];
 const allowed = require('./_auth.js');
