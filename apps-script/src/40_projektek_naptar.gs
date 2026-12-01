@@ -1305,10 +1305,23 @@ function projPreDeal_(u, a) {
 
 /** Előfoglalás: a projekt egy még nyitott (nem szerződött, nem elveszett) lehetőséghez kötve. */
 function projTent_(p) { if (!p || !p.preDeal) return false; try { const d = readAll_('deals').find(x => x.id === p.preDeal); return !!d && ['nyert', 'elveszett'].indexOf(d.stage) < 0; } catch (e) { return false; } }
-/** Előfoglalás eldőlt: értesítés a meghívott / elfogadott szakembereknek (véglegesítve vagy elmarad). */
+/** Előfoglalásból éles foglalás (Szerződve): a stábon lévő, még meg nem hívott és az előfoglalással (⏳) lefoglalt szakemberek
+    rendes meghívót kapnak (e-mail + naptár) – így a foglalásuk élessé válik; aki már rendes meghívót kapott, értesítést kap a véglegesítésről.
+    Visszaadja, hány meghívó ment ki, és kinek nem sikerült. */
+function preDealGoLive_(u, pid) {
+  const out = { invited: 0, failed: [] };
+  let p = null; try { p = readAll_('projects').find(x => x.id === pid); } catch (e) {} if (!p || !p.preDeal) return out;
+  const asg = readAll_('crewAssign').filter(x => x.projectId === pid), crew = byId_(readAll_('crew')), inv = parseInvites_(p.invites);
+  const ids = [p.lead].concat(asg.map(x => x.crewId)).filter((x, i, arr) => x && arr.indexOf(x) === i);
+  ids.forEach(cid => { const iv = inv[cid]; if (iv && !(iv.pre && ['invited', 'yes'].indexOf(iv.st) >= 0)) return;   // már rendes meghívója van (vagy nemet mondott): azt a preDealNotify_ kezeli
+    try { const r = crewInvite_(u, { projectId: pid, crewId: cid }); if (r && (r.mail || r.self)) out.invited += r.self ? 0 : 1; else out.failed.push(String((crew[cid] || {}).name || 'munkatárs')); }
+    catch (e) { Logger.log('preDealGoLive_ ' + cid + ': ' + e); out.failed.push(String((crew[cid] || {}).name || 'munkatárs')); } });
+  return out;
+}
+/** Előfoglalás eldőlt: értesítés a (rendes meghívót már kapott) meghívott / elfogadott szakembereknek (véglegesítve vagy elmarad). */
 function preDealNotify_(pid, won) {
   try { const p = readAll_('projects').find(x => x.id === pid); if (!p || !p.preDeal) return; const inv = parseInvites_(p.invites), crew = byId_(readAll_('crew'));
-    Object.keys(inv).forEach(cid => { const iv = inv[cid]; if (!iv || ['invited', 'yes'].indexOf(iv.st) < 0 || iv.via === 'self') return; const c = crew[cid], em = String((c && c.email) || '').trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return;
+    Object.keys(inv).forEach(cid => { const iv = inv[cid]; if (!iv || ['invited', 'yes'].indexOf(iv.st) < 0 || iv.via === 'self') return; if (won && iv.pre) return;   // az előfoglalással (⏳) lefoglaltak rendes meghívót kapnak (preDealGoLive_) const c = crew[cid], em = String((c && c.email) || '').trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return;
       const first = String(c.name || '').trim().split(/\s+/).slice(-1)[0] || '', when = p.date ? String(p.date).replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$1. $2. $3.') : '';
       const subj = (won ? 'Véglegesítve: ' : 'Elmarad: ') + p.name, text = 'Kedves ' + first + '!\n\n' + (won ? 'Jó hír: a projekt' + (when ? ' (' + when + ')' : '') + ' véglegessé vált, biztosan megvalósul.' + (iv.st === 'invited' ? ' Kérlek, válaszolj a meghívásra az appban.' : '') : 'A projekt' + (when ? ' (' + when + ')' : '') + ' mégis elmarad – a nap felszabadult.') + '\n\nKöszönjük!\nLumos Motion';
       try { gmailSend_(em, subj, text, { name: 'Lumos Motion Projekttervező' }, 'assign'); } catch (e) { Logger.log('Előfoglalás értesítés hiba: ' + e); } });

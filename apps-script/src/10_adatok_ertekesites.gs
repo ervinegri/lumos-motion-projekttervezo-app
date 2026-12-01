@@ -407,8 +407,10 @@ function winDeal_(u, a) {
     putRow_('deals', sh, q, r2); if (a.eventDays !== undefined || a.eventEnd !== undefined) dealDaysPut_(u, id, dl); dbFlush_(); });
   logEvent_(u, 'Értékesítés: szerződve', d.title, d.client + (linkId ? ' · meglévő projekthez kapcsolva' : ' · projekt létrehozva'));
   if (!linkId) try { const p = readAll_('projects').find(x => x.id === pid); if (p) syncCalendar_(fullProject_(p)); } catch (e) {}
-  try { if (linkP && linkP.preDeal === id) preDealNotify_(pid, true); } catch (e) {}   /* véglegessé vált előfoglalás */
-  return { deals: dealsFor_(u), projectId: pid };
+  let live = null; if (linkP && linkP.preDeal === id) {   /* véglegessé vált előfoglalás: előbb a már rendes meghívót kapottak értesítése, aztán a többiek meghívója */
+    try { preDealNotify_(pid, true); } catch (e) {}
+    try { live = preDealGoLive_(u, pid); } catch (e) { Logger.log('preDealGoLive_: ' + e); } }
+  return { deals: dealsFor_(u), projectId: pid, live: live };
 }
 
 /* ===================== PÉNZÜGYEK (szerepkör szerint szűrve) =====================
