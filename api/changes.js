@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "8da990b097",
+"at": "2026-12-01T22:01:22Z",
+"msg": "Fizetési korrekció: Törlés gomb a korrekció ablakban (kiküldött díjösszesítő után az ügyvezetőnek is)"
+},
+{
 "id": "08f30ef963",
 "at": "2026-12-01T21:59:36Z",
 "msg": "Fizetések tábla: frissítés után a görgetett tábla nem ugrik (egyetlen magasság-számítás)"
@@ -142,9 +147,9 @@ const ITEMS = [
 "msg": "Videóablak, belső ellenőrzés: „💬 Küldés a vágónak” – kérdés/üzenet állapotváltás nélkül"
 },
 {
-"id": "708beb721f",
-"at": "2026-12-01T22:18:30+01:00",
-"msg": "Ma gomb nem marad a videó-ablak felett; foglalt napok egyben mentése (timeoffBusySync), mentés-jelző és kilépés-védelem"
+"id": "27ef1f56db",
+"at": "2026-12-01T21:18:46Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
