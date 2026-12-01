@@ -4,9 +4,10 @@ function penApply(pid,list){const p=projById(pid);if(p)p.penalties=list;if(S.dra
 function penCaseOpts(kind,name,cid){const sc=cid?penScopes(projById(S.draft&&S.draft.id)||S.draft,cid):null;   // több eset is bejelölhető; csak az illető munkájához illő esetek
   return penCaseList(kind,sc).concat(['Egyéb (az indoklásban leírva)']).map(c=>`<label class="pen-case-o"><input type="checkbox" name="${name}" value="${esc(c)}"><span>${esc(c)}</span></label>`).join('');}
 function penModal(cid){
-  const d=S.draft;if(!d)return;const c=crewById(cid),f=(d.fees||[]).find(x=>x.crewId===cid&&x.kind!=='fixed'),fee=f?num(f.amount):0;
+  const dr=S.draft;if(!dr)return;const d=projById(dr.id);if(!d){toast('Előbb mentsd el a projektet.',true);return;}   /* a díjcsökkentés külön művelet: a mentett díjból számolunk, így mentetlen (pl. felnyitás) módosítás mellett is kiróható */
+  const c=crewById(cid),fOf=q=>(q.fees||[]).find(x=>x.crewId===cid&&x.kind!=='fixed'),f=fOf(d),fee=f?num(f.amount):0;
+  if(S.dirty){const g=fOf(dr);if(JSON.stringify([num(g&&g.amount),(g&&g.dayAmounts)||{}])!==JSON.stringify([fee,(f&&f.dayAmounts)||{}])){toast('Előbb mentsd el '+(c?c.name+' ':'a munkatárs ')+'díjának módosítását – a levonás a mentett díjból számol.',true);return;}}
   const cds=projDays(d).length>1&&!isPostOnly(d,cid)?crewDaysOf(d,cid):[],da=(f&&f.dayAmounts)||{};PEN_CTX={fee,da};
-  if(S.dirty){toast('Előbb mentsd el a projekt módosításait.',true);return;}
   openModal('Díjcsökkentés – '+(c?c.name:'munkatárs'),`<p class="hint" style="margin:0 0 10px">A megbízási szerződés minőségi melléklete szerint. Díj ezen a projekten: <b>${ftFmt(fee)}</b>.${isAdmin()?'':' A díjcsökkentés az ügyvezető jóváhagyása után lép érvénybe.'}</p>
     <div class="fields">
       <div class="field full"><label for="m-penKind">Kategória</label><select class="inp" id="m-penKind" name="kind" data-cmb="Kategória…">${Object.entries(PEN_KINDS).map(([k,v])=>`<option value="${k}">${esc(v.label)}${v.pct!=null?' – '+v.pct+'%':v.min?' – '+v.min+'–'+v.max+'%':' – összeg Ft-ban'} (${v.ref} pont)</option>`).join('')}</select></div>

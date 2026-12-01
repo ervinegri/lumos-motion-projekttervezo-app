@@ -416,6 +416,8 @@ const ACT={
   copy:b=>{copyText(b.dataset.text);b.classList.add('copied');clearTimeout(b._ct);b._ct=setTimeout(()=>b.classList.remove('copied'),1400);},
   'tax-lookup':()=>taxLookup(),
   'pen-new':b=>penModal(b.dataset.cid),
+  'pen-pick':()=>{if(!S.draft||!isAdmin())return;const co=penCrewOpts(false);if(!co.length){toast('Ezen a projekten nincs beosztott munkatárs.',true);return;}if(co.length===1){penModal(co[0][0]);return;}
+    openModal('Díjcsökkentés – kinek?',`<p class="hint" style="margin:0 0 10px">Válaszd ki, kinek a díját csökkented ezen a projekten.</p><div class="pen-chips">${co.map(([id,nm])=>`<button class="pen-chip" type="button" data-action="pen-new" data-cid="${esc(id)}"><span>${esc(nm)}</span><span class="pen-btn" aria-hidden="true">🚨</span></button>`).join('')}</div>`,{cancelLabel:'Mégse'});},   /* lezárt projekten is, felnyitás nélkül (a Pénzügyek fejlécéből) */
   'proj-unlock':()=>{const d=S.draft;if(!d||!isAdmin())return;closeModal();unlockMark(d.id,{status:'atadva',deliveredAt:d.deliveredAt||''});setDraft({status:needsDelivery(d)?'utomunka':'helyszin',deliveredAt:''});toast('Projekt felnyitva – a lépések újra módosíthatók');},
   'proj-relock':()=>{const d=S.draft;if(!d||!isAdmin())return;const m=unlockGet(d.id);if(!m)return;unlockMark(d.id,null);setDraft({status:'atadva',deliveredAt:m.deliveredAt||new Date().toISOString()});toast('Projekt visszazárva 🔒');},
   'crew-day':b=>{const d=S.draft;if(!d)return;const cid=b.dataset.cid,day=b.dataset.d,all=projDays(d);let cur=crewDaysOf(d,cid).slice();
