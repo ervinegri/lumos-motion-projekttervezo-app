@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ced74d2b54",
+"at": "2026-12-01T08:19:03Z",
+"msg": "Ellenőrzésre küldés: alapból senki, kiemelt jelzés ha nincs ellenőrző, több videó egyszerre (videónként link); Utómunkára vár kártyán csak a felugró jelzés"
+},
+{
 "id": "bd024e9d9c",
 "at": "2026-12-01T08:17:14Z",
 "msg": "Utómunkára vár kártya a vágónál: ablak helyett hint a kártyán, amíg át nem húzza"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "558e873e95",
 "at": "2026-12-01T09:01:25+02:00",
 "msg": "Naptár: a Foglalt napok gomb lakat-ikonnal (🔒 zárva, 🔓 nyitva)"
-},
-{
-"id": "c64e37d6c0",
-"at": "2026-12-01T08:14:10+02:00",
-"msg": "Értesítésre koppintva a megfelelő oldal nyílik (pl. Mai teendők → Értékesítés, iOS-en is); a projektlista lehúzással frissíthető"
 }
 ];
 const allowed = require('./_auth.js');
