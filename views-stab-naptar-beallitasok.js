@@ -165,7 +165,7 @@ function calItems(month){
   ((ro()&&calKind()!=='site')||(!ro()&&(S.cal.mode==='ido'||calCutDue()))?(S.cal.ev2[month]||[]):[]).filter(vOk)   /* a vágói naptár bejegyzései is a „Vágói határidők” pipához tartoznak */
     .filter(e=>!ro()||(!!myMail&&(e.guests||[]).includes(myMail))).filter(e=>!(e.projectId&&projById(e.projectId))&&!(typeof vagoiProjects==='function'&&vagoiProjects(e).open)).forEach(e=>{const dl=S.cal.mode!=='ido';items.push({kind:'v',id:e.id,title:e.title||'(nincs cím)',date:dl?(e.endDate||e.date):e.date,endDate:e.endDate||e.date,time:e.start||'',venue:e.location||'',lp:vLinkProj(e)});});
   /* szabadságok (a szakember csak a sajátját kapja meg a háttértől) – halvány sávként */
-  if(calKind()!=='cut')timeoffMine().forEach(o=>{const t=o.to||o.from;if(!o.from||t<r.start||o.from>r.end)return;if(!ro()&&S.cal.cutter&&o.crewId!==S.cal.cutter)return;
+  timeoffMine().forEach(o=>{const t=o.to||o.from;if(!o.from||t<r.start||o.from>r.end)return;if(!ro()&&S.cal.cutter&&o.crewId!==S.cal.cutter)return;
     items.push({kind:'o',id:o.id,title:toIc(o)+' '+(ro()?'':shortName(o.crewName||'')+' – ')+(TIMEOFF_KIND[o.kind]||'foglalt')+(o.half==='de'?' (de.)':o.half==='du'?' (du.)':''),date:o.from,endDate:t,time:'',venue:''});});
   if(ro())return items.sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'99').localeCompare(b.time||'99'));
   (S.cal.events[month]||[]).forEach(e=>{if(linked.has(e.id)||(e.projectId&&projById(e.projectId)))return;if(/^(🌴|🚫|💼|🤒)/.test(e.title||''))return;   // a szabadság az app saját listájából jön
