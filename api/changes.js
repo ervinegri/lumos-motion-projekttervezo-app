@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d93e554b08",
+"at": "2026-12-01T19:03:40Z",
+"msg": "Videótábla: az Utómunka-instrukciók teljes szélességű sávként a címsor alatt, mint a Visszajelzés a forgatásról"
+},
+{
 "id": "34318a3889",
 "at": "2026-12-01T19:03:29Z",
 "msg": "Jóváhagyás nélküli átadás: projektenként belső és/vagy ügyfél-jóváhagyás nélkül, a kész videó automatikusan az ügyfélhez (kiküldés előtt megerősítés)"
@@ -127,9 +132,9 @@ const ITEMS = [
 "msg": "Közvetlen pCloud-feltöltés a videóablakból: a vágó behúzza a videót, az app feltölti a céges pCloudra, elnevezi és beírja a linket (#7)"
 },
 {
-"id": "3e2459d5d8",
-"at": "2026-12-01T08:28:33Z",
-"msg": "Barátságosabb szavak: Átnézésre küldés, Ki nézze át?, Küldés átnézésre; e-mail: „átnézésre küldte”, tárgy „Átnézésre vár”"
+"id": "001eab05c1",
+"at": "2026-12-01T08:28:51Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
