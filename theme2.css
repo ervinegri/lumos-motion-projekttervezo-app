@@ -4690,3 +4690,6 @@ html body #mform .pn-pair>.pn-box{flex:0 0 auto;min-width:0;margin-top:0;margin-
 html body .pn-box.pn-lock{background:#f6f6f7;border-color:#e3e3e6;opacity:.75}
 html body .pn-box.pn-lock>summary{cursor:default}
 html body .pn-box.pn-lock>summary::after{display:none}
+/* Értékelés kérése: címzett és tárgy közvetlenül a levél fejlécében szerkeszthető (2026-12-01) */
+.rv-mhead{display:grid;gap:4px}.rv-mhead .rv-hf{display:flex;align-items:center;gap:6px;margin:0;font-weight:400}.rv-mhead .rv-hf span{flex:none}
+.rv-mhead .rv-hf .inp{flex:1;min-width:0;padding:5px 9px;font-size:13.5px;height:auto;background:#fff}

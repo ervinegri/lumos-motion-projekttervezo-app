@@ -480,22 +480,18 @@ ACT['rv-send']=b=>{const p=S.projects.find(x=>x.id===b.dataset.pid);if(!p)return
   const txt=rem?hi+'\n\nNemrég kértünk tőled egy rövid Google-értékelést a(z) „'+(p.name||'projekt')+'” kapcsán. Tudom, hogy sok a dolgod – ha van egy perced, nagyon sokat segítene nekünk, ha leírnád néhány mondatban, mit csináltunk nálatok:\n'+REVIEW_URL+'\n\nKöszönjük!'
     :hi+'\n\nKöszönjük, hogy minket választottatok! Ha elégedett voltál a munkánkkal, nagyon sokat segítene nekünk egy rövid Google-értékelés – egy perc az egész. Akár csak pár szóban leírhatod, mit csináltunk nálatok:\n'+REVIEW_URL+'\n\nKöszönjük!';
   const subj=rem?'Emlékeztető: egy perc a(z) '+(p.name||'projekt')+' kapcsán':'Egy kérés a(z) '+(p.name||'projekt')+' kapcsán';
-  openModal((rem?'⏰ Emlékeztető – ':'⭐ Értékelés kérése – ')+(p.name||''),`<div class="rv-grid"><div class="fields">
-    ${p.reviewAt&&!rem?`<div class="field full"><p class="hint warn-txt" style="margin:0">Ennél a projektnél már kértünk értékelést (${esc(fmtDay(String(p.reviewAt).slice(0,10)))}).</p></div>`:''}
-    ${rem?`<div class="field full"><p class="hint" style="margin:0">Kérve: ${esc(fmtDay(String(p.reviewAt).slice(0,10)))}${p.reviewClick?' · megnyitotta: '+esc(fmtDay(String(p.reviewClick).slice(0,10))):' · a linket még nem nyitotta meg'}. Ez az egyetlen emlékeztető – utána nem kérjük többször.</p></div>`:''}
-    <div class="field full"><label for="m-rvTo">Címzett</label><input class="inp" id="m-rvTo" name="to" type="email" maxlength="300" value="${esc(p.contactEmail||'')}"></div>
-    <div class="field full"><label for="m-rvSubj">Tárgy</label><input class="inp" id="m-rvSubj" name="subject" maxlength="200" value="${esc(subj)}"></div>
-    <div class="field full"><label for="m-rvText">Levél</label><textarea class="inp" id="m-rvText" name="text" rows="11" maxlength="6000">${esc(txt)}</textarea></div></div>
-    <div class="rv-prev"><div class="rv-prev-h">👁 Előnézet – így kapja meg</div><div class="rv-prev-head" id="rv-ph"></div><div class="rv-prev-body" id="rv-pb"></div></div></div>`,
+  openModal((rem?'⏰ Emlékeztető – ':'⭐ Értékelés kérése – ')+(p.name||''),`
+    ${p.reviewAt&&!rem?`<p class="hint warn-txt" style="margin:0 0 8px">Ennél a projektnél már kértünk értékelést (${esc(fmtDay(String(p.reviewAt).slice(0,10)))}).</p>`:''}
+    ${rem?`<p class="hint" style="margin:0 0 8px">Kérve: ${esc(fmtDay(String(p.reviewAt).slice(0,10)))}${p.reviewClick?' · megnyitotta: '+esc(fmtDay(String(p.reviewClick).slice(0,10))):' · a linket még nem nyitotta meg'}. Ez az egyetlen emlékeztető – utána nem kérjük többször.</p>`:''}
+    <div class="cl-prev-box rv-mbox"><div class="inv-h pe-head mail-head rv-mhead"><div><span>Feladó:</span> ${esc((S.me&&S.me.name)||'')} · Lumos Motion &lt;${esc((S.me&&S.me.email)||'')}&gt;</div>
+      <label class="rv-hf"><span>Címzett:</span><input class="inp" id="m-rvTo" name="to" type="email" maxlength="300" placeholder="nev@ceg.hu" value="${esc(p.contactEmail||'')}"></label>
+      <label class="rv-hf"><span>Tárgy:</span><input class="inp" id="m-rvSubj" name="subject" maxlength="200" value="${esc(subj)}"></label></div><div id="rv-pb"></div></div>
+    <p class="hint" style="margin:6px 0 0">Kattints a levélbe és írd át – pontosan így kapja meg, alatta az aláírásoddal.</p>
+    <textarea id="m-rvText" name="text" hidden data-no-keep maxlength="6000">${esc(txt)}</textarea>`,
     {submitLabel:rem?'⏰ Emlékeztető küldése':'✉️ Levél küldése',noDraft:true,submit:async fd=>{const to=String(fd.get('to')||'').trim();if(!to){toast('Add meg a címzettet.',true);return;}const text=String(fd.get('text')||'');if(!text.includes(REVIEW_URL)&&!confirm('A levélből kimaradt az értékelés linkje. Így is elküldöd?'))return;
       try{const r=await call('reviewSend',{projectId:p.id,to,subject:String(fd.get('subject')||''),text,reminder:rem});if(rem)p.reviewRemAt=r.reviewAt;else p.reviewAt=r.reviewAt;{let M=p.reviewMail;if(typeof M==='string'){try{M=JSON.parse(M||'[]');}catch(e){M=[];}}M=(Array.isArray(M)?M:[]).concat([{at:r.reviewAt,by:(S.me&&S.me.name)||'',to,subject:String(fd.get('subject')||''),text,rem:rem?1:0}]);p.reviewMail=JSON.stringify(M);}closeModal();render(true);toast((rem?'Emlékeztető elküldve: ':'Elküldve: ')+to);}catch(e){handleErr(e);}}});
-  {const mb=document.querySelector('#modalRoot .mbox');if(mb)mb.classList.add('mbox-wide');}
-  const prev=()=>{const t=($('m-rvText')||{}).value||'',h=$('rv-ph'),bd=$('rv-pb');if(!h||!bd)return;
-    h.innerHTML=`<div><span>Címzett:</span> ${esc(($('m-rvTo')||{}).value||'–')}</div><div><span>Tárgy:</span> <b>${esc(($('m-rvSubj')||{}).value||'')}</b></div>`;
-    bd.innerHTML=esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g,'<br>')+(S._mySig?'<div class="rv-sig">'+S._mySig+'</div>':'<div class="rv-sig muted">(az aláírásod)</div>');};
-  const fm=$('mform');if(fm)fm.addEventListener('input',prev);
-  (S._mySig!=null?Promise.resolve(S._mySig):call('mySignature').then(r=>(S._mySig=(r&&r.html)||'')).catch(()=>(S._mySig=''))).then(prev);prev();
-  setTimeout(()=>{const x=$('m-rvText');if(x&&typeof autoGrow==='function')autoGrow(x);},60);};
+  rvMailBody('rv','m-rvText');{const mb=document.querySelector('#modalRoot .mbox');if(mb)mb.classList.add('mbox-wide');}   /* egyetlen levélnézet: a fejlécben írod a címzettet és a tárgyat, a levelet helyben szerkeszted (Ervin, 2026-12-01: a külön bal oldali mezők redundánsak voltak) */
+  if(S._mySig==null)call('mySignature').then(r=>{S._mySig=(r&&r.html)||'';}).catch(()=>{S._mySig='';}).then(()=>rvMailBody('rv','m-rvText'));};
 
 ACT['co-pick']=b=>coPick(b);   /* azonnali cégkereső találata (actions-ablakok.js) */
 
