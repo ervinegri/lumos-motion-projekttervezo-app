@@ -606,7 +606,7 @@ function timeoffDelete_(u, a) {
   timeoffCal_(null, old);
   logEvent_(u, 'Foglalt – törölve', old.crewName, timeoffRange_(old));
   try { dataBump_(); } catch (e) {}
-  return { timeoff: timeoffList_(u), blocked: blocked };
+  return { timeoff: timeoffList_(u), blocked: blocked, blockedDays: blockedDays };
 }
 
 /* „Lakat” mód (naptár): egy hívásban a hozzáadott és törölt napok – a szerver a saját, aktuális soraiból számol (nem a böngésző
@@ -617,9 +617,10 @@ function timeoffDays_(u, a) {
   if (!cid) throw new Error(mgr ? 'Válaszd ki a munkatársat.' : 'A fiókodhoz nincs munkatárs rendelve – szólj az ügyvezetőnek.');
   const c = readAll_('crew').find(x => x.id === cid); if (!c) throw new Error('A munkatárs nem található.');
   const clean = L => (Array.isArray(L) ? L : []).slice(0, 400).map(x => iso_(x)).filter(d => d && d >= T);
-  const site = mgr ? {} : timeoffSiteDays_(cid), blocked = [];
-  const add = clean(a.add).filter(d => { if (site[d]) { blocked.push(d.replace(/-/g, '.') + '. – ' + site[d]); return false; } return true; }), del = new Set(clean(a.del));
-  if (!add.length && !del.size) return { timeoff: timeoffList_(u), blocked: blocked };
+  if (a.at && Date.now() - Number(a.at) > 120000) return { timeoff: timeoffList_(u), stale: true };   /* alvó / régi lapról késve érkező módosítás: nem írja felül az azóta beállítottakat */
+  const site = mgr ? {} : timeoffSiteDays_(cid), blocked = [], blockedDays = [];
+  const add = clean(a.add).filter(d => { if (site[d]) { blocked.push(d.replace(/-/g, '.') + '. – ' + site[d]); blockedDays.push(d); return false; } return true; }), del = new Set(clean(a.del));
+  if (!add.length && !del.size) return { timeoff: timeoffList_(u), blocked: blocked, blockedDays: blockedDays };
   const days = (f, t) => { const L = []; let d = new Date(f + 'T12:00:00'); const e = new Date((t || f) + 'T12:00:00'); while (d <= e && L.length < 400) { L.push(Utilities.formatDate(d, SHEET_TZ, 'yyyy-MM-dd')); d.setDate(d.getDate() + 1); } return L; };
   const runs = L => { const R = []; L.slice().sort().forEach(d => { const r = R[R.length - 1]; if (r && days(r.to, d).length === 2) r.to = d; else R.push({ from: d, to: d }); }); return R; };
   const upd = [], ins = [], gone = [];
@@ -651,7 +652,7 @@ function timeoffDays_(u, a) {
     Object.keys(ev).forEach(id => { const row = findRow_(sh, id); if (!row) return; const r = readRow_('timeoff', sh, row); if (r.calEventId === ev[id]) return; r.calEventId = ev[id]; putRow_('timeoff', sh, r, row); }); dbFlush_(); });
   logEvent_(u, 'Foglalt napok', c.name, (add.length ? '+' + add.length + ' nap ' : '') + (del.size ? '−' + del.size + ' nap' : ''));
   try { dataBump_(); } catch (e) {}
-  return { timeoff: timeoffList_(u), blocked: blocked };
+  return { timeoff: timeoffList_(u), blocked: blocked, blockedDays: blockedDays };
 }
 
 /* Helyszíni beosztás napjai: ezekre a szakember nem jelölhet foglaltságot (Ervin, 2026-12-01). Helyszíni = projektvezető (nem távoli),
