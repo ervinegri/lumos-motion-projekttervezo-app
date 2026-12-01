@@ -3901,7 +3901,18 @@ html body #modalRoot .mbox-deal .mhead .btn{min-height:34px!important;height:aut
 .rq-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:100%}
 .rq-card{background:linear-gradient(180deg,#f4fbe8 0%,#ecf9ef 55%,#dff4e7 100%) padding-box,linear-gradient(135deg,#a8e063,#2fbf71 50%,#128c5a) border-box;border:6px solid transparent;border-radius:28px;padding:34px 38px 30px;width:min(420px,calc(100vw - 32px));text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.35)}
 .rq-logo{height:54px;width:auto;display:block;margin:0 auto 14px}
-.rq-stars{font-size:34px;letter-spacing:6px;line-height:1;margin:0 0 12px;background:linear-gradient(90deg,#ffd23f,#ffb400);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 6px rgba(255,180,0,.35))}
+.rq-stars{font-size:34px;letter-spacing:6px;line-height:1;margin:0 0 12px;position:relative}
+.rq-stars span{display:inline-block;background:linear-gradient(180deg,#ffe066,#ffb400);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 6px rgba(255,180,0,.35))}
+/* Értékelési kártya animáció (2026-12-01): beúszik és felpattan, a csillagok egymás után felragyognak, a kereten lassú fényfutás, végül csillagszórás; a QR-kód mozdulatlan */
+.rq-card{position:relative;background-size:100% 100%,300% 300%!important;animation:rqIn .62s cubic-bezier(.2,1.35,.4,1) both,rqFrame 6s ease-in-out .8s infinite}
+.rq-stars span{animation:rqStar .55s cubic-bezier(.2,1.6,.4,1) both,rqGlow 2.4s ease-in-out 1.6s infinite;animation-delay:calc(.35s + var(--i)*.12s),calc(1.6s + var(--i)*.15s)}
+.rq-spark{position:absolute;pointer-events:none;font-style:normal;line-height:1;transform:translate(-50%,-50%);animation:rqSpark 1.25s cubic-bezier(.15,.7,.3,1) both;z-index:2;text-shadow:0 0 6px rgba(255,210,63,.7)}
+@keyframes rqIn{0%{opacity:0;transform:translateY(28px) scale(.9)}100%{opacity:1;transform:none}}
+@keyframes rqStar{0%{opacity:0;transform:scale(0) rotate(-120deg)}70%{opacity:1;transform:scale(1.35) rotate(12deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes rqGlow{0%,80%,100%{filter:drop-shadow(0 3px 6px rgba(255,180,0,.35))}88%{filter:drop-shadow(0 0 12px rgba(255,214,64,.95)) brightness(1.15)}}
+@keyframes rqFrame{0%,100%{background-position:0 0,0% 50%}50%{background-position:0 0,100% 50%}}
+@keyframes rqSpark{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}15%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1) rotate(var(--r))}}
+@media (prefers-reduced-motion:reduce){.rq-card,.rq-stars span{animation:none!important}.rq-spark{display:none}}
 .rq-t{font-size:24px;font-weight:800;margin:0 0 6px;color:#243347;letter-spacing:-.01em}
 .rq-s{font-size:14.5px;line-height:1.5;color:#4a5566;margin:0 0 18px}
 .rq-qr{background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,#a8e063,#2fbf71 50%,#128c5a) border-box;border:5px solid transparent;border-radius:20px;padding:12px;margin:0 auto;width:min(280px,70vw);box-shadow:0 8px 22px rgba(18,140,90,.2)}

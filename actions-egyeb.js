@@ -560,12 +560,17 @@ ACT['rev-link-copy']=async()=>{try{await navigator.clipboard.writeText(REVIEW_UR
 /* Értékelési QR-kártya – az ügyfélnek mutatjuk (Ervin, 2026-11-28): logó, öt csillag, rövid kérés, nagy QR-kód; a letöltés és a Bezárás gomb Ervin kérésére kikerült (2026-12-01) */
 ACT['rev-qr']=async()=>{let img='',qr=null;try{await loadQr();qr=qrcode(0,'M');qr.addData(REVIEW_URL);qr.make();img=qr.createDataURL(12,0);}catch(e){toast('A QR-kód most nem készíthető el.',true);return;}
   const ov=document.createElement('div');ov.className='rq-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Értékelési QR-kód');
-  ov.innerHTML=`<div class="rq-wrap"><div class="rq-card"><img class="rq-logo" src="mail/lumos-motion-stacked.png?v=2" alt="Lumos Motion"><div class="rq-stars" aria-label="5 csillag">★★★★★</div>
+  ov.innerHTML=`<div class="rq-wrap"><div class="rq-card"><img class="rq-logo" src="mail/lumos-motion-stacked.png?v=2" alt="Lumos Motion"><div class="rq-stars" aria-label="5 csillag">${[0,1,2,3,4].map(i=>`<span style="--i:${i}">★</span>`).join('')}</div>
     <h2 class="rq-t">Elégedett voltál velünk?</h2><p class="rq-s">Értékelj minket a Google-ön!</p>
     <div class="rq-qr"><img src="${img}" alt="QR-kód: Google-értékelés"></div></div></div>`;   /* gombok nélkül: tisztán a kártya, az ügyfélnek mutatható; bezárás a kártyán kívülre koppintva vagy Esc-cel */
   const close=()=>{ov.remove();document.removeEventListener('keydown',kd,true);},kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}};
   ov.addEventListener('click',e=>{if(!e.target.closest('.rq-card'))close();});
-  document.addEventListener('keydown',kd,true);document.body.appendChild(ov);};
+  document.addEventListener('keydown',kd,true);document.body.appendChild(ov);rqBurst(ov);};
+/* „Lepj meg” (Ervin, 2026-12-01): a csillagok felragyogása után kis csillagszórás a csillagok körül – a QR-kód mozdulatlan marad; csökkentett mozgásnál nincs */
+function rqBurst(ov){try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;}catch(e){}
+  setTimeout(()=>{const st=ov.querySelector('.rq-stars'),card=ov.querySelector('.rq-card');if(!st||!card||!ov.isConnected)return;const cr=card.getBoundingClientRect(),sr=st.getBoundingClientRect(),cx=sr.left-cr.left+sr.width/2,cy=sr.top-cr.top+sr.height/2;
+    const C=['#ffd23f','#ffb400','#a8e063','#2fbf71','#fff3b0'];for(let i=0;i<22;i++){const p=document.createElement('i');p.className='rq-spark';p.textContent=i%3?'✦':'★';const a=Math.PI*2*i/22+Math.random()*.4,d=60+Math.random()*90;
+      p.style.cssText=`left:${cx}px;top:${cy}px;color:${C[i%C.length]};--dx:${Math.cos(a)*d*1.4}px;--dy:${Math.sin(a)*d*.8-20}px;--r:${Math.round(Math.random()*360-180)}deg;font-size:${10+Math.random()*10}px;animation-delay:${Math.random()*120}ms`;card.appendChild(p);setTimeout(()=>p.remove(),1500);}},1050);}
 
 /* Értékelés-kérő levél: a szokásos levélnézet (Feladó / Címzett / Tárgy fejléc + a levél szerkeszthetően, formázva, alatta az aláírásod).
    A szerkesztett szöveg a rejtett „text” mezőbe kerül vissza; a háttér ugyanígy, az aláírással küldi ki. */
