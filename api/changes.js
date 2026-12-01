@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "13201d3d42",
+"at": "2026-12-01T22:36:37+01:00",
+"msg": "Saját lejátszó: koppintás a képen indít/megállít (pointerup a lejátszó területén)"
+},
+{
 "id": "55459edfce",
 "at": "2026-12-01T22:35:46+01:00",
 "msg": "Videóablak telefonon: kompakt gombsorok (időkód, jelölés, fájl, küldés)"
@@ -122,14 +127,9 @@ const ITEMS = [
 "msg": "Értesítésre koppintás: ideiglenes hibakeresési napló (service worker + app → Vercel-napló)"
 },
 {
-"id": "be3bc179eb",
-"at": "2026-12-01T20:42:06Z",
-"msg": "Fizetések: 🚨 Díjcsökkentések összesítő sor az Összesen fölött (szakemberenként és összesen)"
-},
-{
-"id": "7352492c9b",
-"at": "2026-12-01T20:41:57Z",
-"msg": "iPhone: értesítésre koppintva a projekt és a videó nyíljon meg"
+"id": "2b732e9eb1",
+"at": "2026-12-01T20:42:18Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
