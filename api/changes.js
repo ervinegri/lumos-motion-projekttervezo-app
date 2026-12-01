@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d00e6764c7",
+"at": "2026-12-01T08:12:11+01:00",
+"msg": "Naptár: a foglalt-sávra kattintva nem nyílik ablak"
+},
+{
 "id": "7bbc898d9f",
 "at": "2026-12-01T08:11:06+01:00",
 "msg": "Foglalt napok: a súgó a 🔓 gombra utal (a 🚫 jel már nem az)"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Elfoglalt: több szakasz egyetlen háttérhívásban mentődik (gyorsabb)"
 },
 {
-"id": "953e134e3e",
-"at": "2026-11-30T21:46:39+01:00",
-"msg": "Elfoglalt: visszamenőleg nem jelölhető ki nap"
-},
-{
-"id": "2b5cf105be",
-"at": "2026-11-30T20:46:17Z",
+"id": "d548761334",
+"at": "2026-11-30T20:46:49Z",
 "msg": "Változásnapló frissítése"
 }
 ];
