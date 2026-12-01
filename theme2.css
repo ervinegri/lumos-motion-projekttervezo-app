@@ -4592,3 +4592,6 @@ html body .cal-grid .cal-day.off-day .cal-chip:not(.o){box-shadow:inset 0 0 0 2p
 /* lakat nyitva az idővonalon: a sorok és a napfejlécek koppinthatók (2026-12-01) */
 html body .page:has(.cal-off-btn.on) .tl-track,html body .page:has(.cal-off-btn.on) .tl-track *,html body .page:has(.cal-off-btn.on) .tl-d{cursor:cell!important}
 html body .page:has(.cal-off-btn.on) .tl-wrap{outline:2px dashed #e5534b;outline-offset:-2px}
+/* idővonal: foglalt nap – csak a nap száma piros a fejlécben (üres napon is látszódjon) */
+html body .tl-d.off{color:#d92d20!important;font-weight:700}
+html body .tl-d.off small{color:#d92d20!important}
