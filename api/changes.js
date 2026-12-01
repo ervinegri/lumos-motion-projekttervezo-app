@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "3a8e524ebc",
+"at": "2026-12-01T09:27:36+02:00",
+"msg": "Foglalt napok: helyszíni beosztás napjára nem jelölhető foglaltság (felületen és a háttérben is)"
+},
+{
 "id": "02a910aea4",
 "at": "2026-12-01T09:25:19+02:00",
 "msg": "Naptár: a foglalt napok az Utómunka szűrőnél is látszanak (eddig ott a lakat nyitva sem jelezte a kijelölést)"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "fcf34b1b91",
 "at": "2026-11-30T22:55:11+02:00",
 "msg": "Naptár: a „nem ér rá” bejegyzés feltűnőbb (piros csíkos), az idővonalon is a saját stílusával"
-},
-{
-"id": "f914670aab",
-"at": "2026-11-30T21:53:04+01:00",
-"msg": "Foglalt lista: bejegyzésből Mégse / mentés / törlés után a lista jön vissza"
 }
 ];
 const allowed = require('./_auth.js');
