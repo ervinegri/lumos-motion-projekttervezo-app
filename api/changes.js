@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ca0ea3f1be",
+"at": "2026-12-01T08:12:26Z",
+"msg": "Videóablak: gombok egy sorban, szerepfüggő helyőrző, gyorsabb fájlcsatolás, behúzáskor csak a csatolás gomb jelez"
+},
+{
 "id": "26a913a620",
 "at": "2026-12-01T08:05:23Z",
 "msg": "Foglalt napok: nyitott lakatnál a húzás (idővonal lapozása) nem jelöl ki napot, csak a helyben maradó kattintás"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "53404efd4a",
 "at": "2026-12-01T00:10:32+02:00",
 "msg": "Naptár kijelölő sáv: a Bejegyzések gomb kivéve"
-},
-{
-"id": "9ece1f54ce",
-"at": "2026-12-01T00:07:43+02:00",
-"msg": "Naptár: a törlésre jelölt nap osztályneve ütközött a lista kuka-gombjával (keskeny doboz) – átnevezve"
 }
 ];
 const allowed = require('./_auth.js');
