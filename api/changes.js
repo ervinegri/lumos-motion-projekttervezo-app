@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "4b5eee0329",
+"at": "2026-12-01T11:41:49Z",
+"msg": "Értékelési QR-kártya: tegező szöveg, színes (sárga–narancs–pink keret, színátmenetes csillagok, kiemelt QR-keret), gombok nélkül – bezárás a kártyán kívülre koppintva vagy Esc-cel"
+},
+{
 "id": "ce2e0659fd",
 "at": "2026-12-01T11:39:57Z",
 "msg": "Értesítések: a Próba gomb kikerült (a csengő panelről és a beállításokból)"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "cf8d7f10c7",
 "at": "2026-12-01T08:14:59Z",
 "msg": "Belső ellenőrzésre küldés: alapból Dávid, becenevek, Mégse helyett Vissza"
-},
-{
-"id": "ca0ea3f1be",
-"at": "2026-12-01T08:12:26Z",
-"msg": "Videóablak: gombok egy sorban, szerepfüggő helyőrző, gyorsabb fájlcsatolás, behúzáskor csak a csatolás gomb jelez"
 }
 ];
 const allowed = require('./_auth.js');
