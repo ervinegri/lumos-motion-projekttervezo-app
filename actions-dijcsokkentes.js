@@ -69,6 +69,7 @@ function newClientModal(pre,edit,reg){   // reg: az Ügyfelek fülről (nincs ny
   if(edit){[['m-clientTax',edit.clientTax],['m-client',edit.client],['m-clientAddress',edit.clientAddress],['m-contactName',edit.contactName],['m-contactEmail',edit.contactEmail]].forEach(([id,v])=>{const e=$(id);if(e)e.value=v||'';});}
   {const nm=String((edit&&edit.client)||pre||'').trim().toLowerCase(),cr=(S.clients||[]).find(x=>edit&&edit.id&&x.id===edit.id)||(S.clients||[]).find(x=>String(x.name||'').trim().toLowerCase()===nm);if(cr&&cr.country)setTimeout(()=>frnApply(true,cr.country),0);}   // külföldi cég
   if(edit&&edit.id)hsClientBadge(edit.id);
+  if(edit&&edit.id)modalLock('.ph-copy,.cl-work,#cl-docs-sec,#cdoc,#hsBadge',{hideFoot:true});   /* meglévő ügyfél adatlapja zárolva nyílik (Ervin, 2026-12-01): a 🔒 Szerkesztés gombbal oldható fel; a másolás ikonok zárolva is működnek */
 }
 /* HubSpot-kapcsolat az ügyfél adatlapján: „HubSpot ↗” gomb a párosított céghez + jelzés, ha az adatok a HubSpotból frissültek. */
 let HS_CL=null,HS_CL_T=0;
@@ -737,12 +738,14 @@ function npDaysDraw(f){const box=f&&f.querySelector('#m-npDays');if(!box)return;
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-action="np-multi-off"],[data-action="np-multi"]');if(b){const f=b.closest('form');setTimeout(()=>npDaysDraw(f),0);}});
 
 /* Már létező elem (munkatárs, eszköz) adatlapja zárolva nyílik: a 🔒 gombbal oldható fel a szerkesztés (véletlen átírás ellen). keep: ami zárolva is használható (pl. dokumentumok). */
-function modalLock(keep){setTimeout(()=>{const f=$('mform');if(!f)return;const box=f.querySelector('.fields');if(!box)return;
+function modalLock(keep,o){o=o||{};setTimeout(()=>{const f=$('mform');if(!f)return;const box=f.querySelector('.fields');if(!box)return;
+  if(f.querySelector('.md-restored'))return;   /* visszatöltött, félbehagyott szerkesztés: nyitva marad, a beírt adat nem kerül lakat mögé */
   const els=[...box.querySelectorAll('input,select,textarea,button')].filter(x=>!(keep&&x.closest(keep))&&!x.closest('#cdoc')&&!x.disabled);   /* a szerződés-feltöltés zárolt adatlapon is működik */
   els.forEach(x=>{x.dataset.lk='1';x.disabled=true;});box.classList.add('m-locked');
   const sub=f.querySelector('.mfoot button[type=submit]');if(sub){sub.dataset.lk='1';sub.disabled=true;}
+  const hid=o.hideFoot?[...f.querySelectorAll('.mfoot button[type=submit],.mfoot .btn.danger')]:[];hid.forEach(x=>{x.hidden=true;x.dataset.lkHid='1';});   /* zárolva: Törlés és Mentés rejtve */
   const h=f.querySelector('.mhead h3');if(h&&!f.querySelector('.m-lock-btn')){const b=document.createElement('button');b.type='button';b.className='btn outline small m-lock-btn';b.textContent='🔒 Szerkesztés';b.title='Az adatok zárolva – kattints a módosításhoz';
-    b.onclick=()=>{f.querySelectorAll('[data-lk]').forEach(x=>{x.disabled=false;delete x.dataset.lk;});box.classList.remove('m-locked');b.remove();const n=box.querySelector('input:not([type=hidden]),textarea');if(n)n.focus();};h.after(b);}},0);}
+    b.onclick=()=>{f.querySelectorAll('[data-lk]').forEach(x=>{x.disabled=false;delete x.dataset.lk;});f.querySelectorAll('[data-lk-hid]').forEach(x=>{x.hidden=false;delete x.dataset.lkHid;});box.classList.remove('m-locked');b.remove();const n=box.querySelector('input:not([type=hidden]),textarea');if(n)n.focus();};h.after(b);}},0);}
 
 /* lehetőségből indított új projekt: előfoglalásként a lehetőséghez kötjük (sales.js „deal-mk-proj”) */
 function npPreLink(saved){const did=window._npDeal;if(!did||!saved)return;window._npDeal='';saved.preDeal=did;
