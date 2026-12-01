@@ -709,7 +709,10 @@ function busyDayAt(e){const t=e.target;if(!t||!t.closest)return '';const c=t.clo
     if(ft&&hd){const r=ft.getBoundingClientRect(),n=Number(ft.dataset.n)||0,top=hd.getBoundingClientRect().top;if(n&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=top&&t.closest('#view'))return addDays(ft.dataset.first,Math.min(n-1,Math.floor((e.clientX-r.left)/r.width*n)));}}
   const h=t.closest('.tl-d');if(h&&h.parentElement){const ft=document.querySelector('.tl-track[data-first]');if(!ft)return '';const i=[...h.parentElement.children].filter(x=>x.classList.contains('tl-d')).indexOf(h);return i>=0?addDays(ft.dataset.first,i):'';}
   return '';}
-document.addEventListener('click',e=>{if(!S.cal||!S.cal.busyOn||S.tab!=='naptar')return;if(Date.now()-(window.BUSY_SKIP||0)<500)return;const day=busyDayAt(e);if(!day)return;
+/* húzás (az idővonal lapozása / görgetése) nem jelöl ki napot – csak a helyben maradó koppintás / kattintás (Ervin, 2026-12-01) */
+let BUSY_DOWN=null;document.addEventListener('pointerdown',e=>{BUSY_DOWN={x:e.clientX,y:e.clientY};},true);
+const busyDragged=e=>!!BUSY_DOWN&&Math.hypot(e.clientX-BUSY_DOWN.x,e.clientY-BUSY_DOWN.y)>4;
+document.addEventListener('click',e=>{if(!S.cal||!S.cal.busyOn||S.tab!=='naptar')return;if(Date.now()-(window.BUSY_SKIP||0)<500)return;if(busyDragged(e))return;const day=busyDayAt(e);if(!day)return;
   e.preventDefault();e.stopImmediatePropagation();if(day<todayISO()){toast('Múltbeli nap nem jelölhető.',true);return;}
   if(busyOwnOn(day).length)busySet(day,false);
   else if(busySiteOn(day)){toast('Erre a napra helyszíni munkára vagy beosztva ('+busySiteOn(day)+') – nem jelölhető foglaltnak. Ha mégsem tudsz menni, szólj a projektvezetőnek.',true);return;}
