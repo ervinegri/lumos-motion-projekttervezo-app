@@ -487,7 +487,7 @@ function viewPayouts(){
   const dshort=d=>/^\d{4}-\d{2}-\d{2}/.test(String(d||''))?fmtShort(String(d).slice(0,10)):'';
   const empC=c=>isEmployee(crewById(c));
   const nameOf=c=>(crewById(c)||{}).name||(S.crewNames||{})[c]||(crewMode?(S.me.viewAs&&S.me.viewAs.crewName)||S.me.name:'Munkatárs');
-  const stCell=(c,f)=>{if(f!=='paid'&&empC(c))return `<td class="r pay-st"><span class="muted" data-tip="Bérszámfejtett (munkaviszony / megbízás) – a könyvelő számfejti, nem állít ki számlát">bér</span></td>`;
+  const stCell=(c,f)=>{if(f!=='paid'&&empC(c))return `<td class="r pay-st"><span class="pst-emp" data-tip="Bérszámfejtett (munkaviszony / megbízás) – a könyvelő számfejti, nem állít ki számlát">bér</span></td>`;
     const ro2=payRolledInto(c,sel);if(ro2){const ml=F_YM.format(toDate(ro2.month+'-01'));return `<td class="r pay-st"><span class="pst-sent" tabindex="0" data-tip="${esc(`↪ Ennek a hónapnak az összege a ${ml}i díjösszesítővel együtt ment ki (${ro2.sentAt||''}) – a számla és a kifizetés ott követhető.`)}">↪ ${esc(ml.replace(/^\d{4}\.\s*/,''))}</span></td>`;}
     const adm=isAdmin()&&!crewMode,sx=sentOf(c),cur=Math.round(colSum(c))+(sx?payInclSum(sx)+payRet(sx):0);   // a korábbi hónapokat is magába foglaló összesítőnél azok összege is hozzáadódik
     if(f==='sent'){const s=sx,chg=s&&Math.round(num(s.amount))!==cur;
