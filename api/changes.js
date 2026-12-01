@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d1b314c9fb",
+"at": "2026-12-01T19:43:40Z",
+"msg": "Instrukciók: a hozzászólás mezője vékony, egysoros (gépeléskor nő)"
+},
+{
 "id": "211b37dbcb",
 "at": "2026-12-01T19:41:05Z",
 "msg": "Vágói visszajelzés a forgatásról: csak a nyersanyag feltöltése után írható (addig szürke, zárolt sáv)"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "5ac5090b78",
 "at": "2026-12-01T11:20:30Z",
 "msg": "Instrukciók: a videóablakéval azonos formázott szerkesztő; csukáskor nem ugrik el az oldal"
-},
-{
-"id": "0090ac121c",
-"at": "2026-12-01T11:14:37Z",
-"msg": "Visszajelzés a forgatásról: a vágó operatőrönként választhatja ki, ki kapjon e-mailt (becenév, cím nélkül)"
 }
 ];
 const allowed = require('./_auth.js');
