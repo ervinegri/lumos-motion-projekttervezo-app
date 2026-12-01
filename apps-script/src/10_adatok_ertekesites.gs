@@ -136,6 +136,7 @@ function bootstrap_(u, light) {   // light: nézetváltáskor a karbantartó lé
     links: { folder: 'https://drive.google.com/drive/folders/' + PROJECTS_FOLDER_ID, sheet: 'https://docs.google.com/spreadsheets/d/' + SPREADSHEET_ID + '/edit' },
     crewOrder: crewOrder_(),
     mailOn: mailOn_(), clientMailLive: clientMailLive_(), mailCats: u.role === 'admin' ? mailCats_() : undefined, mailCc: u.role === 'admin' ? mailCc_() : undefined,
+    pcloud: (() => { try { return pcloudOn_(); } catch (e) { return false; } })(),   // közvetlen pCloud-feltöltés bekapcsolva (csak igen/nem)
     capabilities: { budgetApproval: true, financeAutosave: true, videoStages: true, crewOrder: true, penaltyDay: true, contentCounts: true, crewFinalize: true, finance: true },
     serverTime: now_()
   };

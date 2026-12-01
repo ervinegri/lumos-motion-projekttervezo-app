@@ -4612,3 +4612,20 @@ html body #mform.vv-nolink .mhead{margin-bottom:-4px}
 
 /* belső ellenőrzésre küldés: a megjegyzés formázott mezője */
 html body .rv-note-ed .rte{min-height:110px!important;max-height:40vh!important}
+/* Közvetlen pCloud-feltöltés (pcloud.js) */
+html body .pcup{margin-top:8px}
+html body .pcup-drop{border:1.5px dashed var(--line-strong,#c9d2da);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.45;color:var(--fg-2,#4a5560);cursor:pointer;background:transparent;transition:background .15s,border-color .15s}
+html body .pcup-drop:hover,html body .pcup-drop:focus-visible,html body .pcup.over .pcup-drop{border-color:#2f7de1;background:rgba(47,125,225,.06);outline:none}
+html body .pcup-run{border:1px solid var(--line,#e3e8ec);border-radius:10px;padding:10px 12px}
+html body .pcup-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;word-break:break-all}
+html body .pcup-bar{height:8px;border-radius:5px;background:var(--line,#e3e8ec);overflow:hidden;margin:8px 0 6px}
+html body .pcup-bar i{display:block;height:100%;background:#2f7de1;border-radius:5px;transition:width .3s}
+html body .pcup-meta{font-size:12px;color:var(--fg-2,#4a5560)}
+html body .pcup-keep{margin:6px 0 0;font-size:12px}
+html body .pcup-ok{font-size:13px;color:#1d6b3a;background:#e8f5ec;border-radius:10px;padding:9px 12px;word-break:break-all}
+html body .pcup-err{font-size:13px;color:#8a1f12;background:#fdecea;border:1px solid #f3b8b1;border-radius:10px;padding:9px 12px;margin-bottom:6px}
+html body .pc-panel .pc-app .inp{max-width:240px}
+html body .pc-panel .pc-err{color:#8a1f12}
+html.dark body .pcup-ok{background:#16301f;color:#9fe0b4}
+html.dark body .pcup-err{background:#3a1713;border-color:#6b2a22;color:#f6b4aa}
+html.pc-cb body{visibility:hidden}
