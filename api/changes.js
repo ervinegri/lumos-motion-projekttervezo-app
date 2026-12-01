@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ef05e10e7c",
+"at": "2026-12-01T22:30:38+01:00",
+"msg": "Telefonon lejátszáskor eltűnnek a lejátszó gombjai és a sötétítés; koppintásra előjönnek"
+},
+{
 "id": "2fdffadb68",
 "at": "2026-12-01T21:28:55Z",
 "msg": "Videóablak: alsó Bezárás gomb nélkül (× és Esc zár)"
@@ -115,11 +120,6 @@ const ITEMS = [
 "id": "30c70fe75f",
 "at": "2026-12-01T20:21:55Z",
 "msg": "Díjcsökkentő levél: a szerkeszthető szöveg végéről az „Üdvözlettel:” törölve (az aláírásban benne van)"
-},
-{
-"id": "f56f78f64a",
-"at": "2026-12-01T20:19:55Z",
-"msg": "Díjcsökkentés: az egész levél helyben szerkeszthető, alatta a küldő aláírása"
 }
 ];
 const allowed = require('./_auth.js');
