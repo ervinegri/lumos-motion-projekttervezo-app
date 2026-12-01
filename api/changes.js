@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "3f743dc5f5",
+"at": "2026-12-01T09:30:35+02:00",
+"msg": "Havi nézet: foglalt napon a cella halvány piros, a projektek piros kerettel"
+},
+{
 "id": "ac508cce5a",
 "at": "2026-12-01T09:30:24+02:00",
 "msg": "Idővonal: a foglalt napon az egész oszlop piros csíkos (a projektsávok fölött is)"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "2b42ad6fce",
 "at": "2026-11-30T21:56:58+01:00",
 "msg": "Foglalt lista: a megjegyzés a dátum mellett, ugyanabban a sorban"
-},
-{
-"id": "b6a003677b",
-"at": "2026-11-30T20:56:53Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
