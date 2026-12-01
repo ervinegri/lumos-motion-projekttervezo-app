@@ -4750,3 +4750,14 @@ html body:has(#modalRoot .mbox) .today-fab,html body:has(#modalRoot [class*="vv-
 .cu .cu-r{flex:1;min-width:0;accent-color:#fff}.cu .cu-fs{background:none;border:0;color:#fff;font-size:18px;padding:0 2px}
 .cu .cu-line{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.25);display:none}.cu .cu-line i{display:block;height:100%;background:#fff}
 .cu.pl .cu-play,.cu.pl .cu-bar{display:none}.cu.pl .cu-line{display:block}
+
+/* videóablak, telefon: a hozzászólás alatti sávok kompaktak (fele akkora hely) – Ervin, 2026-12-01 */
+@media (max-width:600px){
+html body #mform.m-video .vv-tcw.vv-tcw-cm{gap:5px!important;margin:4px 5px 2px 0!important}
+html body #mform.m-video .vv-tcw.vv-tcw-cm+.vv-att{margin:4px 0 2px!important}
+html body #mform.m-video .vv-tcw.vv-tcw-cm>*,html body #mform.m-video .vv-tcw.vv-tcw-cm+.vv-att .vv-att-btn{height:28px!important;min-height:28px!important;font-size:12px!important;padding:0 8px!important;border-radius:8px!important;gap:4px}
+html body #mform.m-video .vv-tcw.vv-tcw-cm .vv-kbd,html body #mform.m-video .vv-tcw.vv-tcw-cm kbd,html body #mform.m-video .vv-tcw.vv-tcw-cm .kbd,html body #mform.m-video .vv-tcw.vv-tcw-cm .vv-tc-ins>:last-child:not(:first-child){display:none!important}
+html body #mform.m-video .mfoot.vv-ft{padding:6px 0 0!important;margin-top:4px!important;gap:6px!important}
+html body #mform.m-video .mfoot.vv-ft .btn{height:38px!important;min-height:38px!important;padding:0 8px!important;font-size:13px!important;line-height:1.1;white-space:nowrap}
+html body #mform.m-video .mfoot.vv-ft .btn .emo,html body #mform.m-video .mfoot.vv-ft .btn span:first-child{margin-right:3px}
+}
