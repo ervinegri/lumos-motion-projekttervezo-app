@@ -4061,7 +4061,7 @@ html body #mform.m-video .vv-cm-new .rte{font-size:16px}
 .issue .issue-acts{margin-left:auto;display:flex;gap:6px;align-self:center;flex:none}.issue .issue-acts .issue-act{margin:0}
 
 /* formázott szerkesztő mellett a rejtett szövegdoboz (és a régi kiemelő réteg) ne látszódjon */
-.rte-host>textarea#m-vvCm,.rte-host>.vv-hl{display:none!important}
+.rte-host>textarea#m-vvCm,.rte-host>textarea#m-rvNote,.rte-host>.vv-hl{display:none!important}
 
 /* figyelmeztetés gombokkal – telefonon tömör: ikon | szöveg, alatta a két kis gomb a szöveg vonalában */
 @media (max-width:640px){
@@ -4609,3 +4609,6 @@ html body #mform.vv-nolink .vv-body{display:block!important}
 html body #mform.vv-nolink .vv-cm{margin-top:0!important;max-height:none!important;padding-bottom:0!important;overflow:visible}
 html body #mform.vv-nolink .vv-cm-top1:not(:has(.vv-ver,.vv-nav,button)){display:none!important}
 html body #mform.vv-nolink .mhead{margin-bottom:-4px}
+
+/* belső ellenőrzésre küldés: a megjegyzés formázott mezője */
+html body .rv-note-ed .rte{min-height:110px!important;max-height:40vh!important}

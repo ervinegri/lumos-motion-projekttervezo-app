@@ -168,11 +168,12 @@ function reviewModal(pid,vid){const p=projById(pid),v=p&&(p.videos||[]).find(x=>
   openModal('🔍 Belső ellenőrzésre küldés',`<p class="hint" style="margin:0 0 12px"><b>${esc(v.name)}</b> – ${esc(p.name||'')}</p>
     <div class="field full"><label>Ki ellenőrizze? <span class="muted">(több is választható – mindenki e-mailt kap)</span></label><div class="rv-pick"><label><input type="checkbox" name="to" value="david"> <span>Dávid</span></label><label><input type="checkbox" name="to" value="ervin"> <span>Ervin</span></label></div></div>
     ${(v.cm||[]).length?`<div class="field full"><label for="m-rvLink">A javított videó linkje</label><input class="inp" id="m-rvLink" name="link" type="url" value="" placeholder="Illeszd be az új verzió linkjét" required><span class="hint" style="font-size:12px">Az előző verzió: ${esc(v.link||'–')}</span></div>`:`<div class="field full"><label for="m-rvLink">A videó linkje</label><input class="inp" id="m-rvLink" name="link" type="url" value="${esc(v.link||'')}" required></div>`}
-    <div class="field full"><label for="m-rvNote">Megjegyzés <span class="muted">(nem kötelező)</span></label><textarea class="inp" maxlength="6000" id="m-rvNote" name="note" rows="3">${esc(v.note||'')}</textarea></div>`,
+    <div class="field full"><label for="m-rvNote">Megjegyzés <span class="muted">(nem kötelező)</span></label><div class="vv-cm-new rv-note-ed"><textarea class="inp" maxlength="6000" id="m-rvNote" name="note" rows="3">${esc(v.note||'')}</textarea></div></div>`,
     {submitLabel:'📧 Küldés ellenőrzésre',cancelLabel:'Vissza',submit:async fd=>{const to=fd.getAll('to').join(','),link=String(fd.get('link')||'').trim(),note=String(fd.get('note')||'').trim();
       if(!to){rvNeedPick();return;}if(!/^https?:\/\/\S+$/i.test(link)){toast('Illeszd be a videó linkjét (https://…).',true);return;}
       closeModal();bdMove(pid,vid,'ellen',{to,link,note});bdGroupNext(pid,vid);}});
   if(lane)window.MODAL_BEFORE_CLOSE=()=>()=>{if(!$('mform'))ACT['bd-lane']({dataset:{id:lane}});};   /* bezárás / küldés után vissza a videótáblára */
+  {const t=$('m-rvNote');if(t&&typeof rteAttach==='function')try{rteAttach(t,{cls:'vv-rte'});}catch(e){console.warn('Formázó:',e);}}   /* ugyanaz a formázó eszköztár, mint a videó hozzászólásánál (Ervin, 2026-12-01); a levélben a mdMail_ alakítja át */
   setTimeout(()=>{const i=$('m-rvLink');if(i)i.focus();},60);}
 ACT['bd-move']=b=>bdMove(b.dataset.pid,b.dataset.vid,b.dataset.st);
 /* Idővonal vágássáv → a projekt videóinak táblája (ugyanúgy húzható) */
