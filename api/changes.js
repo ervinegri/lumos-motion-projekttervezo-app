@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "5c8e7f5a6e",
+"at": "2026-12-01T09:01:55+02:00",
+"msg": "Naptár: gépen a munkaszűrő után a Foglalt napok gomb"
+},
+{
 "id": "558e873e95",
 "at": "2026-12-01T09:01:25+02:00",
 "msg": "Naptár: a Foglalt napok gomb lakat-ikonnal (🔒 zárva, 🔓 nyitva)"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "„Nem ér rá” helyett mindenhol „elfoglalt”"
 },
 {
-"id": "a0ab7e098a",
-"at": "2026-11-30T21:28:07+01:00",
-"msg": "Nem érek rá: nincs e-mail értesítés a mentésekor"
-},
-{
-"id": "db3eb64e30",
-"at": "2026-11-30T20:25:33Z",
+"id": "12b698ab1d",
+"at": "2026-11-30T20:28:18Z",
 "msg": "Változásnapló frissítése"
 }
 ];
