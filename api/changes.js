@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "81e5070b6e",
+"at": "2026-12-01T09:31:07+02:00",
+"msg": "Naptár: a Foglalt napok gomb felirata nyitva sem változik (nem csúsznak el a gombok)"
+},
+{
 "id": "3f743dc5f5",
 "at": "2026-12-01T09:30:35+02:00",
 "msg": "Havi nézet: foglalt napon a cella halvány piros, a projektek piros kerettel"
@@ -137,14 +142,9 @@ const ITEMS = [
 "msg": "Telefon: egységesebb stábkártya-magasság (Meghívás / Előfoglalás csak ikon, kisebb munka-csipek)"
 },
 {
-"id": "0d57da0df6",
-"at": "2026-11-30T23:40:44+02:00",
-"msg": "Naptár: foglaltság jelzése a nap jobb alsó sarkában lévő 🚫-lel (a húzásos kijelölés helyett)"
-},
-{
-"id": "2b42ad6fce",
-"at": "2026-11-30T21:56:58+01:00",
-"msg": "Foglalt lista: a megjegyzés a dátum mellett, ugyanabban a sorban"
+"id": "6303c6e4cd",
+"at": "2026-11-30T21:40:55Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
