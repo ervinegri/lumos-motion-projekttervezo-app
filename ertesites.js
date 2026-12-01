@@ -44,6 +44,7 @@ function pushNudge(){const old=document.getElementById('pushNudge');
   document.body.appendChild(d);}
 Object.assign(ACT,{
   'push-on':()=>pushOn(),'push-off':()=>pushOff(),
+  'push-test-video':async()=>{try{const r=await call('pushTest',{video:1});toast(r&&r.sent?'📲 Elküldve'+(r.video?': '+r.video+' · '+r.project:'')+' – zárd le a telefont, és koppints az értesítésre.':'Nem ment ki értesítés (nincs feliratkozott eszköz).',!(r&&r.sent));}catch(e){handleErr(e);}},
   'push-nudge-x':()=>{try{localStorage.setItem('lpm_push_nudge','x');}catch(e){}const d=document.getElementById('pushNudge');if(d)d.remove();}});
 /* értesítésre koppintva (az app már nyitva van): a megfelelő helyre ugrunk */
 /* Értesítésre koppintva a megfelelő oldal nyíljon (pl. Mai teendők → Értékesítés). Futó appnál újratöltés nélkül váltunk; ha az értesítés
@@ -112,7 +113,7 @@ function ntfPanel(){if(!S.myNtf){ntfLoad();return '<div class="panel ntf-panel">
   return `<div class="panel ntf-panel ntf-matrix"><h3>🔔 Értesítések</h3><p class="hint">Állítsd be, miről és hogyan kapj értesítést. 📲 Telefon: a zárolt képernyőn is megjelenik – eszközönként kell bekapcsolni. ${pnote}</p>
     <div class="tbl-wrap"><table class="ntf-tbl"><thead><tr><th></th><th>📧<span> E-mail</span></th><th>📲<span> Telefon</span></th><th>🔔<span> Az appban</span></th></tr></thead><tbody>${body}
     </tbody></table></div>
-    <label class="ntf-row ntf-toast"><span class="ntf-tx"><b>🔔 Felugró ablak az appban</b><small>Új értesítésnél felugró ablak a jobb felső sarokban (ha a 🔔 oszlopban be van kapcsolva).</small></span><span class="ntf-sw"><input type="checkbox" data-ntf="toast|a"${ntfOn('toast','a')?' checked':''}${pv?' disabled':''}><i></i></span></label>${pv?'<p class="hint">👁 Előnézet – a kapcsolókat csak a felhasználó maga állíthatja át.</p>':''}</div>`;}
+    <label class="ntf-row ntf-toast"><span class="ntf-tx"><b>🔔 Felugró ablak az appban</b><small>Új értesítésnél felugró ablak a jobb felső sarokban (ha a 🔔 oszlopban be van kapcsolva).</small></span><span class="ntf-sw"><input type="checkbox" data-ntf="toast|a"${ntfOn('toast','a')?' checked':''}${pv?' disabled':''}><i></i></span></label>${pv?'<p class="hint">👁 Előnézet – a kapcsolókat csak a felhasználó maga állíthatja át.</p>':''}${!pv&&isAdmin()&&PUSH.st==='on'?'<div class="btns" style="margin-top:10px"><button type="button" class="btn small ghost" data-action="push-test-video">📲 Próbaértesítés egy videóra (koppintás próbája)</button></div>':''}</div>`;}
 document.addEventListener('change',async e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.ntf)return;const [k,ch]=t.dataset.ntf.split('|'),on=t.checked;
   S.myNtf=S.myNtf||{};S.myNtf[k]=Object.assign({},S.myNtf[k]||{});if(on)delete S.myNtf[k][ch];else S.myNtf[k][ch]=false;
   try{const r=await call('ntfMine',{key:k,ch,on});S.myNtf=r.prefs||S.myNtf;if(r.notify)S.myNotify=r.notify;toast(on?'Bekapcsolva':'Kikapcsolva');try{bellRender();}catch(_){}}

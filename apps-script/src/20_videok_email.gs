@@ -1290,8 +1290,13 @@ function pushSub_(u, a) {
   return r; }
 function pushUnsub_(u, a) { return pushApi_('unsub', { endpoint: String(a && a.endpoint || '').slice(0, 1000) }); }
 /** próbaértesítés a saját eszközeimre */
-function pushTest_(u) {
+function pushTest_(u, a) {
   const em = String(u && u.email || '').trim().toLowerCase(); if (!/@/.test(em)) throw new Error('A fiókodhoz nincs e-mail-cím.');
+  if (a && a.video && u.role === 'admin') {   /* ügyvezetői próba (2026-12-01): egy valódi videóra mutat – a koppintás útjának ellenőrzéséhez */
+    let best = null; readAll_('projects').forEach(p => { if (p.status === 'lemondva') return; parseVideos_(p.videos).forEach(v => { if (!v.id) return; const t = String(v.rvAt || v.at || p.updatedAt || ''); if (!best || t > best.t) best = { t: t, p: p, v: v }; }); });
+    if (best) { const url = FRONTEND_URL.replace(/\/$/, '') + '/#p=' + best.p.id + '&v=' + encodeURIComponent(best.v.id);
+      const r = pushApi_('send', { emails: [em], payload: { title: '🔔 Próba: ' + vShort_(best.v.name) + ' · ' + best.p.name, body: 'Koppints rá – ennek a videónak kell megnyílnia.', url: url, tag: 'teszt-video' } });
+      return Object.assign({}, r, { project: best.p.name, video: best.v.name }); } }
   return pushApi_('send', { emails: [em], payload: { title: '🔔 Próbaértesítés', body: 'Így fognak megérkezni az értesítések a Projekttervezőből.', url: FRONTEND_URL.replace(/\/$/, '') + '/', tag: 'teszt' } }); }
 /** Tényleges küldés: ha van domainszintű megbízás (opts.__dwd), a kolléga saját postafiókjából, különben a központi fiókból. A tárgyat a hívó már összeállította. */
 /* ===== Hiábavaló levelek elleni védőháló (minden kimenő levél ezen megy át) =====

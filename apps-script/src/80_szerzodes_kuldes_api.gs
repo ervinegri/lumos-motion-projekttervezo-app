@@ -415,7 +415,7 @@ function rpcInner_(token, name, arg) {
     case 'intMailTest': adminOnly(); return intMailTest_(u);
     case 'pushSub': return pushSub_(u, arg);   // valódi értesítések – minden szerepkör a saját eszközére
     case 'pushUnsub': return pushUnsub_(u, arg);
-    case 'pushTest': return pushTest_(u);
+    case 'pushTest': return pushTest_(u, arg);
     case 'perfStats': adminOnly(); return perfStats_();   // sebességmérés: az elmúlt 6 óra műveletenként
     case 'dataVer': return { v: dataVer_() };   // olcsó változásfigyelés: a kliens ebből tudja, hogy frissítsen-e
     case 'viewBoot': {   // előtöltés: a termelési v. nézet adatai a munkamenet átkapcsolása nélkül (csak ügyvezetői nézetből), hogy a váltás azonnali legyen
