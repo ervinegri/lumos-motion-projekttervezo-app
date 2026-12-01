@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "2afec94960",
+"at": "2026-12-01T11:09:09Z",
+"msg": "Lefagyás javítása: nézetváltás után a kérések nem várnak végtelenül (a lap nem fagy le, újra lehet kattintani)"
+},
+{
 "id": "dcd890b55a",
 "at": "2026-12-01T11:04:34Z",
 "msg": "Instrukciók: nézetváltáskor újratöltés (a szakember-nézet nem a korábbi nézet adatait mutatja); a vágó szakember-nézetben is látja a Visszajelzés a forgatásról dobozt"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "5eb3ad7b4a",
 "at": "2026-12-01T09:47:15+02:00",
 "msg": "Foglalt napok: az idővonalon az oszlop bárhol kattintható (a sorok alatti üres részen is)"
-},
-{
-"id": "35bc28cdfe",
-"at": "2026-12-01T09:42:38+02:00",
-"msg": "Foglalt napok: egyből az Apps Scripthez (naptár), régi / alvó lapról késve érkező módosítás elutasítva, nincs újrajátszás, önellenőrzés a mentés után; teszt a napok hozzáadására / törlésére"
 }
 ];
 const allowed = require('./_auth.js');
