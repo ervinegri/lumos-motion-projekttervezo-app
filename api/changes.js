@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "90c8b9e598",
+"at": "2026-12-01T08:16:08Z",
+"msg": "Videóablak fejléce egy sorban (név · állapot · projekt), Link beillesztése gomb nélkül – a link az ellenőrzésre küldéskor kerül be"
+},
+{
 "id": "cf8d7f10c7",
 "at": "2026-12-01T08:14:59Z",
 "msg": "Belső ellenőrzésre küldés: alapból Dávid, becenevek, Mégse helyett Vissza"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Értesítésre koppintva a megfelelő oldal nyílik (pl. Mai teendők → Értékesítés, iOS-en is); a projektlista lehúzással frissíthető"
 },
 {
-"id": "69341be4a9",
-"at": "2026-12-01T08:09:14+02:00",
-"msg": "Mai teendők értesítés: a szövegben nem ismétli a tárgyat (csak „Ma:” / „Lejárt:”, ha mindkettő van)"
-},
-{
-"id": "c49bd84a8e",
-"at": "2026-11-30T22:21:13Z",
+"id": "78972828e3",
+"at": "2026-12-01T06:09:26Z",
 "msg": "Változásnapló frissítése"
 }
 ];
