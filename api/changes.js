@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "c55db251eb",
+"at": "2026-12-01T21:53:48Z",
+"msg": "Naptár: az ügyvezetőnél a Foglalt napok lakat csak a havi nézetben"
+},
+{
 "id": "3b9ef97775",
 "at": "2026-12-01T22:51:33+01:00",
 "msg": "Videóablak fejléc telefonon: kompakt"
@@ -132,9 +137,9 @@ const ITEMS = [
 "msg": "Díjösszesítő: az irodabér sorából kivéve a 🏢 jel (az archivált levélben hibás karakterként jelent meg)"
 },
 {
-"id": "1329decca8",
-"at": "2026-12-01T21:00:52Z",
-"msg": "Díjösszesítő: a köztes „Novemberi díjak (levonásokkal)” sor kivéve a bennhagyott egyenleg elől"
+"id": "2226921f7e",
+"at": "2026-12-01T21:01:08Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
