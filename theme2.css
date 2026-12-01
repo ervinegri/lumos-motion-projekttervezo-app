@@ -4686,3 +4686,7 @@ html body #mform .pn-pair:not(:has(>.pn-box:not([hidden]))){display:none}
 html body #mform .pn-pair>.pn-box{flex:1 1 0;min-width:0;margin-top:0;margin-bottom:0}
 @media (min-width:761px){html body #mform .pn-pair>.pn-box{margin:0}html body #mform .pn-pair>.pn-box[open]{max-height:45vh;overflow:auto}}
 @media (max-width:760px){html body #mform .pn-pair{flex-direction:column;align-items:stretch;gap:8px}html body #mform .pn-pair>.pn-box{flex:0 0 auto}}
+/* a nyersanyag feltöltéséig zárolt „Vágói visszajelzés a forgatásról” sáv: szürke, nem nyitható */
+html body .pn-box.pn-lock{background:#f6f6f7;border-color:#e3e3e6;opacity:.75}
+html body .pn-box.pn-lock>summary{cursor:default}
+html body .pn-box.pn-lock>summary::after{display:none}

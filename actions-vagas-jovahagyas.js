@@ -837,28 +837,33 @@ document.addEventListener('keydown',e=>{const t=e.target&&e.target.closest&&e.ta
 /* ===== Utómunka-instrukciók: a projekt összes videójára / fotójára vonatkozó megjegyzések; a vezető írja, az utómunkás hozzászólhat és kipipálhatja ===== */
 S._pn=S._pn||{};
 const pnLead=()=>!ro()&&(isAdmin()||(S.me&&S.me.role==='editor'));
-function pnFill(pid){document.querySelectorAll(`.pn-box[data-pn="${CSS.escape(pid)}"]`).forEach(b=>{b.innerHTML=pnInner(pid);b.hidden=!pnShow(pid);});}
+function pnFill(pid){const lk=pnLocked(pid);document.querySelectorAll(`.pn-box[data-pn="${CSS.escape(pid)}"]`).forEach(b=>{if(lk)b.open=false;b.classList.toggle('pn-lock',lk);b.innerHTML=pnInner(pid);b.hidden=!pnShow(pid);});}
 S._pnOpen=S._pnOpen||{};const pnShow=pid=>{const d=S._pn[pid]||{};return pnCanAdd(pid)||!!(d.notes&&d.notes.length)||(!!d.err&&!/FORBIDDEN|jogosults/i.test(d.err));};   /* akinek nincs köze hozzá (pl. a csak vágó a stáb-instrukcióknál), annak nem látszik */
 /* kulcs: projekt-azonosító (utómunka) vagy „crew:<projekt>” (helyszíni stáb instrukciói) */
 const pnK=k=>String(k).indexOf('crew:')===0?{kind:'crew',pid:String(k).slice(5)}:String(k).indexOf('shoot:')===0?{kind:'shoot',pid:String(k).slice(6)}:{kind:'post',pid:String(k)};
 /* „Visszajelzés a forgatásról” (Ervin, 2026-12-01): a vágó írja az operatőröknek – a vezetőkön kívül a projekt vágója is írhat bele */
 const pnIsCutter=pid=>{const p=projById(pid),me=S.me&&S.me.crewId;return !!me&&!!p&&(p.crew||[]).some(a=>a.crewId===me&&a.role==='Vágó');};
 const pnCanAdd=k=>pnLead()||(pnK(k).kind==='shoot'&&pnIsCutter(pnK(k).pid));
+/* „Vágói visszajelzés a forgatásról” csak a nyersanyag feltöltése után írható (Ervin, 2026-12-01): addig szürke, nem nyitható sáv (ha már van bejegyzés, marad használható) */
+const pnRawUp=pid=>{const p=projById(pid);return !p||!!p.rawSentAt||!['','tervezes','helyszin'].includes(String(p.status||''));};
+const pnLocked=k=>{if(pnK(k).kind!=='shoot'||pnRawUp(pnK(k).pid))return false;const d=S._pn[k];return !(d&&d.notes&&d.notes.length);};
 /* új bejegyzés jelzése annak, aki olvassa (nem író): a doboz megnyitásáig „● N új” */
 const pnSeenK=k=>'lpm_pn_seen_'+k,pnSeen=k=>{try{return localStorage.getItem(pnSeenK(k))||'';}catch(_){return '';}};
 /* a betöltött instrukciók a nézőhöz tartoznak: nézetváltáskor (pl. ügyvezető → szakember-nézet) újra kell kérni, különben a korábbi nézet adatai látszanának */
 function pnWhoCheck(){const w=S.me?[S.me.id,S.me.role,S.me.crewId||'',JSON.stringify(S.me.viewAs||'')].join('|'):'';if(S._pnWho!==w){S._pnWho=w;S._pn={};S._pnOpen={};}}
 function pnBox(pid){pnWhoCheck();if(!S._pn[pid]){S._pn[pid]={loading:1,notes:[]};call('postNotes',{projectId:pnK(pid).pid,kind:pnK(pid).kind}).then(r=>{S._pn[pid]={notes:r.notes||[],rcpt:r.rcpt};pnFill(pid);}).catch(e=>{S._pn[pid]={notes:[],err:errText(e)};pnFill(pid);});}
-  return `<details class="pn-box" data-pn="${esc(pid)}"${S._pnOpen[pid]?' open':''}${pnShow(pid)?'':' hidden'}>${pnInner(pid)}</details>`;}   // alapból becsukva: csak a fejléc (darabszám) látszik
+  const lk=pnLocked(pid);return `<details class="pn-box${lk?' pn-lock':''}" data-pn="${esc(pid)}"${S._pnOpen[pid]&&!lk?' open':''}${pnShow(pid)?'':' hidden'}>${pnInner(pid)}</details>`;}   // alapból becsukva: csak a fejléc (darabszám) látszik
 /* előtöltés: a videótábla megnyitásakor már kész legyen az instrukció-doboz (ne utólag ugorjon be) */
 function pnPrefetch(pid){pnWhoCheck();if(!pid||S._pn[pid])return;S._pn[pid]={loading:1,notes:[]};call('postNotes',{projectId:pnK(pid).pid,kind:pnK(pid).kind}).then(r=>{S._pn[pid]={notes:r.notes||[],rcpt:r.rcpt};pnFill(pid);}).catch(e=>{S._pn[pid]={notes:[],err:errText(e)};pnFill(pid);});}
 document.addEventListener('pointerover',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-action="bd-lane"]');if(t&&pnLead())pnPrefetch(t.dataset.id);},true);
 {let pnT=0,pnN=0;const scan=()=>{if(!pnLead()||!S.loaded)return;document.querySelectorAll('[data-action="bd-lane"][data-id]').forEach(el=>{if(pnN<15&&!S._pn[el.dataset.id]){pnN++;pnPrefetch(el.dataset.id);}});};
   try{new MutationObserver(()=>{clearTimeout(pnT);pnT=setTimeout(()=>(window.requestIdleCallback||setTimeout)(scan),1500);}).observe(document.documentElement,{childList:true,subtree:true});}catch(_){}}
+document.addEventListener('click',e=>{const sm=e.target&&e.target.closest&&e.target.closest('.pn-box.pn-lock>summary');if(sm){e.preventDefault();toast('A vágói visszajelzés a nyersanyag feltöltése után írható.');}},true);
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('pn-box')){S._pnOpen[d.dataset.pn]=d.open;if(d.open){const L=((S._pn[d.dataset.pn]||{}).notes)||[];if(L.length){try{localStorage.setItem(pnSeenK(d.dataset.pn),String(L[0].at||''));}catch(_){}const nb=d.querySelector('.pn-newb');if(nb)nb.remove();}}}},true);
 function pnInner(pid){const d=S._pn[pid]||{notes:[]},L=d.notes||[],lead=pnCanAdd(pid),SH=pnK(pid).kind==='shoot',fd=s=>esc(String(s||'').slice(0,16).replace('T',' ').replace(/^(\d{4})-(\d\d)-(\d\d)/,'$2.$3.'));
   const CR=pnK(pid).kind==='crew',TTL=SH?'🎥 Vágói visszajelzés a forgatásról':CR?'📋 Stáb-instrukciók':'📝 Utómunka-instrukciók';
   if(d.err)return `<summary class="pn-h">${TTL}</summary><p class="hint" style="margin:0">${esc(d.err)}</p>`;
+  if(pnLocked(pid))return `<summary class="pn-h" title="A nyersanyag feltöltése után írhatsz visszajelzést az operatőröknek.">${TTL} <span class="muted">· a nyersanyag feltöltése után</span></summary>`;
   const openN=L.filter(n=>!n.done).length;
   const items=L.map(n=>`<div class="pn-item${n.done?' done':''}" data-id="${esc(n.id)}"><div class="pn-meta"><b>${esc(n.by)}</b> · ${fd(n.at)}${n.done?` <span class="pn-ok">✓ ${SH?'megértette':'kész'} – ${esc(n.done.by)}</span>`:''}${SH&&!lead&&!ro()?`<button type="button" class="pn-und${n.done?' on':''}" data-action="pn-done" data-pid="${esc(pid)}" data-id="${esc(n.id)}"${n.done?'':' data-on="1"'}>${n.done?'↩ Visszavonás':'✓ Megértettem / javítva'}</button>`:''}</div>
       <div class="pn-t">${pnTxtHtml(n.t)}</div>${(n.files||[]).length?`<div class="pn-files">${n.files.map(f=>`<a class="pn-file" href="${esc(f.url)}" target="_blank" rel="noopener">📎 <b>${esc(f.name)}</b> <span class="muted">(${esc(f.size)})</span></a>`).join('')}</div>`:''}
