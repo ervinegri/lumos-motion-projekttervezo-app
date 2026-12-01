@@ -47,7 +47,15 @@ Object.assign(ACT,{
   'push-test':async b=>{if(b)b.disabled=true;try{const r=await call('pushTest',{});toast(r&&r.sent?'🔔 Próbaértesítés elküldve – pár másodpercen belül megérkezik.':'Nincs olyan eszközöd, ahol be vannak kapcsolva az értesítések.',!(r&&r.sent));}catch(e){handleErr(e);}finally{if(b)b.disabled=false;}},
   'push-nudge-x':()=>{try{localStorage.setItem('lpm_push_nudge','x');}catch(e){}const d=document.getElementById('pushNudge');if(d)d.remove();}});
 /* értesítésre koppintva (az app már nyitva van): a megfelelő helyre ugrunk */
-if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const m=e.data||{};if(m.type!=='push-open'||!m.url)return;try{const u=new URL(m.url,location.href);if(u.origin!==location.origin)return;if(u.hash&&u.hash!==location.hash){history.replaceState(null,'',u.pathname+u.search+u.hash);location.reload();}}catch(_){}});
+/* Értesítésre koppintva a megfelelő oldal nyíljon (pl. Mai teendők → Értékesítés). Futó appnál újratöltés nélkül váltunk; ha az értesítés
+   indította el az appot, a service worker eltárolja a címet, és indításkor innen vesszük – iOS-en az openWindow a címből a #részt elhagyhatja (2026-12-01). */
+function pushGo(url){try{const u=new URL(url,location.href);if(u.origin!==location.origin||!u.hash)return;
+  if(window.S&&S.me&&S.loaded){if(location.hash===u.hash&&!(S.projectId&&/^#t=/.test(u.hash)))return;history.pushState(null,'',u.pathname+u.search+u.hash);dispatchEvent(new PopStateEvent('popstate'));}
+  else history.replaceState(null,'',u.pathname+u.search+u.hash);}catch(_){}}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const m=e.data||{};if(m.type!=='push-open'||!m.url)return;try{caches.open('lpm-open').then(c=>c.delete('/__open'));}catch(_){}pushGo(m.url);});
+const pushPending=async()=>{try{if(!('caches' in window))return;const c=await caches.open('lpm-open'),r=await c.match('/__open');if(!r)return;await c.delete('/__open');const j=await r.json();
+  if(j&&j.url&&Date.now()-(j.at||0)<120000){const go=()=>pushGo(j.url);if(window.S&&S.loaded)go();else{history.replaceState(null,'',new URL(j.url,location.href).hash||location.hash);let n=0;const t=setInterval(()=>{if((window.S&&S.loaded)||++n>40){clearInterval(t);go();}},250);}}}catch(_){}};
+pushPending();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(pushPending,150);});
 /* induláskor: ha már engedélyezve van, a kezelő regisztrálva marad; az állapot kiderül (a csengő ablakához és a felajánláshoz) */
 setTimeout(async()=>{if(pushSupported()&&Notification.permission==='granted'){await pushReg();const sb=await pushSub();if(sb&&S&&S.me&&!S.me.viewAs){try{if(sessionStorage.getItem('lpm_push_sync')!==sb.endpoint){await call('pushSub',{sub:sb.toJSON(),ua:navigator.userAgent,dev:pushDev(),quiet:1});sessionStorage.setItem('lpm_push_sync',sb.endpoint);}}catch(e){}}}pushRefresh();try{if(navigator.clearAppBadge)navigator.clearAppBadge();}catch(e){}},2500);
 
