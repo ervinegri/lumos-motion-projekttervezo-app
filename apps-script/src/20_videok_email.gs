@@ -1592,7 +1592,8 @@ function pnSave_(pid, l, kind) { bigPut_(PN_PFX_(kind) + pid, JSON.stringify(l.s
 function pnPost_(pid, kind) {   // a projekt utómunkásai: a vágói beosztás és a videók / fotók kijelölt utómunkása; kind 'crew': a projekt stábja (projektvezető + minden nem értékesítői szerep; a vágó is látja – Ervin, 2026-12-01)
   const ids = {}; readAll_('crewAssign').forEach(r => { if (r.projectId !== pid) return; const rl = String(r.role || ''); if (kind === 'shoot' ? /operatőr|drón/i.test(rl) : kind === 'crew' ? ['Értékesítő', 'Ajánlói jutalék'].indexOf(rl) < 0 : /vágó|utómunk|fotós/i.test(rl)) ids[r.crewId] = 1; });   // shoot: a projekt operatőrei (a vágó visszajelzésének címzettjei)
   const sh = sheetFor_('projects'), row = findRow_(sh, pid), p = row ? readRow_('projects', sh, row) : null; if (!p) throw new Error('A projekt nem található.');
-  if (kind === 'shoot') { } else if (kind === 'crew') { if (p.lead) ids[p.lead] = 1; } else { const onP = {}; readAll_('crewAssign').forEach(r => { if (r.projectId === pid) onP[r.crewId] = 1; }); parseVideos_(p.videos).forEach(v => { if (v.editor && onP[v.editor]) ids[v.editor] = 1; }); }
+  if (kind === 'shoot') { readAll_('crewAssign').forEach(r => { if (r.projectId === pid && r.role === 'Vágó') delete ids[r.crewId]; }); }   /* a vágó maga nem címzett, akkor sem, ha ő is forgatott (Ervin, 2026-12-01) */
+  else if (kind === 'crew') { if (p.lead) ids[p.lead] = 1; } else { const onP = {}; readAll_('crewAssign').forEach(r => { if (r.projectId === pid) onP[r.crewId] = 1; }); parseVideos_(p.videos).forEach(v => { if (v.editor && onP[v.editor]) ids[v.editor] = 1; }); }
   return { p: p, crew: readAll_('crew').filter(c => ids[c.id]) };
 }
 function pnCan_(u, pid, write, kind) {

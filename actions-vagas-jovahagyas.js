@@ -838,7 +838,9 @@ document.addEventListener('keydown',e=>{const t=e.target&&e.target.closest&&e.ta
 S._pn=S._pn||{};
 const pnLead=()=>!ro()&&(isAdmin()||(S.me&&S.me.role==='editor'));
 function pnFill(pid){const lk=pnLocked(pid);document.querySelectorAll(`.pn-box[data-pn="${CSS.escape(pid)}"]`).forEach(b=>{if(lk)b.open=false;b.classList.toggle('pn-lock',lk);b.innerHTML=pnInner(pid);b.hidden=!pnShow(pid);});}
-S._pnOpen=S._pnOpen||{};const pnShow=pid=>{const d=S._pn[pid]||{};return pnCanAdd(pid)||!!(d.notes&&d.notes.length)||(!!d.err&&!/FORBIDDEN|jogosults/i.test(d.err));};   /* akinek nincs köze hozzá (pl. a csak vágó a stáb-instrukcióknál), annak nem látszik */
+/* forgatási visszajelzés: csak akkor van értelme, ha a vágón kívül más is forgatott (Nóri forgatta és Nóri vágja → nincs kinek írni; Ervin, 2026-12-01) */
+const pnShootOps=pid=>{const p=projById(pid);if(!p)return true;const A=p.crew||[],cut=new Set(A.filter(a=>a.role==='Vágó').map(a=>a.crewId));return A.some(a=>/operatőr|drón/i.test(String(a.role||''))&&!cut.has(a.crewId));};
+S._pnOpen=S._pnOpen||{};const pnShow=pid=>{const d=S._pn[pid]||{};if(pnK(pid).kind==='shoot'&&!pnShootOps(pnK(pid).pid)&&!(d.notes&&d.notes.length))return false;return pnCanAdd(pid)||!!(d.notes&&d.notes.length)||(!!d.err&&!/FORBIDDEN|jogosults/i.test(d.err));};   /* akinek nincs köze hozzá (pl. a csak vágó a stáb-instrukcióknál), annak nem látszik */
 /* kulcs: projekt-azonosító (utómunka) vagy „crew:<projekt>” (helyszíni stáb instrukciói) */
 const pnK=k=>String(k).indexOf('crew:')===0?{kind:'crew',pid:String(k).slice(5)}:String(k).indexOf('shoot:')===0?{kind:'shoot',pid:String(k).slice(6)}:{kind:'post',pid:String(k)};
 /* „Visszajelzés a forgatásról” (Ervin, 2026-12-01): a vágó írja az operatőröknek – a vezetőkön kívül a projekt vágója is írhat bele */
