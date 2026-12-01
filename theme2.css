@@ -3905,10 +3905,10 @@ html body #modalRoot .mbox-deal .mhead .btn{min-height:34px!important;height:aut
 .rq-stars span{display:inline-block;background:linear-gradient(180deg,#ffe066,#ffb400);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 6px rgba(255,180,0,.35))}
 /* Értékelési kártya animáció (2026-12-01): beúszik és felpattan, a csillagok egymás után felragyognak, a kereten lassú fényfutás, végül csillagszórás; a QR-kód mozdulatlan */
 .rq-card{position:relative;background-size:100% 100%,300% 300%!important;animation:rqIn .62s cubic-bezier(.2,1.35,.4,1) both,rqFrame 6s ease-in-out .8s infinite}
-.rq-stars span{animation:rqStar .55s cubic-bezier(.2,1.6,.4,1) both,rqGlow 2.4s ease-in-out 1.6s infinite;animation-delay:calc(.35s + var(--i)*.12s),calc(1.6s + var(--i)*.15s)}
+.rq-stars span{animation:rqStar .7s cubic-bezier(.2,1.6,.4,1) .45s both,rqGlow 2.4s ease-in-out 1.6s infinite}   /* mind az öt csillag mindig látszik: egyszerre pulzálnak és csillannak fel (Ervin: soha ne látsszon 5-nél kevesebb) */
 .rq-spark{position:absolute;pointer-events:none;font-style:normal;line-height:1;transform:translate(-50%,-50%);animation:rqSpark 1.25s cubic-bezier(.15,.7,.3,1) both;z-index:2;text-shadow:0 0 6px rgba(255,210,63,.7)}
 @keyframes rqIn{0%{opacity:0;transform:translateY(28px) scale(.9)}100%{opacity:1;transform:none}}
-@keyframes rqStar{0%{opacity:0;transform:scale(0) rotate(-120deg)}70%{opacity:1;transform:scale(1.35) rotate(12deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes rqStar{0%,100%{transform:scale(1) rotate(0)}45%{transform:scale(1.3) rotate(10deg)}75%{transform:scale(.95) rotate(-4deg)}}
 @keyframes rqGlow{0%,80%,100%{filter:drop-shadow(0 3px 6px rgba(255,180,0,.35))}88%{filter:drop-shadow(0 0 12px rgba(255,214,64,.95)) brightness(1.15)}}
 @keyframes rqFrame{0%,100%{background-position:0 0,0% 50%}50%{background-position:0 0,100% 50%}}
 @keyframes rqSpark{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}15%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1) rotate(var(--r))}}

@@ -570,7 +570,7 @@ ACT['rev-qr']=async()=>{let img='',qr=null;try{await loadQr();qr=qrcode(0,'M');q
 function rqBurst(ov){try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;}catch(e){}
   setTimeout(()=>{const st=ov.querySelector('.rq-stars'),card=ov.querySelector('.rq-card');if(!st||!card||!ov.isConnected)return;const cr=card.getBoundingClientRect(),sr=st.getBoundingClientRect(),cx=sr.left-cr.left+sr.width/2,cy=sr.top-cr.top+sr.height/2;
     const C=['#ffd23f','#ffb400','#a8e063','#2fbf71','#fff3b0'];for(let i=0;i<22;i++){const p=document.createElement('i');p.className='rq-spark';p.textContent=i%3?'✦':'★';const a=Math.PI*2*i/22+Math.random()*.4,d=60+Math.random()*90;
-      p.style.cssText=`left:${cx}px;top:${cy}px;color:${C[i%C.length]};--dx:${Math.cos(a)*d*1.4}px;--dy:${Math.sin(a)*d*.8-20}px;--r:${Math.round(Math.random()*360-180)}deg;font-size:${10+Math.random()*10}px;animation-delay:${Math.random()*120}ms`;card.appendChild(p);setTimeout(()=>p.remove(),1500);}},1050);}
+      p.style.cssText=`left:${cx}px;top:${cy}px;color:${C[i%C.length]};--dx:${Math.cos(a)*d*1.4}px;--dy:${Math.sin(a)*d*.8-20}px;--r:${Math.round(Math.random()*360-180)}deg;font-size:${10+Math.random()*10}px;animation-delay:${Math.random()*120}ms`;card.appendChild(p);setTimeout(()=>p.remove(),1500);}},700);}
 
 /* Értékelés-kérő levél: a szokásos levélnézet (Feladó / Címzett / Tárgy fejléc + a levél szerkeszthetően, formázva, alatta az aláírásod).
    A szerkesztett szöveg a rejtett „text” mezőbe kerül vissza; a háttér ugyanígy, az aláírással küldi ki. */
