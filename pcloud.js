@@ -1,0 +1,120 @@
+'use strict';
+/* Közvetlen pCloud-feltöltés (Ervin, 2026-12-01): a vágó az Átnézésre küldés / linkcsere ablakba húzza a videót,
+   a fájl a böngészőből egyenesen a céges pCloud projektmappájába megy (egyszer használható feltöltőlinkkel – a céges
+   hozzáférés a háttérben marad), az app szabályos névre nevezi, megosztó linket készít, és beírja a link mezőbe.
+   A régi út (a link kézi beillesztése) tartaléknak megmarad. Háttér: apps-script/src/77_pcloud.gs. */
+
+/* ---- OAuth-visszatérés: a pCloud jóváhagyó oldala ide irányít vissza (?code=…&state=pc…&hostname=…).
+   Az eredményt a böngésző tárolójába tesszük: a megnyitó ablak (Beállítások) a „storage” eseményből befejezi;
+   ha nincs megnyitó ablak (pl. a felugró ablakot letiltották), az app indulás után maga fejezi be. ---- */
+(function pcCallback(){try{const q=new URLSearchParams(location.search),st=q.get('state')||'';if(!/^pc[0-9a-f]{32}$/.test(st))return;
+  const r={state:st,code:q.get('code')||'',hostname:q.get('hostname')||'',err:q.get('error')||'',at:Date.now()};
+  try{localStorage.setItem('lpm_pc_cb',JSON.stringify(r));}catch(e){}
+  history.replaceState(null,'',location.pathname+location.hash);
+  if(window.opener&&!window.opener.closed){document.documentElement.classList.add('pc-cb');setTimeout(()=>{try{window.close();}catch(e){}},300);}
+}catch(e){}})();
+async function pcCbFinish(){let r=null;try{r=JSON.parse(localStorage.getItem('lpm_pc_cb')||'null');}catch(e){}if(!r||!isAdmin())return;
+  try{localStorage.removeItem('lpm_pc_cb');}catch(e){}if(Date.now()-r.at>30*60*1000)return;
+  if(r.err||!r.code){toast('A pCloud-jóváhagyás megszakadt'+(r.err?' ('+r.err+')':'')+' – próbáld újra az „Összekapcsolás” gombbal.',true);return;}
+  try{S.pcloud=await call('pcloudAuthDone',{state:r.state,code:r.code,hostname:r.hostname});S.pcloudOn=!!S.pcloud.on;render(true);toast('✓ pCloud összekapcsolva'+(S.pcloud.email?' ('+S.pcloud.email+')':'')+' – a vágók mostantól közvetlenül feltölthetnek');}
+  catch(e){handleErr(e);}}
+addEventListener('storage',e=>{if(e.key==='lpm_pc_cb'&&e.newValue)pcCbFinish();});
+
+/* ---- Beállítások → pCloud (csak ügyvezető) ---- */
+const pcGB=b=>(Number(b||0)/1073741824).toLocaleString('hu-HU',{maximumFractionDigits:1})+' GB';
+function pcloudPanel(){if(!isAdmin()||!S.pcloud)return '';const g=S.pcloud;
+  const head=`<h3>☁️ pCloud – közvetlen videófeltöltés</h3>`;
+  const redir=`<code>${esc(g.redirect||'https://projekttervezo.lumosmotion.hu/')}</code>`;
+  let hint,body;
+  if(!g.app){hint=`Kikapcsolva. A vágók így a videót az Átnézésre küldés ablakba húzhatják, és az app maga tölti fel a céges pCloudra, nevezi el szabályosan, és írja be a linket.<br>
+      1. Lépj be a céges pCloud-fiókkal a <a href="https://docs.pcloud.com/my_apps/" target="_blank" rel="noopener">docs.pcloud.com → My Apps</a> oldalon, és hozz létre egy alkalmazást (teljes fiókhozzáféréssel). Redirect URI: ${redir}<br>
+      2. Az alkalmazás <b>Client ID</b> és <b>Client secret</b> értékét másold be ide, majd kattints az „Összekapcsolás” gombra.`;
+    body=`<div class="btns pc-app"><input class="inp" id="pc-cid" autocomplete="off" spellcheck="false" placeholder="Client ID" maxlength="80"><input class="inp" id="pc-sec" type="password" autocomplete="new-password" spellcheck="false" placeholder="Client secret" maxlength="200"><button type="button" class="btn primary small" data-action="pc-app-save">Mentés</button></div>`;}
+  else if(!g.on){hint=`Az alkalmazás adatai mentve (Client ID: <code>${esc(g.cid)}</code>). Utolsó lépés: kattints az „Összekapcsolás” gombra, és a megnyíló pCloud-oldalon (a céges fiókkal belépve) engedélyezd a hozzáférést.`;
+    body=`<div class="btns"><button type="button" class="btn primary small" data-action="pc-connect">🔗 Összekapcsolás a pCloud-dal</button><button type="button" class="btn ghost small" data-action="pc-app-reset">Client ID / secret cseréje</button></div>`;}
+  else{const q=g.quota?` · tárhely: ${pcGB(g.used)} / ${pcGB(g.quota)} foglalt`:'';
+    hint=`${g.ok===false?`<span class="pc-err">⚠️ ${esc(g.err||'A kapcsolat nem működik.')}</span><br>`:'✓ Bekapcsolva'} – fiók: <b>${esc(g.email||'?')}</b> (${g.eu?'EU':'US'} szerver)${q}${g.at?` · összekapcsolta: ${esc(g.by||'')}, ${esc(fmtShort(String(g.at).slice(0,10)))}`:''}.<br>
+      A videók helye: <code>${esc(g.root)}/&lt;év&gt;/&lt;projekt neve&gt;</code>, a fájlnév a videó nevéből készül (pl. <code>short_video_3.mp4</code>, javításnál <code>short_video_3_v2.mp4</code>).`;
+    body=`<div class="btns"><input class="inp" id="pc-root" value="${esc(g.root)}" spellcheck="false" maxlength="200" style="max-width:260px" aria-label="Gyökérmappa a pCloudon"><button type="button" class="btn small" data-action="pc-root-save">Mappa mentése</button><button type="button" class="btn ghost small" data-action="pc-check">Kapcsolat ellenőrzése</button><button type="button" class="btn ghost small" data-action="pc-disconnect">Kapcsolat bontása</button></div>`;}
+  return `<div class="panel dwd-panel pc-panel"><div class="mp-head"><div class="grow">${head}<p class="hint">${hint}</p></div></div><div class="dwd-body">${body}</div></div>`;}
+async function pcSet(arg,b,ok){if(b)b.disabled=true;try{S.pcloud=await call('pcloudSet',arg);S.pcloudOn=!!S.pcloud.on;render(true);if(ok)toast(ok);}catch(e){handleErr(e);}finally{if(b)b.disabled=false;}}
+ACT['pc-app-save']=b=>{const cid=(($('pc-cid')||{}).value||'').trim(),sec=(($('pc-sec')||{}).value||'').trim();if(!cid||!sec){toast('Másold be a Client ID-t és a Client secretet is.',true);return;}pcSet({cid,secret:sec},b,'✓ Mentve – most kattints az „Összekapcsolás” gombra');};
+ACT['pc-app-reset']=()=>{S.pcloud=Object.assign({},S.pcloud,{app:false});render(true);};
+ACT['pc-root-save']=b=>{const v=(($('pc-root')||{}).value||'').trim();if(!v){toast('Add meg a mappát (pl. /Projektek).',true);return;}pcSet({root:v},b,'✓ Mappa mentve');};
+ACT['pc-check']=async b=>{b.disabled=true;try{S.pcloud=await call('pcloudStatus');render(true);toast(S.pcloud.ok===false?S.pcloud.err:'✓ A pCloud-kapcsolat működik',S.pcloud.ok===false);}catch(e){handleErr(e);}finally{b.disabled=false;}};
+ACT['pc-disconnect']=()=>confirmLayer('Kapcsolat bontása','<p style="margin:0 16px">A vágók ezután nem tudnak közvetlenül feltölteni (a link kézi beillesztése továbbra is működik). Később újra összekapcsolhatod.</p>','Bontás',(b,layer)=>{layer.remove();pcSet({disconnect:true},null,'pCloud-kapcsolat bontva');});
+ACT['pc-connect']=async b=>{const w=window.open('about:blank','pcloud_auth','width=560,height=720');b.disabled=true;
+  try{const r=await call('pcloudAuthUrl');if(w&&!w.closed)w.location.href=r.url;else location.href=r.url;toast('Engedélyezd a hozzáférést a pCloud ablakában – utána ez az oldal magától frissül.');}
+  catch(e){if(w)try{w.close();}catch(_){}handleErr(e);}finally{b.disabled=false;}};
+
+/* ---- Feltöltés ---- */
+const PCUP={};   // pid|vid → {st:'up'|'fin'|'done'|'err', pct, loaded, total, t0, name, link, msg, xhr, up}
+const pcKey=(pid,vid)=>pid+'|'+vid;
+const pcMB=b=>(Number(b||0)/1048576).toLocaleString('hu-HU',{maximumFractionDigits:Number(b)>1073741824?0:1})+' MB';
+const pcDur=s=>{s=Math.max(0,Math.round(s));return s<60?s+' mp':s<3600?Math.round(s/60)+' perc':Math.floor(s/3600)+' óra '+Math.round(s%3600/60)+' perc';};
+const PC_VID_RE=/\.(mp4|mov|m4v|mxf|avi|mkv|webm|mts|m2ts|wmv|mpg|mpeg)$/i;
+function pcStored(pid,vid){try{const r=JSON.parse(localStorage.getItem('lpm_pcup|'+pcKey(pid,vid))||'null');return r&&Date.now()-r.at<7*864e5?r:null;}catch(e){return null;}}
+/* a feltöltő mező a link alatt – csak ha a pCloud be van kapcsolva, és videóról van szó (a fotógaléria több képből áll, az marad kézi) */
+function pcUpZone(pid,vid,inputId){const p=projById(pid),v=p&&(p.videos||[]).find(x=>x.id===vid);if(!S.pcloudOn||!v||v.k==='foto')return '';
+  setTimeout(()=>pcUpSync(pid,vid),0);
+  return `<div class="pcup" data-pcup="${esc(inputId)}" data-pid="${esc(pid)}" data-vid="${esc(vid)}" data-pck="${esc(pcKey(pid,vid))}">${pcUpInner(pid,vid)}</div>`;}
+function pcUpInner(pid,vid){const s=PCUP[pcKey(pid,vid)];
+  if(s&&(s.st==='up'||s.st==='fin')){const el=(Date.now()-s.t0)/1000,sp=el>2?s.loaded/el:0,left=sp?(s.total-s.loaded)/sp:0;
+    return `<div class="pcup-run"><div class="pcup-row"><b>⬆ ${esc(s.name)}</b><button type="button" class="btn ghost small" data-action="pc-up-cancel" data-pid="${esc(pid)}" data-vid="${esc(vid)}">Mégse</button></div>
+      <div class="pcup-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.floor(s.pct)}"><i style="width:${s.st==='fin'?100:s.pct.toFixed(1)}%"></i></div>
+      <div class="pcup-meta">${s.st==='fin'?'⏳ Elnevezés és megosztó link készítése…':`${Math.floor(s.pct)}% · ${pcMB(s.loaded)} / ${pcMB(s.total)}${sp?` · ${pcMB(sp)}/mp · még kb. ${pcDur(left)}`:''}${s.retry?` · újrapróbálás (${s.retry}.)`:''}`}</div>
+      <p class="hint pcup-keep">Ne zárd be az appot, amíg tart. Az ablakot bezárhatod: a feltöltés a háttérben folytatódik, és a link a következő megnyitáskor itt lesz.</p></div>`;}
+  if(s&&s.st==='done')return `<div class="pcup-ok">✓ Feltöltve a pCloudra: <b>${esc(s.name)}</b> – a link bekerült a mezőbe. <button type="button" class="linkbtn" data-action="pc-up-pick">Másik fájl</button></div>${pcPicker()}`;
+  return `${s&&s.st==='err'?`<div class="pcup-err" role="alert">⚠️ ${esc(s.msg)}</div>`:''}<div class="pcup-drop" data-action="pc-up-pick" tabindex="0" role="button">⬆ <b>Húzd ide a videót</b>, vagy kattints a kiválasztáshoz – az app feltölti a céges pCloudra, és a link magától a mezőbe kerül.</div>${pcPicker()}`;}
+const pcPicker=()=>'<input type="file" class="pcup-file" accept="video/*,.mxf,.mts,.m2ts,.mkv" hidden>';
+function pcUpPaint(pid,vid){document.querySelectorAll(`.pcup[data-pck="${CSS.escape(pcKey(pid,vid))}"]`).forEach(z=>{z.innerHTML=pcUpInner(pid,vid);});}
+/* megnyitáskor: a korábban (pl. bezárt ablak mellett) befejezett feltöltés linkje a mezőbe kerül, ha még nincs beírva */
+function pcUpSync(pid,vid){const r=pcStored(pid,vid),p=projById(pid),v=p&&(p.videos||[]).find(x=>x.id===vid);if(!r)return;
+  if(v&&v.link===r.link){try{localStorage.removeItem('lpm_pcup|'+pcKey(pid,vid));}catch(e){}return;}   // már elmentve a videóhoz
+  document.querySelectorAll(`.pcup[data-pck="${CSS.escape(pcKey(pid,vid))}"]`).forEach(z=>{const i=$(z.dataset.pcup);if(i&&(!i.value.trim()||i.value.trim()===(v&&v.link)))pcFill(i,r.link);
+    if(!PCUP[pcKey(pid,vid)]){PCUP[pcKey(pid,vid)]={st:'done',name:r.name,link:r.link};z.innerHTML=pcUpInner(pid,vid);}});}
+function pcFill(i,link){i.value=link;i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));const bad=$('vid-link-bad');if(bad)bad.innerHTML='';}
+async function pcUpStart(z,f){const pid=z.dataset.pid,vid=z.dataset.vid,k=pcKey(pid,vid);if(!f)return;
+  if(PCUP[k]&&(PCUP[k].st==='up'||PCUP[k].st==='fin')){toast('Ehhez a videóhoz már fut egy feltöltés.',true);return;}
+  if(!PC_VID_RE.test(f.name)){toast('Ez nem videófájl ('+f.name+'). Videót húzz ide (pl. .mp4, .mov).',true);return;}
+  if(!f.size){toast('A fájl üres.',true);return;}
+  const s=PCUP[k]={st:'up',pct:0,loaded:0,total:f.size,t0:Date.now(),name:f.name,retry:0};pcUpPaint(pid,vid);
+  try{const r=await call('pcloudUpStart',{projectId:pid,id:vid,name:f.name,size:f.size});if(PCUP[k]!==s)return;s.up=r.up;s.url=r.url;s.t0=Date.now();pcUpSend(pid,vid,s,f);}
+  catch(e){if(PCUP[k]===s){s.st='err';s.msg=String(e&&e.message||e).replace(/^FORBIDDEN:\s*/,'');pcUpPaint(pid,vid);}}}
+/* maga a feltöltés: XHR (a folyamatjelzőhöz), hálózati hibánál magától újrakezdi (a feltöltőlink érvényes marad, félbeszakadt fájl nem marad a pCloudon) */
+function pcUpSend(pid,vid,s,f){const k=pcKey(pid,vid),x=new XMLHttpRequest();s.xhr=x;
+  x.open('POST',s.url+'&nopartial=1&names='+encodeURIComponent((S.me&&S.me.name)||'Lumos Motion'));
+  let last=0;x.upload.onprogress=e=>{if(PCUP[k]!==s||!e.lengthComputable)return;s.loaded=e.loaded;s.total=e.total||s.total;s.pct=Math.min(99.9,e.loaded/(e.total||1)*100);const n=Date.now();if(n-last>400){last=n;pcUpPaint(pid,vid);}};
+  const retry=why=>{if(PCUP[k]!==s)return;if(s.retry<3){s.retry++;s.loaded=0;s.pct=0;s.t0=Date.now()+[5,15,30][s.retry-1]*1000;pcUpPaint(pid,vid);setTimeout(()=>{if(PCUP[k]===s&&s.st==='up')pcUpSend(pid,vid,s,f);},[5,15,30][s.retry-1]*1000);}
+    else pcUpFail(pid,vid,s,why+' Ellenőrizd az internetkapcsolatot, és húzd be újra a videót.');};
+  x.onerror=()=>retry('A feltöltés megszakadt (hálózati hiba).');
+  x.ontimeout=()=>retry('A feltöltés időtúllépés miatt megszakadt.');
+  x.onload=()=>{if(PCUP[k]!==s)return;let j=null;try{j=JSON.parse(x.responseText);}catch(e){}
+    if(x.status>=500||!j){retry('A pCloud hibát jelzett ('+x.status+').');return;}
+    if(j.result===0||j.result===7008){pcUpFinish(pid,vid,s);return;}   // 7008: a fájl már fent van (pl. a válasz veszett el egy korábbi próbálkozásnál)
+    if(j.result===5000||j.result===5001||j.result===2041){retry('A pCloud átmeneti hibát jelzett.');return;}
+    pcUpFail(pid,vid,s,j.result===7004||j.result===2012||j.result===7002?'A feltöltőlink lejárt – húzd be újra a videót.':j.result===7007?'A fájl nagyobb, mint amire a feltöltés szólt – húzd be újra.':'pCloud-hiba: '+(j.error||j.result));};
+  const fd=new FormData();fd.append('file',f,f.name);x.send(fd);}
+function pcUpFail(pid,vid,s,msg){const k=pcKey(pid,vid);if(PCUP[k]!==s)return;s.st='err';s.msg=msg;pcUpPaint(pid,vid);if(s.up)call('pcloudUpCancel',{up:s.up}).catch(()=>{});
+  if(!document.querySelector(`.pcup[data-pck="${CSS.escape(k)}"]`))toast('A pCloud-feltöltés nem sikerült: '+msg,true);}
+async function pcUpFinish(pid,vid,s){const k=pcKey(pid,vid);s.st='fin';s.pct=100;pcUpPaint(pid,vid);
+  for(let i=0;;i++){try{const r=await call('pcloudUpDone',{up:s.up});if(PCUP[k]!==s)return;s.st='done';s.link=r.link;s.name=r.name;
+      try{localStorage.setItem('lpm_pcup|'+k,JSON.stringify({link:r.link,name:r.name,at:Date.now()}));}catch(e){}
+      const zs=document.querySelectorAll(`.pcup[data-pck="${CSS.escape(k)}"]`);zs.forEach(z=>{const inp=$(z.dataset.pcup);if(inp)pcFill(inp,r.link);});pcUpPaint(pid,vid);
+      const p=projById(pid),v=p&&(p.videos||[]).find(x=>x.id===vid);toast(zs.length?'✓ Feltöltve: '+r.name+' – a link a mezőben van':'✓ A videó feltöltve ('+(v?v.name:r.name)+') – a link az Átnézésre küldés ablakban vár');return;}
+    catch(e){const m=String(e&&e.message||e);if(/PC_NOT_YET/.test(m)&&i<12){await new Promise(r=>setTimeout(r,2500+i*500));continue;}
+      pcUpFail(pid,vid,s,m.replace(/^PC_NOT_YET:\s*/,'').replace(/^FORBIDDEN:\s*/,''));return;}}}
+ACT['pc-up-pick']=b=>{const z=b.closest('.pcup');const i=z&&z.querySelector('.pcup-file');if(i){i.value='';i.click();}};
+ACT['pc-up-cancel']=b=>{const k=pcKey(b.dataset.pid,b.dataset.vid),s=PCUP[k];if(!s)return;delete PCUP[k];try{s.xhr&&s.xhr.abort();}catch(e){}if(s.up)call('pcloudUpCancel',{up:s.up}).catch(()=>{});pcUpPaint(b.dataset.pid,b.dataset.vid);toast('Feltöltés megszakítva');};
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.classList||!t.classList.contains('pcup-file'))return;const z=t.closest('.pcup');if(z&&t.files&&t.files[0])pcUpStart(z,t.files[0]);});
+document.addEventListener('keydown',e=>{const d=e.target&&e.target.closest&&e.target.closest('.pcup-drop');if(d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();ACT['pc-up-pick'](d);}});
+document.addEventListener('dragover',e=>{const z=e.target.closest&&e.target.closest('.pcup');if(z&&e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){e.preventDefault();e.dataTransfer.dropEffect='copy';z.classList.add('over');}});
+document.addEventListener('dragleave',e=>{const z=e.target.closest&&e.target.closest('.pcup');if(z&&!z.contains(e.relatedTarget))z.classList.remove('over');});
+document.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('.pcup');if(!z||!e.dataTransfer||!e.dataTransfer.files.length)return;e.preventDefault();z.classList.remove('over');
+  if(e.dataTransfer.files.length>1)toast('Egyszerre egy videót húzz ide – az elsőt töltöm fel.');pcUpStart(z,e.dataTransfer.files[0]);});
+/* a link mezőre ejtett fájl is ide menjen (ne nyissa meg a böngésző a videót) */
+document.addEventListener('drop',e=>{if(!e.dataTransfer||!e.dataTransfer.files.length||(e.target.closest&&e.target.closest('.pcup')))return;const i=e.target.closest&&e.target.closest('input[type=url]');if(!i)return;
+  const z=document.querySelector(`.pcup[data-pcup="${CSS.escape(i.id)}"]`);if(!z)return;e.preventDefault();pcUpStart(z,e.dataTransfer.files[0]);});
+addEventListener('beforeunload',e=>{if(Object.values(PCUP).some(s=>s.st==='up'||s.st==='fin')){e.preventDefault();e.returnValue='';}});
+/* a jóváhagyás után ugyanebben az ablakban tért vissza (nem felugró ablakban): belépés után befejezzük */
+(function(){let has=false;try{has=!!localStorage.getItem('lpm_pc_cb');}catch(e){}if(!has)return;let n=0;const t=setInterval(()=>{if(S.me||++n>90){clearInterval(t);if(S.me)pcCbFinish();}},1000);})();
