@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "6e1f867890",
+"at": "2026-12-01T22:34:06+01:00",
+"msg": "Telefonon saját lejátszó-felület: lejátszás közben semmi nem takarja a videót"
+},
+{
 "id": "5cae2b6990",
 "at": "2026-12-01T21:33:13Z",
 "msg": "Naptár: a vezető is a lakattal jelöli a saját foglalt napjait (a „Ki mikor foglalt” lista helyett)"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "Díjösszesítő: a bennhagyott egyenleg a Kifizetendő összesen alá került (levélben és szövegben is)"
 },
 {
-"id": "7b288684e0",
-"at": "2026-12-01T20:37:04Z",
-"msg": "Díjösszesítő: a levonások tételesen (megjegyzéssel / projekttel), Esc a szerkeszthető levélből is bezár"
-},
-{
-"id": "7b97c6478d",
-"at": "2026-12-01T20:36:22Z",
+"id": "0ecdeef6bb",
+"at": "2026-12-01T20:37:15Z",
 "msg": "Változásnapló frissítése"
 }
 ];
