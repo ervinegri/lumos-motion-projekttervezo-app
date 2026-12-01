@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "cf706b8681",
+"at": "2026-12-01T08:07:34+01:00",
+"msg": "Foglalt: több napos bejegyzés törlésekor egyértelmű a megerősítés (az egész bejegyzés törlődik; egy nap kivétele a Napok mezőben)"
+},
+{
 "id": "5c8e7f5a6e",
 "at": "2026-12-01T09:01:55+02:00",
 "msg": "Naptár: gépen a munkaszűrő után a Foglalt napok gomb"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "e2fae94ffb",
 "at": "2026-11-30T21:29:51+01:00",
 "msg": "„Nem ér rá” helyett mindenhol „elfoglalt”"
-},
-{
-"id": "12b698ab1d",
-"at": "2026-11-30T20:28:18Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
