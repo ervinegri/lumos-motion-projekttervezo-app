@@ -146,7 +146,7 @@ function foldKeep(d){const a=FOLD_ANCHOR;if(!a||a.d!==d||Date.now()-a.at>1000)re
   fix();requestAnimationFrame(fix);setTimeout(fix,80);}
 window.addEventListener('scroll',()=>{const sp=document.getElementById('fold-spacer');if(!sp)return;const r=sp.getBoundingClientRect();if(r.top>innerHeight)sp.remove();},{passive:true});   // a térköz eltűnik, amint már nem látszik
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.fold){FOLD[d.dataset.fold]=d.open;foldKeep(d);foldSave();}else if(d&&d.classList&&d.classList.contains('pn-box'))foldKeep(d);   /* az instrukció-doboz csukásakor se ugorjon el az oldal (Ervin, 2026-12-01) */if(d&&d.open)d.querySelectorAll('textarea.inp').forEach(autoGrow);},true);
-function autoGrow(t){if(!t)return;const min=Math.max(t.classList.contains('pcrew-note')?58:110,num(t.dataset.userH));t.style.height='auto';const h=Math.max(min,t.scrollHeight+2);t.style.height=h+'px';t.dataset.autoH=h;}
+function autoGrow(t){if(!t)return;const min=Math.max(t.dataset.pnCm!=null?38:t.classList.contains('pcrew-note')?58:110,num(t.dataset.userH));   /* instrukció-hozzászólás: vékony, egysoros mező, gépeléskor nő (Ervin, 2026-12-01) */t.style.height='auto';const h=Math.max(min,t.scrollHeight+2);t.style.height=h+'px';t.dataset.autoH=h;}
 /* kézzel nagyobbra húzott szövegmező: az automatikus méretezés ennél kisebbre már nem húzza vissza (pl. törléskor) */
 (()=>{let rt=null,h0=0;document.addEventListener('pointerdown',e=>{const t=e.target;if(t&&t.matches&&t.matches('textarea.inp')){rt=t;h0=t.offsetHeight;}else rt=null;},true);
   document.addEventListener('pointerup',()=>{if(!rt)return;const t=rt,h=t.offsetHeight;rt=null;if(Math.abs(h-h0)>3){t.dataset.userH=h;t.dataset.autoH=h;t.style.height=h+'px';}},true);})();
