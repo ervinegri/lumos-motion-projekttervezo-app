@@ -4755,3 +4755,10 @@ html body #mform.m-video .mfoot.vv-ft{padding:6px 0 0!important;margin-top:4px!i
 html body #mform.m-video .mfoot.vv-ft .btn{height:38px!important;min-height:38px!important;padding:0 8px!important;font-size:13px!important;line-height:1.1;white-space:nowrap}
 html body #mform.m-video .mfoot.vv-ft .btn .emo,html body #mform.m-video .mfoot.vv-ft .btn span:first-child{margin-right:3px}
 }
+
+/* telefon: a „Kész” lépés kártyáján a gomb a címke alá kerül (nem nyomja össze a feliratot) */
+@media (max-width:600px){
+html body .stage[data-v="atadva"] .t-row{flex-wrap:wrap!important;padding-right:0!important;row-gap:5px!important}
+html body .stage[data-v="atadva"] .t-row .t{flex:0 0 100%!important;min-width:0;white-space:normal;word-break:normal;overflow-wrap:normal}
+html body .stage[data-v="atadva"] .t-row .stage-site{flex:0 0 auto;max-width:100%}
+}
