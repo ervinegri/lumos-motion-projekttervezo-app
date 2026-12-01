@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "5a53640aa4",
+"at": "2026-12-01T22:35:11+01:00",
+"msg": "Saját lejátszó: a kép koppintása ne váltson kétszer (a vidScrub már kezeli)"
+},
+{
 "id": "6e1f867890",
 "at": "2026-12-01T22:34:06+01:00",
 "msg": "Telefonon saját lejátszó-felület: lejátszás közben semmi nem takarja a videót"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "iPhone: értesítésre koppintva a projekt és a videó nyíljon meg"
 },
 {
-"id": "d93521a349",
-"at": "2026-12-01T20:39:42Z",
-"msg": "Díjösszesítő: a bennhagyott egyenleg a Kifizetendő összesen alá került (levélben és szövegben is)"
-},
-{
-"id": "0ecdeef6bb",
-"at": "2026-12-01T20:37:15Z",
+"id": "cdda9d1668",
+"at": "2026-12-01T20:39:53Z",
 "msg": "Változásnapló frissítése"
 }
 ];
