@@ -104,12 +104,12 @@ function videoReview_(u, a) {
   const mk = em => { const first = huFirst_(String((SIG_DEFAULTS_[em] || {}).name || ''));
     const vn = vShort_(v ? v.name : 'videó'), who = huFirst_(u.name) || u.name;
     /* a levél rögtön az utómunkás üzenetével kezdődik (a munka neve a tárgyban van); üzenet nélkül egy rövid sor */
-    const text = (note ? note : who + ' ellenőrzésre küldte.') + '\n\n' + url;   /* a feladó neve már a küldő (pl. „Fodor Kata · Lumos Motion”) – nem ismételjük */
-    const html = '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#202124;max-width:520px">' + (note ? '<p style="margin:0 0 16px">' + mdMail_(note) + '</p>' : '<p style="margin:0 0 16px">' + escapeHtml_(who) + ' ellenőrzésre küldte.</p>')
+    const text = (note ? note : who + ' átnézésre küldte.') + '\n\n' + url;   /* a feladó neve már a küldő (pl. „Fodor Kata · Lumos Motion”) – nem ismételjük */
+    const html = '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#202124;max-width:520px">' + (note ? '<p style="margin:0 0 16px">' + mdMail_(note) + '</p>' : '<p style="margin:0 0 16px">' + escapeHtml_(who) + ' átnézésre küldte.</p>')
       + '<p style="margin:0 0 18px"><a href="' + escapeHtml_(url) + '" style="display:inline-block;background:#1f2933;color:#fff;text-decoration:none;font-weight:bold;padding:10px 18px;border-radius:8px">▶ Megnézem</a></p></div>';
     return { text: text, html: html }; };
   if (a.noMail) return { project: projectView_(fullProject_(p), u), mail: false, name: v ? v.name : 'videó', pname: p.name, pid: pid, vid: vid, link: link };   // csoportos küldés: egy közös levél megy
-  let mail = false; tos.forEach(em => { const m = mk(em); try { if (gmailSend_(em, 'Jóváhagyásra vár: ' + vShort_(v ? v.name : 'videó') + ' · ' + p.name, m.text, mailOptsFor_(u, m.html))) mail = true;   /* a küldő az utómunkás: az ő neve a feladó, a válasz hozzá megy */ } catch (e) { Logger.log('Ellenőrzés e-mail hiba: ' + e); } });
+  let mail = false; tos.forEach(em => { const m = mk(em); try { if (gmailSend_(em, 'Átnézésre vár: ' + vShort_(v ? v.name : 'videó') + ' · ' + p.name, m.text, mailOptsFor_(u, m.html))) mail = true;   /* a küldő az utómunkás: az ő neve a feladó, a válasz hozzá megy */ } catch (e) { Logger.log('Ellenőrzés e-mail hiba: ' + e); } });
   logEvent_(u, 'Videó belső ellenőrzésre', p.name, (v ? v.name : '') + ' → ' + tos.map(em => (SIG_DEFAULTS_[em] || {}).name || em).join(', '));
   return { project: projectView_(fullProject_(p), u), mail: mail };
 }
@@ -123,9 +123,9 @@ function videoReviewBatch_(u, a) {
   const pn = done.map(r => r.pname).filter((x, i, arr) => arr.indexOf(x) === i).join(', ');
   let mail = false;
   tos.forEach(to => { const first = huFirst_(String((SIG_DEFAULTS_[to] || {}).name || ''));
-  const text = 'Kedves ' + first + '!\n\n' + u.name + ' belső ellenőrzésre küldte:\n\n' + done.map(r => '• ' + r.name).join('\n') + (note ? '\n\nMegjegyzés:\n' + note : '') + '\n\nA projekt: ' + appUrl_() + '#p=' + done[0].pid + '\n\nEzt az értesítést a Lumos Motion Kft. Projekttervező szoftvere küldte.';
-  const html = '<p>Kedves ' + escapeHtml_(first) + '!</p><p><b>' + escapeHtml_(u.name) + '</b> belső ellenőrzésre küldte:</p><ul>' + done.map(r => '<li><a href="' + escapeHtml_(appUrl_() + '#p=' + r.pid + '&v=' + encodeURIComponent(r.vid)) + '">' + escapeHtml_(r.name) + '</a></li>').join('') + '</ul>' + (note ? '<p><b>Megjegyzés:</b><br>' + mdMail_(note) + '</p>' : '') + '<p><a href="' + escapeHtml_(appUrl_() + '#p=' + done[0].pid) + '">A projekt megnyitása</a></p><p style="color:#7b8794;font-size:12px;font-style:italic;margin-top:18px">Ezt az értesítést a Lumos Motion Kft. Projekttervező szoftvere küldte.</p>';
-  try { if (gmailSend_(to, 'Jóváhagyásra vár: ' + done.length + ' videó · ' + pn, text, mailOptsFor_(u, html))) mail = true; } catch (e) { Logger.log('Ellenőrzés e-mail hiba: ' + e); } });
+  const text = 'Kedves ' + first + '!\n\n' + u.name + ' átnézésre küldte:\n\n' + done.map(r => '• ' + r.name).join('\n') + (note ? '\n\nMegjegyzés:\n' + note : '') + '\n\nA projekt: ' + appUrl_() + '#p=' + done[0].pid + '\n\nEzt az értesítést a Lumos Motion Kft. Projekttervező szoftvere küldte.';
+  const html = '<p>Kedves ' + escapeHtml_(first) + '!</p><p><b>' + escapeHtml_(u.name) + '</b> átnézésre küldte:</p><ul>' + done.map(r => '<li><a href="' + escapeHtml_(appUrl_() + '#p=' + r.pid + '&v=' + encodeURIComponent(r.vid)) + '">' + escapeHtml_(r.name) + '</a></li>').join('') + '</ul>' + (note ? '<p><b>Megjegyzés:</b><br>' + mdMail_(note) + '</p>' : '') + '<p><a href="' + escapeHtml_(appUrl_() + '#p=' + done[0].pid) + '">A projekt megnyitása</a></p><p style="color:#7b8794;font-size:12px;font-style:italic;margin-top:18px">Ezt az értesítést a Lumos Motion Kft. Projekttervező szoftvere küldte.</p>';
+  try { if (gmailSend_(to, 'Átnézésre vár: ' + done.length + ' videó · ' + pn, text, mailOptsFor_(u, html))) mail = true; } catch (e) { Logger.log('Ellenőrzés e-mail hiba: ' + e); } });
   return { projects: Object.keys(projects).map(k => projects[k]), mail: mail, n: done.length };
 }
 /** Hozzászólás egy videóhoz (vezető vagy a projekt vágója); ts: másodperc a videóban, ha a lejátszóból időponthoz kötötték. A vágó e-mailt kap, ha más írt; ha ő írt, az ellenőrző. */
