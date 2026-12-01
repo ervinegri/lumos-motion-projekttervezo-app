@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "097860b457",
+"at": "2026-12-01T19:59:52Z",
+"msg": "Naptár idővonal: a keret mindig a képernyő aljáig ér, a dátumsor görgetéskor a csoportfejlécek fölött marad"
+},
+{
 "id": "2e58899358",
 "at": "2026-12-01T19:58:59Z",
 "msg": "Utómunka-instrukciók: kék sáv"
@@ -140,16 +145,6 @@ const ITEMS = [
 "id": "0661034fab",
 "at": "2026-12-01T13:42:35Z",
 "msg": "Értékelési QR-kártya: a háttér teljesen elhomályosítva (erősebb elmosás és sötétítés, a telefon felső sávja is sötét)"
-},
-{
-"id": "cd7c49c74e",
-"at": "2026-12-01T12:47:05Z",
-"msg": "Értékelési QR-kártya: mind az öt csillag mindig látszik, egyszerre pulzálnak és csillannak fel"
-},
-{
-"id": "e8584c3e56",
-"at": "2026-12-01T11:59:45Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
