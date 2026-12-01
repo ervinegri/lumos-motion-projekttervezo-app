@@ -563,7 +563,8 @@ ACT['rev-qr']=async()=>{let img='',qr=null;try{await loadQr();qr=qrcode(0,'M');q
   ov.innerHTML=`<div class="rq-wrap"><div class="rq-card"><img class="rq-logo" src="mail/lumos-motion-stacked.png?v=2" alt="Lumos Motion"><div class="rq-stars" aria-label="5 csillag">${[0,1,2,3,4].map(i=>`<span style="--i:${i}">★</span>`).join('')}</div>
     <h2 class="rq-t">Elégedett voltál velünk?</h2><p class="rq-s">Értékelj minket a Google-ön!</p>
     <div class="rq-qr"><img src="${img}" alt="QR-kód: Google-értékelés"></div></div></div>`;   /* gombok nélkül: tisztán a kártya, az ügyfélnek mutatható; bezárás a kártyán kívülre koppintva vagy Esc-cel */
-  const close=()=>{ov.remove();document.removeEventListener('keydown',kd,true);},kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}};
+  const tc=document.querySelector('meta[name="theme-color"]'),tc0=tc&&tc.getAttribute('content');if(tc)tc.setAttribute('content','#15191f');   /* a telefon felső sávja is sötét a kártya mögött (Ervin: teljesen homályos háttér) */
+  const close=()=>{ov.remove();if(tc&&tc0!=null)tc.setAttribute('content',tc0);document.removeEventListener('keydown',kd,true);},kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}};
   ov.addEventListener('click',e=>{if(!e.target.closest('.rq-card'))close();});
   document.addEventListener('keydown',kd,true);document.body.appendChild(ov);rqBurst(ov);};
 /* „Lepj meg” (Ervin, 2026-12-01): a csillagok felragyogása után kis csillagszórás a csillagok körül – a QR-kód mozdulatlan marad; csökkentett mozgásnál nincs */
