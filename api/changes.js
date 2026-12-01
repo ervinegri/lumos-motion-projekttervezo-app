@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e753e6396a",
+"at": "2026-12-01T20:05:34Z",
+"msg": "Instrukció-sávok: behúzáskor és feltöltés után stabil sor (a fájlok alatta); képcsatolmány előnézete egér fölé vive"
+},
+{
 "id": "af788d68d0",
 "at": "2026-12-01T20:05:15Z",
 "msg": "Naptár idővonal: felugró ablak mellett sem csúszik fel az oldal (nincs üres sáv alul)"
@@ -135,16 +140,6 @@ const ITEMS = [
 "id": "d93e554b08",
 "at": "2026-12-01T19:03:40Z",
 "msg": "Videótábla: az Utómunka-instrukciók teljes szélességű sávként a címsor alatt, mint a Visszajelzés a forgatásról"
-},
-{
-"id": "34318a3889",
-"at": "2026-12-01T19:03:29Z",
-"msg": "Jóváhagyás nélküli átadás: projektenként belső és/vagy ügyfél-jóváhagyás nélkül, a kész videó automatikusan az ügyfélhez (kiküldés előtt megerősítés)"
-},
-{
-"id": "8bfb9ebd28",
-"at": "2026-12-01T18:05:17Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
