@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "be3bc179eb",
+"at": "2026-12-01T20:42:06Z",
+"msg": "Fizetések: 🚨 Díjcsökkentések összesítő sor az Összesen fölött (szakemberenként és összesen)"
+},
+{
 "id": "7352492c9b",
 "at": "2026-12-01T20:41:57Z",
 "msg": "iPhone: értesítésre koppintva a projekt és a videó nyíljon meg"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "fdbfce65af",
 "at": "2026-12-01T19:44:30Z",
 "msg": "Előfoglalt projekt: „Előfoglalva” jelzés a stábkártyán, szerződéskor automatikus meghívó"
-},
-{
-"id": "d9e5e7af32",
-"at": "2026-12-01T19:44:28Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
