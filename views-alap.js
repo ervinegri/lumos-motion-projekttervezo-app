@@ -703,8 +703,9 @@ window.addEventListener('scroll',()=>{if(window.scrollY&&document.documentElemen
 /* Asztali gép: a Fizetések tábla kerete pontosan a képernyő aljáig ér, így csak a tábla görget – az oldal nem húzható le, nem rugózik */
 function payHFit(){const de=document.documentElement,w=document.querySelector('#view .pay-wrap:not(.dock-wrap)'),on=!!w&&matchMedia('(min-width:701px)').matches&&!matchMedia('(orientation:landscape) and (max-height:560px)').matches;
   de.classList.toggle('pay-lock',on);if(!on){if(w)w.style.removeProperty('max-height');return;}
-  const top=w.getBoundingClientRect().top+window.scrollY,h=Math.max(240,Math.floor(window.innerHeight-top-10));w.style.setProperty('max-height',h+'px','important');
-  const ex=document.documentElement.scrollHeight-window.innerHeight;if(ex>0)w.style.setProperty('max-height',Math.max(240,h-ex)+'px','important');   /* az alatta lévő margó is beférjen */
+  const top=w.getBoundingClientRect().top+window.scrollY,h=Math.max(240,Math.floor(window.innerHeight-top-10)),cur=w.style.getPropertyValue('max-height'),st=w.scrollTop;w.style.setProperty('max-height',h+'px','important');
+  const ex=document.documentElement.scrollHeight-window.innerHeight,hh=ex>0?Math.max(240,h-ex):h;w.style.setProperty('max-height',hh+'px','important');
+  if(cur&&cur!==hh+'px'&&w.scrollTop!==st)w.scrollTop=st;   /* magasságváltáskor a görgetett helyzet nem ugrik */   /* az alatta lévő margó is beférjen */
   if(window.scrollY)window.scrollTo(0,0);}
 
 /* Telefon (álló és fekvő), Fizetések tábla: a tábla feletti rész (altabok, hónapváltó…) a tábla görgető felületébe kerül, a tábla
