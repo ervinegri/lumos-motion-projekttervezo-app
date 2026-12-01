@@ -4604,3 +4604,8 @@ html body #mform:not(.m-video) .vv-cm-new .rte{min-height:180px!important;max-he
 html body #mform:not(.m-video) #m-vvCm{min-height:180px}
 /* asztali gépen a gomb elmondja, hogy behúzással is megy (Ervin, 2026-12-01); telefonon rövid marad */
 @media (hover:hover) and (pointer:fine){.vv-att-btn::after{content:' – vagy húzd ide a fájlt';font-weight:500;opacity:.7}}
+/* videóablak link nélkül: a fejléc alatt rögtön a hozzászólás (nincs lejátszó-hely, üres verziósor) */
+html body #mform.vv-nolink .vv-body{display:block!important}
+html body #mform.vv-nolink .vv-cm{margin-top:0!important;max-height:none!important;padding-bottom:0!important;overflow:visible}
+html body #mform.vv-nolink .vv-cm-top1:not(:has(.vv-ver,.vv-nav,button)){display:none!important}
+html body #mform.vv-nolink .mhead{margin-bottom:-4px}
