@@ -4637,3 +4637,9 @@ html.pc-cb body{visibility:hidden}
 .pn-files{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
 .pn-file{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border:1px solid var(--line,#d5dbe3);border-radius:999px;background:#fff;font-size:13px;text-decoration:none;color:#1f3b5c}
 .pn-file:hover{background:#f3f7fe;border-color:#b9cbe8}
+
+/* instrukció küldésének visszajelzése */
+.btn.pn-busy{opacity:.7;cursor:progress}
+.btn.pn-ok-b{background:#1e7a46!important;color:#fff!important;border-color:#1e7a46!important}
+.pn-item.pn-flash{animation:pnFlash 2.6s ease}
+@keyframes pnFlash{0%,35%{background:#fff4c2;box-shadow:0 0 0 3px #f5d76e}100%{background:transparent;box-shadow:none}}
