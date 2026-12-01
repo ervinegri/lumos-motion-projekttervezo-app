@@ -1319,7 +1319,7 @@ function sendAs_(to, subject, text, opts) {
       if (auto || g === 'burst') return false;
       throw new Error('Ugyanez a levél ugyanennek a címzettnek az elmúlt 15 percben már kiment – nem küldtük el újra.'); } }
   const dwd = opts.__dwd; delete opts.__dwd; delete opts.__actor;
-  if (dwd && !opts.inlineImages) { try { dwdSend_(dwd, to, subject, text, opts); return true; } catch (e) { Logger.log('Domainszintű küldés sikertelen (' + dwd + '), a központi fiókról megy: ' + e); try { CacheService.getScriptCache().put('dwdfail:' + String(dwd).toLowerCase(), '1', 21600); } catch (_) {} } }
+  if (dwd && !opts.inlineImages) { try { dwdSend_(dwd, to, subject, text, opts); return true; } catch (e) { Logger.log('Domainszintű küldés sikertelen (' + dwd + '), a központi fiókról megy: ' + e); try { PropertiesService.getScriptProperties().setProperty('DWD_LASTERR', JSON.stringify({ at: now_(), email: String(dwd), err: String(e && e.message || e).slice(0, 300) })); } catch (_) {} try { CacheService.getScriptCache().put('dwdfail:' + String(dwd).toLowerCase(), '1', 21600); } catch (_) {} } }
   GmailApp.sendEmail(to, subject, text, opts); return true;
 }
 
@@ -1374,7 +1374,10 @@ function dwdSend_(from, to, subject, text, opts) {
 }
 /** Beállítások: állapot / kulcs mentése / teszt (csak az ügyvezető). A kulcsot soha nem adjuk vissza. */
 function intMailOn_() { try { return GmailApp.getAliases().map(x => String(x).toLowerCase()).indexOf(MAIL_INTERNAL) >= 0; } catch (e) { return false; } }
-function dwdStatus_() { const k = dwdKey_(); return { on: !!k, clientEmail: k ? k.client_email : '', clientId: k ? String(k.client_id || '') : '', scope: DWD_SCOPE, intMail: MAIL_INTERNAL, intOn: intMailOn_() }; }
+function dwdStatus_() { const k = dwdKey_(); return { on: !!k, clientEmail: k ? k.client_email : '', clientId: k ? String(k.client_id || '') : '', scope: DWD_SCOPE, intMail: MAIL_INTERNAL, intOn: intMailOn_(), intDwd: intDwdCheck_(k) }; }
+/* az info@ saját postafiókja elérhető-e megbízással (különben a belső levelek álnévként a telepítő fiókjából mennek, és az ő Elküldött mappájában is látszanak) */
+function intDwdCheck_(k) { if (!k) return { ok: false, err: 'Nincs beállítva szolgáltatásfiók.' };
+  try { dwdToken_(MAIL_INTERNAL); try { CacheService.getScriptCache().remove('dwdfail:' + MAIL_INTERNAL); } catch (_) {} return { ok: true }; } catch (e) { return { ok: false, err: String(e && e.message || e).slice(0, 300) }; } }
 /** Próbalevél a belső feladó ellenőrzésére: az ügyvezető saját címére megy, pontosan úgy, mint egy belső értesítés. */
 function intMailTest_(u) {
   const to = String(u.email || '').trim(); if (!to) throw new Error('A fiókodhoz nincs e-mail-cím.');
