@@ -4693,3 +4693,7 @@ html body .pn-box.pn-lock>summary::after{display:none}
 /* Értékelés kérése: címzett és tárgy közvetlenül a levél fejlécében szerkeszthető (2026-12-01) */
 .rv-mhead{display:grid;gap:4px}.rv-mhead .rv-hf{display:flex;align-items:center;gap:6px;margin:0;font-weight:400}.rv-mhead .rv-hf span{flex:none}
 .rv-mhead .rv-hf .inp{flex:1;min-width:0;padding:5px 9px;font-size:13.5px;height:auto;background:#fff}
+/* „Vágói visszajelzés a forgatásról”: lila sáv, az Utómunka részleg tónusához illően (Ervin, 2026-12-01); zárolva szürke marad */
+html body .pn-box[data-pn^="shoot:"]:not(.pn-lock){background:#f3eeff;border-color:#d9cbfa}
+html body .pn-box[data-pn^="shoot:"] .pn-cm{border-left-color:#ddd0fb}
+html body .pn-box[data-pn^="shoot:"] .pn-cnt b{color:#6d3fd1}
