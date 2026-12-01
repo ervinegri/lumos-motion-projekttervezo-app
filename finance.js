@@ -217,7 +217,29 @@ function inDocsBox(){const D=(isAdmin()&&S.fin&&S.fin.szDocs)||{},L=D.open||[];i
 /* a már kiadásként rögzített / elvetett utalások pár percig akkor se jöjjenek vissza, ha egy korábbi (párhuzamos) válasz még a régi listát hozza */
 function bankPayHide(L){const D=S._bpDone||{},now=Date.now();return (L||[]).filter(t=>!(D[t.id]&&now-D[t.id]<5*60e3));}
 /* kártyás tétel országa a közleményből (pl. „…\\PARIS\\75008 ILEFRA 93541.03 HUF” → FRA, „HUNHUN” → HUN) */
-function bankCountry(t){const m=/([A-Z]{3})\s+\d+(?:[.,]\d+)?\s+HUF\b/.exec(String(t&&t.note||''));return m?m[1]:'';}
+function bankCountry(t){const m=/([A-Z]{3})\s+\d+(?:[.,]\d+)?\s+(?:HUF|EUR|USD|GBP|CHF)\b/.exec(String(t&&t.note||''));return m?m[1]:'';}
+/* Banki utalásból rögzített kiadások önjavítása (2026-12-01, pl. Submagic kétszer):
+   1) ha ugyanarra a szállítóra, ugyanabban a hónapban már van más úton rögzített kiadás (bruttó vagy nettó összeggel), a banki sor duplikátum:
+      a banki tétel a meglévő kiadáshoz kapcsolódik (a később érkező számla is oda megy), a banki sor törlődik;
+   2) külföldi kártyás tételnél (pl. „…ILEFRA 93541.03 HUF”) nincs magyar ÁFA: a 27%-kal nettósított összeg helyett az utalt összeg a nettó. */
+const finNorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function finBankExpInfo(e){const n=String(e&&e.note||'');if(!/^banki utalás/.test(n))return null;const g=/bruttó (\d+) Ft/.exec(n);if(!g)return null;
+  return {gross:+g[1],tx:(n.split(' · ').pop()||'').trim(),ctry:bankCountry({note:String(e.name||'')+' '+n}),vendor:String(e.name||'').split(' – ')[0]};}
+function finBankExpFixes(){const all=(S.fin&&S.fin.expense)||[],del=[],upd=[],used={},near=(a,b)=>Math.abs(a-b)<=Math.max(2,b*0.02);
+  all.forEach(b=>{const i=finBankExpInfo(b);if(!i||b.kind==='fix'||!b.month)return;const m=b.month,W=finNorm(i.vendor).split(/[^a-z0-9]+/).filter(w=>w.length>=4);
+    const d=W.length?all.find(e=>e.id!==b.id&&!used[e.id]&&!finBankExpInfo(e)&&(e.kind==='fix'?(e.from&&e.from<=m&&(!e.to||e.to>=m)):e.month===m)&&W.some(w=>finNorm(e.name).includes(w))&&[i.gross,Math.round(i.gross/1.27),num(b.amount)].some(x=>near(num(e.amount),x))):null;
+    if(d&&i.tx){used[d.id]=1;del.push({id:b.id,tx:i.tx,expId:d.id});return;}
+    if(i.ctry&&i.ctry!=='HUN'&&num(b.amount)<i.gross&&near(num(b.amount),Math.round(i.gross/1.27)))upd.push(Object.assign(clone(b),{amount:i.gross}));});
+  return {del,upd};}
+async function finBankExpFix(){if(S._bankExpFix||!S.fin||!S.fin.expense)return;const {del,upd}=finBankExpFixes();if(!del.length&&!upd.length)return;S._bankExpFix=true;   // oldalbetöltésenként egyszer
+  const ids=upd.map(u=>u.id).concat(del.map(d=>d.id)),before=ids.map(id=>clone(S.fin.expense.find(e=>e.id===id)));let nd=0,nu=0;
+  try{if(upd.length){finLocal('expense',upd);render(true);finApply(await call('finUpsert',{table:'expense',rows:upd}));nu=upd.length;}
+    for(const d of del){try{finApply(await call('bankExpLink',{id:d.tx,expId:d.expId}));}catch(e){console.warn('bankExpLink',e);continue;}   // előbb az összekapcsolás: ha nem sikerül, a sor marad (a következő betöltéskor újra)
+      finLocal('expense',[{id:d.id}],true);render(true);finApply(await call('finDelete',{table:'expense',id:d.id}));nd++;}
+    if(!nd&&!nu)return;
+    if(typeof opRec==='function')opRec('banki kiadások javítása',()=>finRestore('expense',ids,before),()=>finRestore('expense',ids,ids.map(id=>{const u=upd.find(x=>x.id===id);return u?clone(u):null;})));
+    toast([nd?`${nd} duplikált banki kiadás törölve (a meglévő tételhez kapcsoltam)`:'',nu?`${nu} külföldi tétel ÁFA nélkül javítva (nettó = utalt összeg)`:''].filter(Boolean).join(' · ')+` – ${KBD_UNDO} visszahozza`);}
+  catch(e){handleErr(e);finLoad(true);}finally{render(true);}}
 /* van-e már ugyanabban a hónapban hasonló kiadás (azonos szállító-szó, összeg a bruttó vagy a 27%-kal nettósított körül) */
 function bankExpDup(t,gross){const m=String(t.valueDate||'').slice(0,7),W=String(t.partnerName||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z0-9]+/).filter(w=>w.length>=4);if(!W.length)return null;
   return ((S.fin&&S.fin.expense)||[]).find(e=>(e.kind==='fix'?(e.from&&e.from<=m&&(!e.to||e.to>=m)):e.month===m)&&W.some(w=>String(e.name||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(w))&&[gross,Math.round(gross/1.27)].some(x=>Math.abs(num(e.amount)-x)<=Math.max(2,x*0.02)))||null;}
@@ -231,6 +253,7 @@ function viewFinance(){
   if(!S.fin)return finLoadingView();
   const months=finMonths(),m=/^\d{4}-\d{2}$/.test(S.finMonth||'')?S.finMonth:todayISO().slice(0,7),st=finSet();S.finMonth=m;
   if(!S._expDedupe&&(finExpDupes().del.length))setTimeout(finExpDedupe,0);   // ismétlődőre állított tételek duplikátumai
+  if(!S._bankExpFix&&!S._expDedupe){const f=finBankExpFixes();if(f.del.length||f.upd.length)setTimeout(finBankExpFix,0);}   // banki duplikátumok, külföldi ÁFA
   const inc=finIncomeFor(m),exp=finExpensesFor(m),bal=finBalances(m),rec=finReceivables();
   const fromApp=!st.appFromMonth||m>=st.appFromMonth;
   const T=k=>sumK(inc,k),planned=T('amount'),recv=inc.reduce((s,r)=>s+finReceived(r),0);
@@ -791,10 +814,12 @@ Object.assign(ACT,{
     openModal('Kiadás banki utalásból – '+(fund==='marketing'?'marketing':'eszközköltség, rezsi'),`<p class="hint" style="margin:0 0 8px">${esc(fmtDay(t.valueDate))} · ${esc(t.partnerName||'')}${t.note?' · '+esc(t.note):''} · utalva <b>${sFt(gross)}</b> (bruttó)</p><div class="fields">
       ${mf('name','Megnevezés',{full:true,v:(t.partnerName||'Szállító')+(t.note?' – '+t.note:''),max:200})}
       ${moneyField('net','Összeg (nettó)',net0,{steps:false})}
-    </div>${dup?`<p class="hint warn-txt" style="margin:0 0 8px">⚠️ Ebben a hónapban már van hasonló kiadás: <b>${esc(dup.name)}</b> – ${sFt(num(dup.amount))}. Ha ez ugyanaz, ne rögzítsd újra: nyomd meg az „Elvetés” gombot a listában.</p>`:''}<p class="hint" style="margin:0">${foreign?`Külföldi szolgáltató (${esc(ctry)}): magyar ÁFA nélkül, a nettó az utalt összeg.`:'A nettó összeget 27% ÁFÁ-val számoltam az utalt bruttóból – ha a szállító alanyi adómentes vagy más kulccsal számláz, írd át.'} A kiadás ${esc(F_YM.format(toDate(String(t.valueDate||todayISO()).slice(0,7)+'-01')))} hónapjába kerül.</p>`,
+    </div>${dup?`<p class="hint warn-txt" style="margin:0 0 8px">⚠️ Ebben a hónapban már van hasonló kiadás: <b>${esc(dup.name)}</b> – ${sFt(num(dup.amount))}. Ha ez ugyanaz, ne rögzítsd újra:</p><p style="margin:0 0 10px"><button class="btn outline small" type="button" data-action="bankpay-link" data-id="${esc(t.id)}" data-exp="${esc(dup.id)}">🔗 Ugyanaz – összekapcsolom, nem rögzítem újra</button></p>`:''}<p class="hint" style="margin:0">${foreign?`Külföldi szolgáltató (${esc(ctry)}): magyar ÁFA nélkül, a nettó az utalt összeg.`:'A nettó összeget 27% ÁFÁ-val számoltam az utalt bruttóból – ha a szállító alanyi adómentes vagy más kulccsal számláz, írd át.'} A kiadás ${esc(F_YM.format(toDate(String(t.valueDate||todayISO()).slice(0,7)+'-01')))} hónapjába kerül.</p>`,
       {submitLabel:'Kiadás mentése',submit:async fd=>{const net=num(moneyVal(fd.get('net')));if(!net){toast('Add meg a nettó összeget.',true);return;}if(net>gross){toast('A nettó nem lehet több az utalt '+sFt(gross)+'-nál.',true);return;}
         closeModal();(S._bpDone=S._bpDone||{})[t.id]=Date.now();S.fin.bankPay=(S.fin.bankPay||[]).filter(x=>x.id!==t.id);render(true);toast('Kiadásként rögzítve');
         try{const d=await call('bankExpense',{id:t.id,fund,net,name:String(fd.get('name')||'').trim()});finApply(d);render(true);}catch(e){delete S._bpDone[t.id];handleErr(e);finCall('finData',{},'');}}});},
+  'bankpay-link':async b=>{const id=b.dataset.id;closeModal();(S._bpDone=S._bpDone||{})[id]=Date.now();S.fin.bankPay=(S.fin.bankPay||[]).filter(x=>x.id!==id);render(true);
+    try{finApply(await call('bankExpLink',{id,expId:b.dataset.exp}));toast('Összekapcsolva a meglévő kiadással – nem került be kétszer');}catch(e){delete S._bpDone[id];handleErr(e);finCall('finData',{},'');}},
   'sz-item-add':()=>{const box=$('sz-items');if(!box)return;box.insertAdjacentHTML('beforeend',szItemRow({name:'',qty:1,price:''},box.children.length));szTotals();},
   'sz-item-del':b=>{const box=$('sz-items');if(box&&box.children.length>1){b.closest('[data-szitem]').remove();szTotals();}else toast('Legalább egy tétel kell.',true);}
 });

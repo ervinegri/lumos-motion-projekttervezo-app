@@ -1597,6 +1597,19 @@ function szBankExpense_(u, a) {
   dataBump_(); try { SC_.memo = {}; } catch (e) { }   // a választ már a módosított adatból számoljuk (a korábbi olvasás memóriája nem hozhatja vissza a tételt)
   return finData_();
 }
+/** Banki utalás összekapcsolása egy már meglévő (pl. kézzel rögzített) kiadással – így nem kerül be kétszer.
+ *  Akkor is használható, ha a tétel korábban egy (azóta duplikátumként törölt) saját kiadáshoz kapcsolódott. */
+function szBankExpLink_(u, a) {
+  const id = str_(a && a.id, 64), expId = str_(a && a.expId, 64);
+  const t = readAll_('bankTx').find(x => x.id === id); if (!t) throw new Error('A banki tétel nem található.');
+  const e = readAll_('finExpense').find(x => x.id === expId); if (!e) throw new Error('A kiadás nem található – frissítsd az oldalt.');
+  if (t.status && t.status !== 'kiadas') throw new Error('Ez a banki tétel már máshogy van kezelve.');
+  withLock_(() => { const sh = sheetFor_('bankTx'), row = findRow_(sh, id); if (!row) return; const x = readRow_('bankTx', sh, row);
+    x.status = 'kiadas'; x.matchInvoice = 'exp:' + expId; x.handledBy = u.name; x.handledAt = now_(); putRow_('bankTx', sh, x, row); dbFlush_(); });
+  logEvent_(u, 'Bevétel és kiadás', t.partnerName || 'Banki utalás', 'Banki utalás összekapcsolva a meglévő kiadással: ' + (e.name || '') + ' (nem került be újra)');
+  dataBump_(); try { SC_.memo = {}; } catch (er) { }
+  return finData_();
+}
 /** A végszámla megérkezett: van-e hozzá már (banki utalásból rögzített) kiadás – azonos bruttó összeg és szállító */
 function szBankExpOf_(d) {
   const am = Math.round(Number(d.gross) || 0), pw = n => szBankNorm_(n).split(' ').filter(w => w.length >= 3), D = pw(d.partnerName);
