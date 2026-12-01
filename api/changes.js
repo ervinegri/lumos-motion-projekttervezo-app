@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "fcc36ae0cf",
+"at": "2026-12-01T21:11:19Z",
+"msg": "Díjösszesítő: Levonás oszlop csak díjcsökkentésnél, egyébként egy Díj oszlop (korrekció mínuszos sorként)"
+},
+{
 "id": "c0682abeac",
 "at": "2026-12-01T21:08:08Z",
 "msg": "Fizetések: Összesen (korrekció és levonás nélkül) → ± Korrekció → 🚨 Díjcsökkentések → Összesen levonásokkal"
@@ -117,14 +122,9 @@ const ITEMS = [
 "msg": "Vágói visszajelzés: nem jelenik meg, ha csak a vágó forgatott; a vágó maga nem címzett"
 },
 {
-"id": "81fdc4e63b",
-"at": "2026-12-01T20:01:31Z",
-"msg": "Instrukció-sávok: a formázó eszköztár a sáv színét követi (lila / kék)"
-},
-{
-"id": "097860b457",
-"at": "2026-12-01T19:59:52Z",
-"msg": "Naptár idővonal: a keret mindig a képernyő aljáig ér, a dátumsor görgetéskor a csoportfejlécek fölött marad"
+"id": "09a519243e",
+"at": "2026-12-01T20:01:45Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
