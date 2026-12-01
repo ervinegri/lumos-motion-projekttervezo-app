@@ -77,5 +77,13 @@ const D = n => '2026-12-' + String(n).padStart(2, '0');
   assert.strictEqual(calls.length, 8, 'hiányzó nap: automatikus újraküldés');
   assert.deepStrictEqual(calls[7].a.add, [D(22)]); calls[7].go(); await tick();
   assert.ok(SRV.has(D(22)) && shown().includes(D(22)));
-  console.log('✓ timeoff-lock: futó mentés közbeni koppintás, háttérfrissítés, oda-vissza, önjavítás rendben');
+  /* 5) a vezető (ügyvezető) is a saját napjait jelöli – a „Ki mikor foglalt” lista helyett (Ervin, 2026-12-01) */
+  run(`S.cal.busyOn=false;S.me={role:'admin',crewId:'',email:'Ervin@X.hu',name:'Egri Ervin'};S.crew=[{id:'c2',name:'Más Valaki',email:'m@x.hu'},{id:'c9',name:'Egri Ervin',email:'ervin@x.hu'}];
+    S.timeoff=[{id:'o1',crewId:'c2',crewName:'Más Valaki',from:'${D(15)}',to:'${D(16)}',half:'',kind:'egyeb',note:''}];timeoffListModal=()=>{throw new Error('lista nem nyílhat');};`);
+  assert.strictEqual(run('busyMe()'), 'c9', 'a vezető saját munkatárs-azonosítója az e-mail alapján');
+  run(`ACT['cal-busy-mode']()`); assert.strictEqual(run('S.cal.busyOn'), true, 'a vezetőnél is a lakat nyílik');
+  assert.strictEqual(run(`busyOwnOn('${D(15)}').length`), 0, 'más foglalt napja nem számít a vezető sajátjának');
+  const n0 = calls.length; tap(D(15)); flush();
+  assert.strictEqual(calls.length, n0 + 1); assert.strictEqual(calls[n0].a.crewId, 'c9'); assert.deepStrictEqual(calls[n0].a.add, [D(15)]);
+  console.log('✓ timeoff-lock: futó mentés közbeni koppintás, háttérfrissítés, oda-vissza, önjavítás, vezető saját napjai rendben');
 })().catch(e => { console.error(e); process.exit(1); });

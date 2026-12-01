@@ -1,5 +1,6 @@
 {"_megjegyzes":"Újdonságok a nem ügyvezető felhasználóknak (szakemberek, termelési vezető, értékesítők) – csak nagyobb fejlesztések, pénzügyi és értékesítési tételek NÉLKÜL. Új tétel a lista elejére, egyedi id-vel.",
 "items":[
+    {"id":"vezeto-sajat-foglalt-napok","at":"2026-12-01","msg":"🔒 A Naptárban a termelési vezető is a „Foglalt napok” lakattal jelöli a saját szabadnapjait: kinyitod, a napokra koppintasz, majd lezárod."},
     {"id":"jovahagyas-nelkuli-atadas","at":"2026-12-01","msg":"⚡ Új: projektenként kikapcsolható a belső és/vagy az ügyfél-jóváhagyás. Ilyenkor a kész videó a „kész” jelzéssel automatikusan az ügyfélhez megy – előtte az app rákérdez, hogy biztosan a végleges változat-e."},
     {"id":"visszajelzes-forgatas","at":"2026-12-01","msg":"🎥 Új: „Visszajelzés a forgatásról” – a vágó a projektnél üzenhet az operatőröknek (fájlt is csatolhat), az operatőr a projekt oldalán látja, hozzászólhat és jelezheti: „Megértettem / javítva”."},
     {"id":"instrukcio-dokumentum","at":"2026-12-01","msg":"📎 Az instrukciókhoz dokumentumok is tartozhatnak (pl. menetrend, térkép PDF-ben): az instrukció alatt egy kattintással megnyithatod őket, és az értesítő e-mailben is benne vannak."},

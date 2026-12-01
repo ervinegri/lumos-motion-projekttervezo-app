@@ -603,7 +603,7 @@ function timeoffSave_(u, a) {
   const evIds = recs.map((rec, k) => timeoffCal_(rec, olds[k]));
   if (evIds.some((e, k) => e !== recs[k].calEventId)) withLock_(() => { const sh = sheetFor_('timeoff');
     recs.forEach((rec, k) => { if (evIds[k] === rec.calEventId) return; const row = findRow_(sh, rec.id); if (row) { const r = readRow_('timeoff', sh, row); r.calEventId = evIds[k]; putRow_('timeoff', sh, r, row); } }); dbFlush_(); });
-  /* nincs e-mail értesítés (Ervin, 2026-11-30) – a bejegyzés a naptárban és a Ki mikor foglalt listában látszik */
+  /* nincs e-mail értesítés (Ervin, 2026-11-30) – a bejegyzés a naptárban látszik */
   logEvent_(u, 'Foglalt', c.name, recs.map(timeoffRange_).join('; ') + ' · ' + (TIMEOFF_KINDS_[kind] || ''));
   try { dataBump_(); } catch (e) {}
   const clash = []; if (mgr) recs.forEach(r => timeoffClash_(cid, r.from, r.to).forEach(x => clash.indexOf(x) < 0 && clash.push(x)));

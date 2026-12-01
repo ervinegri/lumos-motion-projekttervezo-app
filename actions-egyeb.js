@@ -627,8 +627,7 @@ document.addEventListener('mousedown',e=>{const it=e.target.closest&&e.target.cl
   const ta=$('m-rmText'),fn=huFirst(p.name);if(ta&&fn&&/Kedves …!/.test(ta.value)){ta.value=ta.value.replace('Kedves …!','Kedves '+fn+'!');rvMailBody('rm','m-rmText');}},true);
 
 /* Szabadság (2026-11-30) – az ablakok a views-stab-naptar-beallitasok.js-ben */
-ACT['timeoff-list']=()=>timeoffListModal();
-ACT['cal-busy-chip']=()=>{};   /* a naptárban a foglalt-sáv kattintásra nem nyit ablakot (Ervin, 2026-12-01) – szerkesztés: a lakat / a „Ki mikor foglalt” lista */
+ACT['cal-busy-chip']=()=>{};   /* a naptárban a foglalt-sáv kattintásra nem nyit ablakot (Ervin, 2026-12-01) – szerkesztés: a lakat */
 ACT['timeoff-open']=b=>{const id=b&&b.dataset?b.dataset.id:'';const back=!!(b&&b.closest&&b.closest('#modalRoot')&&document.querySelector('#modalRoot .to-list'));if(back)modalStash();timeoffModal(id||'',back);};   /* a listából nyitva Mégse / × után a lista jön vissza */   // a listából közvetlenül nyílik (a bezárás + késleltetett nyitás eltüntette az új ablakot)
 ACT['timeoff-del']=b=>{const id=b.dataset.id,rg=b.dataset.range;confirmLayer(rg?'Az egész bejegyzést törlöd?':'Törlöd ezt a bejegyzést?',rg?'<p style="margin:0">Ez a bejegyzés több napos (<b>'+esc(rg)+'</b>), az <b>összes napja</b> törlődik, a Google Naptárból is.</p><p class="muted" style="margin:8px 0 0">Ha csak egy napot szeretnél kivenni: a bejegyzésben kattints a napra a „Napok” naptárban, hogy kikerüljön, és nyomj Mentést.</p>':'<p style="margin:0">A Google Naptárból is kikerül.</p>','Törlés',()=>{   /* azonnal eltűnik (a háttér közben töröl – a naptárbejegyzés törlése lassú); hiba esetén visszakerül (Ervin, 2026-11-30) */
     const before=(S.timeoff||[]).slice(),fromList=b.dataset.from==='list';S.timeoff=before.filter(x=>x.id!==id);if(fromList)modalStashDrop();closeModal();render(true);if(fromList)setTimeout(timeoffListModal,60);toast('Bejegyzés törölve');
@@ -637,11 +636,14 @@ ACT['timeoff-del']=b=>{const id=b.dataset.id,rg=b.dataset.range;confirmLayer(rg?
 /* Foglalt napok kijelölése a naptárban (🚫 gomb → koppintás a napokra → Tovább) – Ervin, 2026-11-30 */
 /* Foglalt napok – „lakat” (Ervin, 2026-11-30): a 🚫 gombbal kinyitod → a napokra koppintva azonnal foglalt / szabad lesz
    (a változások rövid szünet után egyben mennek a háttérbe); újra a 🚫-re koppintva lezárod, és a naptár a szokásos módon működik.
-   A szakember (és a szakember-nézet) saját napjaira; a vezetőnél a 🚫 a „Ki mikor foglalt” listát nyitja. */
-const busyMe=()=>(S.me&&S.me.viewAs&&S.me.viewAs.crewId)||(S.me&&S.me.crewId)||'';
+   Mindenki a saját napjaira: a szakember (és a szakember-nézet), és a vezető is (Ervin, 2026-12-01: a „Ki mikor foglalt” lista helyett
+   ő is maga jelölhesse a szabadnapjait). A vezetőnél, ha a fiókjához nincs munkatárs rendelve, az e-mail-cím / név alapján keressük meg. */
+const busyMe=()=>{const me=S.me;if(!me)return '';if(me.viewAs&&me.viewAs.crewId)return me.viewAs.crewId;if(me.crewId)return me.crewId;if(ro())return '';
+  const em=String(me.email||'').toLowerCase(),L=(S.crew||[]).filter(c=>!c.archived);
+  return ((em&&L.find(c=>String(c.email||'').toLowerCase()===em))||(me.name&&L.find(c=>c.name===me.name))||{}).id||'';};
 /* helyszíni beosztás ezen a napon (a vezető ezt nem engedi felülírni foglaltsággal) – a projekt neve, vagy '' */
-const busySiteOn=day=>{const me=busyMe();if(!me)return '';const p=(S.projects||[]).find(p=>p.status!=='lemondva'&&!editOnly(p)&&(r=>r&&day>=r.start&&day<=r.end)(pr(p))&&onSiteIds(p).has(me));return p?p.name:'';};
-const busyOwnOn=day=>typeof timeoffMine==='function'?timeoffMine().filter(o=>day>=o.from&&day<=(o.to||o.from)):[];
+const busySiteOn=day=>{const me=busyMe();if(!me||!ro())return '';   /* a vezetőt (ahogy a háttér sem) nem tiltjuk */const p=(S.projects||[]).find(p=>p.status!=='lemondva'&&!editOnly(p)&&(r=>r&&day>=r.start&&day<=r.end)(pr(p))&&onSiteIds(p).has(me));return p?p.name:'';};
+const busyOwnOn=day=>{const me=busyMe();return me&&typeof timeoffMine==='function'?timeoffMine().filter(o=>o.crewId===me&&day>=o.from&&day<=(o.to||o.from)):[];};   /* a vezető mindenkiét látja – csak a sajátja számít */
 let BUSY_T=null,BUSY_Q={add:new Set(),del:new Set()},BUSY_INF=null,BUSY_PEND=0;const BUSY_INFD=new Set(),BUSY_PK='busyq';
 const busyRuns=L=>{const R=[];L.slice().sort().forEach(d=>{const r=R[R.length-1];if(r&&addDays(r.to,1)===d)r.to=d;else R.push({from:d,to:d});});return R;};
 function busyLocalDel(day){S.timeoff=(S.timeoff||[]).flatMap(o=>{if(o.crewId!==busyMe()||day<o.from||day>(o.to||o.from))return [o];const rest=toDaysOf(o).filter(d=>d!==day);return busyRuns(rest).map((r,k)=>Object.assign({},o,{id:k?o.id+'~'+r.from:o.id,from:r.from,to:r.to,half:r.from===r.to?o.half:''}));});}
@@ -683,7 +685,7 @@ function busySend(add,del,age,retry){const all=add.concat(del);all.forEach(d=>BU
 /* amíg a mentés tart (vagy van még el nem küldött koppintás), az oldal elhagyása / frissítése előtt szólunk – a függő lista miatt akkor sem vész el */
 window.addEventListener('beforeunload',e=>{if(BUSY_PEND>0||BUSY_T||BUSY_Q.add.size||BUSY_Q.del.size){try{busyFlush(true);}catch(_){}e.preventDefault();e.returnValue='';}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){try{busyFlush(true);}catch(_){}}});
-ACT['cal-busy-mode']=()=>{if(!ro()){if(typeof timeoffListModal==='function')timeoffListModal();return;}if(S.me&&S.me.viewAs&&!S.me.viewAs.crewId)return;
+ACT['cal-busy-mode']=()=>{if(!S.cal.busyOn&&!busyMe()){toast(S.me&&S.me.viewAs&&!S.me.viewAs.crewId?'Ebben a nézetben nincs saját naptár.':'A fiókodhoz nincs munkatárs rendelve (Stáb) – így nem tudok foglalt napot jelölni.',true);return;}
   if(S.cal.busyOn){S.cal.busyOn=false;busyFlush();render(true);toast(BUSY_PEND||BUSY_Q.add.size||BUSY_Q.del.size?'🔒 Lezárva – mentés…':'🔒 Lezárva');return;}
   S.cal.busyOn=true;render(true);toast('🔓 Koppints a napokra: foglalt / szabad. A 🔓 gombbal zárod le.');};
 /* melyik napra koppintott: havi rácson a cella, idővonalon az oszlop (sáv, üres sor vagy a nap fejléce) – 2026-12-01 */
