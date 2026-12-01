@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "84211010c7",
+"at": "2026-12-01T22:32:41+01:00",
+"msg": "Lejátszó gombjai: CSS-sel rejtve lejátszás közben (a controls nem kerül le, így nem áll meg a videó)"
+},
+{
 "id": "8b6beaa015",
 "at": "2026-12-01T21:32:09Z",
 "msg": "Kitöltési minták (placeholderek) törlése a szövegdobozokból"
@@ -120,11 +125,6 @@ const ITEMS = [
 "id": "7fed5c2c7b",
 "at": "2026-12-01T20:36:09Z",
 "msg": "Banki kiadások: duplikátum összekapcsolása a meglévő tétellel, külföldi kártyás tétel ÁFA nélkül (Submagic)"
-},
-{
-"id": "010a2b0aaf",
-"at": "2026-12-01T20:28:44Z",
-"msg": "Ügyfélnek küldött videólevél: a küldő kolléga saját címéről, ne a telepítő címéről más nevével"
 }
 ];
 const allowed = require('./_auth.js');
