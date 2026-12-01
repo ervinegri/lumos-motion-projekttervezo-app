@@ -48,12 +48,29 @@ Object.assign(ACT,{
 /* értesítésre koppintva (az app már nyitva van): a megfelelő helyre ugrunk */
 /* Értesítésre koppintva a megfelelő oldal nyíljon (pl. Mai teendők → Értékesítés). Futó appnál újratöltés nélkül váltunk; ha az értesítés
    indította el az appot, a service worker eltárolja a címet, és indításkor innen vesszük – iOS-en az openWindow a címből a #részt elhagyhatja (2026-12-01). */
-function pushGo(url){try{const u=new URL(url,location.href);if(u.origin!==location.origin||!u.hash)return;
-  if(window.S&&S.me&&S.loaded){if(location.hash===u.hash&&!(S.projectId&&/^#t=/.test(u.hash)))return;history.pushState(null,'',u.pathname+u.search+u.hash);dispatchEvent(new PopStateEvent('popstate'));}
-  else history.replaceState(null,'',u.pathname+u.search+u.hash);}catch(_){}}
+/* 2026-12-01 (Ervin: „nem hozza be a szóban forgó projektet”): a videós értesítés címe #p=projekt&v=videó – ezt a futó app útválasztója
+   (csak #p= / #t=) nem ismerte, ezért a projektlistára esett. Most szétbontjuk: a projekt a címbe kerül, a videó a meglévő függő-videó úton nyílik meg;
+   nyitott felugró ablakot előbb bezárunk (a beírt szöveg nem vész el – akkor maradunk), és ha az elem még nincs az adatokban, frissítünk. */
+function pushTarget(url){try{const u=new URL(url,location.href);if(u.origin!==location.origin)return null;const h=u.hash||'';
+  let m=/^#p=([A-Za-z0-9-]{8,120})(?:&v=([A-Za-z0-9_-]{1,64}))?$/.exec(h);if(m)return {h:'#p='+m[1],pid:m[1],vid:m[2]||''};
+  m=/^#t=([a-z]+)$/.exec(h);return m?{h}:null;}catch(_){return null;}}
+const pushReady=()=>!!(window.S&&S.me&&S.loaded);
+function pushGo(url){const t=pushTarget(url);if(!t)return;
+  if(pushReady()){pushNav(t,0);return;}
+  try{history.replaceState(null,'',location.pathname+location.search+t.h);}catch(_){}   /* még töltődik: az első megjelenés már a projekt lesz */
+  let n=0;const w=()=>{if(pushReady())pushNav(t,0);else if(++n<400)setTimeout(w,250);};setTimeout(w,250);}   /* bejelentkezésre is vár (max. ~100 mp) */
+function pushNav(t,tries){
+  if(t.vid){const box=document.querySelector('.vv-cm');if(box&&box.dataset.vid===t.vid)return;}   /* ez a videó már nyitva van */
+  if(document.querySelector('#modalRoot .mbox')){if(tries>=3)return;try{mdHistBack();}catch(_){try{closeModal();}catch(e){}}setTimeout(()=>pushNav(t,tries+1),450);return;}
+  const p=t.pid?projFromHash(t.pid):null;
+  if((location.hash||'')!==t.h||(p&&S.projectId!==p.id)||(!t.pid&&S.projectId)){
+    try{history.pushState(null,'',location.pathname+location.search+t.h);}catch(_){}dispatchEvent(new PopStateEvent('popstate'));}
+  if(t.vid){S._vvPend={o:{pid:p?p.id:t.pid,vid:t.vid,raw:t.pid},until:Date.now()+120000};
+    if(!p||!(p.videos||[]).some(x=>x.id===t.vid)){try{load(true);}catch(_){}}else{try{vvPendCheck();}catch(_){}}}   /* új videó: friss adat kell – a betöltés végén magától megnyílik */
+  else if(t.pid&&!p){let n=0;const r=()=>{const q=projFromHash(t.pid);if(q){if(S.projectId!==q.id){try{history.pushState(null,'',location.pathname+location.search+t.h);}catch(_){}dispatchEvent(new PopStateEvent('popstate'));}return;}if(++n<40)setTimeout(r,500);};try{load(true);}catch(_){}setTimeout(r,800);}}   /* új projekt (pl. most kaptál meghívót) */
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const m=e.data||{};if(m.type!=='push-open'||!m.url)return;try{caches.open('lpm-open').then(c=>c.delete('/__open'));}catch(_){}pushGo(m.url);});
 const pushPending=async()=>{try{if(!('caches' in window))return;const c=await caches.open('lpm-open'),r=await c.match('/__open');if(!r)return;await c.delete('/__open');const j=await r.json();
-  if(j&&j.url&&Date.now()-(j.at||0)<120000){const go=()=>pushGo(j.url);if(window.S&&S.loaded)go();else{history.replaceState(null,'',new URL(j.url,location.href).hash||location.hash);let n=0;const t=setInterval(()=>{if((window.S&&S.loaded)||++n>40){clearInterval(t);go();}},250);}}}catch(_){}};
+  if(j&&j.url&&Date.now()-(j.at||0)<120000){pushGo(j.url);}}catch(_){}};
 pushPending();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(pushPending,150);});
 /* induláskor: ha már engedélyezve van, a kezelő regisztrálva marad; az állapot kiderül (a csengő ablakához és a felajánláshoz) */
 setTimeout(async()=>{if(pushSupported()&&Notification.permission==='granted'){await pushReg();const sb=await pushSub();if(sb&&S&&S.me&&!S.me.viewAs){try{if(sessionStorage.getItem('lpm_push_sync')!==sb.endpoint){await call('pushSub',{sub:sb.toJSON(),ua:navigator.userAgent,dev:pushDev(),quiet:1});sessionStorage.setItem('lpm_push_sync',sb.endpoint);}}catch(e){}}}pushRefresh();try{if(navigator.clearAppBadge)navigator.clearAppBadge();}catch(e){}},2500);
