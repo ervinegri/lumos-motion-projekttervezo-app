@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e3eeaf6a58",
+"at": "2026-12-01T19:58:37Z",
+"msg": "Értesítésre koppintás: a projekt és a videó nyíljon meg (futó és zárt appnál is)"
+},
+{
 "id": "e4584167fe",
 "at": "2026-12-01T19:58:31Z",
 "msg": "Instrukció-sávok: nincs „＋ Instrukció …” felirat a fejlécben, az utómunka-mezőből kikerül a példa-placeholder"
@@ -142,9 +147,9 @@ const ITEMS = [
 "msg": "Értékelési QR-kártya: animáció – felpattanó kártya, egymás után felragyogó csillagok, fényfutás a kereten, csillagszórás; a QR mozdulatlan, csökkentett mozgásnál kikapcsol"
 },
 {
-"id": "b120bf396b",
-"at": "2026-12-01T11:49:25Z",
-"msg": "Ügyfél adatai: zárolva nyílik (🔒 Szerkesztés gombbal oldható fel), zárolva a Törlés és a Mentés rejtve, a másolás ikonok működnek; visszatöltött félbehagyott szerkesztésnél nyitva marad"
+"id": "7ddae61131",
+"at": "2026-12-01T11:49:37Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
