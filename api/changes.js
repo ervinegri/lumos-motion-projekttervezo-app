@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "4adc4e0ea9",
+"at": "2026-12-01T19:54:08Z",
+"msg": "Vágói visszajelzés a forgatásról: lila sáv"
+},
+{
 "id": "a5ec9fb450",
 "at": "2026-12-01T19:52:49Z",
 "msg": "Videókártya: a belső javítás címkéjéből kimarad a „/ 3”"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "0d0c526eda",
 "at": "2026-12-01T11:46:00Z",
 "msg": "Értékelési QR-kártya: a beolvasási instrukció kikerült"
-},
-{
-"id": "2a67efcf66",
-"at": "2026-12-01T11:44:37Z",
-"msg": "Értékelési QR-kártya: zöld keret és háttér, sárga csillagok (piros/pink nélkül)"
 }
 ];
 const allowed = require('./_auth.js');
