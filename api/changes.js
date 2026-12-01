@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "f015e478e2",
+"at": "2026-12-01T08:00:43Z",
+"msg": "Foglalt napok: a lakattal kijelölt napok nem vesznek el; idővonalon a foglalt nap egész oszlopa satírozva"
+},
+{
 "id": "f698631544",
 "at": "2026-12-01T07:51:34Z",
 "msg": "finance.test.cjs újra teljes értékű; backend-status.json 185 verzió fölött minden telepítésnél frissül"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Naptár: kijelölő módban a már foglalt napra koppintva törölhető (részben is – a bejegyzés szétválik)"
 },
 {
-"id": "3fdf45e2f8",
-"at": "2026-12-01T00:03:10+02:00",
-"msg": "Foglalt lista: az „Új bejegyzés” gomb kivéve (új foglaltság a naptárban jelölhető)"
-},
-{
-"id": "90910734a5",
-"at": "2026-11-30T22:00:45Z",
+"id": "25f89a2281",
+"at": "2026-11-30T22:03:21Z",
 "msg": "Változásnapló frissítése"
 }
 ];
