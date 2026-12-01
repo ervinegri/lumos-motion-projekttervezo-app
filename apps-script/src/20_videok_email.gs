@@ -1493,8 +1493,8 @@ function finalizeCrew_(u, a) {
 const PN_PFX_ = kind => kind === 'crew' ? 'SN_' : kind === 'shoot' ? 'FB_' : 'PN_';
 function pnLoad_(pid, kind) { try { const l = JSON.parse(bigGet_(PN_PFX_(kind) + pid) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
 function pnSave_(pid, l, kind) { bigPut_(PN_PFX_(kind) + pid, JSON.stringify(l.slice(0, 40))); }
-function pnPost_(pid, kind) {   // a projekt utómunkásai: a vágói beosztás és a videók / fotók kijelölt utómunkása; kind 'crew': a helyszíni stáb (projektvezető + nem vágó / értékesítő szerepek)
-  const ids = {}; readAll_('crewAssign').forEach(r => { if (r.projectId !== pid) return; const rl = String(r.role || ''); if (kind === 'shoot' ? /operatőr|drón/i.test(rl) : kind === 'crew' ? ['Vágó', 'Értékesítő', 'Ajánlói jutalék'].indexOf(rl) < 0 : /vágó|utómunk|fotós/i.test(rl)) ids[r.crewId] = 1; });   // shoot: a projekt operatőrei (a vágó visszajelzésének címzettjei)
+function pnPost_(pid, kind) {   // a projekt utómunkásai: a vágói beosztás és a videók / fotók kijelölt utómunkása; kind 'crew': a projekt stábja (projektvezető + minden nem értékesítői szerep; a vágó is látja – Ervin, 2026-12-01)
+  const ids = {}; readAll_('crewAssign').forEach(r => { if (r.projectId !== pid) return; const rl = String(r.role || ''); if (kind === 'shoot' ? /operatőr|drón/i.test(rl) : kind === 'crew' ? ['Értékesítő', 'Ajánlói jutalék'].indexOf(rl) < 0 : /vágó|utómunk|fotós/i.test(rl)) ids[r.crewId] = 1; });   // shoot: a projekt operatőrei (a vágó visszajelzésének címzettjei)
   const sh = sheetFor_('projects'), row = findRow_(sh, pid), p = row ? readRow_('projects', sh, row) : null; if (!p) throw new Error('A projekt nem található.');
   if (kind === 'shoot') { } else if (kind === 'crew') { if (p.lead) ids[p.lead] = 1; } else { const onP = {}; readAll_('crewAssign').forEach(r => { if (r.projectId === pid) onP[r.crewId] = 1; }); parseVideos_(p.videos).forEach(v => { if (v.editor && onP[v.editor]) ids[v.editor] = 1; }); }
   return { p: p, crew: readAll_('crew').filter(c => ids[c.id]) };
@@ -1508,7 +1508,11 @@ function pnCan_(u, pid, write, kind) {
   const x = pnPost_(pid, kind); if (write === 'lead' || !u.crewId || !x.crew.some(c => c.id === u.crewId)) throw new Error('FORBIDDEN: ehhez nincs jogosultságod.');
   return x;
 }
-function postNotes_(u, a) { const pid = str_(a && a.projectId, 64), kind = a && a.kind === 'crew' ? 'crew' : a && a.kind === 'shoot' ? 'shoot' : 'post', x = pnCan_(u, pid, '', kind); return pnOut_(u, x, pnLoad_(pid, kind)); }
+function postNotes_(u, a) { const pid = str_(a && a.projectId, 64), kind = a && a.kind === 'crew' ? 'crew' : a && a.kind === 'shoot' ? 'shoot' : 'post', x = pnCan_(u, pid, '', kind), L = pnLoad_(pid, kind);
+  /* aki később került a projektre (pl. a vágó a stáb-instrukcióknál), a korábbi bejegyzések csatolmányaihoz is megkapja a csendes megtekintési jogot – csak a saját projektjénél, csak a saját címére */
+  if (u.crewId && u.role !== 'admin' && u.role !== 'editor') { try { const em = String(u.email || '').trim().toLowerCase(), ids = []; L.forEach(n => (n.files || []).forEach(f => { if (f && /^[\w-]{10,200}$/.test(String(f.id || ''))) ids.push(String(f.id)); }));
+    if (ids.length && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) vupShare_(ids.slice(0, 60), [em]); } catch (e) { Logger.log('Instrukció-megosztás (utólag): ' + e); } }
+  return pnOut_(u, x, L); }
 /* a projektvezető / ügyvezető a levél címzettjeit is látja (pipálható lista); a szakember nem (adatvédelem) */
 function pnOut_(u, x, notes) { const o = { notes: notes }; if (u.role === 'admin' || u.role === 'editor' || x.writer) {   /* a forgatási visszajelzést író vágó is kiválaszthatja, melyik operatőr kapjon levelet – csak becenév, e-mail-cím nélkül (Ervin, 2026-12-01) */ const me = String(u.email || '').trim().toLowerCase(); o.rcpt = x.crew.filter(c => String(c.email || '').trim().toLowerCase() !== me || !me).map(c => ({ id: c.id, name: String(c.nick || c.name || ''), mail: /@/.test(String(c.email || '')) })); } return o; }
 function postNoteAct_(u, a) {
