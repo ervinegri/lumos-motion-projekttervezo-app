@@ -194,14 +194,14 @@ async function vfSave(pid,nx,to){try{const r=await call('vidFlowSet',{projectId:
   catch(e){handleErr(e);bdRefresh();return false;}}
 /* a kész videó címzettje: az ügyfél ismert címei közül (több is lehet) vagy egy másik cím */
 function vfToModal(pid,nx){const p=projById(pid);if(!p)return;const F=vfOf(p),want=nx||{ni:F.ni,nc:F.nc},cur=F.to.split(/\s*,\s*/).filter(Boolean).map(x=>x.toLowerCase()),CC=clientContacts(p);
-  const extra=cur.filter(x=>!CC.some(c=>c.email.toLowerCase()===x)).join(', ');
+  const extra=cur.filter(x=>!CC.some(c=>c.email.toLowerCase()===x)).join(', ');const SL=nx?'⚡ Bekapcsolás':'📧 Címzett mentése';   /* nem sima „Mentés”: az az alapból kipipált címzettnél szürke maradna (nincs változás) */
   openModal('📧 Kinek menjen a kész videó?',`<p class="hint" style="margin:0 0 10px">${esc(p.name||'')} – jóváhagyás nélküli átadásnál ide megy automatikusan a levél, a te nevedben és aláírásoddal.</p>
     <div class="field full"><div class="cl-pick">${CC.map((c,i)=>`<label class="cl-opt"><input type="checkbox" name="toPick" value="${esc(c.email)}"${cur.length?(cur.includes(c.email.toLowerCase())?' checked':''):(i===0?' checked':'')}> <span><b>${esc(c.name||c.email)}</b>${c.name?` <small>${esc(c.email)}</small>`:''}${c.tag?` <small class="muted">· ${esc(c.tag)}</small>`:''}</span></label>`).join('')||'<p class="hint" style="margin:0">Ehhez az ügyfélhez nincs elmentett e-mail-cím – add meg alább.</p>'}</div>
     <input class="inp" id="m-vfTo" name="to" type="text" value="${esc(extra)}" placeholder="Másik e-mail-cím (több címet vesszővel)" style="margin-top:8px"></div>`,
-    {submitLabel:'Mentés',cancelLabel:'Mégse',noDraft:true,submit:async fd=>{const to=[...fd.getAll('toPick'),...String(fd.get('to')||'').split(/\s*,\s*/)].map(x=>String(x).trim()).filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i);
+    {submitLabel:SL,cancelLabel:'Mégse',noDraft:true,submit:async fd=>{const to=[...fd.getAll('toPick'),...String(fd.get('to')||'').split(/\s*,\s*/)].map(x=>String(x).trim()).filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i);
       if(!to.length){toast('Válassz címzettet, vagy adj meg egy e-mail-címet.',true);return;}const bad=to.find(x=>!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x));if(bad){toast('Érvénytelen e-mail-cím: '+bad,true);return;}
       const btn=document.querySelector('#mform button[type=submit]');if(btn){btn.disabled=true;btn.textContent='Mentés…';}
-      if(await vfSave(pid,want,to.join(', ')))closeModal();else if(btn){btn.disabled=false;btn.textContent='Mentés';}}});}
+      if(await vfSave(pid,want,to.join(', ')))closeModal();else if(btn){btn.disabled=false;btn.textContent=SL;}}});}
 ACT['vf-to']=b=>vfToModal(b.dataset.pid);
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.vf===undefined)return;const p=projById(t.dataset.pid);if(!p)return;const F=vfOf(p),nx={ni:F.ni,nc:F.nc};nx[t.dataset.vf]=t.checked;
   if((nx.ni||nx.nc)&&!F.to){t.checked=!t.checked;vfToModal(p.id,nx);return;}   /* első bekapcsoláskor: kinek menjen */
