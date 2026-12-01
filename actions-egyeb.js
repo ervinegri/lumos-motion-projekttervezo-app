@@ -665,7 +665,7 @@ function busyFlush(){clearTimeout(BUSY_T);BUSY_T=null;const add=[...BUSY_Q.add],
     catch(e){handleErr(e);toast('A foglalt napok mentése nem sikerült – frissítsd az oldalt.',true);}});return BUSY_RUN;}
 ACT['cal-busy-mode']=()=>{if(!ro()){if(typeof timeoffListModal==='function')timeoffListModal();return;}if(S.me&&S.me.viewAs&&!S.me.viewAs.crewId)return;
   if(S.cal.busyOn){S.cal.busyOn=false;busyFlush();render(true);toast('🔒 Lezárva');return;}
-  if(S.cal.mode==='ido')S.cal.mode='honap';S.cal.busyOn=true;S._busySrv=(S.timeoff||[]).filter(o=>o.crewId===busyMe());render(true);toast('🔓 Koppints a napokra: foglalt / szabad. A 🚫-lel zárod le.');};
+  if(S.cal.mode==='ido')S.cal.mode='honap';S.cal.busyOn=true;S._busySrv=(S.timeoff||[]).filter(o=>o.crewId===busyMe());render(true);toast('🔓 Koppints a napokra: foglalt / szabad. A 🔓 gombbal zárod le.');};
 document.addEventListener('click',e=>{if(!S.cal||!S.cal.busyOn||S.tab!=='naptar')return;const d=e.target.closest&&e.target.closest('.cal-grid .cal-day[data-day]');if(!d)return;
   e.preventDefault();e.stopImmediatePropagation();const day=d.dataset.day;if(day<todayISO()){toast('Múltbeli nap nem jelölhető.',true);return;}
   if(busyOwnOn(day).length){busyLocalDel(day);if(BUSY_Q.add.has(day))BUSY_Q.add.delete(day);else BUSY_Q.del.add(day);}
