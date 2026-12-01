@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "9009f046a9",
+"at": "2026-12-01T08:22:51Z",
+"msg": "Belső ellenőrzésre küldés: egy videó, egy link (a több videós lista kivéve)"
+},
+{
 "id": "23ba2032ad",
 "at": "2026-12-01T08:21:00Z",
 "msg": "Videóablak link nélkül: nincs „még nincs link” szöveg, nagyobb hozzászólás-mező formázó eszköztárral"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "cf706b8681",
 "at": "2026-12-01T08:07:34+01:00",
 "msg": "Foglalt: több napos bejegyzés törlésekor egyértelmű a megerősítés (az egész bejegyzés törlődik; egy nap kivétele a Napok mezőben)"
-},
-{
-"id": "5c8e7f5a6e",
-"at": "2026-12-01T09:01:55+02:00",
-"msg": "Naptár: gépen a munkaszűrő után a Foglalt napok gomb"
 }
 ];
 const allowed = require('./_auth.js');
