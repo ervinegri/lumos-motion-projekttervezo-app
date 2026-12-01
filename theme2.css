@@ -4583,11 +4583,9 @@ html body .cal-toolbar .cob-mob{display:none!important}
   html body .cal-toolbar .cal-mnav .cm-cur-h{width:208px!important;min-width:208px!important;flex:0 0 208px!important}
   html body .cal-toolbar .cal-mnav .cm-cur{width:100%!important;justify-content:center;text-align:center}
 }
-/* idővonal: a foglalt nap oszlopa piros csíkos, a projektsávok fölött is (2026-12-01) */
-html body .tl-bg.tl-offbg{z-index:4}
-html body .tl-bg.tl-offbg i{border-left:0}
-html body .tl-bg.tl-offbg i.o{background:repeating-linear-gradient(135deg,rgba(217,45,32,.28) 0 6px,rgba(217,45,32,.12) 6px 12px);box-shadow:inset 1px 0 0 rgba(217,45,32,.45),inset -1px 0 0 rgba(217,45,32,.45)}
-html body .tl-d.off{color:#b42318!important;background:#fdecea!important}
+/* idővonal: a projektsáv foglalt napjai átlósan pirossal áthúzva (2026-12-01) */
+html body .tl-bar.has-off{position:relative}
+html body .tl-track .tl-bar.has-off.cut-done{background-image:var(--offimg)!important;background-size:var(--offsz)!important;background-position:var(--offpos)!important;background-repeat:no-repeat!important}
+html body .tl-bar.has-off:not(.cut-done)::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background-image:var(--offimg);background-size:var(--offsz);background-position:var(--offpos);background-repeat:no-repeat;z-index:2}
 /* havi nézet: foglalt napon a projektek piros kerettel (2026-12-01) */
 html body .cal-grid .cal-day.off-day .cal-chip:not(.o){box-shadow:inset 0 0 0 2px #d92d20,0 0 0 1px rgba(217,45,32,.35)!important}
-@media (pointer:fine) and (min-width:701px){html body .cal-grid .cal-day.off-day{background:repeating-linear-gradient(135deg,#fff6f5 0 8px,#fdeceb 8px 16px)!important}}
