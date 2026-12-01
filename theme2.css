@@ -4709,3 +4709,8 @@ html body .pn-box[data-pn]:not([data-pn^="crew:"]):not([data-pn^="shoot:"]) .pn-
 /* idővonal: a dátumsor (fejléc) fent tapadva mindig a sorok fölött marad – a csoportfejlécek (vágók neve, „Jóváhagyásra vár”) és az egybeolvadt sávok
    (z-index 6) eddig görgetéskor rácsúsztak (Ervin, 2026-12-01) */
 html body .tl>.tl-row.tl-head{z-index:20!important}
+/* a formázó eszköztár a sáv színét követi (Ervin, 2026-12-01): vágói visszajelzés lila, utómunka-instrukciók kék */
+html body .pn-box[data-pn^="shoot:"] .vv-cm-new .fmt-bar{background:#e6dcfd}
+html body .pn-box[data-pn^="shoot:"] .vv-cm-new .fmt-bar button.fb-ib.on{background:#cdb9fa!important;color:#2e1065!important}
+html body .pn-box[data-pn]:not([data-pn^="crew:"]):not([data-pn^="shoot:"]) .vv-cm-new .fmt-bar{background:#d9e8fd}
+html body .pn-box[data-pn]:not([data-pn^="crew:"]):not([data-pn^="shoot:"]) .vv-cm-new .fmt-bar button.fb-ib.on{background:#b9d3fb!important;color:#041e49!important}
