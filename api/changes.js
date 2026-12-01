@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "708beb721f",
+"at": "2026-12-01T22:18:30+01:00",
+"msg": "Ma gomb nem marad a videó-ablak felett; foglalt napok egyben mentése (timeoffBusySync), mentés-jelző és kilépés-védelem"
+},
+{
 "id": "611a95dca5",
 "at": "2026-12-01T21:14:00Z",
 "msg": "Díjösszesítő: a számla megjegyzése a szerepkörből (vágó → videóvágás); a korrekció külön doboza törölve (redundáns), a rögzítő a tábla sorában"
@@ -115,11 +120,6 @@ const ITEMS = [
 "id": "e753e6396a",
 "at": "2026-12-01T20:05:34Z",
 "msg": "Instrukció-sávok: behúzáskor és feltöltés után stabil sor (a fájlok alatta); képcsatolmány előnézete egér fölé vive"
-},
-{
-"id": "af788d68d0",
-"at": "2026-12-01T20:05:15Z",
-"msg": "Naptár idővonal: felugró ablak mellett sem csúszik fel az oldal (nincs üres sáv alul)"
 }
 ];
 const allowed = require('./_auth.js');
