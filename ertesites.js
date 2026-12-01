@@ -30,7 +30,7 @@ async function pushOff(){if(PUSH.busy)return;PUSH.busy=true;
   try{const s=await pushSub();if(s){try{await call('pushUnsub',{endpoint:s.endpoint});}catch(e){}await s.unsubscribe();}toast('Értesítések kikapcsolva ezen az eszközön.');}
   catch(e){handleErr(e);}finally{PUSH.busy=false;await pushRefresh();}}
 function pushRowHtml(){const st=PUSH.st;
-  const body=st==='on'?`<span>📲 <b>Értesítések bekapcsolva</b> ezen az eszközön</span><span class="push-btns"><button type="button" class="btn small ghost" data-action="push-test">Próba</button><button type="button" class="btn small ghost" data-action="push-off">Kikapcsolás</button></span>`
+  const body=st==='on'?`<span>📲 <b>Értesítések bekapcsolva</b> ezen az eszközön</span><span class="push-btns"><button type="button" class="btn small ghost" data-action="push-off">Kikapcsolás</button></span>`
     :st==='off'?`<span>📲 Kapj értesítést erre az eszközre is – a zárolt képernyőn is</span><button type="button" class="btn small primary" data-action="push-on">Bekapcsolás</button>`
     :st==='install'?`<span>📲 Értesítésekhez nyisd meg az appot a <b>kezdőképernyőről</b> (Safari → Megosztás → Főképernyőhöz adás)</span>`
     :st==='denied'?`<span>📲 Az értesítések le vannak tiltva – a telefon / böngésző beállításaiban engedélyezheted</span>`:'';
@@ -44,7 +44,6 @@ function pushNudge(){const old=document.getElementById('pushNudge');
   document.body.appendChild(d);}
 Object.assign(ACT,{
   'push-on':()=>pushOn(),'push-off':()=>pushOff(),
-  'push-test':async b=>{if(b)b.disabled=true;try{const r=await call('pushTest',{});toast(r&&r.sent?'🔔 Próbaértesítés elküldve – pár másodpercen belül megérkezik.':'Nincs olyan eszközöd, ahol be vannak kapcsolva az értesítések.',!(r&&r.sent));}catch(e){handleErr(e);}finally{if(b)b.disabled=false;}},
   'push-nudge-x':()=>{try{localStorage.setItem('lpm_push_nudge','x');}catch(e){}const d=document.getElementById('pushNudge');if(d)d.remove();}});
 /* értesítésre koppintva (az app már nyitva van): a megfelelő helyre ugrunk */
 /* Értesítésre koppintva a megfelelő oldal nyíljon (pl. Mai teendők → Értékesítés). Futó appnál újratöltés nélkül váltunk; ha az értesítés
@@ -90,7 +89,7 @@ function ntfPanel(){if(!S.myNtf){ntfLoad();return '<div class="panel ntf-panel">
   const cell=(r,ch)=>r.ch.indexOf(ch)<0?'<td class="ntf-na" title="Ehhez nincs ilyen értesítés">—</td>':`<td><label class="ntf-sw"><input type="checkbox" data-ntf="${r.k}|${ch}"${ntfOn(r.k,ch)?' checked':''}${pv?' disabled':''} aria-label="${esc(r.l.replace(/^\S+\s/,''))} – ${ch==='m'?'e-mail':ch==='p'?'telefon':'az appban'}"><i></i></label></td>`;
   let g='';const body=rows.map(r=>{const h=r.g!==g?(g=r.g,`<tr class="ntf-g"><th colspan="4">${esc(r.g)}</th></tr>`):'';return h+`<tr><td class="ntf-l"><b>${esc(r.l)}</b><small>${esc(r.d)}</small></td>${cell(r,'m')}${cell(r,'p')}${cell(r,'a')}</tr>`;}).join('');
   const st=PUSH.st;const pnote=st==='on'?'<span class="ntf-ok">✓ ezen az eszközön bekapcsolva</span>':st==='off'?'<button type="button" class="btn small primary" data-action="push-on">Bekapcsolás ezen az eszközön</button>':st==='install'?'<span class="muted">iPhone-on a kezdőképernyőről megnyitva</span>':st==='denied'?'<span class="muted">a telefon beállításaiban letiltva</span>':'';
-  return `<div class="panel ntf-panel ntf-matrix"><h3>🔔 Értesítések</h3><p class="hint">Állítsd be, miről és hogyan kapj értesítést. 📲 Telefon: a zárolt képernyőn is megjelenik – eszközönként kell bekapcsolni. ${pnote}${st==='on'?' <button type="button" class="linkbtn" data-action="push-test">Próba</button>':''}</p>
+  return `<div class="panel ntf-panel ntf-matrix"><h3>🔔 Értesítések</h3><p class="hint">Állítsd be, miről és hogyan kapj értesítést. 📲 Telefon: a zárolt képernyőn is megjelenik – eszközönként kell bekapcsolni. ${pnote}</p>
     <div class="tbl-wrap"><table class="ntf-tbl"><thead><tr><th></th><th>📧<span> E-mail</span></th><th>📲<span> Telefon</span></th><th>🔔<span> Az appban</span></th></tr></thead><tbody>${body}
     </tbody></table></div>
     <label class="ntf-row ntf-toast"><span class="ntf-tx"><b>🔔 Felugró ablak az appban</b><small>Új értesítésnél felugró ablak a jobb felső sarokban (ha a 🔔 oszlopban be van kapcsolva).</small></span><span class="ntf-sw"><input type="checkbox" data-ntf="toast|a"${ntfOn('toast','a')?' checked':''}${pv?' disabled':''}><i></i></span></label>${pv?'<p class="hint">👁 Előnézet – a kapcsolókat csak a felhasználó maga állíthatja át.</p>':''}</div>`;}
