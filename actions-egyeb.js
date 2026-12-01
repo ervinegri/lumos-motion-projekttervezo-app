@@ -653,13 +653,15 @@ ACT['timeoff-del']=b=>{const id=b.dataset.id,rg=b.dataset.range;confirmLayer(rg?
    (a változások rövid szünet után egyben mennek a háttérbe); újra a 🚫-re koppintva lezárod, és a naptár a szokásos módon működik.
    A szakember (és a szakember-nézet) saját napjaira; a vezetőnél a 🚫 a „Ki mikor foglalt” listát nyitja. */
 const busyMe=()=>(S.me&&S.me.viewAs&&S.me.viewAs.crewId)||(S.me&&S.me.crewId)||'';
+/* helyszíni beosztás ezen a napon (a vezető ezt nem engedi felülírni foglaltsággal) – a projekt neve, vagy '' */
+const busySiteOn=day=>{const me=busyMe();if(!me)return '';const p=(S.projects||[]).find(p=>p.status!=='lemondva'&&!editOnly(p)&&(r=>r&&day>=r.start&&day<=r.end)(pr(p))&&onSiteIds(p).has(me));return p?p.name:'';};
 const busyOwnOn=day=>typeof timeoffMine==='function'?timeoffMine().filter(o=>day>=o.from&&day<=(o.to||o.from)):[];
 let BUSY_T=null,BUSY_Q={add:new Set(),del:new Set()},BUSY_RUN=Promise.resolve();
 const busyRuns=L=>{const R=[];L.slice().sort().forEach(d=>{const r=R[R.length-1];if(r&&addDays(r.to,1)===d)r.to=d;else R.push({from:d,to:d});});return R;};
 function busyLocalDel(day){S.timeoff=(S.timeoff||[]).flatMap(o=>{if(o.crewId!==busyMe()||day<o.from||day>(o.to||o.from))return [o];const rest=toDaysOf(o).filter(d=>d!==day);return busyRuns(rest).map((r,k)=>Object.assign({},o,{id:k?o.id+'~'+r.from:o.id,from:r.from,to:r.to,half:r.from===r.to?o.half:''}));});}
 function busyFlush(){clearTimeout(BUSY_T);BUSY_T=null;const add=[...BUSY_Q.add],del=[...BUSY_Q.del];BUSY_Q={add:new Set(),del:new Set()};if(!add.length&&!del.length)return BUSY_RUN;
   /* egy hívás, a szerver a saját sorai alapján számol (a böngésző ideiglenes azonosítóitól függetlenül) */
-  BUSY_PEND++;BUSY_RUN=BUSY_RUN.then(async()=>{try{const r=await call('timeoffDays',{add,del});if(!S.cal.busyOn)toast('✓ Foglalt napok mentve');
+  BUSY_PEND++;BUSY_RUN=BUSY_RUN.then(async()=>{try{const r=await call('timeoffDays',{add,del});if(r&&r.blocked&&r.blocked.length)toast('Helyszíni beosztás miatt nem lett foglalt: '+r.blocked.join(', '),true);if(!S.cal.busyOn)toast('✓ Foglalt napok mentve');
       if(r&&Array.isArray(r.timeoff)&&!BUSY_T&&!BUSY_Q.add.size&&!BUSY_Q.del.size){S.timeoff=r.timeoff;render(true);}}
     catch(e){handleErr(e);toast('A foglalt napok mentése nem sikerült – frissítsd az oldalt.',true);}finally{BUSY_PEND--;}});return BUSY_RUN;}
 /* amíg a mentés tart, az oldal elhagyása / frissítése előtt szólunk */
@@ -670,6 +672,7 @@ ACT['cal-busy-mode']=()=>{if(!ro()){if(typeof timeoffListModal==='function')time
 document.addEventListener('click',e=>{if(!S.cal||!S.cal.busyOn||S.tab!=='naptar')return;if(Date.now()-(window.BUSY_SKIP||0)<500)return;const d=e.target.closest&&e.target.closest('.cal-grid .cal-day[data-day]');if(!d)return;
   e.preventDefault();e.stopImmediatePropagation();const day=d.dataset.day;if(day<todayISO()){toast('Múltbeli nap nem jelölhető.',true);return;}
   if(busyOwnOn(day).length){busyLocalDel(day);if(BUSY_Q.add.has(day))BUSY_Q.add.delete(day);else BUSY_Q.del.add(day);}
+  else if(busySiteOn(day)){toast('Erre a napra helyszíni munkára vagy beosztva ('+busySiteOn(day)+') – nem jelölhető foglaltnak. Ha mégsem tudsz menni, szólj a projektvezetőnek.',true);return;}
   else{S.timeoff=(S.timeoff||[]).concat([{id:'tmp-'+day,crewId:busyMe(),crewName:'',from:day,to:day,half:'',kind:'egyeb',note:''}]);if(BUSY_Q.del.has(day))BUSY_Q.del.delete(day);else BUSY_Q.add.add(day);}
   render(true);clearTimeout(BUSY_T);BUSY_T=setTimeout(busyFlush,1500);},true);
 window.addEventListener('pagehide',()=>{try{busyFlush();}catch(e){}});

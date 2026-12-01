@@ -570,6 +570,10 @@ function timeoffSave_(u, a) {
     if (to < from) throw new Error('Az utolsó nap nem lehet korábbi az elsőnél.');
     if ((new Date(to) - new Date(from)) / 864e5 > 366) throw new Error('Egyszerre legfeljebb egy évet adhatsz meg.');
     return { from: from, to: to }; });
+  if (!mgr) { const site = timeoffSiteDays_(cid), hit = [];
+    runs.forEach(r => { let d = new Date(r.from + 'T12:00:00'); const e = new Date(r.to + 'T12:00:00');
+      while (d <= e) { const k = Utilities.formatDate(d, SHEET_TZ, 'yyyy-MM-dd'); if (site[k]) hit.push(k.replace(/-/g, '.') + '. (' + site[k] + ')'); d.setDate(d.getDate() + 1); } });
+    if (hit.length) throw new Error('Ezekre a napokra helyszíni munkára vagy beosztva, nem jelölhetők foglaltnak: ' + hit.slice(0, 5).join(', ') + (hit.length > 5 ? '…' : '') + '. Ha mégsem tudsz menni, szólj a projektvezetőnek.'); }
   const kind = TIMEOFF_KINDS_[a.kind] ? a.kind : 'szabadsag', note = str_(a.note, 300), id = a.id ? str_(a.id, 64) : '';
   const recs = [], olds = [];
   withLock_(() => {
@@ -602,7 +606,7 @@ function timeoffDelete_(u, a) {
   timeoffCal_(null, old);
   logEvent_(u, 'Foglalt – törölve', old.crewName, timeoffRange_(old));
   try { dataBump_(); } catch (e) {}
-  return { timeoff: timeoffList_(u) };
+  return { timeoff: timeoffList_(u), blocked: blocked };
 }
 
 /* „Lakat” mód (naptár): egy hívásban a hozzáadott és törölt napok – a szerver a saját, aktuális soraiból számol (nem a böngésző
@@ -613,8 +617,9 @@ function timeoffDays_(u, a) {
   if (!cid) throw new Error(mgr ? 'Válaszd ki a munkatársat.' : 'A fiókodhoz nincs munkatárs rendelve – szólj az ügyvezetőnek.');
   const c = readAll_('crew').find(x => x.id === cid); if (!c) throw new Error('A munkatárs nem található.');
   const clean = L => (Array.isArray(L) ? L : []).slice(0, 400).map(x => iso_(x)).filter(d => d && d >= T);
-  const add = clean(a.add), del = new Set(clean(a.del));
-  if (!add.length && !del.size) return { timeoff: timeoffList_(u) };
+  const site = mgr ? {} : timeoffSiteDays_(cid), blocked = [];
+  const add = clean(a.add).filter(d => { if (site[d]) { blocked.push(d.replace(/-/g, '.') + '. – ' + site[d]); return false; } return true; }), del = new Set(clean(a.del));
+  if (!add.length && !del.size) return { timeoff: timeoffList_(u), blocked: blocked };
   const days = (f, t) => { const L = []; let d = new Date(f + 'T12:00:00'); const e = new Date((t || f) + 'T12:00:00'); while (d <= e && L.length < 400) { L.push(Utilities.formatDate(d, SHEET_TZ, 'yyyy-MM-dd')); d.setDate(d.getDate() + 1); } return L; };
   const runs = L => { const R = []; L.slice().sort().forEach(d => { const r = R[R.length - 1]; if (r && days(r.to, d).length === 2) r.to = d; else R.push({ from: d, to: d }); }); return R; };
   const upd = [], ins = [], gone = [];
@@ -646,5 +651,21 @@ function timeoffDays_(u, a) {
     Object.keys(ev).forEach(id => { const row = findRow_(sh, id); if (!row) return; const r = readRow_('timeoff', sh, row); if (r.calEventId === ev[id]) return; r.calEventId = ev[id]; putRow_('timeoff', sh, r, row); }); dbFlush_(); });
   logEvent_(u, 'Foglalt napok', c.name, (add.length ? '+' + add.length + ' nap ' : '') + (del.size ? '−' + del.size + ' nap' : ''));
   try { dataBump_(); } catch (e) {}
-  return { timeoff: timeoffList_(u) };
+  return { timeoff: timeoffList_(u), blocked: blocked };
+}
+
+/* Helyszíni beosztás napjai: ezekre a szakember nem jelölhet foglaltságot (Ervin, 2026-12-01). Helyszíni = projektvezető (nem távoli),
+   vagy nem vágó / értékesítő szerepben beosztott, illetve elfogadott / függő meghívó; a csak vágásos projekt (Videóvágás) nem helyszíni. */
+function timeoffSiteDays_(cid) {
+  const out = {}, T = today_();
+  loadBase_().projects.forEach(p => {
+    if (!p.date || p.status === 'lemondva' || p.eventType === 'Videóvágás') return;
+    const pe = p.endDate && p.endDate > p.date ? p.endDate : p.date; if (pe < T) return;
+    const crew = Array.isArray(p.crew) ? p.crew : [];
+    const site = (p.lead === cid && !p.leadRemote) || crew.some(x => x && x.crewId === cid && x.role !== 'Vágó' && x.role !== 'Értékesítő');
+    if (!site) return;
+    let d = new Date(p.date + 'T12:00:00'); const e = new Date(pe + 'T12:00:00'); let n = 0;
+    while (d <= e && n++ < 60) { const k = Utilities.formatDate(d, SHEET_TZ, 'yyyy-MM-dd'); if (!out[k]) out[k] = p.name; d.setDate(d.getDate() + 1); }
+  });
+  return out;
 }
