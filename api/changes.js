@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "690a165aee",
+"at": "2026-12-01T22:08:50Z",
+"msg": "Nyersanyag-e-mail: hamis „nincs e-mail-címe” jelzés javítása csak vágós projektnél"
+},
+{
 "id": "5d379e721e",
 "at": "2026-12-01T22:06:57Z",
 "msg": "Beállítások: a kollégák / info@ címéről történő közvetlen küldés utolsó hibája látható"
@@ -137,14 +142,9 @@ const ITEMS = [
 "msg": "Lejátszó gombjai azonnal eltűnnek play-nél"
 },
 {
-"id": "ef05e10e7c",
-"at": "2026-12-01T22:30:38+01:00",
-"msg": "Telefonon lejátszáskor eltűnnek a lejátszó gombjai és a sötétítés; koppintásra előjönnek"
-},
-{
-"id": "2fdffadb68",
-"at": "2026-12-01T21:28:55Z",
-"msg": "Videóablak: alsó Bezárás gomb nélkül (× és Esc zár)"
+"id": "8b0e9deb9d",
+"at": "2026-12-01T21:30:49Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
