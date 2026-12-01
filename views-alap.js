@@ -266,7 +266,7 @@ function render(force){if(PTR.down&&Date.now()-PTR.down<600){PTR.pend=1;return;}
   try{ptTodayFab();}catch(e){}   // más fülön / megnyitott projektnél a „Ma” gomb eltűnik
   if(S.tab==='naptar')calLockSync();   /* a naptár napjaiban a beférő események száma még a kirajzolás ELŐTT áll be (különben egy pillanatra több esemény / más „+N” villan fel) */
   let pwN=VIEW.querySelector('.pay-wrap,.tl-wrap');const pwKeep=!!(pwS&&pwN&&pwS.k===pwK());
-  try{payFit();}catch(e){}try{payHFit();}catch(e){}   /* fizetések táblája: a munkatársak oszlopa pont a legszélesebb összegnyi */   // még a kirajzolás előtt (pl. az idővonal görgetési helyzete) – nincs villanás
+  try{payFit();}catch(e){}try{payHFit();}catch(e){}try{tlHFit();}catch(e){}   /* fizetések táblája: a munkatársak oszlopa pont a legszélesebb összegnyi */   // még a kirajzolás előtt (pl. az idővonal görgetési helyzete) – nincs villanás
   if(['stab','ertekesitok','statisztak','leltar','kifizetesek','szerzodes','penzugy'].includes(S.tab)&&!(S.tab==='kifizetesek'&&ro())){const sn=VIEW.querySelector(':scope > .subtabs'),ph=sn&&sn.nextElementSibling;if(ph&&ph.classList.contains('page-head')){ph.prepend(sn);ph.classList.add('ph-sub');}}   /* az altabok és a fejléc egy sorban */
   try{payDock();}catch(e){}
   try{if(window.tabStick)tabStick();}catch(e){}
@@ -677,7 +677,17 @@ function payFit(){const VIEW=document.getElementById('view');if(!VIEW)return;VIE
   /* rögzített elrendezés csak megadott táblaszélességgel működik: az oszlopok összege (különben a hosszú projektnév kitolja az oszlopot) */
   const pw=matchMedia('(max-width:700px)').matches?134:307,sw=t.querySelector('col.pay-c-sum')?112:0;   /* a CSS-ben megadott szélességek (pay-c-proj / pay-c-sum) */
   t.style.setProperty('width',(pw+sw+n*parseInt(w,10))+'px','important');});}
-window.addEventListener('resize',()=>{try{payFit();}catch(e){}try{payHFit();}catch(e){}});   /* forgatáskor újraszámol */
+window.addEventListener('resize',()=>{try{payFit();}catch(e){}try{payHFit();}catch(e){}try{tlHFit();}catch(e){}});
+/* Asztali gép, naptár idővonala: a keret mindig a képernyő aljáig ér (a napok oszlopai, a hétvégék sávja és a mai nap vonala is),
+   akkor is, ha kevés a sor – a CSS-es kitöltés (flex) mellett pixelre is beállítjuk, mert egyes böngészőkben / állapotokban a keret
+   csak a 420 px-es alapméretig nőtt (Ervin, 2026-12-01: „miért nem megy a képernyő aljáig a táblázat?”). Telefonon a dokkolt nézet kezeli. */
+function tlHFit(){const w=document.querySelector('#view .tl-wrap:not(.dock-wrap)'),t=w&&w.querySelector(':scope>.tl');
+  if(!w||!t||document.body.classList.contains('pay-dock')){if(w&&!w.classList.contains('dock-wrap')){w.style.removeProperty('height');w.style.removeProperty('max-height');}return;}
+  const vh=(window.visualViewport&&visualViewport.height)||innerHeight,top=w.getBoundingClientRect().top+window.scrollY,h=Math.max(320,Math.floor(vh-top-2));
+  w.style.setProperty('height',h+'px','important');w.style.setProperty('max-height',h+'px','important');w.style.setProperty('flex','0 0 auto','important');
+  t.style.setProperty('min-height',w.clientHeight+'px','important');   /* a kitöltő sor (tl-fill) a maradék helyet foglalja el – rácsvonalakkal */
+  if(!w._tlRo&&window.ResizeObserver){const tb=document.querySelector('.topbar'),bar=w.previousElementSibling;w._tlRo=new ResizeObserver(()=>{if(!w.isConnected){w._tlRo.disconnect();return;}requestAnimationFrame(()=>{try{tlHFit();}catch(e){}});});[tb,bar].forEach(x=>{if(x)w._tlRo.observe(x);});}}
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{try{tlHFit();}catch(e){}});   /* forgatáskor újraszámol */
 /* Asztali gép: a Fizetések tábla kerete pontosan a képernyő aljáig ér, így csak a tábla görget – az oldal nem húzható le, nem rugózik */
 function payHFit(){const de=document.documentElement,w=document.querySelector('#view .pay-wrap:not(.dock-wrap)'),on=!!w&&matchMedia('(min-width:701px)').matches&&!matchMedia('(orientation:landscape) and (max-height:560px)').matches;
   de.classList.toggle('pay-lock',on);if(!on){if(w)w.style.removeProperty('max-height');return;}

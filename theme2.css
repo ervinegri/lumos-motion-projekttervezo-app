@@ -4706,3 +4706,6 @@ html body .pn-box .pn-new>.pn-new-row{flex:1 1 260px;min-width:0}
 html body .pn-box[data-pn]:not([data-pn^="crew:"]):not([data-pn^="shoot:"]):not(.pn-lock){background:#eef5ff;border-color:#c9dcfa}
 html body .pn-box[data-pn]:not([data-pn^="crew:"]):not([data-pn^="shoot:"]) .pn-cm{border-left-color:#cfe0fb}
 html body .pn-box[data-pn]:not([data-pn^="crew:"]):not([data-pn^="shoot:"]) .pn-cnt b{color:#1f5fc9}
+/* idővonal: a dátumsor (fejléc) fent tapadva mindig a sorok fölött marad – a csoportfejlécek (vágók neve, „Jóváhagyásra vár”) és az egybeolvadt sávok
+   (z-index 6) eddig görgetéskor rácsúsztak (Ervin, 2026-12-01) */
+html body .tl>.tl-row.tl-head{z-index:20!important}
