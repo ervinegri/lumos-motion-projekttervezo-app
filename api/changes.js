@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "f56f78f64a",
+"at": "2026-12-01T20:19:55Z",
+"msg": "Díjcsökkentés: az egész levél helyben szerkeszthető, alatta a küldő aláírása"
+},
+{
 "id": "7bf47512f8",
 "at": "2026-12-01T20:18:04Z",
 "msg": "Díjcsökkentés ablak: esetlista, bizonyíték, másolat-pipa és levélcímke törölve – kategória + a szerkeszthető levél marad"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "514ea64220",
 "at": "2026-12-01T19:24:37Z",
 "msg": "Jóváhagyás nélküli átadás: a kapcsolók egy ⚙️ menüben (mint a szakember-kártyákon), bekapcsolva csak az állapot látszik"
-},
-{
-"id": "245fb9e596",
-"at": "2026-12-01T19:13:10Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
