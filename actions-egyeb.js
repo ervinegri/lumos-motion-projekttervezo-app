@@ -349,10 +349,10 @@ function sigPreviewHtml(f){const e=esc,F='font-family:Arial,Helvetica,sans-serif
 function sigModal(uid){const sg=(S.sigs||{})[uid];if(!sg)return;
   openModal('✍️ E-mail aláírás – '+sg.name,`<div class="fields">
     ${sg.custom?'<div class="field full"><p class="hint warn-txt" style="margin:0">Most a felhasználónál beillesztett aláírás van érvényben – ezek a mezők csak akkor számítanak, ha ott visszaállítod az alap aláírásra.</p></div>':''}
-    <div class="field full"><label for="m-sgName">Név az aláírásban</label><input class="inp" id="m-sgName" name="sgName" maxlength="80" value="${esc(sg.name||'')}" placeholder="pl. Egri Ervin"></div>
-    <div class="field"><label for="m-sgTitle">Beosztás</label><input class="inp" id="m-sgTitle" name="sgTitle" maxlength="80" value="${esc(sg.title||'')}" placeholder="pl. Produkciós koordinátor"></div>
-    <div class="field"><label for="m-sgPhone">Telefon</label><input class="inp" id="m-sgPhone" name="sgPhone" maxlength="40" value="${esc(sg.phone||'')}" placeholder="+36 20 123 4567"></div>
-    <div class="field full"><label for="m-sgPhoto">Fotó linkje <span class="muted">(nem kötelező, https://…)</span></label><input class="inp" id="m-sgPhoto" name="sgPhoto" maxlength="400" value="${esc(sg.photo||'')}" placeholder="https://projekttervezo.lumosmotion.hu/sig/nev.jpg"></div>
+    <div class="field full"><label for="m-sgName">Név az aláírásban</label><input class="inp" id="m-sgName" name="sgName" maxlength="80" value="${esc(sg.name||'')}"></div>
+    <div class="field"><label for="m-sgTitle">Beosztás</label><input class="inp" id="m-sgTitle" name="sgTitle" maxlength="80" value="${esc(sg.title||'')}"></div>
+    <div class="field"><label for="m-sgPhone">Telefon</label><input class="inp" id="m-sgPhone" name="sgPhone" maxlength="40" value="${esc(sg.phone||'')}"></div>
+    <div class="field full"><label for="m-sgPhoto">Fotó linkje <span class="muted">(nem kötelező, https://…)</span></label><input class="inp" id="m-sgPhoto" name="sgPhoto" maxlength="400" value="${esc(sg.photo||'')}"></div>
     <div class="field full"><span class="lbl">Előnézet <span class="muted">– az e-mail-cím a felhasználói fiókból jön</span></span><div class="sig-prev" id="sgPrev"></div></div></div>`,
     {submitLabel:'Mentés',submit:async fd=>{try{S.sigs=await call('saveSignature',{userId:uid,name:String(fd.get('sgName')||'').trim(),title:String(fd.get('sgTitle')||'').trim(),phone:String(fd.get('sgPhone')||'').trim(),photo:String(fd.get('sgPhoto')||'').trim()});closeModal();render(true);toast('Aláírás mentve – a következő levelektől ezt használja az app');}catch(e){handleErr(e);}}});
   const upd=()=>sigRender($('sgPrev'),sigPreviewHtml({name:($('m-sgName')||{}).value||sg.name,email:sg.email,title:($('m-sgTitle')||{}).value,phone:($('m-sgPhone')||{}).value,photo:($('m-sgPhoto')||{}).value}));upd();
@@ -467,7 +467,7 @@ Object.assign(ACT,{
     cc.requestCode();},
   'gbp-reply':b=>{const r=(S.gbp&&S.gbp.reviews||[]).find(x=>x.id===b.dataset.id);if(!r)return;
     openModal('Válasz: '+(r.author||'értékelés'),`<div class="fields"><div class="field full"><div class="gbp-r" style="margin:0">${gbpStars(r.stars)} <b>${esc(r.author||'')}</b>${r.text?`<div class="gbp-tx">${esc(r.text)}</div>`:''}</div></div>
-      <div class="field full"><label for="m-gbpRep">Válaszunk (nyilvánosan megjelenik a Google-ön)</label><textarea class="inp" id="m-gbpRep" name="rep" rows="5" maxlength="4000" placeholder="pl. Köszönjük szépen, öröm volt veletek dolgozni!">${esc(r.reply||'')}</textarea></div></div>`,
+      <div class="field full"><label for="m-gbpRep">Válaszunk (nyilvánosan megjelenik a Google-ön)</label><textarea class="inp" id="m-gbpRep" name="rep" rows="5" maxlength="4000" data-tk="pl. Köszönjük szépen, öröm volt veletek dolgozni!">${esc(r.reply||'')}</textarea></div></div>`,
       {submitLabel:r.reply?'Válasz mentése':'Válasz közzététele',noDraft:true,left:r.reply?`<button type="button" class="btn danger small" data-action="gbp-rep-del" data-id="${esc(r.id)}">Válasz törlése</button>`:'',
        submit:async fd=>{const t=String(fd.get('rep')||'').trim();if(!t){toast('Írd be a választ.',true);return;}try{S.gbp=await call('gbpReply',{id:r.id,text:t});closeModal();toast('A válasz megjelent a Google-ön ✓');}catch(e){handleErr(e);}}});
     window.MODAL_BEFORE_CLOSE=()=>()=>{if(!$('mform'))ACT['gbp-open']();};
@@ -569,7 +569,7 @@ function rqBurst(ov){try{if(window.matchMedia&&matchMedia('(prefers-reduced-moti
 /* Értékelés-kérő levél: a szokásos levélnézet (Feladó / Címzett / Tárgy fejléc + a levél szerkeszthetően, formázva, alatta az aláírásod).
    A szerkesztett szöveg a rejtett „text” mezőbe kerül vissza; a háttér ugyanígy, az aláírással küldi ki. */
 function rvMailBox(pre,o){return `<div class="cl-prev-box rv-mbox"><div class="inv-h pe-head mail-head rv-mhead"><div><span>Feladó:</span> ${esc((S.me&&S.me.name)||'')} · Lumos Motion &lt;${esc((S.me&&S.me.email)||'')}&gt;</div>
-  <label class="rv-hf"><span>Címzett:</span><input class="inp" id="${o.toId}" name="to" type="email" maxlength="300" placeholder="${esc(o.toPh||'nev@ceg.hu')}" value="${esc(o.to||'')}"></label>
+  <label class="rv-hf"><span>Címzett:</span><input class="inp" id="${o.toId}" name="to" type="email" maxlength="300" value="${esc(o.to||'')}"></label>
   <label class="rv-hf"><span>Tárgy:</span><input class="inp" id="${o.subjId}" name="subject" maxlength="200" value="${esc(o.subj||'')}"></label></div><div id="${pre}-pb"></div></div>`;}   /* címzett és tárgy a levél fejlécében szerkeszthető – nincs külön mező és ismétlés (Ervin, 2026-12-01) */
 function rvMailBody(pre,taId){const box=$(pre+'-pb'),ta=$(taId);if(!box||!ta)return;
   const html=ta.value.split('\n').map(l=>esc(l).replace(/(https?:\/\/[^\s<]+)/g,'<a href="#" onclick="return false">$1</a>')).join('<br>');

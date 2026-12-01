@@ -383,7 +383,7 @@ function finSettingsModal(){const st=finSet(),cur=todayISO().slice(0,7);
     ${mf('openRezsi','Nyitó egyenleg – eszköz, rezsi (Ft, lehet negatív)',{v:st.openRezsi||0})}
     ${mf('openMarketing','Nyitó egyenleg – marketing (Ft)',{v:st.openMarketing||0})}
     <div class="field full fin-import"><label for="m-importUrl">Régi táblázat importálása (Google Sheets link)</label>
-      <input class="inp" id="m-importUrl" name="importUrl" type="url" placeholder="https://docs.google.com/spreadsheets/d/…" value="${esc(st.importedFrom||'')}">
+      <input class="inp" id="m-importUrl" name="importUrl" type="url" value="${esc(st.importedFrom||'')}">
       <small class="hint" style="margin:4px 0 0">${st.importedAt?'Utoljára importálva: '+esc(st.importedAt)+'. ':''}Az „Ettől a hónaptól” előtti hónap-füleket (pl. „Október 26”) hozza át: bevételek, kiadások, a nyitó egyenleg és a tagi kölcsön. Újraimportáláskor a korábban importált sorokat lecseréli, a kézzel felvetteket megtartja.</small>
       <button class="btn outline small" type="button" data-action="fin-import" style="margin-top:8px">⬇️ Importálás most</button></div>
   </div>`,{submitLabel:'Mentés',submit:async fd=>{
@@ -600,7 +600,7 @@ function szMailInit(pn){const f=$('mform'),sj=$('m-szSubj'),tx=$('m-szText'),box
 /* Meglévő / kézi bizonylat: elküldhető a vevőnek a Lumos címéről (csatolt PDF-fel) – pl. az Egri Ervin E.V. számlája, amit a számlázz.hu nem küldhet */
 function szLinkMailField(t,id){const c=S._szMailCtx&&S._szMailCtx.id===id?S._szMailCtx:null,to=c?c.to:((t.buyer&&t.buyer.email)||''),on=c?c.send:false;
   return `<div class="field full sz-lmail"><div class="rolepick"><label><input type="checkbox" name="lmSend"${on&&to?' checked':''}> 📧 Elküldöm e-mailben a vevőnek a Lumos címéről (a PDF csatolva)</label></div>
-    <input class="inp" name="lmTo" type="text" maxlength="300" value="${esc(to)}" placeholder="e-mail-cím(ek), vesszővel" aria-label="Címzett" style="margin-top:6px"></div>`;}
+    <input class="inp" name="lmTo" type="text" maxlength="300" value="${esc(to)}" aria-label="Címzett" style="margin-top:6px"></div>`;}
 function szLinkMailArgs(fd){const to=String(fd.get('lmTo')||'').trim();return fd.get('lmSend')&&to?{mailTo:to}:{};}
 function szMailNote(d){const m=d&&d.mail;return !m?'':m.ok?' · e-mailben elküldve: '+m.to:' · az e-mail NEM ment ki: '+(m.error||'hiba');}
 function szLinkModal(kind,id,type,back){const t=szTargetInfo(kind,id);if(!t)return;szIdxEnsure();
@@ -740,7 +740,7 @@ async function szInvOpen(x,btn){
 function szSettingsModal(msg){const st=(S.fin&&S.fin.sz)||{},ipn=st.ipnToken?String(window.LUMOS_API_URL||'')+'?ipn='+st.ipnToken:'';
   openModal('Számlázás – számlázz.hu',`${msg?`<p class="hint" style="margin:0 0 12px">${esc(msg)}</p>`:''}<div class="fields">
     <div class="field full"><label for="m-agentKey">Számla Agent-kulcs ${st.hasKey?'<span class="statuspill p-ok">✓ beállítva</span>':'<span class="statuspill p-warn">nincs megadva</span>'}</label>
-      <input class="inp" id="m-agentKey" name="agentKey" type="password" autocomplete="off" placeholder="${st.hasKey?'Csak ha cserélni szeretnéd':'Másold be a számlázz.hu-ból'}">
+      <input class="inp" id="m-agentKey" name="agentKey" type="password" autocomplete="off">
       <small class="hint" style="margin:4px 0 0">számlázz.hu → Beállítások → Számla Agent kulcsok → Új kulcs. A kulcs csak a háttérkódban tárolódik, a felület nem kapja vissza.</small></div>
     <div class="field full"><label for="m-ipnUrl">IPN üzenet internetcíme – a fizetési értesítésekhez</label>
       <div class="tax-row"><input class="inp" id="m-ipnUrl" readonly value="${esc(ipn||'Mentés után jelenik meg')}"><button class="btn outline small" type="button" data-action="sz-copy-ipn"${ipn?'':' disabled'}>Másolás</button></div>
@@ -904,7 +904,7 @@ document.addEventListener('input',e=>{if(e.target.id!=='q-fin')return;S.finQ=e.t
 function szMailList(b){const uniq=a=>a.map(x=>String(x||'').trim().toLowerCase()).filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i);
   const saved=uniq(String((b&&b.saved)||'').split(/[,;\s]+/).filter(x=>x.includes('@')));   // a korábbi küldések címei
   const l=saved.length?saved:uniq([b&&b.email,b&&b.email2]);return l.length?l:[''];}
-const szMailRow=(m,k)=>`<div class="sz-mail-row"><input class="inp" name="bEmail" type="email" maxlength="160" value="${esc(m||'')}" placeholder="${k?'pl. penzugy@ceg.hu':'pl. ugyvezeto@ceg.hu'}" aria-label="E-mail-cím ${k+1}">${k?'<button class="x w" type="button" data-action="sz-mail-del" aria-label="Cím törlése">×</button>':''}</div>`;
+const szMailRow=(m,k)=>`<div class="sz-mail-row"><input class="inp" name="bEmail" type="email" maxlength="160" value="${esc(m||'')}" aria-label="E-mail-cím ${k+1}">${k?'<button class="x w" type="button" data-action="sz-mail-del" aria-label="Cím törlése">×</button>':''}</div>`;
 ACT['sz-mail-add']=()=>{const b=$('sz-mails');if(!b)return;const k=b.querySelectorAll('.sz-mail-row').length;b.insertAdjacentHTML('beforeend',szMailRow('',k));const i=b.querySelectorAll('input');i[i.length-1].focus();};
 ACT['sz-mail-del']=b=>{const r=b.closest('.sz-mail-row');if(r)r.remove();szMailsRemember();};
 /* A számla e-mail-címei azonnal megjegyződnek az ügyfélnél (új cím felvétele / törlése után a következő számlánál már ezek jönnek) */
@@ -936,7 +936,7 @@ ACT['sz-dbk-del']=b=>{const x=((S.fin&&S.fin.invoices)||[]).find(i=>i.id===b.dat
 ACT['sz-man-storno']=b=>{const x=((S.fin&&S.fin.invoices)||[]).find(i=>i.id===b.dataset.id);if(!x)return;if(num(x.invPaid)>0||invPaidOk(x)){toast('Kifizetett számlát nem lehet sztornózni.',true);return;}
   const pids=invPids(x),rep=((S.fin&&S.fin.invoices)||[]).filter(y=>y.id!==x.id&&y.kind!=='dijbekero'&&y.kind!=='storno'&&invPids(y).some(id=>pids.includes(id)));
   openModal('↩️ '+x.no+' sztornózása',`<p style="margin:0 0 10px">A <b>${esc(x.no)}</b> számlát (${esc(x.buyer||'')}, nettó ${ftFmt(num(x.invNet))}) ${x.issuer==='ev'?'az Egri Ervin E.V. számlázójában':'a kiállító programjában'} sztornóztad – az app kiveszi a projektből. A NAV-hoz innen nem megy semmi (a sztornót ott már kiállítottad).</p>
-    <div class="field"><label for="m-stno">Sztornó számla száma <span class="muted">(nem kötelező – a naplóba kerül)</span></label><input class="inp" id="m-stno" name="stno" maxlength="60" placeholder="pl. EE-2026-14" autocomplete="off"></div>
+    <div class="field"><label for="m-stno">Sztornó számla száma <span class="muted">(nem kötelező – a naplóba kerül)</span></label><input class="inp" id="m-stno" name="stno" maxlength="60" autocomplete="off"></div>
     <div class="rolepick" style="flex-direction:column;align-items:flex-start;gap:8px;margin-top:10px">${rep.length?`<label><input type="radio" name="stm" value="only" checked> <b>Helyette a már rögzített ${rep.map(y=>esc(y.no)).join(', ')} az érvényes</b></label>`:`<label><input type="radio" name="stm" value="only" checked> <b>Csak sztornóztam</b> <span class="muted">– a projekt újra számlázható</span></label>`}
       <label><input type="radio" name="stm" value="new"> <b>Rögzítem a helyette kiállított új számlát</b></label></div>`,
     {submitLabel:'Sztornózás mentése',noDraft:true,submit:async fd=>{const mode=fd.get('stm');const btn=document.querySelector('#mform button[type=submit]');if(btn){btn.disabled=true;btn.textContent='Mentés…';}
@@ -946,7 +946,7 @@ ACT['sz-man-storno']=b=>{const x=((S.fin&&S.fin.invoices)||[]).find(i=>i.id===b.
 ACT['sz-storno']=b=>{const x=((S.fin&&S.fin.invoices)||[]).find(i=>i.id===b.dataset.id);if(!x)return;if(num(x.invPaid)>0||invPaidOk(x)){toast('Kifizetett számlát nem lehet sztornózni.',true);return;}
   openModal('↩️ '+x.no+' sztornózása',`<p style="margin:0 0 10px">A számlázz.hu sztornó számlát állít ki a <b>${esc(x.no)}</b> számláról (${esc(x.buyer||'')}, bruttó ${ftFmt(num(x.invGross))}). Ez a NAV-hoz is bekerül, és nem vonható vissza.</p>
     <div class="rolepick" style="flex-direction:column;align-items:flex-start;gap:8px"><label><input type="radio" name="stm" value="only" checked> <b>Csak sztornózom</b> <span class="muted">– a projekt újra számlázhatóvá válik</span></label><label><input type="radio" name="stm" value="new"> <b>Sztornózom, és újat állítok ki</b></label></div>
-    <div class="field" style="margin-top:12px"><label class="toggle"><input type="checkbox" name="stMail" value="1" checked><span class="tl">📧 A sztornó számlát e-mailben elküldöm a vevőnek</span></label><input class="inp" name="stTo" value="${esc(((S.clients||[]).find(c=>c.name===x.buyer)||{}).billEmail||'')}" placeholder="vevő e-mail-címe(i), vesszővel" style="margin-top:6px"></div>`,
+    <div class="field" style="margin-top:12px"><label class="toggle"><input type="checkbox" name="stMail" value="1" checked><span class="tl">📧 A sztornó számlát e-mailben elküldöm a vevőnek</span></label><input class="inp" name="stTo" value="${esc(((S.clients||[]).find(c=>c.name===x.buyer)||{}).billEmail||'')}" style="margin-top:6px"></div>`,
     {submitLabel:'Sztornózás',submit:async fd=>{const mode=fd.get('stm');const btn=document.querySelector('#mform button[type=submit]');if(btn){btn.disabled=true;btn.textContent='Sztornózás…';}
       try{const d=await call('szStorno',{id:x.id,email:fd.get('stMail')?String(fd.get('stTo')||''):''});closeModal();finApply(d);toast(`Sztornózva: ${x.no} → sztornó számla: ${d.stornoNo}`);
         if(mode==='new'&&x.projectId){let items=[];try{items=JSON.parse(x.items||'[]');}catch(e){}const ids=invPids(x);

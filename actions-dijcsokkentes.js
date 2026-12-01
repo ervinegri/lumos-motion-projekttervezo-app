@@ -12,7 +12,7 @@ function penModal(cid){
     <div class="fields">
       <div class="field full"><label for="m-penKind">Kategória</label><select class="inp" id="m-penKind" name="kind" data-cmb="Kategória…">${Object.entries(PEN_KINDS).map(([k,v])=>`<option value="${k}">${esc(v.label)}${v.pct!=null?' – '+v.pct+'%':v.min?' – '+v.min+'–'+v.max+'%':' – összeg Ft-ban'} (${v.ref} pont)</option>`).join('')}</select></div>
       <div class="field" id="m-penPctF" style="display:none"><label for="m-penPct">Mérték</label><select class="inp" id="m-penPct" name="pct" data-cmb="Mérték…">${[10,20,30,40,50].map(v=>`<option value="${v}">${v}%</option>`).join('')}</select></div>
-      <div class="field" id="m-penAmtF" style="display:none"><label for="m-penAmt">Kártérítés összege (Ft)</label><input class="inp" id="m-penAmt" name="amount" inputmode="numeric" data-money="1" placeholder="pl. 50 000"></div>
+      <div class="field" id="m-penAmtF" style="display:none"><label for="m-penAmt">Kártérítés összege (Ft)</label><input class="inp" id="m-penAmt" name="amount" inputmode="numeric" data-money="1"></div>
       ${cds.length?`<div class="field" id="m-penDayF"><label for="m-penDay">Melyik napi munkájára?</label><select class="inp" id="m-penDay" name="day" data-cmb="Nap…">${cds.map(x=>`<option value="${x}">${esc(dayLbl(x))} – ${ftFmt(num(da[x]))}</option>`).join('')}<option value="">Teljes díj (minden nap) – ${ftFmt(fee)}</option></select></div>`:''}
       <div class="field full">
         <div class="cl-prev-box pen-mbox"><div class="inv-h pe-head mail-head"><div><span>Feladó:</span> ${esc((S.me&&S.me.name)||'')} · Lumos Motion</div><div><span>Címzett:</span> ${c&&c.email?esc(c.name)+' &lt;'+esc(c.email)+'&gt;':'<b class="pen-nomail">nincs e-mail-címe – levél nem megy ki</b>'}</div><div><span>Tárgy:</span> Díjcsökkentés – ${esc(d.name||'')}</div></div>
@@ -209,7 +209,7 @@ function npBuild(fd){
     if(!p.clientTax&&tpl.clientTax){p.clientTax=tpl.clientTax;p.clientAddress=tpl.clientAddress;}}
   return {p,clientNew,g};
 }
-function tplFieldHtml(hint){return tplList().length?`<div class="field full tpl-field"><label for="m-tplQ">📋 Sablon – egy korábbi projekt alapján (nem kötelező)</label><div class="tpl-combo"><input class="inp" id="m-tplQ" type="text" autocomplete="off" placeholder="Kattints, és válassz sablont…"><input type="hidden" name="tplId" id="m-tplId"><button type="button" class="tpl-clear" data-action="tpl-clear" aria-label="Sablon törlése" hidden>×</button></div><small class="hint" style="margin:4px 0 0">${hint||'Átveszi az ügyfelet, helyszínt, kapcsolattartót, időpontokat, a megrendelt tartalmakat, a stábot, az eszközöket és a díjakat – csak a dátumot kell megadnod.'}</small></div>`:'';}
+function tplFieldHtml(hint){return tplList().length?`<div class="field full tpl-field"><label for="m-tplQ">📋 Sablon – egy korábbi projekt alapján (nem kötelező)</label><div class="tpl-combo"><input class="inp" id="m-tplQ" type="text" autocomplete="off"><input type="hidden" name="tplId" id="m-tplId"><button type="button" class="tpl-clear" data-action="tpl-clear" aria-label="Sablon törlése" hidden>×</button></div><small class="hint" style="margin:4px 0 0">${hint||'Átveszi az ügyfelet, helyszínt, kapcsolattartót, időpontokat, a megrendelt tartalmakat, a stábot, az eszközöket és a díjakat – csak a dátumot kell megadnod.'}</small></div>`:'';}
 /* Sablonok: a korábbi projektek (névenként a legutóbbi), a lemondottak nélkül */
 const TPL_SKIP=['id','reviewAt','reviewClick','date','endDate','days','status','prevStatus','stepsDone','siteOk','siteReport','deliveredAt','dueAt','leadvaAt','deliveryLink','deliveryLinks','deliveryPass','deliveryNotes','calEventId','folderId','createdAt','updatedAt','updatedBy','mutationId','listSentAt','listSentTo','crewFinal','penalties','budgetRequest','payStatus','dueKept','crewDays','lastStartTime','lastEndTime','myFee','duplicateOf','er_post_n','x_foto_n'];
 function tplList(){const g=new Map();
@@ -249,10 +249,10 @@ function newProjectModal(day,pre){NP_FILES=[];window._npDeal='';
   openModal(pre?'Projekt a bevételi sorból':'Új projekt',`<div class="fields">
     ${pre?`<div class="field full fw-note">💰 A régi táblázat „<b>${esc(pre.name)}</b>” sorából: a projekt értéke <b>${ftFmt(pre.amount)}</b> lesz, és a bevételi sor ehhez a projekthez kapcsolódik. Ha nem tudsz minden adatot, mentsd piszkozatként.</div><input type="hidden" name="incAmount" value="${num(pre.amount)}"><input type="hidden" name="fromIncome" value="1"><input type="hidden" name="incId" value="${esc(pre.incId||'')}">`+tplFieldHtml():tplFieldHtml()}
     ${mf('name','Projekt neve',{full:true,ph:'pl. Ecommerce Expo 2027',max:160,v:pre?pre.name:''})}
-    <div class="field"><label for="m-clientQ">Ügyfél</label><input class="inp" id="m-clientQ" name="clientQ" type="text" autocomplete="off" placeholder="Keress vagy vegyél fel ügyfelet…"><input type="hidden" name="clientSel" id="m-clientSel"></div>
+    <div class="field"><label for="m-clientQ">Ügyfél</label><input class="inp" id="m-clientQ" name="clientQ" type="text" autocomplete="off"><input type="hidden" name="clientSel" id="m-clientSel"></div>
     ${ms('eventType','Rendezvény típusa',EVENT_TYPES,'',{empty:'Válassz…',cmb:'Válassz típust…'})}
     <div class="field full" id="m-clientNew" style="display:none"><div class="fields">${taxBlock()}</div></div>
-    <div class="field full np-onsite"><label for="m-venue">Helyszín</label><input class="inp" id="m-venue" name="venue" type="text" autocomplete="off" spellcheck="false" maxlength="300" placeholder="Kezdd el gépelni a címet vagy a helyszín nevét…"></div>
+    <div class="field full np-onsite"><label for="m-venue">Helyszín</label><input class="inp" id="m-venue" name="venue" type="text" autocomplete="off" spellcheck="false" maxlength="300"></div>
     ${mf('contactName','Kapcsolattartó',{max:120})}
     ${phoneField({name:'contactPhone',value:''})}
     ${mf('contactEmail','Kapcsolattartó e-mail',{type:'email',full:true,max:160})}
@@ -300,9 +300,9 @@ function crewModal(c){
     ${mselField('roles','Szerepek',CREW_ROLES,[...roles],'Válassz szerepet…')}
     ${mselField('skills','Részletek',CREW_SKILLS,v.skills||[],'Válassz részleteket…')}
     ${ms('type','Jogviszony',CREW_TYPES,isEmployee(v)?CREW_TYPES[3]:v.type||'Belsős')}
-    ${isAdmin()?'':`${coEd?'':`<input type="hidden" name="company" value="${esc(v.company||'')}"><input type="hidden" name="tax" value="${esc(v.tax||'')}">`}<input type="hidden" name="vat" value="${v.vat==='afa'?'afa':'aam'}">`}${coEd?`<div class="field"><label for="m-company">Vállalkozás (számlázó cég)</label><input class="inp" id="m-company" name="company" value="${esc(v.company||'')}" placeholder="pl. Minta Anna E.V. – vagy írd be az adószámot, és 🔍" autocomplete="off" maxlength="160"></div>`:''}
+    ${isAdmin()?'':`${coEd?'':`<input type="hidden" name="company" value="${esc(v.company||'')}"><input type="hidden" name="tax" value="${esc(v.tax||'')}">`}<input type="hidden" name="vat" value="${v.vat==='afa'?'afa':'aam'}">`}${coEd?`<div class="field"><label for="m-company">Vállalkozás (számlázó cég)</label><input class="inp" id="m-company" name="company" value="${esc(v.company||'')}" autocomplete="off" maxlength="160"></div>`:''}
     <div id="f-dayRate">${moneyField('dayRate','Napidíj (nettó)',v.dayRate)}</div>
-    ${coEd?`<div class="field"><label for="m-tax">Adószám (a számla NAV-os párosításához)</label><div class="tax-row"><input class="inp" id="m-tax" name="tax" value="${esc(v.tax||'')}" placeholder="12345678-1-42" autocomplete="off" maxlength="20"><button class="btn outline small" type="button" data-action="crew-co-lookup" title="Cégnév betöltése az adószám alapján (NAV)">🔍</button></div></div>`:''}
+    ${coEd?`<div class="field"><label for="m-tax">Adószám (a számla NAV-os párosításához)</label><div class="tax-row"><input class="inp" id="m-tax" name="tax" value="${esc(v.tax||'')}" autocomplete="off" maxlength="20"><button class="btn outline small" type="button" data-action="crew-co-lookup" title="Cégnév betöltése az adószám alapján (NAV)">🔍</button></div></div>`:''}
     ${isAdmin()?`<div class="field"><span class="lbl">ÁFA</span><div class="rolepick"><label><input type="radio" name="vat" value="aam"${v.vat!=='afa'?' checked':''}> Alanyi adómentes</label><label><input type="radio" name="vat" value="afa"${v.vat==='afa'?' checked':''}> Áfakörös</label></div></div>`:''}
     ${phoneField({name:'phone',value:v.phone})}
     ${mf('email','E-mail (kötelező)',{type:'email',v:v.email})}
@@ -327,13 +327,13 @@ function itemModal(it,after){
   openModal(it?'Eszköz szerkesztése':'Új eszköz',`<div class="fields">
     ${mf('name','Megnevezés',{full:true,v:v.name,ph:'pl. Sony FX3',max:160})}
     ${ms('category','Kategória',invCats().concat(isAdmin()||(S.me&&S.me.role==='editor')?[['__newcat','＋ Új kategória…']]:[]),v.category||'Kamera')}
-    <div class="field" id="m-catNewF" hidden><label for="m-catNew">Új kategória neve</label><input class="inp" id="m-catNew" name="catNew" maxlength="40" placeholder="pl. Teleprompter"></div>
+    <div class="field" id="m-catNewF" hidden><label for="m-catNew">Új kategória neve</label><input class="inp" id="m-catNew" name="catNew" maxlength="40"></div>
     ${mf('qty','Darabszám',{type:'number',min:0,v:v.qty??1,im:'numeric'})}
     ${ms('condition','Állapot',Object.entries(CONDITIONS),v.condition||'ok')}
     <div class="field" id="m-fmtF"${/^(Kamera|Objektív)/i.test(v.category||'Kamera')?'':' hidden'}><label for="m-format">Szenzorméret</label><select class="inp" id="m-format" name="format" data-cmb="Válassz szenzorméretet…"><option value="__none"${invFmt(v)?'':' selected'}>Nincs megadva</option><option value="ff"${invFmt(v)==='ff'?' selected':''}>Full Frame</option><option value="crop"${invFmt(v)==='crop'?' selected':''}>Crop (APS-C / Super 35)</option></select><span class="hint" style="margin:2px 0 0">Crop objektív nem rakható Full Frame vázra.</span></div>
     ${moneyField('value','Beszerzési érték / db (bruttó)',isAdmin()?v.value:'',{steps:false,ph:!isAdmin()&&v.hasValue?'megadva – felülíráshoz írd be':'pl. 450 000'})}
     ${mf('serial','Azonosító / sorozatszám',{v:v.serial})}
-    <div class="field"><label for="m-location">Tárolási hely</label><input class="inp" id="m-location" name="location" type="text" list="loc-list" maxlength="120" value="${esc(v.location||'')}" placeholder="pl. Iroda, 2. polc / FX3 táska"><datalist id="loc-list">${[...new Set(S.inventory.map(i=>i.location).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'hu')).map(l=>`<option value="${esc(l)}">`).join('')}</datalist></div>
+    <div class="field"><label for="m-location">Tárolási hely</label><input class="inp" id="m-location" name="location" type="text" list="loc-list" maxlength="120" value="${esc(v.location||'')}"><datalist id="loc-list">${[...new Set(S.inventory.map(i=>i.location).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'hu')).map(l=>`<option value="${esc(l)}">`).join('')}</datalist></div>
     ${mf('note','Megjegyzés',{full:true,v:v.note,ph:'pl. tartozékok, szerviz dátuma'})}
   </div>`,{left:it?`<button type="button" class="btn danger small" data-action="del-item" data-id="${esc(it.id)}">Törlés${uses?` (${uses} projektben szerepel)`:''}</button>`:'',
   submit:async(fd,form)=>{
@@ -375,15 +375,15 @@ function userModal(u){
   const otherEd=(S.users||[]).find(x=>x.role==='editor'&&x.id!==v.id),defRole=!isAdmin()?'crew':USER_ROLES[v.role]?v.role:(otherEd?'crew':'editor');
   openModal(u?(isAdmin()?'Felhasználó szerkesztése':'Szakember szerkesztése'):(isAdmin()?'Kolléga felvétele':'Szakember felvétele'),`<div class="fields">
     ${ms('crewId','Munkatárs (a stáblistából – ez lesz a megjelenő név)',crewOpts,v.crewId||'',{full:true})}
-    <div class="field full" id="m-newCrewF" hidden><label for="m-newName">Új kolléga neve</label><input class="inp" id="m-newName" name="newName" maxlength="100" placeholder="pl. Kovács Péter"><p class="hint" style="margin:4px 0 0">Felvesszük a stáblistára is: értékesítő szerepkörnél az <b>Értékesítők</b>, egyébként a <b>Stáb</b> közé kerül.</p></div>
+    <div class="field full" id="m-newCrewF" hidden><label for="m-newName">Új kolléga neve</label><input class="inp" id="m-newName" name="newName" maxlength="100"><p class="hint" style="margin:4px 0 0">Felvesszük a stáblistára is: értékesítő szerepkörnél az <b>Értékesítők</b>, egyébként a <b>Stáb</b> közé kerül.</p></div>
     ${isAdmin()?ms('role','Szerepkör',Object.entries(USER_ROLES).filter(([k])=>isAdmin()||k==='crew').filter(([k])=>k!=='admin'||v.role==='admin'||!(S.users||[]).some(x=>x.role==='admin'&&x.id!==v.id)),defRole):'<input type="hidden" name="role" value="crew">'}
     ${mf('email','Google-fiók e-mail-címe (ezzel lép be)',{type:'email',v:v.email,ph:'pl. kollega@lumosmotion.com',full:!isAdmin()})}
     <div class="field full gk-box" id="m-gk" hidden></div>
     ${isAdmin()?`<div class="field full sales-comp" id="m-salesComp"${defRole==='sales'?'':' hidden'}><span class="lbl">💼 Értékesítő díjazása</span><div class="sc-grid">
       ${moneyField('salary','Fix fizetés (nettó / hó)',v.salary==null?'':v.salary,{steps:false,ph:'pl. 300 000'})}
       ${moneyField('commLimit','Jutaléksáv határa (havi alap)',v.commLimit==null?1000000:v.commLimit,{steps:false})}
-      <div class="field"><label for="m-commLow">Jutalék a határ alatt (%)</label><input class="inp" id="m-commLow" name="commLow" type="number" min="0" max="100" step="0.5" value="${v.commLow==null?'':esc(v.commLow)}" placeholder="pl. 20"></div>
-      <div class="field"><label for="m-commHigh">Jutalék a határ felett (%)</label><input class="inp" id="m-commHigh" name="commHigh" type="number" min="0" max="100" step="0.5" value="${v.commHigh==null?'':esc(v.commHigh)}" placeholder="pl. 25"></div><p class="hint" style="margin:6px 0 0">A jutalék havonta, a <b>ténylegesen kifizetett nettó ügyfélbevétel</b> után jár, sávosan: a havi alap határig terjedő része az alsó, a feletti része a felső %-kal. A továbbszámlázott költségek (projekt → „+ Továbbszámlázott költség”) nem számítanak bele.</p></div>
+      <div class="field"><label for="m-commLow">Jutalék a határ alatt (%)</label><input class="inp" id="m-commLow" name="commLow" type="number" min="0" max="100" step="0.5" value="${v.commLow==null?'':esc(v.commLow)}"></div>
+      <div class="field"><label for="m-commHigh">Jutalék a határ felett (%)</label><input class="inp" id="m-commHigh" name="commHigh" type="number" min="0" max="100" step="0.5" value="${v.commHigh==null?'':esc(v.commHigh)}"></div><p class="hint" style="margin:6px 0 0">A jutalék havonta, a <b>ténylegesen kifizetett nettó ügyfélbevétel</b> után jár, sávosan: a havi alap határig terjedő része az alsó, a feletti része a felső %-kal. A továbbszámlázott költségek (projekt → „+ Továbbszámlázott költség”) nem számítanak bele.</p></div>
       <p class="hint" style="margin:4px 0 0">A jutalék szerződésenként jár a szerződött nettó érték után (a határ is nettó szerződési érték), a szerződés hónapjában. A fix fizetés minden hónapban hozzáadódik a Kifizetésekhez.</p></div>`:''}
     ${u&&(u.role==='admin'||u.role==='editor')&&(S.sigs||{})[u.id]&&(isAdmin()||u.id===S.me.id)?`<div class="field full"><span class="lbl">✍️ E-mail aláírás <span class="muted" style="font-weight:500">– másold ki a szignó-dokumentumból, és illeszd be ide (Cmd+V)</span></span>
       <div class="sig-ed" id="m-sigEd" contenteditable="true" spellcheck="false" aria-label="E-mail aláírás"></div>
@@ -496,7 +496,7 @@ function siteModal(next,withPen){
       <div class="field full"><label>Minden rendben ment a helyszínen?</label><div class="seg-row">
         <label class="toggle"><input type="radio" name="siteOk" value="igen"${d.siteOk==='igen'?' checked':''}><span class="tl">✅ Igen, minden rendben</span></label>
         <label class="toggle"><input type="radio" name="siteOk" value="nem"${d.siteOk==='nem'?' checked':''}><span class="tl">🚨 Elakadás történt</span></label></div></div>
-      <div class="field full"><label for="m-siteReport">Beszámoló <span class="muted" style="font-weight:600">(nem kötelező)</span></label><textarea class="inp" id="m-siteReport" name="siteReport" rows="4" maxlength="3000" placeholder="Hogy ment a forgatás, volt-e csúszás, technikai gond, ügyfél-visszajelzés…">${esc(d.siteReport||'')}</textarea></div>
+      <div class="field full"><label for="m-siteReport">Beszámoló <span class="muted" style="font-weight:600">(nem kötelező)</span></label><textarea class="inp" id="m-siteReport" name="siteReport" rows="4" maxlength="3000" data-tk="Hogy ment a forgatás, volt-e csúszás, technikai gond, ügyfél-visszajelzés…">${esc(d.siteReport||'')}</textarea></div>
       ${stuckSummary(Object.assign({},d,{siteOk:''}))}
       ${penBlock(d.siteOk==='nem',true)}
     </div>`,{submitLabel:next?'Tovább':'Mentés',submit:async fd=>{
@@ -521,7 +521,7 @@ function postModal(next){
       ${stuckSummary(d)}
       ${canSeeFees()&&penCrewOpts().length?`<div class="field full"><label class="toggle"><input type="checkbox" id="m-stuck"><span class="tl">🚨 Elakadás történt</span></label></div>`:''}
       ${penBlock(false)}
-      <div class="field full"><label for="m-deliveryNotes">Észrevételek</label><textarea class="inp" id="m-deliveryNotes" name="deliveryNotes" rows="4" maxlength="3000" placeholder="Hogy ment az utómunka, volt-e csúszás, mire figyeljünk az átadásnál…">${esc(d.deliveryNotes||'')}</textarea></div>
+      <div class="field full"><label for="m-deliveryNotes">Észrevételek</label><textarea class="inp" id="m-deliveryNotes" name="deliveryNotes" rows="4" maxlength="3000" data-tk="Hogy ment az utómunka, volt-e csúszás, mire figyeljünk az átadásnál…">${esc(d.deliveryNotes||'')}</textarea></div>
     </div>`,{submitLabel:'Kipipálás ✓',submit:async fd=>{
       const notes=String(fd.get('deliveryNotes')||'').trim();
       let pens=[];try{pens=penRowsCollect(fd,notes);}catch(e){toast(e.message,true);return;}
@@ -652,13 +652,13 @@ function payMailModal(month,only){
 const LINKS_MAX=5;
 function linksField(name,label,first,extra,ph){const ex=(extra||[]).slice(0,LINKS_MAX-1);
   return `<div class="field full links-field" data-links="${name}"><label for="m-${name}">${label}</label><div class="link-rows">
-    <input class="inp" id="m-${name}" name="${name}" type="url" autocomplete="off" placeholder="${esc(ph||'https://drive.google.com/…')}" value="${esc(first||'')}">
+    <input class="inp" id="m-${name}" name="${name}" type="url" autocomplete="off" value="${esc(first||'')}">
     ${ex.map(v=>linkRowHtml(name,v)).join('')}</div><button class="linkbtn link-add" type="button" data-action="link-add" data-name="${name}"${ex.length>=LINKS_MAX-1?' hidden':''}>+ Újabb link</button></div>`;}
-const linkRowHtml=(name,v)=>`<div class="link-row"><input class="inp" name="${name}_x" type="url" autocomplete="off" placeholder="https://…" value="${esc(v||'')}" aria-label="További link"><button class="x w" type="button" data-action="link-del" aria-label="Link törlése">×</button></div>`;
+const linkRowHtml=(name,v)=>`<div class="link-row"><input class="inp" name="${name}_x" type="url" autocomplete="off" value="${esc(v||'')}" aria-label="További link"><button class="x w" type="button" data-action="link-del" aria-label="Link törlése">×</button></div>`;
 function linksVal(fd,name){return fd.getAll(name+'_x').map(x=>String(x||'').trim()).filter(Boolean);}
 const linksBad=arr=>arr.find(x=>!/^https:\/\/\S+$/i.test(x));
 /* Jelszó a videó linkjéhez (opcionális) */
-const passField=cur=>`<div class="field full pass-field"><label class="pass-chk"><input type="checkbox" name="hasPass" id="m-hasPass"${cur?' checked':''}> 🔒 A videó jelszóval védett</label><input class="inp" name="dPass" id="m-dPass" maxlength="120" autocomplete="off" placeholder="Jelszó" value="${esc(cur||'')}"${cur?'':' hidden'}></div>`;
+const passField=cur=>`<div class="field full pass-field"><label class="pass-chk"><input type="checkbox" name="hasPass" id="m-hasPass"${cur?' checked':''}> 🔒 A videó jelszóval védett</label><input class="inp" name="dPass" id="m-dPass" maxlength="120" autocomplete="off" value="${esc(cur||'')}"${cur?'':' hidden'}></div>`;
 const passVal=fd=>fd.get('hasPass')?String(fd.get('dPass')||'').trim():'';
 document.addEventListener('change',e=>{if(e.target.id!=='m-hasPass')return;const i=$('m-dPass');if(i){i.hidden=!e.target.checked;if(e.target.checked)i.focus();}});
 function streamLinkModal(next){const d=S.draft;if(!d)return;
@@ -678,7 +678,7 @@ function deliveryModal(target){
       ${stuckSummary(d)}
       ${canSeeFees()&&penCrewOpts().length?`<div class="field full"><label class="toggle"><input type="checkbox" id="m-stuck"${stuck?' checked':''}><span class="tl">🚨 Elakadás történt</span></label></div>`:''}
       ${penBlock(stuck)}
-      <div class="field full"><label for="m-deliveryNotes">Észrevételek</label><textarea class="inp" id="m-deliveryNotes" name="deliveryNotes" rows="4" maxlength="3000" placeholder="Hogy ment a projekt, mire figyeljünk legközelebb, mi maradt nyitva…">${esc(d.deliveryNotes||'')}</textarea></div>
+      <div class="field full"><label for="m-deliveryNotes">Észrevételek</label><textarea class="inp" id="m-deliveryNotes" name="deliveryNotes" rows="4" maxlength="3000" data-tk="Hogy ment a projekt, mire figyeljünk legközelebb, mi maradt nyitva…">${esc(d.deliveryNotes||'')}</textarea></div>
     </div>`,{submitLabel:toLead?'Leadva ✓':d.status==='atadva'?'Mentés':'Átadva ✓',submit:async fd=>{
       const link=String(fd.get('deliveryLink')||'').trim();if(!/^https:\/\/\S+$/i.test(link)){toast('Adj meg egy érvényes átadási linket (https://…).',true);const e=$('m-deliveryLink');if(e)e.focus();return;}
       const links=linksVal(fd,'deliveryLink');if(linksBad(links)){toast('Minden link https:// kezdetű legyen.',true);return;}
@@ -729,7 +729,7 @@ async function sendListModal(only){
     return `<label class="toggle"><input type="checkbox" name="to" value="${esc(id)}"${has?(only&&only!==id?'':' checked'):' disabled'}><span class="tl"><b>${esc(c?c.name:'Törölt munkatárs')}</b><br><small class="muted">${esc(roleOf(id))} · ${has?esc(c.email):'nincs e-mail-cím megadva a Stáb fülön'}</small></span></label>`;}).join('');
   openModal(p.listSentAt?'Eszközlista újraküldése':'Eszközlista küldése',`<p class="hint" style="margin:0">A levél az admin@lumosmotion.com címről megy ki a te neveddel. Ha valaki válaszol, a válasz hozzád érkezik, és te is kapsz másolatot.</p>
     <div class="toggles" style="grid-template-columns:1fr">${rows}</div>
-    <div class="field"><label for="m-msg">Üzenet (nem kötelező)</label><textarea class="inp" maxlength="2000" id="m-msg" name="message" placeholder="pl. Reggel 7-kor találkozunk a raktárnál."></textarea></div>
+    <div class="field"><label for="m-msg">Üzenet (nem kötelező)</label><textarea class="inp" maxlength="2000" id="m-msg" name="message" data-tk="pl. Reggel 7-kor találkozunk a raktárnál."></textarea></div>
     ${String(p.techPlan||'').trim()?'<div class="rolepick"><label><input type="checkbox" name="plan" checked> Forgatási és technikai terv csatolása</label></div>':''}
     ${p.listSentAt?`<p class="hint" style="margin:0">Utoljára kiküldve: ${esc(p.listSentAt)} · ${esc(p.listSentTo||'')}</p>`:''}<div id="eq-prev"></div>`,
   {left:`<button type="button" class="btn outline small" data-action="eq-preview">👁 Előnézet</button>`,submitLabel:'Küldés',submit:async fd=>{

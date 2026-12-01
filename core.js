@@ -621,7 +621,7 @@ function phoneField(o){
   const {cc,n}=phParse(o.value),id=o.key?'f-'+o.key:'m-'+o.name,dis=o.disabled?' disabled':'';
   return `<div class="field${o.full?' full':''}"><label for="${id}">${o.label||'Telefon'}</label><div class="phone-row" data-ph="${o.key?'k:'+o.key:'n:'+o.name}">
     <span class="inp ph-cc" data-cc="${cc}" aria-label="Országhívószám">${(PH_CC.find(x=>x[2]===cc)||['','🇭🇺'])[1]} ${cc}</span>
-    <input class="inp ph-num" id="${id}" type="tel" inputmode="tel" autocomplete="off" value="${esc(n?phJoin(cc,n).replace(cc+' ',''):'')}" placeholder="20 123 4567"${dis}><button type="button" class="ph-copy" data-action="ph-copy" data-tip="Telefonszám másolása" aria-label="Telefonszám másolása">⧉</button>
+    <input class="inp ph-num" id="${id}" type="tel" inputmode="tel" autocomplete="off" value="${esc(n?phJoin(cc,n).replace(cc+' ',''):'')}" placeholder=" "${dis}><button type="button" class="ph-copy" data-action="ph-copy" data-tip="Telefonszám másolása" aria-label="Telefonszám másolása">⧉</button>
     ${o.name?`<input type="hidden" name="${o.name}" value="${esc(phJoin(cc,n))}">`:''}</div>${o.after||''}</div>`;
 }
 
@@ -791,7 +791,7 @@ function fpEnhance(root){if(!window.flatpickr)return;(root||document).querySelec
   try{const fp=flatpickr(el,{locale:fpLocale(),dateFormat:'Y-m-d',altInput:true,altFormat:'Y. F j., l',disableMobile:true,allowInput:false,
     minDate:el.min||null,maxDate:el.max||null,clickOpens:!el.disabled,
     onChange:()=>{el.dispatchEvent(new Event('input',{bubbles:true}));}});   // a change eseményt a flatpickr maga küldi
-    if(fp.altInput){fp.altInput.className=el.className+' fp-alt';fp.altInput.disabled=el.disabled;fp.altInput.placeholder=el.placeholder||'Válassz dátumot…';if(el.id)fp.altInput.setAttribute('aria-label',(document.querySelector('label[for="'+el.id+'"]')||{}).textContent||'Dátum');}}catch(e){}});}
+    if(fp.altInput){fp.altInput.className=el.className+' fp-alt';fp.altInput.disabled=el.disabled;fp.altInput.placeholder=el.placeholder||'';if(el.id)fp.altInput.setAttribute('aria-label',(document.querySelector('label[for="'+el.id+'"]')||{}).textContent||'Dátum');}}catch(e){}});}
 if(window.MutationObserver){let fpT=0;new MutationObserver(()=>{if(fpT)return;fpT=requestAnimationFrame(()=>{fpT=0;fpEnhance(document);});}).observe(document.documentElement,{childList:true,subtree:true});}
 
 /* „Csapat módosítása” / „Eszközök módosítása” feloldás: oldalfrissítés után is megmarad (böngészőnként, 3 napig) – amíg újra nem véglegesíted */
