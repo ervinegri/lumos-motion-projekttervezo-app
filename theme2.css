@@ -4697,3 +4697,8 @@ html body .pn-box.pn-lock>summary::after{display:none}
 html body .pn-box[data-pn^="shoot:"]:not(.pn-lock){background:#f3eeff;border-color:#d9cbfa}
 html body .pn-box[data-pn^="shoot:"] .pn-cm{border-left-color:#ddd0fb}
 html body .pn-box[data-pn^="shoot:"] .pn-cnt b{color:#6d3fd1}
+/* instrukció-sávok: a „Fájl csatolása” és az „E-mailt kap” sor (a küldőgombbal) egy sorban; ha nem fér ki, a sor tördelődik (Ervin, 2026-12-01) */
+html body .pn-box .pn-new{display:flex;flex-wrap:wrap;align-items:flex-start;column-gap:14px}
+html body .pn-box .pn-new>.pn-rte{flex:1 0 100%;min-width:0}
+html body .pn-box .pn-new>.pn-att{flex:0 1 auto;max-width:100%;min-width:0}
+html body .pn-box .pn-new>.pn-new-row{flex:1 1 260px;min-width:0}
