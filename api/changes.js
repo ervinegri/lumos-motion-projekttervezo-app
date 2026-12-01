@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "dcd890b55a",
+"at": "2026-12-01T11:04:34Z",
+"msg": "Instrukciók: nézetváltáskor újratöltés (a szakember-nézet nem a korábbi nézet adatait mutatja); a vágó szakember-nézetben is látja a Visszajelzés a forgatásról dobozt"
+},
+{
 "id": "63e595019b",
 "at": "2026-12-01T10:33:15Z",
 "msg": "Instrukciók: formázó eszköztár (félkövér, dőlt, aláhúzott, listák, link), bekezdés-térköz; az e-mailben is formázva"
@@ -130,16 +135,6 @@ const ITEMS = [
 "id": "35bc28cdfe",
 "at": "2026-12-01T09:42:38+02:00",
 "msg": "Foglalt napok: egyből az Apps Scripthez (naptár), régi / alvó lapról késve érkező módosítás elutasítva, nincs újrajátszás, önellenőrzés a mentés után; teszt a napok hozzáadására / törlésére"
-},
-{
-"id": "db49cdcca5",
-"at": "2026-12-01T09:35:42+02:00",
-"msg": "Foglalt napok: nyitott lakatnál az idővonalon is koppintással jelölhetők (oszlop / napfejléc)"
-},
-{
-"id": "9039fbba9b",
-"at": "2026-12-01T07:35:18Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
