@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "616ec1d393",
+"at": "2026-12-01T19:51:30Z",
+"msg": "Értékelés kérése: egyetlen, helyben szerkeszthető levélnézet (címzett, tárgy a fejlécben), a redundáns bal oldali mezők nélkül"
+},
+{
 "id": "1ccf5f4646",
 "at": "2026-12-01T19:49:42Z",
 "msg": "Videótábla: az instrukció-sávok ismét külön sorban, teljes szélességben"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "ce2e0659fd",
 "at": "2026-12-01T11:39:57Z",
 "msg": "Értesítések: a Próba gomb kikerült (a csengő panelről és a beállításokból)"
-},
-{
-"id": "1448664eb9",
-"at": "2026-12-01T11:29:57Z",
-"msg": "Menüpontok: a kattintás nem vész el a háttérbeli újrarajzolás miatt (a felső menü csak változáskor rajzolódik újra, lenyomás közben a rajzolás vár)"
 }
 ];
 const allowed = require('./_auth.js');
