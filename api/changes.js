@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "677ee52f24",
+"at": "2026-12-01T08:09:21+01:00",
+"msg": "Naptár eszköztár: fix szélességű hónap-gombok – nézetváltáskor és hónapváltáskor semmi nem mozdul"
+},
+{
 "id": "cf706b8681",
 "at": "2026-12-01T08:07:34+01:00",
 "msg": "Foglalt: több napos bejegyzés törlésekor egyértelmű a megerősítés (az egész bejegyzés törlődik; egy nap kivétele a Napok mezőben)"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "b91c15d234",
 "at": "2026-11-30T21:46:07+01:00",
 "msg": "Elfoglalt: a Napszak mező kivéve"
-},
-{
-"id": "e2fae94ffb",
-"at": "2026-11-30T21:29:51+01:00",
-"msg": "„Nem ér rá” helyett mindenhol „elfoglalt”"
 }
 ];
 const allowed = require('./_auth.js');
