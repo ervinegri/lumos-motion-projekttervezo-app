@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "c18a41a2cc",
+"at": "2026-12-01T20:53:58Z",
+"msg": "Fizetések: Összesen (levonás előtt) → 🚨 Díjcsökkentések → Összesen levonásokkal; a cellák a levonás előtti díjat mutatják"
+},
+{
 "id": "2726640d0e",
 "at": "2026-12-01T20:53:42Z",
 "msg": "Értesítésre koppintás: a valódi ok – window.S mindig undefined volt (az S const), így az app sosem tudta, hogy betöltött"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "E-mailt kap lista: a ki nem pipált név csak halvány, nincs áthúzva"
 },
 {
-"id": "4adc4e0ea9",
-"at": "2026-12-01T19:54:08Z",
-"msg": "Vágói visszajelzés a forgatásról: lila sáv"
-},
-{
-"id": "958f8fc519",
-"at": "2026-12-01T19:53:02Z",
+"id": "a691052395",
+"at": "2026-12-01T19:54:24Z",
 "msg": "Változásnapló frissítése"
 }
 ];
