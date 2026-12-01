@@ -184,9 +184,9 @@ ACT['bd-move']=b=>bdMove(b.dataset.pid,b.dataset.vid,b.dataset.st);
    Belső jóváhagyás nélkül: a vágó „kész” jelzésére a videó rögtön az ügyfélhez megy. Ügyfél-jóváhagyás nélkül: az ügyfél véglegesként kapja meg (a videó jóváhagyott, az utolsó után a projekt Kész).
    Kiküldés előtt mindig rákérdezünk (pipa: „ez a végleges / kész változat”), hogy munkaverzió ne menjen ki véletlenül. */
 function vfBar(p){if(!p||p.status==='lemondva')return '';const F=vfOf(p),mgr=!ro()&&(isAdmin()||(S.me&&S.me.role==='editor')),on=F.ni||F.nc;   /* kompakt: a tábla fejlécének sarkában (⚙️ + kis jelzés), nem foglal külön sort */
-  const tip=(F.ni&&F.nc?'Belső és ügyfél-jóváhagyás nélkül':F.ni?'Belső jóváhagyás nélkül':'Ügyfél-jóváhagyás nélkül')+(mgr&&F.to?' · címzett: '+F.to:'');
-  if(!mgr)return F.ni?`<span class="vf-mini"><span class="vf-st" data-tip="${esc(F.nc?'A kész videót a „kész” jelzéseddel rögtön, véglegesként megkapja az ügyfél':'A kész videó belső ellenőrzés nélkül, rögtön az ügyfélhez megy jóváhagyásra')}">⚡ jóváhagyás nélkül</span></span>`:'';
-  return `<span class="vf-mini">${on?`<span class="vf-st" data-tip="${esc(tip)}">⚡ jóváhagyás nélkül</span>`:''}${p.status==='atadva'?'':`<button class="vf-gear" type="button" data-action="vf-gear" data-pid="${esc(p.id)}" aria-label="Átadás beállításai" data-tip="Átadás: belső / ügyfél-jóváhagyás nélkül">⚙️</button>`}</span>`;}
+  const lbl=F.ni&&F.nc?'belső és ügyfél-jóváhagyás nélkül':F.ni?'belső jóváhagyás nélkül':'ügyfél-jóváhagyás nélkül',tip=mgr&&F.to?'Címzett: '+F.to:'';
+  if(!mgr)return F.ni?`<span class="vf-mini"><span class="vf-st" data-tip="${esc(F.nc?'A kész videót a „kész” jelzéseddel rögtön, véglegesként megkapja az ügyfél':'A kész videó belső ellenőrzés nélkül, rögtön az ügyfélhez megy jóváhagyásra')}">⚡ ${F.nc?'belső és ügyfél-jóváhagyás nélkül':'belső jóváhagyás nélkül'}</span></span>`:'';
+  return `<span class="vf-mini">${on?`<span class="vf-st"${tip?` data-tip="${esc(tip)}"`:''}>⚡ ${lbl}</span>`:''}${p.status==='atadva'?'':`<button class="vf-gear" type="button" data-action="vf-gear" data-pid="${esc(p.id)}" aria-label="Átadás beállításai" data-tip="Átadás: belső / ügyfél-jóváhagyás nélkül">⚙️</button>`}</span>`;}
 /* ⚙️ menü (mint a szakember-kártyákon): a két kapcsoló és a címzett */
 function vfGearClose(){const m=document.getElementById('vfGearMenu');if(m)m.remove();}
 ACT['vf-gear']=b=>{const was=document.getElementById('vfGearMenu');vfGearClose();if(was&&was.dataset.pid===b.dataset.pid)return;const p=projById(b.dataset.pid);if(!p)return;const F=vfOf(p);
