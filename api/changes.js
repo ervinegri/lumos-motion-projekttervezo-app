@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "f0cf62064d",
+"at": "2026-12-01T08:15:17+01:00",
+"msg": "Foglalt-sáv: nincs helyi menü és nem szürkül kattintásra; lakat nyitva hosszú nyomással csoportos kijelölés érintésen"
+},
+{
 "id": "d00e6764c7",
 "at": "2026-12-01T08:12:11+01:00",
 "msg": "Naptár: a foglalt-sávra kattintva nem nyílik ablak"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "„Elfoglalt” helyett „Foglalt”; kuka minden bejegyzés végén a listában"
 },
 {
-"id": "bae508b56c",
-"at": "2026-11-30T21:48:35+01:00",
-"msg": "Elfoglalt: több szakasz egyetlen háttérhívásban mentődik (gyorsabb)"
-},
-{
-"id": "d548761334",
-"at": "2026-11-30T20:46:49Z",
+"id": "9b50ce64dd",
+"at": "2026-11-30T20:48:45Z",
 "msg": "Változásnapló frissítése"
 }
 ];
