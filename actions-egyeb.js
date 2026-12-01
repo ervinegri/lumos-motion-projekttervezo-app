@@ -668,9 +668,15 @@ function busyFlush(){clearTimeout(BUSY_T);BUSY_T=null;const add=[...BUSY_Q.add],
 let BUSY_PEND=0;window.addEventListener('beforeunload',e=>{if(BUSY_PEND>0||BUSY_T){try{busyFlush();}catch(_){}e.preventDefault();e.returnValue='';}});
 ACT['cal-busy-mode']=()=>{if(!ro()){if(typeof timeoffListModal==='function')timeoffListModal();return;}if(S.me&&S.me.viewAs&&!S.me.viewAs.crewId)return;
   if(S.cal.busyOn){S.cal.busyOn=false;const pend=!!BUSY_T;busyFlush();render(true);toast(pend||BUSY_PEND?'🔒 Lezárva – mentés…':'🔒 Lezárva');return;}
-  if(S.cal.mode==='ido')S.cal.mode='honap';S.cal.busyOn=true;render(true);toast('🔓 Koppints a napokra: foglalt / szabad. A 🔓 gombbal zárod le.');};
-document.addEventListener('click',e=>{if(!S.cal||!S.cal.busyOn||S.tab!=='naptar')return;if(Date.now()-(window.BUSY_SKIP||0)<500)return;const d=e.target.closest&&e.target.closest('.cal-grid .cal-day[data-day]');if(!d)return;
-  e.preventDefault();e.stopImmediatePropagation();const day=d.dataset.day;if(day<todayISO()){toast('Múltbeli nap nem jelölhető.',true);return;}
+  S.cal.busyOn=true;render(true);toast('🔓 Koppints a napokra: foglalt / szabad. A 🔓 gombbal zárod le.');};
+/* melyik napra koppintott: havi rácson a cella, idővonalon az oszlop (sáv, üres sor vagy a nap fejléce) – 2026-12-01 */
+function busyDayAt(e){const t=e.target;if(!t||!t.closest)return '';const c=t.closest('.cal-grid .cal-day[data-day]');if(c)return c.dataset.day;
+  const tr=t.closest('.tl-track[data-first]')||(t.closest('.tl-row')&&t.closest('.tl-row').querySelector('.tl-track[data-first]'));
+  if(tr&&!t.closest('.tl-lbl')){const r=tr.getBoundingClientRect(),n=Number(tr.dataset.n)||0;if(!n||e.clientX<r.left||e.clientX>r.right)return '';return addDays(tr.dataset.first,Math.min(n-1,Math.floor((e.clientX-r.left)/r.width*n)));}
+  const h=t.closest('.tl-d');if(h&&h.parentElement){const ft=document.querySelector('.tl-track[data-first]');if(!ft)return '';const i=[...h.parentElement.children].filter(x=>x.classList.contains('tl-d')).indexOf(h);return i>=0?addDays(ft.dataset.first,i):'';}
+  return '';}
+document.addEventListener('click',e=>{if(!S.cal||!S.cal.busyOn||S.tab!=='naptar')return;if(Date.now()-(window.BUSY_SKIP||0)<500)return;const day=busyDayAt(e);if(!day)return;
+  e.preventDefault();e.stopImmediatePropagation();if(day<todayISO()){toast('Múltbeli nap nem jelölhető.',true);return;}
   if(busyOwnOn(day).length){busyLocalDel(day);if(BUSY_Q.add.has(day))BUSY_Q.add.delete(day);else BUSY_Q.del.add(day);}
   else if(busySiteOn(day)){toast('Erre a napra helyszíni munkára vagy beosztva ('+busySiteOn(day)+') – nem jelölhető foglaltnak. Ha mégsem tudsz menni, szólj a projektvezetőnek.',true);return;}
   else{S.timeoff=(S.timeoff||[]).concat([{id:'tmp-'+day,crewId:busyMe(),crewName:'',from:day,to:day,half:'',kind:'egyeb',note:''}]);if(BUSY_Q.del.has(day))BUSY_Q.del.delete(day);else BUSY_Q.add.add(day);}

@@ -4589,3 +4589,6 @@ html body .tl-track .tl-bar.has-off.cut-done{background-image:var(--offimg)!impo
 html body .tl-bar.has-off:not(.cut-done)::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background-image:var(--offimg);background-size:var(--offsz);background-position:var(--offpos);background-repeat:no-repeat;z-index:2}
 /* havi nézet: foglalt napon a projektek piros kerettel (2026-12-01) */
 html body .cal-grid .cal-day.off-day .cal-chip:not(.o){box-shadow:inset 0 0 0 2px #d92d20,0 0 0 1px rgba(217,45,32,.35)!important}
+/* lakat nyitva az idővonalon: a sorok és a napfejlécek koppinthatók (2026-12-01) */
+html body .page:has(.cal-off-btn.on) .tl-track,html body .page:has(.cal-off-btn.on) .tl-track *,html body .page:has(.cal-off-btn.on) .tl-d{cursor:cell!important}
+html body .page:has(.cal-off-btn.on) .tl-wrap{outline:2px dashed #e5534b;outline-offset:-2px}
