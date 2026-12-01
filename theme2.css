@@ -1718,7 +1718,7 @@ html body #mform .bd-modal>.bl>.bl-row:not(.bl-head){flex:1 1 auto;min-height:0}
 html body #mform .bd-modal .bl-cell{overflow:auto}
 html body #mform:has(.bd-modal) .mfoot{padding-top:0!important;margin-top:0}
 html body #mform:has(.bd-modal) .mfoot .btn{padding-block:8px}}
-@media (orientation:landscape) and (max-height:560px){html body #modalRoot #mform:has(.mhead .pn-box[open]){overflow:auto}html body #mform:has(.mhead .pn-box[open]) .bd-modal{min-height:230px}}
+@media (orientation:landscape) and (max-height:560px){html body #modalRoot #mform:has(>.pn-box[open]){overflow:auto}html body #mform:has(>.pn-box[open]) .bd-modal{min-height:230px}}
 /* telefon: a videó ablak alsó gombjai beférnek (nem tolják oldalra az oldalt), a hozzászólások szövege kisebb */
 @media (max-width:700px),(orientation:landscape) and (max-height:560px){
 html body #modalRoot #mform.m-video{overflow-x:hidden!important}
