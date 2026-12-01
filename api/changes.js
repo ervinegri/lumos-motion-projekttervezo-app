@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "1448664eb9",
+"at": "2026-12-01T11:29:57Z",
+"msg": "Menüpontok: a kattintás nem vész el a háttérbeli újrarajzolás miatt (a felső menü csak változáskor rajzolódik újra, lenyomás közben a rajzolás vár)"
+},
+{
 "id": "9eb75b3373",
 "at": "2026-12-01T11:24:01Z",
 "msg": "Stáb-instrukciók: a projekt vágója is látja, hozzászólhat, e-mailt kaphat; a csatolmányokhoz utólag is megkapja a Drive-jogot"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "26a913a620",
 "at": "2026-12-01T08:05:23Z",
 "msg": "Foglalt napok: nyitott lakatnál a húzás (idővonal lapozása) nem jelöl ki napot, csak a helyben maradó kattintás"
-},
-{
-"id": "48d9828c24",
-"at": "2026-12-01T08:03:48Z",
-"msg": "Idővonal: a foglalt napok oszlopa egyetlen folytonos satírozott réteg (cellánként / sávonként újrainduló minták helyett)"
 }
 ];
 const allowed = require('./_auth.js');
