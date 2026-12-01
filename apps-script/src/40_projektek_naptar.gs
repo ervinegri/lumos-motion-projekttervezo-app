@@ -1107,7 +1107,7 @@ function rolesOfCid_(lead, asg, cid) { const r = (lead === cid ? ['Projektvezet�
 /** A kiküldött meghívó és az előnézet közös, azonos e-mail-sablonja. */
 function crewInviteMessage_(p, c, cid, asg, dueInput, ev) {
   const em = String(c.email || '').trim().toLowerCase(), pid = p.id;
-    const first = huFirst_(c.name) || c.name, rl = [p.lead === cid ? 'Projektvezető' : ''].concat((asg).filter(x => x.crewId === cid).map(x => x.role)).filter(Boolean).filter((x, i, l) => l.indexOf(x) === i);
+    const first = nick_(c.name, c.email) || c.name, rl = [p.lead === cid ? 'Projektvezető' : ''].concat((asg).filter(x => x.crewId === cid).map(x => x.role)).filter(Boolean).filter((x, i, l) => l.indexOf(x) === i);
     const post = postOnly_(Object.assign({}, p, { crew: asg }), cid);   // csak vágó (utómunka): nincs helyszín és időpont
     const asTxt = rl.length ? ', mint ' + rl.map(x => x.toLowerCase()).join(' és ') : '';
     const huD = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d || '')); if (!m) return ''; const dt = new Date(+m[1], +m[2] - 1, +m[3]); return ['jan.', 'febr.', 'márc.', 'ápr.', 'máj.', 'jún.', 'júl.', 'aug.', 'szept.', 'okt.', 'nov.', 'dec.'][+m[2] - 1] + ' ' + (+m[3]) + '., ' + ['vasárnap', 'hétfő', 'kedd', 'szerda', 'csütörtök', 'péntek', 'szombat'][dt.getDay()]; };   // pl. nov. 27., péntek
@@ -1282,7 +1282,7 @@ function invitesSync_(projects, onlyCid) {
         Object.keys(upd).forEach(k => { if (iv[k] && iv[k].st === 'invited' && iv[k].calSt !== upd[k]) { iv[k].calSt = upd[k]; sent.push([k, upd[k], iv[k]]); } });
         q.invites = JSON.stringify(iv); putRow_('projects', sh, q, r); p.invites = q.invites; changed = true; });
       sent.forEach(([k, r0, iv]) => { try { const cr = readAll_('crew').find(x => x.id === k) || {}, who = cr.name || 'A munkatárs', url = appUrl_() + '#inv=' + encodeURIComponent(p.id), yes = r0 === 'accepted';
-        if (yes && /@/.test(crewEm[k] || '')) gmailSend_(crewEm[k], 'Fogadd el a meghívást az appban: ' + p.name, 'Kedves ' + (huFirst_(cr.name) || '') + '!\n\nA Google Naptárban jelezted, hogy ott leszel – köszönjük! A meghívást a Projekttervezőben kell elfogadnod.\n\nElfogadás: ' + url, { htmlBody: mailCard_(huFirst_(cr.name) || '', 'A Google Naptárban jelezted, hogy ott leszel – köszönjük!', 'A meghívást a Projekttervezőben kell elfogadnod.', url, 'Elfogadom az appban'), name: 'Lumos Motion Projekttervező' }, 'assign');
+        if (yes && /@/.test(crewEm[k] || '')) gmailSend_(crewEm[k], 'Fogadd el a meghívást az appban: ' + p.name, 'Kedves ' + (nick_(cr.name, cr.email) || '') + '!\n\nA Google Naptárban jelezted, hogy ott leszel – köszönjük! A meghívást a Projekttervezőben kell elfogadnod.\n\nElfogadás: ' + url, { htmlBody: mailCard_(nick_(cr.name, cr.email) || '', 'A Google Naptárban jelezted, hogy ott leszel – köszönjük!', 'A meghívást a Projekttervezőben kell elfogadnod.', url, 'Elfogadom az appban'), name: 'Lumos Motion Projekttervező' }, 'assign');
         const to = iv.bye || ((loadUsers_().find(x => x.name === iv.by) || {}).email || '');
         if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) gmailSend_(to, (yes ? '📅 ' : '📅❌ ') + who + ' a naptárban ' + (yes ? '„Igen”-t' : '„Nem”-et') + ' jelzett · ' + p.name, 'A Projekttervezőben még nem válaszolt' + (yes ? ' (emlékeztetőt kapott, hogy ott fogadja el).' : '. A meghívás még válaszra vár – érdemes rákérdezni.') + '\n\n' + appUrl_() + '#p=' + p.id, { name: 'Lumos Motion Projekttervező' });
       } catch (e) { Logger.log('Naptárválasz-jelzés hiba: ' + e); } });
@@ -1351,7 +1351,7 @@ function crewPosNotify_(u, a) {
     const inv = parseInvites_(p.invites); if (!inv[cid]) return;
     if (all) inv[cid] = Object.assign(inv[cid], { st: 'no', via: 'levéve', ans: now_() }); else inv[cid].roles = kept;
     p.invites = JSON.stringify(inv); putRow_('projects', sh, p, r); dataBump_(); dbFlush_(); });
-  const c = readAll_('crew').find(x => x.id === cid) || {}, em = String(c.email || '').trim().toLowerCase(), first = huFirst_(c.name) || c.name || '';
+  const c = readAll_('crew').find(x => x.id === cid) || {}, em = String(c.email || '').trim().toLowerCase(), first = nick_(c.name, c.email) || c.name || '';
   const art = w => /^[aáeéiíoóöőuúüű]/i.test(String(w || '')) ? 'az' : 'a', lc = l => l.map(x => x.toLowerCase()).join(' és ');
   const line = all ? 'Mégsem lesz szükség a közreműködésedre ezen a projekten.' + (fee ? ' A keretszerződés 2.7. pontja szerint a díjad 50%-át (' + fee.toLocaleString('hu-HU') + ' Ft) kifizetjük.' : '')
     : 'Módosult a beosztásod: ' + art(lc(removed)) + ' ' + lc(removed) + ' szerepkör lekerült, ' + art(lc(kept)) + ' ' + lc(kept) + ' marad.';
@@ -1379,7 +1379,7 @@ function preHuDate_(d) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || '
 function preHuTime_(t) { const d = t instanceof Date ? t : new Date(t); if (isNaN(d)) return ''; return preHuDate_(Utilities.formatDate(d, SHEET_TZ, 'yyyy-MM-dd')) + ' ' + Utilities.formatDate(d, SHEET_TZ, 'HH:mm'); }
 /** Az előfoglaló levél (előnézet és kiküldés közös sablonja) – tömör: a szabályok a keretszerződés 2.8. pontjában vannak. */
 function crewPreMessage_(p, c, cid, asg) {
-  const em = String(c.email || '').trim().toLowerCase(), first = huFirst_(c.name) || c.name;
+  const em = String(c.email || '').trim().toLowerCase(), first = nick_(c.name, c.email) || c.name;
   const rl = rolesOfCid_(p.lead, asg, cid), asTxt = rl.length ? ', mint ' + rl.map(x => x.toLowerCase()).join(' és ') : '';
   const when = preHuDate_(p.date) + (p.endDate && p.endDate !== p.date ? ' – ' + preHuDate_(p.endDate) : ''), pd = preDue_(p);
   const dlD = (() => { let t = new Date(Date.now() + 48 * 3600 * 1000); if (Utilities.formatDate(t, SHEET_TZ, 'u') === '7') t = new Date(t.getTime() + 24 * 3600 * 1000); return Utilities.parseDate(Utilities.formatDate(t, SHEET_TZ, 'yyyy-MM-dd') + ' 18:00', SHEET_TZ, 'yyyy-MM-dd HH:mm'); })();
@@ -1415,7 +1415,7 @@ function preEnd_(pid, cid, why, byName) {
     if (!iv || !iv.pre || iv.st === 'no') { iv = null; return; }
     inv[cid] = Object.assign(iv, { st: 'no', via: why === 'rel' ? 'elengedve' : 'pre-' + why, ans: now_() }); p.invites = JSON.stringify(inv); p.updatedAt = now_(); p.updatedBy = byName || 'Rendszer'; putRow_('projects', sh, p, r); dataBump_(); dbFlush_(); });
   if (!iv) return null; const wasYes = !!iv.ans;
-  try { const cr = readAll_('crew').find(x => x.id === cid) || {}, em = String(cr.email || '').trim().toLowerCase(), first = huFirst_(cr.name) || '';
+  try { const cr = readAll_('crew').find(x => x.id === cid) || {}, em = String(cr.email || '').trim().toLowerCase(), first = nick_(cr.name, cr.email) || '';
     if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { const line = why === 'off' ? 'A jelzésedre ' + PRE_OFFER_H_ + ' órán belül nem tudtunk véglegesíteni, ezért az előfoglalás megszűnt – nyugodtan elfogadhatod a másik ajánlatot.' : 'Az előfoglalás megszűnt – a(z) ' + preHuDate_(p.date) + (p.endDate && p.endDate !== p.date ? ' – ' + preHuDate_(p.endDate) : '') + ' napot már nem kell szabadon tartanod.';
       gmailSend_(em, 'Előfoglalás megszűnt: ' + p.name, 'Kedves ' + first + '!\n\n' + line + '\n\nKöszönjük, hogy számíthattunk rád!', { htmlBody: mailCard_(first, escapeHtml_(line), 'Köszönjük, hogy számíthattunk rád!', appUrl_(), 'Projekttervező'), name: 'Lumos Motion Projekttervező' }, 'assign'); } } catch (e) { Logger.log('Előfoglalás-megszűnés levél hiba: ' + e); }
   if (why !== 'rel') { try { const cr = readAll_('crew').find(x => x.id === cid) || {}, to = preStaffTo_(iv); if (to.length) gmailSend_(to.join(','), '⌛ Előfoglalás megszűnt · ' + (cr.name || '') + ' · ' + p.name, 'Az előfoglalás megszűnt (' + (why === 'off' ? 'más ajánlatot kapott, és ' + PRE_OFFER_H_ + ' órán belül nem döntöttetek' : 'a ' + PRE_DAYS_ + ' napos véglegesítési határidő lejárt') + ').\n\n' + appUrl_() + '#p=' + pid, { name: 'Lumos Motion Projekttervező' }); } catch (e) {} }

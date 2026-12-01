@@ -151,6 +151,11 @@ const CONDITION_LABELS = { ok: 'Üzemképes', javitas: 'Javításra vár', szerv
 const STATUS_LABELS = { egyeztetes: 'Egyeztetés', tervezes: 'Tervezés', helyszin: 'Helyszíni munka', utomunka: 'Utómunka', leadva: 'Videók leadva', jovahagyas: 'Jóváhagyásra vár', atadva: 'Kész', lemondva: 'Lemondva' };
 const ID_RE = /^[A-Za-z0-9-]{8,64}$/;
 /** Megszólítás: a (magyar sorrendű) név első keresztneve – „Gál Norbert Sándor” → Norbert, „Dr. Kiss Anna” → Anna. */
+/* megszólítás / feladónév a levelekben: a szakember beceneve (pl. Nándi, Nóri), ha van; különben a keresztnév (Ervin, 2026-12-01) */
+function nick_(name, email) {
+  try { const em = String(email || '').trim().toLowerCase(), nm = String(name || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    if (em || nm) { const c = readAll_('crew').find(x => String(x.nick || '').trim() && ((em && String(x.email || '').toLowerCase().split(/[,;\s]+/).indexOf(em) >= 0) || (nm && String(x.name || '').replace(/\s+/g, ' ').trim().toLowerCase() === nm))); if (c) return String(c.nick).trim(); } } catch (e) {}
+  return huFirst_(name) || String(name || ''); }
 function huFirst_(n) { const w = String(n || '').replace(/\([^)]*\)/g, ' ').split(',')[0].trim().split(/\s+/).filter(x => x && !/^(dr|prof|ifj|id|özv|med|habil)\.?$/i.test(x)); return w.length > 1 ? w[1] : w[0] || ''; }
 
 /* ===================== WEBALKALMAZÁS ===================== */
