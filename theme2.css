@@ -3913,6 +3913,13 @@ html body #modalRoot .mbox-deal .mhead .btn{min-height:34px!important;height:aut
 @keyframes rqFrame{0%,100%{background-position:0 0,0% 50%}50%{background-position:0 0,100% 50%}}
 @keyframes rqSpark{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}15%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1) rotate(var(--r))}}
 @media (prefers-reduced-motion:reduce){.rq-card,.rq-stars span{animation:none!important}.rq-spark{display:none}}
+/* fekvő telefon / alacsony képernyő: a szöveg balra, a QR-kód jobbra – görgetés nélkül, teljes egészében látszik */
+@media (orientation:landscape) and (max-height:640px){
+  .rq-ov{align-items:center;padding:max(10px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+  .rq-card{display:grid;grid-template-columns:auto auto;grid-template-rows:1fr auto auto auto auto 1fr;column-gap:clamp(20px,4vw,44px);align-items:center;align-content:center;width:auto;max-width:calc(100vw - 32px);padding:clamp(14px,4svh,28px) clamp(20px,4vw,36px)}
+  .rq-card>:not(.rq-qr){grid-column:1}.rq-logo{grid-row:2}.rq-stars{grid-row:3}.rq-t{grid-row:4}.rq-s{grid-row:5}.rq-logo{height:clamp(30px,9svh,54px);margin-bottom:clamp(4px,2svh,14px)}.rq-stars{font-size:clamp(22px,7svh,34px);margin-bottom:clamp(4px,2svh,12px)}.rq-t{font-size:clamp(18px,5.5svh,24px)}.rq-s{margin:0}
+  .rq-qr{grid-column:2;grid-row:1/span 6;width:calc(100svh - 20px - 2*clamp(14px,4svh,28px) - 12px - 40px);max-width:300px;min-width:150px}
+}
 .rq-t{font-size:24px;font-weight:800;margin:0 0 6px;color:#243347;letter-spacing:-.01em}
 .rq-s{font-size:14.5px;line-height:1.5;color:#4a5566;margin:0 0 18px}
 .rq-qr{background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,#a8e063,#2fbf71 50%,#128c5a) border-box;border:5px solid transparent;border-radius:20px;padding:12px;margin:0 auto;width:min(280px,70vw);box-shadow:0 8px 22px rgba(18,140,90,.2)}
