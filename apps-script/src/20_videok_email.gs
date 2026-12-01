@@ -1218,9 +1218,12 @@ function internalFrom_(opts, own) {
     const actor = String(opts.__actor || '').trim().toLowerCase();
     let me = ''; try { me = String(Session.getEffectiveUser().getEmail() || '').toLowerCase(); } catch (e) {}
     if (actor && own && actor !== me && actor.split('@')[1] === own) return;   // más saját céges címmel (pl. Dávid): arról megy; a telepítő (Ervin) belső levelei is az info@-ról
-    const al = GmailApp.getAliases().map(x => String(x).toLowerCase());
-    if (al.indexOf(MAIL_INTERNAL) < 0) return;   // még nincs beállítva: marad a megszokott feladó
-    opts.from = MAIL_INTERNAL; delete opts.__dwd;
+    const al = GmailApp.getAliases().map(x => String(x).toLowerCase()), isAl = al.indexOf(MAIL_INTERNAL) >= 0;
+    let dwdOk = false; try { dwdOk = dwdOn_() && !CacheService.getScriptCache().get('dwdfail:' + MAIL_INTERNAL); } catch (e) {}
+    if (!isAl && !dwdOk) return;   // se álnév, se megbízás: marad a megszokott feladó
+    /* álnév nélkül is mehet az info@ postafiókjából (megbízással). Ha a telepítő Gmailjében az info@ „Küldés másként” cím, a Gmail a neki
+       (a telepítőnek) címzett info@-s leveleket „Elküldött”-nek is jelöli – ezért az álnév elhagyható (Ervin, 2026-12-01) */
+    delete opts.__dwd; if (isAl) opts.from = MAIL_INTERNAL; else delete opts.from;
     /* ha be van állítva a domainszintű megbízás, egyenesen az info@ postafiókjából megy – így az info@ Elküldött mappájában is ott van;
        ha az info@ nem önálló postafiók (pl. csoport) vagy hibázik, a fenti „Küldés másként” úton megy (a hibát 6 órára megjegyezzük) */
     try { if (dwdOn_() && !CacheService.getScriptCache().get('dwdfail:' + MAIL_INTERNAL)) opts.__dwd = MAIL_INTERNAL; } catch (e) {}
@@ -1373,7 +1376,7 @@ function dwdSend_(from, to, subject, text, opts) {
   return true;
 }
 /** Beállítások: állapot / kulcs mentése / teszt (csak az ügyvezető). A kulcsot soha nem adjuk vissza. */
-function intMailOn_() { try { return GmailApp.getAliases().map(x => String(x).toLowerCase()).indexOf(MAIL_INTERNAL) >= 0; } catch (e) { return false; } }
+function intMailOn_() { try { if (GmailApp.getAliases().map(x => String(x).toLowerCase()).indexOf(MAIL_INTERNAL) >= 0) return true; } catch (e) {} try { return dwdOn_() && intDwdCheck_(dwdKey_()).ok; } catch (e) { return false; } }
 function dwdStatus_() { const k = dwdKey_(); return { on: !!k, clientEmail: k ? k.client_email : '', clientId: k ? String(k.client_id || '') : '', scope: DWD_SCOPE, intMail: MAIL_INTERNAL, intOn: intMailOn_(), intDwd: intDwdCheck_(k), lastErr: (function () { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('DWD_LASTERR') || 'null'); } catch (e) { return null; } })() }; }
 /* az info@ saját postafiókja elérhető-e megbízással (különben a belső levelek álnévként a telepítő fiókjából mennek, és az ő Elküldött mappájában is látszanak) */
 function intDwdCheck_(k) { if (!k) return { ok: false, err: 'Nincs beállítva szolgáltatásfiók.' };
