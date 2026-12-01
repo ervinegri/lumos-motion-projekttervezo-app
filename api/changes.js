@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d93521a349",
+"at": "2026-12-01T20:39:42Z",
+"msg": "Díjösszesítő: a bennhagyott egyenleg a Kifizetendő összesen alá került (levélben és szövegben is)"
+},
+{
 "id": "7b288684e0",
 "at": "2026-12-01T20:37:04Z",
 "msg": "Díjösszesítő: a levonások tételesen (megjegyzéssel / projekttel), Esc a szerkeszthető levélből is bezár"
@@ -130,16 +135,6 @@ const ITEMS = [
 "id": "d1b314c9fb",
 "at": "2026-12-01T19:43:40Z",
 "msg": "Instrukciók: a hozzászólás mezője vékony, egysoros (gépeléskor nő)"
-},
-{
-"id": "211b37dbcb",
-"at": "2026-12-01T19:41:05Z",
-"msg": "Vágói visszajelzés a forgatásról: csak a nyersanyag feltöltése után írható (addig szürke, zárolt sáv)"
-},
-{
-"id": "46c820554a",
-"at": "2026-12-01T19:38:23Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
