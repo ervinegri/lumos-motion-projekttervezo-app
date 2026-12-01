@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "7bf47512f8",
+"at": "2026-12-01T20:18:04Z",
+"msg": "Díjcsökkentés ablak: esetlista, bizonyíték, másolat-pipa és levélcímke törölve – kategória + a szerkeszthető levél marad"
+},
+{
 "id": "df74c09aa5",
 "at": "2026-12-01T20:13:46Z",
 "msg": "Díjcsökkentés ablak: levélnézet formázható indoklással, felesleges feliratok nélkül"
@@ -137,14 +142,9 @@ const ITEMS = [
 "msg": "Jóváhagyás nélküli átadás: a kapcsolók egy ⚙️ menüben (mint a szakember-kártyákon), bekapcsolva csak az állapot látszik"
 },
 {
-"id": "4b8d2e98ca",
-"at": "2026-12-01T19:12:57Z",
-"msg": "Jóváhagyás nélküli átadás: a kihagyott jóváhagyás oszlopa eltűnik a tábláról, a címzett kérdés nélkül a kapcsolattartó"
-},
-{
-"id": "f3a5f2445e",
-"at": "2026-12-01T19:08:50Z",
-"msg": "Jóváhagyás nélküli átadás: a címzett-ablak gombja alapból kipipált címzettnél is kattintható"
+"id": "245fb9e596",
+"at": "2026-12-01T19:13:10Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
