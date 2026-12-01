@@ -140,9 +140,10 @@ function videoComment_(u, a) {
   let p, v, dup = false;
   withLock_(() => { const sh = sheetFor_('projects'), row = findRow_(sh, pid); if (!row) throw new Error('A projekt nem található.');
     p = readRow_('projects', sh, row); const vids = parseVideos_(p.videos); v = vids.find(x => x.id === vid); if (!v) throw new Error('A videó nem található.');
-    const isRep = /^⤷\{/.test(t);   // válasz egy meglévő hozzászólásra: minden állapotban mehet (beszélgetés)
+    const isRep = /^⤷\{/.test(t);   // ask: vezető kérdése/üzenete belső ellenőrzésben, állapotváltás nélkül (Ervin, 2026-12-01)
+    // válasz egy meglévő hozzászólásra: minden állapotban mehet (beszélgetés)
     if (appr && v.st !== 'leadva' && v.st !== 'jovahagyva') throw new Error('A jóváhagyási megjegyzés csak jóváhagyott videóhoz küldhető.');
-    if (!appr && v.st === 'ellen') throw new Error('Belső ellenőrzésben nincs külön hozzászólás: írd be az észrevételeket, és ✏️ Módosítás kérése (vagy ✅ Jóváhagyás).');
+    if (!appr && !(a.ask === true && mgr) && v.st === 'ellen') throw new Error('Belső ellenőrzésben nincs külön hozzászólás: írd be az észrevételeket, és ✏️ Módosítás kérése (vagy ✅ Jóváhagyás).');
     if (!isRep && !appr && v.st === 'leadva') throw new Error('Az ügyfél jóváhagyására váró videóhoz nem lehet hozzászólni.');
     if (!isRep && !mgr && v.st !== 'vagas') throw new Error('A videó már le van adva – most nem lehet hozzászólni.');
     /* ugyanaz a hozzászólás kétszer (duplán kattintott küldés, visszatöltött szöveg újraküldése): 15 percen belül nem kerül be újra, e-mail sem megy */
