@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "34318a3889",
+"at": "2026-12-01T19:03:29Z",
+"msg": "Jóváhagyás nélküli átadás: projektenként belső és/vagy ügyfél-jóváhagyás nélkül, a kész videó automatikusan az ügyfélhez (kiküldés előtt megerősítés)"
+},
+{
 "id": "0960eaeeb2",
 "at": "2026-12-01T18:05:01Z",
 "msg": "Szerződve szakasz a lehetőség ablakában és az előfoglalás sávján"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "3e2459d5d8",
 "at": "2026-12-01T08:28:33Z",
 "msg": "Barátságosabb szavak: Átnézésre küldés, Ki nézze át?, Küldés átnézésre; e-mail: „átnézésre küldte”, tárgy „Átnézésre vár”"
-},
-{
-"id": "199be18b62",
-"at": "2026-12-01T08:27:34Z",
-"msg": "Belső ellenőrzésre küldés: X / Vissza / Esc után vissza a videóhoz, a videótábla a háttérben marad; küldés után a táblára"
 }
 ];
 const allowed = require('./_auth.js');
