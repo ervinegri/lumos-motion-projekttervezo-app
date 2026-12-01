@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b79826cb24",
+"at": "2026-12-01T08:51:05Z",
+"msg": "Közvetlen pCloud-feltöltés a videóablakból: a vágó behúzza a videót, az app feltölti a céges pCloudra, elnevezi és beírja a linket (#7)"
+},
+{
 "id": "3e2459d5d8",
 "at": "2026-12-01T08:28:33Z",
 "msg": "Barátságosabb szavak: Átnézésre küldés, Ki nézze át?, Küldés átnézésre; e-mail: „átnézésre küldte”, tárgy „Átnézésre vár”"
@@ -137,14 +142,9 @@ const ITEMS = [
 "msg": "Idővonal: a foglalt napon az egész oszlop piros csíkos (a projektsávok fölött is)"
 },
 {
-"id": "3a8e524ebc",
-"at": "2026-12-01T09:27:36+02:00",
-"msg": "Foglalt napok: helyszíni beosztás napjára nem jelölhető foglaltság (felületen és a háttérben is)"
-},
-{
-"id": "02a910aea4",
-"at": "2026-12-01T09:25:19+02:00",
-"msg": "Naptár: a foglalt napok az Utómunka szűrőnél is látszanak (eddig ott a lakat nyitva sem jelezte a kijelölést)"
+"id": "63c27281b2",
+"at": "2026-12-01T07:27:47Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
