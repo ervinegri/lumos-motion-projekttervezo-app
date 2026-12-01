@@ -4598,3 +4598,7 @@ html body .tl-d.off{color:#d92d20!important;font-weight:700}
 html body .tl-d.off small{color:#d92d20!important}
 /* idővonal: a foglalt napok oszlopa egyetlen folytonos satírozott réteg a fejléctől az aljáig, a sávok fölött (2026-12-01) */
 html body .tl-offcol{position:absolute;top:0;bottom:0;z-index:3;pointer-events:none;left:calc(var(--lw) + (100% - var(--lw)) * (var(--i) - 1) / var(--n));width:calc((100% - var(--lw)) * var(--w) / var(--n));background:repeating-linear-gradient(135deg,rgba(217,45,32,.42) 0 2px,rgba(217,45,32,.06) 2px 9px)}
+
+/* videóablak link nélkül: nagyobb hozzászólás-mező (Ervin, 2026-12-01) */
+html body #mform:not(.m-video) .vv-cm-new .rte{min-height:180px!important;max-height:50vh!important}
+html body #mform:not(.m-video) #m-vvCm{min-height:180px}
