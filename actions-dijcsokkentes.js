@@ -42,7 +42,7 @@ function penTplLines(){const k=$('m-penKind'),p=projById(PEN_CTX.pid);if(!k||!p)
   return {intro:`A(z) „${p.name}” projekten (${penHuDate(p.date)||p.date||''}) a megbízási szerződés minőségi mellékletének ${K.ref||''} pontja alapján díjcsökkentés történt.`,
     cat:'Kategória: '+(K.label||'')+(dmg?'':` (${pc}%${day?', a '+penHuDate(day)+' napi díjból':''})`),amt:dmg?'Kártérítés összege: '+ft(amt):'Levont összeg: '+ft(amt)};}
 function penTplText(T){const c=crewById(PEN_CTX.cid),p=projById(PEN_CTX.pid);
-  return [`Kedves ${c?huFirst(c.name)||c.name:'…'}!`,'',T.intro,'',T.cat,T.amt,'','Indoklás:','','','Ha nem értesz egyet, a projekt oldalán a „Kifogásolom” gombbal írásban jelezheted: '+location.origin+location.pathname+'#p='+projSlug(p),'','Üdvözlettel:'].join('\n');}
+  return [`Kedves ${c?huFirst(c.name)||c.name:'…'}!`,'',T.intro,'',T.cat,T.amt,'','Indoklás:','','','Ha nem értesz egyet, a projekt oldalán a „Kifogásolom” gombbal írásban jelezheted: '+location.origin+location.pathname+'#p='+projSlug(p)].join('\n');}   /* az elköszönés az aláírásban van */
 function penMail(){const t=$('m-penMail');if(!t)return;const N=penTplLines();if(!N)return;const O=PEN_CTX.tpl;PEN_CTX.tpl=N;if(!O)return;
   let v=t.value,ch=false;['intro','cat','amt'].forEach(k=>{if(O[k]!==N[k]&&v.includes(O[k])){v=v.replace(O[k],N[k]);ch=true;}});
   if(ch){t.value=v;t.dispatchEvent(new Event('input',{bubbles:true}));}}
@@ -50,8 +50,8 @@ function penMail(){const t=$('m-penMail');if(!t)return;const N=penTplLines();if(
 function penReasonOf(m){m=String(m||'');const L=m.split('\n'),i=L.findIndex(l=>/^\W*Indoklás:/i.test(penPlain(l)));
   if(i<0)return m.trim();const first=L[i].replace(/^.*?Indoklás:\s*(\*\*|_|\[\/[a-z]+\])*/i,'');const j=L.findIndex((l,k)=>k>i&&/Ha nem értesz egyet/i.test(l));
   return [first].concat(L.slice(i+1,j<0?L.length:j)).join('\n').trim();}
-function penSigShow(){const el=$('m-penSig');if(!el)return;el.innerHTML=S._mySig||'Lumos Motion';
-  if(S._mySig==null)call('mySignature').then(r=>{S._mySig=(r&&r.html)||'';}).catch(()=>{S._mySig='';}).then(()=>{const e2=$('m-penSig');if(e2)e2.innerHTML=S._mySig||'Lumos Motion';});}
+function penSigShow(){const el=$('m-penSig');if(!el)return;el.innerHTML=S._mySig||'Üdvözlettel:<br>Lumos Motion';
+  if(S._mySig==null)call('mySignature').then(r=>{S._mySig=(r&&r.html)||'';}).catch(()=>{S._mySig='';}).then(()=>{const e2=$('m-penSig');if(e2)e2.innerHTML=S._mySig||'Üdvözlettel:<br>Lumos Motion';});}
 document.addEventListener('input',e=>{if(e.target.id==='m-penAmt')penMail();});
 document.addEventListener('change',e=>{if(e.target.id==='m-penKind'){penCalc();}else if(e.target.id==='m-penPct'||e.target.id==='m-penDay')penCalc();});
 function penObjectModal(pid,id){

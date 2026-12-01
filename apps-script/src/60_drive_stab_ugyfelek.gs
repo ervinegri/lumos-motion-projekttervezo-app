@@ -285,9 +285,9 @@ function penMailCrew_(u, p, x) {
     const c = readAll_('crew').find(r => r.id === x.crewId); if (!c || !c.email) return false;
     const cc = penCopyList_(u, x, c.email);
     if (x.mail) {   // az ablakban megírt (szerkesztett, formázott) levél, alatta a küldő aláírása
-      const sig = signatureFor_(u), html = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#111;line-height:1.5">' + mdMail_(x.mail).replace(/(^|[\s>(])(https?:\/\/[^\s<]+)/g, '$1<a href="$2">$2</a>') + '<br>' + (sig ? sig.html : 'Lumos Motion') + '</div>';
+      const sig = signatureFor_(u), html = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#111;line-height:1.5">' + mdMail_(x.mail).replace(/(^|[\s>(])(https?:\/\/[^\s<]+)/g, '$1<a href="$2">$2</a>') + '<br><br>' + (sig ? sig.html : 'Üdvözlettel:<br>Lumos Motion') + '</div>';
       const o2 = mailOptsFor_(u, html); if (cc.length) o2.cc = cc.join(',');
-      return gmailSend_(c.email, 'Díjcsökkentés – ' + p.name, penPlain_(x.mail) + '\n' + (sig ? sig.text : 'Lumos Motion'), o2, 'penalty');
+      return gmailSend_(c.email, 'Díjcsökkentés – ' + p.name, penPlain_(x.mail) + '\n\n' + (sig ? sig.text : 'Üdvözlettel:\nLumos Motion'), o2, 'penalty');
     }
     const k = PEN_KINDS_[x.kind], amt = penAmount_(p, x), url = projLink_(p), RS = '\u0000INDOKLAS';   // az indoklás formázott (rte-jelölések): HTML-ben mdMail_, szövegben jelölések nélkül
     const lines = ['Kedves ' + c.name + '!', '', 'A(z) „' + p.name + '” projekten (' + (fmtHuDate_(p.date) || p.date || '') + ') a megbízási szerződés minőségi mellékletének ' + k.ref + ' pontja alapján díjcsökkentés történt.', '',

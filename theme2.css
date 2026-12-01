@@ -4735,6 +4735,6 @@ html.tl-lock,html.tl-lock body{overflow-y:hidden!important;overscroll-behavior-y
 html body .pen-mbox .pen-reason-ed .rte{min-height:96px!important;max-height:40vh!important;font-family:Arial,Helvetica,sans-serif;font-size:14px}
 .rte-host>textarea#m-penMail{display:none!important}
 html body .pen-mbox .pen-reason-ed .rte{min-height:300px!important;max-height:60vh!important}
-.pen-mbox .pen-sig{margin-top:2px;padding:0 12px}
+.pen-mbox .pen-sig{margin-top:14px;padding:0 12px}
 .pen-mbox .pen-nomail{color:var(--bad,#c0392b)}
 .pen-reason ul,.pen-reason ol{margin:2px 0;padding-left:20px}
