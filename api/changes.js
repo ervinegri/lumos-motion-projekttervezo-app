@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "7352492c9b",
+"at": "2026-12-01T20:41:57Z",
+"msg": "iPhone: értesítésre koppintva a projekt és a videó nyíljon meg"
+},
+{
 "id": "d93521a349",
 "at": "2026-12-01T20:39:42Z",
 "msg": "Díjösszesítő: a bennhagyott egyenleg a Kifizetendő összesen alá került (levélben és szövegben is)"
@@ -127,14 +132,9 @@ const ITEMS = [
 "msg": "Előfoglalt projekt: „Előfoglalva” jelzés a stábkártyán, szerződéskor automatikus meghívó"
 },
 {
-"id": "f3f968e514",
-"at": "2026-12-01T19:44:18Z",
-"msg": "Harang: a bekapcsolt értesítések sávja (Kikapcsolás) eltávolítva"
-},
-{
-"id": "d1b314c9fb",
-"at": "2026-12-01T19:43:40Z",
-"msg": "Instrukciók: a hozzászólás mezője vékony, egysoros (gépeléskor nő)"
+"id": "d9e5e7af32",
+"at": "2026-12-01T19:44:28Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
