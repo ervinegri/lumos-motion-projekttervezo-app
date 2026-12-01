@@ -2,6 +2,16 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "199be18b62",
+"at": "2026-12-01T08:27:34Z",
+"msg": "Belső ellenőrzésre küldés: X / Vissza / Esc után vissza a videóhoz, a videótábla a háttérben marad; küldés után a táblára"
+},
+{
+"id": "ae557155e1",
+"at": "2026-12-01T08:27:34Z",
+"msg": "Belső ellenőrzésre küldés: formázó eszköztár a megjegyzésben"
+},
+{
 "id": "215c2a37dd",
 "at": "2026-12-01T08:26:09Z",
 "msg": "Videóablak link nélkül: tömörebb, nincs üres hely a fejléc és a szövegmező között"
@@ -132,14 +142,9 @@ const ITEMS = [
 "msg": "Naptár: a foglalt napok az Utómunka szűrőnél is látszanak (eddig ott a lakat nyitva sem jelezte a kijelölést)"
 },
 {
-"id": "757b848f0c",
-"at": "2026-12-01T09:21:32+02:00",
-"msg": "Foglalt napok (lakat): a hozzáadott / törölt napok egy hívásban, a szerver a saját soraiból számol – a törlés nem jön vissza; mentés jelzése, frissítés előtt figyelmeztetés"
-},
-{
-"id": "f0cf62064d",
-"at": "2026-12-01T08:15:17+01:00",
-"msg": "Foglalt-sáv: nincs helyi menü és nem szürkül kattintásra; lakat nyitva hosszú nyomással csoportos kijelölés érintésen"
+"id": "1fb4ca1af2",
+"at": "2026-12-01T07:21:45Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
