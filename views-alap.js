@@ -790,3 +790,11 @@ function srchVis(i){if(!i||!i.isConnected||document.activeElement!==i||!matchMed
 document.addEventListener('focusin',e=>{const i=e.target;if(!i||i.tagName!=='INPUT'||i.type!=='search')return;[120,350,700].forEach(t=>setTimeout(()=>srchVis(i),t));},true);
 document.addEventListener('input',e=>{const i=e.target;if(!i||i.tagName!=='INPUT'||i.type!=='search')return;requestAnimationFrame(()=>{srchVis(i);setTimeout(()=>srchVis(i),120);});},true);
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>{const a=document.activeElement;if(a&&a.tagName==='INPUT'&&a.type==='search')setTimeout(()=>srchVis(a),60);});
+/* Asztali gép, rögzített oldal (Fizetések tábla / naptár idővonala): a tábla mellett (oldalt, a szabad területen) görgetve is a tábla görget –
+   eddig csak a táblán belül lehetett (Ervin, 2026-12-01: „oldalt is lehessen görgetni”). Felugró ablak, legördülő, saját görgetésű elem nem érintett. */
+document.addEventListener('wheel',e=>{if(e.ctrlKey||e.defaultPrevented)return;const de=document.documentElement;if(!de.classList.contains('pay-lock')&&!de.classList.contains('tl-lock'))return;
+  const w=document.querySelector(de.classList.contains('tl-lock')?'#view .tl-wrap:not(.dock-wrap)':'#view .pay-wrap:not(.dock-wrap)');if(!w||!w.isConnected)return;
+  const t=e.target;if(!t||!t.closest||w.contains(t)||t.closest('.modal,#modalRoot>*,[role=listbox],.cmb-box,.bell-pop,#bellPop,.cal-tip,.qtip'))return;
+  for(let n=t;n&&n!==document.body&&n!==de;n=n.parentElement){const cs=getComputedStyle(n);if((/auto|scroll/.test(cs.overflowY)&&n.scrollHeight>n.clientHeight+1)||(/auto|scroll/.test(cs.overflowX)&&n.scrollWidth>n.clientWidth+1))return;}   /* saját görgetésű elem fölött az görget */
+  const k=e.deltaMode===1?16:e.deltaMode===2?w.clientHeight:1;let dx=e.deltaX*k,dy=e.deltaY*k;if(e.shiftKey&&!dx){dx=dy;dy=0;}
+  if(!dx&&!dy)return;w.scrollBy({left:dx,top:dy,behavior:'auto'});e.preventDefault();},{passive:false});
