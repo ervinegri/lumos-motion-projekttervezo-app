@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "1329decca8",
+"at": "2026-12-01T21:00:52Z",
+"msg": "Díjösszesítő: a köztes „Novemberi díjak (levonásokkal)” sor kivéve a bennhagyott egyenleg elől"
+},
+{
 "id": "f7648ea957",
 "at": "2026-12-01T20:58:00Z",
 "msg": "Díjösszesítő: „Novemberi díjak összesen” és „Novemberi díjak levonásokkal” feliratok (a hónap neve dinamikus)"
@@ -120,16 +125,6 @@ const ITEMS = [
 "id": "e3eeaf6a58",
 "at": "2026-12-01T19:58:37Z",
 "msg": "Értesítésre koppintás: a projekt és a videó nyíljon meg (futó és zárt appnál is)"
-},
-{
-"id": "e4584167fe",
-"at": "2026-12-01T19:58:31Z",
-"msg": "Instrukció-sávok: nincs „＋ Instrukció …” felirat a fejlécben, az utómunka-mezőből kikerül a példa-placeholder"
-},
-{
-"id": "d57e707ae1",
-"at": "2026-12-01T19:55:54Z",
-"msg": "Instrukció-sávok: Fájl csatolása és E-mailt kap egy sorban; a vágói visszajelzés mezőjéből kikerül a példa-placeholder"
 }
 ];
 const allowed = require('./_auth.js');
