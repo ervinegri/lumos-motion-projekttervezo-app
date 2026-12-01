@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d13f3da5f2",
+"at": "2026-12-01T21:26:38Z",
+"msg": "Videóablak: kártyára kattintva nincs ‹ 1/2 › léptető az oszlop videói között"
+},
+{
 "id": "09129d56e9",
 "at": "2026-12-01T21:23:48Z",
 "msg": "Videóablak, belső ellenőrzés: „💬 Küldés a vágónak” – kérdés/üzenet állapotváltás nélkül"
@@ -112,14 +117,9 @@ const ITEMS = [
 "msg": "Díjcsökkentés ablak: esetlista, bizonyíték, másolat-pipa és levélcímke törölve – kategória + a szerkeszthető levél marad"
 },
 {
-"id": "df74c09aa5",
-"at": "2026-12-01T20:13:46Z",
-"msg": "Díjcsökkentés ablak: levélnézet formázható indoklással, felesleges feliratok nélkül"
-},
-{
-"id": "950e1aeb3a",
-"at": "2026-12-01T20:09:47Z",
-"msg": "Díjcsökkentés lezárt projekten felnyitás nélkül; mentetlen módosítás nem akasztja el"
+"id": "f5230af23b",
+"at": "2026-12-01T20:14:02Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
