@@ -247,7 +247,7 @@ function parsePen_(raw) {
   let arr = raw; if (typeof raw === 'string') { try { arr = raw ? JSON.parse(raw) : []; } catch (e) { arr = []; } }
   if (!Array.isArray(arr)) return [];
   return arr.filter(x => x && PEN_KINDS_[x.kind]).slice(0, 100).map(x => ({ id: str_(x.id, 40), crewId: str_(x.crewId, 64), kind: x.kind, pct: int_(x.pct, 0, 100, 0), day: /^\d{4}-\d{2}-\d{2}$/.test(String(x.day || '')) ? String(x.day) : '',
-    amount: int_(x.amount, 0, FEE_MAX, 0), caseText: str_(x.caseText, 1500), reason: str_(x.reason, 3000), link: str_(x.link, 500),
+    amount: int_(x.amount, 0, FEE_MAX, 0), caseText: str_(x.caseText, 1500), reason: str_(x.reason, 3000), link: str_(x.link, 500), mail: str_(x.mail, 6000),
     status: ['pending', 'approved', 'rejected'].indexOf(x.status) >= 0 ? x.status : 'pending', by: str_(x.by, 120), copyEmail: str_(x.copyEmail, 160), at: str_(x.at, 30),
     decidedBy: str_(x.decidedBy, 120), decidedAt: str_(x.decidedAt, 30), decisionNote: str_(x.decisionNote, 1000),
     objection: x.objection && x.objection.text ? { text: str_(x.objection.text, 3000), at: str_(x.objection.at, 30) } : null }));
@@ -283,13 +283,19 @@ function penPlain_(t) { return bbStrip(t).replace(/\*\*(?=\S)([\s\S]*?\S)\*\*/g,
 function penMailCrew_(u, p, x) {
   try {
     const c = readAll_('crew').find(r => r.id === x.crewId); if (!c || !c.email) return false;
+    const cc = penCopyList_(u, x, c.email);
+    if (x.mail) {   // az ablakban megírt (szerkesztett, formázott) levél, alatta a küldő aláírása
+      const sig = signatureFor_(u), html = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#111;line-height:1.5">' + mdMail_(x.mail).replace(/(^|[\s>(])(https?:\/\/[^\s<]+)/g, '$1<a href="$2">$2</a>') + '<br>' + (sig ? sig.html : 'Lumos Motion') + '</div>';
+      const o2 = mailOptsFor_(u, html); if (cc.length) o2.cc = cc.join(',');
+      return gmailSend_(c.email, 'Díjcsökkentés – ' + p.name, penPlain_(x.mail) + '\n' + (sig ? sig.text : 'Lumos Motion'), o2, 'penalty');
+    }
     const k = PEN_KINDS_[x.kind], amt = penAmount_(p, x), url = projLink_(p), RS = '\u0000INDOKLAS';   // az indoklás formázott (rte-jelölések): HTML-ben mdMail_, szövegben jelölések nélkül
     const lines = ['Kedves ' + c.name + '!', '', 'A(z) „' + p.name + '” projekten (' + (fmtHuDate_(p.date) || p.date || '') + ') a megbízási szerződés minőségi mellékletének ' + k.ref + ' pontja alapján díjcsökkentés történt.', '',
       'Kategória: ' + k.label + (x.kind === 'damage' ? '' : ' (' + x.pct + '%' + (x.day ? ', a ' + (fmtHuDate_(x.day) || x.day) + ' napi díjból' : '') + ')'), x.kind === 'damage' ? 'Kártérítés összege: ' + amt.toLocaleString('hu-HU') + ' Ft' : 'Levont összeg: ' + amt.toLocaleString('hu-HU') + ' Ft',
       x.caseText ? 'Eset: ' + x.caseText : '', x.link ? 'Bizonyíték: ' + x.link : '', '', 'Indoklás:', RS, '',
       'Ha nem értesz egyet, a projekt oldalán a „Kifogásolom” gombbal írásban jelezheted: ' + url, '', 'Üdvözlettel:', 'Lumos Motion'].filter((l, i, a) => l !== '' || a[i - 1] !== '');
     const html = lines.map(l => l === RS ? mdMail_(x.reason) : escapeHtml_(l).replace(/\n/g, '<br>')).join('<br>');   // az indoklás formázása és tördelése is megmarad
-    const opts = mailOptsFor_(u, html), cc = penCopyList_(u, x, c.email); if (cc.length) opts.cc = cc.join(',');
+    const opts = mailOptsFor_(u, html); if (cc.length) opts.cc = cc.join(',');
     return gmailSend_(c.email, 'Díjcsökkentés – ' + p.name, lines.map(l => l === RS ? penPlain_(x.reason) : l).join('\n'), opts, 'penalty');
   } catch (e) { Logger.log('Díjcsökkentés e-mail hiba: ' + e); return false; }
 }
@@ -317,7 +323,7 @@ function addPenalty_(u, a) {
   const pct = kind === 'damage' ? 0 : k.pct != null ? k.pct : int_(a.pct, k.min, k.max, k.min);
   const amount = kind === 'damage' ? int_(a.amount, 0, FEE_MAX, 0) : 0;
   if (kind === 'damage' && !amount) throw new Error('Add meg a kártérítés összegét.');
-  const x = { id: Utilities.getUuid().slice(0, 12), crewId: str_(a.crewId, 64), kind: kind, pct: pct, day: kind !== 'damage' && /^\d{4}-\d{2}-\d{2}$/.test(String(a.day || '')) ? String(a.day) : '', amount: amount, caseText: str_(a.caseText, 1500), reason: reason, link: link,
+  const x = { id: Utilities.getUuid().slice(0, 12), crewId: str_(a.crewId, 64), kind: kind, pct: pct, day: kind !== 'damage' && /^\d{4}-\d{2}-\d{2}$/.test(String(a.day || '')) ? String(a.day) : '', amount: amount, caseText: str_(a.caseText, 1500), reason: reason, link: link, mail: str_(a.mailText, 6000).trim(),
     status: u.role === 'admin' ? 'approved' : 'pending', by: u.name, copyEmail: a.copyMe === true && u.email ? String(u.email) : '', at: now_(), decidedBy: u.role === 'admin' ? u.name : '', decidedAt: u.role === 'admin' ? now_() : '', decisionNote: '', objection: null };
   const r = penMutate_(a.projectId, (list, p) => {
     const on = p.lead === x.crewId || readAll_('crewAssign').some(c => c.projectId === p.id && c.crewId === x.crewId);
