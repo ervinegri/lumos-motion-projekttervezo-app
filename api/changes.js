@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "c64e37d6c0",
+"at": "2026-12-01T08:14:10+02:00",
+"msg": "Értesítésre koppintva a megfelelő oldal nyílik (pl. Mai teendők → Értékesítés, iOS-en is); a projektlista lehúzással frissíthető"
+},
+{
 "id": "69341be4a9",
 "at": "2026-12-01T08:09:14+02:00",
 "msg": "Mai teendők értesítés: a szövegben nem ismétli a tárgyat (csak „Ma:” / „Lejárt:”, ha mindkettő van)"
@@ -132,14 +137,9 @@ const ITEMS = [
 "msg": "Nem érek rá: napszak és megjegyzés egy sorban, a naptár-értesítő szöveg törölve"
 },
 {
-"id": "3a17f47600",
-"at": "2026-11-30T21:23:32+01:00",
-"msg": "Nem érek rá: egy naptárban több nap is kijelölhető (külön álló napok is)"
-},
-{
-"id": "214363abc6",
-"at": "2026-11-30T21:22:12+01:00",
-"msg": "Nem érek rá: a Típus mező kivéve (az új bejegyzés általános; a régieké megmarad)"
+"id": "83bdd86db6",
+"at": "2026-11-30T20:23:42Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
