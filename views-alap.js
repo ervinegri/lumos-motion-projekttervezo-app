@@ -771,7 +771,8 @@ function ptTodayFab(){let b=document.getElementById('ptTodayFab');const t=ptToda
   if(!t){if(b)b.hidden=true;return;}
   if(!b){b=document.createElement('button');b.type='button';b.id='ptTodayFab';b.className='today-fab';b.textContent='Ma';b.setAttribute('aria-label','Ugrás a mai napra');
     b.onclick=()=>{const x=ptTodayTarget();if(x)x.scrollIntoView({block:'center',behavior:'smooth'});};document.body.appendChild(b);}
-  const r=t.getBoundingClientRect(),vis=r.bottom>60&&r.top<innerHeight-60;b.hidden=vis||!!document.querySelector('#modalRoot .mbox');}
+  const r=t.getBoundingClientRect(),vis=r.bottom>60&&r.top<innerHeight-60;b.hidden=vis||!!document.querySelector('#modalRoot .mbox,#modalRoot .vv-player,#modalRoot [class*="vv-"],#modalRoot .cf-layer');}
+try{const mr=document.getElementById('modalRoot');if(mr&&!mr._fabObs){mr._fabObs=new MutationObserver(()=>ptTodayFab());mr._fabObs.observe(mr,{childList:true,subtree:true});}}catch(e){}
 addEventListener('scroll',()=>{if(window._ptFabRaf)return;window._ptFabRaf=requestAnimationFrame(()=>{window._ptFabRaf=0;ptTodayFab();});},{passive:true});
 addEventListener('resize',()=>ptTodayFab());
 
