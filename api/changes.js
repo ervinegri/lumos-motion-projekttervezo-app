@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "5cae2b6990",
+"at": "2026-12-01T21:33:13Z",
+"msg": "Naptár: a vezető is a lakattal jelöli a saját foglalt napjait (a „Ki mikor foglalt” lista helyett)"
+},
+{
 "id": "84211010c7",
 "at": "2026-12-01T22:32:41+01:00",
 "msg": "Lejátszó gombjai: CSS-sel rejtve lejátszás közben (a controls nem kerül le, így nem áll meg a videó)"
@@ -122,9 +127,9 @@ const ITEMS = [
 "msg": "Díjösszesítő: a levonások tételesen (megjegyzéssel / projekttel), Esc a szerkeszthető levélből is bezár"
 },
 {
-"id": "7fed5c2c7b",
-"at": "2026-12-01T20:36:09Z",
-"msg": "Banki kiadások: duplikátum összekapcsolása a meglévő tétellel, külföldi kártyás tétel ÁFA nélkül (Submagic)"
+"id": "7b97c6478d",
+"at": "2026-12-01T20:36:22Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
