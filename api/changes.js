@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ca0969a2fc",
+"at": "2026-12-01T22:47:26+01:00",
+"msg": "Telefon: a Kész lépés kártyáján a gomb a felirat alá kerül, nem nyomja össze"
+},
+{
 "id": "d1b00c9f05",
 "at": "2026-12-01T22:46:02+01:00",
 "msg": "Lejátszó tekerősáv: vissza az eredeti működésre"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Díjösszesítő: „Novemberi díjak összesen” és „Novemberi díjak levonásokkal” feliratok (a hónap neve dinamikus)"
 },
 {
-"id": "c18a41a2cc",
-"at": "2026-12-01T20:53:58Z",
-"msg": "Fizetések: Összesen (levonás előtt) → 🚨 Díjcsökkentések → Összesen levonásokkal; a cellák a levonás előtti díjat mutatják"
-},
-{
-"id": "e46e2a8169",
-"at": "2026-12-01T20:53:54Z",
+"id": "7ab6975c18",
+"at": "2026-12-01T20:54:09Z",
 "msg": "Változásnapló frissítése"
 }
 ];
