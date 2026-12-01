@@ -4570,3 +4570,6 @@ html body .busy-bar .bb-del{color:#344054}
 html body .cal-toolbar .cal-off-btn.on{box-shadow:0 0 0 3px rgba(217,45,32,.25)!important}
 html body .page:has(.cal-off-btn.on) .cal-grid .cal-day:not(.to-past):not(.out){cursor:pointer}
 html body .page:has(.cal-off-btn.on) .cal-grid{outline:2px dashed #e5534b;outline-offset:-2px}
+/* „Foglalt napok” lakat-gomb: 🔒 zárva / 🔓 nyitva (Ervin, 2026-12-01) */
+html body .cal-toolbar .cal-off-btn .lk-i{display:inline-block;transition:transform .2s}
+html body .cal-toolbar .cal-off-btn.on .lk-i{transform:rotate(-12deg) scale(1.1)}
