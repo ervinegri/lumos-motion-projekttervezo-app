@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "7b288684e0",
+"at": "2026-12-01T20:37:04Z",
+"msg": "Díjösszesítő: a levonások tételesen (megjegyzéssel / projekttel), Esc a szerkeszthető levélből is bezár"
+},
+{
 "id": "7fed5c2c7b",
 "at": "2026-12-01T20:36:09Z",
 "msg": "Banki kiadások: duplikátum összekapcsolása a meglévő tétellel, külföldi kártyás tétel ÁFA nélkül (Submagic)"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Vágói visszajelzés a forgatásról: csak a nyersanyag feltöltése után írható (addig szürke, zárolt sáv)"
 },
 {
-"id": "35bb6ccb05",
-"at": "2026-12-01T19:38:10Z",
-"msg": "Videótábla: a sáv felirata „Vágói visszajelzés a forgatásról”, a „＋ Üzenet az operatőrnek” nélkül"
-},
-{
-"id": "2b1bf73dfb",
-"at": "2026-12-01T19:36:27Z",
+"id": "46c820554a",
+"at": "2026-12-01T19:38:23Z",
 "msg": "Változásnapló frissítése"
 }
 ];
