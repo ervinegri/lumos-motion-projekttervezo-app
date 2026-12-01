@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "211b37dbcb",
+"at": "2026-12-01T19:41:05Z",
+"msg": "Vágói visszajelzés a forgatásról: csak a nyersanyag feltöltése után írható (addig szürke, zárolt sáv)"
+},
+{
 "id": "35bb6ccb05",
 "at": "2026-12-01T19:38:10Z",
 "msg": "Videótábla: a sáv felirata „Vágói visszajelzés a forgatásról”, a „＋ Üzenet az operatőrnek” nélkül"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "0090ac121c",
 "at": "2026-12-01T11:14:37Z",
 "msg": "Visszajelzés a forgatásról: a vágó operatőrönként választhatja ki, ki kapjon e-mailt (becenév, cím nélkül)"
-},
-{
-"id": "2afec94960",
-"at": "2026-12-01T11:09:09Z",
-"msg": "Lefagyás javítása: nézetváltás után a kérések nem várnak végtelenül (a lap nem fagy le, újra lehet kattintani)"
 }
 ];
 const allowed = require('./_auth.js');
