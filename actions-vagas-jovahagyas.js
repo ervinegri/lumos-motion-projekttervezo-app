@@ -183,18 +183,20 @@ ACT['bd-move']=b=>bdMove(b.dataset.pid,b.dataset.vid,b.dataset.st);
 /* ===== Jóváhagyás nélküli átadás (Ervin, 2026-12-01): projektenként két kapcsoló az Utómunka táblán =====
    Belső jóváhagyás nélkül: a vágó „kész” jelzésére a videó rögtön az ügyfélhez megy. Ügyfél-jóváhagyás nélkül: az ügyfél véglegesként kapja meg (a videó jóváhagyott, az utolsó után a projekt Kész).
    Kiküldés előtt mindig rákérdezünk (pipa: „ez a végleges / kész változat”), hogy munkaverzió ne menjen ki véletlenül. */
-function vfBar(p){if(!p||p.status==='lemondva')return '';const F=vfOf(p),mgr=!ro()&&(isAdmin()||(S.me&&S.me.role==='editor'));
-  if(!mgr)return F.ni?`<p class="vf-info">⚡ ${F.nc?'Ennél a projektnél a kész videót a „kész” jelzéseddel rögtön, véglegesként megkapja az ügyfél.':'Ennél a projektnél a kész videó belső ellenőrzés nélkül, rögtön az ügyfélhez megy jóváhagyásra.'}</p>`:'';
-  const dis=p.status==='atadva',on=F.ni||F.nc,st=[F.ni?'Belső jóváhagyás nélkül':'',F.nc?'Ügyfél-jóváhagyás nélkül':''].filter(Boolean).join(' · ');
-  return `<div class="vf-bar${on?' on':''}">${on?`<span class="vf-st">⚡ ${esc(st)} <span class="vf-to">· 📧 ${esc(F.to||'nincs címzett')}</span></span>`:''}${dis?'':`<button class="pcrew-del pcrew-gear vf-gear" type="button" data-action="vf-gear" data-pid="${esc(p.id)}" aria-label="Átadás beállításai" data-tip="Átadás: belső / ügyfél-jóváhagyás nélkül">⚙️</button>`}</div>`;}
+function vfBar(p){if(!p||p.status==='lemondva')return '';const F=vfOf(p),mgr=!ro()&&(isAdmin()||(S.me&&S.me.role==='editor')),on=F.ni||F.nc;   /* kompakt: a tábla fejlécének sarkában (⚙️ + kis jelzés), nem foglal külön sort */
+  const tip=(F.ni&&F.nc?'Belső és ügyfél-jóváhagyás nélkül':F.ni?'Belső jóváhagyás nélkül':'Ügyfél-jóváhagyás nélkül')+(mgr&&F.to?' · címzett: '+F.to:'');
+  if(!mgr)return F.ni?`<span class="vf-mini"><span class="vf-st" data-tip="${esc(F.nc?'A kész videót a „kész” jelzéseddel rögtön, véglegesként megkapja az ügyfél':'A kész videó belső ellenőrzés nélkül, rögtön az ügyfélhez megy jóváhagyásra')}">⚡ jóváhagyás nélkül</span></span>`:'';
+  return `<span class="vf-mini">${on?`<span class="vf-st" data-tip="${esc(tip)}">⚡ jóváhagyás nélkül</span>`:''}${p.status==='atadva'?'':`<button class="vf-gear" type="button" data-action="vf-gear" data-pid="${esc(p.id)}" aria-label="Átadás beállításai" data-tip="Átadás: belső / ügyfél-jóváhagyás nélkül">⚙️</button>`}</span>`;}
 /* ⚙️ menü (mint a szakember-kártyákon): a két kapcsoló és a címzett */
 function vfGearClose(){const m=document.getElementById('vfGearMenu');if(m)m.remove();}
 ACT['vf-gear']=b=>{const was=document.getElementById('vfGearMenu');vfGearClose();if(was&&was.dataset.pid===b.dataset.pid)return;const p=projById(b.dataset.pid);if(!p)return;const F=vfOf(p);
-  const it=(act,lbl,o={})=>`<button type="button" class="cg-it${o.chk?' on':''}" data-vg="${act}"${o.tip?` data-tip="${esc(o.tip)}"`:''}>${lbl}${o.chk?'<span class="cg-on">✓ be</span>':''}</button>`;
+  const it=(act,lbl,o={})=>`<button type="button" class="cg-it" data-vg="${act}"${o.tip?` data-tip="${esc(o.tip)}"`:''}>${lbl}</button>`,ck=(act,lbl,on,tip)=>`<label class="cg-it vf-ck" data-tip="${esc(tip)}"><input type="checkbox" data-vgc="${act}"${on?' checked':''}> ${lbl}</label>`;
   const m=document.createElement('div');m.id='vfGearMenu';m.className='cg-menu';m.dataset.pid=p.id;
-  m.innerHTML=it('ni','🔍 Belső jóváhagyás nélkül',{chk:F.ni,tip:'Eltűnik a Belső ellenőrzés oszlop: a vágó kész videója rögtön az ügyfélhez megy'})+it('nc','✅ Ügyfél-jóváhagyás nélkül',{chk:F.nc,tip:'Eltűnik a Jóváhagyásra vár oszlop: az ügyfél véglegesként kapja meg, a videó jóváhagyott lesz'})+(F.ni||F.nc?'<hr>'+it('to','📧 Címzett módosítása',{tip:F.to}):'');
+  m.innerHTML=ck('ni','Belső jóváhagyás nélkül',F.ni,'Eltűnik a Belső ellenőrzés oszlop: a vágó kész videója rögtön az ügyfélhez megy')+ck('nc','Ügyfél-jóváhagyás nélkül',F.nc,'Eltűnik a Jóváhagyásra vár oszlop: az ügyfél véglegesként kapja meg, a videó jóváhagyott lesz')+(F.ni||F.nc?'<hr>'+it('to','Címzett: '+esc(F.to||'–')+' · módosítás'):'');
   document.body.appendChild(m);const r=b.getBoundingClientRect();m.style.top=(window.scrollY+r.bottom+4)+'px';m.style.left=Math.max(8,window.scrollX+r.right-m.offsetWidth)+'px';
-  m.addEventListener('click',e=>{const x=e.target.closest('[data-vg]');if(!x)return;e.stopPropagation();const a=x.dataset.vg;vfGearClose();if(a==='to'){vfToModal(p.id);return;}vfToggle(p.id,a);});};
+  m.addEventListener('click',e=>{const x=e.target.closest('[data-vg]');if(!x)return;e.stopPropagation();vfGearClose();vfToModal(p.id);});
+  m.addEventListener('change',e=>{const x=e.target.closest('[data-vgc]');if(!x)return;vfGearClose();vfToggle(p.id,x.dataset.vgc);});};
+document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('summary [data-action="vf-gear"]');if(g)e.preventDefault();},true);   /* a ⚙️ a szakasz címsorában: ne nyissa / csukja a szakaszt */
 document.addEventListener('click',e=>{if(e.target.closest&&!e.target.closest('#vfGearMenu')&&!e.target.closest('[data-action="vf-gear"]'))vfGearClose();},true);
 function vfToggle(pid,k){const p=projById(pid);if(!p)return;const F=vfOf(p),nx={ni:F.ni,nc:F.nc};nx[k]=!nx[k];
   let to=F.to;if((nx.ni||nx.nc)&&!to){const c0=clientContacts(p)[0];if(c0)to=c0.email;else{vfToModal(p.id,nx);return;}}   /* a címzett magától a projekt kapcsolattartója (Ervin, 2026-12-01: ne kérdezzen); csak ha nincs elmentett cím, akkor kérdezünk */
@@ -241,7 +243,7 @@ function autoModal(pid,vids){const p=projById(pid);if(!p)return;const VS=vids.ma
 ACT['vf-nomail']=b=>{const p=projById(b.dataset.pid),v=p&&(p.videos||[]).find(x=>x.id===b.dataset.vid);if(!v)return;closeModal();bdMove(p.id,v.id,'jovahagyva',v.link?{noMail:true,link:v.link}:undefined);};
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.name==='ok'&&t.closest&&t.closest('#mform .vf-ok'))t.closest('.vf-ok').classList.remove('rv-bad');});
 /* Idővonal vágássáv → a projekt videóinak táblája (ugyanúgy húzható) */
-function laneModalBody(pid){const cards=boardCards(pid);if(cards.length)return vfBar(projById(pid))+boardLanes(cards,{noLink:true,single:true});
+function laneModalBody(pid){const cards=boardCards(pid);if(cards.length)return boardLanes(cards,{noLink:true,single:true,head2:vfBar(projById(pid))});
   /* videósor nélküli (pl. eseményrögzítéses) projekt: az „Átadás” részbe feltöltött link(ek) lejátszóval */
   const p=projById(pid),L=p?[...new Set([p.deliveryLink].concat(Array.isArray(p.deliveryLinks)?p.deliveryLinks:[]).map(x=>String(x||'').trim()).filter(x=>/^https?:\/\//i.test(x)))]:[];
   if(!L.length)return '<p class="hint">Ennek a projektnek nincs videója.</p>';
