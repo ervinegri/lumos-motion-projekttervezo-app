@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "379350410c",
+"at": "2026-12-01T08:23:24Z",
+"msg": "Fájl csatolása gomb: asztali gépen „vagy húzd ide a fájlt”"
+},
+{
 "id": "9009f046a9",
 "at": "2026-12-01T08:22:51Z",
 "msg": "Belső ellenőrzésre küldés: egy videó, egy link (a több videós lista kivéve)"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "677ee52f24",
 "at": "2026-12-01T08:09:21+01:00",
 "msg": "Naptár eszköztár: fix szélességű hónap-gombok – nézetváltáskor és hónapváltáskor semmi nem mozdul"
-},
-{
-"id": "cf706b8681",
-"at": "2026-12-01T08:07:34+01:00",
-"msg": "Foglalt: több napos bejegyzés törlésekor egyértelmű a megerősítés (az egész bejegyzés törlődik; egy nap kivétele a Napok mezőben)"
 }
 ];
 const allowed = require('./_auth.js');
