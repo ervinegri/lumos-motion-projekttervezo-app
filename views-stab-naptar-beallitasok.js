@@ -244,12 +244,14 @@ function calTimeline(m,items0,T,ahead){
   const offWho=ro()?((S.me&&S.me.viewAs&&S.me.viewAs.crewId)||(S.me&&S.me.crewId)||''):(S.cal.cutter||''),offSet=new Set();
   if(offWho&&typeof timeoffMine==='function')(ro()?timeoffMine():(S.timeoff||[]).filter(o=>o.crewId===offWho)).forEach(o=>toDaysOf(o).forEach(d=>offSet.add(d)));
   /* a projektsáv foglalt napjai átlósan pirossal áthúzva: a sáv ::after rétege, napokra bontott háttérrel */
-  const offPaint=(k0,k1)=>{if(!offSet.size||!(k1>=k0))return '';const n=k1-k0+1,L=[];for(let k=k0;k<=k1;k++)if(offSet.has(days[k-1]))L.push(k-k0);if(!L.length)return '';
-    const img=L.map(()=>'repeating-linear-gradient(135deg,rgba(217,45,32,.95) 0 2px,transparent 2px 7px)').join(','),sz=L.map(()=>`calc(100% / ${n}) 100%`).join(','),pos=L.map(i=>`${n>1?(i/(n-1)*100).toFixed(3):0}% 0`).join(',');
-    return `;--offimg:${img};--offsz:${sz};--offpos:${pos}`;};
+  /* a foglalt nap egész oszlopa egyetlen, folytonos satírozott réteg a fejléctől az aljáig, a sávok fölött is (Ervin, 2026-12-01: „az egész oszlop az aljáig”,
+     „optikailag kellemetlen” – a napcellánként / sávonként újrainduló minták helyett összefüggő napoknál egy blokk, egy minta) */
+  const offPaint=()=>'';
+  const offCols=(()=>{const R=[];days.forEach((d,k)=>{if(!offSet.has(d))return;const r=R[R.length-1];if(r&&r.b===k)r.b=k+1;else R.push({a:k+1,b:k+1});});
+    return R.map(r=>`<div class="tl-offcol" style="--i:${r.a};--w:${r.b-r.a+1}" aria-hidden="true"></div>`).join('');})();
   const head=days.map(d=>`<div class="tl-d${wk(d)?' we':''}${offSet.has(d)?' off':''}${d===T?' today':''}${d.slice(8)==='01'?' mstart':''}${d.slice(0,7)!==m?' oth':''}">${Number(d.slice(8))}${d.slice(8)==='01'?`<small class="tl-dmn">${['jan.','febr.','márc.','ápr.','máj.','jún.','júl.','aug.','szept.','okt.','nov.','dec.'][+d.slice(5,7)-1]}</small>`:`<small>${esc(WD_SHORT[(toDate(d).getUTCDay()+6)%7])}</small>`}</div>`).join('');   // a hónap neve az 1-jén, a napok sorában (nincs külön hónapsor)
   const bands=months.map(x=>{const a=col(x+'-01'),b=col(addDays(shiftMonth(x,1)+'-01',-1));return `<div class="tl-mband${x===m?' cur':''}" style="grid-column:${a} / ${b+1}"><span>${esc((x.slice(0,4)!==T.slice(0,4)?x.slice(0,4)+'. ':'')+MN(x+'-01'))}</span></div>`;}).join('');   // a hónap neve a látható rész bal szélén marad
-  const bg=days.map(d=>`<i class="${wk(d)?'we':''}${d.slice(8)==='01'?' mstart':''}${offSet.has(d)?' off':''}"></i>`).join('');   // foglalt nap: az egész oszlop satírozva, projekt nélkül is (Ervin, 2026-12-01)
+  const bg=days.map(d=>`<i class="${wk(d)?'we':''}${d.slice(8)==='01'?' mstart':''}"></i>`).join('');
   const bodyRows=rows.map(it=>{const a=it.date<first?first:it.date,b=it.endDate>last?last:it.endDate,c0=col(a),c1=col(b);
     const p=it.kind==='p'?projById(it.id):null,sub=p?[p.client,p.venue].filter(Boolean).join(' · '):(it.venue||'');
     const dim=p&&crewDim(p),live=p&&calLive(p);
@@ -292,7 +294,7 @@ function calTimeline(m,items0,T,ahead){
   return `<div class="tl-wrap" data-ahead="${ahead}"><div class="tl tl-noanim" style="--n:${N};--dw:${TL_DAY_WIDTH}px">
     <div class="tl-row tl-head"><div class="tl-lbl tl-corner"><b class="tl-cm" data-first="${first}" data-n="${N}"></b><small><span class="tl-cnt">${rows.length} tétel</span> · húzd oldalra ↔</small></div><div class="tl-track tl-htrack">${bands}${head}</div></div>
     ${waitRows}${body}<div class="tl-empty tl-none"${rows.length?' hidden':''}>${empty('Ebben az időszakban nincs esemény – húzd oldalra az idővonalat.')}</div><div class="tl-row tl-fill" aria-hidden="true"><div class="tl-lbl"></div><div class="tl-track"><div class="tl-bg">${bg}</div></div></div>
-    ${ti?`<div class="tl-now" style="--i:${ti}" title="Ma"></div>`:''}</div></div>`;
+    ${offCols}${ti?`<div class="tl-now" style="--i:${ti}" title="Ma"></div>`:''}</div></div>`;
 }
 /* Kézzel felvett vágói naptár-esemény (nincs projekt-azonosítója): a cím első szava és a határidő alapján megkeressük a projektjét,
    hogy a sávon látszódjon, ha a videók jóváhagyásra várnak (⏳) vagy már átadva (✓) */
