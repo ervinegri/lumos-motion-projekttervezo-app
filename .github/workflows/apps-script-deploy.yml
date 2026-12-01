@@ -82,7 +82,8 @@ jobs:
           cat /tmp/bs.json
           old_ok=$(node -e "try{const o=require('./backend-status.json');console.log(o.ok+'|'+(o.n>=185))}catch(e){console.log('none')}")
           new_ok=$(node -e "const o=require('/tmp/bs.json');console.log(o.ok+'|'+(o.n>=185))")
-          if [ "$old_ok" = "$new_ok" ]; then echo "Az állapot nem változott – nincs commit."; exit 0; fi
+          # 185 verzió fölött minden telepítés frissíti a fájlt, hogy az ügyvezető sárga sávja a valódi verziószámot mutassa (különben a 185-ös átlépéskori szám ragadna be)
+          if [ "$old_ok" = "$new_ok" ] && [ "$new_ok" != "true|true" ]; then echo "Az állapot nem változott – nincs commit."; exit 0; fi
           cp /tmp/bs.json backend-status.json
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add backend-status.json && git commit -qm "Háttérkód telepítési állapota: $([ "$ok" = true ] && echo rendben || echo HIBA)"

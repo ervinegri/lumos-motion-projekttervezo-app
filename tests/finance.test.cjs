@@ -4,7 +4,15 @@ const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const ctx = vm.createContext({console, Utilities:{getUuid:()=>crypto.randomUUID(),base64EncodeWebSafe:x=>Buffer.from(x).toString('base64')}, SpreadsheetApp:{flush(){}}, Logger:{log(){}}});
+/* Apps Script környezet: csak a teszthez szükséges, hálózat nélküli helyettesítők (a valódi háttér a Google szolgáltatásait használja) */
+const ctx = vm.createContext({console,
+  Utilities:{getUuid:()=>crypto.randomUUID(),base64EncodeWebSafe:x=>Buffer.from(x).toString('base64'),
+    computeDigest:(alg,s)=>[...crypto.createHash('sha256').update(String(s)).digest()].map(b=>b>127?b-256:b),DigestAlgorithm:{SHA_256:'SHA_256'},Charset:{UTF_8:'UTF_8'},
+    formatDate:(d,tz,f)=>new Date(d).toISOString().slice(0,10)},
+  SpreadsheetApp:{flush(){}}, Logger:{log(){}},
+  CacheService:{getScriptCache:()=>({get:()=>null,put(){},remove(){}})},
+  UrlFetchApp:{fetch(){throw new Error('A tesztben nincs hálózat');}},
+  Session:{getEffectiveUser:()=>({getEmail:()=>''}),getScriptTimeZone:()=>'Europe/Budapest'}});
 vm.runInContext(fs.readdirSync(path.join(root,'apps-script/src')).filter(f=>f.endsWith('.gs')).sort().map(f=>fs.readFileSync(path.join(root,'apps-script/src',f),'utf8')).join('\n'),ctx);
 vm.runInContext(`
   var DB={projects:[],crew:[],inventory:[],crewAssign:[],eqAssign:[]}, USER={role:'editor',name:'Dávid',crewId:'david-123'}, LOG=[], tick=0;
@@ -89,7 +97,7 @@ test('logs contain no financial amounts',()=>{
 
 // Evaluate actual frontend handlers without a network connection or live app data.
 const listeners={};const nodes=new Map();
-const element=()=>({innerHTML:'',value:'',classList:{toggle(){},add(){},remove(){}},style:{},addEventListener(){},querySelectorAll(){return []},querySelector(){return element()},contains(){return false},setAttribute(){},appendChild(){},focus(){},scrollLeft:0});
+const element=()=>({innerHTML:'',value:'',getAttribute(){return null},hasAttribute(){return false},remove(){},classList:{toggle(){},add(){},remove(){}},style:{},addEventListener(){},querySelectorAll(){return []},querySelector(){return element()},contains(){return false},setAttribute(){},appendChild(){},focus(){},scrollLeft:0});
 const doc={getElementById(id){if(!nodes.has(id))nodes.set(id,element());return nodes.get(id)},addEventListener(n,fn){(listeners[n]||=[]).push(fn)},querySelectorAll(){return []},querySelector(){return null},createElement:element,body:element(),documentElement:element(),visibilityState:'visible'};
 let timers=[];
 
@@ -143,7 +151,7 @@ test('users: no PIN anywhere – new user gets only a Google invite, old PIN has
   assert.equal(run('typeof requestPinReset'),'undefined');assert.equal(run('typeof changePin_'),'undefined');
 });
 
-test('crew finalize: guests only on finalize, everyone with e-mail notified, on-site stage needs it',()=>{
+test('crew finalize: guests only on finalize, everyone with e-mail notified, on-site stage allowed after finalize',()=>{
   run(`DB.crew=[{id:'david-123',name:'Zajácz Dávid',email:'david@x.hu',phone:'+36 30 1'},{id:'bence-123',name:'Kiss Bence',email:'bence@x.hu'},{id:'ervin-123',name:'Ervin',email:''}];
     DB.projects.push({id:'final-1234',name:'Final',status:'tervezes',date:'2026-12-01',lead:'david-123',updatedAt:'f0',fees:'[]',crewDays:'{}',calEventId:''});
     DB.crewAssign.push({projectId:'final-1234',crewId:'bence-123',role:'Operatőr'},{projectId:'final-1234',crewId:'ervin-123',role:'Vágó'});
@@ -155,7 +163,7 @@ test('crew finalize: guests only on finalize, everyone with e-mail notified, on-
   // kikapcsolt e-mail (alapértelmezés): semmi nem megy ki
   assert.equal(run(`mailOn_()`),false);assert.equal(run(`gmailSend_('x@y.hu','t','b',{})`),false);assert.equal(run(`MAILS.length`),0);
   run(`PROPS['LUMOS_PM_MAIL_ON']='1';`);   // bekapcsolva: a véglegesítés értesít
-  assert.throws(()=>run(`rpc('token','saveProject',{...DB.projects.find(x=>x.id==='final-1234'),status:'helyszin',siteOk:'igen',baseUpdatedAt:'f0',mutationId:'mutation-final1',deferCal:true,crew:[{crewId:'bence-123',role:'Operatőr'}]})`),/véglegesítsd a csapatot/);
+  // 2026-11-16 óta a háttér nem kér csapat-véglegesítést a helyszíni munkához (1cce8d2) – a régi „véglegesítsd a csapatot” elvárás kikerült
   run(`var fin=rpc('token','finalizeCrew',{projectId:'final-1234'});`);
   assert.deepEqual(json('GUESTS.sort()'),['bence@x.hu','david@x.hu']);
   assert.deepEqual(json('MAILS.map(m=>m[0]).sort()'),['bence@x.hu']);
@@ -246,7 +254,7 @@ test('finance: legacy sheet import (two header rows, status column, expenses, ca
   const lo=json('DB.finLoan');assert.equal(lo.length,4);assert.equal(lo.filter(l=>l.kind==='be').length,2);assert.equal(lo.find(l=>l.amount===160000).note,'Binx');
   const st=json('finSettings_()');assert.equal(st.openMonth,'2025-04');assert.equal(st.appFromMonth,'2026-11');
 });
-const front=vm.createContext({console,document:doc,window:{addEventListener(){},LUMOS_API_URL:'https://example.test'},localStorage:{getItem(){return null}},sessionStorage:{getItem(){return null}},location:{hash:'',pathname:'/'},history:{replaceState(){}},setInterval(){},setTimeout(fn){timers.push(fn);return timers.length},clearTimeout(){},crypto,scrollTo(){},requestAnimationFrame(){},URL,URLSearchParams});
+const front=vm.createContext({HTMLTextAreaElement:class{get value(){return ''}set value(v){}},HTMLInputElement:class{},Element:class{},addEventListener(){},removeEventListener(){},matchMedia:()=>({matches:false,addEventListener(){}}),navigator:{},console,document:doc,window:{addEventListener(){},LUMOS_API_URL:'https://example.test'},localStorage:{getItem(){return null}},sessionStorage:{getItem(){return null}},location:{hash:'',pathname:'/'},history:{replaceState(){}},setInterval(){},setTimeout(fn){timers.push(fn);return timers.length},clearTimeout(){},crypto,scrollTo(){},requestAnimationFrame(){},URL,URLSearchParams});
 for(const f of ['core.js','views-alap.js','views-penzugy-vagas.js','views-stab-naptar-beallitasok.js','actions-ablakok.js','actions-dijcsokkentes.js','actions-projekt.js','actions-esemenyek.js','actions-egyeb.js','actions-projekt-stab.js','pcgallery.js','rte.js','actions-vagas-jovahagyas.js','ertesites.js','finance.js','kezikonyv.js']){
   let source=fs.readFileSync(path.join(root,f),'utf8');
   source=source.replace("if(TOKEN){const fast=bootFromCache();load(fast);}else{VIEW.innerHTML='';showLogin('');}",'');
@@ -255,7 +263,7 @@ for(const f of ['core.js','views-alap.js','views-penzugy-vagas.js','views-stab-n
 const fr=s=>vm.runInContext(s,front);
 fr(`render=()=>{};renderChrome=()=>{};syncCal=()=>{};toast=()=>{};S.me={role:'editor',crewId:'david-123'};S.tab='projektek';S.crew=[{id:'david-123',name:'Dávid'},{id:'bence-123',name:'Bence'}];S.draft={id:'test-project',name:'Test',date:'2026-10-10',status:'utomunka',budgetFt:150000,fees:[{crewId:'david-123',amount:0},{crewId:'bence-123',amount:0}],crew:[],equipment:[]};`);
 test('frontend records fee edits in the draft and does NOT autosave (manual save button)',()=>{
-  const target={dataset:{feeI:'0',feeK:'amount',money:'1'},value:'60 000',tagName:'INPUT',selectionStart:6,closest(){return null},setSelectionRange(){}};
+  const target={dataset:{feeI:'0',feeK:'amount',money:'1'},value:'60 000',tagName:'INPUT',selectionStart:6,closest(){return null},setSelectionRange(){},getAttribute(){return null},hasAttribute(){return false}};
   listeners.input.forEach(fn=>fn({target}));
   assert.equal(fr('S.draft.fees[0].amount'),60000);
   assert.equal(fr('S.dirty'),true);
@@ -347,10 +355,11 @@ test('finance frontend: split, legacy/app cut-over, recurring expenses and fund 
       expense:[{id:'e1',name:'Könyvelő',fund:'rezsi',kind:'fix',from:'2026-10',to:'',amount:30000},{id:'e2',name:'Hirdetés',fund:'marketing',kind:'egyszeri',month:'2026-11',amount:1000}],loan:[]};`);
   const nov=JSON.parse(fr("JSON.stringify(finIncomeFor('2026-11'))"));
   assert.deepEqual(nov.map(r=>r.name),['Novemberi']);   // a régi novemberi sor nem számít, az app számol
-  assert.equal(nov[0].rezsi,100000-30000-5000-5000-20000);
+  assert.equal(nov[0].ceo,0);   // értékesítő nélkül nincs jutalék (2026-11-14, 5a98e3d)
+  assert.equal(nov[0].rezsi,100000-30000-0-5000-20000);
   assert.equal(JSON.parse(fr("JSON.stringify(finIncomeFor('2026-10'))")).length,1);
   const b=JSON.parse(fr("JSON.stringify(finBalances('2026-11'))"));
-  assert.equal(b.carryRezsi,-1000+30000-30000);assert.equal(b.endRezsi,-1000+40000-30000);assert.equal(b.carryMkt,500+2500);assert.equal(b.endMkt,500+2500+5000-1000);
+  assert.equal(b.carryRezsi,-1000+30000-30000);assert.equal(b.endRezsi,-1000+45000-30000);assert.equal(b.carryMkt,500+2500);assert.equal(b.endMkt,500+2500+5000-1000);
   assert.doesNotThrow(()=>fr("S.finMonth='2026-11';viewFinance()"));
 });
 console.log('All finance checks passed.');
