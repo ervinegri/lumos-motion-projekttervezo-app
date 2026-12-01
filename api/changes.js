@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "df74c09aa5",
+"at": "2026-12-01T20:13:46Z",
+"msg": "Díjcsökkentés ablak: levélnézet formázható indoklással, felesleges feliratok nélkül"
+},
+{
 "id": "950e1aeb3a",
 "at": "2026-12-01T20:09:47Z",
 "msg": "Díjcsökkentés lezárt projekten felnyitás nélkül; mentetlen módosítás nem akasztja el"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "f3a5f2445e",
 "at": "2026-12-01T19:08:50Z",
 "msg": "Jóváhagyás nélküli átadás: a címzett-ablak gombja alapból kipipált címzettnél is kattintható"
-},
-{
-"id": "5ed2b9e05a",
-"at": "2026-12-01T19:04:16Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
