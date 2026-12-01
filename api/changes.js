@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "71affc9b9a",
+"at": "2026-12-01T20:53:18Z",
+"msg": "Díjösszesítő: a bennhagyott egyenleg sorként a Kifizetendő összesen előtt, és hozzáadódik a kifizetendőhöz"
+},
+{
 "id": "6a0924980c",
 "at": "2026-12-01T20:46:36Z",
 "msg": "Ügyvezetői próbaértesítés egy valódi videóra (a koppintás útjának ellenőrzéséhez)"
@@ -127,14 +132,9 @@ const ITEMS = [
 "msg": "Videókártya: a belső javítás címkéjéből kimarad a „/ 3”"
 },
 {
-"id": "6f4e99b998",
-"at": "2026-12-01T19:52:31Z",
-"msg": "Értékelés kérése e-mailben (Google-értékelések ablak): címzett és tárgy a levél fejlécében, ismétlés nélkül; közös levélnézet-segéd"
-},
-{
-"id": "616ec1d393",
-"at": "2026-12-01T19:51:30Z",
-"msg": "Értékelés kérése: egyetlen, helyben szerkeszthető levélnézet (címzett, tárgy a fejlécben), a redundáns bal oldali mezők nélkül"
+"id": "e436af8e37",
+"at": "2026-12-01T19:52:44Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
