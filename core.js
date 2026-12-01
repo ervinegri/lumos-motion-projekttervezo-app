@@ -715,6 +715,7 @@ function hasVideoPost(p){return !!p.er_post||num(p.er_summary)>0||num(p.er_clips
 /* Azonnali súgó: [data-tip] elemek fölé víve (vagy fókuszban) késleltetés nélkül megjelenik */
 (function(){let tip=null,cur=null;
   const show=el=>{const t=el.getAttribute('data-tip');if(!t)return;cur=el;if(!tip){tip=document.createElement('div');tip.className='qtip';tip.setAttribute('role','tooltip');document.body.appendChild(tip);}
+  window.tipShow=el=>{try{show(el);}catch(_){}};   /* kódból is megjeleníthető (pl. kattintásra a videókártyán, telefonon is) */
     tip.textContent=t;tip.style.display='block';const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
     let x=r.left+r.width/2-w/2;x=Math.max(8,Math.min(x,innerWidth-w-8));let y=r.top-h-8;if(y<8)y=r.bottom+8;tip.style.left=x+'px';tip.style.top=y+'px';};
   const hide=()=>{cur=null;if(tip)tip.style.display='none';};
