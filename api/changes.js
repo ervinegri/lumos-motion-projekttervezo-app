@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "af788d68d0",
+"at": "2026-12-01T20:05:15Z",
+"msg": "Naptár idővonal: felugró ablak mellett sem csúszik fel az oldal (nincs üres sáv alul)"
+},
+{
 "id": "62cf8d1fd8",
 "at": "2026-12-01T20:02:24Z",
 "msg": "Vágói visszajelzés: nem jelenik meg, ha csak a vágó forgatott; a vágó maga nem címzett"
@@ -137,14 +142,9 @@ const ITEMS = [
 "msg": "Jóváhagyás nélküli átadás: projektenként belső és/vagy ügyfél-jóváhagyás nélkül, a kész videó automatikusan az ügyfélhez (kiküldés előtt megerősítés)"
 },
 {
-"id": "0960eaeeb2",
-"at": "2026-12-01T18:05:01Z",
-"msg": "Szerződve szakasz a lehetőség ablakában és az előfoglalás sávján"
-},
-{
-"id": "888d339608",
-"at": "2026-12-01T15:20:22Z",
-"msg": "Levélből nyitott videó: a friss adat megérkezésekor a videóablak újrarajzolódik (állapot, link, utómunkás megjegyzése)"
+"id": "8bfb9ebd28",
+"at": "2026-12-01T18:05:17Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
