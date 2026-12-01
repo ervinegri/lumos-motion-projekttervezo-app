@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "41577f389c",
+"at": "2026-12-01T19:32:25Z",
+"msg": "Jóváhagyás nélküli átadás: valódi pipák a ⚙️ menüben, külön sor helyett kis jelzés a címsorban"
+},
+{
 "id": "514ea64220",
 "at": "2026-12-01T19:24:37Z",
 "msg": "Jóváhagyás nélküli átadás: a kapcsolók egy ⚙️ menüben (mint a szakember-kártyákon), bekapcsolva csak az állapot látszik"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Instrukciók: formázó eszköztár (félkövér, dőlt, aláhúzott, listák, link), bekezdés-térköz; az e-mailben is formázva"
 },
 {
-"id": "7819e049bd",
-"at": "2026-12-01T10:15:29Z",
-"msg": "Visszajelzés a forgatásról: a vágó üzenhet a projekt operatőreinek (fájlcsatolással, e-maillel); az operatőr hozzászólhat, „Megértettem / javítva”; csak a projekt operatőrei és a vezetők látják"
-},
-{
-"id": "63f944efce",
-"at": "2026-12-01T09:21:47Z",
+"id": "fc826c4ffa",
+"at": "2026-12-01T10:15:42Z",
 "msg": "Változásnapló frissítése"
 }
 ];
