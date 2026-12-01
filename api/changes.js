@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "8b6beaa015",
+"at": "2026-12-01T21:32:09Z",
+"msg": "Kitöltési minták (placeholderek) törlése a szövegdobozokból"
+},
+{
 "id": "030eddadeb",
 "at": "2026-12-01T22:31:42+01:00",
 "msg": "Lejátszó gombjai azonnal eltűnnek play-nél"
@@ -120,11 +125,6 @@ const ITEMS = [
 "id": "010a2b0aaf",
 "at": "2026-12-01T20:28:44Z",
 "msg": "Ügyfélnek küldött videólevél: a küldő kolléga saját címéről, ne a telepítő címéről más nevével"
-},
-{
-"id": "a101d3be21",
-"at": "2026-12-01T20:22:06Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
