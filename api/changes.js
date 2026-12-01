@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "2726640d0e",
+"at": "2026-12-01T20:53:42Z",
+"msg": "Értesítésre koppintás: a valódi ok – window.S mindig undefined volt (az S const), így az app sosem tudta, hogy betöltött"
+},
+{
 "id": "71affc9b9a",
 "at": "2026-12-01T20:53:18Z",
 "msg": "Díjösszesítő: a bennhagyott egyenleg sorként a Kifizetendő összesen előtt, és hozzáadódik a kifizetendőhöz"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Vágói visszajelzés a forgatásról: lila sáv"
 },
 {
-"id": "a5ec9fb450",
-"at": "2026-12-01T19:52:49Z",
-"msg": "Videókártya: a belső javítás címkéjéből kimarad a „/ 3”"
-},
-{
-"id": "e436af8e37",
-"at": "2026-12-01T19:52:44Z",
+"id": "958f8fc519",
+"at": "2026-12-01T19:53:02Z",
 "msg": "Változásnapló frissítése"
 }
 ];
