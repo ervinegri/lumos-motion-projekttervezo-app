@@ -1660,6 +1660,13 @@ function vupCheck_(u, pid, vid) {
   const v = parseVideos_(p.videos).find(x => x.id === vid); if (!v) throw new Error('A videó nem található.');
   return { p: p, v: v };
 }
+/* Előkészítés (Ervin, 2026-12-01: „sokat kell várni a feltöltés indítására”): amíg a felhasználó a fájlt választja / húzza, a felület
+   ezt hívja – a jogosultság-ellenőrzés és a projekt „Anyagok a vágáshoz” mappájának megkeresése/létrehozása (gyorsítótárba) így már megvan,
+   mire a fájl kiválasztása után a feltöltés indul; a vidUpStart_ ekkor csak a munkamenetet nyitja meg. */
+function vidUpPrep_(u, a) {
+  a = a || {}; const pid = str_(a.projectId, 64), vid = str_(a.id, 40); vupCheck_(u, pid, vid);
+  upFolder_(u, pid, 'Anyagok a vágáshoz'); return { ok: true };
+}
 function vidUpStart_(u, a) {
   a = a || {}; const pid = str_(a.projectId, 64), vid = str_(a.id, 40), x = vupCheck_(u, pid, vid);
   const name = String(a.name || '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-').trim().slice(0, 150) || 'fajl', size = Math.round(Number(a.size) || 0);

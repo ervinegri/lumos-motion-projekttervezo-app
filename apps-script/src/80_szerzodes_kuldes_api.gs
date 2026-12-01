@@ -570,6 +570,7 @@ function rpcInner_(token, name, arg) {
     case 'dealNoteDel': return dealNoteDel_(u, arg);
     case 'geminiSet': adminOnly(); return geminiSet_(u, arg);
     case 'openaiSet': adminOnly(); return openaiSet_(u, arg);
+    case 'vidUpPrep': return vidUpPrep_(u, arg);   // a feltöltés előkészítése, amíg a fájlt választja (gyorsabb indítás)
     case 'vidUpStart': return vidUpStart_(u, arg);   // fájl csatolása a videó hozzászólásához
     case 'vidUpChunk': return vidUpChunk_(u, arg);
     case 'vidUpDone': return vidUpDone_(u, arg);
