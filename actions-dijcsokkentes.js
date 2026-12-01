@@ -544,11 +544,13 @@ function rawAskModal(next){const d=S.draft;if(!d)return;S._rawPendingNext=next;c
     {left:`<button type="button" class="btn outline small" data-action="raw-not-yet">Feltöltés később – tovább</button>`,submitLabel:'Igen, fent van',noDraft:true,submit:async()=>{closeModal();rawMailModal(next);}});}
 addEventListener('DOMContentLoaded',()=>{ACT['raw-not-yet']=()=>{const next=S._rawPendingNext;S._rawPendingNext=null;closeModal();if(next)next();toast('Projekt az Utómunkában – nyersanyag feltöltése függőben.');};});   /* az ACT később (actions-esemenyek.js) jön létre – közvetlenül itt hibát dobott, és a fájl további része nem futott le */
 /* Helyszíni munka után: e-mail a vágónak, hogy fent van a nyersanyag */
-function rawMailModal(next,project){const d=project||S.draft;if(!d)return;const eds=rawEditors(d),r=pr(d),due=dueDate(d),nf=nasFolder(d);
+function rawMailModal(next,project){const d=project||S.draft;if(!d)return;const eds=rawEditors(d).length?rawEditors(d):editorsOf(d),r=pr(d),due=dueDate(d),nf=nasFolder(d);
   const first=eds.length===1?huFirst(String(eds[0].name)):'';
   const tl=postTasks(d).map(t=>{const o=taskOwners(d,t.k).map(id=>(crewById(id)||{}).name).filter(Boolean);return `– ${t.k==='er_post_n'?t.n+' helyszín előadásainak utómunkája':t.label+': '+t.n+' db'}${eds.length>1&&o.length?' ('+o.join(', ')+')':''}`;});
   const text=`Szia${first?' '+first:''}!\n\n${(w=>w[0].toUpperCase()+w.slice(1))(huArt(d.name))} „${d.name}”${r?' ('+fmtRange(d)+')':''} nyersanyaga fent van a NAS-on.\n${due?'\nLeadási határidő: '+fmtDay(due)+'.':''}${tl.length?'\n\n'+(eds.length>1?'Feladatok:':'Amit el kell készítened:')+'\n'+tl.join('\n'):''}\n\nKöszi!`;
-  if(!eds.some(c=>c.email)){toast('A vágónak nincs e-mail-címe a Stáb listában – add meg, mert a vágó mindenképp e-mailt kap a nyersanyagról.',true);return;}   /* a vágó mindenképp levelet kap */
+  /* kézi küldésnél (csak vágós projekt, vagy a vágó maga forgatott) a rawEditors üres lehet – ilyenkor a projekt összes vágója kapja; korábban emiatt jött a hamis „nincs e-mail-címe” jelzés */
+  if(!eds.length){toast('Ebben a projektben nincs Vágó szerepű stábtag – előbb add hozzá a projekt Stáb részénél.',true);return;}
+  if(!eds.some(c=>c.email)){toast(eds.map(c=>c.name).join(', ')+': nincs e-mail-címe a Stáb listában – add meg, mert a vágó mindenképp e-mailt kap a nyersanyagról.',true);return;}   /* a vágó mindenképp levelet kap */
   const toTxt=eds.filter(c=>c.email).map(c=>c.name+' <'+c.email+'>').join(', ');
   openModal('📦 A vágó e-mailt kap – indulhat a vágás',`<p class="hint" style="margin:0 0 10px">Ezt a levelet kapja a vágó: ebből tudja, hogy fent van a nyersanyag, és dolgozhat rajta. Kattints a szövegbe, ha át akarsz írni valamit – a projekt a küldéssel kerül az Utómunka lépésbe.</p>
     ${eds.filter(c=>c.email).map(c=>`<input type="hidden" name="cut" value="${esc(c.id)}">`).join('')}${eds.some(c=>!c.email)?`<p class="hint bad-txt" style="margin:0 0 8px">⚠️ ${eds.filter(c=>!c.email).map(c=>esc(c.name)).join(', ')}: nincs e-mail-címe – nem kapja meg.</p>`:''}
