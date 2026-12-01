@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "55459edfce",
+"at": "2026-12-01T22:35:46+01:00",
+"msg": "Videóablak telefonon: kompakt gombsorok (időkód, jelölés, fájl, küldés)"
+},
+{
 "id": "5a53640aa4",
 "at": "2026-12-01T22:35:11+01:00",
 "msg": "Saját lejátszó: a kép koppintása ne váltson kétszer (a vidScrub már kezeli)"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "7352492c9b",
 "at": "2026-12-01T20:41:57Z",
 "msg": "iPhone: értesítésre koppintva a projekt és a videó nyíljon meg"
-},
-{
-"id": "cdda9d1668",
-"at": "2026-12-01T20:39:53Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
