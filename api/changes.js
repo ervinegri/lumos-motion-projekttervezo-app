@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b120bf396b",
+"at": "2026-12-01T11:49:25Z",
+"msg": "Ügyfél adatai: zárolva nyílik (🔒 Szerkesztés gombbal oldható fel), zárolva a Törlés és a Mentés rejtve, a másolás ikonok működnek; visszatöltött félbehagyott szerkesztésnél nyitva marad"
+},
+{
 "id": "b1bdf76764",
 "at": "2026-12-01T11:47:53Z",
 "msg": "Értékelési QR-kártya: a képernyő felső részén jelenik meg"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Belső ellenőrzésre küldés: egy videó, egy link (a több videós lista kivéve)"
 },
 {
-"id": "23ba2032ad",
-"at": "2026-12-01T08:21:00Z",
-"msg": "Videóablak link nélkül: nincs „még nincs link” szöveg, nagyobb hozzászólás-mező formázó eszköztárral"
-},
-{
-"id": "d9f1cdc827",
-"at": "2026-12-01T08:19:16Z",
+"id": "0fe866d7c4",
+"at": "2026-12-01T08:21:19Z",
 "msg": "Változásnapló frissítése"
 }
 ];
