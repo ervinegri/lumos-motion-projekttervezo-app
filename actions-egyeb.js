@@ -675,6 +675,9 @@ ACT['cal-busy-mode']=()=>{if(!ro()){if(typeof timeoffListModal==='function')time
 function busyDayAt(e){const t=e.target;if(!t||!t.closest)return '';const c=t.closest('.cal-grid .cal-day[data-day]');if(c)return c.dataset.day;
   const tr=t.closest('.tl-track[data-first]')||(t.closest('.tl-row')&&t.closest('.tl-row').querySelector('.tl-track[data-first]'));
   if(tr&&!t.closest('.tl-lbl')){const r=tr.getBoundingClientRect(),n=Number(tr.dataset.n)||0;if(!n||e.clientX<r.left||e.clientX>r.right)return '';return addDays(tr.dataset.first,Math.min(n-1,Math.floor((e.clientX-r.left)/r.width*n)));}
+  /* idővonal: az üres részen (a sorok alatt) is – az oszlopot a vízszintes helyzet adja */
+  if(S.cal.mode==='ido'&&!t.closest('.tl-lbl,.cal-toolbar,.busy-bar,button:not(.tl-bar),a,input,select,label')){const ft=document.querySelector('.tl-track[data-first]'),hd=document.querySelector('.tl-d');
+    if(ft&&hd){const r=ft.getBoundingClientRect(),n=Number(ft.dataset.n)||0,top=hd.getBoundingClientRect().top;if(n&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=top&&t.closest('#view'))return addDays(ft.dataset.first,Math.min(n-1,Math.floor((e.clientX-r.left)/r.width*n)));}}
   const h=t.closest('.tl-d');if(h&&h.parentElement){const ft=document.querySelector('.tl-track[data-first]');if(!ft)return '';const i=[...h.parentElement.children].filter(x=>x.classList.contains('tl-d')).indexOf(h);return i>=0?addDays(ft.dataset.first,i):'';}
   return '';}
 document.addEventListener('click',e=>{if(!S.cal||!S.cal.busyOn||S.tab!=='naptar')return;if(Date.now()-(window.BUSY_SKIP||0)<500)return;const day=busyDayAt(e);if(!day)return;
