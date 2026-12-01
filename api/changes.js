@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "5ac5090b78",
+"at": "2026-12-01T11:20:30Z",
+"msg": "Instrukciók: a videóablakéval azonos formázott szerkesztő; csukáskor nem ugrik el az oldal"
+},
+{
 "id": "0090ac121c",
 "at": "2026-12-01T11:14:37Z",
 "msg": "Visszajelzés a forgatásról: a vágó operatőrönként választhatja ki, ki kapjon e-mailt (becenév, cím nélkül)"
@@ -127,14 +132,9 @@ const ITEMS = [
 "msg": "Foglalt napok: a lakattal kijelölt napok nem vesznek el; idővonalon a foglalt nap egész oszlopa satírozva"
 },
 {
-"id": "f698631544",
-"at": "2026-12-01T07:51:34Z",
-"msg": "finance.test.cjs újra teljes értékű; backend-status.json 185 verzió fölött minden telepítésnél frissül"
-},
-{
-"id": "59f3257c97",
-"at": "2026-12-01T09:49:42+02:00",
-"msg": "Idővonal: a foglalt nap nem jelenik meg külön sorként (csak a sávok áthúzása és a piros napszám)"
+"id": "94a962c48b",
+"at": "2026-12-01T07:57:08Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
