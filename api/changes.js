@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "db49cdcca5",
+"at": "2026-12-01T09:35:42+02:00",
+"msg": "Foglalt napok: nyitott lakatnál az idővonalon is koppintással jelölhetők (oszlop / napfejléc)"
+},
+{
 "id": "ed2d55e880",
 "at": "2026-12-01T09:35:07+02:00",
 "msg": "Egységes: a megerősített módosítás még 25 mp-ig rávezetődik a beérkező adatokra (a mentés előtt indult frissítés nem ugrasztja vissza); foglalt napok a függő-módosítás rendszerben"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "e9e5fd8d52",
 "at": "2026-11-30T23:53:45+02:00",
 "msg": "Naptár: a 🚫 gépen csak rámutatáskor látszik, telefonon a cellákban nincs – ott a kiválasztott nap alatt „Foglalt vagyok ezen a napon” gomb"
-},
-{
-"id": "a8a9126d4e",
-"at": "2026-11-30T21:51:31Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
