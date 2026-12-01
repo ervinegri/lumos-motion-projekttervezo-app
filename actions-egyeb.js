@@ -483,15 +483,12 @@ ACT['rv-send']=b=>{const p=S.projects.find(x=>x.id===b.dataset.pid);if(!p)return
   openModal((rem?'⏰ Emlékeztető – ':'⭐ Értékelés kérése – ')+(p.name||''),`
     ${p.reviewAt&&!rem?`<p class="hint warn-txt" style="margin:0 0 8px">Ennél a projektnél már kértünk értékelést (${esc(fmtDay(String(p.reviewAt).slice(0,10)))}).</p>`:''}
     ${rem?`<p class="hint" style="margin:0 0 8px">Kérve: ${esc(fmtDay(String(p.reviewAt).slice(0,10)))}${p.reviewClick?' · megnyitotta: '+esc(fmtDay(String(p.reviewClick).slice(0,10))):' · a linket még nem nyitotta meg'}. Ez az egyetlen emlékeztető – utána nem kérjük többször.</p>`:''}
-    <div class="cl-prev-box rv-mbox"><div class="inv-h pe-head mail-head rv-mhead"><div><span>Feladó:</span> ${esc((S.me&&S.me.name)||'')} · Lumos Motion &lt;${esc((S.me&&S.me.email)||'')}&gt;</div>
-      <label class="rv-hf"><span>Címzett:</span><input class="inp" id="m-rvTo" name="to" type="email" maxlength="300" placeholder="nev@ceg.hu" value="${esc(p.contactEmail||'')}"></label>
-      <label class="rv-hf"><span>Tárgy:</span><input class="inp" id="m-rvSubj" name="subject" maxlength="200" value="${esc(subj)}"></label></div><div id="rv-pb"></div></div>
+    ${rvMailBox('rv',{toId:'m-rvTo',to:p.contactEmail,subjId:'m-rvSubj',subj})}
     <p class="hint" style="margin:6px 0 0">Kattints a levélbe és írd át – pontosan így kapja meg, alatta az aláírásoddal.</p>
     <textarea id="m-rvText" name="text" hidden data-no-keep maxlength="6000">${esc(txt)}</textarea>`,
     {submitLabel:rem?'⏰ Emlékeztető küldése':'✉️ Levél küldése',noDraft:true,submit:async fd=>{const to=String(fd.get('to')||'').trim();if(!to){toast('Add meg a címzettet.',true);return;}const text=String(fd.get('text')||'');if(!text.includes(REVIEW_URL)&&!confirm('A levélből kimaradt az értékelés linkje. Így is elküldöd?'))return;
       try{const r=await call('reviewSend',{projectId:p.id,to,subject:String(fd.get('subject')||''),text,reminder:rem});if(rem)p.reviewRemAt=r.reviewAt;else p.reviewAt=r.reviewAt;{let M=p.reviewMail;if(typeof M==='string'){try{M=JSON.parse(M||'[]');}catch(e){M=[];}}M=(Array.isArray(M)?M:[]).concat([{at:r.reviewAt,by:(S.me&&S.me.name)||'',to,subject:String(fd.get('subject')||''),text,rem:rem?1:0}]);p.reviewMail=JSON.stringify(M);}closeModal();render(true);toast((rem?'Emlékeztető elküldve: ':'Elküldve: ')+to);}catch(e){handleErr(e);}}});
-  rvMailBody('rv','m-rvText');{const mb=document.querySelector('#modalRoot .mbox');if(mb)mb.classList.add('mbox-wide');}   /* egyetlen levélnézet: a fejlécben írod a címzettet és a tárgyat, a levelet helyben szerkeszted (Ervin, 2026-12-01: a külön bal oldali mezők redundánsak voltak) */
-  if(S._mySig==null)call('mySignature').then(r=>{S._mySig=(r&&r.html)||'';}).catch(()=>{S._mySig='';}).then(()=>rvMailBody('rv','m-rvText'));};
+  rvMailWire('rv','m-rvText');};
 
 ACT['co-pick']=b=>coPick(b);   /* azonnali cégkereső találata (actions-ablakok.js) */
 
@@ -571,8 +568,9 @@ function rqBurst(ov){try{if(window.matchMedia&&matchMedia('(prefers-reduced-moti
 
 /* Értékelés-kérő levél: a szokásos levélnézet (Feladó / Címzett / Tárgy fejléc + a levél szerkeszthetően, formázva, alatta az aláírásod).
    A szerkesztett szöveg a rejtett „text” mezőbe kerül vissza; a háttér ugyanígy, az aláírással küldi ki. */
-function rvMailBox(pre){return `<div class="cl-prev-box rv-mbox"><div class="inv-h pe-head mail-head" id="${pre}-ph"></div><div id="${pre}-pb"></div></div>`;}
-function rvMailHead(pre,toId,subjId){const h=$(pre+'-ph');if(!h)return;h.innerHTML=`<div><span>Feladó:</span> ${esc((S.me&&S.me.name)||'')} · Lumos Motion &lt;${esc((S.me&&S.me.email)||'')}&gt;</div><div><span>Címzett:</span> ${esc(String(($(toId)||{}).value||'').trim()||'(add meg fent)')}</div><div><span>Tárgy:</span> <b>${esc(String(($(subjId)||{}).value||''))}</b></div>`;}
+function rvMailBox(pre,o){return `<div class="cl-prev-box rv-mbox"><div class="inv-h pe-head mail-head rv-mhead"><div><span>Feladó:</span> ${esc((S.me&&S.me.name)||'')} · Lumos Motion &lt;${esc((S.me&&S.me.email)||'')}&gt;</div>
+  <label class="rv-hf"><span>Címzett:</span><input class="inp" id="${o.toId}" name="to" type="email" maxlength="300" placeholder="${esc(o.toPh||'nev@ceg.hu')}" value="${esc(o.to||'')}"></label>
+  <label class="rv-hf"><span>Tárgy:</span><input class="inp" id="${o.subjId}" name="subject" maxlength="200" value="${esc(o.subj||'')}"></label></div><div id="${pre}-pb"></div></div>`;}   /* címzett és tárgy a levél fejlécében szerkeszthető – nincs külön mező és ismétlés (Ervin, 2026-12-01) */
 function rvMailBody(pre,taId){const box=$(pre+'-pb'),ta=$(taId);if(!box||!ta)return;
   const html=ta.value.split('\n').map(l=>esc(l).replace(/(https?:\/\/[^\s<]+)/g,'<a href="#" onclick="return false">$1</a>')).join('<br>');
   box.innerHTML='';const f=document.createElement('iframe');f.className='mail-frame';f.title='A levél (szerkeszthető)';
@@ -583,21 +581,20 @@ function rvMailBody(pre,taId){const box=$(pre+'-pb'),ta=$(taId);if(!box||!ta)ret
     ed.addEventListener('input',()=>{const c=ed.cloneNode(true);c.querySelectorAll('br').forEach(x=>x.replaceWith(d.createTextNode('\n')));c.querySelectorAll('div,p').forEach(x=>{x.prepend(d.createTextNode('\n'));});
       ta.value=c.textContent.replace(/ /g,' ').replace(/^\n/,'').replace(/\n{3,}/g,'\n\n');fit();});});
   box.appendChild(f);}
-function rvMailWire(pre,toId,subjId,taId){const fm=$('mform');const head=()=>rvMailHead(pre,toId,subjId);if(fm)fm.addEventListener('input',e=>{if(e.target.id===toId||e.target.id===subjId)head();});head();rvMailBody(pre,taId);
+function rvMailWire(pre,taId){rvMailBody(pre,taId);
   {const mb=document.querySelector('#modalRoot .mbox');if(mb)mb.classList.add('mbox-wide');}
   if(S._mySig==null)call('mySignature').then(r=>{S._mySig=(r&&r.html)||'';}).catch(()=>{S._mySig='';}).then(()=>rvMailBody(pre,taId));}
 
 /* értékelés kérése e-mailben, projekt nélkül (Google-értékelések ablakból) */
 ACT['rev-mail']=()=>{const txt='Kedves …!\n\nKöszönjük, hogy minket választottatok! Ha elégedett voltál a munkánkkal, nagyon sokat segítene nekünk egy rövid Google-értékelés – egy perc az egész. Akár csak pár szóban leírhatod, mit csináltunk nálatok:\n'+REVIEW_URL+'\n\nKöszönjük!';
   window.MODAL_BEFORE_CLOSE=null;
-  openModal('✉️ Értékelés kérése e-mailben',`<div class="fields"><div class="field"><label for="m-rmTo">Címzett</label><input class="inp" id="m-rmTo" name="to" type="email" maxlength="300" placeholder="nev@ceg.hu"></div>
-    <div class="field"><label for="m-rmSubj">Tárgy</label><input class="inp" id="m-rmSubj" name="subject" maxlength="200" value="Egy kérés: egy perc a Lumos Motionre"></div></div>
-    <p class="hint" style="margin:10px 0 4px">Kattints a levélbe és írd át – így megy ki. A megszólítást („Kedves …!”) ne felejtsd el.</p>
-    ${rvMailBox('rm')}<textarea id="m-rmText" name="text" hidden data-no-keep maxlength="6000">${esc(txt)}</textarea>`,
+  openModal('✉️ Értékelés kérése e-mailben',`${rvMailBox('rm',{toId:'m-rmTo',toPh:'Név, cég vagy e-mail – válassz ügyfelet vagy szereplőt',subjId:'m-rmSubj',subj:'Egy kérés: egy perc a Lumos Motionre'})}
+    <p class="hint" style="margin:6px 0 0">Kattints a levélbe és írd át – így megy ki. A megszólítást („Kedves …!”) ne felejtsd el.</p>
+    <textarea id="m-rmText" name="text" hidden data-no-keep maxlength="6000">${esc(txt)}</textarea>`,
     {submitLabel:'✉️ Levél küldése',noDraft:true,submit:async fd=>{const to=String(fd.get('to')||'').trim(),text=String(fd.get('text')||'');if(!to){toast('Add meg a címzettet.',true);const i=$('m-rmTo');if(i)i.focus();return;}
       if(/Kedves …!/.test(text)&&!confirm('A megszólítás még „Kedves …!” – így küldöd el?'))return;if(!text.includes(REVIEW_URL)&&!confirm('A levélből kimaradt az értékelés linkje. Így is elküldöd?'))return;
       try{await call('reviewSend',{to,subject:String(fd.get('subject')||''),text});closeModal();toast('Elküldve: '+to);setTimeout(()=>{if(!$('mform'))ACT['gbp-open']();},50);}catch(e){handleErr(e);}}});
-  rvMailWire('rm','m-rmTo','m-rmSubj','m-rmText');const ti=$('m-rmTo');if(ti){ti.setAttribute('autocomplete','off');ti.placeholder='Név, cég vagy e-mail – válassz ügyfelet vagy szereplőt';}};
+  rvMailWire('rm','m-rmText');const ti=$('m-rmTo');if(ti)ti.setAttribute('autocomplete','off');};
 
 /* Projekt megnyitása új lapon (Ervin, 2026-11-28): jobb klikk a projektsoron → menü; Ctrl/⌘ + kattintás vagy középső gomb → azonnal új lap */
 const projTabUrl=id=>{const p=projById(id);return location.origin+location.pathname+'#p='+(p?projSlug(p):id);};
