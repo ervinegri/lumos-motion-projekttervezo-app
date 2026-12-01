@@ -185,9 +185,20 @@ ACT['bd-move']=b=>bdMove(b.dataset.pid,b.dataset.vid,b.dataset.st);
    Kiküldés előtt mindig rákérdezünk (pipa: „ez a végleges / kész változat”), hogy munkaverzió ne menjen ki véletlenül. */
 function vfBar(p){if(!p||p.status==='lemondva')return '';const F=vfOf(p),mgr=!ro()&&(isAdmin()||(S.me&&S.me.role==='editor'));
   if(!mgr)return F.ni?`<p class="vf-info">⚡ ${F.nc?'Ennél a projektnél a kész videót a „kész” jelzéseddel rögtön, véglegesként megkapja az ügyfél.':'Ennél a projektnél a kész videó belső ellenőrzés nélkül, rögtön az ügyfélhez megy jóváhagyásra.'}</p>`:'';
-  const dis=p.status==='atadva',on=F.ni||F.nc;
-  const tg=(k,lbl,tip)=>`<label class="vf-tog" data-tip="${esc(tip)}"><input type="checkbox" data-vf="${k}" data-pid="${esc(p.id)}"${F[k]?' checked':''}${dis?' disabled':''}> ${lbl}</label>`;
-  return `<div class="vf-bar${on?' on':''}"><span class="vf-h">⚡ Átadás</span>${tg('ni','Belső jóváhagyás nélkül','A vágó „kész” jelzésére a videó belső ellenőrzés nélkül, rögtön az ügyfélhez megy')}${tg('nc','Ügyfél-jóváhagyás nélkül','Az ügyfél véglegesként kapja meg a videót e-mailben, nem kell jóváhagynia – a videó jóváhagyott lesz, az utolsó után a projekt Kész')}${on?`<span class="vf-to">📧 ${esc(F.to||'nincs címzett')}${F.sn?` <span class="muted">· ${esc(huFirst(F.sn)||F.sn)} nevében</span>`:''}${dis?'':` <button type="button" class="linkbtn" data-action="vf-to" data-pid="${esc(p.id)}">módosítás</button>`}</span>`:''}</div>`;}
+  const dis=p.status==='atadva',on=F.ni||F.nc,st=[F.ni?'Belső jóváhagyás nélkül':'',F.nc?'Ügyfél-jóváhagyás nélkül':''].filter(Boolean).join(' · ');
+  return `<div class="vf-bar${on?' on':''}">${on?`<span class="vf-st">⚡ ${esc(st)} <span class="vf-to">· 📧 ${esc(F.to||'nincs címzett')}</span></span>`:''}${dis?'':`<button class="pcrew-del pcrew-gear vf-gear" type="button" data-action="vf-gear" data-pid="${esc(p.id)}" aria-label="Átadás beállításai" data-tip="Átadás: belső / ügyfél-jóváhagyás nélkül">⚙️</button>`}</div>`;}
+/* ⚙️ menü (mint a szakember-kártyákon): a két kapcsoló és a címzett */
+function vfGearClose(){const m=document.getElementById('vfGearMenu');if(m)m.remove();}
+ACT['vf-gear']=b=>{const was=document.getElementById('vfGearMenu');vfGearClose();if(was&&was.dataset.pid===b.dataset.pid)return;const p=projById(b.dataset.pid);if(!p)return;const F=vfOf(p);
+  const it=(act,lbl,o={})=>`<button type="button" class="cg-it${o.chk?' on':''}" data-vg="${act}"${o.tip?` data-tip="${esc(o.tip)}"`:''}>${lbl}${o.chk?'<span class="cg-on">✓ be</span>':''}</button>`;
+  const m=document.createElement('div');m.id='vfGearMenu';m.className='cg-menu';m.dataset.pid=p.id;
+  m.innerHTML=it('ni','🔍 Belső jóváhagyás nélkül',{chk:F.ni,tip:'Eltűnik a Belső ellenőrzés oszlop: a vágó kész videója rögtön az ügyfélhez megy'})+it('nc','✅ Ügyfél-jóváhagyás nélkül',{chk:F.nc,tip:'Eltűnik a Jóváhagyásra vár oszlop: az ügyfél véglegesként kapja meg, a videó jóváhagyott lesz'})+(F.ni||F.nc?'<hr>'+it('to','📧 Címzett módosítása',{tip:F.to}):'');
+  document.body.appendChild(m);const r=b.getBoundingClientRect();m.style.top=(window.scrollY+r.bottom+4)+'px';m.style.left=Math.max(8,window.scrollX+r.right-m.offsetWidth)+'px';
+  m.addEventListener('click',e=>{const x=e.target.closest('[data-vg]');if(!x)return;e.stopPropagation();const a=x.dataset.vg;vfGearClose();if(a==='to'){vfToModal(p.id);return;}vfToggle(p.id,a);});};
+document.addEventListener('click',e=>{if(e.target.closest&&!e.target.closest('#vfGearMenu')&&!e.target.closest('[data-action="vf-gear"]'))vfGearClose();},true);
+function vfToggle(pid,k){const p=projById(pid);if(!p)return;const F=vfOf(p),nx={ni:F.ni,nc:F.nc};nx[k]=!nx[k];
+  let to=F.to;if((nx.ni||nx.nc)&&!to){const c0=clientContacts(p)[0];if(c0)to=c0.email;else{vfToModal(p.id,nx);return;}}   /* a címzett magától a projekt kapcsolattartója (Ervin, 2026-12-01: ne kérdezzen); csak ha nincs elmentett cím, akkor kérdezünk */
+  vfSave(p.id,nx,to);}
 function vfApply(r){const pr2=r&&r.project;if(!pr2)return;const i=S.projects.findIndex(x=>x.id===pr2.id);if(i>=0)S.projects[i]=normProj(pr2);
   [S.draft,S.draftBase].forEach(d=>{if(d&&d.id===pr2.id)['videos','status','leadvaAt','deliveredAt','stepsDone','vidFlow','updatedAt','updatedBy'].forEach(f=>{d[f]=pr2[f];});});}
 async function vfSave(pid,nx,to){try{const r=await call('vidFlowSet',{projectId:pid,ni:!!nx.ni,nc:!!nx.nc,to:to||''});vfApply(r);bdRefresh();
@@ -204,9 +215,6 @@ function vfToModal(pid,nx){const p=projById(pid);if(!p)return;const F=vfOf(p),wa
       const btn=document.querySelector('#mform button[type=submit]');if(btn){btn.disabled=true;btn.textContent='Mentés…';}
       if(await vfSave(pid,want,to.join(', ')))closeModal();else if(btn){btn.disabled=false;btn.textContent=SL;}}});}
 ACT['vf-to']=b=>vfToModal(b.dataset.pid);
-document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.vf===undefined)return;const p=projById(t.dataset.pid);if(!p)return;const F=vfOf(p),nx={ni:F.ni,nc:F.nc};nx[t.dataset.vf]=t.checked;
-  let to=F.to;if((nx.ni||nx.nc)&&!to){const c0=clientContacts(p)[0];if(c0)to=c0.email;else{t.checked=!t.checked;vfToModal(p.id,nx);return;}}   /* a címzett magától a projekt kapcsolattartója (Ervin, 2026-12-01: ne kérdezzen); csak ha nincs elmentett cím, akkor kérdezünk */
-  t.disabled=true;vfSave(p.id,nx,to);});
 /* a kiküldés megerősítése: link (új verziónál kötelezően új), belső megjegyzés, és egy pipa, hogy ez a kész / végleges változat */
 function autoModal(pid,vids){const p=projById(pid);if(!p)return;const VS=vids.map(id=>(p.videos||[]).find(x=>x.id===id)).filter(Boolean);if(!VS.length)return;
   const F=vfOf(p),v=VS[0],multi=VS.length>1,mgr=!ro()&&(isAdmin()||(S.me&&S.me.role==='editor')),pre=v.st!=='ellen',fin=pre?F.nc:true,foto=!multi&&v.k==='foto';

@@ -155,7 +155,7 @@ A **Naptár** fülön az összes projekt idővonalon látszik, soronként egy sz
 2. A belső ellenőrzés után te küldöd tovább az ügyfélnek. Az ügyfél egy linken nézi meg a videót, és ott hagyja jóvá, vagy kér módosítást.
 3. **Két díjmentes javítási kör** van. A másodiknál az ügyfél látja, hogy ez az utolsó díjmentes kör; az ezutániakra árajánlat megy, és annak elfogadása után készül a javítás.
 4. A videókártyán látszik, hányadik javításnál tart a videó.
-5. **Jóváhagyás nélküli átadás:** az Utómunka táblán projektenként bekapcsolható a **Belső jóváhagyás nélkül** (a vágó kész videója rögtön az ügyfélhez megy) és az **Ügyfél-jóváhagyás nélkül** (az ügyfél véglegesként kapja meg e-mailben, a videó jóváhagyott lesz, az utolsó után a projekt Kész). Az első bekapcsoláskor megadod a címzettet; a levél a te nevedben megy. Kiküldés előtt az app mindig rákérdez, hogy a végleges változat megy-e.
+5. **Jóváhagyás nélküli átadás:** az Utómunka tábla ⚙️ gombjával projektenként bekapcsolható a **Belső jóváhagyás nélkül** (a vágó kész videója rögtön az ügyfélhez megy) és az **Ügyfél-jóváhagyás nélkül** (az ügyfél véglegesként kapja meg e-mailben, a videó jóváhagyott lesz, az utolsó után a projekt Kész). Az első bekapcsoláskor megadod a címzettet; a levél a te nevedben megy. Kiküldés előtt az app mindig rákérdez, hogy a végleges változat megy-e.
 
 ## Gyakori kérdések
 
