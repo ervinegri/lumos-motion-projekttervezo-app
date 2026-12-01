@@ -4700,8 +4700,19 @@ html body .pn-box[data-pn^="shoot:"] .pn-cnt b{color:#6d3fd1}
 /* instrukció-sávok: a „Fájl csatolása” és az „E-mailt kap” sor (a küldőgombbal) egy sorban; ha nem fér ki, a sor tördelődik (Ervin, 2026-12-01) */
 html body .pn-box .pn-new{display:flex;flex-wrap:wrap;align-items:flex-start;column-gap:14px}
 html body .pn-box .pn-new>.pn-rte{flex:1 0 100%;min-width:0}
-html body .pn-box .pn-new>.pn-att{flex:0 1 auto;max-width:100%;min-width:0}
-html body .pn-box .pn-new>.pn-new-row{flex:1 1 260px;min-width:0}
+html body .pn-box .pn-new>.pn-att{display:contents}   /* a csatolás gombja a sorban marad, a feltöltött fájlok listája külön sorba kerül a sor alá – a sor nem esik szét */
+html body .pn-box .pn-new>.pn-att>.vv-att-btn{order:1;flex:0 0 auto;margin-top:6px}
+html body .pn-box .pn-new>.pn-new-row{order:2;flex:1 1 260px;min-width:0}
+html body .pn-box .pn-new>.pn-att>.pn-att-list{order:3;flex:1 0 100%;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:0 0 6px}
+html body .pn-box .pn-new>.pn-att>.pn-att-list:empty{display:none}
+/* behúzáskor semmi nem mozdul: a kiemelés a gomb méretét és szövegét nem változtatja */
+html body .pn-box .pn-new.pn-drop .vv-att-btn{border:1px dashed #2f6fdf!important;padding:5px 10px!important;outline:2px solid rgba(47,111,223,.35);outline-offset:1px}
+html body .pn-box .pn-new.pn-drop .vv-att-btn::after{content:' – vagy húzd ide a fájlt'!important}
+/* képcsatolmány előnézete egér fölé vive */
+.pn-file,.vv-att-row{position:relative}
+.pn-thumb{display:none;position:absolute;left:0;bottom:calc(100% + 6px);z-index:60;background:#fff;border:1px solid var(--line,#d5dbe3);border-radius:10px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.18);pointer-events:none}
+.pn-thumb img{display:block;max-width:260px;max-height:200px;border-radius:7px}
+@media (hover:hover){.pn-file:hover>.pn-thumb,.vv-att-row:hover>.pn-thumb{display:block}}
 /* „Utómunka-instrukciók”: kék sáv (Ervin, 2026-12-01) */
 html body .pn-box[data-pn]:not([data-pn^="crew:"]):not([data-pn^="shoot:"]):not(.pn-lock){background:#eef5ff;border-color:#c9dcfa}
 html body .pn-box[data-pn]:not([data-pn^="crew:"]):not([data-pn^="shoot:"]) .pn-cm{border-left-color:#cfe0fb}
