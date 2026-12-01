@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "35bc28cdfe",
+"at": "2026-12-01T09:42:38+02:00",
+"msg": "Foglalt napok: egyből az Apps Scripthez (naptár), régi / alvó lapról késve érkező módosítás elutasítva, nincs újrajátszás, önellenőrzés a mentés után; teszt a napok hozzáadására / törlésére"
+},
+{
 "id": "db49cdcca5",
 "at": "2026-12-01T09:35:42+02:00",
 "msg": "Foglalt napok: nyitott lakatnál az idővonalon is koppintással jelölhetők (oszlop / napfejléc)"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "eff68d9382",
 "at": "2026-11-30T23:54:42+02:00",
 "msg": "Naptár: foglalt napok kijelölése – 🚫 gomb, majd koppintás a napokra, Tovább (a cellánkénti ikonok helyett)"
-},
-{
-"id": "e9e5fd8d52",
-"at": "2026-11-30T23:53:45+02:00",
-"msg": "Naptár: a 🚫 gépen csak rámutatáskor látszik, telefonon a cellákban nincs – ott a kiválasztott nap alatt „Foglalt vagyok ezen a napon” gomb"
 }
 ];
 const allowed = require('./_auth.js');
