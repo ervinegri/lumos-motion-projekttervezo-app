@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "bef068f383",
+"at": "2026-12-01T11:59:29Z",
+"msg": "Értékelési QR-kártya: animáció – felpattanó kártya, egymás után felragyogó csillagok, fényfutás a kereten, csillagszórás; a QR mozdulatlan, csökkentett mozgásnál kikapcsol"
+},
+{
 "id": "b120bf396b",
 "at": "2026-12-01T11:49:25Z",
 "msg": "Ügyfél adatai: zárolva nyílik (🔒 Szerkesztés gombbal oldható fel), zárolva a Törlés és a Mentés rejtve, a másolás ikonok működnek; visszatöltött félbehagyott szerkesztésnél nyitva marad"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Fájl csatolása gomb: asztali gépen „vagy húzd ide a fájlt”"
 },
 {
-"id": "9009f046a9",
-"at": "2026-12-01T08:22:51Z",
-"msg": "Belső ellenőrzésre küldés: egy videó, egy link (a több videós lista kivéve)"
-},
-{
-"id": "0fe866d7c4",
-"at": "2026-12-01T08:21:19Z",
+"id": "02f2a16633",
+"at": "2026-12-01T08:23:08Z",
 "msg": "Változásnapló frissítése"
 }
 ];
