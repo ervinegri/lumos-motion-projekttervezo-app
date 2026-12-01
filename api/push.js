@@ -73,6 +73,9 @@ module.exports = async function (req, res) {
   try {
     if (req.method === 'GET' && op === 'key') { const vk = await vapidKey(); res.end(JSON.stringify({ key: vk.pubStr })); return; }
     if (req.method !== 'POST') { res.statusCode = 405; res.end('{}'); return; }
+    if (op === 'diag') {   // ideiglenes hibakeresés (2026-12-01, iPhone-értesítésre koppintás): csak a Vercel-naplóba ír, semmit nem tárol
+      let raw = typeof req.body === 'string' ? req.body : JSON.stringify(req.body || {}); raw = String(raw || '').slice(0, 3000);
+      console.log('[push-diag] ' + raw.replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '<email>')); res.end('{"ok":true}'); return; }
     if (!(await allowed(req, res))) return;
     const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
     await ready();
@@ -92,6 +95,7 @@ module.exports = async function (req, res) {
       const rows = await sql("SELECT endpoint, sub FROM push_subs WHERE email = ANY(string_to_array($1, E'\\n'))", [emails.join('\n')]);
       if (!rows.length) { res.end('{"sent":0,"devices":0}'); return; }
       const vk = await vapidKey(), payload = b.payload || {};
+      console.log('[push-send] ' + JSON.stringify({ n: rows.length, title: String(payload.title || '').slice(0, 80), url: String(payload.url || '').slice(0, 300) }));   // hibakeresés: milyen címmel ment ki
       const out = await Promise.all(rows.map(r => sendOne({ sub: typeof r.sub === 'string' ? JSON.parse(r.sub) : r.sub, payload }, vk).catch(e => ({ ep: r.endpoint, err: String(e.message || e) }))));
       const gone = out.filter(x => x.gone).map(x => x.ep), ok = out.filter(x => x.ok).map(x => x.ep);
       if (gone.length) await sql("DELETE FROM push_subs WHERE endpoint = ANY(string_to_array($1, E'\\n'))", [gone.join('\n')]);
