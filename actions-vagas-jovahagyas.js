@@ -775,14 +775,16 @@ S._pnOpen=S._pnOpen||{};const pnShow=pid=>{const d=S._pn[pid]||{};return pnCanAd
 /* kulcs: projekt-azonosító (utómunka) vagy „crew:<projekt>” (helyszíni stáb instrukciói) */
 const pnK=k=>String(k).indexOf('crew:')===0?{kind:'crew',pid:String(k).slice(5)}:String(k).indexOf('shoot:')===0?{kind:'shoot',pid:String(k).slice(6)}:{kind:'post',pid:String(k)};
 /* „Visszajelzés a forgatásról” (Ervin, 2026-12-01): a vágó írja az operatőröknek – a vezetőkön kívül a projekt vágója is írhat bele */
-const pnIsCutter=pid=>{const p=projById(pid),me=S.me&&S.me.crewId;return !ro()&&!!me&&!!p&&(p.crew||[]).some(a=>a.crewId===me&&a.role==='Vágó');};
+const pnIsCutter=pid=>{const p=projById(pid),me=S.me&&S.me.crewId;return !!me&&!!p&&(p.crew||[]).some(a=>a.crewId===me&&a.role==='Vágó');};
 const pnCanAdd=k=>pnLead()||(pnK(k).kind==='shoot'&&pnIsCutter(pnK(k).pid));
 /* új bejegyzés jelzése annak, aki olvassa (nem író): a doboz megnyitásáig „● N új” */
 const pnSeenK=k=>'lpm_pn_seen_'+k,pnSeen=k=>{try{return localStorage.getItem(pnSeenK(k))||'';}catch(_){return '';}};
-function pnBox(pid){if(!S._pn[pid]){S._pn[pid]={loading:1,notes:[]};call('postNotes',{projectId:pnK(pid).pid,kind:pnK(pid).kind}).then(r=>{S._pn[pid]={notes:r.notes||[],rcpt:r.rcpt};pnFill(pid);}).catch(e=>{S._pn[pid]={notes:[],err:errText(e)};pnFill(pid);});}
+/* a betöltött instrukciók a nézőhöz tartoznak: nézetváltáskor (pl. ügyvezető → szakember-nézet) újra kell kérni, különben a korábbi nézet adatai látszanának */
+function pnWhoCheck(){const w=S.me?[S.me.id,S.me.role,S.me.crewId||'',JSON.stringify(S.me.viewAs||'')].join('|'):'';if(S._pnWho!==w){S._pnWho=w;S._pn={};S._pnOpen={};}}
+function pnBox(pid){pnWhoCheck();if(!S._pn[pid]){S._pn[pid]={loading:1,notes:[]};call('postNotes',{projectId:pnK(pid).pid,kind:pnK(pid).kind}).then(r=>{S._pn[pid]={notes:r.notes||[],rcpt:r.rcpt};pnFill(pid);}).catch(e=>{S._pn[pid]={notes:[],err:errText(e)};pnFill(pid);});}
   return `<details class="pn-box" data-pn="${esc(pid)}"${S._pnOpen[pid]?' open':''}${pnShow(pid)?'':' hidden'}>${pnInner(pid)}</details>`;}   // alapból becsukva: csak a fejléc (darabszám) látszik
 /* előtöltés: a videótábla megnyitásakor már kész legyen az instrukció-doboz (ne utólag ugorjon be) */
-function pnPrefetch(pid){if(!pid||S._pn[pid])return;S._pn[pid]={loading:1,notes:[]};call('postNotes',{projectId:pnK(pid).pid,kind:pnK(pid).kind}).then(r=>{S._pn[pid]={notes:r.notes||[],rcpt:r.rcpt};pnFill(pid);}).catch(e=>{S._pn[pid]={notes:[],err:errText(e)};pnFill(pid);});}
+function pnPrefetch(pid){pnWhoCheck();if(!pid||S._pn[pid])return;S._pn[pid]={loading:1,notes:[]};call('postNotes',{projectId:pnK(pid).pid,kind:pnK(pid).kind}).then(r=>{S._pn[pid]={notes:r.notes||[],rcpt:r.rcpt};pnFill(pid);}).catch(e=>{S._pn[pid]={notes:[],err:errText(e)};pnFill(pid);});}
 document.addEventListener('pointerover',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-action="bd-lane"]');if(t&&pnLead())pnPrefetch(t.dataset.id);},true);
 {let pnT=0,pnN=0;const scan=()=>{if(!pnLead()||!S.loaded)return;document.querySelectorAll('[data-action="bd-lane"][data-id]').forEach(el=>{if(pnN<15&&!S._pn[el.dataset.id]){pnN++;pnPrefetch(el.dataset.id);}});};
   try{new MutationObserver(()=>{clearTimeout(pnT);pnT=setTimeout(()=>(window.requestIdleCallback||setTimeout)(scan),1500);}).observe(document.documentElement,{childList:true,subtree:true});}catch(_){}}

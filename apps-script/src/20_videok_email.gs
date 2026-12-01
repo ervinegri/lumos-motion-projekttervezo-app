@@ -1503,7 +1503,7 @@ function pnCan_(u, pid, write, kind) {
   if (u.role === 'admin' || u.role === 'editor') return pnPost_(pid, kind);
   if (kind === 'shoot') {   /* Visszajelzés a forgatásról: a projekt vágója írja, a projekt operatőrei olvassák és hozzászólhatnak; más nem látja (Ervin, 2026-12-01) */
     const x = pnPost_(pid, 'shoot'), cut = !!u.crewId && readAll_('crewAssign').some(r => r.projectId === pid && r.crewId === u.crewId && r.role === 'Vágó'), op = !!u.crewId && x.crew.some(c => c.id === u.crewId);
-    if (!(cut || (op && write !== 'lead')) || (u.realRole && write)) throw new Error('FORBIDDEN: ehhez nincs jogosultságod.');
+    if (!(cut || (op && write !== 'lead'))) throw new Error('FORBIDDEN: ehhez nincs jogosultságod.');
     x.writer = cut; return x; }
   const x = pnPost_(pid, kind); if (write === 'lead' || !u.crewId || !x.crew.some(c => c.id === u.crewId)) throw new Error('FORBIDDEN: ehhez nincs jogosultságod.');
   return x;
