@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "23ba2032ad",
+"at": "2026-12-01T08:21:00Z",
+"msg": "Videóablak link nélkül: nincs „még nincs link” szöveg, nagyobb hozzászólás-mező formázó eszköztárral"
+},
+{
 "id": "ced74d2b54",
 "at": "2026-12-01T08:19:03Z",
 "msg": "Ellenőrzésre küldés: alapból senki, kiemelt jelzés ha nincs ellenőrző, több videó egyszerre (videónként link); Utómunkára vár kártyán csak a felugró jelzés"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "5c8e7f5a6e",
 "at": "2026-12-01T09:01:55+02:00",
 "msg": "Naptár: gépen a munkaszűrő után a Foglalt napok gomb"
-},
-{
-"id": "558e873e95",
-"at": "2026-12-01T09:01:25+02:00",
-"msg": "Naptár: a Foglalt napok gomb lakat-ikonnal (🔒 zárva, 🔓 nyitva)"
 }
 ];
 const allowed = require('./_auth.js');
