@@ -47,7 +47,8 @@ function calTipSide(t,r,w){const H=innerHeight-8;let th=t.offsetHeight;if(th>H){
   t.style.left=(x+scrollX)+'px';t.style.top=(scrollY+Math.max(4,Math.min(r.top,innerHeight-th-4)))+'px';return true;}
 document.addEventListener('mouseout',e=>{const tp=e.target.closest&&e.target.closest('#calTip');if(tp&&!(e.relatedTarget&&(tp.contains(e.relatedTarget)||e.relatedTarget.closest&&e.relatedTarget.closest('.cal-chip')))){setTimeout(()=>{if(tp.isConnected&&!tp.matches(':hover')){tp.remove();document.querySelectorAll('.cal-chip').forEach(x=>x._tip=false);}},250);return;}
   const el=e.target.closest&&e.target.closest('.cal-chip');if(el&&!el.contains(e.relatedTarget)&&!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('#calTip'))){const t=$('calTip');setTimeout(()=>{if(t&&t.isConnected&&!t.matches(':hover')&&!el.matches(':hover')){el._tip=false;t.remove();}else if(!t)el._tip=false;},250);}});
-document.addEventListener('contextmenu',e=>{const el=e.target.closest&&e.target.closest('.cal-chip');if(!el)return;e.preventDefault();const t=$('calTip');if(t)t.remove();
+document.addEventListener('contextmenu',e=>{const el=e.target.closest&&e.target.closest('.cal-chip');if(!el)return;e.preventDefault();if(el.dataset.kind==='o')return;   /* a foglalt-sávnak nincs helyi menüje */
+  const t=$('calTip');if(t)t.remove();
   const id=el.dataset.tipid||el.dataset.id,isP=el.dataset.kind==='p'||el.dataset.kind==='cut';let m=$('calMenu');if(m)m.remove();m=document.createElement('div');m.id='calMenu';m.className='cal-menu';
   m.innerHTML=isP?`<button type="button" data-action="open-project" data-id="${esc(id)}">Projekt megnyitása</button><button type="button" data-action="proj-newtab" data-id="${esc(id)}">↗ Megnyitás új lapon</button>`
     :`<button type="button" data-action="${el.dataset.kind==='v'?'cal-vevent':'cal-event'}" data-id="${esc(id)}">Részletek</button>${ro()?'':`<button type="button" class="bad-txt" data-action="cal-ctx-del" data-id="${esc(id)}" data-kind="${esc(el.dataset.kind||'g')}">🗑️ Törlés a naptárból</button>`}`;
@@ -667,9 +668,32 @@ function busyFlush(){clearTimeout(BUSY_T);BUSY_T=null;const add=[...BUSY_Q.add],
 ACT['cal-busy-mode']=()=>{if(!ro()){if(typeof timeoffListModal==='function')timeoffListModal();return;}if(S.me&&S.me.viewAs&&!S.me.viewAs.crewId)return;
   if(S.cal.busyOn){S.cal.busyOn=false;busyFlush();render(true);toast('🔒 Lezárva');return;}
   if(S.cal.mode==='ido')S.cal.mode='honap';S.cal.busyOn=true;S._busySrv=(S.timeoff||[]).filter(o=>o.crewId===busyMe());render(true);toast('🔓 Koppints a napokra: foglalt / szabad. A 🔓 gombbal zárod le.');};
-document.addEventListener('click',e=>{if(!S.cal||!S.cal.busyOn||S.tab!=='naptar')return;const d=e.target.closest&&e.target.closest('.cal-grid .cal-day[data-day]');if(!d)return;
+document.addEventListener('click',e=>{if(!S.cal||!S.cal.busyOn||S.tab!=='naptar')return;if(Date.now()-(window.BUSY_SKIP||0)<500)return;const d=e.target.closest&&e.target.closest('.cal-grid .cal-day[data-day]');if(!d)return;
   e.preventDefault();e.stopImmediatePropagation();const day=d.dataset.day;if(day<todayISO()){toast('Múltbeli nap nem jelölhető.',true);return;}
   if(busyOwnOn(day).length){busyLocalDel(day);if(BUSY_Q.add.has(day))BUSY_Q.add.delete(day);else BUSY_Q.del.add(day);}
   else{S.timeoff=(S.timeoff||[]).concat([{id:'tmp-'+day,crewId:busyMe(),crewName:'',from:day,to:day,half:'',kind:'egyeb',note:''}]);if(BUSY_Q.del.has(day))BUSY_Q.del.delete(day);else BUSY_Q.add.add(day);}
   render(true);clearTimeout(BUSY_T);BUSY_T=setTimeout(busyFlush,1500);},true);
 window.addEventListener('pagehide',()=>{try{busyFlush();}catch(e){}});
+/* Lakat nyitva: hosszan nyomva tartva (érintés / toll) csoportos kijelölés – a nyomva tartott naptól az ujj alatti napig; felengedéskor az összes nap
+   foglalt lesz (ha a kezdőnap szabad volt), vagy szabad (ha foglalt volt). Egérrel a kattintás marad (Ervin, 2026-12-01). */
+(()=>{let st=null,tm=0,skip=0;const cells=()=>[...document.querySelectorAll('.cal-grid .cal-day[data-day]')];
+  const rng=(a,b)=>{if(a>b)[a,b]=[b,a];const L=[];for(let d=a;d<=b&&L.length<120;d=addDays(d,1))L.push(d);return L;};
+  const paint=()=>{const L=st&&st.on?new Set(rng(st.a,st.b)):new Set();cells().forEach(c=>c.classList.toggle('to-sel',L.has(c.dataset.day)));};
+  const cellAt=(x,y)=>{const el=document.elementFromPoint(x,y);return el&&el.closest?el.closest('.cal-grid .cal-day[data-day]'):null;};
+  const stop=()=>{clearTimeout(tm);st=null;document.documentElement.classList.remove('to-selecting');paint();};
+  document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||!S.cal||!S.cal.busyOn||S.tab!=='naptar')return;const d=e.target.closest&&e.target.closest('.cal-grid .cal-day[data-day]');if(!d)return;
+    stop();st={a:d.dataset.day,b:d.dataset.day,on:false,x:e.clientX,y:e.clientY,id:e.pointerId};
+    tm=setTimeout(()=>{if(!st)return;st.on=true;st.mode=busyOwnOn(st.a).length?'free':'busy';document.documentElement.classList.add('to-selecting');try{navigator.vibrate&&navigator.vibrate(15);}catch(_){}paint();},380);},true);
+  document.addEventListener('pointermove',e=>{if(!st)return;if(!st.on){if(Math.abs(e.clientX-st.x)>10||Math.abs(e.clientY-st.y)>10)stop();return;}   /* mozgás a hosszú nyomás előtt = görgetés, nem kijelölés */
+    const d=cellAt(e.clientX,e.clientY);if(d&&d.dataset.day!==st.b){st.b=d.dataset.day;paint();}},true);
+  document.addEventListener('touchmove',e=>{if(st&&st.on&&e.cancelable)e.preventDefault();},{passive:false,capture:true});
+  document.addEventListener('contextmenu',e=>{if(st&&st.on)e.preventDefault();},true);
+  const end=e=>{if(!st)return;const s=st;stop();if(!s.on)return;skip=window.BUSY_SKIP=Date.now();const T=todayISO(),L=rng(s.a,s.b).filter(d=>d>=T);
+    if(!L.length){toast('Múltbeli nap nem jelölhető.',true);return;}
+    L.forEach(day=>{const has=busyOwnOn(day).length>0;
+      if(s.mode==='free'&&has){busyLocalDel(day);if(BUSY_Q.add.has(day))BUSY_Q.add.delete(day);else BUSY_Q.del.add(day);}
+      else if(s.mode==='busy'&&!has){S.timeoff=(S.timeoff||[]).concat([{id:'tmp-'+day,crewId:busyMe(),crewName:'',from:day,to:day,half:'',kind:'egyeb',note:''}]);if(BUSY_Q.del.has(day))BUSY_Q.del.delete(day);else BUSY_Q.add.add(day);}});
+    render(true);clearTimeout(BUSY_T);BUSY_T=setTimeout(busyFlush,1500);};
+  document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',stop,true);
+  document.addEventListener('click',e=>{if(Date.now()-skip<500&&e.target.closest&&e.target.closest('.cal-grid')){e.stopImmediatePropagation();e.preventDefault();}},true);
+})();
