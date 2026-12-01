@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "514ea64220",
+"at": "2026-12-01T19:24:37Z",
+"msg": "Jóváhagyás nélküli átadás: a kapcsolók egy ⚙️ menüben (mint a szakember-kártyákon), bekapcsolva csak az állapot látszik"
+},
+{
 "id": "4b8d2e98ca",
 "at": "2026-12-01T19:12:57Z",
 "msg": "Jóváhagyás nélküli átadás: a kihagyott jóváhagyás oszlopa eltűnik a tábláról, a címzett kérdés nélkül a kapcsolattartó"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Visszajelzés a forgatásról: a vágó üzenhet a projekt operatőreinek (fájlcsatolással, e-maillel); az operatőr hozzászólhat, „Megértettem / javítva”; csak a projekt operatőrei és a vezetők látják"
 },
 {
-"id": "07df9bd7d8",
-"at": "2026-12-01T09:21:33Z",
-"msg": "Instrukciók: látható küldés-visszajelzés (Küldés… → ✓ Elküldve, kiemelt bejegyzés, kinek ment e-mail); hibánál a szöveg megmarad"
-},
-{
-"id": "1a9c55bec5",
-"at": "2026-12-01T08:55:26Z",
+"id": "63f944efce",
+"at": "2026-12-01T09:21:47Z",
 "msg": "Változásnapló frissítése"
 }
 ];
