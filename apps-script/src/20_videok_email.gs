@@ -1541,12 +1541,24 @@ function postNoteAct_(u, a) {
       const head = kind === 'shoot' ? (act === 'add' ? u.name + ' visszajelzést írt a forgatásról' : u.name + ' hozzászólt egy forgatási visszajelzéshez') : act === 'add' ? u.name + ' új ' + LBL + '-instrukciót írt' : u.name + ' hozzászólt egy ' + LBL + '-instrukcióhoz', tt = act === 'add' ? plain(t) : t, nt = plain(note.t), body = act === 'add' ? tt : tt + '\n\n(Az instrukció: ' + nt + ')';
       const F = act === 'add' ? (note.files || []) : [], ft = F.length ? '\n\nCsatolt dokumentumok:\n' + F.map(f => '• ' + f.name + ' (' + f.size + '): ' + f.url).join('\n') : '', fh = F.length ? '<p style="margin:12px 0 4px"><b>Csatolt dokumentumok:</b></p><ul style="margin:0 0 12px;padding-left:18px">' + F.map(f => '<li>📎 <a href="' + escapeHtml_(f.url) + '">' + escapeHtml_(f.name) + '</a> <span style="color:#667788">(' + escapeHtml_(f.size) + ')</span></li>').join('') + '</ul>' : '';
       gmailSend_(to.join(','), (act === 'add' ? (kind === 'shoot' ? 'Visszajelzés a forgatásról: ' : kind === 'crew' ? 'Stáb-instrukció: ' : 'Utómunka-instrukció: ') : kind === 'shoot' ? 'Hozzászólás a visszajelzéshez: ' : 'Hozzászólás az instrukcióhoz: ') + pn, head + '\n\n' + body + ft + '\n\n' + url,   /* a projekt neve a tárgyban van – a levélben nem ismételjük */
-        mailOptsFor_(u, '<p><b>' + escapeHtml_(head) + '</b></p><p style="padding:10px 12px;background:#fff7e0;border-left:4px solid #e0a800">' + mdMail_(tt) + '</p>' + (act === 'comment' ? '<p style="color:#666;font-size:13px">Az instrukció: ' + mdMail_(nt) + '</p>' : '') + fh + '<p><a href="' + escapeHtml_(url) + '">A projekt megnyitása</a></p>'));
+        mailOptsFor_(u, '<p><b>' + escapeHtml_(head) + '</b></p><div style="padding:10px 12px;background:#fff7e0;border-left:4px solid #e0a800">' + (act === 'add' ? pnMailHtml_(t) : mdMail_(tt)) + '</div>' + (act === 'comment' ? '<div style="color:#666;font-size:13px">Az instrukció: ' + pnMailHtml_(note.t) + '</div>' : '') + fh + '<p><a href="' + escapeHtml_(url) + '">A projekt megnyitása</a></p>'));
     }
   } catch (e) { Logger.log('Instrukció e-mail: ' + e); }
   logEvent_(u, kind === 'shoot' ? 'Visszajelzés a forgatásról' : kind === 'crew' ? 'Stáb-instrukció' : 'Utómunka-instrukció', x.p.name, { add: 'új', comment: 'hozzászólás', done: a.done ? 'kész' : 'visszavonva', del: 'törölve' }[act] || act);
   return pnOut_(u, x, pnLoad_(pid, kind));
 }
+
+/* a formázott instrukció a levélben is formázva (Ervin, 2026-12-01): csak az engedélyezett jelölések maradnak (félkövér, dőlt, aláhúzott,
+   felsorolás, bekezdés, sortörés, http(s)/mailto link) – minden más címke és tulajdonság kimarad; a régi, sima szöveges bejegyzés a mdMail_-lel */
+function pnMailHtml_(t) { t = String(t || ''); if (!/<\/?(b|i|u|ul|ol|li|div|br|a|p|strong|em)\b/i.test(t)) return mdMail_(t);
+  return t.split(/(<[^>]*>)/).map(x => { if (x.charAt(0) !== '<') return x.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const m = /^<\s*(\/?)\s*([a-z0-9]+)([^>]*)>$/i.exec(x); if (!m) return ''; const cl = m[1], tg = m[2].toLowerCase();
+    if (tg === 'br') return '<br>'; if (tg === 'strong') return '<' + cl + 'b>'; if (tg === 'em') return '<' + cl + 'i>';
+    if (tg === 'div' || tg === 'p') return cl ? '</div>' : '<div style="margin:0 0 8px">';
+    if (tg === 'ul' || tg === 'ol') return cl ? '</' + tg + '>' : '<' + tg + ' style="margin:4px 0 8px;padding-left:22px">';
+    if (/^(b|i|u|li)$/.test(tg)) return '<' + cl + tg + '>';
+    if (tg === 'a') { if (cl) return '</a>'; const h = /href\s*=\s*"([^"]*)"/i.exec(m[3]) || /href\s*=\s*'([^']*)'/i.exec(m[3]); const u = h ? h[1].replace(/&amp;/g, '&') : ''; return /^(https?:|mailto:|tel:)/i.test(u) ? '<a href="' + escapeHtml_(u) + '" style="color:#2f5f9e">' : '<a>'; }
+    return ''; }).join(''); }
 
 /* ===== Dokumentumok csatolása az instrukcióhoz (Ervin, 2026-12-01: „lehessen dokumentumokat feltölteni”) =====
    Ugyanaz a feltöltés, mint a videó hozzászólásánál: a böngésző közvetlenül a Drive-ba tölt (tartalék: darabolva az appon át).
