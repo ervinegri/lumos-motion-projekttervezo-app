@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "01802e0431",
+"at": "2026-12-01T22:11:31Z",
+"msg": "Biztonság: a megbízás szolgáltatásfiók-kulcsa (LUMOS_DWD_SA) nem kerül a Neon-tükörbe; a gyors út csak azt tudja, hogy be van-e állítva"
+},
+{
 "id": "5be174f48f",
 "at": "2026-12-01T22:10:55Z",
 "msg": "Belső levelek: az info@ postafiókjából álnév nélkül is (megbízással), így az info@ kivehető a telepítő „Küldés másként” címei közül"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Lejátszó gombjai: CSS-sel rejtve lejátszás közben (a controls nem kerül le, így nem áll meg a videó)"
 },
 {
-"id": "8b6beaa015",
-"at": "2026-12-01T21:32:09Z",
-"msg": "Kitöltési minták (placeholderek) törlése a szövegdobozokból"
-},
-{
-"id": "8f6fc003e7",
-"at": "2026-12-01T21:31:53Z",
+"id": "8dffac57f7",
+"at": "2026-12-01T21:32:24Z",
 "msg": "Változásnapló frissítése"
 }
 ];
