@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "5be174f48f",
+"at": "2026-12-01T22:10:55Z",
+"msg": "Belső levelek: az info@ postafiókjából álnév nélkül is (megbízással), így az info@ kivehető a telepítő „Küldés másként” címei közül"
+},
+{
 "id": "690a165aee",
 "at": "2026-12-01T22:08:50Z",
 "msg": "Nyersanyag-e-mail: hamis „nincs e-mail-címe” jelzés javítása csak vágós projektnél"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Kitöltési minták (placeholderek) törlése a szövegdobozokból"
 },
 {
-"id": "030eddadeb",
-"at": "2026-12-01T22:31:42+01:00",
-"msg": "Lejátszó gombjai azonnal eltűnnek play-nél"
-},
-{
-"id": "8b0e9deb9d",
-"at": "2026-12-01T21:30:49Z",
+"id": "8f6fc003e7",
+"at": "2026-12-01T21:31:53Z",
 "msg": "Változásnapló frissítése"
 }
 ];
