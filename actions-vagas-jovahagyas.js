@@ -882,15 +882,20 @@ const VV_FILE_RE=/^\[file\](https:\/\/\S+?)\|([^|]*)\|(.*)$/;
 S._vvAtt=S._vvAtt||{};const vvAtt=vid=>S._vvAtt[vid]||(S._vvAtt[vid]=[]);
 const mbP=n=>(n/1048576).toFixed(1).replace('.',',')+' MB';   /* folyamatjelzéshez: mindig egy tizedes, hogy ne ugráljon */
 const mbF=n=>n>=1048576?(Math.round(n/104857.6)/10).toString().replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' KB';
-function vvAttRender(){const bx=document.querySelector('.vv-cm'),list=document.querySelector('.vv-att-list');if(!bx||!list)return;list.innerHTML=vvAttHtml(bx.dataset.vid);vvUpLock();}
+function vvAttRender(){const bx=document.querySelector('.vv-cm'),list=document.querySelector('.vv-att-list');if(!bx||!list)return;
+  /* folyamat közben csak a sáv és a felirat frissül (helyben): a teljes újrarajzolás elnyelte a ✕-re kattintást (Ervin, 2026-12-01) */
+  const A=vvAtt(bx.dataset.vid),R=list.querySelectorAll(':scope>.vv-att-row'),cls=x=>x.url?'ok':x.err?'bad':'up';
+  if(R.length===A.length&&A.every((x,i)=>R[i].dataset.k===cls(x)&&R[i].dataset.n===String(x.name))){A.forEach((x,i)=>{const r=R[i],b=r.querySelector('.vv-att-bar i'),st=r.querySelector('.vv-att-st'),t=vvAttSt(x);if(b)b.style.width=Math.round((x.p||0)*100)+'%';if(st&&st.textContent!==t)st.textContent=t;});vvUpLock();return;}
+  list.innerHTML=vvAttHtml(bx.dataset.vid);vvUpLock();}
+const vvAttSt=x=>x.url?'✓ '+x.size:x.err?'✗ '+x.err:x.st?x.st+(x.ts?vvSec(x.ts):''):'várakozik…';
 function vvAttHtml(vid){const A=(S._vvAtt&&S._vvAtt[vid])||[];
-  return A.map((x,i)=>`<div class="vv-att-row${x.url?' ok':x.err?' bad':''}" data-i="${i}"><span class="vv-file-i">📎</span><span class="vv-att-n">${esc(x.name)}</span>${x.url||x.err?'':`<span class="vv-att-bar"><i style="width:${Math.round((x.p||0)*100)}%"></i></span>`}<span class="vv-att-st">${esc(x.url?'✓ '+x.size:x.err?'✗ '+x.err:x.st?x.st+(x.ts?vvSec(x.ts):''):'várakozik…')}</span><button type="button" class="vv-att-x" data-action="vv-att-x" data-i="${i}" title="${x.url?'Levétel (a feltöltött fájl a Drive kukájába kerül)':x.err?'Levétel':'Feltöltés megszakítása'}">✕</button></div>`).join('');}
+  return A.map((x,i)=>`<div class="vv-att-row${x.url?' ok':x.err?' bad':''}" data-i="${i}" data-k="${x.url?'ok':x.err?'bad':'up'}" data-n="${esc(String(x.name))}"><span class="vv-file-i">📎</span><span class="vv-att-n">${esc(x.name)}</span>${x.url||x.err?'':`<span class="vv-att-bar"><i style="width:${Math.round((x.p||0)*100)}%"></i></span>`}<span class="vv-att-st">${esc(vvAttSt(x))}</span><button type="button" class="vv-att-x" data-action="vv-att-x" data-i="${i}" title="${x.url?'Levétel (a feltöltött fájl a Drive kukájába kerül)':x.err?'Levétel':'Feltöltés megszakítása'}">✕</button></div>`).join('');}
 ACT['vv-att']=b=>{vvUpPrep();const inp=b.parentNode.querySelector('.vv-att-in')||document.querySelector('#mform .vv-att-in');if(inp){inp.value='';inp.click();}};
-ACT['vv-att-x']=b=>{const bx=document.querySelector('.vv-cm');if(!bx)return;const A=vvAtt(bx.dataset.vid),x=A[+b.dataset.i];if(!x)return;x.cancel=true;A.splice(+b.dataset.i,1);vvAttRender();
+ACT['vv-att-x']=b=>{const bx=document.querySelector('.vv-cm');if(!bx)return;const A=vvAtt(bx.dataset.vid),x=A[+b.dataset.i];if(!x)return;x.cancel=true;try{if(x._xhr)x._xhr.abort();}catch(_){}A.splice(+b.dataset.i,1);vvAttRender();
   if(x.url&&x.fileId)call('vidUpDel',{projectId:bx.dataset.pid,id:bx.dataset.vid,fileId:x.fileId}).catch(()=>{});};   /* várakozó: kimarad; feltöltés alatt: megszakad; kész: a Drive kukájába kerül */
 /* Közvetlen feltöltés a Google Drive-ba (gyors út): egy kérésben, valós folyamatjelzéssel. Ha a böngésző/hálózat nem engedi, 'nodirect' hibával
    tér vissza, és a hívó a régi, darabolós (az appon átmenő) úton tölt fel. */
-function driveDirectPut(loc,f,onProg,isCancel){return new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('PUT',loc,true);x.timeout=0;
+function driveDirectPut(loc,f,onProg,isCancel,onXhr){return new Promise((ok,no)=>{const x=new XMLHttpRequest();if(onXhr)onXhr(x);x.open('PUT',loc,true);x.timeout=0;
   x.upload.onprogress=e=>{if(e.lengthComputable)onProg(e.loaded/f.size);if(isCancel&&isCancel())x.abort();};
   x.onload=()=>{if(x.status===200||x.status===201){let j={};try{j=JSON.parse(x.responseText||'{}');}catch(e){}j.id?ok(j):no(Object.assign(new Error('válasz azonosító nélkül: '+String(x.responseText).slice(0,120)),{nd:1}));}else no(Object.assign(new Error('HTTP '+x.status+' '+String(x.responseText||'').slice(0,120)),{nd:1}));};
   x.onerror=()=>no(Object.assign(new Error('hálózati / CORS hiba'),{nd:1}));x.onabort=()=>no(Object.assign(new Error('megszakítva'),{ab:1}));x.send(f);});}
@@ -911,7 +916,7 @@ function vvAttFiles(files){const bx=document.querySelector('.vv-cm');if(!bx)retu
       const t0=Date.now(),spd=done=>{const sec=(Date.now()-t0)/1000;return sec>2?' · '+(done/1048576/sec).toFixed(1).replace('.',',')+' MB/s':'';};
       if(!s0.direct){x.why='nincs munkamenet: '+(s0.dErr||'?');console.warn('Közvetlen feltöltés nem indult –',x.why);}
       x.ts=0;if(s0.direct){x.st='kapcsolódás a Google Drive-hoz…';up();}
-      if(s0.direct){try{const j=await driveDirectPut(s0.direct,f,p=>{x.p=p;x.st=Math.round(p*100)+'% · '+mbP(f.size*p)+' / '+mbP(f.size)+spd(f.size*p);up();},()=>x.cancel);
+      if(s0.direct){try{const j=await driveDirectPut(s0.direct,f,p=>{x.p=p;x.st=Math.round(p*100)+'% · '+mbP(f.size*p)+' / '+mbP(f.size)+spd(f.size*p);up();},()=>x.cancel,r=>{x._xhr=r;});x._xhr=null;
           x.p=1;x.st='feltöltve, rögzítés…';x.ts=Date.now();vvTick(true);up();res=await call('vidUpDone',{upId:s0.upId,fileId:j.id});off=f.size;}catch(e){if(e.ab||x.cancel)return;if(!e.nd)throw e;x.why='Drive: '+e.message;console.warn('Közvetlen feltöltés nem sikerült –',x.why);x.p=0;off=0;res=null;x.slow=1;}}   /* nem ment közvetlenül: darabolós tartalék */
       while(off<f.size){if(x.cancel)return;const blob=f.slice(off,Math.min(f.size,off+s0.chunk)),d=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>no(new Error('A fájl nem olvasható.'));r.readAsDataURL(blob);});
         let tries=0;for(;;){try{res=await call('vidUpChunk',{upId:s0.upId,offset:off,b64:d});break;}catch(e){if(++tries>=3||/lejárt|Hibás/.test(e.message))throw e;await new Promise(r=>setTimeout(r,1500*tries));}}
