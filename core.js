@@ -868,6 +868,9 @@ function invMissing(d){const inv=(()=>{const x=d&&d.invites;if(!x)return {};if(t
   const ids=[...new Set([d&&d.lead].concat((d&&d.crew||[]).map(a=>a.crewId)).filter(Boolean))];
   const me=invSelf();return ids.filter(id=>id!==me&&!(inv[id]&&inv[id].st==='yes'&&!inv[id].pre)).map(id=>({id,name:(crewById(id)||{}).name||(S.crewNames||{})[id]||'Ismeretlen',st:inv[id]?(inv[id].pre&&inv[id].st==='yes'?'pre':inv[id].st||'invited'):''}));}   /* az előfoglalás még nem elfogadott meghívás */
 /* a bejelentkezett ügyvezető / termelési vezető saját magát nem hívja meg: a saját beosztása elfogadottnak számít */
+/* az ügyvezető saját bére: a kifizetés napja mindig a hónapot követő hónap elseje (pl. november → dec. 1.) */
+const ceoPayCid=()=>isAdmin()&&S.me&&S.me.crewId?S.me.crewId:'';
+const nextMonthFirst=m=>{const y=Number(String(m).slice(0,4)),k=Number(String(m).slice(5,7));return new Date(Date.UTC(y,k,1)).toISOString().slice(0,10);};
 function invSelf(){return S.me&&S.me.crewId&&(S.me.role==='admin'||S.me.role==='editor')?S.me.crewId:'';}
 /* lépéskor a saját beosztást a háttérben is elfogadottként rögzítjük (e-mail nélkül, mint a „Meghívás” gomb saját magára) */
 function invSelfAccept(d){const me=invSelf();if(!me||!d||!d.id)return;const inRole=d.lead===me||(d.crew||[]).some(a=>a.crewId===me);if(!inRole)return;

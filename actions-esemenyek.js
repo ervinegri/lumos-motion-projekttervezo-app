@@ -156,7 +156,7 @@ const ACT={
       toast(msg+(r.missingTax&&r.missingTax.length?` · Adószám hiányzik: ${r.missingTax.join(', ')}`:''),!!(r.missingTax&&r.missingTax.length));}
     catch(e){handleErr(e);b.disabled=false;b.textContent=t0;}},
   'pay-st-bulk':async b=>{const on=!!b.dataset.on,f=b.dataset.f,m=b.dataset.month,st=c=>(S.payStatus||[]).find(x=>x.crewId===c&&String(x.month)===m)||{};
-    const ids=b.dataset.ids.split(',').filter(c=>c&&!!st(c)[f+'At']!==on);if(!ids.length){toast(on?'Már mindenkinél be van pipálva.':'Senkinél nincs bepipálva.');return;}
+    const ids=b.dataset.ids.split(',').filter(c=>c&&!!st(c)[f+'At']!==on&&!(f==='paid'&&c===ceoPayCid()));   // az ügyvezető bére automatikusan kifizetettif(!ids.length){toast(on?'Már mindenkinél be van pipálva.':'Senkinél nincs bepipálva.');return;}
     b.disabled=true;try{S.payStatus=await call('setPayStatus',{month:m,crewIds:ids,field:f,on});render(true);toast(`${f==='paid'?'Számla fizetve':'Számlát kiállította'}: ${on?'bepipálva':'visszavonva'} – ${ids.length} fő`);}catch(e){b.disabled=false;handleErr(e);}},
   'pm-all':b=>{const on=b.dataset.on==='1';document.querySelectorAll('#modalRoot input[name=pm]:not(:disabled)').forEach(x=>{x.checked=on;});},
   'invite-prev':async()=>{const box=$('invPrev');if(!box)return;{const f=$('mform'),g=$('m-gk');if(f&&f.dataset.gk==='bad'){box.innerHTML='';if(g){g.hidden=false;g.classList.remove('gk-shake');void g.offsetWidth;g.classList.add('gk-shake');}return;}}   /* hibás címre nincs előnézet sem */const c=crewById(($('m-crewId')||{}).value),email=(($('m-email')||{}).value||'').trim();
