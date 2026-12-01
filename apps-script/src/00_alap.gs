@@ -411,7 +411,7 @@ function bgMergeOnce_(P) { if (P.getProperty('BG_MERGE_V1')) return;
   try { ScriptApp.getProjectTriggers().filter(t => /^(gbpHourly|hsPullHourly)$/.test(t.getHandlerFunction())).forEach(t => ScriptApp.deleteTrigger(t)); P.setProperty('GBP_HOURLY_INSTALLED', '1'); P.setProperty('HS_PULL_INSTALLED', '1'); P.setProperty('BG_MERGE_V1', now_()); } catch (e) { Logger.log('bgMerge: ' + e); } }
 /* Kulcs–érték tár a Neonban (2026-11-26): a gyors út (Vercel) ebből látja a felhasználókat, munkameneteket, beállításokat (titkok nélkül) és a változásjelzőt */
 const KV_DDL_ = 'CREATE TABLE IF NOT EXISTS lpm_kv (k text PRIMARY KEY, v text, at timestamptz NOT NULL DEFAULT now())';
-const KV_SECRET_RE_ = /(SECRET|PASS|TOKEN|KEY|REFRESH|LOGIN|NEON_URL|AGENT|CRED|PRIVATE)/i;
+const KV_SECRET_RE_ = /(SECRET|PASS|TOKEN|KEY|REFRESH|LOGIN|NEON_URL|AGENT|CRED|PRIVATE|DWD)/i;   // DWD: a szolgáltatásfiók kulcsa (LUMOS_DWD_SA) sem kerülhet a tükörbe
 function kvOk_() { try { return CacheService.getScriptCache().get('kv_ok') === '1'; } catch (e) { return false; } }
 function kvOkSet_() { try { CacheService.getScriptCache().put('kv_ok', '1', 21600); } catch (e) { } }
 /** A szkripttulajdonságok tükre a Neonban (titkok nélkül) – csak ha változott (ellenőrzőösszeg a gyorsítótárban). */

@@ -25,6 +25,7 @@ function scripts() {
     /* levél és HubSpot-szinkron: sorba (az adatokkal egy tranzakcióban), az Apps Script küldi el ugyanezzel a függvénnyel */
     sendAs_ = function (to, subject, text, opts) { opts = opts || {}; if (opts.attachments || opts.inlineImages) __need('levél melléklettel'); __job('sendAs_', JSON.stringify([to, subject, text, opts])); return true; };
     var __boot = bootstrap_; bootstrap_ = function (u, light) { if (light || !u) return __boot(u, light); const r = __boot(u, true); __jobOnce('bootMaint_', JSON.stringify([u]), 'bm_' + u.role + '_' + (u.crewId || u.id)); return r; };   // a karbantartás (Google Naptár stb.) az Apps Scriptben, a háttérben
+    dwdOn_ = function () { return __has('LUMOS_DWD_SA'); };   /* a megbízás kulcsa csak az Apps Scriptben van; itt elég tudni, hogy be van-e állítva (a küldés úgyis ott történik) */
     hsOn_ = function () { return __has('HUBSPOT_TOKEN') && PropertiesService.getScriptProperties().getProperty('HS_WRITE') !== '0'; };
     hsDealQueue_ = function (d) { if (!d || typeof hsOn_ === 'function' && !hsOn_()) return; __job('hsDealQueue_', JSON.stringify([d])); };`, { filename: '__fast_patch.js' }));
   return SCRIPTS;
@@ -120,7 +121,7 @@ function runOnce(raw, kv) {
   const RT = { gas: '', writes: [], cacheStage: new Map(), dbHit: 0, dbMs: 0 };
   const need = why => { if (!RT.gas) RT.gas = why; throw new NeedsGas(why); };
   const deny = name => new Proxy(function () { }, { get: (t, p) => (p === Symbol.toPrimitive || p === 'toString') ? (() => '[' + name + ']') : need(name + '.' + String(p)), apply: () => need(name + '()') });
-  const SECRET = /(SECRET|PASS|TOKEN|KEY|REFRESH|LOGIN|AGENT|CRED|PRIVATE)/i;
+  const SECRET = /(SECRET|PASS|TOKEN|KEY|REFRESH|LOGIN|AGENT|CRED|PRIVATE|DWD)/i;
   const props = {
     getProperty(k) { k = String(k); if (k === 'NEON_URL') return DBURL; if (SECRET.test(k)) need('titok: ' + k); const v = kv['p:' + k]; return v === undefined ? null : v; },
     getProperties() { const o = {}; Object.keys(kv).forEach(k => { if (k.slice(0, 2) === 'p:') o[k.slice(2)] = kv[k]; }); return o; },   // a titkok nélkül (azokat csak az Apps Script látja)
