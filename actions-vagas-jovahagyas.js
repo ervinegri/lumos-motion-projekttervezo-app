@@ -1214,10 +1214,17 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.targ
       if(!drag&&d)r.value=Math.round(c/d*1000);line.style.width=(d?c/d*100:0)+'%';};
     ['timeupdate','play','playing','pause','ended','loadedmetadata','durationchange','seeked','emptied'].forEach(n=>v.addEventListener(n,upd));addEventListener('resize',upd);upd();setTimeout(upd,300);setTimeout(upd,1200);
     const tog=()=>{if(v.paused||v.ended)v.play().catch(()=>{});else v.pause();};
-    /* a kép koppintására történő indítás / megállítás a vidScrub (pointerup) dolga – itt nem kezeljük, különben kétszer váltana */
     o.querySelector('.cu-play').onclick=e=>{e.stopPropagation();tog();};
     r.addEventListener('input',()=>{drag=1;if(v.duration)v.currentTime=r.value/1000*v.duration;upd();});r.addEventListener('change',()=>{drag=0;});
     o.querySelector('.cu-fs').onclick=e=>{e.stopPropagation();try{if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();else if(v.requestFullscreen)v.requestFullscreen();}catch(_){}};}
+  /* koppintás a képen (érintés): indít / megállít – a lejátszó egész területén, a saját gombokon kívül (a vidScrub érintést nem kezel) */
+  let dn=null;
+  document.addEventListener('pointerdown',e=>{dn=e.pointerType==='touch'?{x:e.clientX,y:e.clientY,t:Date.now()}:null;},true);
+  document.addEventListener('pointerup',e=>{const d=dn;dn=null;if(!d||e.pointerType!=='touch'||Math.abs(e.clientX-d.x)>10||Math.abs(e.clientY-d.y)>10||Date.now()-d.t>600)return;
+    if(window._vvPinMode||(e.target.closest&&e.target.closest('.cu-play,.cu-bar,button,input,a,.vv-pin')))return;
+    const pl=e.target.closest&&e.target.closest('.vv-player');const v=pl&&pl.querySelector('video');if(!v||!v._cu)return;const r=v.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;
+    if(v.paused||v.ended)v.play().catch(()=>{});else v.pause();},true);
   const scan=()=>document.querySelectorAll('#modalRoot video,.vv-player video').forEach(setup);
   new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan();
 })();
