@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "30c70fe75f",
+"at": "2026-12-01T20:21:55Z",
+"msg": "Díjcsökkentő levél: a szerkeszthető szöveg végéről az „Üdvözlettel:” törölve (az aláírásban benne van)"
+},
+{
 "id": "f56f78f64a",
 "at": "2026-12-01T20:19:55Z",
 "msg": "Díjcsökkentés: az egész levél helyben szerkeszthető, alatta a küldő aláírása"
@@ -137,14 +142,9 @@ const ITEMS = [
 "msg": "Címzett-ablak: a videótábla alatta marad, bezárás után vissza rá"
 },
 {
-"id": "41577f389c",
-"at": "2026-12-01T19:32:25Z",
-"msg": "Jóváhagyás nélküli átadás: valódi pipák a ⚙️ menüben, külön sor helyett kis jelzés a címsorban"
-},
-{
-"id": "514ea64220",
-"at": "2026-12-01T19:24:37Z",
-"msg": "Jóváhagyás nélküli átadás: a kapcsolók egy ⚙️ menüben (mint a szakember-kártyákon), bekapcsolva csak az állapot látszik"
+"id": "8cfd9fcc8c",
+"at": "2026-12-01T19:32:46Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
