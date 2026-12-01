@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "9eb75b3373",
+"at": "2026-12-01T11:24:01Z",
+"msg": "Stáb-instrukciók: a projekt vágója is látja, hozzászólhat, e-mailt kaphat; a csatolmányokhoz utólag is megkapja a Drive-jogot"
+},
+{
 "id": "5ac5090b78",
 "at": "2026-12-01T11:20:30Z",
 "msg": "Instrukciók: a videóablakéval azonos formázott szerkesztő; csukáskor nem ugrik el az oldal"
@@ -125,16 +130,6 @@ const ITEMS = [
 "id": "48d9828c24",
 "at": "2026-12-01T08:03:48Z",
 "msg": "Idővonal: a foglalt napok oszlopa egyetlen folytonos satírozott réteg (cellánként / sávonként újrainduló minták helyett)"
-},
-{
-"id": "f015e478e2",
-"at": "2026-12-01T08:00:43Z",
-"msg": "Foglalt napok: a lakattal kijelölt napok nem vesznek el; idővonalon a foglalt nap egész oszlopa satírozva"
-},
-{
-"id": "94a962c48b",
-"at": "2026-12-01T07:57:08Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
