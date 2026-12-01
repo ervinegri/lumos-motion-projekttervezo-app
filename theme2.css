@@ -4658,3 +4658,8 @@ html.pc-cb body{visibility:hidden}
 .pn-ed>div+div,.pn-ed>div+ul,.pn-ed>div+ol,.pn-ed>ul+div,.pn-ed>ol+div,.pn-t>div+div,.pn-t>div+ul,.pn-t>div+ol,.pn-t>ul+div,.pn-t>ol+div{margin-top:.55em}
 .pn-ed ul,.pn-ed ol{margin:4px 0 4px 22px;padding:0}
 .pn-t a{color:#2f5f9e;text-decoration:underline}
+
+/* instrukció: a videóablakéval azonos szerkesztő */
+.rte-host>textarea.pn-ta{display:none!important}
+html body .pn-rte .rte{min-height:90px!important;max-height:50vh!important}
+.pn-t .tcc{pointer-events:none}
