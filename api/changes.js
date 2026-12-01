@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "0661034fab",
+"at": "2026-12-01T13:42:35Z",
+"msg": "Értékelési QR-kártya: a háttér teljesen elhomályosítva (erősebb elmosás és sötétítés, a telefon felső sávja is sötét)"
+},
+{
 "id": "cd7c49c74e",
 "at": "2026-12-01T12:47:05Z",
 "msg": "Értékelési QR-kártya: mind az öt csillag mindig látszik, egyszerre pulzálnak és csillannak fel"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Fájlcsatolás: a ✕ egy kattintásra megszakít (a sor helyben frissül, a feltöltés azonnal leáll)"
 },
 {
-"id": "dce23908b8",
-"at": "2026-12-01T08:24:04Z",
-"msg": "Videóablak: a Bezárás gomb a bal szélen"
-},
-{
-"id": "8131b900d7",
-"at": "2026-12-01T08:23:36Z",
+"id": "84f7854906",
+"at": "2026-12-01T08:24:16Z",
 "msg": "Változásnapló frissítése"
 }
 ];
