@@ -1203,8 +1203,8 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.targ
 
 /* Telefonon (érintés) a beépített lejátszó-gombok és a sötétítés lejátszás indításakor eltűnnek; koppintásra egy pillanatra előjönnek, szüneteltetéskor végig látszanak */
 (function(){if(!matchMedia('(hover:none)').matches)return;
-  const hideLater=(v,ms)=>{clearTimeout(v._ctT);v._ctT=setTimeout(()=>{if(!v.paused&&!v.ended&&!v.closest('.pin-mode'))v.removeAttribute('controls');},ms);};
-  document.addEventListener('play',e=>{const v=e.target;if(v&&v.tagName==='VIDEO'&&v.closest('.vv-player,#modalRoot'))hideLater(v,900);},true);
+  const hideLater=(v,ms)=>{clearTimeout(v._ctT);const f=()=>{if(!v.paused&&!v.ended&&!v.closest('.pin-mode'))v.removeAttribute('controls');};if(ms)v._ctT=setTimeout(f,ms);else f();};
+  document.addEventListener('play',e=>{const v=e.target;if(v&&v.tagName==='VIDEO'&&v.closest('.vv-player,#modalRoot'))hideLater(v,0);},true);
   document.addEventListener('pause',e=>{const v=e.target;if(v&&v.tagName==='VIDEO'){clearTimeout(v._ctT);v.setAttribute('controls','');}},true);
   document.addEventListener('ended',e=>{const v=e.target;if(v&&v.tagName==='VIDEO'){clearTimeout(v._ctT);v.setAttribute('controls','');}},true);
   document.addEventListener('click',e=>{const v=e.target;if(!v||v.tagName!=='VIDEO'||v.hasAttribute('controls')||v.paused||!v.closest('.vv-player,#modalRoot'))return;
