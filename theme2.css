@@ -4576,3 +4576,10 @@ html body .cal-toolbar .cal-off-btn.on .lk-i{transform:rotate(-12deg) scale(1.1)
 /* Foglalt napok gomb: gépen a munkaszűrő után, telefonon a hónapválasztó sorában (2026-12-01) */
 html body .cal-toolbar .cob-mob{display:none!important}
 @media (max-width:700px){html body .cal-toolbar .cob-mob{display:inline-flex!important}html body .cal-toolbar .cob-desk{display:none!important}}
+
+/* Naptár eszköztár: a hónap-gombok fix szélességűek, hogy az Idővonal ⇄ Havi váltáskor (és hónapváltáskor) semmi ne mozduljon (Ervin, 2026-12-01) */
+@media (min-width:1001px){
+  html body .cal-toolbar .cal-mnav .cm-side{width:124px!important;min-width:124px!important;max-width:124px!important;justify-content:center;text-align:center}
+  html body .cal-toolbar .cal-mnav .cm-cur-h{width:208px!important;min-width:208px!important;flex:0 0 208px!important}
+  html body .cal-toolbar .cal-mnav .cm-cur{width:100%!important;justify-content:center;text-align:center}
+}
