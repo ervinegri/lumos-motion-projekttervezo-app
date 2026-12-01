@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "7fed5c2c7b",
+"at": "2026-12-01T20:36:09Z",
+"msg": "Banki kiadások: duplikátum összekapcsolása a meglévő tétellel, külföldi kártyás tétel ÁFA nélkül (Submagic)"
+},
+{
 "id": "010a2b0aaf",
 "at": "2026-12-01T20:28:44Z",
 "msg": "Ügyfélnek küldött videólevél: a küldő kolléga saját címéről, ne a telepítő címéről más nevével"
@@ -132,14 +137,9 @@ const ITEMS = [
 "msg": "Videótábla: a sáv felirata „Vágói visszajelzés a forgatásról”, a „＋ Üzenet az operatőrnek” nélkül"
 },
 {
-"id": "e500ec97d2",
-"at": "2026-12-01T19:36:14Z",
-"msg": "Videótábla: az Utómunka-instrukciók és a Visszajelzés a forgatásról egymás mellett (telefonon egymás alatt)"
-},
-{
-"id": "d8b5d3a596",
-"at": "2026-12-01T19:35:08Z",
-"msg": "Jóváhagyás nélküli átadás: a jelzés kiírja, melyik jóváhagyás marad el"
+"id": "2b1bf73dfb",
+"at": "2026-12-01T19:36:27Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
