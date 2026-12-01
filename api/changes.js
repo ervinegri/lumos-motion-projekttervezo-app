@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "08f30ef963",
+"at": "2026-12-01T21:59:36Z",
+"msg": "Fizetések tábla: frissítés után a görgetett tábla nem ugrik (egyetlen magasság-számítás)"
+},
+{
 "id": "5714537080",
 "at": "2026-12-01T21:57:47Z",
 "msg": "Fizetések: a státuszsorok számlálója egységes (minden sor minden szakembert számol; átvitt és bérszámfejtett teljesítettnek számít)"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "708beb721f",
 "at": "2026-12-01T22:18:30+01:00",
 "msg": "Ma gomb nem marad a videó-ablak felett; foglalt napok egyben mentése (timeoffBusySync), mentés-jelző és kilépés-védelem"
-},
-{
-"id": "611a95dca5",
-"at": "2026-12-01T21:14:00Z",
-"msg": "Díjösszesítő: a számla megjegyzése a szerepkörből (vágó → videóvágás); a korrekció külön doboza törölve (redundáns), a rögzítő a tábla sorában"
 }
 ];
 const allowed = require('./_auth.js');
