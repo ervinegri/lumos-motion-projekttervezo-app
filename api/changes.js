@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "bd024e9d9c",
+"at": "2026-12-01T08:17:14Z",
+"msg": "Utómunkára vár kártya a vágónál: ablak helyett hint a kártyán, amíg át nem húzza"
+},
+{
 "id": "90c8b9e598",
 "at": "2026-12-01T08:16:08Z",
 "msg": "Videóablak fejléce egy sorban (név · állapot · projekt), Link beillesztése gomb nélkül – a link az ellenőrzésre küldéskor kerül be"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "c64e37d6c0",
 "at": "2026-12-01T08:14:10+02:00",
 "msg": "Értesítésre koppintva a megfelelő oldal nyílik (pl. Mai teendők → Értékesítés, iOS-en is); a projektlista lehúzással frissíthető"
-},
-{
-"id": "78972828e3",
-"at": "2026-12-01T06:09:26Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
