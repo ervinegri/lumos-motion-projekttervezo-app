@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "cf8d7f10c7",
+"at": "2026-12-01T08:14:59Z",
+"msg": "Belső ellenőrzésre küldés: alapból Dávid, becenevek, Mégse helyett Vissza"
+},
+{
 "id": "ca0ea3f1be",
 "at": "2026-12-01T08:12:26Z",
 "msg": "Videóablak: gombok egy sorban, szerepfüggő helyőrző, gyorsabb fájlcsatolás, behúzáskor csak a csatolás gomb jelez"
@@ -132,14 +137,9 @@ const ITEMS = [
 "msg": "Mai teendők értesítés: a szövegben nem ismétli a tárgyat (csak „Ma:” / „Lejárt:”, ha mindkettő van)"
 },
 {
-"id": "a0b2c0080c",
-"at": "2026-12-01T00:21:03+02:00",
-"msg": "Naptár: a 🚫 lakatként működik – kinyitva a napokra koppintva azonnal foglalt / szabad, lezárva a szokásos naptár (nincs Mégse / Tovább)"
-},
-{
-"id": "53404efd4a",
-"at": "2026-12-01T00:10:32+02:00",
-"msg": "Naptár kijelölő sáv: a Bejegyzések gomb kivéve"
+"id": "c49bd84a8e",
+"at": "2026-11-30T22:21:13Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
