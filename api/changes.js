@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b1bdf76764",
+"at": "2026-12-01T11:47:53Z",
+"msg": "Értékelési QR-kártya: a képernyő felső részén jelenik meg"
+},
+{
 "id": "a795d4fde5",
 "at": "2026-12-01T11:46:24Z",
 "msg": "Értékelési QR-kártya: rövidebb alcím (Értékelj minket a Google-ön!)"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Videóablak link nélkül: nincs „még nincs link” szöveg, nagyobb hozzászólás-mező formázó eszköztárral"
 },
 {
-"id": "ced74d2b54",
-"at": "2026-12-01T08:19:03Z",
-"msg": "Ellenőrzésre küldés: alapból senki, kiemelt jelzés ha nincs ellenőrző, több videó egyszerre (videónként link); Utómunkára vár kártyán csak a felugró jelzés"
-},
-{
-"id": "dd0e6c5b14",
-"at": "2026-12-01T08:17:25Z",
+"id": "d9f1cdc827",
+"at": "2026-12-01T08:19:16Z",
 "msg": "Változásnapló frissítése"
 }
 ];
