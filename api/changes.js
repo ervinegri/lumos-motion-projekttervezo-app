@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "f3f968e514",
+"at": "2026-12-01T19:44:18Z",
+"msg": "Harang: a bekapcsolt értesítések sávja (Kikapcsolás) eltávolítva"
+},
+{
 "id": "d1b314c9fb",
 "at": "2026-12-01T19:43:40Z",
 "msg": "Instrukciók: a hozzászólás mezője vékony, egysoros (gépeléskor nő)"
@@ -137,9 +142,9 @@ const ITEMS = [
 "msg": "Stáb-instrukciók: a projekt vágója is látja, hozzászólhat, e-mailt kaphat; a csatolmányokhoz utólag is megkapja a Drive-jogot"
 },
 {
-"id": "5ac5090b78",
-"at": "2026-12-01T11:20:30Z",
-"msg": "Instrukciók: a videóablakéval azonos formázott szerkesztő; csukáskor nem ugrik el az oldal"
+"id": "bc2c65eae7",
+"at": "2026-12-01T11:20:49Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
