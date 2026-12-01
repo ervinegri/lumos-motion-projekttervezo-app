@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "c0682abeac",
+"at": "2026-12-01T21:08:08Z",
+"msg": "Fizetések: Összesen (korrekció és levonás nélkül) → ± Korrekció → 🚨 Díjcsökkentések → Összesen levonásokkal"
+},
+{
 "id": "b7fb3a196e",
 "at": "2026-12-01T21:06:49Z",
 "msg": "Díjösszesítő: az irodabér sorából kivéve a 🏢 jel (az archivált levélben hibás karakterként jelent meg)"
@@ -120,11 +125,6 @@ const ITEMS = [
 "id": "097860b457",
 "at": "2026-12-01T19:59:52Z",
 "msg": "Naptár idővonal: a keret mindig a képernyő aljáig ér, a dátumsor görgetéskor a csoportfejlécek fölött marad"
-},
-{
-"id": "811cc732a2",
-"at": "2026-12-01T19:59:16Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
