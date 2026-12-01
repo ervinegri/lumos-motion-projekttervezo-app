@@ -1214,7 +1214,7 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.targ
       if(!drag&&d)r.value=Math.round(c/d*1000);line.style.width=(d?c/d*100:0)+'%';};
     ['timeupdate','play','playing','pause','ended','loadedmetadata','durationchange','seeked','emptied'].forEach(n=>v.addEventListener(n,upd));addEventListener('resize',upd);upd();setTimeout(upd,300);setTimeout(upd,1200);
     const tog=()=>{if(v.paused||v.ended)v.play().catch(()=>{});else v.pause();};
-    v.addEventListener('click',e=>{if(v.closest('.pin-mode'))return;e.preventDefault();tog();});
+    /* a kép koppintására történő indítás / megállítás a vidScrub (pointerup) dolga – itt nem kezeljük, különben kétszer váltana */
     o.querySelector('.cu-play').onclick=e=>{e.stopPropagation();tog();};
     r.addEventListener('input',()=>{drag=1;if(v.duration)v.currentTime=r.value/1000*v.duration;upd();});r.addEventListener('change',()=>{drag=0;});
     o.querySelector('.cu-fs').onclick=e=>{e.stopPropagation();try{if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();else if(v.requestFullscreen)v.requestFullscreen();}catch(_){}};}
