@@ -1200,3 +1200,13 @@ document.addEventListener('submit',e=>{if(e.target&&e.target.id==='mform'&&docum
 ACT['done-vids']=(b,e)=>{if(e){e.stopPropagation();e.preventDefault();}const p=projById(b.dataset.pid);if(!p)return;const L=(p.videos||[]).filter(v=>v.k!=='foto'&&(v.link||(v.vers||[]).length));if(!L.length)return;
   window._vvList=L.length>1?{items:L.map(v=>({pid:p.id,vid:v.id})),i:0,lane:false}:null;ACT['vid-view']({dataset:{pid:p.id,vid:L[0].id,list:'1'}});};
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#mform .vv-proj,#mform .vv-prio button');if(b&&document.querySelector('#mform .vv-oldv')){e.preventDefault();e.stopImmediatePropagation();}},true);   /* korábbi verziónál a projekt és a prioritás nem érhető el innen */
+
+/* Telefonon (érintés) a beépített lejátszó-gombok és a sötétítés lejátszás indításakor eltűnnek; koppintásra egy pillanatra előjönnek, szüneteltetéskor végig látszanak */
+(function(){if(!matchMedia('(hover:none)').matches)return;
+  const hideLater=(v,ms)=>{clearTimeout(v._ctT);v._ctT=setTimeout(()=>{if(!v.paused&&!v.ended&&!v.closest('.pin-mode'))v.removeAttribute('controls');},ms);};
+  document.addEventListener('play',e=>{const v=e.target;if(v&&v.tagName==='VIDEO'&&v.closest('.vv-player,#modalRoot'))hideLater(v,900);},true);
+  document.addEventListener('pause',e=>{const v=e.target;if(v&&v.tagName==='VIDEO'){clearTimeout(v._ctT);v.setAttribute('controls','');}},true);
+  document.addEventListener('ended',e=>{const v=e.target;if(v&&v.tagName==='VIDEO'){clearTimeout(v._ctT);v.setAttribute('controls','');}},true);
+  document.addEventListener('click',e=>{const v=e.target;if(!v||v.tagName!=='VIDEO'||v.hasAttribute('controls')||v.paused||!v.closest('.vv-player,#modalRoot'))return;
+    v.setAttribute('controls','');hideLater(v,2500);},true);
+})();
