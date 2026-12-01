@@ -159,7 +159,19 @@ function savePayAdjust_(u, a) {   // havonta szakemberenként több korrekciós 
   const amount = Math.round(Number(String(a.amount == null ? '' : a.amount).replace(/[^\d-]/g, '')) || 0), note = str_(a.note, 300).trim();
   const old = reqId ? readAll_('payAdjust').find(x => x.id === reqId && x.crewId === crewId && String(x.month) === month) : null;
   if (reqId && !old) throw new Error('A korrekció nem található – frissítsd az oldalt.');
-  if (readAll_('paySent').some(x => x.id === month + '|' + crewId)) {
+  const del = !!(a && a.del), sent = readAll_('paySent').some(x => x.id === month + '|' + crewId);   // del: a korrekció törlése a Törlés gombbal
+  if (del) {
+    if (!old) throw new Error('A korrekció nem található – frissítsd az oldalt.');
+    if (sent && u.role !== 'admin') throw new Error('A díjösszesítő már kiment – a korrekció törlését jelezd az ügyvezetőnek.');
+    return withLock_(() => {
+      const sh = sheetFor_('payAdjust'), row = findRow_(sh, old.id); if (row) sh.deleteRow(row);
+      dbFlush_();
+      try { dataBump_(); } catch (e) {}
+      logEvent_(u, 'Fizetési korrekció', c.name, month + ': törölve (' + ((Number(old.amount) || 0) > 0 ? '+' : '') + (Number(old.amount) || 0) + ' Ft · ' + String(old.note || '').slice(0, 120) + ')' + (sent ? ' – a díjösszesítő kiküldése után' : ''));
+      return readAll_('payAdjust');
+    });
+  }
+  if (sent) {
     if (!old) throw new Error('A díjösszesítő már kiment – új korrekció erre a hónapra nem vehető fel.');
     if (Math.round(Number(old.amount) || 0) !== amount) throw new Error('A díjösszesítő már kiment – az összeg nem módosítható, csak a megjegyzés.');
   }
