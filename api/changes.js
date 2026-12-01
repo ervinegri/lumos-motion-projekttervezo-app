@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "611a95dca5",
+"at": "2026-12-01T21:14:00Z",
+"msg": "Díjösszesítő: a számla megjegyzése a szerepkörből (vágó → videóvágás); a korrekció külön doboza törölve (redundáns), a rögzítő a tábla sorában"
+},
+{
 "id": "fcc36ae0cf",
 "at": "2026-12-01T21:11:19Z",
 "msg": "Díjösszesítő: Levonás oszlop csak díjcsökkentésnél, egyébként egy Díj oszlop (korrekció mínuszos sorként)"
@@ -115,16 +120,6 @@ const ITEMS = [
 "id": "af788d68d0",
 "at": "2026-12-01T20:05:15Z",
 "msg": "Naptár idővonal: felugró ablak mellett sem csúszik fel az oldal (nincs üres sáv alul)"
-},
-{
-"id": "62cf8d1fd8",
-"at": "2026-12-01T20:02:24Z",
-"msg": "Vágói visszajelzés: nem jelenik meg, ha csak a vágó forgatott; a vágó maga nem címzett"
-},
-{
-"id": "09a519243e",
-"at": "2026-12-01T20:01:45Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
