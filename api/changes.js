@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a8d21ff045",
+"at": "2026-12-01T22:25:54Z",
+"msg": "Belső levelek: becenév a feladónévben és a szövegben (pl. „Nóri · Projekttervező”, „Nóri átnézésre küldte”); megszólításban is a becenév"
+},
+{
 "id": "01802e0431",
 "at": "2026-12-01T22:11:31Z",
 "msg": "Biztonság: a megbízás szolgáltatásfiók-kulcsa (LUMOS_DWD_SA) nem kerül a Neon-tükörbe; a gyors út csak azt tudja, hogy be van-e állítva"
@@ -135,16 +140,6 @@ const ITEMS = [
 "id": "5cae2b6990",
 "at": "2026-12-01T21:33:13Z",
 "msg": "Naptár: a vezető is a lakattal jelöli a saját foglalt napjait (a „Ki mikor foglalt” lista helyett)"
-},
-{
-"id": "84211010c7",
-"at": "2026-12-01T22:32:41+01:00",
-"msg": "Lejátszó gombjai: CSS-sel rejtve lejátszás közben (a controls nem kerül le, így nem áll meg a videó)"
-},
-{
-"id": "8dffac57f7",
-"at": "2026-12-01T21:32:24Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
