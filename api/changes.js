@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "f698631544",
+"at": "2026-12-01T07:51:34Z",
+"msg": "finance.test.cjs újra teljes értékű; backend-status.json 185 verzió fölött minden telepítésnél frissül"
+},
+{
 "id": "59f3257c97",
 "at": "2026-12-01T09:49:42+02:00",
 "msg": "Idővonal: a foglalt nap nem jelenik meg külön sorként (csak a sávok áthúzása és a piros napszám)"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Foglalt lista: az „Új bejegyzés” gomb kivéve (új foglaltság a naptárban jelölhető)"
 },
 {
-"id": "58ef160b62",
-"at": "2026-12-01T00:00:29+02:00",
-"msg": "Naptár: a 🚫 gomb a hónapválasztó sorában (telefonon sem kerül új sorba)"
-},
-{
-"id": "01692a2ebb",
-"at": "2026-11-30T22:00:09Z",
+"id": "90910734a5",
+"at": "2026-11-30T22:00:45Z",
 "msg": "Változásnapló frissítése"
 }
 ];
