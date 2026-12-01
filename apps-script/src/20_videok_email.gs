@@ -1374,7 +1374,7 @@ function dwdSend_(from, to, subject, text, opts) {
 }
 /** Beállítások: állapot / kulcs mentése / teszt (csak az ügyvezető). A kulcsot soha nem adjuk vissza. */
 function intMailOn_() { try { return GmailApp.getAliases().map(x => String(x).toLowerCase()).indexOf(MAIL_INTERNAL) >= 0; } catch (e) { return false; } }
-function dwdStatus_() { const k = dwdKey_(); return { on: !!k, clientEmail: k ? k.client_email : '', clientId: k ? String(k.client_id || '') : '', scope: DWD_SCOPE, intMail: MAIL_INTERNAL, intOn: intMailOn_(), intDwd: intDwdCheck_(k) }; }
+function dwdStatus_() { const k = dwdKey_(); return { on: !!k, clientEmail: k ? k.client_email : '', clientId: k ? String(k.client_id || '') : '', scope: DWD_SCOPE, intMail: MAIL_INTERNAL, intOn: intMailOn_(), intDwd: intDwdCheck_(k), lastErr: (function () { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('DWD_LASTERR') || 'null'); } catch (e) { return null; } })() }; }
 /* az info@ saját postafiókja elérhető-e megbízással (különben a belső levelek álnévként a telepítő fiókjából mennek, és az ő Elküldött mappájában is látszanak) */
 function intDwdCheck_(k) { if (!k) return { ok: false, err: 'Nincs beállítva szolgáltatásfiók.' };
   try { dwdToken_(MAIL_INTERNAL); try { CacheService.getScriptCache().remove('dwdfail:' + MAIL_INTERNAL); } catch (_) {} return { ok: true }; } catch (e) { return { ok: false, err: String(e && e.message || e).slice(0, 300) }; } }
