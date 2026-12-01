@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "7bbc898d9f",
+"at": "2026-12-01T08:11:06+01:00",
+"msg": "Foglalt napok: a súgó a 🔓 gombra utal (a 🚫 jel már nem az)"
+},
+{
 "id": "677ee52f24",
 "at": "2026-12-01T08:09:21+01:00",
 "msg": "Naptár eszköztár: fix szélességű hónap-gombok – nézetváltáskor és hónapváltáskor semmi nem mozdul"
@@ -137,9 +142,9 @@ const ITEMS = [
 "msg": "Elfoglalt: visszamenőleg nem jelölhető ki nap"
 },
 {
-"id": "b91c15d234",
-"at": "2026-11-30T21:46:07+01:00",
-"msg": "Elfoglalt: a Napszak mező kivéve"
+"id": "2b5cf105be",
+"at": "2026-11-30T20:46:17Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
