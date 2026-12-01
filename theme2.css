@@ -4743,3 +4743,5 @@ html body .pay-sheet tr.pay-totrow.pre>td{font-size:14px;font-weight:700;backgro
 
 
 html body:has(#modalRoot .mbox) .today-fab,html body:has(#modalRoot [class*="vv-"]) .today-fab{display:none!important}
+
+video.v-nc::-webkit-media-controls,video.v-nc::-webkit-media-controls-panel,video.v-nc::-webkit-media-controls-overlay-play-button,video.v-nc::-webkit-media-controls-start-playback-button,video.v-nc::-webkit-media-controls-enclosure{display:none!important;opacity:0!important;background:none!important;pointer-events:none!important}
