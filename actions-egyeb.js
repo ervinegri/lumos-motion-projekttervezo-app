@@ -674,7 +674,7 @@ document.addEventListener('click',e=>{if(!S.cal||!S.cal.busyOn||S.tab!=='naptar'
   if(busyOwnOn(day).length){busyLocalDel(day);if(BUSY_Q.add.has(day))BUSY_Q.add.delete(day);else BUSY_Q.del.add(day);}
   else if(busySiteOn(day)){toast('Erre a napra helyszíni munkára vagy beosztva ('+busySiteOn(day)+') – nem jelölhető foglaltnak. Ha mégsem tudsz menni, szólj a projektvezetőnek.',true);return;}
   else{S.timeoff=(S.timeoff||[]).concat([{id:'tmp-'+day,crewId:busyMe(),crewName:'',from:day,to:day,half:'',kind:'egyeb',note:''}]);if(BUSY_Q.del.has(day))BUSY_Q.del.delete(day);else BUSY_Q.add.add(day);}
-  render(true);clearTimeout(BUSY_T);BUSY_T=setTimeout(busyFlush,1500);},true);
+  render(true);clearTimeout(BUSY_T);BUSY_T=setTimeout(busyFlush,800);},true);
 window.addEventListener('pagehide',()=>{try{busyFlush();}catch(e){}});
 /* Lakat nyitva: hosszan nyomva tartva (érintés / toll) csoportos kijelölés – a nyomva tartott naptól az ujj alatti napig; felengedéskor az összes nap
    foglalt lesz (ha a kezdőnap szabad volt), vagy szabad (ha foglalt volt). Egérrel a kattintás marad (Ervin, 2026-12-01). */
@@ -695,7 +695,7 @@ window.addEventListener('pagehide',()=>{try{busyFlush();}catch(e){}});
     L.forEach(day=>{const has=busyOwnOn(day).length>0;
       if(s.mode==='free'&&has){busyLocalDel(day);if(BUSY_Q.add.has(day))BUSY_Q.add.delete(day);else BUSY_Q.del.add(day);}
       else if(s.mode==='busy'&&!has){S.timeoff=(S.timeoff||[]).concat([{id:'tmp-'+day,crewId:busyMe(),crewName:'',from:day,to:day,half:'',kind:'egyeb',note:''}]);if(BUSY_Q.del.has(day))BUSY_Q.del.delete(day);else BUSY_Q.add.add(day);}});
-    render(true);clearTimeout(BUSY_T);BUSY_T=setTimeout(busyFlush,1500);};
+    render(true);clearTimeout(BUSY_T);BUSY_T=setTimeout(busyFlush,800);};
   document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',stop,true);
   document.addEventListener('click',e=>{if(Date.now()-skip<500&&e.target.closest&&e.target.closest('.cal-grid')){e.stopImmediatePropagation();e.preventDefault();}},true);
 })();

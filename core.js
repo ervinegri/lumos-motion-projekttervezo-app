@@ -534,28 +534,37 @@ const OPT={
   szSetKind:{replay:true,patch:(b,a)=>{const x=(b.invoices||[]).find(y=>y.id===a.id);if(x)x.kind=a.kind;}},
   setUserDisabled:{replay:true,patch:(b,a)=>{const x=(b.users||[]).find(y=>y.id===a.id);if(x)x.disabled=a.disabled;}},
   saveCrewOrder:{replay:true,patch:(b,a)=>{if('crewOrder' in b&&Array.isArray(a.order))b.crewOrder=a.order.slice();}},
+  /* foglalt napok (naptár „lakat”): a hozzáadott / törölt napok rávezetése – ismétlésbiztos */
+  timeoffDays:{replay:true,patch:(b,a)=>{if(!Array.isArray(b.timeoff)||typeof toDaysOf!=='function')return;const cid=a.crewId||(S.me&&S.me.viewAs&&S.me.viewAs.crewId)||(S.me&&S.me.crewId)||'';if(!cid)return;
+    const del=new Set(a.del||[]),runs=L=>{const R=[];L.slice().sort().forEach(d=>{const r=R[R.length-1];if(r&&addDays(r.to,1)===d)r.to=d;else R.push({from:d,to:d});});return R;};
+    let L=b.timeoff;if(del.size)L=L.flatMap(o=>{if(o.crewId!==cid)return [o];const all=toDaysOf(o),rest=all.filter(d=>!del.has(d));if(rest.length===all.length)return [o];return runs(rest).map((r,k)=>Object.assign({},o,{id:k?o.id+'~'+r.from:o.id,from:r.from,to:r.to}));});
+    const cov=new Set();L.forEach(o=>{if(o.crewId===cid)toDaysOf(o).forEach(d=>cov.add(d));});
+    (a.add||[]).forEach(d=>{if(!cov.has(d)&&!del.has(d)){L=L.concat([{id:'tmp-'+d,crewId:cid,crewName:'',from:d,to:d,half:'',kind:'egyeb',note:''}]);cov.add(d);}});b.timeoff=L;}},
+  timeoffDelete:{replay:true,patch:(b,a)=>{if(Array.isArray(b.timeoff))b.timeoff=b.timeoff.filter(x=>x.id!==a.id);}},
   videoSet:{replay:false,patch:(b,a)=>{if(a.st===undefined&&a.name===undefined&&a.link===undefined)return;vidPatch(b.projects,a);if(b.project)vidPatch([b.project],a);}}
 };
-function pendGet(){try{const L=JSON.parse(localStorage.getItem(PEND_KEY)||'[]');return Array.isArray(L)?L.filter(x=>x&&OPT[x.n]&&Date.now()-x.at<PEND_TTL&&x.tk===String(TOKEN).slice(-16)):[];}catch(e){return [];}}
+/* a megerősített művelet még PEND_GRACE ideig rávezetődik a beérkező adatokra: a még a mentés előtt elindult (régi állapotot hozó) frissítés se ugrassa vissza (Ervin, 2026-12-01) */
+const PEND_GRACE=25*1000;
+function pendGet(){try{const L=JSON.parse(localStorage.getItem(PEND_KEY)||'[]'),now=Date.now();return Array.isArray(L)?L.filter(x=>x&&OPT[x.n]&&now-x.at<PEND_TTL&&!(x.ok&&now-x.ok>PEND_GRACE)&&x.tk===String(TOKEN).slice(-16)):[];}catch(e){return [];}}
 function pendPut(L){try{if(L.length)localStorage.setItem(PEND_KEY,JSON.stringify(L));else localStorage.removeItem(PEND_KEY);}catch(e){}}
 function pendAdd(n,a){const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const L=pendGet();L.push({id,n,a,at:Date.now(),tk:String(TOKEN).slice(-16)});pendPut(L);return id;}
-function pendDone(id){pendPut(pendGet().filter(x=>x.id!==id));}
+function pendDone(id,fail){pendPut(fail?pendGet().filter(x=>x.id!==id):pendGet().map(x=>x.id===id?Object.assign({},x,{ok:Date.now()}):x));}   /* siker: még egy darabig rávezetjük; hiba: azonnal kikerül */
 /* a függő módosítások ráírása egy adatcsomagra (szerverválasz, gyorsítótár) – skip: a saját, épp megerősített művelet */
 function pendPatch(b,skip){if(!b||typeof b!=='object')return b;pendGet().forEach(x=>{if(x.id===skip)return;try{OPT[x.n].patch(b,x.a);}catch(e){}});return b;}
 /* a függő módosítások ráírása az élő állapotra */
 function pendPatchState(){const L=pendGet();if(!L.length)return;const projs=(S.projects||[]).concat([S.draft,S.draftBase].filter(Boolean));
-  const b=Object.assign({},S.fin||{},{deals:S.deals,projects:projs,payStatus:Array.isArray(S.payStatus)?S.payStatus:null,inventory:S.inventory,clients:S.clients,crew:S.crew,crewDocs:S.crewDocs,users:S.users,crewOrder:S.crewOrder});
+  const b=Object.assign({},S.fin||{},{deals:S.deals,projects:projs,payStatus:Array.isArray(S.payStatus)?S.payStatus:null,inventory:S.inventory,clients:S.clients,crew:S.crew,crewDocs:S.crewDocs,users:S.users,crewOrder:S.crewOrder,timeoff:S.timeoff});
   L.forEach(x=>{try{OPT[x.n].patch(b,x.a);}catch(e){}});
-  ['deals','inventory','clients','crew','crewDocs','users','crewOrder'].forEach(k=>{if(b[k]!==undefined&&b[k]!==null)S[k]=b[k];});
+  ['deals','inventory','clients','crew','crewDocs','users','crewOrder','timeoff'].forEach(k=>{if(b[k]!==undefined&&b[k]!==null)S[k]=b[k];});
   if(S.fin&&typeof FIN_KEYS!=='undefined')FIN_KEYS.forEach(k=>{if(b[k]!==undefined)S.fin[k]=b[k];});}
 /* oldalfrissítés után: a meg nem erősített, ismételhető műveletek újraküldése */
 let PEND_REPLAYED=false;
 function pendReplay(){if(PEND_REPLAYED||!TOKEN)return;PEND_REPLAYED=true;const L=pendGet();if(!L.length)return;let n=0;
-  L.forEach(x=>{const o=OPT[x.n],rp=typeof o.replay==='function'?o.replay(x.a):o.replay;if(!rp)return;n++;
-    gs('rpc',TOKEN,x.n,x.a).then(()=>{pendDone(x.id);},()=>{pendDone(x.id);})   /* pl. „már törölve” – a friss betöltés úgyis a valós állapotot mutatja */.finally(()=>{if(--n===0)setTimeout(()=>{try{load(true);if(S.fin&&typeof finLoad==='function')finLoad(true);}catch(e){}},300);});});}
+  L.forEach(x=>{if(x.ok)return;const o=OPT[x.n],rp=typeof o.replay==='function'?o.replay(x.a):o.replay;if(!rp)return;n++;
+    gs('rpc',TOKEN,x.n,x.a).then(()=>{pendDone(x.id);},()=>{pendDone(x.id,true);})   /* pl. „már törölve” – a friss betöltés úgyis a valós állapotot mutatja */.finally(()=>{if(--n===0)setTimeout(()=>{try{load(true);if(S.fin&&typeof finLoad==='function')finLoad(true);}catch(e){}},300);});});}
 const call=(name,arg)=>{if(S._viewP&&name!=='setViewAs')return S._viewP.then(()=>call(name,arg),()=>call(name,arg));   /* nézetváltás közben (a gyorsítótárból már látszik az új nézet) minden kérés megvárja, hogy a háttér is átálljon */if(BG_RE.test(name)){if(FIN_MUT_RE.test(name))S._finMut=(S._finMut||0)+1;return gs('rpc',TOKEN,name,arg===undefined?null:arg);}const fm=FIN_MUT_RE.test(name),wm=fm||!READ_RE.test(name);if(fm){S._finMut=(S._finMut||0)+1;S._finLive=(S._finLive||0)+1;}if(wm){S._mut=(S._mut||0)+1;S._mutLive=(S._mutLive||0)+1;S._mutLiveAt=Date.now();}
   const pid0=OPT[name]&&arg?pendAdd(name,arg):'';if(pid0){try{pendPatchState();setTimeout(()=>{try{if(!$('modalRoot').innerHTML&&typeof render==='function')render(true);}catch(e){}},0);}catch(e){}}
-  const pr=gs('rpc',TOKEN,name,arg===undefined?null:arg).then(r=>{if(pid0)pendDone(pid0);return pendPatch(r,pid0);},e=>{if(pid0){pendDone(pid0);setTimeout(()=>{try{load(true);if(S.fin&&typeof finLoad==='function')finLoad(true);}catch(_){}},200);}throw e;});if(wm){const done=()=>{if(fm){S._finLive--;S._finMut++;}S._mutLive--;S._mut++;};pr.then(r=>{done();try{const pj=r&&(r.project||(name==='saveProject'&&r.id&&r.updatedAt?r:null));if(pj&&pj.id&&typeof bootCachePatch==='function')bootCachePatch(pj);}catch(e){}},done);}return pr;};   /* a sikeres módosítás a helyi gyorsítótárba is bekerül: frissítéskor nem a régi állapot villan fel */   /* módosítás közben / alatt indult betöltés eredménye ne írja felül a friss mentést (eltűnik, majd visszajön) */   // pénzügyi módosítás: a közben futó finData-betöltés eredménye ne írja felül
+  const pr=gs('rpc',TOKEN,name,arg===undefined?null:arg).then(r=>{if(pid0)pendDone(pid0);return pendPatch(r,pid0);},e=>{if(pid0){pendDone(pid0,true);setTimeout(()=>{try{load(true);if(S.fin&&typeof finLoad==='function')finLoad(true);}catch(_){}},200);}throw e;});if(wm){const done=()=>{if(fm){S._finLive--;S._finMut++;}S._mutLive--;S._mut++;};pr.then(r=>{done();try{const pj=r&&(r.project||(name==='saveProject'&&r.id&&r.updatedAt?r:null));if(pj&&pj.id&&typeof bootCachePatch==='function')bootCachePatch(pj);}catch(e){}},done);}return pr;};   /* a sikeres módosítás a helyi gyorsítótárba is bekerül: frissítéskor nem a régi állapot villan fel */   /* módosítás közben / alatt indult betöltés eredménye ne írja felül a friss mentést (eltűnik, majd visszajön) */   // pénzügyi módosítás: a közben futó finData-betöltés eredménye ne írja felül
 const errRaw=e=>String((e&&e.message)||e||'').replace(/^(Exception|Error):\s*/,'');
 const errText=e=>{const m=errRaw(e);if(/^FORBIDDEN/.test(m)){try{forbiddenHeal();}catch(_){}}const why=String(m).replace(/^FORBIDDEN:?\s*/,'').replace(/^ehhez nincs jogosultságod\.?$/i,'').trim();return /^FORBIDDEN/.test(m)?(why?'Ehhez nincs jogosultságod: '+why:'Ehhez nincs jogosultságod – frissítem az adataidat, próbáld újra.'):m;};   /* a háttér pontos indoka is látsszon */   // nyers hibakód nem jut a felhasználó elé
 function handleErr(e){
