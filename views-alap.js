@@ -219,7 +219,9 @@ function mdHistBack(){   /* Vissza nyitott ablaknál: a legfelső réteg zárul;
   if(cf){if([...cf.querySelectorAll('textarea,input')].some(x=>String(x.value||'').trim())){try{history.pushState({lpmModal:1},'',location.href);}catch(e){}toast('Előbb küldd el vagy töröld a beírt szöveget – vagy nyomd a „← Vissza” gombot.',true);return;}cf.remove();try{history.pushState({lpmModal:1},'',location.href);}catch(e){}return;}
   MD_HIST.on=false;const x=document.querySelector('#modalRoot [data-action="modal-close"],#modalRoot .mclose,#modalRoot [aria-label="Bezárás"]');if(x)x.click();else closeModal();
   setTimeout(()=>{if(document.querySelector('#modalRoot .mbox')&&!MD_HIST.on){try{history.pushState({lpmModal:1},'',location.href);MD_HIST.on=true;}catch(e){}}},150);}
-window.addEventListener('popstate',()=>{if(MD_HIST.skip>0){MD_HIST.skip--;return;}if(!S.me||!S.loaded)return;
+window.addEventListener('popstate',()=>{if(MD_HIST.skip>0){MD_HIST.skip--;return;}
+  {const vm=/^#p=([A-Za-z0-9-]{8,120})&v=([^&#]{1,120})$/.exec(location.hash||'');if(vm&&typeof pushGo==='function'){const u=location.href;try{history.replaceState(null,'',location.pathname+location.search+'#p='+vm[1]);}catch(e){}pushGo(u);return;}}   /* értesítés / levél videólinkje címváltásként (iOS): a projekt + a videó */
+  if(!S.me||!S.loaded)return;
   if(document.querySelector('#modalRoot .mbox')){mdHistBack();return;}   // nyitott felugró ablaknál a Vissza az ablakot zárja
   const h=location.hash||'';
   const go=()=>{const pm=HASH_P.exec(h),tm=/^#t=([a-z]+)$/.exec(h),pp=pm&&projFromHash(pm[1]);

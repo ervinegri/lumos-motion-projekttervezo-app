@@ -1,4 +1,4 @@
-/* Lumos Motion Projekttervező – értesítések (Web Push). Csak az értesítéseket kezeli, semmit nem gyorsítótáraz:
+/* Lumos Motion Projekttervező – értesítések (Web Push). SW_VERSION 2026-12-01b (a fájl változása frissíti a telepített service workert). Csak az értesítéseket kezeli, semmit nem gyorsítótáraz:
    az app mindig a hálózatról töltődik, így egy frissítés sosem ragad be. */
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
@@ -17,7 +17,9 @@ self.addEventListener('notificationclick', e => {
     try { if (navigator.clearAppBadge) { const n = (await self.registration.getNotifications()).length; if (!n) await navigator.clearAppBadge(); else await navigator.setAppBadge(n); } } catch (_) {}
     try { const c = await caches.open('lpm-open'); await c.put('/__open', new Response(JSON.stringify({ url, at: Date.now() }), { headers: { 'Content-Type': 'application/json' } })); } catch (_) {}   // az app (induláskor vagy előtérbe kerülve) innen veszi a címet (iOS-en a # elveszhet)
     const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const c of all) { if (new URL(c.url).origin === self.location.origin) { try { await c.focus(); c.postMessage({ type: 'push-open', url }); return; } catch (_) {} } }
+    /* iOS (kezdőképernyős app): a focus() néha elutasít – az üzenetet ezért előbb küldjük el, és csak akkor nyitunk új ablakot, ha nincs futó app */
+    const mine = all.filter(c => { try { return new URL(c.url).origin === self.location.origin; } catch (_) { return false; } });
+    if (mine.length) { const c = mine.find(x => x.visibilityState === 'visible') || mine[0]; for (const x of mine) { try { x.postMessage({ type: 'push-open', url }); } catch (_) {} } try { await c.focus(); } catch (_) {} return; }
     await self.clients.openWindow(url);
   })());
 });
