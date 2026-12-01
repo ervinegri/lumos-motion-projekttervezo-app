@@ -52,11 +52,11 @@ Object.assign(ACT,{
 /* 2026-12-01 (Ervin: „nem hozza be a szóban forgó projektet”): a videós értesítés címe #p=projekt&v=videó – ezt a futó app útválasztója
    (csak #p= / #t=) nem ismerte, ezért a projektlistára esett. Most szétbontjuk: a projekt a címbe kerül, a videó a meglévő függő-videó úton nyílik meg;
    nyitott felugró ablakot előbb bezárunk (a beírt szöveg nem vész el – akkor maradunk), és ha az elem még nincs az adatokban, frissítünk. */
-const PUSH_DIAG=(ev,d)=>{try{fetch('/api/push?op=diag',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({src:'app',js:'2026-12-01c',ev,href:location.href,loaded:!!(window.S&&S.loaded),me:!!(window.S&&S.me),pid:window.S&&S.projectId||'',modal:!!document.querySelector('#modalRoot .mbox'),sa:!!navigator.standalone,vis:document.visibilityState},d||{}))}).catch(()=>{});}catch(_){}};   /* ideiglenes hibakeresés (iPhone-értesítés, 2026-12-01) */
+const PUSH_DIAG=(ev,d)=>{try{fetch('/api/push?op=diag',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({src:'app',js:'2026-12-01c',ev,href:location.href,loaded:!!((typeof S!=="undefined")&&S.loaded),me:!!((typeof S!=="undefined")&&S.me),pid:(typeof S!=="undefined")&&S.projectId||'',modal:!!document.querySelector('#modalRoot .mbox'),sa:!!navigator.standalone,vis:document.visibilityState},d||{}))}).catch(()=>{});}catch(_){}};   /* ideiglenes hibakeresés (iPhone-értesítés, 2026-12-01) */
 function pushTarget(url){try{const u=new URL(url,location.href);if(u.origin!==location.origin)return null;const h=u.hash||'';
   let m=/^#p=([A-Za-z0-9-]{8,120})(?:&v=([^&#]{1,120}))?$/.exec(h);if(m){let v=m[2]||'';try{v=decodeURIComponent(v);}catch(_){}return {h:'#p='+m[1],pid:m[1],vid:v};}
   m=/^#t=([a-z]+)$/.exec(h);return m?{h}:null;}catch(_){return null;}}
-const pushReady=()=>!!(window.S&&S.me&&S.loaded);
+const pushReady=()=>!!((typeof S!=="undefined")&&S.me&&S.loaded);
 function pushGo(url){const t=pushTarget(url);PUSH_DIAG('go',{url,t});if(!t)return;setTimeout(()=>{const b=document.querySelector('.vv-cm');PUSH_DIAG('result',{t,vv:b?b.dataset.vid:''});},6000);
   if(pushReady()){pushNav(t,0);return;}
   try{history.replaceState(null,'',location.pathname+location.search+t.h);}catch(_){}   /* még töltődik: az első megjelenés már a projekt lesz */

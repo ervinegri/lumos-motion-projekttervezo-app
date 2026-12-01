@@ -17,3 +17,5 @@ assert.strictEqual(pushTarget(B+'#p=d3f68107&v=a%20b').vid,'a b');
 const va=fs.readFileSync(path.join(__dirname,'..','views-alap.js'),'utf8');assert(/&v=\(\[\^&#\]\{1,120\}\)\$\/\.exec\(location\.hash\|\|''\);if\(vm&&typeof pushGo/.test(va),'címváltásként érkező videólink (iOS) is a pushGo-n menjen');
 assert(/lpm_hash_vid',j\);history\.replaceState\(null,'',location\.pathname\+location\.search\+'#p='\+m\[1\]\)/.test(core),'levél/értesítés videólinkje a projektet is nyissa meg');
 console.log('push-open: rendben');
+/* a core.js-ben az S „const” – nem window-tulajdonság: a window.S mindig undefined (ezért nem nyílt meg semmi, 2026-12-01) */
+for(const f of ['ertesites.js','boot.js'])assert(!/window\.S\b/.test(fs.readFileSync(path.join(__dirname,'..',f),'utf8')),f+': window.S helyett typeof S');
