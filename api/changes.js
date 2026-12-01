@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "558e873e95",
+"at": "2026-12-01T09:01:25+02:00",
+"msg": "Naptár: a Foglalt napok gomb lakat-ikonnal (🔒 zárva, 🔓 nyitva)"
+},
+{
 "id": "c64e37d6c0",
 "at": "2026-12-01T08:14:10+02:00",
 "msg": "Értesítésre koppintva a megfelelő oldal nyílik (pl. Mai teendők → Értékesítés, iOS-en is); a projektlista lehúzással frissíthető"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Nem érek rá: nincs e-mail értesítés a mentésekor"
 },
 {
-"id": "8ba8936f91",
-"at": "2026-11-30T21:25:22+01:00",
-"msg": "Nem érek rá: napszak és megjegyzés egy sorban, a naptár-értesítő szöveg törölve"
-},
-{
-"id": "83bdd86db6",
-"at": "2026-11-30T20:23:42Z",
+"id": "db3eb64e30",
+"at": "2026-11-30T20:25:33Z",
 "msg": "Változásnapló frissítése"
 }
 ];
