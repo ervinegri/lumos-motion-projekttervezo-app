@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "215c2a37dd",
+"at": "2026-12-01T08:26:09Z",
+"msg": "Videóablak link nélkül: tömörebb, nincs üres hely a fejléc és a szövegmező között"
+},
+{
 "id": "930e7802a1",
 "at": "2026-12-01T08:25:13Z",
 "msg": "Fájlcsatolás: a ✕ egy kattintásra megszakít (a sor helyben frissül, a feltöltés azonnal leáll)"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "f0cf62064d",
 "at": "2026-12-01T08:15:17+01:00",
 "msg": "Foglalt-sáv: nincs helyi menü és nem szürkül kattintásra; lakat nyitva hosszú nyomással csoportos kijelölés érintésen"
-},
-{
-"id": "d00e6764c7",
-"at": "2026-12-01T08:12:11+01:00",
-"msg": "Naptár: a foglalt-sávra kattintva nem nyílik ablak"
 }
 ];
 const allowed = require('./_auth.js');
