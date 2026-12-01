@@ -1490,28 +1490,33 @@ function finalizeCrew_(u, a) {
 
 /* ===== Utómunka-instrukciók a projekten (az összes videóra / fotóra vonatkozó megjegyzések a vágónak) =====
  * Tárolás: bigPut_('PN_<projekt>') – [{id, at, by, t, done:{by,at}|null, cm:[{at, by, t}]}], a legfrissebb elöl. A munkalap oszlopai érintetlenek. */
-function pnLoad_(pid, kind) { try { const l = JSON.parse(bigGet_((kind === 'crew' ? 'SN_' : 'PN_') + pid) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
-function pnSave_(pid, l, kind) { bigPut_((kind === 'crew' ? 'SN_' : 'PN_') + pid, JSON.stringify(l.slice(0, 40))); }
+const PN_PFX_ = kind => kind === 'crew' ? 'SN_' : kind === 'shoot' ? 'FB_' : 'PN_';
+function pnLoad_(pid, kind) { try { const l = JSON.parse(bigGet_(PN_PFX_(kind) + pid) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+function pnSave_(pid, l, kind) { bigPut_(PN_PFX_(kind) + pid, JSON.stringify(l.slice(0, 40))); }
 function pnPost_(pid, kind) {   // a projekt utómunkásai: a vágói beosztás és a videók / fotók kijelölt utómunkása; kind 'crew': a helyszíni stáb (projektvezető + nem vágó / értékesítő szerepek)
-  const ids = {}; readAll_('crewAssign').forEach(r => { if (r.projectId !== pid) return; const rl = String(r.role || ''); if (kind === 'crew' ? ['Vágó', 'Értékesítő', 'Ajánlói jutalék'].indexOf(rl) < 0 : /vágó|utómunk|fotós/i.test(rl)) ids[r.crewId] = 1; });
+  const ids = {}; readAll_('crewAssign').forEach(r => { if (r.projectId !== pid) return; const rl = String(r.role || ''); if (kind === 'shoot' ? /operatőr|drón/i.test(rl) : kind === 'crew' ? ['Vágó', 'Értékesítő', 'Ajánlói jutalék'].indexOf(rl) < 0 : /vágó|utómunk|fotós/i.test(rl)) ids[r.crewId] = 1; });   // shoot: a projekt operatőrei (a vágó visszajelzésének címzettjei)
   const sh = sheetFor_('projects'), row = findRow_(sh, pid), p = row ? readRow_('projects', sh, row) : null; if (!p) throw new Error('A projekt nem található.');
-  if (kind === 'crew') { if (p.lead) ids[p.lead] = 1; } else { const onP = {}; readAll_('crewAssign').forEach(r => { if (r.projectId === pid) onP[r.crewId] = 1; }); parseVideos_(p.videos).forEach(v => { if (v.editor && onP[v.editor]) ids[v.editor] = 1; }); }
+  if (kind === 'shoot') { } else if (kind === 'crew') { if (p.lead) ids[p.lead] = 1; } else { const onP = {}; readAll_('crewAssign').forEach(r => { if (r.projectId === pid) onP[r.crewId] = 1; }); parseVideos_(p.videos).forEach(v => { if (v.editor && onP[v.editor]) ids[v.editor] = 1; }); }
   return { p: p, crew: readAll_('crew').filter(c => ids[c.id]) };
 }
 function pnCan_(u, pid, write, kind) {
   if (u.role === 'admin' || u.role === 'editor') return pnPost_(pid, kind);
+  if (kind === 'shoot') {   /* Visszajelzés a forgatásról: a projekt vágója írja, a projekt operatőrei olvassák és hozzászólhatnak; más nem látja (Ervin, 2026-12-01) */
+    const x = pnPost_(pid, 'shoot'), cut = !!u.crewId && readAll_('crewAssign').some(r => r.projectId === pid && r.crewId === u.crewId && r.role === 'Vágó'), op = !!u.crewId && x.crew.some(c => c.id === u.crewId);
+    if (!(cut || (op && write !== 'lead')) || (u.realRole && write)) throw new Error('FORBIDDEN: ehhez nincs jogosultságod.');
+    x.writer = cut; return x; }
   const x = pnPost_(pid, kind); if (write === 'lead' || !u.crewId || !x.crew.some(c => c.id === u.crewId)) throw new Error('FORBIDDEN: ehhez nincs jogosultságod.');
   return x;
 }
-function postNotes_(u, a) { const pid = str_(a && a.projectId, 64), kind = a && a.kind === 'crew' ? 'crew' : 'post', x = pnCan_(u, pid, '', kind); return pnOut_(u, x, pnLoad_(pid, kind)); }
+function postNotes_(u, a) { const pid = str_(a && a.projectId, 64), kind = a && a.kind === 'crew' ? 'crew' : a && a.kind === 'shoot' ? 'shoot' : 'post', x = pnCan_(u, pid, '', kind); return pnOut_(u, x, pnLoad_(pid, kind)); }
 /* a projektvezető / ügyvezető a levél címzettjeit is látja (pipálható lista); a szakember nem (adatvédelem) */
 function pnOut_(u, x, notes) { const o = { notes: notes }; if (u.role === 'admin' || u.role === 'editor') { const me = String(u.email || '').trim().toLowerCase(); o.rcpt = x.crew.filter(c => String(c.email || '').trim().toLowerCase() !== me || !me).map(c => ({ id: c.id, name: String(c.nick || c.name || ''), mail: /@/.test(String(c.email || '')) })); } return o; }
 function postNoteAct_(u, a) {
-  a = a || {}; const kind = a.kind === 'crew' ? 'crew' : 'post', LBL = kind === 'crew' ? 'stáb' : 'utómunka', pid = str_(a.projectId, 64), act = String(a.act || ''), t = str_(a.text, act === 'add' ? 12000 : 1000).trim();
+  a = a || {}; const kind = a.kind === 'crew' ? 'crew' : a.kind === 'shoot' ? 'shoot' : 'post', LBL = kind === 'crew' ? 'stáb' : 'utómunka', pid = str_(a.projectId, 64), act = String(a.act || ''), t = str_(a.text, act === 'add' ? 12000 : 1000).trim();
   const plain = v => String(v || '').replace(/<\s*br\s*\/?>/gi, '\n').replace(/<\/(p|div|li|h\d)>/gi, '\n').replace(/<li[^>]*>/gi, '• ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/\n{3,}/g, '\n\n').trim();   // a formázott instrukció az e-mailben szövegként
   const x = pnCan_(u, pid, act === 'add' || act === 'del' ? 'lead' : 'any', kind);
   const files = act === 'add' ? pnFilesCheck_(u, pid, kind, a.files) : [];   // csatolt dokumentumok: csak a projekt saját anyag-mappájába feltöltött fájl
-  if (files.length) { try { vupShare_(files.map(f => f.id), x.crew.map(c => String(c.email || '').trim().toLowerCase()).filter(e => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)).slice(0, 25)); } catch (e) { Logger.log('Instrukció-megosztás: ' + e); } }   // csak az adott projekt stábja kap (csendes) megtekintési jogot
+  if (files.length) { try { vupShare_(files.map(f => f.id), x.crew.map(c => String(c.email || '').trim().toLowerCase()).concat(x.writer ? [String(u.email || '').trim().toLowerCase()] : []).filter(e => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)).slice(0, 25)); } catch (e) { Logger.log('Instrukció-megosztás: ' + e); } }   // csak az adott projekt stábja kap (csendes) megtekintési jogot
   let note = null;
   withLock_(() => {
     const l = pnLoad_(pid, kind);
@@ -1533,13 +1538,13 @@ function postNoteAct_(u, a) {
     if (act === 'comment' && !a.__dup) { const names = [note.by].concat((note.cm || []).map(c => c.by)); const users = loadUsers_(); to = names.map(n => { const us = users.find(z => z.name === n), cr = readAll_('crew').find(c => c.name === n); return String((us && us.email) || (cr && cr.email) || '').trim(); }); }
     to = to.filter((m, i) => m && /@/.test(m) && m.toLowerCase() !== me && to.indexOf(m) === i);
     if (to.length) {
-      const head = act === 'add' ? u.name + ' új ' + LBL + '-instrukciót írt' : u.name + ' hozzászólt egy ' + LBL + '-instrukcióhoz', tt = act === 'add' ? plain(t) : t, nt = plain(note.t), body = act === 'add' ? tt : tt + '\n\n(Az instrukció: ' + nt + ')';
+      const head = kind === 'shoot' ? (act === 'add' ? u.name + ' visszajelzést írt a forgatásról' : u.name + ' hozzászólt egy forgatási visszajelzéshez') : act === 'add' ? u.name + ' új ' + LBL + '-instrukciót írt' : u.name + ' hozzászólt egy ' + LBL + '-instrukcióhoz', tt = act === 'add' ? plain(t) : t, nt = plain(note.t), body = act === 'add' ? tt : tt + '\n\n(Az instrukció: ' + nt + ')';
       const F = act === 'add' ? (note.files || []) : [], ft = F.length ? '\n\nCsatolt dokumentumok:\n' + F.map(f => '• ' + f.name + ' (' + f.size + '): ' + f.url).join('\n') : '', fh = F.length ? '<p style="margin:12px 0 4px"><b>Csatolt dokumentumok:</b></p><ul style="margin:0 0 12px;padding-left:18px">' + F.map(f => '<li>📎 <a href="' + escapeHtml_(f.url) + '">' + escapeHtml_(f.name) + '</a> <span style="color:#667788">(' + escapeHtml_(f.size) + ')</span></li>').join('') + '</ul>' : '';
-      gmailSend_(to.join(','), (act === 'add' ? (kind === 'crew' ? 'Stáb-instrukció: ' : 'Utómunka-instrukció: ') : 'Hozzászólás az instrukcióhoz: ') + pn, head + '\n\n' + body + ft + '\n\n' + url,   /* a projekt neve a tárgyban van – a levélben nem ismételjük */
+      gmailSend_(to.join(','), (act === 'add' ? (kind === 'shoot' ? 'Visszajelzés a forgatásról: ' : kind === 'crew' ? 'Stáb-instrukció: ' : 'Utómunka-instrukció: ') : kind === 'shoot' ? 'Hozzászólás a visszajelzéshez: ' : 'Hozzászólás az instrukcióhoz: ') + pn, head + '\n\n' + body + ft + '\n\n' + url,   /* a projekt neve a tárgyban van – a levélben nem ismételjük */
         mailOptsFor_(u, '<p><b>' + escapeHtml_(head) + '</b></p><p style="padding:10px 12px;background:#fff7e0;border-left:4px solid #e0a800">' + mdMail_(tt) + '</p>' + (act === 'comment' ? '<p style="color:#666;font-size:13px">Az instrukció: ' + mdMail_(nt) + '</p>' : '') + fh + '<p><a href="' + escapeHtml_(url) + '">A projekt megnyitása</a></p>'));
     }
   } catch (e) { Logger.log('Instrukció e-mail: ' + e); }
-  logEvent_(u, kind === 'crew' ? 'Stáb-instrukció' : 'Utómunka-instrukció', x.p.name, { add: 'új', comment: 'hozzászólás', done: a.done ? 'kész' : 'visszavonva', del: 'törölve' }[act] || act);
+  logEvent_(u, kind === 'shoot' ? 'Visszajelzés a forgatásról' : kind === 'crew' ? 'Stáb-instrukció' : 'Utómunka-instrukció', x.p.name, { add: 'új', comment: 'hozzászólás', done: a.done ? 'kész' : 'visszavonva', del: 'törölve' }[act] || act);
   return pnOut_(u, x, pnLoad_(pid, kind));
 }
 
@@ -1547,9 +1552,9 @@ function postNoteAct_(u, a) {
    Ugyanaz a feltöltés, mint a videó hozzászólásánál: a böngésző közvetlenül a Drive-ba tölt (tartalék: darabolva az appon át).
    Helye: a projekt Drive-mappája / „Stáb-anyagok” (stáb-instrukció) vagy „Utómunka-anyagok”. Csak a vezetők csatolhatnak; a fájlt a bejegyzés
    mentésekor a projekt adott csapata (és csak az) kapja meg csendes megtekintési joggal. */
-const PN_SUB_ = kind => kind === 'crew' ? 'Stáb-anyagok' : 'Utómunka-anyagok';
+const PN_SUB_ = kind => kind === 'crew' ? 'Stáb-anyagok' : kind === 'shoot' ? 'Visszajelzés a forgatásról' : 'Utómunka-anyagok';
 function pnUpStart_(u, a) {
-  a = a || {}; const kind = a.kind === 'crew' ? 'crew' : 'post', pid = str_(a.projectId, 64); pnCan_(u, pid, 'lead', kind);
+  a = a || {}; const kind = a.kind === 'crew' ? 'crew' : a.kind === 'shoot' ? 'shoot' : 'post', pid = str_(a.projectId, 64); pnCan_(u, pid, 'lead', kind);
   const name = String(a.name || '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-').trim().slice(0, 150) || 'dokumentum', size = Math.round(Number(a.size) || 0);
   if (CUP_BAD.test(name)) throw new Error('Ilyen típusú fájl (program, parancsfájl) nem tölthető fel. Ha mégis szükséges, csomagold ZIP-be.');
   if (!(size > 0)) throw new Error('Üres fájl nem tölthető fel.'); if (size > CUP_MAX) throw new Error('A fájl legfeljebb 300 MB lehet. Nagyobb anyagot letöltési linkkel küldj.');
