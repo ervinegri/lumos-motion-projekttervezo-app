@@ -20,7 +20,7 @@ function parseVideos_(v) { let l = v; if (typeof v === 'string') { try { l = JSO
   return (Array.isArray(l) ? l : []).slice(0, 120).map(x => ({ id: str_(x && x.id, 40), k: str_(x && x.k, 30), name: str_(x && x.name, 120), editor: str_(x && x.editor, 64),
     st: x && x.st === 'modositas' ? 'vagas' : VIDEO_STATES_.indexOf(x && x.st) >= 0 ? x.st : 'vagasra', at: str_(x && x.at, 30),
     link: str_(x && x.link, 500), note: str_(x && x.note, 6000), rvTo: str_(x && x.rvTo, 300), rvBy: str_(x && x.rvBy, 120), rvAt: str_(x && x.rvAt, 30),
-    fb: str_(x && x.fb, 6000), fbBy: str_(x && x.fbBy, 120), fbAt: str_(x && x.fbAt, 30), okAt: str_(x && x.okAt, 30), pq: ['wait', 'sent', 'ok', 'no'].indexOf(x && x.pq) >= 0 ? x.pq : '', pqAt: str_(x && x.pqAt, 30), pqSent: str_(x && x.pqSent, 30), pqOk: str_(x && x.pqOk, 30), pqNo: str_(x && x.pqNo, 40), pqTo: str_(x && x.pqTo, 300), pqTotal: Math.max(0, Math.round(Number(x && x.pqTotal) || 0)), pqItems: (Array.isArray(x && x.pqItems) ? x.pqItems : []).slice(0, 20).map(r => ({ name: str_(r && r.name, 200), net: Math.max(0, Math.round(Number(r && r.net) || 0)) })).filter(r => r.name), pqDec: str_(x && x.pqDec, 30), pqNote: str_(x && x.pqNote, 2000), pqReq: str_(x && x.pqReq, 6000), vers: (Array.isArray(x && x.vers) ? x.vers : []).slice(-30).map(r => ({ at: str_(r && r.at, 30), link: str_(r && r.link, 500) })).filter(r => r.at), cn: x && x.cn ? 1 : 0, pr: [1, 2, 3].indexOf(Number(x && x.pr)) >= 0 ? Number(x.pr) : 0, seenAt: str_(x && x.seenAt, 30), seenLast: str_(x && x.seenLast, 30), seenN: Math.max(0, Math.round(Number(x && x.seenN) || 0)),
+    fb: str_(x && x.fb, 6000), fbBy: str_(x && x.fbBy, 120), fbAt: str_(x && x.fbAt, 30), okAt: str_(x && x.okAt, 30), okBy: ['client', 'team', 'auto'].indexOf(x && x.okBy) >= 0 ? x.okBy : '', pq: ['wait', 'sent', 'ok', 'no'].indexOf(x && x.pq) >= 0 ? x.pq : '', pqAt: str_(x && x.pqAt, 30), pqSent: str_(x && x.pqSent, 30), pqOk: str_(x && x.pqOk, 30), pqNo: str_(x && x.pqNo, 40), pqTo: str_(x && x.pqTo, 300), pqTotal: Math.max(0, Math.round(Number(x && x.pqTotal) || 0)), pqItems: (Array.isArray(x && x.pqItems) ? x.pqItems : []).slice(0, 20).map(r => ({ name: str_(r && r.name, 200), net: Math.max(0, Math.round(Number(r && r.net) || 0)) })).filter(r => r.name), pqDec: str_(x && x.pqDec, 30), pqNote: str_(x && x.pqNote, 2000), pqReq: str_(x && x.pqReq, 6000), vers: (Array.isArray(x && x.vers) ? x.vers : []).slice(-30).map(r => ({ at: str_(r && r.at, 30), link: str_(r && r.link, 500) })).filter(r => r.at), cn: x && x.cn ? 1 : 0, pr: [1, 2, 3].indexOf(Number(x && x.pr)) >= 0 ? Number(x.pr) : 0, seenAt: str_(x && x.seenAt, 30), seenLast: str_(x && x.seenLast, 30), seenN: Math.max(0, Math.round(Number(x && x.seenN) || 0)),
     dn: (Array.isArray(x && x.dn) ? x.dn : []).slice(-300).map(k => str_(k, 60)).filter(Boolean),
     dnBy: (() => { const o = {}, src = x && x.dnBy && typeof x.dnBy === 'object' ? x.dnBy : {}; Object.keys(src).slice(-300).forEach(k => { const r = src[k]; if (r && typeof r === 'object') o[str_(k, 60)] = { by: str_(r.by, 120), at: str_(r.at, 30) }; }); return o; })(),   // ki és mikor pipálta ki   // kipipált (elvégzett) időkódos észrevételek: „<hozzászólás ideje>#<sorszám>”
     cm: (Array.isArray(x && x.cm) ? x.cm : []).slice(-100).map(c => ({ by: str_(c && c.by, 120), at: str_(c && c.at, 30), t: str_(c && c.t, 6000), k: c && c.k === 'note' ? 'note' : '', ts: c && c.ts !== '' && c.ts != null && isFinite(Number(c.ts)) ? Math.max(0, Math.round(Number(c.ts))) : '' })).filter(c => c.t) })).filter(x => x.id); }   // fb: visszadobás indoka   // rv*: belső ellenőrzésre küldés
@@ -199,21 +199,23 @@ function videoCmDone_(u, a) {
   return { project: projectView_(fullProject_(p), u) };
 }
 /** Küldés az ügyfélnek jóváhagyásra: a videó „Ügyfél jóváhagyására vár” állapotba kerül, a kapcsolattartó e-mailt kap a linkkel (és a megjegyzéssel). a: {projectId, id, to, link, note, text} */
+let VC_FINAL_ = false, VC_QUIET_ = false;   // videoAuto_ állítja: véglegesként (jóváhagyás nélkül) megy; a vágó saját kiküldésénél nincs „jóváhagyták” levél neki
 function videoClient_(u, a) {
-  a = a || {};
+  a = a || {}; const fin = VC_FINAL_;
   if (u.role !== 'admin' && u.role !== 'editor') throw new Error('FORBIDDEN: Az ügyfélnek a projektvezető küldheti el.');
   const tos = str_(a.to, 600).split(/\s*,\s*/).map(x => x.trim()).filter(Boolean).slice(0, 8), to = tos.join(', '); if (!tos.length || !tos.every(x => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x))) throw new Error('Adj meg érvényes e-mail címet.');   // több címzett is lehet
   const link = str_(a.link, 500).trim(); if (!/^https?:\/\/\S+$/i.test(link)) throw new Error('Illeszd be a videó linkjét (https://…).');
   const pid = str_(a.projectId, 64), vid = str_(a.id, 40), note = str_(a.note, 6000).trim(); let text = str_(a.text, 6000).trim();
   const ids = (Array.isArray(a.ids) && a.ids.length > 1 ? a.ids : [vid]).map(x => str_(x, 40)).filter(Boolean).slice(0, 30);   // több videó egy levélben (közös jóváhagyó oldal)
-  let apprOk = false; ids.forEach(id => { const r0 = videoSet_(u, Object.assign({ projectId: pid, id: id, st: 'leadva', _via: 'client' }, id === vid && a.apprNote ? { apprNote: a.apprNote } : {})); if (r0 && r0.apprNote) apprOk = true; });   /* a belső jóváhagyás megjegyzése a vágónak szóló EGY levélben megy (Ervin, 2026-11-26) */
+  let apprOk = false; ids.forEach(id => { const r0 = videoSet_(u, Object.assign({ projectId: pid, id: id, st: fin ? 'jovahagyva' : 'leadva', _via: 'client' }, VC_QUIET_ ? { _quiet: 1 } : {}, id === vid && a.apprNote ? { apprNote: a.apprNote } : {})); if (r0 && r0.apprNote) apprOk = true; });   /* a belső jóváhagyás megjegyzése a vágónak szóló EGY levélben megy (Ervin, 2026-11-26) */
   let p, v, names = [];
   withLock_(() => { const sh = sheetFor_('projects'), row = findRow_(sh, pid); p = readRow_('projects', sh, row); const vids = parseVideos_(p.videos); v = vids.find(x => x.id === vid);
-    ids.forEach(id => { const w = vids.find(x => x.id === id); if (!w) return; names.push(w.name); if (id === vid || ids.length === 1) w.link = link; w.seenAt = ''; w.seenLast = ''; w.seenN = 0; w.cm = (w.cm || []).concat([{ by: u.name, at: now_(), t: (clientMailLive_() ? 'Ügyfélnek elküldve (' + to + ')' : 'TESZT: az ügyfélnek szóló levél (' + to + ') csak neked ment ki') + (ids.length > 1 ? ' – ' + ids.length + ' videó egy levélben' : '') + (note ? ': ' + note : ''), ts: '' }]).slice(-100); });
+    ids.forEach(id => { const w = vids.find(x => x.id === id); if (!w) return; names.push(w.name); if (id === vid || ids.length === 1) w.link = link; w.seenAt = ''; w.seenLast = ''; w.seenN = 0; if (fin) { w.okBy = 'auto'; w.okAt = w.okAt || now_(); }   // jóváhagyás nélkül, véglegesként átadva
+      w.cm = (w.cm || []).concat([{ by: u.name, at: now_(), t: (clientMailLive_() ? 'Ügyfélnek elküldve (' + to + ')' : 'TESZT: az ügyfélnek szóló levél (' + to + ') csak neked ment ki') + (ids.length > 1 ? ' – ' + ids.length + ' videó egy levélben' : '') + (fin ? ' – véglegesként, jóváhagyás nélkül' : '') + (note ? ': ' + note : ''), ts: '' }]).slice(-100); });
     p.videos = JSON.stringify(vids); p.updatedAt = now_(); p.updatedBy = u.name; putRow_('projects', sh, p, row); dataBump_(); dbFlush_(); });
   const live = clientMailLive_(), sendTo = live ? to : String(u.email || '');   // TESZT: amíg nincs élesítve, a levél a küldőhöz megy, nem az ügyfélhez
   if (!sendTo) throw new Error('Tesztüzemben a levél neked menne, de nincs e-mail címed.');
-  const pageUrl = FRONTEND_URL + '/' + clientShort_(clientToken_(Object.assign({ p: pid, v: vid, s: String(u.email || ''), c: to }, ids.length > 1 ? { vs: ids } : {})));   // rövid link: /v/<kód> → jóváhagyó oldal   // egyetlen link: a jóváhagyó oldal (ott nézi meg a videót, és ott dönt)
+  const pageUrl = FRONTEND_URL + '/' + clientShort_(clientToken_(Object.assign({ p: pid, v: vid, s: String(u.email || ''), c: to }, ids.length > 1 ? { vs: ids } : {}, fin ? { f: 1 } : {})));   // rövid link: /v/<kód> → jóváhagyó oldal   // egyetlen link: a jóváhagyó oldal (ott nézi meg a videót, és ott dönt)
   text = text.split(link).join(pageUrl); if (text.indexOf(pageUrl) < 0) text = text + '\n\n' + pageUrl;
   const btn = '<a class="lmbtn" href="' + escapeHtml_(pageUrl) + '" style="display:inline-block;background:#f6efe1;border:1px solid #e3d3b0;border-radius:10px;padding:6px 22px 6px 10px;text-decoration:none;color:#1d2a38;font-family:Montserrat,Arial,sans-serif;line-height:1.2">'
     + '<img class="lmstamp" src="' + FRONTEND_URL + '/mail/stamp.png" width="48" height="48" alt="Lumos Motion" style="vertical-align:middle;border:0;display:inline-block">'
@@ -226,8 +228,100 @@ function videoClient_(u, a) {
   let mail = false; try { mail = gmailSend_(sendTo, subj, text + (sig ? '\n\n' + sig.text : ''), { htmlBody: btnCss + '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + html + '</div>' + (sig ? '<br>' + sig.html : ''), name: u.name || 'Lumos Motion' }); } catch (e) { Logger.log('Ügyfél e-mail hiba: ' + e); }
   const tpl = ids.length > 1 ? '' : str_(a.tpl, 4000).trim();   // a kiküldött levél sablonként megmarad az ügyfélnél ({video}, {projekt}, {link} helyőrzőkkel)
   if (tpl) { try { const cn = String(p.client || '').trim().toLowerCase(), csh = sheetFor_('clients'); withLock_(() => { const c = readAll_('clients').find(x => String(x.name || '').trim().toLowerCase() === cn); if (!c) return; const r = findRow_(csh, c.id); if (!r) return; const q = readRow_('clients', csh, r); q.vidMail = tpl; q.updatedAt = now_(); putRow_('clients', csh, q, r); dbFlush_(); }); } catch (e) { Logger.log('Sablon mentése: ' + e); } }
-  logEvent_(u, 'Videó ügyfélnek elküldve', p.name, (ids.length > 1 ? names.join(', ') : (v ? v.name : '')) + ' → ' + to);
+  logEvent_(u, fin ? 'Kész videó elküldve az ügyfélnek (jóváhagyás nélkül)' : 'Videó ügyfélnek elküldve', p.name, (ids.length > 1 ? names.join(', ') : (v ? v.name : '')) + ' → ' + to);
   return { project: projectView_(fullProject_(p), u), mail: mail, test: !live, apprNote: apprOk };
+}
+/* ===== Jóváhagyás nélküli átadás (Ervin, 2026-12-01) – projektenként, az Utómunka táblán kapcsolható =====
+   ni = belső jóváhagyás nélkül: a vágó „kész” jelzésére a videó belső ellenőrzés nélkül, rögtön az ügyfélhez megy.
+   nc = ügyfél-jóváhagyás nélkül: az ügyfél véglegesként kapja meg (e-mail a linkkel), a videó jóváhagyott lesz, az utolsó után a projekt Kész.
+   Mindkettő bekapcsolva: a vágó „kész” jelzésére a végleges videó megy ki. A levél annak a vezetőnek a nevében megy, aki a beállítást mentette (s). */
+function vidFlowOf_(p) { let o = {}; const raw = p && p.vidFlow; if (raw && typeof raw === 'object') o = raw; else { try { o = JSON.parse(String(raw || '') || '{}') || {}; } catch (e) { o = {}; } }
+  return { ni: o.ni === true, nc: o.nc === true, to: String(o.to || ''), s: String(o.s || ''), sn: String(o.sn || ''), at: String(o.at || ''), by: String(o.by || '') }; }
+const MAIL_RE_ = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+function vidFlowSet_(u, a) {
+  a = a || {};
+  if (u.role !== 'admin' && u.role !== 'editor') throw new Error('FORBIDDEN: A jóváhagyás nélküli átadást a termelési vezető vagy az ügyvezető kapcsolhatja be.');
+  const pid = str_(a.projectId, 64), ni = a.ni === true, nc = a.nc === true;
+  const tos = str_(a.to, 600).split(/\s*,\s*/).map(x => x.trim()).filter(Boolean).filter((x, i, arr) => arr.indexOf(x) === i).slice(0, 8);
+  if (tos.some(x => !MAIL_RE_.test(x))) throw new Error('Érvénytelen e-mail-cím: ' + tos.find(x => !MAIL_RE_.test(x)));
+  if ((ni || nc) && !tos.length) throw new Error('Add meg, kinek menjen a kész videó (az ügyfél e-mail-címe).');
+  if ((ni || nc) && !String(u.email || '').trim()) throw new Error('A levél a te nevedben menne ki, de nincs e-mail-címed.');
+  let p;
+  withLock_(() => { const sh = sheetFor_('projects'), row = findRow_(sh, pid); if (!row) throw new Error('A projekt nem található.');
+    p = readRow_('projects', sh, row); if (p.status === 'lemondva') throw new Error('A projekt le van mondva.');
+    const old = vidFlowOf_(p), on = ni || nc;
+    p.vidFlow = on ? JSON.stringify({ ni: ni, nc: nc, to: tos.join(', '), s: String(u.email || '').trim(), sn: String(u.name || ''), at: now_(), by: String(u.name || '') }) : (tos.length ? JSON.stringify({ to: tos.join(', ') }) : '');
+    if (!on && !old.ni && !old.nc && !tos.length && !old.to) return;
+    p.updatedAt = now_(); p.updatedBy = u.name; putRow_('projects', sh, p, row); dataBump_(); dbFlush_(); });
+  logEvent_(u, 'Videó-átadás menete', p.name, (ni ? 'belső jóváhagyás nélkül' : 'belső jóváhagyással') + ', ' + (nc ? 'ügyfél-jóváhagyás nélkül' : 'ügyfél-jóváhagyással') + (tos.length ? ' · címzett: ' + tos.join(', ') : ''));
+  return { project: projectView_(fullProject_(p), u) };
+}
+/* névelő a következő szó kiejtése szerint (a felület huArt függvényének megfelelője) */
+function huArt_(w) { const x = String(w || '').replace(/^[\s„"'(«»]+/, ''); if (!x) return 'a'; const c = x[0].toLowerCase(); if ('aáeéiíoóöőuúüű'.indexOf(c) >= 0) return 'az';
+  if (/\d/.test(c)) { const n = (x.match(/^\d+/) || [''])[0]; return c === '5' || (c === '1' && n.length % 3 === 1) ? 'az' : 'a'; } return 'a'; }
+const fixArt_ = t => String(t || '').replace(/\b([Aa])\(z\)(\s+)(\S+)/g, (m, a, sp, w) => { const r = huArt_(w); return (a === 'A' ? r[0].toUpperCase() + r.slice(1) : r) + sp + w; });
+/* Az automatikus levél szövege: véglegesnél „megnézheted és letöltheted”; jóváhagyásnál az ügyfél mentett mintája (ha általános), különben az alapszöveg */
+function vidAutoText_(p, vs, fin, to, link) {
+  const one = vs.length === 1, v = vs[0], foto = one && v.k === 'foto', nev = clientFirst_(p, String(to || '').split(',')[0]);
+  let t, subj = '';
+  if (!one) { t = 'Kedves {nev},\n\nElkészültek a(z) {projekt} projekt videói:\n\n' + vs.map(x => '• ' + x.name).join('\n') + '\n\n' + (fin ? 'Az alábbi gombra kattintva megnézheted és letöltheted őket.' : 'Nézd meg őket, kérlek, és jelezd, ha jóváhagyod, vagy ha valamelyiken módosítást szeretnél.') + '\n\n{link}'; subj = 'Elkészültek: ' + vs.length + ' db videó – ' + p.name; }
+  else if (fin) { t = foto ? 'Kedves {nev},\n\nElkészültek a fotók a(z) {projekt} projekthez. Az alábbi gombra kattintva megnézheted és letöltheted őket.\n\n{link}' : 'Kedves {nev},\n\nElkészült a(z) „{video}” videó a(z) {projekt} projekthez. Az alábbi gombra kattintva megnézheted és letöltheted.\n\n{link}'; if (foto) subj = 'Elkészültek a fotók – ' + p.name; }
+  else if (vidClientRounds_(v) > 0) { t = 'Kedves {nev},\n\nElkészült a(z) „{video}” javított változata a kért módosításokkal. Nézd meg, kérlek, és jelezd, ha így már jóváhagyod, vagy ha még valamit módosítanál.\n\n{link}'; subj = 'Javított változat: ' + v.name + ' – ' + p.name; }
+  else { let sv = ''; try { const cn = String(p.client || '').trim().toLowerCase(), c = cn ? readAll_('clients').find(x => String(x.name || '').trim().toLowerCase() === cn) : null; sv = String((c && c.vidMail) || ''); } catch (e) { sv = ''; }
+    const okTpl = sv && sv.indexOf('{link}') >= 0 && sv.indexOf('{video}') >= 0 && !(foto ? /vide[oó]/i.test(sv) : /\bfotók\b/i.test(sv));   // csak általános (helyőrzős) minta jöhet automatikusan
+    t = okTpl ? sv.replace(/\n+\s*Köszönöm!?\s*$/, '') : foto ? 'Kedves {nev},\n\nElkészültek a fotók a(z) {projekt} projekthez. Nézd meg őket, kérlek, és jelezd, ha jóváhagyod, vagy ha módosítást szeretnél.\n\n{link}' : 'Kedves {nev},\n\nElkészült a(z) „{video}” videó a(z) {projekt} projekthez. Nézd meg, kérlek, és jelezd, ha jóváhagyod, vagy ha módosítást szeretnél.\n\n{link}';
+    if (foto) subj = 'Elkészültek a fotók – ' + p.name; }
+  const text = fixArt_(t.replace(/\{nev\}/g, nev).replace(/\{video\}/g, one ? vShort_(v.name) : '').replace(/\{projekt\}/g, String(p.name || '')).replace(/\{link\}/g, link));
+  return { text: text, subject: subj };
+}
+/** A vágó (vagy a vezető) „kész” jelzése jóváhagyás nélküli projektnél: a videó automatikusan az ügyfélhez megy.
+ *  a: {projectId, id, ids?, link?, note?}. A felület előtte rákérdez („Ez a végleges változat?”). */
+function videoAuto_(u, a) {
+  a = a || {}; const pid = str_(a.projectId, 64), vid = str_(a.id, 40), mgr = u.role === 'admin' || u.role === 'editor';
+  const ids = (Array.isArray(a.ids) && a.ids.length > 1 ? a.ids : [vid]).map(x => str_(x, 40)).filter((x, i, arr) => x && arr.indexOf(x) === i).slice(0, 30);
+  const link = str_(a.link, 500).trim(), note = str_(a.note, 6000).trim();
+  if (link && !/^https?:\/\/\S+$/i.test(link)) throw new Error('Illeszd be a videó linkjét (https://…).');
+  if (!ids.length) throw new Error('A videó nem található.');
+  const p0 = readAll_('projects').find(x => x.id === pid); if (!p0) throw new Error('A projekt nem található.');
+  if (p0.status === 'atadva' || p0.status === 'lemondva') throw new Error('A projekt már le van zárva.');
+  const fl = vidFlowOf_(p0); if (!fl.ni && !fl.nc) throw new Error('Ennél a projektnél nincs bekapcsolva a jóváhagyás nélküli átadás – frissítsd az oldalt.');
+  if (!fl.to) throw new Error('Nincs megadva, kinek menjen a kész videó – a termelési vezető az Utómunka táblán állíthatja be.');
+  const all = parseVideos_(p0.videos), vs = ids.map(id => all.find(x => x.id === id)); if (vs.some(x => !x)) throw new Error('A videó nem található.');
+  const PRE = ['vagasra', 'vagas', 'modositas'], asg = readAll_('crewAssign').filter(r => r.projectId === pid && r.crewId === u.crewId), et = parseEditTasks_(p0.editTasks);
+  let fin = null;
+  vs.forEach(v => {
+    if (v.pq === 'wait' || v.pq === 'sent') throw new Error('„' + v.name + '”: ez a fizetős javítás árajánlatra vár – az árajánlat elfogadása előtt nem küldhető ki.');
+    let f;
+    if (PRE.indexOf(v.st) >= 0) { if (!fl.ni) throw new Error('„' + v.name + '”: ennél a projektnél a videó előbb belső ellenőrzésre megy.'); f = fl.nc; }
+    else if (v.st === 'ellen') { if (!mgr) throw new Error('FORBIDDEN: A belső ellenőrzésben lévő videót a vezető küldi tovább.'); if (!fl.nc) throw new Error('„' + v.name + '”: ennél a projektnél az ügyfél jóváhagyja a videót – a szokásos küldéssel menjen.'); f = true; }
+    else throw new Error('„' + v.name + '” már az ügyfélnél van (vagy jóvá van hagyva).');
+    if (fin !== null && fin !== f) throw new Error('A kijelölt videók más-más módon mennének ki – küldd őket külön.'); fin = f;
+    if (!mgr) { const own = v.k === 'foto' ? asg.some(r => r.role === 'Fotós') && (et[u.crewId] || []).indexOf('foto_db') >= 0 : asg.some(r => r.role === 'Vágó') && (!v.editor || v.editor === u.crewId);
+      if (!own) throw new Error('FORBIDDEN: Ezt a videót a hozzá rendelt utómunka-felelős küldheti ki.'); }
+  });
+  if (ids.length > 1 && vs.some(x => !x.link)) throw new Error('Minden videónak legyen linkje, mielőtt az ügyfélnek küldöd.');
+  if (ids.length === 1 && !link && !vs[0].link) throw new Error('Illeszd be a videó linkjét (https://…).');
+  /* a küldő: aki a beállítást mentette (az ő nevében, az ő aláírásával megy) – vezetőnél ő maga */
+  const users = loadUsers_(), active = x => x && !x.disabled && (x.role === 'admin' || x.role === 'editor') && String(x.email || '').trim();
+  const su = mgr ? u : (users.find(x => active(x) && String(x.email).trim().toLowerCase() === fl.s.toLowerCase()) || users.find(x => active(x) && x.role === 'admin'));
+  if (!su) throw new Error('Nincs, akinek a nevében a levél kimenne – szólj a termelési vezetőnek.');
+  const sender = mgr ? u : { id: su.id || 'auto', name: su.name || 'Lumos Motion', email: String(su.email || '').trim(), role: su.role, crewId: su.crewId || '' };
+  /* a leadás adatai (mint az átnézésre küldésnél): link, kísérő megjegyzés, a leadás ideje (a vágói kifizetés hónapjához) */
+  withLock_(() => { const sh = sheetFor_('projects'), row = findRow_(sh, pid); const p = readRow_('projects', sh, row), L = parseVideos_(p.videos);
+    ids.forEach(id => { const v = L.find(x => x.id === id); if (!v) return;
+      if (ids.length === 1 && link) vidSetLink_(v, link);
+      if (PRE.indexOf(v.st) >= 0) { if (v.note && v.rvAt && !(v.cm || []).some(c => c.k === 'note' && c.at === v.rvAt)) v.cm = (v.cm || []).concat([{ by: v.rvBy || '', at: v.rvAt, t: v.note, k: 'note', ts: '' }]).slice(-100);
+        v.note = note; v.rvTo = ''; v.rvBy = u.name; v.rvAt = now_(); if (!v.editor && !mgr && v.k !== 'foto') v.editor = u.crewId; }
+      else if (note) v.cm = (v.cm || []).concat([{ by: u.name, at: now_(), t: note, ts: '' }]).slice(-100); });
+    p.videos = JSON.stringify(L); p.updatedAt = now_(); p.updatedBy = u.name; putRow_('projects', sh, p, row); dataBump_(); dbFlush_(); });
+  const fresh = parseVideos_((readAll_('projects').find(x => x.id === pid) || {}).videos), vs2 = ids.map(id => fresh.find(x => x.id === id)).filter(Boolean), lk = vs2[0].link;
+  const m = vidAutoText_(p0, vs2, fin, fl.to, lk);
+  let r; VC_FINAL_ = fin; VC_QUIET_ = !mgr;
+  try { r = videoClient_(sender, Object.assign({ projectId: pid, id: ids[0], to: fl.to, link: lk, text: m.text, subject: m.subject, note: '' }, ids.length > 1 ? { ids: ids } : {})); }
+  finally { VC_FINAL_ = false; VC_QUIET_ = false; }
+  logEvent_(u, fin ? 'Végleges videó automatikusan az ügyfélnek' : 'Videó belső ellenőrzés nélkül az ügyfélnek', p0.name, vs2.map(x => x.name).join(', ') + (mgr ? '' : ' (a levél ' + sender.name + ' nevében)'));
+  const pz = readAll_('projects').find(x => x.id === pid);
+  return { project: projectView_(fullProject_(pz), u), mail: !!(r && r.mail), test: !!(r && r.test), fin: !!fin, done: !!pz && pz.status === 'atadva' };
 }
 /** A kiküldött ügyfél-levél előkeresése a hozzászólás-bejegyzéshez (Ervin, 2026-11-28): a levelek a szkript tulajdonosának postafiókjából mennek ki (álnévvel is),
  *  így az „Elküldött” mappában a címzett + időpont alapján megtalálható – a régebbi küldéseknél is. Csak projektvezető / ügyvezető. */
@@ -547,6 +641,7 @@ function gbpPushInfo_(u) { const P = gbpProps_(); let cur = null; try { cur = gb
 function gbpReviewed_() { const o = {}; try { readAll_('gReviews').forEach(x => { if (x.client) o[String(x.client).trim().toLowerCase()] = 1; }); } catch (e) {} return o; }
 function clientInfo_(t, seen, vid) { CI_ON_ = true; CI_PROJ_ = null; try { return clientInfoRun_(t, seen, vid); } finally { CI_ON_ = false; CI_PROJ_ = null; } }
 function clientInfoRun_(t, seen, vid) { const r = clientInfoCore_(t, seen, vid);
+  try { if (r && !r.preview && clientTokenRead_(t).f) r.fin = true; } catch (e) {}   // jóváhagyás nélkül, véglegesként küldött videó: az oldal „Elkészült” szöveget mutat
   try { if (r && !r.preview) { const o = clientTokenRead_(t), p = ciProjects_().find(x => x.id === o.p), on = {}; (o.vs && o.vs.length ? o.vs : [o.v]).concat([r.cur || o.v]).forEach(id => { on[id] = 1; });
     r.projRest = p ? parseVideos_(p.videos).filter(v => !on[v.id] && v.st !== 'jovahagyva').length : 0; } } catch (e) { Logger.log('projRest: ' + e); }
   /* értékelés-doboz: nem jelenik meg, ha az ügyfél már írt értékelést (párosítva), vagy bármelyik projektjénél rákattintott már az értékelés gombra */
@@ -821,7 +916,7 @@ function videoSet_(u, a) {
       if (!mgr && !(a.st === 'vagasra' && v.st === 'vagas' && (!assignedEditor || assignedEditor === u.crewId)) && (['vagas', 'ellen'].indexOf(a.st) < 0 || v.st === 'jovahagyva' || v.st === 'leadva' || (assignedEditor && assignedEditor !== u.crewId))) throw new Error('FORBIDDEN: ezt az állapotot nem állíthatod be.');
       if (mgr && (a.st === 'modositas' || a.st === 'vagas') && a.fb) { v.fb = str_(a.fb, 6000); v.fbBy = u.name; v.fbAt = now_(); v.cm = (v.cm || []).concat([{ by: u.name, at: v.fbAt, t: '↩ ' + v.fb, ts: '' }]).slice(-100); if (u.id !== 'client') FB_MAIL_ = { v: v, by: u.name }; }   /* az ügyfél kérésénél a vágó az új stílusú levelet kapja (clientDecide_) */   // visszadobás indokkal → a vágó e-mailt kap
       if (mgr && a.link !== undefined && /^https?:\/\/\S+$/i.test(String(a.link).trim())) vidSetLink_(v, str_(String(a.link).trim(), 500));   // e-mail nélküli áthelyezésnél is a videó linkje
-      if (u.id !== 'client' && v.editor && ((a.st === 'jovahagyva' && v.st !== 'jovahagyva') || (mgr && a.st === 'leadva' && v.st === 'ellen'))) OK_MAIL_ = { v: v, by: u.name, kind: a.st === 'jovahagyva' ? 'ok' : 'rv' };   /* a vágó értesítést kap: átment a belső ellenőrzésen / jóváhagyták (az ügyfél döntésénél a clientDecide_ küldi) */
+      if (u.id !== 'client' && !a._quiet && v.editor && ((a.st === 'jovahagyva' && v.st !== 'jovahagyva') || (mgr && a.st === 'leadva' && v.st === 'ellen'))) OK_MAIL_ = { v: v, by: u.name, kind: a.st === 'jovahagyva' ? 'ok' : 'rv' };   /* a vágó értesítést kap: átment a belső ellenőrzésen / jóváhagyták (az ügyfél döntésénél a clientDecide_ küldi) */
       if (mgr && u.id !== 'client' && v.st === 'ellen' && (a.st === 'leadva' || a.st === 'jovahagyva') && a.apprNote) { const n = str_(a.apprNote, 6000).trim();   /* jóváhagyáskor írt megjegyzés: hozzászólásként is bekerül, és a vágó egyetlen levélben kapja meg (nem külön „Jóváhagyva” levélben) */
         if (n) { v.cm = (v.cm || []).concat([{ by: u.name, at: now_(), t: '✅ Jóváhagyva – megjegyzés: ' + n, ts: '' }]).slice(-100); APPR_NOTE_OK_ = true; if (OK_MAIL_ && OK_MAIL_.v === v) OK_MAIL_.note = n; } }
       if (OK_MAIL_ && OK_MAIL_.v === v && a._via === 'client') OK_MAIL_.via = 'client';
@@ -874,7 +969,7 @@ function projectView_(p, u) {
   if (role === 'crew') {
     const et = parseEditTasks_(q.editTasks), photoMine = u.crewId && (et[u.crewId] || []).includes('foto_db') &&
       (q.crew || []).some(a => a.crewId === u.crewId && a.role === 'Fotós');
-    q.videos = q.videos.filter(x => u.crewId && (x.k === 'foto' ? photoMine : x.editor === u.crewId)).map(x => Object.assign({}, x, { seenAt: '', seenLast: '', seenN: 0, cm: (x.cm || []).filter(c => !/^👁️ Megnyitotta a jóváhagyó oldalt/.test(String(c.t || ''))).map(c => Object.assign({}, c, { t: /^(Ügyfélnek elküldve|TESZT: az ügyfélnek)/.test(String(c.t || '')) ? 'Továbbküldve jóváhagyásra' : String(c.t || '').replace(/\s*\([^()]*@[^()]*\)/g, '').replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '…') })) }));   // a vágó nem látja az ügyfél e-mail címét   // a vágó csak a saját videóit látja
+    q.videos = q.videos.filter(x => u.crewId && (x.k === 'foto' ? photoMine : x.editor === u.crewId)).map(x => Object.assign({}, x, { seenAt: '', seenLast: '', seenN: 0, cm: (x.cm || []).filter(c => !/^👁️ Megnyitotta a jóváhagyó oldalt/.test(String(c.t || ''))).map(c => Object.assign({}, c, { t: /^(Ügyfélnek elküldve|TESZT: az ügyfélnek)/.test(String(c.t || '')) ? (/véglegesként, jóváhagyás nélkül/.test(String(c.t || '')) ? 'Továbbküldve az ügyfélnek véglegesként' : 'Továbbküldve jóváhagyásra') : String(c.t || '').replace(/\s*\([^()]*@[^()]*\)/g, '').replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '…') })) }));   // a vágó nem látja az ügyfél e-mail címét   // a vágó csak a saját videóit látja
   }
   q.editTasks = parseEditTasks_(q.editTasks);
   { const inv = parseInvites_(q.invites);   // meghívások: a vezetők mindet látják; a szakember csak a sajátját, és csak azokat a munkatársakat, akik elfogadták (vagy nem kaptak meghívást)
@@ -900,6 +995,7 @@ function projectView_(p, u) {
   if (role === 'admin' || role === 'editor') q.crewFinal = parseCrewFinal_(q.crewFinal); else delete q.crewFinal;
   { let ef = null; try { ef = q.eqFinal ? JSON.parse(q.eqFinal) : null; } catch (e) {} q.eqFinal = role === 'admin' || role === 'editor' ? ef : null; }
   if (role === 'crew') { delete q.client; delete q.clientTax; delete q.clientAddress; }   // a szakember nem látja az ügyfelet
+  { const fl = vidFlowOf_(p); q.vidFlow = role === 'admin' || role === 'editor' ? fl : { ni: fl.ni, nc: fl.nc }; }   // jóváhagyás nélküli átadás: a szakember csak a kapcsolókat kapja (címzett nélkül)
   if (role !== 'admin') delete q.payStatus;   // a fizetési állapotot csak az ügyvezető látja
   const request = parseBudgetRequest_(q.budgetRequest);
   if (role === 'admin' || role === 'editor') q.budgetRequest = request;

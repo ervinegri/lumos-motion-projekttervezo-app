@@ -22,7 +22,7 @@ const KK_ERTESIT=`## Értesítések
 A **Beállítások** fülön (⚙️ Beállítások) választhatod ki, miről kérsz e-mailt és miről csak appon belüli értesítést. A havi díjösszesítő és a belépési meghívó mindig megérkezik, ezek nem kapcsolhatók ki.`;
 const KK_UTOMUNKA_VAGO=`### Vágóknak: utómunka
 
-A videókat egy táblán követed: **Utómunkára vár → Utómunka alatt → Belső ellenőrzés**. A kártyát te húzod át, amikor elkezded, illetve amikor ellenőrzésre adod. Az ügyfélnek a termelési vezető vagy az ügyvezető küldi tovább.
+A videókat egy táblán követed: **Utómunkára vár → Utómunka alatt → Belső ellenőrzés**. A kártyát te húzod át, amikor elkezded, illetve amikor ellenőrzésre adod. Az ügyfélnek a termelési vezető vagy az ügyvezető küldi tovább. Ha a táblán ⚡ jelzés áll, ott nincs belső ellenőrzés: a „kész” jelzéseddel a videó rögtön az ügyfélhez megy (előtte az app rákérdez, hogy biztosan a kész változat-e).
 
 - A videó ablakában hozzászólhatsz, időkóddal is, és a **Küldés** gombbal elküldöd.
 - Ha az ügyfél javítást kér, a kártyán látszik, hányadik körnél tart (pl. „🔁 2. javítás”), a jelvény fölé húzva pedig az ügyfél kérései.
@@ -155,6 +155,7 @@ A **Naptár** fülön az összes projekt idővonalon látszik, soronként egy sz
 2. A belső ellenőrzés után te küldöd tovább az ügyfélnek. Az ügyfél egy linken nézi meg a videót, és ott hagyja jóvá, vagy kér módosítást.
 3. **Két díjmentes javítási kör** van. A másodiknál az ügyfél látja, hogy ez az utolsó díjmentes kör; az ezutániakra árajánlat megy, és annak elfogadása után készül a javítás.
 4. A videókártyán látszik, hányadik javításnál tart a videó.
+5. **Jóváhagyás nélküli átadás:** az Utómunka táblán projektenként bekapcsolható a **Belső jóváhagyás nélkül** (a vágó kész videója rögtön az ügyfélhez megy) és az **Ügyfél-jóváhagyás nélkül** (az ügyfél véglegesként kapja meg e-mailben, a videó jóváhagyott lesz, az utolsó után a projekt Kész). Az első bekapcsoláskor megadod a címzettet; a levél a te nevedben megy. Kiküldés előtt az app mindig rákérdez, hogy a végleges változat megy-e.
 
 ## Gyakori kérdések
 
