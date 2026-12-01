@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "5714537080",
+"at": "2026-12-01T21:57:47Z",
+"msg": "Fizetések: a státuszsorok számlálója egységes (minden sor minden szakembert számol; átvitt és bérszámfejtett teljesítettnek számít)"
+},
+{
 "id": "5249f38269",
 "at": "2026-12-01T21:56:50Z",
 "msg": "Fizetések: a másik hónapba átvitt (↪) cella sem halvány"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "611a95dca5",
 "at": "2026-12-01T21:14:00Z",
 "msg": "Díjösszesítő: a számla megjegyzése a szerepkörből (vágó → videóvágás); a korrekció külön doboza törölve (redundáns), a rögzítő a tábla sorában"
-},
-{
-"id": "6e485674d2",
-"at": "2026-12-01T21:11:35Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
