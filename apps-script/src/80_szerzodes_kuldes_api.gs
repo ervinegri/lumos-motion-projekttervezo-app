@@ -625,6 +625,7 @@ function rpcInner_(token, name, arg) {
     case 'saveCrew': canEdit(); return saveCrew_(u, arg);
     case 'timeoffSave': return timeoffSave_(u, arg);   // a szakember a sajátját, a vezető bárkiét (a függvény ellenőrzi)
     case 'timeoffDelete': return timeoffDelete_(u, arg);
+    case 'timeoffDays': return timeoffDays_(u, arg);   // naptár „lakat” mód: hozzáadott / törölt napok egyben
     case 'deleteCrew': canEdit(); return deleteCrew_(u, arg);
     case 'saveItem': canEdit(); return saveItem_(u, arg);
     case 'deleteItem': canEdit(); return deleteItem_(u, arg);

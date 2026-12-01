@@ -604,3 +604,47 @@ function timeoffDelete_(u, a) {
   try { dataBump_(); } catch (e) {}
   return { timeoff: timeoffList_(u) };
 }
+
+/* „Lakat” mód (naptár): egy hívásban a hozzáadott és törölt napok – a szerver a saját, aktuális soraiból számol (nem a böngésző
+   esetleg elavult állapotából), a bejegyzések szétválhatnak / összeolvadhatnak, a közös naptár ennek megfelelően frissül (Ervin, 2026-12-01). */
+function timeoffDays_(u, a) {
+  a = a || {}; const mgr = timeoffMgr_(u), T = today_();
+  const cid = mgr ? str_(a.crewId, 64) : String(u.crewId || '');
+  if (!cid) throw new Error(mgr ? 'Válaszd ki a munkatársat.' : 'A fiókodhoz nincs munkatárs rendelve – szólj az ügyvezetőnek.');
+  const c = readAll_('crew').find(x => x.id === cid); if (!c) throw new Error('A munkatárs nem található.');
+  const clean = L => (Array.isArray(L) ? L : []).slice(0, 400).map(x => iso_(x)).filter(d => d && d >= T);
+  const add = clean(a.add), del = new Set(clean(a.del));
+  if (!add.length && !del.size) return { timeoff: timeoffList_(u) };
+  const days = (f, t) => { const L = []; let d = new Date(f + 'T12:00:00'); const e = new Date((t || f) + 'T12:00:00'); while (d <= e && L.length < 400) { L.push(Utilities.formatDate(d, SHEET_TZ, 'yyyy-MM-dd')); d.setDate(d.getDate() + 1); } return L; };
+  const runs = L => { const R = []; L.slice().sort().forEach(d => { const r = R[R.length - 1]; if (r && days(r.to, d).length === 2) r.to = d; else R.push({ from: d, to: d }); }); return R; };
+  const upd = [], ins = [], gone = [];
+  withLock_(() => {
+    const sh = sheetFor_('timeoff'), rows = [];
+    readAll_('timeoff').forEach(o => { if (o.crewId === cid) rows.push(o); });
+    const covered = new Set();
+    rows.forEach(o => {
+      const all = days(o.from, o.to), rest = all.filter(d => !del.has(d));
+      if (rest.length === all.length) { all.forEach(d => covered.add(d)); return; }
+      const row = findRow_(sh, o.id); if (!row) return;
+      const old = readRow_('timeoff', sh, row), R = runs(rest);
+      if (!R.length) { gone.push({ row: row, old: old }); return; }
+      R.forEach((r, k) => { days(r.from, r.to).forEach(d => covered.add(d));
+        const rec = Object.assign({}, old, { from: r.from, to: r.to, half: r.from === r.to ? old.half : '', updatedAt: now_(), updatedBy: u.name });
+        if (k === 0) { putRow_('timeoff', sh, rec, row); upd.push({ rec: rec, old: old }); }
+        else { rec.id = Utilities.getUuid(); rec.calEventId = ''; rec.createdAt = now_(); rec.createdBy = u.name; putRow_('timeoff', sh, rec); ins.push(rec); } });
+    });
+    runs(add.filter(d => !covered.has(d) && !del.has(d))).forEach(r => {
+      const rec = { id: Utilities.getUuid(), crewId: cid, crewName: c.name, from: r.from, to: r.to, half: '', kind: 'egyeb', note: '', calEventId: '', createdAt: now_(), createdBy: u.name, updatedAt: now_(), updatedBy: u.name };
+      putRow_('timeoff', sh, rec); ins.push(rec); });
+    gone.sort((x, y) => y.row - x.row).forEach(g => sh.deleteRow(g.row));
+    dbFlush_();
+  });
+  /* közös Google Naptár: törölt → ki, módosított → újra, új → be */
+  gone.forEach(g => timeoffCal_(null, g.old));
+  const ev = {}; upd.forEach(x => { ev[x.rec.id] = timeoffCal_(x.rec, x.old); }); ins.forEach(r => { ev[r.id] = timeoffCal_(r, null); });
+  if (Object.keys(ev).length) withLock_(() => { const sh = sheetFor_('timeoff');
+    Object.keys(ev).forEach(id => { const row = findRow_(sh, id); if (!row) return; const r = readRow_('timeoff', sh, row); if (r.calEventId === ev[id]) return; r.calEventId = ev[id]; putRow_('timeoff', sh, r, row); }); dbFlush_(); });
+  logEvent_(u, 'Foglalt napok', c.name, (add.length ? '+' + add.length + ' nap ' : '') + (del.size ? '−' + del.size + ' nap' : ''));
+  try { dataBump_(); } catch (e) {}
+  return { timeoff: timeoffList_(u) };
+}
