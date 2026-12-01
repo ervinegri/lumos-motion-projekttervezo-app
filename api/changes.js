@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "950e1aeb3a",
+"at": "2026-12-01T20:09:47Z",
+"msg": "Díjcsökkentés lezárt projekten felnyitás nélkül; mentetlen módosítás nem akasztja el"
+},
+{
 "id": "e753e6396a",
 "at": "2026-12-01T20:05:34Z",
 "msg": "Instrukció-sávok: behúzáskor és feltöltés után stabil sor (a fájlok alatta); képcsatolmány előnézete egér fölé vive"
@@ -137,9 +142,9 @@ const ITEMS = [
 "msg": "Jóváhagyás nélküli átadás: a címzett-ablak gombja alapból kipipált címzettnél is kattintható"
 },
 {
-"id": "d93e554b08",
-"at": "2026-12-01T19:03:40Z",
-"msg": "Videótábla: az Utómunka-instrukciók teljes szélességű sávként a címsor alatt, mint a Visszajelzés a forgatásról"
+"id": "5ed2b9e05a",
+"at": "2026-12-01T19:04:16Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
