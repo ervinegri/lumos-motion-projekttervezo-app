@@ -1718,7 +1718,7 @@ html body #mform .bd-modal>.bl>.bl-row:not(.bl-head){flex:1 1 auto;min-height:0}
 html body #mform .bd-modal .bl-cell{overflow:auto}
 html body #mform:has(.bd-modal) .mfoot{padding-top:0!important;margin-top:0}
 html body #mform:has(.bd-modal) .mfoot .btn{padding-block:8px}}
-@media (orientation:landscape) and (max-height:560px){html body #modalRoot #mform:has(>.pn-box[open]){overflow:auto}html body #mform:has(>.pn-box[open]) .bd-modal{min-height:230px}}
+@media (orientation:landscape) and (max-height:560px){html body #modalRoot #mform:has(.pn-pair>.pn-box[open]){overflow:auto}html body #mform:has(.pn-pair>.pn-box[open]) .bd-modal{min-height:230px}}
 /* telefon: a videó ablak alsó gombjai beférnek (nem tolják oldalra az oldalt), a hozzászólások szövege kisebb */
 @media (max-width:700px),(orientation:landscape) and (max-height:560px){
 html body #modalRoot #mform.m-video{overflow-x:hidden!important}
@@ -4680,3 +4680,9 @@ html.pc-cb body{visibility:hidden}
 .rte-host>textarea.pn-ta{display:none!important}
 html body .pn-rte .rte{min-height:90px!important;max-height:50vh!important}
 .pn-t .tcc{pointer-events:none}
+/* Videótábla: az Utómunka-instrukciók és a Visszajelzés a forgatásról egymás mellett, fele-fele szélességben (Ervin, 2026-12-01); ha csak az egyik látszik, kitölti a sort; telefonon egymás alatt */
+html body #mform .pn-pair{display:flex;gap:10px;align-items:flex-start}
+html body #mform .pn-pair:not(:has(>.pn-box:not([hidden]))){display:none}
+html body #mform .pn-pair>.pn-box{flex:1 1 0;min-width:0;margin-top:0;margin-bottom:0}
+@media (min-width:761px){html body #mform .pn-pair>.pn-box{margin:0}html body #mform .pn-pair>.pn-box[open]{max-height:45vh;overflow:auto}}
+@media (max-width:760px){html body #mform .pn-pair{flex-direction:column;align-items:stretch;gap:8px}html body #mform .pn-pair>.pn-box{flex:0 0 auto}}
