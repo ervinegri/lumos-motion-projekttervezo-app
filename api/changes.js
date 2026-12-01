@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "4b7a8bb3f2",
+"at": "2026-12-01T22:39:19+01:00",
+"msg": "Saját lejátszó tekerősáv: egyszerre egy ugrás, touch-action, pontos pozíció-visszajelzés"
+},
+{
 "id": "6ae8303495",
 "at": "2026-12-01T22:37:41+01:00",
 "msg": "Saját érintős lejátszó közös fájlba (vplayer.js): ügyfél-jóváhagyó oldalon is; Módosítás kérése gomb ↩ ikonnal"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "6a0924980c",
 "at": "2026-12-01T20:46:36Z",
 "msg": "Ügyvezetői próbaértesítés egy valódi videóra (a koppintás útjának ellenőrzéséhez)"
-},
-{
-"id": "886ad7ac3b",
-"at": "2026-12-01T20:45:57Z",
-"msg": "Értesítésre koppintás: ideiglenes hibakeresési napló (service worker + app → Vercel-napló)"
 }
 ];
 const allowed = require('./_auth.js');
