@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "16df133940",
+"at": "2026-12-01T22:03:45Z",
+"msg": "Belső feladó: a Beállításokban látszik, hogy az info@ postafiókjából megy-e a levél, vagy csak álnévként (és miért); a megbízás hibájának oka mentve"
+},
+{
 "id": "004adbad10",
 "at": "2026-12-01T22:01:35Z",
 "msg": "Ügyvezetői bér: automatikusan kifizetett a következő hónap elsején, nem pipálható"
@@ -142,13 +147,8 @@ const ITEMS = [
 "msg": "Videóablak: hozzászólás küldése után nyitva marad"
 },
 {
-"id": "d13f3da5f2",
-"at": "2026-12-01T21:26:38Z",
-"msg": "Videóablak: kártyára kattintva nincs ‹ 1/2 › léptető az oszlop videói között"
-},
-{
-"id": "41dca8eb87",
-"at": "2026-12-01T21:24:01Z",
+"id": "670c0787d2",
+"at": "2026-12-01T21:26:51Z",
 "msg": "Változásnapló frissítése"
 }
 ];
