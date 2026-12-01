@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ed2d55e880",
+"at": "2026-12-01T09:35:07+02:00",
+"msg": "Egységes: a megerősített módosítás még 25 mp-ig rávezetődik a beérkező adatokra (a mentés előtt indult frissítés nem ugrasztja vissza); foglalt napok a függő-módosítás rendszerben"
+},
+{
 "id": "380352adb1",
 "at": "2026-12-01T09:32:55+02:00",
 "msg": "Foglalt nap: az idővonalon csak a projektsávok vannak átlósan pirossal áthúzva (az oszlop-sáv helyett); a havi nézetben nincs dupla jelzés"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Naptár: a 🚫 gépen csak rámutatáskor látszik, telefonon a cellákban nincs – ott a kiválasztott nap alatt „Foglalt vagyok ezen a napon” gomb"
 },
 {
-"id": "528db68796",
-"at": "2026-11-30T23:51:21+02:00",
-"msg": "Foglalt bejegyzés törlése: azonnal eltűnik (a háttér közben töröl), a már törölt bejegyzés nem ad hibát"
-},
-{
-"id": "2412d97c5d",
-"at": "2026-11-30T21:47:49Z",
+"id": "a8a9126d4e",
+"at": "2026-11-30T21:51:31Z",
 "msg": "Változásnapló frissítése"
 }
 ];
