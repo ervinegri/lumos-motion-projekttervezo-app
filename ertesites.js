@@ -30,8 +30,8 @@ async function pushOff(){if(PUSH.busy)return;PUSH.busy=true;
   try{const s=await pushSub();if(s){try{await call('pushUnsub',{endpoint:s.endpoint});}catch(e){}await s.unsubscribe();}toast('Értesítések kikapcsolva ezen az eszközön.');}
   catch(e){handleErr(e);}finally{PUSH.busy=false;await pushRefresh();}}
 function pushRowHtml(){const st=PUSH.st;
-  const body=st==='on'?`<span>📲 <b>Értesítések bekapcsolva</b> ezen az eszközön</span><span class="push-btns"><button type="button" class="btn small ghost" data-action="push-off">Kikapcsolás</button></span>`
-    :st==='off'?`<span>📲 Kapj értesítést erre az eszközre is – a zárolt képernyőn is</span><button type="button" class="btn small primary" data-action="push-on">Bekapcsolás</button>`
+  /* bekapcsolt állapotban nincs sáv a harangban (Ervin, 2026-12-01: „már nem kell ez a kikapcsolás rész”) */
+  const body=st==='off'?`<span>📲 Kapj értesítést erre az eszközre is – a zárolt képernyőn is</span><button type="button" class="btn small primary" data-action="push-on">Bekapcsolás</button>`
     :st==='install'?`<span>📲 Értesítésekhez nyisd meg az appot a <b>kezdőképernyőről</b> (Safari → Megosztás → Főképernyőhöz adás)</span>`
     :st==='denied'?`<span>📲 Az értesítések le vannak tiltva – a telefon / böngésző beállításaiban engedélyezheted</span>`:'';
   return body?`<div class="push-row">${body}</div>`:'<div class="push-row" hidden></div>';}
