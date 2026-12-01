@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "59f3257c97",
+"at": "2026-12-01T09:49:42+02:00",
+"msg": "Idővonal: a foglalt nap nem jelenik meg külön sorként (csak a sávok áthúzása és a piros napszám)"
+},
+{
 "id": "5eb3ad7b4a",
 "at": "2026-12-01T09:47:15+02:00",
 "msg": "Foglalt napok: az idővonalon az oszlop bárhol kattintható (a sorok alatti üres részen is)"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Naptár: a 🚫 gomb a hónapválasztó sorában (telefonon sem kerül új sorba)"
 },
 {
-"id": "000789aac4",
-"at": "2026-11-30T23:59:58+02:00",
-"msg": "Telefon: a foglalt nap a cella piros csíkos hátterével és 🚫-lel látszik (a torzuló csík helyett)"
-},
-{
-"id": "f2f6f81988",
-"at": "2026-11-30T21:58:24Z",
+"id": "01692a2ebb",
+"at": "2026-11-30T22:00:09Z",
 "msg": "Változásnapló frissítése"
 }
 ];
