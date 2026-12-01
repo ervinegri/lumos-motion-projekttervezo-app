@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "48d9828c24",
+"at": "2026-12-01T08:03:48Z",
+"msg": "Idővonal: a foglalt napok oszlopa egyetlen folytonos satírozott réteg (cellánként / sávonként újrainduló minták helyett)"
+},
+{
 "id": "f015e478e2",
 "at": "2026-12-01T08:00:43Z",
 "msg": "Foglalt napok: a lakattal kijelölt napok nem vesznek el; idővonalon a foglalt nap egész oszlopa satírozva"
@@ -135,16 +140,6 @@ const ITEMS = [
 "id": "1a0f37d36c",
 "at": "2026-12-01T00:06:44+02:00",
 "msg": "Naptár: törlésre jelölt napon nincs kuka a cellában"
-},
-{
-"id": "a17ee9ed86",
-"at": "2026-12-01T00:04:27+02:00",
-"msg": "Naptár: kijelölő módban a már foglalt napra koppintva törölhető (részben is – a bejegyzés szétválik)"
-},
-{
-"id": "25f89a2281",
-"at": "2026-11-30T22:03:21Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
