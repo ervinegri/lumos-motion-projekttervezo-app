@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "7819e049bd",
+"at": "2026-12-01T10:15:29Z",
+"msg": "Visszajelzés a forgatásról: a vágó üzenhet a projekt operatőreinek (fájlcsatolással, e-maillel); az operatőr hozzászólhat, „Megértettem / javítva”; csak a projekt operatőrei és a vezetők látják"
+},
+{
 "id": "07df9bd7d8",
 "at": "2026-12-01T09:21:33Z",
 "msg": "Instrukciók: látható küldés-visszajelzés (Küldés… → ✓ Elküldve, kiemelt bejegyzés, kinek ment e-mail); hibánál a szöveg megmarad"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "380352adb1",
 "at": "2026-12-01T09:32:55+02:00",
 "msg": "Foglalt nap: az idővonalon csak a projektsávok vannak átlósan pirossal áthúzva (az oszlop-sáv helyett); a havi nézetben nincs dupla jelzés"
-},
-{
-"id": "81e5070b6e",
-"at": "2026-12-01T09:31:07+02:00",
-"msg": "Naptár: a Foglalt napok gomb felirata nyitva sem változik (nem csúsznak el a gombok)"
 }
 ];
 const allowed = require('./_auth.js');
