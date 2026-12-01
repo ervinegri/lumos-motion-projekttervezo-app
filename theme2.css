@@ -4602,3 +4602,5 @@ html body .tl-offcol{position:absolute;top:0;bottom:0;z-index:3;pointer-events:n
 /* videóablak link nélkül: nagyobb hozzászólás-mező (Ervin, 2026-12-01) */
 html body #mform:not(.m-video) .vv-cm-new .rte{min-height:180px!important;max-height:50vh!important}
 html body #mform:not(.m-video) #m-vvCm{min-height:180px}
+/* asztali gépen a gomb elmondja, hogy behúzással is megy (Ervin, 2026-12-01); telefonon rövid marad */
+@media (hover:hover) and (pointer:fine){.vv-att-btn::after{content:' – vagy húzd ide a fájlt';font-weight:500;opacity:.7}}
