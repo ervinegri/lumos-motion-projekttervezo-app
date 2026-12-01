@@ -4319,6 +4319,7 @@ html body #mform.m-video .mfoot>.vv-ft-tools .vv-att-btn{height:36px;display:inl
 html body #mform.m-video .mfoot>.vv-ft-tools .vv-att-in{display:none}
 /* korábbi verzió nézése: csak olvasható – nincs írómező, időkód, fájl; a jóváhagyás / módosítás kérése / küldés gombok szürkék, nem nyomhatók */
 html body #mform.m-video:has(.vv-oldv) :is(.vv-cm-new,.vv-fmt,.vv-att,.vv-ft-tools,.vv-tcw){display:none!important}
+html body #mform .mfoot.vv-ft>:is([data-action=modal-cancel],[data-action=modal-close]){display:none!important}   /* a videóablakban nincs alsó „Bezárás” gomb: a jobb felső × és az Esc zár (Ervin, 2026-12-01) */
 html body #mform.m-video:has(.vv-oldv) .mfoot :is(button[type=submit],[data-action="vid-reject"],[data-action="vv-send"],[data-action="vv-all"]){opacity:.45!important;filter:grayscale(1)!important;cursor:not-allowed!important}
 /* gép: a hozzászólás-oszlopban az írórész (formázó sáv, írómező, időkód, jelölés, fájl) lent, a lábléc gombjai fölött */
 html body #mform.m-video .vv-cm.vv-cm-up>.vv-fmt{margin-top:auto!important}
