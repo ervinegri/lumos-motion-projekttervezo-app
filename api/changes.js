@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "fdbfce65af",
+"at": "2026-12-01T19:44:30Z",
+"msg": "Előfoglalt projekt: „Előfoglalva” jelzés a stábkártyán, szerződéskor automatikus meghívó"
+},
+{
 "id": "f3f968e514",
 "at": "2026-12-01T19:44:18Z",
 "msg": "Harang: a bekapcsolt értesítések sávja (Kikapcsolás) eltávolítva"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "9eb75b3373",
 "at": "2026-12-01T11:24:01Z",
 "msg": "Stáb-instrukciók: a projekt vágója is látja, hozzászólhat, e-mailt kaphat; a csatolmányokhoz utólag is megkapja a Drive-jogot"
-},
-{
-"id": "bc2c65eae7",
-"at": "2026-12-01T11:20:49Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
