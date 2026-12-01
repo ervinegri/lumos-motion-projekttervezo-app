@@ -4744,4 +4744,9 @@ html body .pay-sheet tr.pay-totrow.pre>td{font-size:14px;font-weight:700;backgro
 
 html body:has(#modalRoot .mbox) .today-fab,html body:has(#modalRoot [class*="vv-"]) .today-fab{display:none!important}
 
-video.v-nc::-webkit-media-controls,video.v-nc::-webkit-media-controls-panel,video.v-nc::-webkit-media-controls-overlay-play-button,video.v-nc::-webkit-media-controls-start-playback-button,video.v-nc::-webkit-media-controls-enclosure{display:none!important;opacity:0!important;background:none!important;pointer-events:none!important}
+.cu{position:absolute;z-index:4;pointer-events:none;border-radius:12px;overflow:hidden}
+.cu .cu-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:68px;height:68px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:28px;line-height:68px;padding:0 0 0 5px;pointer-events:auto}
+.cu .cu-bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(transparent,rgba(0,0,0,.55));color:#fff;font-size:12px;pointer-events:auto}
+.cu .cu-r{flex:1;min-width:0;accent-color:#fff}.cu .cu-fs{background:none;border:0;color:#fff;font-size:18px;padding:0 2px}
+.cu .cu-line{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.25);display:none}.cu .cu-line i{display:block;height:100%;background:#fff}
+.cu.pl .cu-play,.cu.pl .cu-bar{display:none}.cu.pl .cu-line{display:block}

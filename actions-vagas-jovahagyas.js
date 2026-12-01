@@ -1201,11 +1201,23 @@ ACT['done-vids']=(b,e)=>{if(e){e.stopPropagation();e.preventDefault();}const p=p
   window._vvList=L.length>1?{items:L.map(v=>({pid:p.id,vid:v.id})),i:0,lane:false}:null;ACT['vid-view']({dataset:{pid:p.id,vid:L[0].id,list:'1'}});};
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#mform .vv-proj,#mform .vv-prio button');if(b&&document.querySelector('#mform .vv-oldv')){e.preventDefault();e.stopImmediatePropagation();}},true);   /* korábbi verziónál a projekt és a prioritás nem érhető el innen */
 
-/* Telefonon (érintés) lejátszás közben a beépített lejátszó-gombok és a sötétítés rejtve vannak (a `controls` marad, így a lejátszás nem szakad meg);
-   a videóra koppintva szünetel, és a vezérlők újra megjelennek */
+/* Telefonon (érintés) saját, letisztult lejátszó-felület: az iOS beépített vezérlői és a sötétítés nem kapcsolható ki, ezért a `controls` helyett
+   saját gombok vannak: lejátszás közben semmi nem takarja a képet (csak vékony előrehaladás-vonal), koppintásra szünetel, és ilyenkor előjön a ▶, a csúszka és a teljes képernyő gomb */
 (function(){if(!matchMedia('(hover:none)').matches)return;
-  const on=(v,x)=>{if(v&&v.tagName==='VIDEO'&&v.closest('.vv-player,#modalRoot'))v.classList.toggle('v-nc',x);};
-  document.addEventListener('playing',e=>on(e.target,true),true);
-  ['pause','ended','emptied'].forEach(n=>document.addEventListener(n,e=>on(e.target,false),true));
-  document.addEventListener('click',e=>{const v=e.target;if(v&&v.tagName==='VIDEO'&&v.classList.contains('v-nc')&&!v.closest('.pin-mode')){e.preventDefault();v.pause();}},true);
+  const fmt=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');};
+  function setup(v){if(v._cu||!v.closest('.vv-player,#modalRoot'))return;v._cu=1;v.removeAttribute('controls');
+    const p=v.parentElement;if(!p)return;if(getComputedStyle(p).position==='static')p.style.position='relative';
+    const o=document.createElement('div');o.className='cu';o.innerHTML='<button type="button" class="cu-play" aria-label="Lejátszás">▶</button><div class="cu-bar"><span class="cu-t">0:00</span><input type="range" class="cu-r" min="0" max="1000" value="0" aria-label="Tekerés"><span class="cu-d">0:00</span><button type="button" class="cu-fs" aria-label="Teljes képernyő">⛶</button></div><div class="cu-line"><i></i></div>';
+    p.appendChild(o);const r=o.querySelector('.cu-r'),line=o.querySelector('.cu-line i');let drag=0;
+    const pos=()=>{if(!v.isConnected){o.remove();return;}o.style.cssText='left:'+v.offsetLeft+'px;top:'+v.offsetTop+'px;width:'+v.offsetWidth+'px;height:'+v.offsetHeight+'px';};
+    const upd=()=>{pos();o.classList.toggle('pl',!v.paused&&!v.ended);const d=v.duration||0,c=v.currentTime||0;o.querySelector('.cu-t').textContent=fmt(c);o.querySelector('.cu-d').textContent=fmt(d);
+      if(!drag&&d)r.value=Math.round(c/d*1000);line.style.width=(d?c/d*100:0)+'%';};
+    ['timeupdate','play','playing','pause','ended','loadedmetadata','durationchange','seeked','emptied'].forEach(n=>v.addEventListener(n,upd));addEventListener('resize',upd);upd();setTimeout(upd,300);setTimeout(upd,1200);
+    const tog=()=>{if(v.paused||v.ended)v.play().catch(()=>{});else v.pause();};
+    v.addEventListener('click',e=>{if(v.closest('.pin-mode'))return;e.preventDefault();tog();});
+    o.querySelector('.cu-play').onclick=e=>{e.stopPropagation();tog();};
+    r.addEventListener('input',()=>{drag=1;if(v.duration)v.currentTime=r.value/1000*v.duration;upd();});r.addEventListener('change',()=>{drag=0;});
+    o.querySelector('.cu-fs').onclick=e=>{e.stopPropagation();try{if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();else if(v.requestFullscreen)v.requestFullscreen();}catch(_){}};}
+  const scan=()=>document.querySelectorAll('#modalRoot video,.vv-player video').forEach(setup);
+  new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan();
 })();
