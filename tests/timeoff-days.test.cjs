@@ -23,4 +23,14 @@ A.timeoffDays_(u, { del: ['2026-12-07', '2026-12-08', '2026-12-13'], add: ['2026
 assert.deepStrictEqual(days(), ['2026-12-10', '2026-12-11', '2026-12-20'], 'egész bejegyzések törlése + új nap');
 A.timeoffDays_(u, { add: ['2026-11-20'] });
 assert.ok(!days().includes('2026-11-20'), 'múltbeli nap nem kerül be');
+/* elavulás (2026-12-01): a böngésző méri a kort (age) – a sorban állás miatt pár perces késés nem dobja el a napokat; csak a régóta alvó lap */
+assert.ok(!A.timeoffDays_(u, { add: ['2026-12-24'], age: 5 * 60e3 }).stale, '5 perces kor: mentés');
+assert.ok(days().includes('2026-12-24'), '5 perces kor: a nap bekerült');
+assert.ok(!A.timeoffDays_(u, { add: ['2026-12-25'], at: Date.now() - 3 * 60e3 }).stale, 'régi kliens (at) 3 perc: mentés');
+assert.ok(days().includes('2026-12-25'));
+assert.ok(A.timeoffDays_(u, { add: ['2026-12-26'], age: 20 * 60e3 }).stale, '20 perce alvó lap: elutasítva');
+assert.ok(!days().includes('2026-12-26'));
+/* ismételt kérés (oldalfrissítés utáni újraküldés) nem hoz létre duplikátumot */
+const n0 = A.readAll_('timeoff').length; A.timeoffDays_(u, { add: ['2026-12-24', '2026-12-25'] });
+assert.strictEqual(A.readAll_('timeoff').length, n0, 'ismétlésbiztos');
 console.log('✓ timeoff-days: hozzáadás, törlés, szétválás rendben');

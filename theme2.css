@@ -4595,3 +4595,5 @@ html body .page:has(.cal-off-btn.on) .tl-wrap{outline:2px dashed #e5534b;outline
 /* idővonal: foglalt nap – csak a nap száma piros a fejlécben (üres napon is látszódjon) */
 html body .tl-d.off{color:#d92d20!important;font-weight:700}
 html body .tl-d.off small{color:#d92d20!important}
+/* idővonal: a foglalt nap egész oszlopa halványan satírozva – üres napon is, a sorok alatt is (2026-12-01) */
+html body .tl-bg i.off,html body .tl-bg i.we.off{background:repeating-linear-gradient(135deg,rgba(217,45,32,.22) 0 2px,rgba(253,236,234,.55) 2px 8px)!important}

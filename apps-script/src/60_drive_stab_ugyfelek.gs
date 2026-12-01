@@ -575,8 +575,9 @@ function timeoffSave_(u, a) {
       while (d <= e) { const k = Utilities.formatDate(d, SHEET_TZ, 'yyyy-MM-dd'); if (site[k]) hit.push(k.replace(/-/g, '.') + '. (' + site[k] + ')'); d.setDate(d.getDate() + 1); } });
     if (hit.length) throw new Error('Ezekre a napokra helyszíni munkára vagy beosztva, nem jelölhetők foglaltnak: ' + hit.slice(0, 5).join(', ') + (hit.length > 5 ? '…' : '') + '. Ha mégsem tudsz menni, szólj a projektvezetőnek.'); }
   const kind = TIMEOFF_KINDS_[a.kind] ? a.kind : 'szabadsag', note = str_(a.note, 300), id = a.id ? str_(a.id, 64) : '';
-  const recs = [], olds = [];
+  let recs = [], olds = [];
   withLock_(() => {
+    recs = []; olds = [];   /* ütközés miatti újrafuttatáskor tiszta lappal */
     const sh = sheetFor_('timeoff');
     runs.forEach((r, k) => {
       const half = r.from === r.to && (a.half === 'de' || a.half === 'du') ? a.half : '';
@@ -606,32 +607,37 @@ function timeoffDelete_(u, a) {
   timeoffCal_(null, old);
   logEvent_(u, 'Foglalt – törölve', old.crewName, timeoffRange_(old));
   try { dataBump_(); } catch (e) {}
-  return { timeoff: timeoffList_(u), blocked: blocked, blockedDays: blockedDays };
+  return { timeoff: timeoffList_(u) };
 }
 
 /* „Lakat” mód (naptár): egy hívásban a hozzáadott és törölt napok – a szerver a saját, aktuális soraiból számol (nem a böngésző
    esetleg elavult állapotából), a bejegyzések szétválhatnak / összeolvadhatnak, a közös naptár ennek megfelelően frissül (Ervin, 2026-12-01). */
+const TIMEOFF_STALE_MS_ = 15 * 60e3;
 function timeoffDays_(u, a) {
   a = a || {}; const mgr = timeoffMgr_(u), T = today_();
   const cid = mgr ? str_(a.crewId, 64) : String(u.crewId || '');
   if (!cid) throw new Error(mgr ? 'Válaszd ki a munkatársat.' : 'A fiókodhoz nincs munkatárs rendelve – szólj az ügyvezetőnek.');
   const c = readAll_('crew').find(x => x.id === cid); if (!c) throw new Error('A munkatárs nem található.');
   const clean = L => (Array.isArray(L) ? L : []).slice(0, 400).map(x => iso_(x)).filter(d => d && d >= T);
-  if (a.at && Date.now() - Number(a.at) > 120000) return { timeoff: timeoffList_(u), stale: true };   /* alvó / régi lapról késve érkező módosítás: nem írja felül az azóta beállítottakat */
+  /* alvó / régóta nyitva hagyott lapról késve érkező módosítás: nem írja felül az azóta beállítottakat. Az életkort a böngésző méri (age, ms) –
+     a gép órájának eltérése nem számít; a korlát bőséges, mert a sorban álló mentések miatt a napok nem veszhetnek el (2026-12-01). */
+  const age = a.age != null && a.age !== '' ? Number(a.age) : a.at ? Date.now() - Number(a.at) : 0;
+  if (age > TIMEOFF_STALE_MS_) return { timeoff: timeoffList_(u), stale: true };
   const site = mgr ? {} : timeoffSiteDays_(cid), blocked = [], blockedDays = [];
   const add = clean(a.add).filter(d => { if (site[d]) { blocked.push(d.replace(/-/g, '.') + '. – ' + site[d]); blockedDays.push(d); return false; } return true; }), del = new Set(clean(a.del));
   if (!add.length && !del.size) return { timeoff: timeoffList_(u), blocked: blocked, blockedDays: blockedDays };
   const days = (f, t) => { const L = []; let d = new Date(f + 'T12:00:00'); const e = new Date((t || f) + 'T12:00:00'); while (d <= e && L.length < 400) { L.push(Utilities.formatDate(d, SHEET_TZ, 'yyyy-MM-dd')); d.setDate(d.getDate() + 1); } return L; };
   const runs = L => { const R = []; L.slice().sort().forEach(d => { const r = R[R.length - 1]; if (r && days(r.to, d).length === 2) r.to = d; else R.push({ from: d, to: d }); }); return R; };
-  const upd = [], ins = [], gone = [];
+  let upd = [], ins = [], gone = [];
   withLock_(() => {
+    upd = []; ins = []; gone = [];   /* ütközés miatti újrafuttatáskor (CONFLICT_DB) ne maradjanak az előző, el nem mentett kör tételei */
     const sh = sheetFor_('timeoff'), rows = [];
     readAll_('timeoff').forEach(o => { if (o.crewId === cid) rows.push(o); });
     const covered = new Set();
     rows.forEach(o => {
       const all = days(o.from, o.to), rest = all.filter(d => !del.has(d));
       if (rest.length === all.length) { all.forEach(d => covered.add(d)); return; }
-      const row = findRow_(sh, o.id); if (!row) return;
+      const row = findRow_(sh, o.id); if (!row) { all.forEach(d => covered.add(d)); return; }
       const old = readRow_('timeoff', sh, row), R = runs(rest);
       if (!R.length) { gone.push({ row: row, old: old }); return; }
       R.forEach((r, k) => { days(r.from, r.to).forEach(d => covered.add(d));
