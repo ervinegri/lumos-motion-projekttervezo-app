@@ -575,7 +575,7 @@ function rpcInner_(token, name, arg) {
     case 'openaiSet': adminOnly(); return openaiSet_(u, arg);
     case 'pcloudStatus': adminOnly(); return pcloudStatus_(arg && arg.full ? 'full' : true);   // full: a feltöltés lépéseinek próbája is   // közvetlen pCloud-feltöltés: beállítás (csak ügyvezető)
     case 'pcloudSet': adminOnly(); return pcloudSet_(u, arg);
-    case 'pcloudAuthUrl': adminOnly(); return pcloudAuthUrl_(u);
+    case 'pcloudAuthUrl': adminOnly(); return pcloudAuthUrl_(u, arg);
     case 'pcloudAuthDone': adminOnly(); return pcloudAuthDone_(u, arg);
     case 'pcloudUpStart': return pcloudUpStart_(u, arg);   // a jogosultságot (vezető / a projekt vágója, fotósa) a pcVidAccess_ ellenőrzi
     case 'pcloudUpDone': return pcloudUpDone_(u, arg);

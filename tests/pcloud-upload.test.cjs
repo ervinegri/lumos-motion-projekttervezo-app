@@ -1,16 +1,19 @@
 /* Közvetlen pCloud-feltöltés (77_pcloud.gs): egy kitalált pCloud-szerverrel végigjátsszuk a folyamatot –
-   jogosultság, mappa, feltöltőlink, a feltöltött fájl megtalálása, szabályos név (v2, v3…), nyilvános link, takarítás –
-   és hogy a céges token sosem kerül a böngészőnek szóló válaszba. */
+   jogosultság, mappa, feltöltő alkalmazás (csak az átmeneti mappához hozzáférő token), a feltöltött fájl áthelyezése,
+   szabályos név (v2, v3…), nyilvános link, takarítás – és hogy a teljes hozzáférésű céges token sosem kerül a böngészőnek szóló válaszba. */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert'), crypto = require('crypto');
 const src = fs.readFileSync(path.join(__dirname, '..', 'apps-script', 'src', '77_pcloud.gs'), 'utf8');
 
 const props = {}, cache = {}, calls = [];
-let nextId = 100; const fsys = { 0: { folderid: 0, name: '/', isfolder: true, contents: [] } };
+let nextId = 100; const fsys = { 0: { folderid: 0, name: '/', isfolder: true, contents: [] }, 50: { folderid: 50, name: 'Lumos Motion Feltolto', isfolder: true, contents: [] } };   // 50: a feltöltő alkalmazás saját mappája
 const T0 = Date.now();
-function pc(method, p) {
-  calls.push([method, p]);
-  if (p.access_token !== 'TOK') return { result: 2094, error: 'Invalid access_token.' };
+function pc(method, p0) { let p = p0;
+  calls.push([method, p0]);
+  if (p.access_token === 'UPT') {   // a feltöltő alkalmazás: csak a saját mappáját látja (folderid 0 = az alkalmazásmappa)
+    if (method !== 'createfolderifnotexists') return { result: 2003, error: 'Access denied.' };
+    p = Object.assign({}, p, { folderid: Number(p.folderid) === 0 ? 50 : p.folderid }); }
+  else if (p.access_token !== 'TOK') return { result: 2094, error: 'Invalid access_token.' };
   if (method === 'userinfo') return { result: 0, email: 'info@example.com', quota: 2e12, usedquota: 1e12 };
   if (method === 'createfolderifnotexists') { const par = fsys[p.folderid]; let f = par.contents.find(c => c.isfolder && c.name === p.name);
     if (!f) { f = { folderid: nextId++, name: p.name, isfolder: true, contents: [], parentfolderid: Number(p.folderid) }; par.contents.push(f); fsys[f.folderid] = f; } return { result: 0, metadata: { folderid: f.folderid } }; }
@@ -20,6 +23,7 @@ function pc(method, p) {
     from.contents.splice(from.contents.indexOf(f), 1); f.name = p.toname; f.parentfolderid = Number(p.tofolderid); fsys[p.tofolderid].contents.push(f); return { result: 0, metadata: f }; }
   if (method === 'getfilepublink') return { result: 0, code: 'PUB' + p.fileid };
   if (method === 'deleteuploadlink') return { result: 0 };
+  if (method === 'deletefile') { Object.values(fsys).forEach(d => { const i = d.contents.findIndex(c => c.fileid === Number(p.fileid)); if (i >= 0) d.contents.splice(i, 1); }); return { result: 0 }; }
   return { result: 9999, error: 'ismeretlen: ' + method };
 }
 const ctx = {
@@ -28,7 +32,7 @@ const ctx = {
   CacheService: { getScriptCache: () => ({ get: k => (k in cache ? cache[k] : null), put: (k, v) => { cache[k] = String(v); }, remove: k => { delete cache[k]; } }) },
   UrlFetchApp: { fetch: (url, o) => { const m = /^https:\/\/(e?api\.pcloud\.com)\/(\w+)$/.exec(url); assert.ok(m, 'csak pCloud-hívás: ' + url);
     assert.ok(!/access_token/.test(url), 'a token nem kerülhet URL-be');
-    const j = m[2] === 'oauth2_token' ? (o.payload.client_secret === 'SECRET123' && o.payload.code === 'CODE1' ? { result: 0, access_token: 'TOK' } : { result: 2012, error: 'Invalid code' }) : pc(m[2], o.payload);
+    const j = m[2] === 'oauth2_token' ? (o.payload.client_secret === 'SECRET123' && o.payload.code === 'CODE1' ? { result: 0, access_token: 'TOK' } : o.payload.client_secret === 'USECRET9' && o.payload.code === 'CODE2' ? { result: 0, access_token: 'UPT' } : { result: 2012, error: 'Invalid code' }) : pc(m[2], o.payload);
     return { getResponseCode: () => 200, getContentText: () => JSON.stringify(j) }; } },
   Utilities: { getUuid: () => crypto.randomUUID(), sleep: () => {}, base64EncodeWebSafe: b => Buffer.from(b).toString('base64'), computeDigest: (a, s) => [...crypto.createHash('md5').update(s).digest()],
     DigestAlgorithm: { MD5: 'md5' }, Charset: { UTF_8: 'utf8' } },
@@ -66,47 +70,60 @@ assert.ok(!JSON.stringify(st).includes('TOK') && !JSON.stringify(st).includes('S
 assert.throws(() => A.pcloudAuthDone_(admin, { state: au.state, code: 'CODE1', hostname: 'eapi.pcloud.com' }), /lejárt/);   // a state egyszer használható
 assert.equal(A.pcloudOn_(), true);
 
+// a feltöltő alkalmazás nélkül nem indul feltöltés (a pCloud a feltöltőlinket OAuth-tal nem engedi)
+assert.throws(() => A.pcloudUpStart_(nora, { projectId: 'p1', id: 'v1', name: 'a.mp4', size: 10 }), /feltöltő alkalmazás/);
+assert.throws(() => A.pcloudSet_(admin, { upCid: 'CID42', upSecret: 'USECRET9' }), /MÁSIK/);   // nem lehet ugyanaz, mint a fő alkalmazás
+A.pcloudSet_(admin, { upCid: 'UCID7', upSecret: 'USECRET9' });
+const au2 = A.pcloudAuthUrl_(admin, { kind: 'up' }); assert.match(au2.url, /client_id=UCID7&/);
+const st2 = A.pcloudAuthDone_(admin, { state: au2.state, code: 'CODE2', hostname: 'eapi.pcloud.com' });
+assert.equal(st2.upOn, true); assert.equal(st2.on, true); assert.ok(!JSON.stringify(st2).includes('UPT') && !JSON.stringify(st2).includes('USECRET9'), 'a státuszban nincs titok');
+
 // jogosultság: az operatőr nem, a vágó igen; csak videófájl
 assert.throws(() => A.pcloudUpStart_(op, { projectId: 'p1', id: 'v1', name: 'a.mp4', size: 10 }), /FORBIDDEN/);
 assert.throws(() => A.pcloudUpStart_(nora, { projectId: 'p1', id: 'v1', name: 'a.pdf', size: 10 }), /nem videófájl/);
 const s1 = A.pcloudUpStart_(nora, { projectId: 'p1', id: 'v1', name: 'Export Final.MP4', size: 5000 });
-assert.match(s1.url, /^https:\/\/eapi\.pcloud\.com\/uploadtolink\?code=UPCODE\d+$/);
+assert.equal(s1.direct, 1); assert.equal(s1.url, 'https://eapi.pcloud.com/uploadfile'); assert.equal(s1.token, 'UPT');
+assert.equal(s1.folderid, fsys[50].contents.find(c => c.name === 'feltoltes').folderid, 'az átmeneti mappa a feltöltő alkalmazás mappájában');
+assert.match(s1.filename, /^u[0-9a-f]{20}\.mp4$/);
 assert.equal(s1.folder, '/Projektek/2026/1120_magyar_dermatologiai_nagygyules/short_video_3');   // <év>/<hónapnap>_<projekt>/<videó>
-assert.ok(!JSON.stringify(s1).includes('TOK'), 'a böngésző nem kapja meg a tokent');
+assert.ok(!JSON.stringify(s1).includes('"TOK"'), 'a böngésző nem kapja meg a teljes hozzáférésű tokent');
 
-// a böngésző feltöltött (a pCloud a feltöltő nevével almappába tette) → megkeressük, átnevezzük, link
-const proj = fsys[Object.keys(fsys).map(Number).find(k => fsys[k].name === 'short_video_3')]   // a videó saját mappája;
-assert.throws(() => A.pcloudUpDone_(nora, { up: s1.up }), /PC_NOT_YET/);   // még nem látszik
-proj.contents.push({ folderid: 900, name: 'Nóra', isfolder: true, contents: [{ fileid: 501, name: 'Export Final.MP4', size: 5000, created: Math.floor(T0 / 1000), isfolder: false, parentfolderid: 900 }] }); fsys[900] = proj.contents[proj.contents.length - 1];
-assert.throws(() => A.pcloudUpDone_(admin.id === 'x' ? admin : { id: 'u-other', name: 'X', role: 'editor' }, { up: s1.up }), /FORBIDDEN/);   // más nem zárhatja le
-const d1 = A.pcloudUpDone_(nora, { up: s1.up });
+// a böngésző feltöltött az átmeneti mappába → a fő kapcsolat áthelyezi a projektmappába, átnevezi, link
+const stg = fsys[s1.folderid], proj = fsys[Object.keys(fsys).map(Number).find(k => fsys[k].name === 'short_video_3')];   // a videó saját mappája
+assert.throws(() => A.pcloudUpDone_(nora, { up: s1.up, fileid: 501 }), /PC_NOT_YET/);   // még nem látszik
+stg.contents.push({ fileid: 501, name: s1.filename, size: 5000, created: Math.floor(T0 / 1000), isfolder: false, parentfolderid: stg.folderid });
+assert.throws(() => A.pcloudUpDone_({ id: 'u-other', name: 'X', role: 'editor' }, { up: s1.up, fileid: 501 }), /FORBIDDEN/);   // más nem zárhatja le
+const d1 = A.pcloudUpDone_(nora, { up: s1.up, fileid: 501 });
 assert.equal(d1.name, 'short_video_3.mp4'); assert.equal(d1.link, 'https://e.pcloud.link/publink/show?code=PUB501');
 assert.ok(proj.contents.some(c => c.fileid === 501 && c.name === 'short_video_3.mp4'), 'a projektmappába került, szabályos névvel');
-assert.ok(calls.some(c => c[0] === 'deleteuploadlink'), 'a feltöltőlink törölve');
+assert.ok(!stg.contents.length, 'az átmeneti mappa kiürült');
 assert.throws(() => A.pcloudUpDone_(nora, { up: s1.up }), /lezárult/);
 
 // javított változat: _v2, majd _v3
 for (const [fid, want] of [[502, 'short_video_3_v2.mp4'], [503, 'short_video_3_v3.mp4']]) {
-  const s = A.pcloudUpStart_(nora, { projectId: 'p1', id: 'v1', name: 'javitott.mov'.replace('.mov', '.mp4'), size: 7000 + fid });
-  proj.contents.push({ fileid: fid, name: 'javitott.mp4', size: 7000 + fid, created: Math.floor(Date.now() / 1000), isfolder: false, parentfolderid: proj.folderid });
-  assert.equal(A.pcloudUpDone_(nora, { up: s.up }).name, want);
+  const s = A.pcloudUpStart_(nora, { projectId: 'p1', id: 'v1', name: 'javitott.mp4', size: 7000 + fid });
+  stg.contents.push({ fileid: fid, name: s.filename, size: 7000 + fid, created: Math.floor(Date.now() / 1000), isfolder: false, parentfolderid: stg.folderid });
+  assert.equal(A.pcloudUpDone_(nora, { up: s.up, fileid: fid }).name, want);
 }
 
-// megszakítás és takarítás
+// megszakítás (a félig / teljesen feltöltött átmeneti fájl is törlődik) és takarítás
 const s4 = A.pcloudUpStart_(nora, { projectId: 'p1', id: 'v1', name: 'x.mp4', size: 1 });
+stg.contents.push({ fileid: 504, name: s4.filename, size: 1, created: Math.floor(Date.now() / 1000), isfolder: false, parentfolderid: stg.folderid });
 A.pcloudUpCancel_(nora, { up: s4.up }); assert.throws(() => A.pcloudUpDone_(nora, { up: s4.up }), /lezárult/);
+assert.ok(!stg.contents.some(c => c.fileid === 504), 'a megszakított feltöltés fájlja törölve');
 const s5 = A.pcloudUpStart_(nora, { projectId: 'p1', id: 'v1', name: 'y.mp4', size: 1 });
 const ups = JSON.parse(props.PCLOUD_UPS_PRIVATE); ups[s5.up].t = Date.now() - 30 * 3600e3; props.PCLOUD_UPS_PRIVATE = JSON.stringify(ups);
+stg.contents.push({ fileid: 505, name: 'regi.mp4', size: 1, created: Math.floor(Date.now() / 1000) - 72 * 3600, isfolder: false, parentfolderid: stg.folderid });
 assert.equal(A.pcUpsCleanup_(), 1); assert.deepEqual(JSON.parse(props.PCLOUD_UPS_PRIVATE), {});
+assert.ok(!stg.contents.some(c => c.fileid === 505), 'a 2 napnál régebbi átmeneti fájl törölve');
 
 // visszavont token: érthető üzenet
 props.PCLOUD_TOKEN = JSON.stringify({ tok: 'BAD', host: 'eapi.pcloud.com' });
-assert.throws(() => A.pcloudUpStart_(nora, { projectId: 'p1', id: 'v1', name: 'z.mp4', size: 1 }), /kapcsolat megszakadt/);
 const bad = A.pcloudStatus_(true); assert.equal(bad.ok, false);
 A.pcloudSet_(admin, { disconnect: true }); assert.equal(A.pcloudOn_(), false);
 
 // a titkos tulajdonságnevek a Neon-tükörből kimaradnak (KV_SECRET_RE_ a 00_alap.gs-ben)
 const alap = fs.readFileSync(path.join(__dirname, '..', 'apps-script', 'src', '00_alap.gs'), 'utf8');
 const re = new RegExp(/KV_SECRET_RE_ = \/(.+)\/i;/.exec(alap)[1], 'i');
-['PCLOUD_TOKEN', 'PCLOUD_APP_SECRET', 'PCLOUD_UPS_PRIVATE'].forEach(k => assert.ok(re.test(k), k + ' titokként kezelendő'));
+['PCLOUD_TOKEN', 'PCLOUD_APP_SECRET', 'PCLOUD_UPS_PRIVATE', 'PCLOUD_UP_TOKEN', 'PCLOUD_UP_APP_SECRET'].forEach(k => assert.ok(re.test(k), k + ' titokként kezelendő'));
 console.log('PASS pCloud-feltöltés');

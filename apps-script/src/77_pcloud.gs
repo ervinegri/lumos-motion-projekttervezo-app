@@ -9,6 +9,12 @@
    Beállítás (ügyvezető, Beállítások → pCloud): a pCloud „My Apps” alatt regisztrált alkalmazás Client ID / Client secret értéke,
    majd egyszeri jóváhagyás (OAuth 2.0). A kulcsok csak a szkripttulajdonságban vannak (a Neon-tükörbe nem kerülnek: KV_SECRET_RE_). */
 const PC_APP_PROP = 'PCLOUD_APP_SECRET', PC_TOK_PROP = 'PCLOUD_TOKEN', PC_UPS_PROP = 'PCLOUD_UPS_PRIVATE', PC_ROOT_PROP = 'PCLOUD_ROOT', PC_INFO_PROP = 'PCLOUD_INFO';
+/* Feltöltő alkalmazás (2026-12-02): a pCloud a feltöltőlinket (createuploadlink) OAuth-hozzáféréssel nem engedi (1000: Log in required).
+   Ezért egy második, CSAK a saját alkalmazásmappájához hozzáférő („Private app folder”) pCloud-alkalmazás tokenjével tölt fel a böngésző
+   közvetlenül (uploadfile) ebbe az átmeneti mappába; a feltöltés után a fő (teljes hozzáférésű) kapcsolat áthelyezi a fájlt a projektmappába,
+   szabályos névvel, és megosztó linket készít. A böngésző így soha nem kapja meg a teljes hozzáférést – csak az átmeneti mappáét. */
+const PC_UPAPP_PROP = 'PCLOUD_UP_APP_SECRET', PC_UPTOK_PROP = 'PCLOUD_UP_TOKEN', PC_UPDIR_ = 'feltoltes';
+function pcUpTok_() { const t = pcJson_(PC_UPTOK_PROP); return t && t.tok && PC_HOSTS_.indexOf(t.host) >= 0 ? t : null; }
 const PC_HOSTS_ = ['api.pcloud.com', 'eapi.pcloud.com'], PC_REDIRECT_ = 'https://projekttervezo.lumosmotion.hu/', PC_UP_HOURS_ = 24;
 const PC_VID_EXT_ = /\.(mp4|mov|m4v|mxf|avi|mkv|webm|mts|m2ts|wmv|mpg|mpeg|prores)$/i;
 
@@ -68,6 +74,7 @@ function pcloudStatus_(check) {
   const app = pcJson_(PC_APP_PROP), tk = pcTok_(), info = pcJson_(PC_INFO_PROP) || {};
   const out = { app: !!(app && app.cid), cid: app && app.cid ? String(app.cid) : '', on: !!tk, host: tk ? tk.host : '', eu: !!(tk && tk.host === 'eapi.pcloud.com'),
     email: info.email || '', at: info.at || '', by: info.by || '', root: pcRoot_(), redirect: PC_REDIRECT_, pending: Object.keys(pcJson_(PC_UPS_PROP) || {}).length };
+  { const ua = pcJson_(PC_UPAPP_PROP); out.upApp = !!(ua && ua.cid); out.upCid = ua && ua.cid ? String(ua.cid) : ''; out.upOn = !!pcUpTok_(); }
   if (!check && info.quota) { out.quota = Number(info.quota) || 0; out.used = Number(info.used) || 0; out.qAt = info.qAt || ''; }   // a legutóbb mért tárhely (gyors)
   if (check && tk) {
     try { const j = pcApi_('userinfo', {}, tk); out.email = j.email || out.email; out.quota = Number(j.quota) || 0; out.used = Number(j.usedquota) || 0; out.ok = true; pcQuotaNote_(out.used, out.quota); }
@@ -75,9 +82,9 @@ function pcloudStatus_(check) {
     /* önellenőrzés: a feltöltéshez szükséges lépések próbája (mappa, feltöltőlink létrehozása és törlése) – a hiba pontos pCloud-kódjával */
     if (out.ok && check === 'full') { out.test = [];
       const step = (n, f) => { try { const r = f(); out.test.push({ s: n, ok: true }); return r; } catch (e) { out.test.push({ s: n, ok: false, err: String(e && e.message || e).slice(0, 300) }); return null; } };
-      const fid = step('mappa (' + pcRoot_() + ')', () => pcFolder_(pcRoot_()));
-      if (fid !== null) { const L = step('feltöltőlink', () => pcApi_('createuploadlink', { folderid: fid, comment: 'Lumos Motion Projekttervező – próba', expire: Math.floor(Date.now() / 1000) + 600, maxfiles: 1, maxspace: 1048576 }));
-        if (L) step('feltöltőlink törlése', () => pcApi_('deleteuploadlink', { uploadlinkid: L.uploadlinkid })); }
+      step('mappa (' + pcRoot_() + ')', () => pcFolder_(pcRoot_()));
+      const ut = pcUpTok_(); if (!ut) out.test.push({ s: 'feltöltő alkalmazás', ok: false, err: 'még nincs összekapcsolva (lásd lent: 2. lépés)' });
+      else step('feltöltő mappa (átmeneti)', () => pcUpDir_());
       out.ok = out.test.every(x => x.ok); if (!out.ok) out.err = out.test.filter(x => !x.ok).map(x => x.s + ': ' + x.err).join(' · '); }
   }
   return out;
@@ -111,6 +118,16 @@ function pcloudSet_(u, a) {
     if (old && old.cid && old.cid !== cid) { P.deleteProperty(PC_TOK_PROP); P.deleteProperty(PC_INFO_PROP); }   // másik alkalmazás: a régi hozzáférés nem érvényes
     logEvent_(u, 'pCloud', '', 'alkalmazás adatai mentve');
   }
+  if (a.upCid !== undefined || a.upSecret !== undefined) {
+    const cid = String(a.upCid || '').trim(), sec = String(a.upSecret || '').trim();
+    if (!/^[\w-]{4,80}$/.test(cid)) throw new Error('Ez nem tűnik pCloud Client ID-nak (szóköz nélkül másold be).');
+    if (!/^[\w-]{8,200}$/.test(sec)) throw new Error('Ez nem tűnik pCloud Client secretnek (szóköz nélkül másold be).');
+    const app = pcJson_(PC_APP_PROP); if (app && app.cid === cid) throw new Error('Ez a fő alkalmazás azonosítója – a feltöltéshez egy MÁSIK, „Private app folder” hozzáférésű alkalmazás kell.');
+    const old = pcJson_(PC_UPAPP_PROP); P.setProperty(PC_UPAPP_PROP, JSON.stringify({ cid: cid, sec: sec }));
+    if (old && old.cid && old.cid !== cid) P.deleteProperty(PC_UPTOK_PROP);
+    logEvent_(u, 'pCloud', '', 'feltöltő alkalmazás adatai mentve');
+  }
+  if (a.upDisconnect) { P.deleteProperty(PC_UPTOK_PROP); logEvent_(u, 'pCloud', '', 'feltöltő alkalmazás kapcsolata bontva'); }
   if (a.root !== undefined) {
     const root = pcPath_(str_(a.root, 200)); if (root === '/') throw new Error('Adj meg egy mappát (pl. /Projektek) – a pCloud gyökerébe ne kerüljenek a projektek.');
     if (/[\\:*?"<>|]/.test(root)) throw new Error('A mappa nevében nem lehet \\ : * ? " < > | jel.');
@@ -119,26 +136,27 @@ function pcloudSet_(u, a) {
   return pcloudStatus_(true);
 }
 /* jóváhagyó oldal címe: az ügyvezető ott (a céges pCloud-fiókkal belépve) engedélyezi az appnak a hozzáférést */
-function pcloudAuthUrl_(u) {
-  const app = pcJson_(PC_APP_PROP); if (!app || !app.cid) throw new Error('Előbb mentsd el a Client ID-t és a Client secretet.');
+function pcloudAuthUrl_(u, a) {
+  const up = !!(a && a.kind === 'up'), app = pcJson_(up ? PC_UPAPP_PROP : PC_APP_PROP); if (!app || !app.cid) throw new Error('Előbb mentsd el a Client ID-t és a Client secretet.');
   const st = 'pc' + Utilities.getUuid().replace(/-/g, '');
-  CacheService.getScriptCache().put('pc_state_' + st, String(u.id), 1800);
+  CacheService.getScriptCache().put('pc_state_' + st, (up ? 'up|' : '') + String(u.id), 1800);
   return { url: 'https://my.pcloud.com/oauth2/authorize?client_id=' + encodeURIComponent(app.cid) + '&response_type=code&redirect_uri=' + encodeURIComponent(PC_REDIRECT_) + '&state=' + st, state: st };
 }
 function pcloudAuthDone_(u, a) {
   a = a || {}; const st = str_(a.state, 80), code = str_(a.code, 300), host = str_(a.hostname, 40) || 'api.pcloud.com';
-  const C = CacheService.getScriptCache(), who = C.get('pc_state_' + st);
+  const C = CacheService.getScriptCache(), raw = C.get('pc_state_' + st), up = /^up\|/.test(String(raw || '')), who = raw ? String(raw).replace(/^up\|/, '') : null;
   if (!/^pc[0-9a-f]{32}$/.test(st) || !who) throw new Error('A pCloud-jóváhagyás lejárt vagy nem innen indult – kattints újra az „Összekapcsolás” gombra.');
   if (who !== String(u.id)) throw new Error('FORBIDDEN: a jóváhagyást az fejezheti be, aki elindította.');
   if (PC_HOSTS_.indexOf(host) < 0) throw new Error('Ismeretlen pCloud-szerver: ' + host);
   if (!/^[\w.~-]{4,300}$/.test(code)) throw new Error('Hibás jóváhagyási kód – kattints újra az „Összekapcsolás” gombra.');
-  const app = pcJson_(PC_APP_PROP); if (!app || !app.cid) throw new Error('Hiányzik a Client ID / Client secret.');
+  const app = pcJson_(up ? PC_UPAPP_PROP : PC_APP_PROP); if (!app || !app.cid) throw new Error('Hiányzik a Client ID / Client secret.');
   const r = UrlFetchApp.fetch('https://' + host + '/oauth2_token', { method: 'post', payload: { client_id: app.cid, client_secret: app.sec, code: code }, muteHttpExceptions: true });
   let j = null; try { j = JSON.parse(r.getContentText()); } catch (e) { }
   if (!j || j.result !== 0 || !j.access_token) throw new Error('A pCloud nem fogadta el a jóváhagyást' + (j && j.error ? ' (' + String(j.error).slice(0, 160) + ')' : '') + '. Ellenőrizd a Client secretet, és próbáld újra.');
   C.remove('pc_state_' + st);
-  const tk = { tok: String(j.access_token), host: host }, info = pcApi_('userinfo', {}, tk);
-  const P = PropertiesService.getScriptProperties();
+  const tk = { tok: String(j.access_token), host: host }, P = PropertiesService.getScriptProperties();
+  if (up) { P.setProperty(PC_UPTOK_PROP, JSON.stringify(tk)); try { CacheService.getScriptCache().remove('pc_updir'); } catch (e) { } logEvent_(u, 'pCloud', '', 'feltöltő alkalmazás összekapcsolva'); return pcloudStatus_(true); }
+  const info = pcApi_('userinfo', {}, tk);
   P.setProperty(PC_TOK_PROP, JSON.stringify(tk));
   P.setProperty(PC_INFO_PROP, JSON.stringify({ email: String(info.email || ''), at: now_(), by: u.name }));
   logEvent_(u, 'pCloud', String(info.email || ''), 'összekapcsolva (' + (host === 'eapi.pcloud.com' ? 'EU' : 'US') + ')');
@@ -165,13 +183,22 @@ function pcFolder_(path) {
   let id = 0; path.split('/').filter(Boolean).forEach(name => { id = Number(pcApi_('createfolderifnotexists', { folderid: id, name: name }).metadata.folderid); });
   C.put(k, String(id), 21600); return id;
 }
+/* az átmeneti feltöltő mappa (a feltöltő alkalmazás saját mappájában) azonosítója – a fő kapcsolat is ugyanígy látja (közös fiók) */
+function pcUpDir_() {
+  const C = CacheService.getScriptCache(), hit = C.get('pc_updir'); if (hit) return Number(hit);
+  const ut = pcUpTok_(); if (!ut) throw new Error('A pCloud feltöltő alkalmazás még nincs összekapcsolva – szólj az ügyvezetőnek (Beállítások → pCloud, 2. lépés).');
+  const id = Number(pcApi_('createfolderifnotexists', { folderid: 0, name: PC_UPDIR_ }, ut).metadata.folderid); C.put('pc_updir', String(id), 21600); return id;
+}
 function pcUps_() { return pcJson_(PC_UPS_PROP) || {}; }
 function pcUpsSave_(m) { PropertiesService.getScriptProperties().setProperty(PC_UPS_PROP, JSON.stringify(m)); }
 /* lejárt (24 órás) feltöltőlinkek törlése a pCloudon – éjszakai karbantartás és minden új feltöltés előtt */
 function pcUpsCleanup_() {
   if (!pcTok_()) return 0; const lim = Date.now() - (PC_UP_HOURS_ + 1) * 3600e3, gone = [];
   withLock_(() => { const m = pcUps_(); Object.keys(m).forEach(k => { if (!(m[k].t > lim)) { gone.push(m[k]); delete m[k]; } }); if (gone.length) pcUpsSave_(m); });
-  gone.forEach(x => { try { pcApi_('deleteuploadlink', { uploadlinkid: x.lid }); } catch (e) { } });
+  gone.forEach(x => { if (x.lid) { try { pcApi_('deleteuploadlink', { uploadlinkid: x.lid }); } catch (e) { } } });
+  /* az átmeneti mappában maradt (félbehagyott, 2 napnál régebbi) fájlok törlése */
+  try { if (pcUpTok_()) { const sd = pcUpDir_(), old = Date.now() / 1000 - 48 * 3600, live = {}; Object.values(pcUps_()).forEach(x => { if (x.tmp) live[x.tmp] = 1; });
+    (pcApi_('listfolder', { folderid: sd, timeformat: 'timestamp' }).metadata.contents || []).forEach(c => { if (!c.isfolder && !live[c.name] && Number(c.created || 0) < old) { try { pcApi_('deletefile', { fileid: c.fileid }); } catch (e) { } } }); } } catch (e) { Logger.log('pCloud átmeneti mappa: ' + e); }
   return gone.length;
 }
 function pcloudUpStart_(u, a) {
@@ -183,11 +210,11 @@ function pcloudUpStart_(u, a) {
   const acc = pcVidAccess_(u, pid, vid), p = acc.p;
   try { pcUpsCleanup_(); } catch (e) { }
   const path = pcProjDir_(p) + '/' + pcSlug_(acc.v.name), fid = pcFolder_(path);   /* <gyökér>/<év>/<hónapnap>_<projekt>/<videó>/ – pl. /Projektek/2026/1202_una_terra/short_1/ */
-  const exp = Math.floor(Date.now() / 1000) + PC_UP_HOURS_ * 3600;
-  const L = pcApi_('createuploadlink', { folderid: fid, comment: 'Lumos Motion Projekttervező – ' + String(acc.v.name || 'videó').slice(0, 80), expire: exp, maxfiles: 1, maxspace: Math.ceil(size + 16 * 1024 * 1024) });
-  const up = 'u' + Utilities.getUuid().replace(/-/g, '').slice(0, 20), tk = pcTok_();
-  withLock_(() => { const m = pcUps_(); m[up] = { lid: L.uploadlinkid, code: L.code, fid: fid, pid: pid, vid: vid, name: name, size: size, by: u.id, t: Date.now() }; pcUpsSave_(m); });
-  return { up: up, url: 'https://' + tk.host + '/uploadtolink?code=' + encodeURIComponent(L.code), folder: path, hours: PC_UP_HOURS_ };
+  const sd = pcUpDir_(), ut = pcUpTok_(), up = 'u' + Utilities.getUuid().replace(/-/g, '').slice(0, 20);
+  const ext = (String(name).match(/\.([a-z0-9]+)$/i) || [, 'mp4'])[1].toLowerCase(), tmp = up + '.' + ext;   // egyedi átmeneti név – a feltöltés után átnevezzük
+  withLock_(() => { const m = pcUps_(); m[up] = { sd: sd, fid: fid, tmp: tmp, pid: pid, vid: vid, name: name, size: size, by: u.id, t: Date.now() }; pcUpsSave_(m); });
+  /* a böngésző a feltöltő alkalmazás (csak az átmeneti mappához hozzáférő) tokenjével tölt fel – a teljes hozzáférésű token nem megy ki */
+  return { up: up, direct: 1, url: 'https://' + ut.host + '/uploadfile', token: ut.tok, folderid: sd, filename: tmp, folder: path };
 }
 function pcUpGet_(u, up) {
   const m = pcUps_(), x = m[str_(up, 40)];
@@ -198,7 +225,8 @@ function pcUpGet_(u, up) {
 function pcUpForget_(up) { withLock_(() => { const m = pcUps_(); if (m[up]) { delete m[up]; pcUpsSave_(m); } }); }
 function pcloudUpCancel_(u, a) {
   const up = str_(a && a.up, 40); let x; try { x = pcUpGet_(u, up); } catch (e) { return { ok: true }; }
-  try { pcApi_('deleteuploadlink', { uploadlinkid: x.lid }); } catch (e) { }
+  if (x.lid) { try { pcApi_('deleteuploadlink', { uploadlinkid: x.lid }); } catch (e) { } }
+  if (x.sd) { try { (pcApi_('listfolder', { folderid: x.sd }).metadata.contents || []).forEach(c => { if (!c.isfolder && String(c.name) === x.tmp) pcApi_('deletefile', { fileid: c.fileid }); }); } catch (e) { } }
   pcUpForget_(up); return { ok: true };
 }
 /* a feltöltött fájl: a mappában (vagy egy almappájában – a pCloud a feltöltőlinkre érkezőket néha a feltöltő nevével almappába teszi) a méret és az időpont szerint */
@@ -221,14 +249,18 @@ function pcNextName_(fid, base, ext, skipId) {
 function pcPubUrl_(host, code) { return 'https://' + (host === 'eapi.pcloud.com' ? 'e.' : 'u.') + 'pcloud.link/publink/show?code=' + code; }
 function pcloudUpDone_(u, a) {
   const up = str_(a && a.up, 40), x = pcUpGet_(u, up), tk = pcTok_();
-  const f = pcFindUp_(x);
+  let f = null;
+  if (x.sd) {   // közvetlen feltöltés az átmeneti mappába: a fájlt a fő kapcsolattal az azonosítója (vagy a neve) alapján keressük meg
+    const fid0 = Number(a && a.fileid) || 0;
+    (pcApi_('listfolder', { folderid: x.sd, timeformat: 'timestamp' }).metadata.contents || []).forEach(c => { if (!c.isfolder && (Number(c.fileid) === fid0 || String(c.name) === x.tmp) && Number(c.size) === Number(x.size)) f = c; });
+  } else f = pcFindUp_(x);
   if (!f) throw new Error('PC_NOT_YET: a feltöltött fájl még nem látszik a pCloudon.');
   const acc = pcVidAccess_(u, x.pid, x.vid), ext = (String(x.name).match(/\.([a-z0-9]+)$/i) || [, 'mp4'])[1].toLowerCase();
   const target = pcNextName_(x.fid, pcSlug_(acc.v.name), ext, f.fileid);
   let meta = f;
   if (String(f.name) !== target || Number(f.parentfolderid) !== Number(x.fid)) meta = pcApi_('renamefile', { fileid: f.fileid, tofolderid: x.fid, toname: target }).metadata || f;
   const pub = pcApi_('getfilepublink', { fileid: f.fileid });
-  try { pcApi_('deleteuploadlink', { uploadlinkid: x.lid }); } catch (e) { }
+  if (x.lid) { try { pcApi_('deleteuploadlink', { uploadlinkid: x.lid }); } catch (e) { } }
   pcUpForget_(up);
   try { pcQuotaCheck_(); } catch (e) { }   // tárhely-figyelés minden feltöltés után
   logEvent_(u, 'pCloud-feltöltés', String(acc.p.name || ''), String(acc.v.name || '') + ' → ' + target + ' (' + (Math.round(x.size / 1048576 * 10) / 10).toLocaleString('hu-HU') + ' MB)');

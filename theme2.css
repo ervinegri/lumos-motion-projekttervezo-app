@@ -4835,3 +4835,5 @@ html body .pcup.over .pcup-drop .pcup-ic{animation:pcBob .7s ease-in-out infinit
 html.dark body .pcup-drop{background:linear-gradient(180deg,#14233a,#10203a);border-color:#2f5d99;color:#c7d8ee}html.dark body .pcup-drop .pcup-t b{color:#e3eefc}html.dark body .pcup-drop .pcup-t span,html.dark body .pcup-drop .pcup-s{color:#9bb3d1}
 
 html body .pc-link-back{display:inline-block;margin:6px 0 0 2px;font-size:13px}
+
+html body .pc-up-box{border:1px dashed #c9d2da;border-radius:12px;padding:10px 14px;margin:0 0 12px}html body .pc-up-box .hint{margin:0 0 8px}html body .pc-up-ok{margin:0 0 12px;color:#1d6b3a}
