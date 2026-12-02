@@ -158,9 +158,9 @@ function videoComment_(u, a) {
     const isRep = /^⤷\{/.test(t);   // ask: vezető kérdése/üzenete belső ellenőrzésben, állapotváltás nélkül (Ervin, 2026-12-01)
     // válasz egy meglévő hozzászólásra: minden állapotban mehet (beszélgetés)
     if (appr && v.st !== 'leadva' && v.st !== 'jovahagyva') throw new Error('A jóváhagyási megjegyzés csak jóváhagyott videóhoz küldhető.');
-    if (!appr && !(a.ask === true && mgr) && v.st === 'ellen') throw new Error('Belső ellenőrzésben nincs külön hozzászólás: írd be az észrevételeket, és ✏️ Módosítás kérése (vagy ✅ Jóváhagyás).');
+    if (!appr && mgr && a.ask !== true && v.st === 'ellen') throw new Error('Belső ellenőrzésben nincs külön hozzászólás: írd be az észrevételeket, és ✏️ Módosítás kérése (vagy ✅ Jóváhagyás).');
     if (!isRep && !appr && v.st === 'leadva') throw new Error('Az ügyfél jóváhagyására váró videóhoz nem lehet hozzászólni.');
-    if (!isRep && !mgr && v.st !== 'vagas') throw new Error('A videó már le van adva – most nem lehet hozzászólni.');
+    if (!isRep && !mgr && v.st !== 'vagas' && v.st !== 'ellen') throw new Error('A videó már le van adva – most nem lehet hozzászólni.');   // belső ellenőrzés alatt a vágó írhat az ellenőrzőnek (2026-12-02)
     /* ugyanaz a hozzászólás kétszer (duplán kattintott küldés, visszatöltött szöveg újraküldése): 15 percen belül nem kerül be újra, e-mail sem megy */
     const last = (v.cm || []).slice().reverse().find(c => c && c.by === u.name && c.k !== 'note');
     if (last && String(last.t || '').trim() === t && Date.parse(now_().replace(' ', 'T')) - Date.parse(String(last.at || '').replace(' ', 'T')) < 15 * 60000) { dup = true; return; }
@@ -920,9 +920,10 @@ function videoSet_(u, a) {
     if (a.name !== undefined) { if (!mgr) throw new Error('FORBIDDEN: A videó nevét a projektvezető módosíthatja.'); const nm = str_(a.name, 120).trim(); if (!nm) throw new Error('Adj nevet a videónak.'); v.name = nm; v.cn = 1; changed += (changed ? ', ' : '') + 'név: ' + nm; }
     if (a.link !== undefined && a.st === undefined) {   // új link (pl. lejárt / forgalmi limites pCloud-link helyett): a vezető vagy a videó vágója
       if (!mgr && !(assignedEditor && assignedEditor === u.crewId)) throw new Error('FORBIDDEN: A linket a vezető vagy a videó vágója cserélheti.');
-      if (v.st !== 'vagas' && !(mgr && (!v.link || v.k === 'foto'))) throw new Error('Linket csak „Utómunka alatt” állapotban lehet beilleszteni (vagy belső ellenőrzésre küldéskor).');   // a vezető a hiányzó linket bármikor pótolhatja
+      if (v.st !== 'vagas' && v.st !== 'ellen' && !(mgr && (!v.link || v.k === 'foto'))) throw new Error('Linket csak „Utómunka alatt” állapotban lehet beilleszteni (vagy belső ellenőrzésre küldéskor).');   // a vezető a hiányzó linket bármikor pótolhatja
       const ln = String(a.link || '').trim(); if (!/^https?:\/\/\S+$/i.test(ln)) throw new Error('Illeszd be a videó linkjét (https://…).');
       vidSetLink_(v, str_(ln, 500)); changed += (changed ? ', ' : '') + 'új link';
+      if (v.st === 'ellen') v.cm = (v.cm || []).concat([{ by: u.name, at: now_(), t: '🔗 Új változat feltöltve (a link frissült).', ts: '' }]).slice(-100);   // belső ellenőrzés alatt cserélt link: az ellenőrző lássa a beszélgetésben
     }
     if (a.st !== undefined) {
       if (VIDEO_STATES_.indexOf(a.st) < 0) throw new Error('Ismeretlen állapot.');
