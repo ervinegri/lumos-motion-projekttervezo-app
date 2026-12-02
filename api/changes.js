@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "68173a4cd8",
+"at": "2026-12-02T21:32:13+01:00",
+"msg": "Telefon, ablak alja: két mellékgombnál első sorban a mellékgombok, alatta Mégse | fő gomb"
+},
+{
 "id": "30ae4f1235",
 "at": "2026-12-02T21:29:56+01:00",
 "msg": "Telefon: hosszú ablakok fehér háttere végig kitart (az ablakon belül görget); számlaablak: rendezett tételsor és lábléc-gombok"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Dupla levelek ellen: írásnál nincs automatikus újraküldés kapcsolati hiba / időtúllépés után; a levél-védőháló az app saját (mindig új) linkjeit nem veszi figyelembe"
 },
 {
-"id": "b79ce0f075",
-"at": "2026-12-02T19:24:38+01:00",
-"msg": "pCloud: látványos tárhely-kijelző (sáv, 6 TB-os határjelölő), e-mail az ügyvezetőnek 6 TB elérésekor; gyökérmappa-mező kivéve"
-},
-{
-"id": "9cbd4426a9",
-"at": "2026-12-02T18:24:21Z",
+"id": "098fd052a8",
+"at": "2026-12-02T18:25:06Z",
 "msg": "Változásnapló frissítése"
 }
 ];
