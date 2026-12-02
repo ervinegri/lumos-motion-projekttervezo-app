@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a461fa01ea",
+"at": "2026-12-02T06:53:04Z",
+"msg": "Hozzászólás-értesítő: a 10 percen belüli további hozzászólások nem vesznek el, hanem összegyűjtve egy közös levélben mennek ki"
+},
+{
 "id": "c1b2181fe6",
 "at": "2026-12-02T06:52:15Z",
 "msg": "Lakat: felnyitáskor a projekt a Kész lépésen marad, a kengyel jobbra fordul"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Naptár: az ügyvezetőnél a Foglalt napok lakat csak a havi nézetben"
 },
 {
-"id": "3b9ef97775",
-"at": "2026-12-01T22:51:33+01:00",
-"msg": "Videóablak fejléc telefonon: kompakt"
-},
-{
-"id": "f1be674d95",
-"at": "2026-12-01T21:49:43Z",
+"id": "f13db740e4",
+"at": "2026-12-01T21:51:45Z",
 "msg": "Változásnapló frissítése"
 }
 ];
