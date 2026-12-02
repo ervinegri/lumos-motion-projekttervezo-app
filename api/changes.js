@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "c1b2181fe6",
+"at": "2026-12-02T06:52:15Z",
+"msg": "Lakat: felnyitáskor a projekt a Kész lépésen marad, a kengyel jobbra fordul"
+},
+{
 "id": "ea96d9b58e",
 "at": "2026-12-02T06:50:38Z",
 "msg": "Projektfejléc: a gombok egy ⚙️ „Projekt beállításai” menübe kerültek, a „Mentve” gomb eltűnt"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Videóablak fejléc telefonon: kompakt"
 },
 {
-"id": "0dd3e11f93",
-"at": "2026-12-01T22:49:33+01:00",
-"msg": "Saját lejátszó kivéve: újra a böngésző alap lejátszója"
-},
-{
-"id": "b62ac3f306",
-"at": "2026-12-01T21:47:35Z",
+"id": "f1be674d95",
+"at": "2026-12-01T21:49:43Z",
 "msg": "Változásnapló frissítése"
 }
 ];
