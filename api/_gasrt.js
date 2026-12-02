@@ -129,7 +129,10 @@ function runOnce(raw, kv) {
     setProperty(k) { need('beállítás írása: ' + k); }, setProperties() { need('beállítás írása'); }, deleteProperty(k) { need('beállítás törlése: ' + k); }, deleteAllProperties() { need('beállítás törlése'); }
   };
   const cache = {
-    get(k) { k = String(k); if (RT.cacheStage.has(k)) { const e = RT.cacheStage.get(k); return e ? e.v : null; } return memGet(k); },
+    /* az adatcsomag-gyorsítótárak (pm_base_, pm_fin7_, a változatszám) itt NEM a példány saját memóriájából jönnek: a Vercel több példányban fut,
+       és a máshol (másik példány / Apps Script) történt mentés ezt a memóriát nem érinti – régi adatot adtunk vissza (pl. a törölt projekt vagy
+       foglalt nap „visszajött”, a beállított utómunka-felelős nem látszott). Ezeket mindig friss adatbázis-olvasás adja (2026-12-02). */
+    get(k) { k = String(k); if (RT.cacheStage.has(k)) { const e = RT.cacheStage.get(k); return e ? e.v : null; } if (/^pm_(base_|fin7_|data_ver|changes)/.test(k)) return null; return memGet(k); },
     getAll(keys) { const o = {}; (keys || []).forEach(k => { const v = cache.get(k); if (v != null) o[k] = v; }); return o; },
     put(k, v, ttl) { RT.cacheStage.set(String(k), { v: String(v), exp: Date.now() + Math.min(Number(ttl || 600), 21600) * 1000 }); },
     putAll(o, ttl) { Object.keys(o || {}).forEach(k => cache.put(k, o[k], ttl)); },
