@@ -1307,22 +1307,61 @@ function pushTest_(u, a) {
 /** Tényleges küldés: ha van domainszintű megbízás (opts.__dwd), a kolléga saját postafiókjából, különben a központi fiókból. A tárgyat a hívó már összeállította. */
 /* ===== Hiábavaló levelek elleni védőháló (minden kimenő levél ezen megy át) =====
    1) ugyanaz a levél (címzett + tárgy + szöveg) 15 percen belül nem megy ki még egyszer – dupla kattintás, újraküldött kérés, visszatöltött szöveg ellen;
-   2) hozzászólás-értesítő: egy címzett egy videóról 10 percenként legfeljebb egyet kap (a további hozzászólások az appban látszanak). */
+   2) hozzászólás-értesítő: egy címzett egy videóról 10 percenként legfeljebb egy levelet kap – a közben érkező további hozzászólások
+      NEM vesznek el: összegyűlnek, és a 10 perc leteltével egy közös levélben mennek ki (mthrQueue_ / mthrFlush_; Ervin, 2026-12-02). */
 function mailHash_(k) { return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, k, Utilities.Charset.UTF_8)).slice(0, 40); }
 function mailGuard_(to, subject, text) {
   let c = null; try { c = CacheService.getScriptCache(); } catch (e) { return ''; }
   const rc = String(to || '').toLowerCase().split(',').map(x => x.trim()).filter(Boolean).sort().join(',');
   const kd = 'mdup_' + mailHash_(rc + '\n' + subject + '\n' + String(text || '').replace(/\s+/g, ' ').trim());
   const kb = /Hozzászólás:/.test(String(subject)) ? 'mthr_' + mailHash_(rc + '\n' + subject) : '';
-  try { if (c.get(kd)) return 'dup'; if (kb && c.get(kb)) return 'burst'; c.put(kd, '1', 900); if (kb) c.put(kb, '1', 600); } catch (e) { }
+  try { if (c.get(kd)) return 'dup'; if (kb && c.get(kb)) { c.put(kd, '1', 900); return 'burst'; } c.put(kd, '1', 900); if (kb) c.put(kb, String(Date.now()), 600); } catch (e) { }
   return '';
 }
+/* ---- a 10 percen belüli további hozzászólás-értesítők gyűjtője (Script Properties: MTHRQ – a sor, amíg ki nem megy) ---- */
+const MTHR_WIN_ = 600000;
+function mthrQueue_(to, subject, text, opts) {
+  const rc = String(to || '').toLowerCase().split(',').map(x => x.trim()).filter(Boolean).sort().join(',');
+  let since = 0; try { since = Number(CacheService.getScriptCache().get('mthr_' + mailHash_(rc + '\n' + subject)) || 0); } catch (e) { }
+  const o = {}; Object.keys(opts || {}).forEach(k => { const v = opts[k]; if (v == null || typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') o[k] = v; });   // csak egyszerű mezők (feladó, válaszcím, HTML, domainszintű küldő)
+  withLock_(() => { const P = PropertiesService.getScriptProperties(); let Q = []; try { Q = JSON.parse(P.getProperty('MTHRQ') || '[]') || []; } catch (e) { Q = []; }
+    Q.push({ g: rc + '\n' + subject, to: to, s: subject, t: String(text || ''), o: o, due: (since > 0 ? since : Date.now()) + MTHR_WIN_, at: Date.now() });
+    P.setProperty('MTHRQ', JSON.stringify(Q.slice(-60))); });
+  Logger.log('Hozzászólás-értesítő gyűjtőbe téve (a 10 perc leteltével közös levélben megy): ' + to + ' – ' + subject); }
+/** a lejárt gyűjtők kiküldése: címzett + tárgy szerint egy levél, benne az összes közben érkezett hozzászólás (időrendben). */
+function mthrFlush_() {
+  const P = PropertiesService.getScriptProperties(); if (!P.getProperty('MTHRQ')) return 0;
+  let go = [];
+  withLock_(() => { let Q = []; try { Q = JSON.parse(P.getProperty('MTHRQ') || '[]') || []; } catch (e) { Q = []; }
+    const now = Date.now(), dueG = {}; Q.forEach(x => { if (x.due <= now || now - x.at > 3 * 3600e3) dueG[x.g] = 1; });   // a csoport egyszerre megy ki
+    go = Q.filter(x => dueG[x.g]); const rest = Q.filter(x => !dueG[x.g]);
+    if (rest.length) P.setProperty('MTHRQ', JSON.stringify(rest)); else P.deleteProperty('MTHRQ'); });
+  const G = {}; go.forEach(x => { (G[x.g] = G[x.g] || []).push(x); });
+  let n = 0;
+  Object.keys(G).forEach(g => { const L = G[g].sort((a, b) => a.at - b.at), last = L[L.length - 1], foot = '<p style="color:#7b8794;font-size:12px;font-style:italic;margin-top:18px">' + AUTO_FOOT_ + '</p>';
+    const stripT = t => String(t || '').replace(new RegExp('\\s*' + AUTO_FOOT_.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*$'), '').trim();
+    const hadFoot = L.some(x => String(x.o.htmlBody || '').indexOf(AUTO_FOOT_) >= 0 || String(x.t).indexOf(AUTO_FOOT_) >= 0);
+    const text = L.map(x => stripT(x.t)).join('\n\n――――――――\n\n') + (hadFoot ? '\n\n' + AUTO_FOOT_ : '');
+    const opts = Object.assign({}, last.o);
+    if (L.some(x => x.o.htmlBody)) opts.htmlBody = L.map(x => x.o.htmlBody ? String(x.o.htmlBody).split(foot).join('') : '<p>' + escapeHtml_(stripT(x.t)).replace(/\n/g, '<br>') + '</p>').join('<hr style="border:0;border-top:1px solid #e4e7eb;margin:16px 0">') + (hadFoot ? foot : '');
+    try { sendAsRaw_(last.to, last.s, text, opts); n++;
+      try { const rc = String(last.to || '').toLowerCase().split(',').map(x => x.trim()).filter(Boolean).sort().join(','); CacheService.getScriptCache().put('mthr_' + mailHash_(rc + '\n' + last.s), String(Date.now()), 600); } catch (e) { }   // a következő 10 perc újra gyűjt
+      Logger.log('Összegyűjtött hozzászólás-értesítő kiment (' + L.length + ' db): ' + last.to + ' – ' + last.s); }
+    catch (e) { Logger.log('Összegyűjtött hozzászólás-értesítő hiba: ' + e);
+      if (L.length && Date.now() - L[0].at < 6 * 3600e3) { try { withLock_(() => { let Q = []; try { Q = JSON.parse(P.getProperty('MTHRQ') || '[]') || []; } catch (e2) { } P.setProperty('MTHRQ', JSON.stringify(L.map(x => Object.assign({}, x, { due: Date.now() + 5 * 60000 })).concat(Q).slice(-60))); }); } catch (e3) { } } } });   // hiba: újrapróbálja (legfeljebb 6 óráig)
+  return n; }
 function sendAs_(to, subject, text, opts) {
   const auto = opts.__auto; delete opts.__auto;
   { const g = mailGuard_(to, subject, text);
     if (g) { Logger.log('Levél kihagyva (' + (g === 'dup' ? 'ugyanez 15 percen belül már kiment' : 'hozzászólás-értesítő 10 percen belül már ment') + '): ' + to + ' – ' + subject);
+      if (g === 'burst' && !opts.attachments && !opts.inlineImages) { try { mthrQueue_(to, subject, text, opts); return true; } catch (e) { Logger.log('Gyűjtő hiba, azonnal küldjük: ' + e); return sendAsRaw_(to, subject, text, opts); } }
       if (auto || g === 'burst') return false;
       throw new Error('Ugyanez a levél ugyanennek a címzettnek az elmúlt 15 percben már kiment – nem küldtük el újra.'); } }
+  try { mthrFlush_(); } catch (e) { Logger.log('Gyűjtő kiküldése: ' + e); }   // ha épp megy egy levél, a lejárt gyűjtők is vele mennek
+  return sendAsRaw_(to, subject, text, opts);
+}
+/** a védőháló utáni tényleges küldés (a gyűjtő is ezt használja) */
+function sendAsRaw_(to, subject, text, opts) {
   const dwd = opts.__dwd; delete opts.__dwd; delete opts.__actor;
   if (dwd && !opts.inlineImages) { try { dwdSend_(dwd, to, subject, text, opts); return true; } catch (e) { Logger.log('Domainszintű küldés sikertelen (' + dwd + '), a központi fiókról megy: ' + e); try { PropertiesService.getScriptProperties().setProperty('DWD_LASTERR', JSON.stringify({ at: now_(), email: String(dwd), err: String(e && e.message || e).slice(0, 300) })); } catch (_) {} try { CacheService.getScriptCache().put('dwdfail:' + String(dwd).toLowerCase(), '1', 21600); } catch (_) {} } }
   GmailApp.sendEmail(to, subject, text, opts); return true;
