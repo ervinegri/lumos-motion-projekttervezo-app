@@ -1198,6 +1198,22 @@ function doneBackfillOnce_() {
   });
   P.setProperty('DONE_BACKFILL_1', new Date().toISOString());
 }
+/** Ismétlődő, csendes ellenőrzés: ha egy nyitott projekt minden videója jóváhagyott (és a helyszíni rész rendben van), a projekt „Kész” lesz –
+ *  akkor is, ha a jóváhagyáskor ez még nem teljesült. Ötpercenként (salesSync) és belépéskor fut; csak a változásnál zárol és ír. */
+function doneSweep_() {
+  const ok = x => ['utomunka', 'leadva', 'jovahagyas'].indexOf(x.status) >= 0 && (x.siteOk || x.eventType === 'Videóvágás');
+  const hit = readAll_('projects').filter(x => { if (!ok(x)) return false; const vs = parseVideos_(x.videos);
+    return vs.length && vs.every(v => v.st === 'jovahagyva') && (x.deliveryLink || vs.some(v => /^https?:\/\//i.test(String(v.link || '')))); });
+  if (!hit.length) return 0; const done = [];
+  withLock_(() => { const sh = sheetFor_('projects');
+    hit.forEach(h => { const row = findRow_(sh, h.id); if (!row) return; const p = readRow_('projects', sh, row); if (!ok(p)) return;
+      p.status = 'atadva'; p.deliveredAt = p.deliveredAt || today_(); p.leadvaAt = p.leadvaAt || today_();
+      const sd = String(p.stepsDone || '').split(',').filter(String); ['tervezes', 'helyszin', 'utomunka', 'leadva', 'jovahagyas', 'atadva'].forEach(k => { if (sd.indexOf(k) < 0) sd.push(k); }); p.stepsDone = sd.join(',');
+      p.updatedAt = now_(); p.updatedBy = 'Automatikus lezárás'; p.mutationId = Utilities.getUuid(); putRow_('projects', sh, p, row); done.push(p); });
+    if (done.length) { dataBump_(); dbFlush_(); } });
+  done.forEach(p => { try { logEvent_({ name: 'Automatikus lezárás' }, 'Projekt kész', p.name, 'minden tétel jóváhagyva → a projekt kész'); } catch (e) {} try { salesNotify_(p.id, 'done'); } catch (e) {} });
+  return done.length;
+}
 let SALES_DONE_ = null;
 const AUTO_FOOT_ = 'Ezt az értesítést a Lumos Motion Kft. Projekttervező szoftvere küldte.';
 /* belső címzett: céges (saját domain) cím, vagy a stáb / felhasználók valamelyike – nekik nem kell az „Ezt az értesítést … küldte” lábléc; az ügyfeleknek igen */
