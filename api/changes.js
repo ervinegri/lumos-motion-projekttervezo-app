@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "bb4a19cf8a",
+"at": "2026-12-02T21:26:06+01:00",
+"msg": "Utómunka-felelős (korábban projektfelelős): az új projekt ablakában kijelölhető (alapból a létrehozó) a jóváhagyási menettel együtt; utómunkában lévő projektnél, ha nincs felelős, megnyitáskor egyszer rákérdez"
+},
+{
 "id": "21afe79ae5",
 "at": "2026-12-02T21:22:54+01:00",
 "msg": "Projekt ⚙️ a címsor jobb szélén; a vágói visszajelzés sávja a nyersanyag feltöltéséig nem látszik"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "e8c07ac830",
 "at": "2026-12-02T19:20:16+01:00",
 "msg": "pCloud-feltöltés mappaszerkezete: <gyökér>/<év>/<hónapnap>_<projekt>/<videó>/ (pl. /Projektek/2026/1202_una_terra/short_1/)"
-},
-{
-"id": "876bd118eb",
-"at": "2026-12-02T07:42:27Z",
-"msg": "Mentés: a saját beosztású (via: self) munkatárs levehető a projektről – a felülettel egyezően; eddig a vágó cseréje a kártyán mentési hibát okozott"
 }
 ];
 const allowed = require('./_auth.js');
