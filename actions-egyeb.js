@@ -613,14 +613,15 @@ let RM_ITEMS=[];
 function rmPeople(co){const L=[],seen=new Set(),add=(name,email,sub,ic,own)=>{email=String(email||'').trim();if(!/^\S+@\S+\.\S+$/.test(email))return;const k=email.toLowerCase()+'|'+String(name||'').toLowerCase();if(seen.has(k))return;seen.add(k);L.push({name:String(name||'').trim(),email,sub,ic,own:!!own});};
   /* a projekt cégéhez kötött személyek: az ügyfélkartya kapcsolattartója és képviselője, valamint a cég többi projektjének kapcsolattartói */
   if(co){const cn=String(co).trim().toLowerCase();if(cn){(S.clients||[]).filter(c=>String(c.name||'').trim().toLowerCase()===cn).forEach(c=>{add(c.contactName||c.name,c.contactEmail,(c.name||'')+(c.contactName?' · kapcsolattartó':''),'🏢',1);if(c.repEmail)add(c.rep||c.name,c.repEmail,(c.name||'')+' · képviselő','🏢',1);});
-    (S.projects||[]).filter(q=>String(q.client||'').trim().toLowerCase()===cn).forEach(q=>add(q.contactName,q.contactEmail,(q.client||'')+' · '+(q.name||'projekt'),'🏢',1));}}
+    (S.projects||[]).filter(q=>String(q.client||'').trim().toLowerCase()===cn).forEach(q=>add(q.contactName,q.contactEmail,(q.client||'')+' · '+(q.name||'projekt'),'🏢',1));
+    return L;}}   /* projekthez kért értékelésnél csak a projekt cégének kapcsolattartói jönnek fel, más cégeké / szereplőké nem (Ervin, 2026-12-02) */
   (S.clients||[]).forEach(c=>{add(c.contactName||c.name,c.contactEmail,(c.name||'')+(c.contactName?' · kapcsolattartó':''),'🏢');if(c.repEmail)add(c.rep||c.name,c.repEmail,(c.name||'')+' · képviselő','🏢');});
   (S.crew||[]).filter(c=>typeof isExtraCrew==='function'?isExtraCrew(c):(c.roles||[]).some(r=>/Szereplő|Statiszta/.test(r))).forEach(c=>add(c.name,c.email,'Szereplő / modell','🎭'));
   return L;}
 function rmPick(el){const co=el.id==='m-rvTo'?window._rvCo:'',q=String(el.value||'').trim().toLowerCase(),nq=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''),Q=nq(q);
   RM_ITEMS=rmPeople(co).filter(p=>!Q||nq(p.name+' '+p.email+' '+p.sub).includes(Q)).sort((a,b)=>(a.own===b.own?0:a.own?-1:1)||(a.ic===b.ic?0:a.ic==='🏢'?-1:1)||a.name.localeCompare(b.name,'hu')).slice(0,14);
   if(!RM_ITEMS.length){pickClose();return;}
-  pickShow(el,RM_ITEMS.map((p,i)=>`<button type="button" class="addr-item rm-item" data-rm="${i}"><b>${p.ic} ${esc(p.name||p.email)}${p.own?' <span class="muted" style="font-weight:500">· a céghez kötve</span>':''}</b><small>${esc(p.sub)} · ${esc(p.email)}</small></button>`).join(''));}
+  pickShow(el,RM_ITEMS.map((p,i)=>`<button type="button" class="addr-item rm-item" data-rm="${i}"><b>${p.ic} ${esc(p.name||p.email)}</b><small>${esc(p.sub)} · ${esc(p.email)}</small></button>`).join(''));}
 const RMID=e=>e.target.id==='m-rmTo'||e.target.id==='m-rvTo';
 document.addEventListener('focusin',e=>{if(RMID(e))rmPick(e.target);});
 document.addEventListener('input',e=>{if(RMID(e))rmPick(e.target);});
