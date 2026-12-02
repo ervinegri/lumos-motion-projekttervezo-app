@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "30ae4f1235",
+"at": "2026-12-02T21:29:56+01:00",
+"msg": "Telefon: hosszú ablakok fehér háttere végig kitart (az ablakon belül görget); számlaablak: rendezett tételsor és lábléc-gombok"
+},
+{
 "id": "bb4a19cf8a",
 "at": "2026-12-02T21:26:06+01:00",
 "msg": "Utómunka-felelős (korábban projektfelelős): az új projekt ablakában kijelölhető (alapból a létrehozó) a jóváhagyási menettel együtt; utómunkában lévő projektnél, ha nincs felelős, megnyitáskor egyszer rákérdez"
@@ -127,14 +132,9 @@ const ITEMS = [
 "msg": "pCloud: látványos tárhely-kijelző (sáv, 6 TB-os határjelölő), e-mail az ügyvezetőnek 6 TB elérésekor; gyökérmappa-mező kivéve"
 },
 {
-"id": "c6ae4c6d16",
-"at": "2026-12-02T19:22:47+01:00",
-"msg": "pCloud-teszt: az új mappaszerkezet (<év>/<hónapnap>_<projekt>/<videó>)"
-},
-{
-"id": "e8c07ac830",
-"at": "2026-12-02T19:20:16+01:00",
-"msg": "pCloud-feltöltés mappaszerkezete: <gyökér>/<év>/<hónapnap>_<projekt>/<videó>/ (pl. /Projektek/2026/1202_una_terra/short_1/)"
+"id": "9cbd4426a9",
+"at": "2026-12-02T18:24:21Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
