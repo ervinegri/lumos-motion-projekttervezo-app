@@ -26,9 +26,12 @@ function taskNoticeRun_(u, a, dry) {
 function taskListOf_(p, crew, cid, labels) {
   const et = parseEditTasks_(p.editTasks), L = et[cid] || [], VK = {}; VIDEO_KINDS_.forEach(x => { VK[x[0]] = x[1]; }); VK.foto_db = 'Fotók utómunkája';
   const n = k => Number(p[k]) || 0, cutters = crew.filter(c => c.role === 'Vágó').map(c => c.crewId);
-  let post = L.filter(k => !/^f_/.test(k) && VK[k] && n(k) > 0);
-  if (!post.length && cutters.length === 1 && cutters[0] === cid && !Object.keys(et).some(id => cutters.indexOf(id) >= 0 && (et[id] || []).some(k => !/^f_/.test(k)))) post = Object.keys(VK).filter(k => k !== 'foto_db' && n(k) > 0);   // egy vágó, kimondatlan kiosztás: minden az övé
-  const out = post.map(k => VK[k] + ' · ' + n(k) + ' db');
+  let post = L.filter(k => !/^f_/.test(k) && VK[k] && n(k) > 0), implicit = false;
+  if (!post.length && cutters.length === 1 && cutters[0] === cid && !Object.keys(et).some(id => cutters.indexOf(id) >= 0 && (et[id] || []).some(k => !/^f_/.test(k)))) { post = Object.keys(VK).filter(k => k !== 'foto_db' && n(k) > 0); implicit = true; }   // egy vágó, kimondatlan kiosztás: minden az övé
+  /* kártyánkénti vágó (2026-12-02): a fajtából csak a saját darabjai számítanak; a csak egy-egy kártyára kiosztott fajta is bekerül */
+  VIDEO_KINDS_.forEach(kn => { const k = kn[0]; if (k !== 'er_post_n' && post.indexOf(k) < 0 && n(k) > 0 && L.some(x => x.indexOf('v_' + k + '_') === 0)) post.push(k); });
+  const myN = k => { if (implicit || k === 'foto_db' || k === 'er_post_n') return n(k); let c = 0; for (let i = 1; i <= n(k); i++) if (unitOwner_(et, cutters, k, i) === cid) c++; return c; };
+  const out = post.map(k => [k, myN(k)]).filter(x => x[1] > 0).map(x => VK[x[0]] + ' · ' + x[1] + ' db');
   L.filter(k => /^f_/.test(k)).forEach(k => { const lb = String(labels[k.slice(2)] || '').slice(0, 80); out.push('📍 ' + (lb || k.slice(2))); });
   return out;
 }
@@ -198,7 +201,8 @@ function saveProject_(u, a) {
       let vids = parseVideos_(old ? old.videos : '');
       if (Array.isArray(a.videos)) { const inc = parseVideos_(a.videos), im = {}; inc.forEach(x => { im[x.id] = x; }); vids = vids.map(x => im[x.id] && !x.editor && im[x.id].editor ? Object.assign({}, x, { editor: im[x.id].editor }) : x); }   // az állapotot (st) és a már beállított vágót csak a külön videóműveletek módosítják: egy régi (gyorsítótárból nyitott) projektlap mentése nem írhatja vissza
       { const onP = new Set(crewIn.map(c => String(c && c.crewId || '')).filter(String)); vids = vids.map(x => x.editor && !onP.has(x.editor) ? Object.assign({}, x, { editor: '' }) : x); }   /* a projektről levett vágó kikerül a videóiból – az aktuális vágó kapja meg */
-      p.videos = JSON.stringify(videosEnsure_(Object.assign({}, p, { videos: JSON.stringify(vids) }), [...new Set(crewIn.filter(c => c && c.role === 'Vágó').map(c => String(c.crewId || '')))].filter(String)));
+      { const vg = [...new Set(crewIn.filter(c => c && c.role === 'Vágó').map(c => String(c.crewId || '')))].filter(String);
+        p.videos = JSON.stringify(videosOwnerSync_(videosEnsure_(Object.assign({}, p, { videos: JSON.stringify(vids) }), vg), parseEditTasks_(p.editTasks), vg)); }   // a kártyán választott vágó kapja a videót
     } else p.videos = old ? old.videos || '' : '';
     /* minden videó jóváhagyva (és a helyszíni rész rendben) → a projekt automatikusan „Kész” – akkor is, ha a jóváhagyáskor ez még nem teljesült (pl. a helyszín jelölése később jött) */
     try { const vs = parseVideos_(p.videos);

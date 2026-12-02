@@ -462,7 +462,7 @@ function roomsLegacy_(p, rooms) {   // a termekből számolt összesített mező
 function parseEditTasks_(raw) {   // vágói feladatok: { crewId: [munka kulcsa, …] }
   let o = raw; if (typeof raw === 'string') { try { o = raw ? JSON.parse(raw) : {}; } catch (e) { o = {}; } }
   const out = {}; if (!o || typeof o !== 'object' || Array.isArray(o)) return out;
-  Object.keys(o).slice(0, 30).forEach(k => { if (ID_RE.test(k) && Array.isArray(o[k])) out[k] = o[k].map(x => str_(x, 40)).filter(x => /^[a-z_0-9]+$/i.test(x)).slice(0, 30); });
+  Object.keys(o).slice(0, 30).forEach(k => { if (ID_RE.test(k) && Array.isArray(o[k])) out[k] = o[k].map(x => str_(x, 40)).filter(x => /^[a-z_0-9]+$/i.test(x)).slice(0, 120); });   // kártyánkénti vágó (v_<fajta>_<sorszám>) miatt több kulcs is lehet
   return out;
 }
 function parseNotes_(raw) {

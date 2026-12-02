@@ -280,7 +280,7 @@ function crewFinalBox(p,ids){
   if(!crewFinalOn()){   // közös csapat-véglegesítés nincs többé – de a kiküldött eszközlista zárja az eszközöket: itt oldható fel (ügyvezető, termelési vezető)
     const es=eqFinalState(p),ef=p.eqFinal||{},ed=!!(S.eqEdit||{})[p.id],can=!ro()&&!projLocked()&&(isAdmin()||(S.me&&S.me.role==='editor'));if(es==='none'||ro())return '';
     return `<div class="crew-final ${es}" id="eq-final">${can?(es==='ok'&&!ed?'<button class="btn outline small" type="button" data-action="eq-edit">🔓 Feloldás</button>':`<button class="btn ${es==='changed'?'alarm':'outline'} small" type="button" data-action="eq-finalize">🔁 Eszközök újra véglegesítése</button>${es==='ok'&&ed?'<button class="btn outline small" type="button" data-action="eq-relock" title="Nem változott semmi – visszazárás újraküldés nélkül">🔒 Visszazárás</button>':''}`):''}<div class="cf-msg">${es==='ok'&&!ed?`<b>🔒 Eszközök véglegesítve – a kártyákon zárolva</b><small>${esc(ef.at||'')}${ef.by?' · '+esc(ef.by):''}${can?' · módosításhoz oldd fel':''}</small>`:es==='ok'?'<b>🔓 Feloldva – az eszközök módosíthatók</b><small>Módosítás után véglegesítsd újra, hogy a stáb a friss eszközlistát kapja.</small>':'<b>⚠️ Az eszközök módosultak a véglegesítés óta</b><small>Véglegesítsd újra, hogy a stáb a friss eszközlistát kapja.</small>'}</div></div>`;}
-  const st=crewFinalState(p),f=p.crewFinal,freeL=postTasks(p).filter(t=>!taskOwners(p,t.k).length),freeCut=freeL.length,on=crewFinalOn()&&!freeCut;
+  const st=crewFinalState(p),f=p.crewFinal,freeL=freePostTasks(p),freeCut=freeL.length,on=crewFinalOn()&&!freeCut;
   // a véglegesítő ablak nem ugrik fel magától – csak a „Módosítások véglegesítése” gombra
   const sentL=(f&&(f.sentTo&&f.sentTo.length?f.sentTo:(f.notified||[]).map(n=>({name:n,email:((S.crew||[]).find(c=>c.name===n)||{}).email||''}))))||[];
   const msg=st==='ok'?`<b>✅ Csapat véglegesítve</b><small>${esc(f.at||'')}${f.by?' · '+esc(f.by):''} · a tagok a naptárban vannak${S.mailOn===false?' · <span class="warn-txt">⏸ az e-mail értesítések szünetelnek (Beállítások), ezért e-mailt nem kaptak</span>':''}</small>${S.mailOn===false?'':sentL.length?`<div class="cf-sent">✉️ E-mail kiküldve: ${sentL.map(x=>`<span class="nowrap"><b>${esc(x.name)}</b>${x.email?` <span class="muted">(${esc(x.email)})</span>`:''}</span>`).join(', ')}</div>`:'<div class="cf-sent muted">✉️ Ennél a véglegesítésnél nem kellett új e-mailt küldeni.</div>'}`
@@ -442,6 +442,7 @@ function bdAllowed(p,v,to){if(v&&(v.pq==='wait'||v.pq==='sent'))return false;   
 /* A fotógaléria a fotók utómunkájára kijelölt fotóshoz tartozik; a videók a vágóikhoz. */
 const vidOwner=(p,v)=>{
   if(v.k==='foto')return taskOwners(p,'foto_db')[0]||'';
+  {const i=Number(String(v.id).split('-').pop())||1;if(unitIsKind(v.k)){const o=unitOwner(p,v.k,i);if(o)return o;}else if(v.k==='er_post_n'){const o=unitOwner(p,'er_post_n',i);if(o)return o;}}   // kártyánkénti kiosztás (Ervin, 2026-12-02)
   if(v.editor&&(p.crew||[]).some(a=>a.crewId===v.editor))return v.editor;   // a projektről levett vágó (régi bejegyzés) nem számít
   const owners=taskOwners(p,vidTaskKey(p,v));if(owners.length===1)return owners[0];
   const cutters=(p.crew||[]).filter(a=>a.role==='Vágó').map(a=>a.crewId);
@@ -531,7 +532,7 @@ function roContentPanel(p){
   const me=boardMe(),isEditor=!!me&&(crewPostWork(p,me)||(p.videos||[]).some(v=>vidOwner(p,v)===me));
   if(!isEditor)return '';
   const mineCards=(p.videos||[]).filter(v=>vidOwner(p,v)===me).map(v=>({p,v,ow:me}));
-  const mine=taskKeysOf(p,me),tasks=postTasks(p).filter(t=>mine.includes(t.k));
+  const tasks=myPostTasks(p,me);
   const rows=tasks.map(t=>`<div class="op-row"><span class="op-n">${t.n}${t.k==='foto_db'?' db':'×'}</span><span class="op-l">${esc(t.label)}</span></div>`);
   if(rows.length&&p.x_rush)rows.push(`<div class="op-row"><span class="op-n">⚡</span><span class="op-l">Villámgyors kézbesítés</span></div>`);
   // terepi felvételek: miből dolgozhat a vágó (kamerák, interjúk, kreatív felvételek, fotó)
@@ -573,6 +574,11 @@ function cutAsg(p,k){const o=k==='er_post_n'&&erSplit(p)?[...new Set(erKeys(p).f
   const all=(S.crew||[]).filter(c=>(c.roles||[]).some(r=>rl.includes(r))||(!FO&&cutters.includes(c.id))||o.includes(c.id)).sort((x,y)=>prioNum(x)-prioNum(y)||x.name.localeCompare(y.name,'hu'));
   const ic=FO?'📷':'✂️',ph=ic+(FO?' fotós kiválasztása':' vágó kiválasztása');
   return `<select class="inp op-cutsel${o.length?'':' none'}" data-cmb="${ph}" data-cmb-sub="crew" data-cmb-cls="op-cutsel${o.length?'':' none'}" data-os-cut="${k}" aria-label="${FO?'Fotós':'Vágó'}"><option value="">${ph}</option>${all.map(c=>`<option value="${esc(c.id)}"${o[0]===c.id?' selected':''}>${ic} ${esc(c.name)}</option>`).join('')}</select>`;}
+/* egy kártya (videó) vágója – kártyánként választható (Ervin, 2026-12-02) */
+function unitAsg(p,k,i){const o=unitOwner(p,k,i),cutters=cutterIds(p),nm=id=>(crewById(id)||{}).name||'?';
+  if(!(svcCan(p)||svcCanPost(p)))return svcUnlockBtn(p,`data-pick="u:${esc(k)}:${i}"`,o?'✂️ '+nm(o):'✂️ nincs vágóhoz rendelve',!o);
+  const all=(S.crew||[]).filter(c=>(c.roles||[]).includes('Vágó')||cutters.includes(c.id)||c.id===o).sort((x,y)=>prioNum(x)-prioNum(y)||x.name.localeCompare(y.name,'hu')),ph='✂️ vágó kiválasztása';
+  return `<select class="inp op-cutsel${o?'':' none'}" data-cmb="${ph}" data-cmb-sub="crew" data-cmb-cls="op-cutsel${o?'':' none'}" data-os-unit="${esc(k)}" data-i="${i}" aria-label="Vágó"><option value="">${o?'— senki (levétel) —':ph}</option>${all.map(c=>`<option value="${esc(c.id)}"${o===c.id?' selected':''}>✂️ ${esc(c.name)}</option>`).join('')}</select>`;}
 /* mai projektek kerete: a táblázat fölé rajzolt réteg, így a táblázat elrendezése nem változik */
 function ptFrames(){document.querySelectorAll('.pt-tf-ov').forEach(e=>e.remove());let pill=true;
   document.querySelectorAll('#view tr.pt-tf-first').forEach(a=>{const tb=a.closest('table'),w=tb&&tb.parentElement;if(!w)return;let b=a;while(b&&!b.classList.contains('pt-tf-last')){b=b.nextElementSibling;}if(!b)b=a;
@@ -629,12 +635,12 @@ function svcLockBoth(p,L){if(ro()||projLocked())return '';const nm=id=>huFirst(S
    A megrendelt utómunka minden darabja egy kártya – ugyanaz, ami az Utómunka táblán (kanban) megjelenik. Egyetlen adatforrás: a darabszámok
    (er_post_n, short60 …) adják a kártyákat (háttér: videosEnsure_, felület: vidPreview), így a díjazás, az ajánlat és a tábla is ugyanebből dolgozik.
    ＋ menü: eggyel több darab (új kártya); ✕: eggyel kevesebb – csak a fajta utolsó, még el nem kezdett kártyáján (a megkezdett munka nem törölhető).
-   A vágó fajtánként kiosztott (editTasks) – a kártyán ugyanazt a kiosztást állítod. */
+   A vágó kártyánként választható (editTasks: v_<fajta>_<sorszám>, ld. core.js unitOwner). */
 /* kategóriák és alkategóriák az „Utómunka hozzáadása” kártyán (a stáb „Szerepkör hozzáadása” kártyájának mintájára) */
 const POST_CATS=[
-  {key:'rec',title:'🎙️ Előadások',tag:'Előadás',items:['er_post_n','er_summary','er_clips','er_subs']},
-  {key:'int',title:'🎤 Interjúk / imázsfilmek',tag:'Interjú',items:['int_sarok','interju','int_resztvevo']},
+  {key:'rec',title:'🎙️ Előadások rögzítése',tag:'Előadás',items:['er_post_n','er_summary','er_clips','er_subs']},
   {key:'krea',title:'🎞️ Kreatív tartalmak',tag:'Kreatív',items:['aftermovie','short60','short30','short15','x_rush']},
+  {key:'int',title:'🎤 Interjúk / imázsfilmek',tag:'Interjú',items:['int_sarok','interju','int_resztvevo']},
   {key:'foto',title:'📷 Fotók',tag:'Fotó',items:['foto_db']},
   {key:'raw',title:'📦 Nyersanyag',tag:'Nyersanyag',items:['x_nyersVetel','x_nyersTarolas']}];
 const pcItem=k=>REC_COUNTS.concat(DELIVERABLES).find(x=>x.k===k);
@@ -647,6 +653,18 @@ const vidStarted=v=>!!v&&(v.st!=='vagasra'||!!v.link||(v.cm||[]).length>0||(v.ve
 function pcVideos(p){const saved=projById(p.id),ed=S.draft&&S.draft.id===p.id&&!ro();let L=ed?vidPreview(saved||{videos:[]},p):(Array.isArray(p.videos)?p.videos:[]);
   if(p.er_post&&!num(p.er_post_n)&&!L.some(v=>v.k==='er_post_n'))L=[{id:'er_post_n-1',k:'er_post_n',name:'Előadások utómunkája',st:'vagasra',editor:'',_old:1}].concat(L);   // régi adat: pipa, darabszám nélkül
   return L;}
+/* kinek kell választani szakembert az új kártyához: videók (vágó), fotók (fotós), nyersanyag átadása (a projekt egy munkatársa) */
+const pcNeedsWho=k=>k==='foto_db'||k==='x_nyersVetel'||k==='er_post_n'||unitIsKind(k);
+/* nyersanyag átadása: ki adja át (editTasks: v_nyers) */
+function nyersOwner(p){const et=editTasksOf(p),on=new Set([p.lead].concat((p.crew||[]).map(a=>a.crewId)).filter(Boolean));return Object.keys(et).find(id=>on.has(id)&&Array.isArray(et[id])&&et[id].includes('v_nyers'))||'';}
+function pcWhoList(p,k){const cut=cutterIds(p),on=new Set([p.lead].concat((p.crew||[]).map(a=>a.crewId)).filter(Boolean)),srt=(x,y)=>prioNum(x)-prioNum(y)||x.name.localeCompare(y.name,'hu'),act=(S.crew||[]).filter(c=>!c.archived);
+  if(k==='x_nyersVetel')return act.filter(c=>on.has(c.id)).sort(srt);
+  if(k==='foto_db')return act.filter(c=>(c.roles||[]).includes('Fotós')||(p.crew||[]).some(a=>a.crewId===c.id&&a.role==='Fotós')).sort(srt);
+  return act.filter(c=>(c.roles||[]).includes('Vágó')||cut.includes(c.id)).sort(srt);}
+function nyersAsg(p){const o=nyersOwner(p),nm=id=>(crewById(id)||{}).name||'?';
+  if(!(svcCan(p)||svcCanPost(p)))return svcUnlockBtn(p,'data-pick="n:x_nyersVetel"',o?'👤 '+nm(o):'👤 nincs kiválasztva',!o);
+  const L=pcWhoList(p,'x_nyersVetel'),ph='👤 ki adja át?';
+  return `<select class="inp op-cutsel${o?'':' none'}" data-cmb="${ph}" data-cmb-sub="crew" data-cmb-cls="op-cutsel${o?'':' none'}" data-os-nyers="1" aria-label="Ki adja át a nyersanyagot"><option value="">${o?'— senki (levétel) —':ph}</option>${L.map(c=>`<option value="${esc(c.id)}"${o===c.id?' selected':''}>👤 ${esc(c.name)}</option>`).join('')}</select>${L.length?'':'<span class="hint">Előbb vegyél fel munkatársat a stábba.</span>'}`;}
 function postCards(p,dis,lkP){const L=pcVideos(p),RR=recRoomsOf(p),lock=dis||lkP.on,pv={videos:L},catOf=k=>POST_CATS.find(c=>c.items.includes(k==='foto'?'foto_db':k))||{};
   const xBtn=(k,lbl)=>lock?'':`<button class="pcrew-del pc-x" type="button" data-action="pc-del" data-k="${esc(k)}" aria-label="${esc(lbl)} törlése" data-tip="Kártya törlése">×</button>`;
   const shell=(k,nm,sub,inner,o)=>{o=o||{};const c=catOf(k);return `<div class="pcrew pos-card pc-card${o.isNew?' pc-new':''}${o.st?' st-'+esc(o.st):''}"${o.tip?` data-tip="${esc(o.tip)}"`:''}><span class="pos-h ${k==='foto'||k==='foto_db'?'pt-photo':'pt-cut'}">${esc(c.tag||'Utómunka')}</span>${o.x?xBtn(k,nm):''}<div class="pc-name"><b>${esc(nm)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>${inner||''}${o.isNew?'<span class="bd-newtag pc-newtag">új · mentéskor jön létre</span>':''}</div>`;};
@@ -655,17 +673,19 @@ function postCards(p,dis,lkP){const L=pcVideos(p),RR=recRoomsOf(p),lock=dis||lkP
     if(v.k==='foto'&&!fotoDb(p))return '';   // helyszíni fotózás, de nincs kért fotó-utómunka: a ＋ kártyán vehető fel
     const sub=v.k==='er_post_n'&&erSplit(p)&&RR[idx-1]?roomName(RR[idx-1],idx-1):'',nm=v.k==='foto'?'Fotók utómunkája':vNameShort(v,pv);
     const tip=over?'A megrendelt darabszámon felül – már elkezdett munka, ezért megmarad':vidStarted(v)&&v.k!=='foto'?'Már elkezdődött – nem törölhető':'';
-    const inner=(v.k==='foto'?`<div class="pc-row"><span>${fotoDb(p)} db fotó</span>${stepper('foto_db',fotoDb(p),FOTO_MAX,'foto-step',FOTO_STEP)}</div>`:'')+`<div class="pc-asg">${cutAsg(p,tk)}</div>`;
+    const inner=(v.k==='foto'?`<div class="pc-row"><span>${fotoDb(p)} db fotó</span>${stepper('foto_db',fotoDb(p),FOTO_MAX,'foto-step',FOTO_STEP)}</div>`:'')+`<div class="pc-asg">${unitIsKind(v.k)?unitAsg(p,v.k,idx):cutAsg(p,tk)}</div>`;
     return shell(v.k,nm,sub,inner,{x:last||(v.k==='foto'&&!lock),st:v.st||'vagasra',isNew:!!v._new,tip});};
   const order=POST_CATS.flatMap(c=>c.items).map(k=>k==='foto_db'?'foto':k),pos=v=>order.indexOf(v.k),ix=v=>Number(String(v.id).split('-').pop())||0;
   const vs=L.filter(v=>pos(v)>=0).sort((a,b)=>pos(a)-pos(b)||ix(a)-ix(b));
   const ex=[];if(num(p.er_subs)>0)ex.push({k:'er_subs',h:shell('er_subs','Feliratozás','',`<div class="pc-row"><span>hány videóhoz</span>${stepper('er_subs',num(p.er_subs),pcItem('er_subs').max,'rec-step',1)}</div>`,{x:true})});
-  ['x_rush','x_nyersVetel','x_nyersTarolas'].forEach(k=>{if(p[k])ex.push({k,h:shell(k,pcLabel(k),'','',{x:true})});});
+  ['x_rush','x_nyersVetel','x_nyersTarolas'].forEach(k=>{if(p[k])ex.push({k,h:shell(k,pcLabel(k),'',k==='x_nyersVetel'?`<div class="pc-asg">${nyersAsg(p)}</div>`:'',{x:true})});});
   /* a kártyák kategória-sorrendben: a kiegészítők a saját kategóriájuk végén */
   const all=vs.map(v=>({c:POST_CATS.indexOf(catOf(v.k)),h:vCard(v)})).concat(ex.map(x=>({c:POST_CATS.indexOf(catOf(x.k)),h:x.h}))).sort((a,b)=>a.c-b.c).map(x=>x.h).join('');
-  const cat=POST_CATS.find(c=>c.key===S.pcCat&&c.items.some(k=>pcCanAdd(p,k))),cats=POST_CATS.filter(c=>c.items.some(k=>pcCanAdd(p,k)));
+  const st=S.pcAdd&&S.pcAdd.pid===p.id?S.pcAdd:{},cats=POST_CATS.filter(c=>c.items.some(k=>pcCanAdd(p,k))),cat=cats.find(c=>c.key===st.cat),selK=cat&&st.k&&cat.items.includes(st.k)&&pcCanAdd(p,st.k)?st.k:'';
+  const whoL=selK?pcWhoList(p,selK):[],whoLbl=selK==='foto_db'?'Ki végzi a fotók utómunkáját?':selK==='x_nyersVetel'?'Ki adja át a nyersanyagot?':'Ki végzi az utómunkát?';
   const add=lock||!cats.length?'':`<div class="pcrew pcrew-add-card pc-add-card"><div class="pcrew-add-h"><span class="plus">+</span><span>Utómunka hozzáadása</span></div><div class="addrow labeled add-in-card"><div class="field"><label>Kategória</label><select class="inp" data-pc-cat data-cmb="Kategória…"><option value="">Kategória…</option>${cats.map(c=>`<option value="${c.key}"${cat===c?' selected':''}>${esc(c.title)}</option>`).join('')}</select></div>
-    <div class="field"><label>Videó / fotó típusa</label>${cat?`<select class="inp" data-pc-add data-cmb="Típus…"><option value="">Típus…</option>${cat.items.filter(k=>pcCanAdd(p,k)).map(k=>`<option value="${k}">${esc(pcLabel(k))}${pcItem(k)&&k!=='er_subs'&&pcCount(p,k)?' – még egy':''}</option>`).join('')}</select>`:'<p class="hint" style="margin:6px 0 0">Előbb válassz kategóriát.</p>'}</div></div></div>`;
+    ${cat?`<div class="field"><label>Videó / fotó típusa</label><select class="inp" data-pc-type data-cmb="Típus…"><option value="">Típus…</option>${cat.items.filter(k=>pcCanAdd(p,k)).map(k=>`<option value="${k}"${k===selK?' selected':''}>${esc(pcLabel(k))}${pcItem(k)&&k!=='er_subs'&&pcCount(p,k)?' – még egy':''}</option>`).join('')}</select></div>`:''}
+    ${selK?`<div class="field"><label>${whoLbl}</label><select class="inp" data-pc-who data-cmb="Kezdj el gépelni a nevet…" data-cmb-sub="crew"><option value="">Kezdj el gépelni a nevet…</option>${whoL.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}<option value="__later">Később választok</option></select></div>`:''}</div></div>`;
   return `<div class="pc-wrap${lkP.on?' svc-locked':''}"${lkP.on?' inert':''}><div class="pcrew-list pc-list">${all}${add}</div>${!all&&lock?'<p class="hint">Nincs megrendelt utómunka.</p>':''}</div>`;}
 function topicCards(p,{camRow,dlRow,D}){
   const tgl=(k,label)=>`<label class="toggle"><input type="checkbox" data-flag="${k}"${p[k]?' checked':''}${D()}><span class="tl">${esc(label)}</span></label>`;
@@ -717,13 +737,13 @@ function vNameShort(v,p){const n=String((v&&v.name)||'');if(!DUR_RE.test(n)){con
 /* a vágás sávjára mutatva: milyen videókat kell elkészíteni (a vágó csak a sajátjait látja) */
 function cutWhat(p,kind=''){
   const who=ro()?((S.me.viewAs&&S.me.viewAs.crewId)||S.me.crewId):S.cal.cutter;
-  const ts=postTasks(p).filter(t=>(!who||taskKeysOf(p,who).includes(t.k))&&
+  const ts=(who?myPostTasks(p,who):postTasks(p)).filter(t=>
     (kind==='video'?t.k!=='foto_db':kind==='photo'?t.k==='foto_db':true));
   if(!ts.length)return '';
   const photo=ts.some(t=>t.k==='foto_db'),video=ts.some(t=>t.k!=='foto_db'),nm=id=>(crewById(id)||{}).name||'';
   const title=photo&&!video?'📷 Fotók utómunkája:':photo?'🎬 Utómunka-feladatok:':'🎬 Elkészítendő videók:';
   return title+'\n'+ts.map(t=>{
-    const owners=taskOwners(p,t.k).map(nm).filter(Boolean);
+    const owners=ro()?[]:postOwnersOf(p,t.k).map(nm).filter(Boolean);   // a szakember csak a saját darabszámát látja
     return '• '+(t.k==='er_post_n'?t.n+' helyszín előadásainak utómunkája':t.n+' db · '+t.label)+
       (owners.length?' ('+owners.join(', ')+')':'');
   }).join('\n')+'\n\n';
@@ -739,13 +759,13 @@ function cutTasksBlock(p,cid){
   if(!tasks.length&&ro())return '';   // a szakember (vágó) nézetében nincs szervezői figyelmeztetés
   if(!tasks.length){const ri=(p.crew||[]).findIndex(a=>a.crewId===cid&&a.role==='Vágó');
     return `<div class="cut-tasks cut-none"><div class="ct-h">✂️ Elkészítendő munkák</div><p class="warn-txt" style="margin:0 0 6px"><b>⚠️ Vágó be van osztva, de nincs kiválasztva vágnivaló.</b> Jelöld be fent az Utómunkánál, mit kell elkészíteni – addig nem tudja, min dolgozik, és a leadási határidő sem számolható.</p>${ro()||crewLocked(p)?'':`<div class="btns"><button class="btn primary small" type="button" data-action="goto-post">🎬 Utómunka kiválasztása</button>${ri>=0?`<button class="btn outline small" type="button" data-action="crew-remove" data-i="${ri}">Vágó szerep levétele</button>`:''}</div>`}</div>`;}
-  const mine=taskKeysOf(p,cid),implicit=!cutterIds(p).some(id=>Array.isArray(editTasksOf(p)[id]));
-  if(ro())return mine.length?`<div class="cut-tasks"><div class="ct-h">✂️ Elkészítendő munkák</div><div class="ct-chips">${tasks.filter(t=>mine.includes(t.k)).map(t=>`<span class="day-chip ct-chip on">${esc(t.label)} · ${t.n} db</span>`).join('')}</div>${ctVidSt(p,cid)}</div>`:'';
-  const freeT=tasks.filter(t=>!taskOwners(p,t.k).length),free=freeT.length;
-  if(!mine.length&&!tasks.some(t=>!taskOwners(p,t.k).some(x=>x!==cid))){const ri=(p.crew||[]).findIndex(a=>a.crewId===cid&&a.role==='Vágó');   /* minden vágnivalót más vág: üres „Elkészítendő munkák” helyett jelzés + a Vágó szerepkör levétele */
+  const myT=myPostTasks(p,cid),mine=myT.map(t=>t.k),myN=k=>(myT.find(t=>t.k===k)||{}).n,implicit=!cutterIds(p).some(id=>Array.isArray(editTasksOf(p)[id]));   // darabszám: amennyi kártya az övé (kártyánkénti kiosztás)
+  if(ro())return mine.length?`<div class="cut-tasks"><div class="ct-h">✂️ Elkészítendő munkák</div><div class="ct-chips">${myT.filter(t=>t.k!=='foto_db').map(t=>`<span class="day-chip ct-chip on">${esc(t.label)} · ${t.n} db</span>`).join('')}</div>${ctVidSt(p,cid)}</div>`:'';
+  const freeT=freePostTasks(p).filter(t=>t.k!=='foto_db'),free=freeT.length,othOnly=t=>{const o=postOwnersOf(p,t.k);return o.length>0&&!o.includes(cid)&&!freeT.some(f=>f.k===t.k);};
+  if(!mine.length&&tasks.every(othOnly)){const ri=(p.crew||[]).findIndex(a=>a.crewId===cid&&a.role==='Vágó');   /* minden vágnivalót más vág: üres „Elkészítendő munkák” helyett jelzés + a Vágó szerepkör levétele */
     return `<div class="cut-tasks cut-none"><div class="ct-h">✂️ Elkészítendő munkák</div><p class="warn-txt" style="margin:0 0 6px"><b>⚠️ Vágóként be van osztva, de nincs vágnivalója</b> – minden videót más vág.</p>${crewLocked(p)||projLocked()||ri<0?'':`<div class="btns"><button class="btn outline small" type="button" data-action="crew-remove" data-i="${ri}">➖ Vágó szerepkör levétele</button></div>`}</div>`;}
-  return `<div class="cut-tasks"><div class="ct-h">✂️ Elkészítendő munkák${implicit&&mine.length?' <span class="muted">· egy vágó: minden az övé</span>':''}${free?` <span class="ct-free">⚠️ ${freePostTxt(freeT)}</span>`:''}</div><div class="ct-chips">${tasks.filter(t=>!taskOwners(p,t.k).some(x=>x!==cid)).map(t=>{const on=mine.includes(t.k),oth=[],nobody=!on;
-    return `<button type="button" class="day-chip ct-chip${on?' on':''}${nobody?' free':''}${oth.length?' other':''}" data-action="cut-task" data-cid="${esc(cid)}" data-k="${t.k}" aria-pressed="${on}"${projLocked()||oth.length?' disabled':''} title="${on?'Ő vágja – kattints, ha mégsem':oth.length?esc(oth.map(id=>(crewById(id)||{}).name||'').join(', '))+' vágja – ha másnak adnád, előbb nála vedd le':'Még senki nem vágja – kattints, ha ő'}">${on?'✓ ':nobody?'⚠️ ':''}<span class="ct-lbl">${esc(t.label)}</span><span class="ct-n">· ${t.n} db</span>${oth.length?` <span class="ct-who">→ ${esc(oth.map(id=>huFirst(String((crewById(id)||{}).name||''))).join(', '))}</span>`:''}</button>`;}).join('')}</div></div>`;
+  return `<div class="cut-tasks"><div class="ct-h">✂️ Elkészítendő munkák${implicit&&mine.length?' <span class="muted">· egy vágó: minden az övé</span>':''}${free?` <span class="ct-free">⚠️ ${freePostTxt(freeT)}</span>`:''}</div><div class="ct-chips">${tasks.filter(t=>!othOnly(t)).map(t=>{const on=mine.includes(t.k),oth=[],nobody=!on,part=on&&myN(t.k)<t.n;
+    return `<button type="button" class="day-chip ct-chip${on?' on':''}${nobody?' free':''}${oth.length?' other':''}" data-action="cut-task" data-cid="${esc(cid)}" data-k="${t.k}" aria-pressed="${on}"${projLocked()||oth.length?' disabled':''} title="${on?'Ő vágja – kattints, ha mégsem':oth.length?esc(oth.map(id=>(crewById(id)||{}).name||'').join(', '))+' vágja – ha másnak adnád, előbb nála vedd le':'Még senki nem vágja – kattints, ha ő'}">${on?'✓ ':nobody?'⚠️ ':''}<span class="ct-lbl">${esc(t.label)}</span><span class="ct-n">· ${on?myN(t.k):t.n}${part?'/'+t.n:''} db</span>${oth.length?` <span class="ct-who">→ ${esc(oth.map(id=>huFirst(String((crewById(id)||{}).name||''))).join(', '))}</span>`:''}</button>`;}).join('')}</div></div>`;
 }
 /* Mi változott a véglegesítés (kiküldés) óta – emberi nyelven, munkatársanként */
 function crewSigParse(sig){const [r,e,rt,d]=String(sig||'').split('|');return {roles:(r||'').split('+').filter(Boolean),eq:(e||'').split(',').filter(Boolean).map(x=>{const m=/^(.*)x(\d+)$/.exec(x);return m?{itemId:m[1],qty:Number(m[2])}:{itemId:x,qty:1};}),rent:(rt||'').split(',').filter(Boolean),days:(d||'').split(',').filter(Boolean)};}

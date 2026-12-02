@@ -134,7 +134,7 @@ const tlOkFill=(p,from)=>{if(!p||p.status==='atadva'||p.status==='lemondva')retu
   const nm=v=>'• '+String(v.name||'Videó'),tOk='✅ Jóváhagyva ('+ok+'):\n'+vs.filter(v=>v.st==='jovahagyva').map(nm).join('\n'),tWt='📤 Jóváhagyásra vár ('+wt+'):\n'+vs.filter(v=>v.st==='leadva').map(nm).join('\n');   // ráhúzva: melyik videók tartoznak az adott részhez
   return (ok?`<span class="tl-okfill" style="left:${from}%;width:${a.toFixed(1)}%" data-tip="${esc(tOk)}"></span>`:'')+(wt?`<span class="tl-okfill tl-waitfill" style="left:${(from+a).toFixed(1)}%;width:${b.toFixed(1)}%" data-tip="${esc(tWt)}"><i class="tl-hg">${wt>6?'⏳×'+wt:'⏳'.repeat(wt)}</i></span>`:'');};
 const crewVideoPost=(p,id)=>!!id&&hasVideoCutWork(p)&&(
-  taskKeysOf(p,id).some(k=>k!=='foto_db'&&postTasks(p).some(t=>t.k===k))||
+  myPostTasks(p,id).some(t=>t.k!=='foto_db')||
   ((p.crew||[]).some(a=>a.crewId===id)&&(p.videos||[]).some(v=>v.k!=='foto'&&v.editor===id)));   // csak a projekten lévő utómunkás
 const crewPostWork=(p,id)=>crewVideoPost(p,id)||crewPhotoPost(p,id);
 const crewOnSite=(p,me)=>!!me&&!editOnly(p)&&(p.lead===me||(p.crew||[]).some(a=>a.crewId===me&&(a.role!=='Vágó'||onsiteCut(p,me))));

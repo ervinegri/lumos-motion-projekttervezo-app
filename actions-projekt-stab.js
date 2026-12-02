@@ -16,6 +16,26 @@ document.addEventListener('change',e=>{const t=e.target,d=S.draft;if(!d||ro()||p
     const y0=scrollY;setDraft({crew,editTasks:et});if(dropped.length&&!id)toast(dropped.map(x=>(crewById(x)||{}).name||'').join(', ')+' – a Vágó szerepkör is lekerült (nincs más vágnivalója)');requestAnimationFrame(()=>scrollTo(0,y0));
     const c=crewById(id);if(id)toast((c?c.name:'')+(k==='foto_db'?' készíti – ':' vágja – ')+(postTasks(d).find(x=>x.k===k)||{}).label);}});
 
+/* Kártyánkénti szakember (Ervin, 2026-12-02): egy kártya (k fajta i. darabja) gazdájának beállítása a már frissített piszkozaton.
+   Videó: a fajta eddigi vágója a többi kártyán megmarad (kártyánkénti bejegyzésként), ez az egy kártya a kiválasztotté; egyetlen darabnál a fajta kiosztása változik.
+   Előadások utómunkája: helyszínenként (er_post_n_rN). Fotók: a fotós. Nyersanyag átadása: a projekt egy munkatársa (v_nyers). */
+function postAssign(d,k,i,id){const crew=clone(d.crew||[]),et=etWithField(d),strip=f=>Object.keys(et).forEach(x=>{et[x]=et[x].filter(y=>!f(y));});let role='Vágó',prev=[];
+  if(k==='x_nyersVetel'){prev=[nyersOwner(d)];strip(y=>y==='v_nyers');if(id)et[id]=(et[id]||[]).concat(['v_nyers']);role='';}
+  else if(k==='foto_db'){prev=taskOwners(d,'foto_db');strip(y=>y==='foto_db');if(id)et[id]=(et[id]||[]).concat(['foto_db']);role='Fotós';}
+  else if(k==='er_post_n'){const tk=erSplit(d)?erKey(i):'er_post_n';prev=[unitOwner(d,k,i)];strip(y=>y===tk);if(id)et[id]=(et[id]||[]).concat([tk]);}
+  else{const n=unitN(d,k),pre='v_'+k+'_',key=unitKey(k,i);prev=Array.from({length:Math.max(n,i)},(_,j)=>unitOwner(d,k,j+1));
+    if(n<=1){strip(y=>y===k||y.indexOf(pre)===0);if(id)et[id]=(et[id]||[]).concat([k]);}
+    else{const to=taskOwners(d,k)[0]||'';if(to)for(let j=1;j<=n;j++){if(j!==i&&!unitOv(d,k,j))et[to]=(et[to]||[]).concat([unitKey(k,j)]);}
+      strip(y=>y===k||y===key);if(id)et[id]=(et[id]||[]).concat([key]);}}
+  if(id&&role&&!crew.some(a=>a.crewId===id&&a.role===role))crew.push({crewId:id,role});
+  const dropped=[];[...new Set(prev.filter(Boolean))].filter(x=>x!==id).forEach(x=>{if((et[x]||[]).some(y=>!/^f_/.test(y)))return;const iv=(d.invites||{})[x];if(iv&&iv.st==='yes'&&iv.via!=='self')return;if(typeof onsiteCut==='function'&&onsiteCut(d,x))return;
+    const j=crew.findIndex(a=>a.crewId===x&&a.role==='Vágó');if(j>=0){crew.splice(j,1);dropped.push(x);}});
+  Object.keys(et).forEach(x=>{if(!et[x].length)delete et[x];});return {crew,editTasks:et,dropped};}
+document.addEventListener('change',e=>{const t=e.target,d=S.draft;if(!t.dataset||!d||ro()||projLocked())return;let k,i=1;
+  if(t.dataset.osUnit!==undefined){k=t.dataset.osUnit;i=Number(t.dataset.i)||1;}else if(t.dataset.osNyers!==undefined)k='x_nyersVetel';else return;
+  const id=t.value,r=postAssign(d,k,i,id),y0=scrollY;setDraft({crew:r.crew,editTasks:r.editTasks});requestAnimationFrame(()=>scrollTo(0,y0));const c=crewById(id);
+  toast(id?(c?c.name:'')+(k==='x_nyersVetel'?' adja át a nyersanyagot':' vágja ezt a videót'):'A kártyáról lekerült a szakember'+(r.dropped.length?' – '+r.dropped.map(x=>(crewById(x)||{}).name||'').join(', ')+' Vágó szerepköre is (nincs más vágnivalója)':''));});
+
 /* Ajánlói jutalék: projektopció – ki kap ajánlói jutalékot (külön sor az Egyéb költségek között) */
 document.addEventListener('change',e=>{const t=e.target,d=S.draft;if(!d||!canSeeFees())return;
   if(t.dataset&&t.dataset.refToggle!==undefined){if(t.checked){(S.refOn=S.refOn||{})[d.id]=true;render(true);setTimeout(()=>{const s=$('ref-add');const i=s&&s.parentNode.querySelector('.cmb-in');if(i)i.focus();},80);}
@@ -28,7 +48,7 @@ ACT['ref-del']=b=>{const d=S.draft;if(!d)return;setDraft({fees:(d.fees||[]).filt
 document.addEventListener('change',e=>{if(e.target.id!=='lead-pick'||!S.draft||!e.target.value)return;const c=crewById(e.target.value);setDraft({lead:e.target.value});toast((c?c.name:'')+' lett a projektvezető');});
 
 /* editTasks összeállítása: a vágók mostani (akár kimondatlan) utómunkái + a terepi kiosztások (f_ kulcsok) megmaradnak */
-function etWithField(d){const et0=editTasksOf(d),et={};Object.keys(et0).forEach(id=>{const f=(et0[id]||[]).filter(k=>/^f_/.test(k));if(f.length)et[id]=f.slice();});
+function etWithField(d){const et0=editTasksOf(d),et={};Object.keys(et0).forEach(id=>{const f=(et0[id]||[]).filter(k=>/^[fv]_/.test(k));   /* terepi (f_) és kártyánkénti (v_) kiosztások */if(f.length)et[id]=f.slice();});
   cutterIds(d).forEach(id=>{et[id]=(et[id]||[]).concat(taskKeysOf(d,id));});return et;}
 /* Eszköz kézi átadása (hozzárendelés / áthúzás): ha az eszköz egy terem kameraszögén van, a szög operatőre az új gazda lesz –
    így a Szolgáltatások rész is frissül, és az eszköz nem ugrik vissza a terem operatőréhez (Ervin, 2026-11-30). Visszaadja a módosított feladat-listát (vagy null). */
@@ -56,7 +76,7 @@ function onsiteCutCh(d,on){const ch={editOnsite:on};if(crewLocked(d))return ch;
   return ch;}
 
 /* Szolgáltatások: zárolt csapatnál a beosztás gombjára kattintva feloldás (indoklással), majd a választó azonnal lenyílik */
-ACT['svc-unlock']=b=>{const d=S.draft;if(!d)return;const [t,k]=String(b.dataset.pick||'').split(':'),sel=t==='f'?`select[data-os-field="${k}"]`:`select[data-os-cut="${k}"]`;
+ACT['svc-unlock']=b=>{const d=S.draft;if(!d)return;const [t,k,ui]=String(b.dataset.pick||'').split(':'),sel=t==='n'?'select[data-os-nyers]':t==='f'?`select[data-os-field="${k}"]`:t==='u'?`select[data-os-unit="${k}"][data-i="${ui}"]`:`select[data-os-cut="${k}"]`;
   ACT['crew-edit']();let n=0;const iv=setInterval(()=>{n++;if(n>600||!S.draft||S.draft.id!==d.id){clearInterval(iv);return;}if(!(S.crewEdit||{})[d.id])return;clearInterval(iv);
     setTimeout(()=>{const s=document.querySelector(sel);if(!s)return;const i=s.parentNode.querySelector('.cmb-in')||s;i.scrollIntoView({block:'center'});i.focus();},80);},100);};
 
@@ -102,16 +122,18 @@ document.addEventListener('change',e=>{const t=e.target,d=S.draft;if(!t.dataset|
   toast(id?(c?c.name:'')+' beosztva: '+(t.dataset.label||role)+extra:(c?c.name:'')+' lekerült erről a feladatról');});
 
 /* Extrák: egy „＋ Hozzáadás…” menüből (extra, kedvezmény, továbbszámlázott költség, ajánlói jutalék) */
-/* Utómunka kártyák (2026-12-02): az „Utómunka hozzáadása” kártyán előbb kategória, utána a videó / fotó típusa – a típus kiválasztása egy új kártya */
-document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;
-  if(t.dataset.pcCat!==undefined){S.pcCat=t.value||'';render(true);return;}
-  if(t.dataset.pcAdd===undefined)return;const k=t.value;t.value='';const d=S.draft;if(!k||!d||ro()||projLocked())return;
-  if(k==='x_nyersVetel'||k==='x_nyersTarolas'){setDraft({[k]:true});return;}
-  if(k==='foto_db'){setDraft({foto_db:FOTO_DEF});return;}
-  if(k==='er_subs'){setDraft(stepPatch(d,'er_subs',1));return;}
-  const it=pcItem(k);if(!it)return;const cur=pcCount(d,k);if(cur>=it.max){toast('Ebből legfeljebb '+it.max+' lehet.',true);render(true);return;}
-  const pt=stepPatch(d,k,cur+1);setDraft(pt);
-  if(pt.i_sarok)toast('🎤 Az „Interjúsarok” felvétel is bekerült a helyszíni munkák közé (a vágáshoz rögzítés kell).');else if(pt.er_creative)toast('🎥 A „Kreatív kamera” is bekerült a helyszíni munkák közé (az aftermovie-hoz felvétel kell).');});
+/* Utómunka kártyák (2026-12-02): az „Utómunka hozzáadása” kártyán kategória → típus → ki végzi (Ervin: ne ugorjon el, kérje tovább a szakembert) */
+function pcAddDo(k,who){const d=S.draft;if(!k||!d||ro()||projLocked())return;S.pcAdd=null;
+  let pt;if(k==='x_nyersVetel'||k==='x_nyersTarolas')pt={[k]:true};else if(k==='foto_db')pt={foto_db:FOTO_DEF};else if(k==='er_subs')pt=stepPatch(d,'er_subs',1);
+  else{const it=pcItem(k);if(!it)return;const cur=pcCount(d,k);if(cur>=it.max){toast('Ebből legfeljebb '+it.max+' lehet.',true);render(true);return;}pt=stepPatch(d,k,cur+1);}
+  const i=pcItem(k)&&k!=='er_subs'?pcCount(Object.assign({},d,pt),k):1;
+  if(who){const r=postAssign(Object.assign({},d,pt),k,i,who);pt=Object.assign({},pt,{crew:r.crew,editTasks:r.editTasks});}
+  setDraft(pt);const c=crewById(who);
+  if(pt.i_sarok)toast('🎤 Az „Interjúsarok” felvétel is bekerült a helyszíni munkák közé (a vágáshoz rögzítés kell).');else if(pt.er_creative)toast('🎥 A „Kreatív kamera” is bekerült a helyszíni munkák közé (az aftermovie-hoz felvétel kell).');else if(c)toast(pcLabel(k)+' – '+c.name);}
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!S.draft)return;const pid=S.draft.id;
+  if(t.dataset.pcCat!==undefined){S.pcAdd={pid,cat:t.value||'',k:''};render(true);return;}
+  if(t.dataset.pcType!==undefined){const k=t.value;if(!k)return;if(pcNeedsWho(k)){S.pcAdd={pid,cat:(S.pcAdd||{}).cat,k};render(true);setTimeout(()=>{const s=document.querySelector('select[data-pc-who]'),i=s&&s.parentNode.querySelector('.cmb-in');if(i)i.focus();},60);return;}pcAddDo(k,'');return;}
+  if(t.dataset.pcWho!==undefined){const v=t.value;if(!v)return;pcAddDo((S.pcAdd||{}).k,v==='__later'?'':v);}});
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.exMenu===undefined)return;const v=t.value;t.value='';if(!v||!S.draft)return;
   if(v==='ref'){(S.refOn=S.refOn||{})[S.draft.id]=true;render(true);setTimeout(()=>{const s=$('ref-add');const i=s&&s.parentNode.querySelector('.cmb-in');if(i)i.focus();},80);return;}
   if(v==='sales'){(S.salesOn=S.salesOn||{})[S.draft.id]=true;render(true);setTimeout(()=>{const s=$('sales-sel');const i=s&&s.parentNode.querySelector('.cmb-in');if(i)i.focus();},80);return;}

@@ -101,7 +101,7 @@ async function crewFinalizeModal(){
   flushSave();await SAVE_Q;if(S.dirty){toast('Előbb mentődjenek el a módosítások, aztán próbáld újra.',true);return;}
   const p=projById(d.id)||d,ids=crewIdsNow(p);if(!ids.length){toast('Még nincs beosztva senki.',true);return;}
   if(!validISO(p.date)){toast('Előbb add meg a projekt első napját.',true);return;}
-  {const free=postTasks(p).filter(t=>!taskOwners(p,t.k).length);if(free.length){   // minden vágnivaló videónak legyen vágója
+  {const free=freePostTasks(p);if(free.length){   // minden vágnivaló videónak legyen vágója
     toast(cutterIds(p).length?`Előbb rendeld vágóhoz az összes videót – még nincs vágója: ${free.map(t=>t.label).join(', ')}.`:'Vágnivaló videók vannak, de nincs vágó beosztva – előbb ossz be vágót, és rendeld hozzá a videókat.',true);
     const el=document.querySelector('.ct-chip.free')||$('add-crew-role');if(el){el.scrollIntoView({behavior:'smooth',block:'center'});}return;}}
   const roleOf=id=>(id===p.lead?['Projektvezető']:[]).concat((p.crew||[]).filter(a=>a.crewId===id).map(a=>a.role)).join(', ');

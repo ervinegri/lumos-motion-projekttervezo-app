@@ -39,6 +39,16 @@ function videosEnsure_(p, cutters) {
   vidNamesFix_(want);
   return want;
 }
+/** Kártyánkénti vágó (Ervin, 2026-12-02): egy videó (fajta k, sorszám i) vágója – a kártyára szóló bejegyzés (v_k_i), különben a fajta vágója (helyszínenkénti előadás-utómunkánál er_post_n_rI). vg: a projekt vágóinak azonosítói. */
+function unitOwner_(et, vg, k, i) {
+  const has = key => Object.keys(et).find(id => vg.indexOf(id) >= 0 && (et[id] || []).indexOf(key) >= 0) || '';
+  if (k === 'er_post_n') return has('er_post_n_r' + i) || has('er_post_n');
+  return has('v_' + k + '_' + i) || has(k);
+}
+/** A videók vágója a kiosztásból (editTasks) – így a kártyán választott vágó kapja meg a videót (a szakember is csak a sajátját látja). */
+function videosOwnerSync_(vids, et, vg) {
+  return vids.map(x => { if (!x || x.k === 'foto' || !VIDEO_KINDS_.some(kn => kn[0] === x.k)) return x; const o = unitOwner_(et, vg, x.k, Number(String(x.id).split('-').pop()) || 1); return o && o !== x.editor ? Object.assign({}, x, { editor: o }) : x; });
+}
 /** Videónevek rendbetétele (Ervin, 2026-11-28): ha egy fajtából csak egy videó maradt (pl. csökkentett darabszám után a „… 2”), sorszám nélküli nevet kap; ha több van, mindegyik a saját sorszámát (az azonosítóból). A kézzel átnevezett (cn) nevek nem változnak. */
 function vidNamesFix_(list) { const lbl = {}; VIDEO_KINDS_.forEach(k => { lbl[k[0]] = k[1]; }); const cnt = {}; list.forEach(x => { if (lbl[x.k]) cnt[x.k] = (cnt[x.k] || 0) + 1; });
   let ch = false; list.forEach(x => { if (!lbl[x.k] || x.cn) return; const m = /-(\d+)$/.exec(String(x.id || '')), nm = lbl[x.k] + (cnt[x.k] > 1 && m ? ' ' + m[1] : ''); if (x.name !== nm) { x.name = nm; ch = true; } }); return ch; }

@@ -36,7 +36,7 @@ function crewFinalDiff(p){const f=p&&p.crewFinal,ids=crewIdsNow(p);if(!f||!Array
   return {added,changed,removed};}
 /* Vágónként: mit kell megvágnia (a véglegesítő levélbe) */
 function cutTasksFor(p){const o={},cut=cutterIds(p);if(!cut.length)return o;const all=postTasks(p),due=typeof dueDate==='function'?dueDate(p):null;
-  cut.forEach(cid=>{const mine=typeof taskKeysOf==='function'?taskKeysOf(p,cid):all.map(t=>t.k),items=all.filter(t=>mine.includes(t.k)).map(t=>t.k==='er_post_n'?`${t.n} helyszín előadásainak utómunkája`:`${t.n}${t.k==='foto_db'?' db':'×'} ${t.label}`);if(items.length&&p.x_rush)items.push('villámgyors kézbesítés');
+  cut.forEach(cid=>{const items=myPostTasks(p,cid).map(t=>t.k==='er_post_n'?`${t.n} helyszín előadásainak utómunkája`:`${t.n}${t.k==='foto_db'?' db':'×'} ${t.label}`);if(items.length&&p.x_rush)items.push('villámgyors kézbesítés');
     o[cid]={items,due:due?fmtDay(due):''};});return o;}
 const eqSig=p=>(p&&p.equipment||[]).map(e=>e.itemId+'|'+(e.crewId||'')+'|'+(num(e.qty)||1)).sort().join(',');
 function eqFinalState(p){const f=p&&p.eqFinal;if(!f||!f.at)return 'none';return f.sig===eqSig(p)?'ok':'changed';}
@@ -175,7 +175,7 @@ const fotoAuto=p=>{if(!p||!(num(p.foto_db)>0&&fotoN(p)>0))return '';const et=edi
 const cutterIds=p=>{const v=(p&&p.crew||[]).filter(a=>a.role==='Vágó').map(a=>a.crewId),et=editTasksOf(p),on=new Set((p&&p.crew||[]).map(a=>a.crewId));   // utómunkások: a vágók, és a fotók utómunkáját kapó fotós
   return [...new Set(v.concat(Object.keys(et).filter(id=>on.has(id)&&Array.isArray(et[id])&&et[id].includes('foto_db'))).concat(fotoAuto(p)||[]))];};
 /* Ki melyik munkát vágja: ha senkihez nincs semmi rendelve és egy vágó van, minden az övé */
-const postKeysOf=l=>(Array.isArray(l)?l:[]).filter(k=>!/^f_/.test(k));   // az f_ kezdetű kulcsok a terepi feladatok kiosztásai (ugyanabban a mezőben)
+const postKeysOf=l=>(Array.isArray(l)?l:[]).filter(k=>!/^[fv]_/.test(k));   // f_: terepi feladat, v_: egyetlen videó (kártya) kiosztása   // az f_ kezdetű kulcsok a terepi feladatok kiosztásai (ugyanabban a mezőben)
 function fieldOwners(p,k){const et=editTasksOf(p),on=new Set([p.lead].concat((p.crew||[]).map(a=>a.crewId)).filter(Boolean));return Object.keys(et).filter(id=>on.has(id)&&Array.isArray(et[id])&&et[id].includes('f_'+k));}
 function taskKeysOf(p,cid){if(!(p&&(p.lead===cid||(p.crew||[]).some(a=>a.crewId===cid))))return [];   // aki már nincs a projekten (régi, bennmaradt kiosztás), annak nincs feladata
   const et0=editTasksOf(p),et={};Object.keys(et0).forEach(id=>{if(Array.isArray(et0[id])&&postKeysOf(et0[id]).length)et[id]=erExpand(p,postKeysOf(et0[id]));});const cut=cutterIds(p),any=cut.some(id=>Array.isArray(et[id]));
@@ -185,6 +185,23 @@ function taskKeysOf(p,cid){if(!(p&&(p.lead===cid||(p.crew||[]).some(a=>a.crewId=
   const fo=(p.crew||[]).some(a=>a.crewId===cid&&a.role==='Fotós');   // fotók utómunkája csak fotósé
   return (et[cid]||[]).filter(k=>(k!=='foto_db'||fo)&&!before.some(o=>(et[o]||[]).includes(k))).concat(ex);}
 function taskOwners(p,k){return cutterIds(p).filter(id=>taskKeysOf(p,id).includes(k));}
+/* ===== Vágó kártyánként (Ervin, 2026-12-02) =====
+   A fajta (pl. short60) kiosztása az alapértelmezés; egy-egy kártya (videó) saját vágót kaphat: editTasks[vágó] ∋ 'v_short60_2'.
+   Az előadások utómunkája helyszínenként (er_post_n_rN) már eleve kártyánkénti. */
+const UNIT_KINDS=['int_sarok','interju','int_resztvevo','aftermovie','short60','short30','short15','er_summary','er_clips'];
+const unitKey=(k,i)=>'v_'+k+'_'+i;
+const unitN=(p,k)=>k==='er_post_n'?postN(p):num(p&&p[k]);
+function unitOv(p,k,i){const et=editTasksOf(p),key=unitKey(k,i),vg=new Set((p&&p.crew||[]).filter(a=>a.role==='Vágó').map(a=>a.crewId));return Object.keys(et).find(id=>vg.has(id)&&Array.isArray(et[id])&&et[id].includes(key))||'';}
+function unitOwner(p,k,i){if(k==='er_post_n')return taskOwners(p,erSplit(p)?erKey(i):'er_post_n')[0]||'';return unitOv(p,k,i)||taskOwners(p,k)[0]||'';}
+/* ki készíti a fajta darabjait: [{id, n}] (n: hány darabot) – üres id: még senkié */
+function unitSplit(p,k){const n=unitN(p,k),m=new Map();for(let i=1;i<=n;i++){const o=unitOwner(p,k,i);m.set(o,(m.get(o)||0)+1);}return [...m].map(([id,c])=>({id,n:c}));}
+const unitIsKind=k=>UNIT_KINDS.includes(k);
+/* egy munkatárs utómunkái darabszámmal (a kártyánkénti kiosztással együtt) */
+function myPostTasks(p,cid){const mine=taskKeysOf(p,cid);return postTasks(p).map(t=>{if(unitIsKind(t.k)){const x=unitSplit(p,t.k).find(z=>z.id===cid);return x?Object.assign({},t,{n:x.n}):null;}return mine.includes(t.k)?t:null;}).filter(Boolean);}
+/* a még senkihez nem rendelt utómunka (darabszámmal) */
+function freePostTasks(p){return postTasks(p).map(t=>{if(unitIsKind(t.k)){const x=unitSplit(p,t.k).find(z=>!z.id);return x?Object.assign({},t,{n:x.n}):null;}return taskOwners(p,t.k).length?null:t;}).filter(Boolean);}
+/* a fajta összes készítője (alapértelmezett + kártyánkénti) */
+function postOwnersOf(p,k){return unitIsKind(k)?unitSplit(p,k).map(z=>z.id).filter(Boolean):taskOwners(p,k);}
 const TECH=[
   {k:'t_vizual',label:'Vizuáltechnika',role:'Vizuáltechnikus'},
   {k:'t_hang',label:'Hangtechnika',role:'Hangtechnikus'},
@@ -428,7 +445,7 @@ function computeIssues(){if(typeof ro==='function'&&ro())return [];   /* csak a 
   }
   if(!ro())for(const p of liveOps){if(['atadva','lemondva'].includes(p.status)||postTasks(p).length)continue;const cut=[...new Set((p.crew||[]).filter(a=>a.role==='Vágó').map(a=>a.crewId))];   // vágó van, vágnivaló nincs
     if(cut.length)out.push({level:'warn',text:`✂️ ${cut.map(id=>(crewById(id)||{}).name||'A vágó').join(', ')} vágóként be van osztva, de nincs kiválasztva vágnivaló (Utómunka).`,pids:[p.id]});}
-  if(!ro())for(const p of liveOps){if(diffDays(T,pr(p).start)>=30||!cutterIds(p).length)continue;const free=postTasks(p).filter(t=>!taskOwners(p,t.k).length);   // van vágó, de egyes videók gazdátlanok
+  if(!ro())for(const p of liveOps){if(diffDays(T,pr(p).start)>=30||!cutterIds(p).length)continue;const free=freePostTasks(p);   // van vágó, de egyes videók gazdátlanok
     if(free.length)out.push({level:'warn',text:free.every(t=>t.k==='foto_db')?`📷 ${freePostTxt(free)}.`:`✂️ ${freePostTxt(free)}: ${free.map(t=>t.label).join(', ')}.`,pids:[p.id]});}
   if(!ro()&&typeof crewFinalOn==='function'&&crewFinalOn())for(const p of liveOps){if(['atadva','lemondva'].includes(p.status))continue;const r=pr(p);if(!r||r.end<T)continue;const left=diffDays(T,r.start);if(left>=30)continue;   // stáb nincs véglegesítve (a projektlista piros címkéjével azonos feltétel)
     const st=crewFinalState(p);if(st==='ok')continue;
