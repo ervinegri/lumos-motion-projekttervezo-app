@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "461dc81472",
+"at": "2026-12-02T20:59:29+01:00",
+"msg": "Törlés után a gyorsítótárazott adatcsomag is frissül (dataBump_): a törölt projekt (ügyfél, eszköz, lehetőség, stb.) nem jön vissza"
+},
+{
 "id": "c4a05b2b57",
 "at": "2026-12-02T20:35:53+01:00",
 "msg": "pCloud-feltöltő elrejtve, amíg a feltöltő alkalmazás nincs összekapcsolva (ne tévessze meg a vágókat); az újdonság-bejegyzés törölve"
@@ -132,14 +137,9 @@ const ITEMS = [
 "msg": "Utómunka kártyák: a Stáb kártyáinak mintájára, üres „Utómunka hozzáadása” kártya (kategória → típus); az utómunka balra, a terepi feladatok jobbra"
 },
 {
-"id": "5087d93502",
-"at": "2026-12-02T07:18:32Z",
-"msg": "Lezárt projekt: a szövegek kijelölhetők és másolhatók, a másolás- és QR-gomb is kattintható"
-},
-{
-"id": "6d150a73f5",
-"at": "2026-12-02T07:16:18Z",
-"msg": "Szolgáltatások: az utómunka kártyákon – minden megrendelt videó egy kártya a vágójával, ＋ Hozzáadás / ✕ törlés; ugyanaz az adatforrás, mint az Utómunka táblán"
+"id": "6599f5dbbe",
+"at": "2026-12-02T07:18:42Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
