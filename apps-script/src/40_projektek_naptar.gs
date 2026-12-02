@@ -200,6 +200,12 @@ function saveProject_(u, a) {
       { const onP = new Set(crewIn.map(c => String(c && c.crewId || '')).filter(String)); vids = vids.map(x => x.editor && !onP.has(x.editor) ? Object.assign({}, x, { editor: '' }) : x); }   /* a projektről levett vágó kikerül a videóiból – az aktuális vágó kapja meg */
       p.videos = JSON.stringify(videosEnsure_(Object.assign({}, p, { videos: JSON.stringify(vids) }), [...new Set(crewIn.filter(c => c && c.role === 'Vágó').map(c => String(c.crewId || '')))].filter(String)));
     } else p.videos = old ? old.videos || '' : '';
+    /* minden videó jóváhagyva (és a helyszíni rész rendben) → a projekt automatikusan „Kész” – akkor is, ha a jóváhagyáskor ez még nem teljesült (pl. a helyszín jelölése később jött) */
+    try { const vs = parseVideos_(p.videos);
+      if (vs.length && vs.every(x => x.st === 'jovahagyva') && ['utomunka', 'leadva', 'jovahagyas'].indexOf(p.status) >= 0 && (p.siteOk || p.eventType === 'Videóvágás') && (p.deliveryLink || vs.some(x => /^https?:\/\//i.test(String(x.link || ''))))) {
+        p.status = 'atadva'; p.deliveredAt = p.deliveredAt || today_(); p.leadvaAt = p.leadvaAt || today_();
+        const sd = String(p.stepsDone || '').split(',').filter(String); ['tervezes', 'helyszin', 'utomunka', 'leadva', 'jovahagyas', 'atadva'].forEach(x => { if (sd.indexOf(x) < 0) sd.push(x); }); p.stepsDone = sd.join(','); }
+    } catch (e) { Logger.log('Automatikus Kész: ' + e); }
     if (Array.isArray(a.recRooms)) { const rr = parseRooms_(a.recRooms); p.recRooms = JSON.stringify(rr); roomsLegacy_(p, rr); }
     if (p.recRooms == null) p.recRooms = old ? old.recRooms || '' : '';
     if (p.crewNotes == null) p.crewNotes = '';
