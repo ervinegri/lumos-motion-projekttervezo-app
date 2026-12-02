@@ -263,7 +263,7 @@ const ACT={
     setDraft(patch);},
   dlv:b=>{const d=S.draft;if(!d)return;const it=DELIVERABLES.find(x=>x.k===b.dataset.k);const n=Math.min(it.max,Math.max(0,num(d[it.k])+Number(b.dataset.d))),pt=stepPatch(d,it.k,n);setDraft(pt);if(pt.i_sarok)toast('🎤 Az „Interjúsarok” felvétel is bekerült a helyszíni munkák közé (a vágáshoz rögzítés kell).');if(pt.er_creative)toast('🎥 A „Kreatív kamera” is bekerült a helyszíni munkák közé (az aftermovie-hoz felvétel kell).');},
   /* Utómunka kártyák (2026-12-02): ✕ – eggyel kevesebb darab (a fajta utolsó, még el nem kezdett kártyája), illetve a kiegészítő levétele */
-  'pc-del':b=>{const d=S.draft;if(!d)return;const k=b.dataset.k;if(k==='x_nyersVetel'||k==='x_rush'){setDraft({[k]:false});return;}if(k==='foto'||k==='foto_db'){setDraft({foto_db:0});return;}
+  'pc-del':b=>{const d=S.draft;if(!d)return;const k=b.dataset.k;if(k==='x_nyersVetel'||k==='x_nyersTarolas'||k==='x_rush'){setDraft({[k]:false});return;}if(k==='foto'||k==='foto_db'){setDraft({foto_db:0});return;}
     const it=pcItem(k);if(!it)return;const n=Math.max(0,pcCount(d,k)-1);setDraft(k==='er_subs'?{er_subs:0}:stepPatch(d,k,n));},
   'user-tab':b=>{S.userTab=b.dataset.v;render(true);},
   'sig-edit':b=>sigModal(b.dataset.id),

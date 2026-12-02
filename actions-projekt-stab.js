@@ -106,7 +106,7 @@ document.addEventListener('change',e=>{const t=e.target,d=S.draft;if(!t.dataset|
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;
   if(t.dataset.pcCat!==undefined){S.pcCat=t.value||'';render(true);return;}
   if(t.dataset.pcAdd===undefined)return;const k=t.value;t.value='';const d=S.draft;if(!k||!d||ro()||projLocked())return;
-  if(k==='x_nyersVetel'){setDraft({x_nyersVetel:true});return;}
+  if(k==='x_nyersVetel'||k==='x_nyersTarolas'){setDraft({[k]:true});return;}
   if(k==='foto_db'){setDraft({foto_db:FOTO_DEF});return;}
   if(k==='er_subs'){setDraft(stepPatch(d,'er_subs',1));return;}
   const it=pcItem(k);if(!it)return;const cur=pcCount(d,k);if(cur>=it.max){toast('Ebből legfeljebb '+it.max+' lehet.',true);render(true);return;}

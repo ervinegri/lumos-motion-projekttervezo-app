@@ -636,12 +636,12 @@ const POST_CATS=[
   {key:'int',title:'🎤 Interjúk / imázsfilmek',tag:'Interjú',items:['int_sarok','interju','int_resztvevo']},
   {key:'krea',title:'🎞️ Kreatív tartalmak',tag:'Kreatív',items:['aftermovie','short60','short30','short15','x_rush']},
   {key:'foto',title:'📷 Fotók',tag:'Fotó',items:['foto_db']},
-  {key:'raw',title:'📦 Nyersanyag',tag:'Nyersanyag',items:['x_nyersVetel']}];
+  {key:'raw',title:'📦 Nyersanyag',tag:'Nyersanyag',items:['x_nyersVetel','x_nyersTarolas']}];
 const pcItem=k=>REC_COUNTS.concat(DELIVERABLES).find(x=>x.k===k);
 const pcCount=(p,k)=>k==='er_post_n'?postN(p):num(p[k]);
 const pcLabel=k=>k==='foto_db'?'Fotók utómunkája':(pcItem(k)||EXTRAS.find(e=>e.k===k)||{}).label||k;
 /* hozzáadható-e még (a villámgyors kézbesítés az ajánlatból jön – itt csak levehető; fotó-utómunka csak helyszíni fotózással) */
-function pcCanAdd(p,k){if(k==='x_rush')return false;if(k==='x_nyersVetel')return !p[k];if(k==='er_subs')return !num(p[k]);if(k==='foto_db')return fotoN(p)>0&&!fotoDb(p);const it=pcItem(k);return !!it&&pcCount(p,k)<it.max;}
+function pcCanAdd(p,k){if(k==='x_rush')return false;if(k==='x_nyersVetel'||k==='x_nyersTarolas')return !p[k];if(k==='er_subs')return !num(p[k]);if(k==='foto_db')return fotoN(p)>0&&!fotoDb(p);const it=pcItem(k);return !!it&&pcCount(p,k)<it.max;}
 const vidStarted=v=>!!v&&(v.st!=='vagasra'||!!v.link||(v.cm||[]).length>0||(v.vers||[]).length>0||!!v.fb||!!v.rvAt||!!v.okAt);
 /* a kártyák listája: szerkesztés közben a mentés előtti állapot (ugyanaz az előnézet, mint a táblán) */
 function pcVideos(p){const saved=projById(p.id),ed=S.draft&&S.draft.id===p.id&&!ro();let L=ed?vidPreview(saved||{videos:[]},p):(Array.isArray(p.videos)?p.videos:[]);
@@ -660,7 +660,7 @@ function postCards(p,dis,lkP){const L=pcVideos(p),RR=recRoomsOf(p),lock=dis||lkP
   const order=POST_CATS.flatMap(c=>c.items).map(k=>k==='foto_db'?'foto':k),pos=v=>order.indexOf(v.k),ix=v=>Number(String(v.id).split('-').pop())||0;
   const vs=L.filter(v=>pos(v)>=0).sort((a,b)=>pos(a)-pos(b)||ix(a)-ix(b));
   const ex=[];if(num(p.er_subs)>0)ex.push({k:'er_subs',h:shell('er_subs','Feliratozás','',`<div class="pc-row"><span>hány videóhoz</span>${stepper('er_subs',num(p.er_subs),pcItem('er_subs').max,'rec-step',1)}</div>`,{x:true})});
-  ['x_rush','x_nyersVetel'].forEach(k=>{if(p[k])ex.push({k,h:shell(k,pcLabel(k),'','',{x:true})});});
+  ['x_rush','x_nyersVetel','x_nyersTarolas'].forEach(k=>{if(p[k])ex.push({k,h:shell(k,pcLabel(k),'','',{x:true})});});
   /* a kártyák kategória-sorrendben: a kiegészítők a saját kategóriájuk végén */
   const all=vs.map(v=>({c:POST_CATS.indexOf(catOf(v.k)),h:vCard(v)})).concat(ex.map(x=>({c:POST_CATS.indexOf(catOf(x.k)),h:x.h}))).sort((a,b)=>a.c-b.c).map(x=>x.h).join('');
   const cat=POST_CATS.find(c=>c.key===S.pcCat&&c.items.some(k=>pcCanAdd(p,k))),cats=POST_CATS.filter(c=>c.items.some(k=>pcCanAdd(p,k)));
