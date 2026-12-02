@@ -4854,11 +4854,10 @@ html body .dtitle .grow h2{display:flex;align-items:center;gap:6px;min-width:0}h
 @media (max-width:700px){
  html body #modalRoot .modal:not(.cf-layer) .mbox{overflow-y:auto!important;-webkit-overflow-scrolling:touch}
  html body #modalRoot .mbox .mfoot{background:#fff}
- html body #modalRoot .mfoot:has(.left){display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
- html body #modalRoot .mfoot:has(.left)>.left{grid-column:1/-1;display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin:0!important}
- html body #modalRoot .mfoot:has(.left)>.left>*{width:100%;min-width:0;white-space:normal;line-height:1.2}
- html body #modalRoot .mfoot:has(.left)>.btn{width:100%;min-width:0}
- html body #modalRoot .mfoot .btn{min-height:44px!important;height:auto!important}
+ /* két (vagy több) mellékgomb a bal oldalon: első sor a mellékgombok egyforma szélességben, alatta Mégse | fő gomb */
+ html body #modalRoot #mform:not(.m-video) .mfoot:has(>.left>.btn+.btn):has(>button[type=submit])>.left{grid-column:1/-1!important;grid-row:1!important;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(0,1fr))!important;grid-auto-flow:column;gap:8px!important}
+ html body #modalRoot #mform:not(.m-video) .mfoot:has(>.left>.btn+.btn):has(>button[type=submit])>[data-action=modal-cancel]{grid-column:1!important;grid-row:2!important}
+ html body #modalRoot #mform:not(.m-video) .mfoot:has(>.left>.btn+.btn):has(>button[type=submit])>button[type=submit]{grid-column:2!important;grid-row:2!important}
  html body .sz-items .sz-item{display:grid!important;grid-template-columns:58px 58px minmax(0,1fr) 86px 34px;gap:6px;align-items:center;margin-bottom:10px}
  html body .sz-items .sz-item [name=it_name]{grid-column:1/-1}
  html body .sz-items .sz-item .inp{min-width:0;width:100%;padding-left:10px;padding-right:8px}
