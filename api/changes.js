@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "876bd118eb",
+"at": "2026-12-02T07:42:27Z",
+"msg": "Mentés: a saját beosztású (via: self) munkatárs levehető a projektről – a felülettel egyezően; eddig a vágó cseréje a kártyán mentési hibát okozott"
+},
+{
 "id": "da0c319fde",
 "at": "2026-12-02T07:41:13Z",
 "msg": "Utómunka tábla: mentés előtt is a kártyán kiválasztott vágó látszik (nem „Kiosztásra vár”); a Szolgáltatások magyarázó szövege törölve"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "23cb7a43de",
 "at": "2026-12-02T07:26:20+01:00",
 "msg": "Minden videó jóváhagyva → a projekt automatikusan Kész projektmentéskor is (nem csak a jóváhagyás pillanatában)"
-},
-{
-"id": "72f40776a5",
-"at": "2026-12-01T22:26:12Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
