@@ -63,12 +63,26 @@ function pcloudStatus_(check) {
   const app = pcJson_(PC_APP_PROP), tk = pcTok_(), info = pcJson_(PC_INFO_PROP) || {};
   const out = { app: !!(app && app.cid), cid: app && app.cid ? String(app.cid) : '', on: !!tk, host: tk ? tk.host : '', eu: !!(tk && tk.host === 'eapi.pcloud.com'),
     email: info.email || '', at: info.at || '', by: info.by || '', root: pcRoot_(), redirect: PC_REDIRECT_, pending: Object.keys(pcJson_(PC_UPS_PROP) || {}).length };
+  if (!check && info.quota) { out.quota = Number(info.quota) || 0; out.used = Number(info.used) || 0; out.qAt = info.qAt || ''; }   // a legutóbb mért tárhely (gyors)
   if (check && tk) {
-    try { const j = pcApi_('userinfo', {}, tk); out.email = j.email || out.email; out.quota = Number(j.quota) || 0; out.used = Number(j.usedquota) || 0; out.ok = true; }
+    try { const j = pcApi_('userinfo', {}, tk); out.email = j.email || out.email; out.quota = Number(j.quota) || 0; out.used = Number(j.usedquota) || 0; out.ok = true; pcQuotaNote_(out.used, out.quota); }
     catch (e) { out.ok = false; out.err = String(e && e.message || e).slice(0, 300); }
   }
   return out;
 }
+/* tárhely-figyelés (Ervin, 2026-12-02): a mért értéket megjegyezzük, és ha a foglalt rész eléri a 6 TB-ot, az ügyvezető e-mailt kap –
+   egyszer, a határ átlépésekor (ha később 6 TB alá csökken, a jelzés újra élesedik). Méréskor: kapcsolat-ellenőrzés, minden feltöltés után, éjszakai karbantartás. */
+const PC_WARN_BYTES_ = 6144 * 1073741824;
+function pcQuotaNote_(used, quota) {
+  if (!(quota > 0)) return; const P = PropertiesService.getScriptProperties(), info = pcJson_(PC_INFO_PROP) || {};
+  const over = used >= PC_WARN_BYTES_, was = !!info.qWarn; info.used = used; info.quota = quota; info.qAt = now_(); info.qWarn = over;
+  P.setProperty(PC_INFO_PROP, JSON.stringify(info));
+  if (over && !was) {
+    const tb = b => (b / 1099511627776).toLocaleString('hu-HU', { maximumFractionDigits: 2 }) + ' TB';
+    adminNtf_('pcQuota', '⚠️ pCloud: a tárhely elérte a 6 TB-ot', 'A céges pCloud-tárhelyen ' + tb(used) + ' foglalt a ' + tb(quota) + '-ból – már csak ' + tb(Math.max(0, quota - used)) + ' szabad.\n\nÉrdemes a régi projekteket archiválni vagy a tárhelyet bővíteni, mielőtt megtelik (tele tárhelynél a vágók nem tudnak feltölteni).\n\nRészletek: Projekttervező → Beállítások → pCloud.');
+  }
+}
+function pcQuotaCheck_() { const tk = pcTok_(); if (!tk) return; const j = pcApi_('userinfo', {}, tk); pcQuotaNote_(Number(j.usedquota) || 0, Number(j.quota) || 0); }
 function pcloudSet_(u, a) {
   a = a || {}; const P = PropertiesService.getScriptProperties();
   if (a.disconnect) { P.deleteProperty(PC_TOK_PROP); P.deleteProperty(PC_INFO_PROP); logEvent_(u, 'pCloud', '', 'kapcsolat bontva'); return pcloudStatus_(); }
@@ -200,6 +214,7 @@ function pcloudUpDone_(u, a) {
   const pub = pcApi_('getfilepublink', { fileid: f.fileid });
   try { pcApi_('deleteuploadlink', { uploadlinkid: x.lid }); } catch (e) { }
   pcUpForget_(up);
+  try { pcQuotaCheck_(); } catch (e) { }   // tárhely-figyelés minden feltöltés után
   logEvent_(u, 'pCloud-feltöltés', String(acc.p.name || ''), String(acc.v.name || '') + ' → ' + target + ' (' + (Math.round(x.size / 1048576 * 10) / 10).toLocaleString('hu-HU') + ' MB)');
   return { link: pcPubUrl_(tk.host, pub.code), name: String(meta.name || target), size: x.size };
 }

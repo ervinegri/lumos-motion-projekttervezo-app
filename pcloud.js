@@ -23,6 +23,7 @@ addEventListener('storage',e=>{if(e.key==='lpm_pc_cb'&&e.newValue)pcCbFinish();}
 /* ---- Beállítások → pCloud (csak ügyvezető) ---- */
 const pcGB=b=>(Number(b||0)/1073741824).toLocaleString('hu-HU',{maximumFractionDigits:1})+' GB';
 function pcloudPanel(){if(!isAdmin()||!S.pcloud)return '';const g=S.pcloud;
+  if(g.on&&!S._pcQ){S._pcQ=1;setTimeout(async()=>{try{const r=await call('pcloudStatus');if(r){S.pcloud=r;S.pcloudOn=!!r.on;render(true);}}catch(e){}},50);}   /* friss tárhely-adat megnyitáskor (egyszer) */
   const head=`<h3>☁️ pCloud – közvetlen videófeltöltés</h3>`;
   const redir=`<code>${esc(g.redirect||'https://projekttervezo.lumosmotion.hu/')}</code>`;
   let hint,body;
@@ -32,15 +33,23 @@ function pcloudPanel(){if(!isAdmin()||!S.pcloud)return '';const g=S.pcloud;
     body=`<div class="btns pc-app"><input class="inp" id="pc-cid" autocomplete="off" spellcheck="false" placeholder="Client ID" maxlength="80"><input class="inp" id="pc-sec" type="password" autocomplete="new-password" spellcheck="false" placeholder="Client secret" maxlength="200"><button type="button" class="btn primary small" data-action="pc-app-save">Mentés</button></div>`;}
   else if(!g.on){hint=`Az alkalmazás adatai mentve (Client ID: <code>${esc(g.cid)}</code>). Utolsó lépés: kattints az „Összekapcsolás” gombra, és a megnyíló pCloud-oldalon (a céges fiókkal belépve) engedélyezd a hozzáférést.`;
     body=`<div class="btns"><button type="button" class="btn primary small" data-action="pc-connect">🔗 Összekapcsolás a pCloud-dal</button><button type="button" class="btn ghost small" data-action="pc-app-reset">Client ID / secret cseréje</button></div>`;}
-  else{const q=g.quota?` · tárhely: ${pcGB(g.used)} / ${pcGB(g.quota)} foglalt`:'';
+  else{const q='';
     hint=`${g.ok===false?`<span class="pc-err">⚠️ ${esc(g.err||'A kapcsolat nem működik.')}</span><br>`:'✓ Bekapcsolva'} – fiók: <b>${esc(g.email||'?')}</b> (${g.eu?'EU':'US'} szerver)${q}${g.at?` · összekapcsolta: ${esc(g.by||'')}, ${esc(fmtShort(String(g.at).slice(0,10)))}`:''}.<br>
       A videók helye: <code>${esc(g.root)}/&lt;év&gt;/&lt;hónapnap&gt;_&lt;projekt&gt;/&lt;videó&gt;/</code> (pl. <code>${esc(g.root)}/2026/1202_una_terra/short_1/</code>), a fájlnév a videó nevéből készül (pl. <code>short_1.mp4</code>, javításnál <code>short_1_v2.mp4</code>).`;
-    body=`<div class="btns"><input class="inp" id="pc-root" value="${esc(g.root)}" spellcheck="false" maxlength="200" style="max-width:260px" aria-label="Gyökérmappa a pCloudon"><button type="button" class="btn small" data-action="pc-root-save">Mappa mentése</button><button type="button" class="btn ghost small" data-action="pc-check">Kapcsolat ellenőrzése</button><button type="button" class="btn ghost small" data-action="pc-disconnect">Kapcsolat bontása</button></div>`;}
+    body=`${pcQuotaBox(g)}<div class="btns"><button type="button" class="btn ghost small" data-action="pc-check">Kapcsolat ellenőrzése</button><button type="button" class="btn ghost small" data-action="pc-disconnect">Kapcsolat bontása</button></div>`;}
   return `<div class="panel dwd-panel pc-panel"><div class="mp-head"><div class="grow">${head}<p class="hint">${hint}</p></div></div><div class="dwd-body">${body}</div></div>`;}
+/* tárhely-kijelző: sáv a foglalt részről, jelölő a 6 TB-os figyelmeztetési határnál (Ervin, 2026-12-02) */
+const PC_WARN_GB=6144;
+function pcQuotaBox(g){if(!g.quota)return '<p class="hint pc-q-none">A tárhely adatai a „Kapcsolat ellenőrzése” gombbal tölthetők be.</p>';
+  const GB=1073741824,used=Number(g.used||0)/GB,tot=Number(g.quota||0)/GB,free=Math.max(0,tot-used),pct=tot?used/tot*100:0,wp=tot?Math.min(100,PC_WARN_GB/tot*100):0,
+    lvl=used>=PC_WARN_GB?'bad':used>=PC_WARN_GB*0.9?'warn':'ok',tb=x=>(x/1024).toLocaleString('hu-HU',{maximumFractionDigits:2})+' TB',left=PC_WARN_GB-used;
+  return `<div class="pc-q pc-q-${lvl}"><div class="pc-q-top"><div><div class="pc-q-big">${tb(used)}<span> / ${tb(tot)}</span></div><div class="pc-q-sub">foglalt a céges pCloudon</div></div><div class="pc-q-pct">${pct.toLocaleString('hu-HU',{maximumFractionDigits:1})}%</div></div>
+    <div class="pc-q-bar" role="meter" aria-valuemin="0" aria-valuemax="${Math.round(tot)}" aria-valuenow="${Math.round(used)}" aria-label="Foglalt tárhely"><i style="width:${Math.min(100,pct).toFixed(2)}%"></i>${wp<100?`<b class="pc-q-mark" style="left:${wp.toFixed(2)}%" data-tip="Figyelmeztetési határ: 6 TB"></b>`:''}</div>
+    <div class="pc-q-leg"><span><i class="u"></i>Foglalt: ${tb(used)}</span><span><i class="f"></i>Szabad: ${tb(free)}</span><span><i class="m"></i>Figyelmeztetés: 6 TB-nál</span></div>
+    ${lvl==='bad'?`<p class="pc-q-msg">⚠️ Elérte a 6 TB-ot – már csak ${tb(free)} szabad. Érdemes régi projekteket archiválni vagy bővíteni a tárhelyet.</p>`:lvl==='warn'?`<p class="pc-q-msg">Közelít a 6 TB-os határhoz – még ${tb(left)} van addig.</p>`:`<p class="pc-q-note">A 6 TB-os határig még ${tb(left)} van. Ha eléri, e-mailben szólunk.</p>`}</div>`;}
 async function pcSet(arg,b,ok){if(b)b.disabled=true;try{S.pcloud=await call('pcloudSet',arg);S.pcloudOn=!!S.pcloud.on;render(true);if(ok)toast(ok);}catch(e){handleErr(e);}finally{if(b)b.disabled=false;}}
 ACT['pc-app-save']=b=>{const cid=(($('pc-cid')||{}).value||'').trim(),sec=(($('pc-sec')||{}).value||'').trim();if(!cid||!sec){toast('Másold be a Client ID-t és a Client secretet is.',true);return;}pcSet({cid,secret:sec},b,'✓ Mentve – most kattints az „Összekapcsolás” gombra');};
 ACT['pc-app-reset']=()=>{S.pcloud=Object.assign({},S.pcloud,{app:false});render(true);};
-ACT['pc-root-save']=b=>{const v=(($('pc-root')||{}).value||'').trim();if(!v){toast('Add meg a mappát (pl. /Projektek).',true);return;}pcSet({root:v},b,'✓ Mappa mentve');};
 ACT['pc-check']=async b=>{b.disabled=true;try{S.pcloud=await call('pcloudStatus');render(true);toast(S.pcloud.ok===false?S.pcloud.err:'✓ A pCloud-kapcsolat működik',S.pcloud.ok===false);}catch(e){handleErr(e);}finally{b.disabled=false;}};
 ACT['pc-disconnect']=()=>confirmLayer('Kapcsolat bontása','<p style="margin:0 16px">A vágók ezután nem tudnak közvetlenül feltölteni (a link kézi beillesztése továbbra is működik). Később újra összekapcsolhatod.</p>','Bontás',(b,layer)=>{layer.remove();pcSet({disconnect:true},null,'pCloud-kapcsolat bontva');});
 ACT['pc-connect']=async b=>{const w=window.open('about:blank','pcloud_auth','width=560,height=720');b.disabled=true;
