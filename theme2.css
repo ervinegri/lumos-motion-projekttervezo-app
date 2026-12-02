@@ -4772,3 +4772,5 @@ html body #mform.m-video .mhead{margin-bottom:4px!important;padding-bottom:0!imp
 html body #mform.m-video .mhead h3{font-size:19px!important;line-height:1.2!important;margin:0!important}
 }
 html body .pay-sheet td.pay-st:has(.pst-emp){background:var(--ok,#2e7d52)!important;color:#fff!important}html body .pay-sheet td.pay-st .pst-emp{color:#fff!important;font-weight:600}   /* bérszámfejtett: rendben, mint a kiküldött (Ervin, 2026-12-01) */
+
+html body button.done-lock.lock-top{background:none;border:0;padding:0 2px;margin:0;font:inherit;cursor:pointer;line-height:1}html body button.done-lock.lock-top:hover{transform:scale(1.12)}
