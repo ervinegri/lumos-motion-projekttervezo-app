@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "5f2809a944",
+"at": "2026-12-02T22:14:14+01:00",
+"msg": "Pénzügyi kapcsolattartó: titulus mező"
+},
+{
 "id": "e38414a50b",
 "at": "2026-12-02T22:11:50+01:00",
 "msg": "Ügyfél: választható pénzügyi kapcsolattartó (név, e-mail, telefon) – a számlák alapból az ő e-mail-címére mennek"
@@ -120,21 +125,6 @@ const ITEMS = [
 "id": "04fdfabfcc",
 "at": "2026-12-02T19:47:46+01:00",
 "msg": "pCloud: auth-jellegű hibánál ellenőrzi, él-e a hozzáférés – ha igen, a pontos műveletet és pCloud-hibakódot írja ki (nem „megszakadt” kapcsolatot)"
-},
-{
-"id": "ce1e28764e",
-"at": "2026-12-02T19:46:38+01:00",
-"msg": "pCloud-feltöltő: látványos ejtőmező (felhő-ikon, kiemelt cím, húzáskor animáció)"
-},
-{
-"id": "a2ee16511b",
-"at": "2026-12-02T19:45:46+01:00",
-"msg": "Dupla értesítések ellen: az ismételt átnézésre / ügyfélnek küldés (ugyanaz a link és szöveg 3 percen belül) nem küld újra; a levél-védőháló zárolással, ismétlésnél telefonos értesítés sincs"
-},
-{
-"id": "2ab6c64938",
-"at": "2026-12-02T19:42:48+01:00",
-"msg": "pCloud-feltöltő: a „YouTube vagy más link” választásakor a feltöltő mező eltűnik"
 }
 ];
 const allowed = require('./_auth.js');
