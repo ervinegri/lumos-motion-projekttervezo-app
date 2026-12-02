@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "da0c319fde",
+"at": "2026-12-02T07:41:13Z",
+"msg": "Utómunka tábla: mentés előtt is a kártyán kiválasztott vágó látszik (nem „Kiosztásra vár”); a Szolgáltatások magyarázó szövege törölve"
+},
+{
 "id": "67eda49062",
 "at": "2026-12-02T07:38:32Z",
 "msg": "Utómunka kártyák: egyes számú nevek (Előadás utómunkája, Fotó utómunkája), a kártyák egymás alatt, a fotó utómunkája helyszíni fotózás nélkül is felvehető (a fotós is bekerül)"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Minden videó jóváhagyva → a projekt automatikusan Kész projektmentéskor is (nem csak a jóváhagyás pillanatában)"
 },
 {
-"id": "a8d21ff045",
-"at": "2026-12-01T22:25:54Z",
-"msg": "Belső levelek: becenév a feladónévben és a szövegben (pl. „Nóri · Projekttervező”, „Nóri átnézésre küldte”); megszólításban is a becenév"
-},
-{
-"id": "46672b2a88",
-"at": "2026-12-01T22:11:43Z",
+"id": "72f40776a5",
+"at": "2026-12-01T22:26:12Z",
 "msg": "Változásnapló frissítése"
 }
 ];
