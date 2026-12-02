@@ -154,7 +154,7 @@ function saveProject_(u, a) {
       const beforeMembers = new Set([old.lead].concat(originalCrew.map(x => x.crewId)).filter(Boolean));
       const afterMembers = new Set([p.lead].concat(crew.map(x => x.crewId)).filter(Boolean));
       beforeMembers.forEach(cid => {
-        if (originalInvites[cid] && originalInvites[cid].st === 'yes' && !afterMembers.has(cid))
+        if (originalInvites[cid] && originalInvites[cid].st === 'yes' && originalInvites[cid].via !== 'self' && !afterMembers.has(cid))   // a saját beosztás (meghívó nélkül, magát beosztó vezető) levehető – mint a felületen
           throw new Error('Az elfogadott meghívású munkatárs a projekten marad. A beosztás zárolt.');
       });
       p.createdAt = old.createdAt; p.folderId = old.folderId; p.listSentAt = old.listSentAt; p.listSentTo = old.listSentTo; p.calEventId = old.calEventId;
