@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "47c40344bc",
+"at": "2026-12-02T07:10:14Z",
+"msg": "Értékelés kérése: projektnél csak a projekt cégének kapcsolattartói jelennek meg címzettnek"
+},
+{
 "id": "42a5ac7a9e",
 "at": "2026-12-02T07:08:27Z",
 "msg": "Lakat-jelvény: a feloldott lakat zöld (a cím mellett és a szakaszfejléceken is)"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "Ügyvezetői bér: automatikusan kifizetett a következő hónap elsején, nem pipálható"
 },
 {
-"id": "8da990b097",
-"at": "2026-12-01T22:01:22Z",
-"msg": "Fizetési korrekció: Törlés gomb a korrekció ablakban (kiküldött díjösszesítő után az ügyvezetőnek is)"
-},
-{
-"id": "335c94b190",
-"at": "2026-12-01T21:59:50Z",
+"id": "aca875b7db",
+"at": "2026-12-01T22:01:33Z",
 "msg": "Változásnapló frissítése"
 }
 ];
