@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a45d124138",
+"at": "2026-12-02T19:32:44+01:00",
+"msg": "pCloud tárhely: figyelmeztetés a teljes tárhely 90%-ánál (sáv-jelölő és e-mail); újdonság a vágóknak a közvetlen pCloud-feltöltésről"
+},
+{
 "id": "676a830387",
 "at": "2026-12-02T19:30:26+01:00",
 "msg": "Hozzáférések: Termelési vezető (egyes szám)"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Projekt-lakat: saját ikon, a felnyitott lakat szára jobban kinyílik / elfordul"
 },
 {
-"id": "1484a353d9",
-"at": "2026-12-02T07:42:20+01:00",
-"msg": "Projekt felnyitása / visszazárása a cím melletti lakattal; az alsó Felnyitás / Visszazárás gombok kivéve"
-},
-{
-"id": "0ab5633c54",
-"at": "2026-12-02T06:41:59Z",
+"id": "0513525b49",
+"at": "2026-12-02T06:42:30Z",
 "msg": "Változásnapló frissítése"
 }
 ];
