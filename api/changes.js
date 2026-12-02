@@ -2,11 +2,6 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
-"id": "d65ebd061f",
-"at": "2026-12-02T20:02:56+01:00",
-"msg": "pCloud: a „Kapcsolat ellenőrzése” a feltöltés lépéseit is kipróbálja (mappa, feltöltőlink), hibánál a pontos pCloud-kóddal"
-},
-{
 "id": "04fdfabfcc",
 "at": "2026-12-02T19:47:46+01:00",
 "msg": "pCloud: auth-jellegű hibánál ellenőrzi, él-e a hozzáférés – ha igen, a pontos műveletet és pCloud-hibakódot írja ki (nem „megszakadt” kapcsolatot)"
@@ -145,6 +140,11 @@ const ITEMS = [
 "id": "a461fa01ea",
 "at": "2026-12-02T06:53:04Z",
 "msg": "Hozzászólás-értesítő: a 10 percen belüli további hozzászólások nem vesznek el, hanem összegyűjtve egy közös levélben mennek ki"
+},
+{
+"id": "c1b2181fe6",
+"at": "2026-12-02T06:52:15Z",
+"msg": "Lakat: felnyitáskor a projekt a Kész lépésen marad, a kengyel jobbra fordul"
 }
 ];
 const allowed = require('./_auth.js');
