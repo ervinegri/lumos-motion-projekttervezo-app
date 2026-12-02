@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "70619188a6",
+"at": "2026-12-02T07:45:19+01:00",
+"msg": "Projekt-lakat: vissza az eredeti ikon; felnyitáskor kinyíló, kibillenő animáció"
+},
+{
 "id": "5abd4970d5",
 "at": "2026-12-02T07:43:32+01:00",
 "msg": "Projekt-lakat: saját ikon, a felnyitott lakat szára jobban kinyílik / elfordul"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Telefon: a Kész lépés kártyáján a gomb a felirat alá kerül, nem nyomja össze"
 },
 {
-"id": "d1b00c9f05",
-"at": "2026-12-01T22:46:02+01:00",
-"msg": "Lejátszó tekerősáv: vissza az eredeti működésre"
-},
-{
-"id": "5d62b8ff8c",
-"at": "2026-12-01T21:44:13Z",
+"id": "300046c580",
+"at": "2026-12-01T21:46:14Z",
 "msg": "Változásnapló frissítése"
 }
 ];
