@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "5abd4970d5",
+"at": "2026-12-02T07:43:32+01:00",
+"msg": "Projekt-lakat: saját ikon, a felnyitott lakat szára jobban kinyílik / elfordul"
+},
+{
 "id": "1484a353d9",
 "at": "2026-12-02T07:42:20+01:00",
 "msg": "Projekt felnyitása / visszazárása a cím melletti lakattal; az alsó Felnyitás / Visszazárás gombok kivéve"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Lejátszó tekerősáv: vissza az eredeti működésre"
 },
 {
-"id": "aab20de4a7",
-"at": "2026-12-01T22:44:02+01:00",
-"msg": "Álló videó telefonon még 10%-kal nagyobb"
-},
-{
-"id": "336fe07834",
-"at": "2026-12-01T21:40:05Z",
+"id": "5d62b8ff8c",
+"at": "2026-12-01T21:44:13Z",
 "msg": "Változásnapló frissítése"
 }
 ];
