@@ -2,6 +2,26 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b205546d54",
+"at": "2026-12-02T20:15:38+01:00",
+"msg": "pCloud tárhely: a „Figyelmeztetés 90%-nál” felirat kivéve; a 90%-os figyelmeztetés a termelési vezetőnek és az ügyvezetőnek megy"
+},
+{
+"id": "1d7c286f4b",
+"at": "2026-12-02T19:14:59Z",
+"msg": "Háttérkód telepítési állapota: HIBA"
+},
+{
+"id": "17409e3e10",
+"at": "2026-12-02T19:06:29Z",
+"msg": "Háttérkód telepítési állapota: rendben"
+},
+{
+"id": "59e75dd67b",
+"at": "2026-12-02T20:05:50+01:00",
+"msg": "pCloud-feltöltő: kézi link mellett „Mégse – vissza a feltöltéshez”"
+},
+{
 "id": "55d51738f8",
 "at": "2026-12-02T20:05:34+01:00",
 "msg": "Belső ellenőrzés alatt a vágó hozzászólhat / válaszolhat és cserélheti a linket (az ellenőrző látja a beszélgetésben); pCloud-feltöltő: alsó magyarázó sor törölve"
@@ -122,28 +142,8 @@ const ITEMS = [
 "msg": "Lakat-jelvény: a feloldott lakat zöld (a cím mellett és a szakaszfejléceken is)"
 },
 {
-"id": "059e7b6b89",
-"at": "2026-12-02T07:07:23Z",
-"msg": "Projekt-lakat: a szakaszfejlécek lakat-jelvénye, nagyobb méretben, oldalra forduló kengyellel"
-},
-{
-"id": "e96486f4ee",
-"at": "2026-12-02T07:04:38Z",
-"msg": "Lakat: nyitott állapotban magasabb kengyel, nem vágódik le"
-},
-{
-"id": "eabc38a5c6",
-"at": "2026-12-02T07:03:46Z",
-"msg": "Szolgáltatások: projekt megnyitásakor csak a kiválasztottat tartalmazó kártya nyílik le"
-},
-{
-"id": "d598524bc0",
-"at": "2026-12-02T07:02:29Z",
-"msg": "Lakat: vissza az eredeti 🔒 ikon, nyitáskor a kengyel kiemelkedik és oldalra (térben) elfordul"
-},
-{
-"id": "f427e72fba",
-"at": "2026-12-02T06:55:41Z",
+"id": "ca209e3662",
+"at": "2026-12-02T07:07:34Z",
 "msg": "Változásnapló frissítése"
 }
 ];
