@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ea96d9b58e",
+"at": "2026-12-02T06:50:38Z",
+"msg": "Projektfejléc: a gombok egy ⚙️ „Projekt beállításai” menübe kerültek, a „Mentve” gomb eltűnt"
+},
+{
 "id": "70619188a6",
 "at": "2026-12-02T07:45:19+01:00",
 "msg": "Projekt-lakat: vissza az eredeti ikon; felnyitáskor kinyíló, kibillenő animáció"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Saját lejátszó kivéve: újra a böngésző alap lejátszója"
 },
 {
-"id": "ca0969a2fc",
-"at": "2026-12-01T22:47:26+01:00",
-"msg": "Telefon: a Kész lépés kártyáján a gomb a felirat alá kerül, nem nyomja össze"
-},
-{
-"id": "300046c580",
-"at": "2026-12-01T21:46:14Z",
+"id": "b62ac3f306",
+"at": "2026-12-01T21:47:35Z",
 "msg": "Változásnapló frissítése"
 }
 ];
