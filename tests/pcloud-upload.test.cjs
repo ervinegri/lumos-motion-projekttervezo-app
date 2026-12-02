@@ -68,7 +68,7 @@ const st = A.pcloudAuthDone_(admin, { state: au.state, code: 'CODE1', hostname: 
 assert.equal(st.on, true); assert.equal(st.eu, true); assert.equal(st.email, 'info@example.com');
 assert.ok(!JSON.stringify(st).includes('TOK') && !JSON.stringify(st).includes('SECRET123'), 'a státuszban nincs titok');
 assert.throws(() => A.pcloudAuthDone_(admin, { state: au.state, code: 'CODE1', hostname: 'eapi.pcloud.com' }), /lejárt/);   // a state egyszer használható
-assert.equal(A.pcloudOn_(), true);
+assert.equal(A.pcloudOn_(), false, 'a feltöltő alkalmazás nélkül a vágóknak nem jelenik meg a feltöltő');
 
 // a feltöltő alkalmazás nélkül nem indul feltöltés (a pCloud a feltöltőlinket OAuth-tal nem engedi)
 assert.throws(() => A.pcloudUpStart_(nora, { projectId: 'p1', id: 'v1', name: 'a.mp4', size: 10 }), /feltöltő alkalmazás/);
@@ -76,7 +76,7 @@ assert.throws(() => A.pcloudSet_(admin, { upCid: 'CID42', upSecret: 'USECRET9' }
 A.pcloudSet_(admin, { upCid: 'UCID7', upSecret: 'USECRET9' });
 const au2 = A.pcloudAuthUrl_(admin, { kind: 'up' }); assert.match(au2.url, /client_id=UCID7&/);
 const st2 = A.pcloudAuthDone_(admin, { state: au2.state, code: 'CODE2', hostname: 'eapi.pcloud.com' });
-assert.equal(st2.upOn, true); assert.equal(st2.on, true); assert.ok(!JSON.stringify(st2).includes('UPT') && !JSON.stringify(st2).includes('USECRET9'), 'a státuszban nincs titok');
+assert.equal(st2.upOn, true); assert.equal(A.pcloudOn_(), true, 'mindkét kapcsolattal bekapcsol'); assert.equal(st2.on, true); assert.ok(!JSON.stringify(st2).includes('UPT') && !JSON.stringify(st2).includes('USECRET9'), 'a státuszban nincs titok');
 
 // jogosultság: az operatőr nem, a vágó igen; csak videófájl
 assert.throws(() => A.pcloudUpStart_(op, { projectId: 'p1', id: 'v1', name: 'a.mp4', size: 10 }), /FORBIDDEN/);

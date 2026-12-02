@@ -22,8 +22,9 @@ function pcJson_(k) { try { return JSON.parse(PropertiesService.getScriptPropert
 function pcTok_() { const t = pcJson_(PC_TOK_PROP); return t && t.tok && PC_HOSTS_.indexOf(t.host) >= 0 ? t : null; }
 /* be van-e kapcsolva (a gyors úton – Vercel – a titkot nem látjuk, csak azt, hogy be van-e állítva) */
 function pcloudOn_() {
-  try { if (typeof __has === 'function') return !!__has(PC_TOK_PROP); } catch (e) { }
-  try { return !!pcTok_(); } catch (e) { return false; }
+  /* a vágóknak csak akkor jelenik meg a feltöltő, ha a feltöltő alkalmazás is össze van kapcsolva (különben nem működne – 2026-12-02) */
+  try { if (typeof __has === 'function') return !!(__has(PC_TOK_PROP) && __has(PC_UPTOK_PROP)); } catch (e) { }
+  try { return !!(pcTok_() && pcUpTok_()); } catch (e) { return false; }
 }
 function pcRoot_() { return pcPath_(PropertiesService.getScriptProperties().getProperty(PC_ROOT_PROP) || '/Projektek'); }
 function pcPath_(p) { return '/' + String(p || '').split('/').map(s => s.trim()).filter(Boolean).join('/'); }

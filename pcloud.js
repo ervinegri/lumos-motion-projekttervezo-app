@@ -16,14 +16,14 @@
 async function pcCbFinish(){let r=null;try{r=JSON.parse(localStorage.getItem('lpm_pc_cb')||'null');}catch(e){}if(!r||!isAdmin())return;
   try{localStorage.removeItem('lpm_pc_cb');}catch(e){}if(Date.now()-r.at>30*60*1000)return;
   if(r.err||!r.code){toast('A pCloud-jóváhagyás megszakadt'+(r.err?' ('+r.err+')':'')+' – próbáld újra az „Összekapcsolás” gombbal.',true);return;}
-  try{S.pcloud=await call('pcloudAuthDone',{state:r.state,code:r.code,hostname:r.hostname});S.pcloudOn=!!S.pcloud.on;render(true);toast(S.pcloud.upOn?'✓ pCloud összekapcsolva – a vágók mostantól közvetlenül feltölthetnek':'✓ pCloud összekapcsolva'+(S.pcloud.email?' ('+S.pcloud.email+')':'')+' – most jön a 2. lépés: a feltöltő alkalmazás');}
+  try{S.pcloud=await call('pcloudAuthDone',{state:r.state,code:r.code,hostname:r.hostname});S.pcloudOn=!!(S.pcloud.on&&S.pcloud.upOn);render(true);toast(S.pcloud.upOn?'✓ pCloud összekapcsolva – a vágók mostantól közvetlenül feltölthetnek':'✓ pCloud összekapcsolva'+(S.pcloud.email?' ('+S.pcloud.email+')':'')+' – most jön a 2. lépés: a feltöltő alkalmazás');}
   catch(e){handleErr(e);}}
 addEventListener('storage',e=>{if(e.key==='lpm_pc_cb'&&e.newValue)pcCbFinish();});
 
 /* ---- Beállítások → pCloud (csak ügyvezető) ---- */
 const pcGB=b=>(Number(b||0)/1073741824).toLocaleString('hu-HU',{maximumFractionDigits:1})+' GB';
 function pcloudPanel(){if(!isAdmin()||!S.pcloud)return '';const g=S.pcloud;
-  if(g.on&&!S._pcQ){S._pcQ=1;setTimeout(async()=>{try{const r=await call('pcloudStatus');if(r){S.pcloud=r;S.pcloudOn=!!r.on;render(true);}}catch(e){}},50);}   /* friss tárhely-adat megnyitáskor (egyszer) */
+  if(g.on&&!S._pcQ){S._pcQ=1;setTimeout(async()=>{try{const r=await call('pcloudStatus');if(r){S.pcloud=r;S.pcloudOn=!!(r.on&&r.upOn);render(true);}}catch(e){}},50);}   /* friss tárhely-adat megnyitáskor (egyszer) */
   const head=`<h3>☁️ pCloud – közvetlen videófeltöltés</h3>`;
   const redir=`<code>${esc(g.redirect||'https://projekttervezo.lumosmotion.hu/')}</code>`;
   let hint,body;
@@ -57,7 +57,7 @@ function pcQuotaBox(g){if(!g.quota)return '<p class="hint pc-q-none">A tárhely 
     <div class="pc-q-bar" role="meter" aria-valuemin="0" aria-valuemax="${Math.round(tot)}" aria-valuenow="${Math.round(used)}" aria-label="Foglalt tárhely"><i style="width:${Math.min(100,pct).toFixed(2)}%"></i><b class="pc-q-mark" style="left:${PC_WARN_PCT}%" data-tip="Figyelmeztetési határ: ${PC_WARN_PCT}%"></b></div>
     <div class="pc-q-leg"><span><i class="u"></i>Foglalt: ${tb(used)}</span><span><i class="f"></i>Szabad: ${tb(free)}</span></div>
     ${lvl==='bad'?`<p class="pc-q-msg">⚠️ A tárhely ${PC_WARN_PCT}%-a foglalt – már csak ${tb(free)} szabad. Érdemes régi projekteket archiválni vagy bővíteni a tárhelyet.</p>`:lvl==='warn'?`<p class="pc-q-msg">Közelít a ${PC_WARN_PCT}%-os határhoz – még ${tb(left)} van addig.</p>`:`<p class="pc-q-note">A ${PC_WARN_PCT}%-os határig még ${tb(left)} van. Ha eléri, a termelési vezető és az ügyvezető e-mailt kap.</p>`}</div>`;}
-async function pcSet(arg,b,ok){if(b)b.disabled=true;try{S.pcloud=await call('pcloudSet',arg);S.pcloudOn=!!S.pcloud.on;render(true);if(ok)toast(ok);}catch(e){handleErr(e);}finally{if(b)b.disabled=false;}}
+async function pcSet(arg,b,ok){if(b)b.disabled=true;try{S.pcloud=await call('pcloudSet',arg);S.pcloudOn=!!(S.pcloud.on&&S.pcloud.upOn);render(true);if(ok)toast(ok);}catch(e){handleErr(e);}finally{if(b)b.disabled=false;}}
 ACT['pc-app-save']=b=>{const cid=(($('pc-cid')||{}).value||'').trim(),sec=(($('pc-sec')||{}).value||'').trim();if(!cid||!sec){toast('Másold be a Client ID-t és a Client secretet is.',true);return;}pcSet({cid,secret:sec},b,'✓ Mentve – most kattints az „Összekapcsolás” gombra');};
 ACT['pc-app-reset']=()=>{S.pcloud=Object.assign({},S.pcloud,{app:false});render(true);};
 ACT['pc-check']=async b=>{b.disabled=true;try{S.pcloud=await call('pcloudStatus',{full:true});render(true);toast(S.pcloud.ok===false?S.pcloud.err:'✓ A pCloud-kapcsolat működik',S.pcloud.ok===false);}catch(e){handleErr(e);}finally{b.disabled=false;}};
