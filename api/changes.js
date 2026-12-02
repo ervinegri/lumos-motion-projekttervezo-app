@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "2587dcdc64",
+"at": "2026-12-02T07:32:27+01:00",
+"msg": "Automatikus Kész: ismétlődő ellenőrzés (5 percenként és belépéskor) – mentés nélkül is átmegy a teljesen jóváhagyott projekt"
+},
+{
 "id": "23cb7a43de",
 "at": "2026-12-02T07:26:20+01:00",
 "msg": "Minden videó jóváhagyva → a projekt automatikusan Kész projektmentéskor is (nem csak a jóváhagyás pillanatában)"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Videóablak telefonon: kompakt gombsorok (időkód, jelölés, fájl, küldés)"
 },
 {
-"id": "5a53640aa4",
-"at": "2026-12-01T22:35:11+01:00",
-"msg": "Saját lejátszó: a kép koppintása ne váltson kétszer (a vidScrub már kezeli)"
-},
-{
-"id": "66a5d8bef5",
-"at": "2026-12-01T21:34:16Z",
+"id": "eacb81408e",
+"at": "2026-12-01T21:35:21Z",
 "msg": "Változásnapló frissítése"
 }
 ];
