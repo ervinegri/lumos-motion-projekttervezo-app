@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ce1e28764e",
+"at": "2026-12-02T19:46:38+01:00",
+"msg": "pCloud-feltöltő: látványos ejtőmező (felhő-ikon, kiemelt cím, húzáskor animáció)"
+},
+{
 "id": "a2ee16511b",
 "at": "2026-12-02T19:45:46+01:00",
 "msg": "Dupla értesítések ellen: az ismételt átnézésre / ügyfélnek küldés (ugyanaz a link és szöveg 3 percen belül) nem küld újra; a levél-védőháló zárolással, ismétlésnél telefonos értesítés sincs"
@@ -137,9 +142,9 @@ const ITEMS = [
 "msg": "Lakat: felnyitáskor a projekt a Kész lépésen marad, a kengyel jobbra fordul"
 },
 {
-"id": "ea96d9b58e",
-"at": "2026-12-02T06:50:38Z",
-"msg": "Projektfejléc: a gombok egy ⚙️ „Projekt beállításai” menübe kerültek, a „Mentve” gomb eltűnt"
+"id": "2410621226",
+"at": "2026-12-02T06:50:48Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
