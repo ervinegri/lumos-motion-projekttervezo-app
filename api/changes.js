@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "279267c40d",
+"at": "2026-12-02T07:24:35Z",
+"msg": "Utómunka hozzáadása: a Nyersanyag kategóriában a nyersanyag tárolása is (a meglévő „Nyersanyag tárolása 5 évig” szolgáltatás)"
+},
+{
 "id": "6c7c6ac805",
 "at": "2026-12-02T07:22:18Z",
 "msg": "Utómunka kártyák: a Stáb kártyáinak mintájára, üres „Utómunka hozzáadása” kártya (kategória → típus); az utómunka balra, a terepi feladatok jobbra"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "690a165aee",
 "at": "2026-12-01T22:08:50Z",
 "msg": "Nyersanyag-e-mail: hamis „nincs e-mail-címe” jelzés javítása csak vágós projektnél"
-},
-{
-"id": "94d285af87",
-"at": "2026-12-01T22:07:07Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
