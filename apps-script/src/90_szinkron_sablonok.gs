@@ -71,7 +71,6 @@ function salesLog_(rec, action, details) {
 /** IDŐZÍTETT (5 percenként) és kézzel is futtatható: Sales App ↔ Projekttervező szinkron. */
 function salesSync() {
   const P = PropertiesService.getScriptProperties();
-  try { doneSweep_(); } catch (e) { Logger.log('doneSweep: ' + e); }   // minden videó jóváhagyva → Kész (ötpercenként)
   if (P.getProperty('SALES_SYNC_OFF') === '1') return { off: true };
   let S;
   try { salesSchema_(); S = salesRead_(); }
