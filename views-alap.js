@@ -278,6 +278,7 @@ function render(force){if(PTR.down&&Date.now()-PTR.down<600){PTR.pend=1;return;}
   {const dp=S.tab==='projektek'&&S.projectId&&S.draft;const myOpen=()=>{try{const me=boardMe();return !!me&&(S.draft.videos||[]).some(v=>vidOwner(S.draft,v)===me&&v.st!=='jovahagyva');}catch(e){return false;}};   /* a szakembernek még van saját, nem jóváhagyott utómunkája */
     VIEW.classList.toggle('proj-done',!!(dp&&(projClosed(S.draft)||(ro()&&crewPast(S.draft)&&!myOpen()))));}   /* lezárt projekt: minden szürke – a szakembernél csak ha már nincs dolga rajta */
   VIEW.querySelectorAll('textarea.inp').forEach(autoGrow);
+  if(projLocked())lockReadable(VIEW);
   markReq();zebra(VIEW);
   syncHash();
   if(!typing)anchorFix();   /* gépelés közben nem igazítunk görgetést (a mező a helyén marad) – iOS-en a billentyűzet görgetésével ütközne */
@@ -327,6 +328,9 @@ function vidLink(p,cls,label,extra){if(!/^https:\/\//i.test(p.deliveryLink||''))
 function extraLinks(p,cls){const l=(Array.isArray(p.deliveryLinks)?p.deliveryLinks:[]).filter(x=>/^https:\/\//i.test(x));
   return l.map((u,i)=>`<a class="${cls}" href="${esc(u)}" target="_blank" rel="noopener" title="${esc(u)}">${i+2}. link ↗</a>`).join('');}
 const lockSvg=open=>`<svg class="plk${open?' plk-open':''}" viewBox="0 0 24 24" aria-hidden="true"><path class="plk-sh" d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="#6b7684" stroke-width="2.2" stroke-linecap="round"/><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.2" fill="${open?'#7cc79a':'#d9a520'}" stroke="${open?'#2e8b57':'#9a6b00'}" stroke-width="1.4"/></svg>`;   /* a projekt lakatja: ugyanaz a lakat-jelvény, mint a szakaszok fejlécén (sárga = zárva, kék = nyitva), nagyobb méretben; nyitáskor a kengyel kiemelkedik és a jobb szára körül oldalra fordul (Ervin, 2026-12-02) */
+/* lezárt projekt: a szövegmezők csak olvashatók (nem tiltottak), így a szöveg kijelölhető és másolható; a másolás- és QR-gombok is működnek (Ervin, 2026-12-02) */
+function lockReadable(root){root.querySelectorAll('input,textarea').forEach(i=>{if(i.tagName==='INPUT'&&!/^(text|tel|email|url|number|search|)$/.test(i.getAttribute('type')||''))return;if(i.classList.contains('cmb-in')||i.closest('.money-body,#hsBox'))return;
+  if(i.disabled)i.disabled=false;i.readOnly=true;i.classList.add('lk-ro');i.setAttribute('aria-readonly','true');});}
 const DONE_CHECK=' <span class="done-check done-lock" data-tip="Lezárt projekt – csak Felnyitással módosítható" aria-label="Lezárva">🔒</span>';   // lezárt (Kész) projekt: lakat
 /* Figyelmeztetés a listában: a projekt csapata még nincs véglegesítve (vagy véglegesítés óta módosult) */
 function crewFinalWarn(p){if(ro()||!crewFinalOn()||p.status==='atadva'||p.status==='lemondva')return '';const r=pr(p);if(r&&r.end<todayISO())return '';
