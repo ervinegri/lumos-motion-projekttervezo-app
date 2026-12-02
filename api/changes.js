@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "5d8df929fe",
+"at": "2026-12-02T07:14:59Z",
+"msg": "Lakat: a felnyitás/visszazárás üzenetei elmaradnak (a lakat jelzi); felnyitva nem írja ki, hogy lezárva"
+},
+{
 "id": "47c40344bc",
 "at": "2026-12-02T07:10:14Z",
 "msg": "Értékelés kérése: projektnél csak a projekt cégének kapcsolattartói jelennek meg címzettnek"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "Belső feladó: a Beállításokban látszik, hogy az info@ postafiókjából megy-e a levél, vagy csak álnévként (és miért); a megbízás hibájának oka mentve"
 },
 {
-"id": "004adbad10",
-"at": "2026-12-01T22:01:35Z",
-"msg": "Ügyvezetői bér: automatikusan kifizetett a következő hónap elsején, nem pipálható"
-},
-{
-"id": "aca875b7db",
-"at": "2026-12-01T22:01:33Z",
+"id": "4fb203c0de",
+"at": "2026-12-01T22:01:48Z",
 "msg": "Változásnapló frissítése"
 }
 ];
