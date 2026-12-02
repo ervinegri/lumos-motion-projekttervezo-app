@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "2ab6c64938",
+"at": "2026-12-02T19:42:48+01:00",
+"msg": "pCloud-feltöltő: a „YouTube vagy más link” választásakor a feltöltő mező eltűnik"
+},
+{
 "id": "2bc8e9a426",
 "at": "2026-12-02T19:41:01+01:00",
 "msg": "pCloud-feltöltő: a kézi link mező rejtve, a feltöltő alján „YouTube vagy más link” gomb hozza elő; új felirat"
@@ -132,9 +137,9 @@ const ITEMS = [
 "msg": "Projektfejléc: a gombok egy ⚙️ „Projekt beállításai” menübe kerültek, a „Mentve” gomb eltűnt"
 },
 {
-"id": "70619188a6",
-"at": "2026-12-02T07:45:19+01:00",
-"msg": "Projekt-lakat: vissza az eredeti ikon; felnyitáskor kinyíló, kibillenő animáció"
+"id": "994cbb28ba",
+"at": "2026-12-02T06:45:31Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
