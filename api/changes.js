@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "21afe79ae5",
+"at": "2026-12-02T21:22:54+01:00",
+"msg": "Projekt ⚙️ a címsor jobb szélén; a vágói visszajelzés sávja a nyersanyag feltöltéséig nem látszik"
+},
+{
 "id": "9c5d7d85d6",
 "at": "2026-12-02T21:15:02+01:00",
 "msg": "Projekt fejléc telefonon: az üres gombsor nem foglal helyet, szorosabb térköz"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "876bd118eb",
 "at": "2026-12-02T07:42:27Z",
 "msg": "Mentés: a saját beosztású (via: self) munkatárs levehető a projektről – a felülettel egyezően; eddig a vágó cseréje a kártyán mentési hibát okozott"
-},
-{
-"id": "da0c319fde",
-"at": "2026-12-02T07:41:13Z",
-"msg": "Utómunka tábla: mentés előtt is a kártyán kiválasztott vágó látszik (nem „Kiosztásra vár”); a Szolgáltatások magyarázó szövege törölve"
 }
 ];
 const allowed = require('./_auth.js');
