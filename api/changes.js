@@ -2,6 +2,26 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "676a830387",
+"at": "2026-12-02T19:30:26+01:00",
+"msg": "Hozzáférések: Termelési vezető (egyes szám)"
+},
+{
+"id": "eeddd8cd96",
+"at": "2026-12-02T19:26:49+01:00",
+"msg": "Dupla levelek ellen: írásnál nincs automatikus újraküldés kapcsolati hiba / időtúllépés után; a levél-védőháló az app saját (mindig új) linkjeit nem veszi figyelembe"
+},
+{
+"id": "b79ce0f075",
+"at": "2026-12-02T19:24:38+01:00",
+"msg": "pCloud: látványos tárhely-kijelző (sáv, 6 TB-os határjelölő), e-mail az ügyvezetőnek 6 TB elérésekor; gyökérmappa-mező kivéve"
+},
+{
+"id": "c6ae4c6d16",
+"at": "2026-12-02T19:22:47+01:00",
+"msg": "pCloud-teszt: az új mappaszerkezet (<év>/<hónapnap>_<projekt>/<videó>)"
+},
+{
 "id": "e8c07ac830",
 "at": "2026-12-02T19:20:16+01:00",
 "msg": "pCloud-feltöltés mappaszerkezete: <gyökér>/<év>/<hónapnap>_<projekt>/<videó>/ (pl. /Projektek/2026/1202_una_terra/short_1/)"
@@ -117,24 +137,9 @@ const ITEMS = [
 "msg": "Projekt felnyitása / visszazárása a cím melletti lakattal; az alsó Felnyitás / Visszazárás gombok kivéve"
 },
 {
-"id": "daaa968ff2",
-"at": "2026-12-02T07:41:49+01:00",
-"msg": "Értékelés kérése: a címzettnél lenyíló lista a céghez kötött személyekkel (ügyfélkártya, képviselő, a cég többi projektjének kapcsolattartói)"
-},
-{
-"id": "dd6ea4bea1",
-"at": "2026-12-02T07:40:27+01:00",
-"msg": "Felnyitott (Kész) projektnél újra látszik a ⚙️ az Utómunka táblán"
-},
-{
-"id": "2a270433e0",
-"at": "2026-12-02T07:37:19+01:00",
-"msg": "Időzített ellenőrzés kivéve: a projekt a videók jóváhagyásakor lép Kész-be"
-},
-{
-"id": "2587dcdc64",
-"at": "2026-12-02T07:32:27+01:00",
-"msg": "Automatikus Kész: ismétlődő ellenőrzés (5 percenként és belépéskor) – mentés nélkül is átmegy a teljesen jóváhagyott projekt"
+"id": "0ab5633c54",
+"at": "2026-12-02T06:41:59Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
