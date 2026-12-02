@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "9f5beef6c1",
+"at": "2026-12-02T06:55:30Z",
+"msg": "Hozzászólás-értesítő: a 10 perces ritkítás kivéve – minden hozzászólás azonnal, külön levélben megy"
+},
+{
 "id": "a461fa01ea",
 "at": "2026-12-02T06:53:04Z",
 "msg": "Hozzászólás-értesítő: a 10 percen belüli további hozzászólások nem vesznek el, hanem összegyűjtve egy közös levélben mennek ki"
@@ -125,16 +130,6 @@ const ITEMS = [
 "id": "2e5aa51256",
 "at": "2026-12-01T21:54:11Z",
 "msg": "Fizetések: a „bér” cellák is zöldek"
-},
-{
-"id": "c55db251eb",
-"at": "2026-12-01T21:53:48Z",
-"msg": "Naptár: az ügyvezetőnél a Foglalt napok lakat csak a havi nézetben"
-},
-{
-"id": "f13db740e4",
-"at": "2026-12-01T21:51:45Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
