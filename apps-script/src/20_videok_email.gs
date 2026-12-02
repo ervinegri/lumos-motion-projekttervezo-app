@@ -258,15 +258,15 @@ function vidFlowOf_(p) { let o = {}; const raw = p && p.vidFlow; if (raw && type
 const MAIL_RE_ = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /** Projektfelelős(ök) (Ervin, 2026-12-02): a belső jóváhagyásra küldés nekik megy (a vágó nem választ). Az ügyvezető és a termelési vezető állítja. a: {projectId, rv: 'david,ervin' | 'david' | ''} */
 function vidReviewerSet_(u, a) {
-  a = a || {}; if (u.role !== 'admin' && u.role !== 'editor') throw new Error('FORBIDDEN: A projektfelelőst a termelési vezető vagy az ügyvezető állítja.');
-  const pid = str_(a.projectId, 64), ks = str_(a.rv, 60).split(',').map(x => x.trim()).filter(Boolean); if (ks.some(k => !REVIEWERS_[k])) throw new Error('Ismeretlen projektfelelős.');
+  a = a || {}; if (u.role !== 'admin' && u.role !== 'editor') throw new Error('FORBIDDEN: Az utómunka-felelőst a termelési vezető vagy az ügyvezető állítja.');
+  const pid = str_(a.projectId, 64), ks = str_(a.rv, 60).split(',').map(x => x.trim()).filter(Boolean); if (ks.some(k => !REVIEWERS_[k])) throw new Error('Ismeretlen utómunka-felelős.');
   const rv = ks.filter((k, i) => ks.indexOf(k) === i).join(',');   // több projektfelelős is lehet: mindenki megkapja
   let p;
   withLock_(() => { const sh = sheetFor_('projects'), row = findRow_(sh, pid); if (!row) throw new Error('A projekt nem található.');
     p = readRow_('projects', sh, row); let o = {}; try { o = typeof p.vidFlow === 'object' && p.vidFlow ? p.vidFlow : JSON.parse(String(p.vidFlow || '') || '{}') || {}; } catch (e) { o = {}; }
     if (rv) o.rv = rv; else delete o.rv; p.vidFlow = Object.keys(o).length ? JSON.stringify(o) : '';
     p.updatedAt = now_(); p.updatedBy = u.name; putRow_('projects', sh, p, row); dataBump_(); dbFlush_(); });
-  logEvent_(u, 'Projektfelelős', p.name, rv ? rv.split(',').map(k => (SIG_DEFAULTS_[REVIEWERS_[k]] || {}).name || k).join(', ') : 'nincs');
+  logEvent_(u, 'Utómunka-felelős', p.name, rv ? rv.split(',').map(k => (SIG_DEFAULTS_[REVIEWERS_[k]] || {}).name || k).join(', ') : 'nincs');
   return { project: projectView_(fullProject_(p), u) };
 }
 /* a belső ellenőrzés címzettje: a projektfelelős, ha be van állítva; különben akit a vágó kiválasztott */

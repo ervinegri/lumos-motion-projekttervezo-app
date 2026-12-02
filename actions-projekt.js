@@ -9,7 +9,7 @@ function openProject(id){if(isSales())return;   // az értékesítő nem nyithat
   if(!S.projectId){S._fromTab=S.tab!=='projektek'?S.tab:'';S._fromY=scrollY;}   /* a Vissza oda visz, ahonnan jöttél (pl. Naptár / idővonal) */
   S.tab='projektek';S.projectId=id;S.draft=prepDraft(p);S.draftBase=clone(S.draft);S.dirty=false;histReset();S.addCrew={person:'',role:''};S.addEq={item:'',qty:1};
   {const d=S.draft,ids=[...crewIds(d)];if(!ro()&&canSeeFees()&&!projLocked()&&(d.fees||[]).some(f=>f.crewId&&!ids.includes(f.crewId))){syncFeesWithCrew(d);S.dirty=true;setTimeout(()=>{if(S.dirty&&S.draft===d)saveDraft();},0);}}   /* korábban lecserélt szakember árva díjsora: eltávolítjuk és mentjük */
-  closeModal();render(true);scrollTo(0,0);
+  closeModal();render(true);scrollTo(0,0);setTimeout(()=>{try{if(typeof rvAskMaybe==='function')rvAskMaybe(id);}catch(e){}},700);   /* utómunkánál: ha nincs utómunka-felelős, egyszer rákérdez */
 }
 /* Visszavonás / mégis (Ctrl/⌘+Z, Ctrl/⌘+Shift+Z vagy Ctrl+Y): a projekt vázlatáról pillanatképeket tartunk. */
 /* ===== Művelet-előzmény a projekten kívül (Ctrl+Z / Ctrl+Shift+Z, ↶ ↷ gombok): bevétel/kiadás/tagi kölcsön, ügyfél, munkatárs, eszköz ===== */

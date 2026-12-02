@@ -166,12 +166,32 @@ function reviewBatchModal(items){{const A=items.filter(x=>vfOf(projById(x.pid)).
       closeModal();bdRefresh();toast(r.mail?'📧 '+r.n+' videó elküldve átnézésre (egy levélben)':r.n+' videó belső ellenőrzésre jelölve (e-mail most nem ment ki)');}
     catch(e){handleErr(e);if(btn){btn.disabled=false;btn.textContent='📧 Küldés átnézésre';}}}});}
 /* ellenőrző nincs kiválasztva: a választó kiemelve, alatta a teendő (nem csak egy elillanó üzenet) */
-/* projektfelelős (Ervin, 2026-12-02): ha a projekten be van állítva, az átnézésre küldés neki megy – a vágónak nem kell választania */
+/* utómunka-felelős (Ervin, 2026-12-02; korábban „projektfelelős”): ha a projekten be van állítva, az átnézésre küldés neki megy – a vágónak nem kell választania */
 const RV_NAMES={david:'Dávid',ervin:'Ervin'};
 function rvPickHtml(pids){const rs=[...new Set(pids.map(id=>vfOf(projById(id)).rv||''))];const rv=rs.length===1?rs[0]:'';
   const ks=rv.split(',').filter(k=>RV_NAMES[k]);
-  if(ks.length)return `<div class="field full rv-owner"><label>Átnézésre megy</label><p class="hint" style="margin:0">👤 <b>${ks.map(k=>esc(RV_NAMES[k])).join('</b> és <b>')}</b> kapja meg – ${ks.length>1?'ők a projekt felelősei':'ő a projekt felelőse'}.</p>${ks.map(k=>`<input type="hidden" name="to" value="${esc(k)}">`).join('')}</div>`;
+  if(ks.length)return `<div class="field full rv-owner"><label>Átnézésre megy</label><p class="hint" style="margin:0">👤 <b>${ks.map(k=>esc(RV_NAMES[k])).join('</b> és <b>')}</b> kapja meg – ${ks.length>1?'ők az utómunka-felelősök':'ő az utómunka-felelős'}.</p>${ks.map(k=>`<input type="hidden" name="to" value="${esc(k)}">`).join('')}</div>`;
   return '<div class="field full"><label>Ki nézze át? <span class="muted">(több is választható – mindenki e-mailt kap)</span></label><div class="rv-pick"><label><input type="checkbox" name="to" value="david"> <span>Dávid</span></label><label><input type="checkbox" name="to" value="ervin"> <span>Ervin</span></label></div></div>';}
+/* az utómunka-felelős és a jóváhagyás bekérése (Ervin, 2026-12-02): 1) az új projekt ablakában, 2) tartalékként, ha egy utómunkában lévő projektnél még nincs felelős */
+const RV_EMAILS={david:'david.zajacz@lumosmotion.com',ervin:'ervin.egri@lumosmotion.com'};
+const rvMine=()=>{const em=String((S.me&&S.me.email)||'').toLowerCase();return Object.keys(RV_EMAILS).find(k=>RV_EMAILS[k]===em)||'';};
+const rvMgr=()=>!ro()&&(isAdmin()||(S.me&&S.me.role==='editor'));
+function npPostFields(){if(!rvMgr())return '';const me=rvMine();
+  return `<div class="field full np-post"><label>Utómunka-felelős <span class="muted">(neki megy a belső jóváhagyás – ha lesz utómunka)</span></label><div class="rv-pick">${Object.keys(RV_NAMES).map(k=>`<label><input type="checkbox" name="npRv" value="${k}"${k===me?' checked':''}> <span>${esc(RV_NAMES[k])}</span></label>`).join('')}</div>
+    <label style="margin-top:8px">Jóváhagyás</label><div class="rv-pick"><label><input type="checkbox" name="npNeedInt" value="1" checked> <span>Belső jóváhagyás</span></label><label><input type="checkbox" name="npNeedCli" value="1" checked> <span>Ügyfél-jóváhagyás</span></label></div></div>`;}
+async function npPostApply(pid,fd,contactEmail){if(!rvMgr()||!fd)return;
+  const rv=fd.getAll('npRv').join(','),ni=!fd.get('npNeedInt'),nc=!fd.get('npNeedCli');
+  try{if(rv){const r=await call('vidReviewerSet',{projectId:pid,rv});vfApply(r);}
+    if(ni||nc){const to=String(contactEmail||'').trim();if(!to){toast('A jóváhagyás nélküli átadáshoz add meg az ügyfél e-mail-címét a videótábla ⚙️ menüjében.',true);}else{const r2=await call('vidFlowSet',{projectId:pid,ni,nc,to});vfApply(r2);}}
+    if(S.projectId===pid)render(true);}catch(e){handleErr(e);}}
+const RV_ASKED=new Set();
+function rvAskMaybe(pid){const p=projById(pid);if(!p||!rvMgr()||RV_ASKED.has(pid)||$('mform'))return;const F=vfOf(p);
+  if(F.rv||F.ni||!['utomunka','leadva','jovahagyas'].includes(String(p.status||''))||!(p.videos||[]).some(v=>['vagasra','vagas','ellen','modositas'].includes(v.st)))return;
+  RV_ASKED.add(pid);const me=rvMine();
+  openModal('👤 Ki az utómunka-felelős?',`<p class="hint" style="margin:0 0 10px"><b>${esc(p.name||'')}</b> utómunkában van, de még nincs kijelölve, kinek menjen a belső jóváhagyás. Ha kijelölöd, a vágónak nem kell választania.</p>
+    <div class="field full"><div class="rv-pick">${Object.keys(RV_NAMES).map(k=>`<label><input type="checkbox" name="rv" value="${k}"${k===me?' checked':''}> <span>${esc(RV_NAMES[k])}</span></label>`).join('')}</div></div>`,
+    {submitLabel:'Mentés',cancelLabel:'Később',noDraft:true,submit:async fd=>{const rv=fd.getAll('rv').join(',');if(!rv){toast('Válassz legalább egy felelőst – vagy kattints a „Később” gombra.',true);return;}
+      try{const r=await call('vidReviewerSet',{projectId:pid,rv});vfApply(r);closeModal();render(true);toast('👤 Utómunka-felelős: '+rv.split(',').map(k=>RV_NAMES[k]).join(' és '));}catch(e){handleErr(e);}}});}
 function rvNeedPick(){const pk=document.querySelector('#mform .rv-pick');if(!pk){toast('Válaszd ki, ki nézze át.',true);return;}pk.classList.remove('rv-bad');void pk.offsetWidth;pk.classList.add('rv-bad');
   if(!pk.nextElementSibling||!pk.nextElementSibling.classList.contains('rv-err'))pk.insertAdjacentHTML('afterend','<p class="rv-err">Válaszd ki, ki nézze át – legalább egy kell.</p>');pk.scrollIntoView({block:'nearest',behavior:'smooth'});}
 document.addEventListener('change',e=>{const t=e.target;if(!t||t.name!=='to'||!t.closest('#mform .rv-pick'))return;const pk=t.closest('.rv-pick');pk.classList.remove('rv-bad');const er=pk.nextElementSibling;if(er&&er.classList.contains('rv-err'))er.remove();});
@@ -199,13 +219,13 @@ function vfGearClose(){const m=document.getElementById('vfGearMenu');if(m)m.remo
 ACT['vf-gear']=b=>{const was=document.getElementById('vfGearMenu');vfGearClose();if(was&&was.dataset.pid===b.dataset.pid)return;const p=projById(b.dataset.pid);if(!p)return;const F=vfOf(p);
   const it=(act,lbl,o={})=>`<button type="button" class="cg-it" data-vg="${act}"${o.tip?` data-tip="${esc(o.tip)}"`:''}>${lbl}</button>`,ck=(act,lbl,on,tip)=>`<label class="cg-it vf-ck" data-tip="${esc(tip)}"><input type="checkbox" data-vgc="${act}"${on?' checked':''}> ${lbl}</label>`;
   const m=document.createElement('div');m.id='vfGearMenu';m.className='cg-menu';m.dataset.pid=p.id;
-  m.innerHTML=ck('ni','Belső jóváhagyás nélkül',F.ni,'Eltűnik a Belső ellenőrzés oszlop: a vágó kész videója rögtön az ügyfélhez megy')+ck('nc','Ügyfél-jóváhagyás nélkül',F.nc,'Eltűnik a Jóváhagyásra vár oszlop: az ügyfél véglegesként kapja meg, a videó jóváhagyott lesz')+(F.ni||F.nc?'<hr>'+it('to','Címzett: '+esc(F.to||'–')+' · módosítás'):'')+(F.ni?'':'<hr><div class="vf-own-h">Projektfelelős <span class="muted">(neki megy a belső jóváhagyás)</span></div>'+Object.keys(RV_NAMES).map(k=>ck('vr_'+k,esc(RV_NAMES[k]),F.rv.split(',').includes(k),'Átnézésre küldéskor '+RV_NAMES[k]+' e-mailt kap')).join(''));
+  m.innerHTML=ck('ni','Belső jóváhagyás nélkül',F.ni,'Eltűnik a Belső ellenőrzés oszlop: a vágó kész videója rögtön az ügyfélhez megy')+ck('nc','Ügyfél-jóváhagyás nélkül',F.nc,'Eltűnik a Jóváhagyásra vár oszlop: az ügyfél véglegesként kapja meg, a videó jóváhagyott lesz')+(F.ni||F.nc?'<hr>'+it('to','Címzett: '+esc(F.to||'–')+' · módosítás'):'')+(F.ni?'':'<hr><div class="vf-own-h">Utómunka-felelős <span class="muted">(neki megy a belső jóváhagyás)</span></div>'+Object.keys(RV_NAMES).map(k=>ck('vr_'+k,esc(RV_NAMES[k]),F.rv.split(',').includes(k),'Átnézésre küldéskor '+RV_NAMES[k]+' e-mailt kap')).join(''));
   document.body.appendChild(m);const r=b.getBoundingClientRect();m.style.top=(window.scrollY+r.bottom+4)+'px';m.style.left=Math.max(8,window.scrollX+r.right-m.offsetWidth)+'px';
   m.addEventListener('click',e=>{const r=e.target.closest('[data-vr]');if(r){e.stopPropagation();vfGearClose();vrSave(p.id,r.dataset.vr);return;}const x=e.target.closest('[data-vg]');if(!x)return;e.stopPropagation();vfGearClose();vfToModal(p.id);});
   m.addEventListener('change',e=>{const x=e.target.closest('[data-vgc]');if(!x)return;if(/^vr_/.test(x.dataset.vgc)){const ks=[...m.querySelectorAll('[data-vgc^="vr_"]')].filter(c=>c.checked).map(c=>c.dataset.vgc.slice(3));vrSave(p.id,ks.join(','));return;}vfGearClose();vfToggle(p.id,x.dataset.vgc);});};
 document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('summary [data-action="vf-gear"]');if(g)e.preventDefault();},true);   /* a ⚙️ a szakasz címsorában: ne nyissa / csukja a szakaszt */
 document.addEventListener('click',e=>{if(e.target.closest&&!e.target.closest('#vfGearMenu')&&!e.target.closest('[data-action="vf-gear"]'))vfGearClose();},true);
-async function vrSave(pid,rv){try{const r=await call('vidReviewerSet',{projectId:pid,rv});vfApply(r);bdRefresh();toast(rv?'👤 Projektfelelős: '+rv.split(',').map(k=>RV_NAMES[k]).join(' és ')+' – az átnézésre küldés '+(rv.includes(',')?'nekik':'neki')+' megy':'Nincs projektfelelős – a vágó választja ki, ki nézze át');}catch(e){handleErr(e);}}
+async function vrSave(pid,rv){try{const r=await call('vidReviewerSet',{projectId:pid,rv});vfApply(r);bdRefresh();toast(rv?'👤 Utómunka-felelős: '+rv.split(',').map(k=>RV_NAMES[k]).join(' és ')+' – az átnézésre küldés '+(rv.includes(',')?'nekik':'neki')+' megy':'Nincs utómunka-felelős – a vágó választja ki, ki nézze át');}catch(e){handleErr(e);}}
 function vfToggle(pid,k){const p=projById(pid);if(!p)return;const F=vfOf(p),nx={ni:F.ni,nc:F.nc};nx[k]=!nx[k];
   let to=F.to;if((nx.ni||nx.nc)&&!to){const c0=clientContacts(p)[0];if(c0)to=c0.email;else{vfToModal(p.id,nx);return;}}   /* a címzett magától a projekt kapcsolattartója (Ervin, 2026-12-01: ne kérdezzen); csak ha nincs elmentett cím, akkor kérdezünk */
   vfSave(p.id,nx,to);}
