@@ -4872,3 +4872,4 @@ html body .sz-send .sz-opt:has(input:checked){border-color:#2f7de1;background:#f
 html body .sz-send .sz-via{margin:2px 0 0 22px;padding-left:12px;border-left:2px solid var(--line,#dde3ea)}
 html body .sz-send .sz-via-h{display:block;font-size:12px;font-weight:600;color:var(--fg-2,#5b6876);margin:4px 0 6px}
 html body .sz-send .sz-via-n{display:block;margin:-2px 0 0}
+html body .fin-box[hidden]{display:none!important}
