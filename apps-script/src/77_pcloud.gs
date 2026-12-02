@@ -50,7 +50,12 @@ function pcApi_(method, params, tk) {
   }
   if (!j || j.result !== 0) {
     const n = j ? j.result : -1, msg = String((j && j.error) || 'ismeretlen hiba');
-    if (n === 1000 || n === 2000 || n === 2094 || n === 2095 || /access_token|log in/i.test(msg)) throw new Error('A pCloud-kapcsolat megszakadt (a hozzáférés lejárt vagy visszavonták) – az ügyvezető a Beállítások → pCloud panelen kapcsolja össze újra.');
+    if (n === 1000 || n === 2000 || n === 2094 || n === 2095 || /access_token|log in/i.test(msg)) {
+      /* ha a hozzáférés amúgy él (a fiókadat lekérhető), nem a kapcsolat szakadt meg, hanem ezt a műveletet nem engedi a pCloud – a pontos okot kiírjuk */
+      let alive = false; if (method !== 'userinfo') { try { const t = UrlFetchApp.fetch('https://' + tk.host + '/userinfo', { method: 'post', payload: { access_token: tk.tok }, muteHttpExceptions: true }); const q = JSON.parse(t.getContentText()); alive = q && q.result === 0; } catch (e) { } }
+      if (alive) throw new Error('A pCloud ezt a műveletet nem engedte (' + method + ' – ' + n + ': ' + msg.slice(0, 160) + '). Valószínűleg a pCloud-alkalmazás jogosultsága kevés – a My Apps oldalon „teljes hozzáférésű” alkalmazás kell.');
+      throw new Error('A pCloud-kapcsolat megszakadt (a hozzáférés lejárt vagy visszavonták) – az ügyvezető a Beállítások → pCloud panelen kapcsolja össze újra. [' + method + ' – ' + n + ': ' + msg.slice(0, 120) + ']');
+    }
     if (n === 2008) throw new Error('A céges pCloud-tárhely megtelt – szólj az ügyvezetőnek.');
     if (n === 4000) throw new Error('A pCloud átmenetileg korlátozza a kéréseket – próbáld újra pár perc múlva.');
     throw new Error('pCloud-hiba (' + n + '): ' + msg.slice(0, 200));
