@@ -254,18 +254,19 @@ function videoClient_(u, a) {
    nc = ügyfél-jóváhagyás nélkül: az ügyfél véglegesként kapja meg (e-mail a linkkel), a videó jóváhagyott lesz, az utolsó után a projekt Kész.
    Mindkettő bekapcsolva: a vágó „kész” jelzésére a végleges videó megy ki. A levél annak a vezetőnek a nevében megy, aki a beállítást mentette (s). */
 function vidFlowOf_(p) { let o = {}; const raw = p && p.vidFlow; if (raw && typeof raw === 'object') o = raw; else { try { o = JSON.parse(String(raw || '') || '{}') || {}; } catch (e) { o = {}; } }
-  return { ni: o.ni === true, nc: o.nc === true, to: String(o.to || ''), s: String(o.s || ''), sn: String(o.sn || ''), at: String(o.at || ''), by: String(o.by || ''), rv: REVIEWERS_[String(o.rv || '')] ? String(o.rv) : '' }; }
+  return { ni: o.ni === true, nc: o.nc === true, to: String(o.to || ''), s: String(o.s || ''), sn: String(o.sn || ''), at: String(o.at || ''), by: String(o.by || ''), rv: String(o.rv || '').split(',').map(x => x.trim()).filter((x, i, l) => REVIEWERS_[x] && l.indexOf(x) === i).join(',') }; }
 const MAIL_RE_ = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-/** Projektfelelős (Ervin, 2026-12-02): a belső jóváhagyásra küldés neki megy (a vágó nem választ). Az ügyvezető és a termelési vezető állítja. a: {projectId, rv: 'david'|'ervin'|''} */
+/** Projektfelelős(ök) (Ervin, 2026-12-02): a belső jóváhagyásra küldés nekik megy (a vágó nem választ). Az ügyvezető és a termelési vezető állítja. a: {projectId, rv: 'david,ervin' | 'david' | ''} */
 function vidReviewerSet_(u, a) {
   a = a || {}; if (u.role !== 'admin' && u.role !== 'editor') throw new Error('FORBIDDEN: A projektfelelőst a termelési vezető vagy az ügyvezető állítja.');
-  const pid = str_(a.projectId, 64), rv = str_(a.rv, 20); if (rv && !REVIEWERS_[rv]) throw new Error('Ismeretlen projektfelelős.');
+  const pid = str_(a.projectId, 64), ks = str_(a.rv, 60).split(',').map(x => x.trim()).filter(Boolean); if (ks.some(k => !REVIEWERS_[k])) throw new Error('Ismeretlen projektfelelős.');
+  const rv = ks.filter((k, i) => ks.indexOf(k) === i).join(',');   // több projektfelelős is lehet: mindenki megkapja
   let p;
   withLock_(() => { const sh = sheetFor_('projects'), row = findRow_(sh, pid); if (!row) throw new Error('A projekt nem található.');
     p = readRow_('projects', sh, row); let o = {}; try { o = typeof p.vidFlow === 'object' && p.vidFlow ? p.vidFlow : JSON.parse(String(p.vidFlow || '') || '{}') || {}; } catch (e) { o = {}; }
     if (rv) o.rv = rv; else delete o.rv; p.vidFlow = Object.keys(o).length ? JSON.stringify(o) : '';
     p.updatedAt = now_(); p.updatedBy = u.name; putRow_('projects', sh, p, row); dataBump_(); dbFlush_(); });
-  logEvent_(u, 'Projektfelelős', p.name, rv ? ((SIG_DEFAULTS_[REVIEWERS_[rv]] || {}).name || rv) : 'nincs');
+  logEvent_(u, 'Projektfelelős', p.name, rv ? rv.split(',').map(k => (SIG_DEFAULTS_[REVIEWERS_[k]] || {}).name || k).join(', ') : 'nincs');
   return { project: projectView_(fullProject_(p), u) };
 }
 /* a belső ellenőrzés címzettje: a projektfelelős, ha be van állítva; különben akit a vágó kiválasztott */

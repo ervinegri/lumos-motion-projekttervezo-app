@@ -429,7 +429,7 @@ const boardMe=()=>ro()?((S.me.viewAs&&S.me.viewAs.crewId)||S.me.crewId):'';
    a Belső ellenőrzésből a Jóváhagyásra vár / Jóváhagyva oszlopba (és onnan tovább) csak az ügyvezető és a termelési vezető. */
 const BD_PRE=['vagasra','vagas','ellen','modositas'];
 /* jóváhagyás nélküli átadás beállítása (ni: belső, nc: ügyfél-jóváhagyás nélkül; to: címzett, sn: akinek a nevében megy) */
-const vfOf=p=>{let o=p&&p.vidFlow;if(typeof o==='string'){try{o=JSON.parse(o||'{}');}catch(e){o={};}}o=o||{};return {ni:o.ni===true,nc:o.nc===true,to:String(o.to||''),sn:String(o.sn||''),rv:/^(david|ervin)$/.test(String(o.rv||''))?String(o.rv):''};};
+const vfOf=p=>{let o=p&&p.vidFlow;if(typeof o==='string'){try{o=JSON.parse(o||'{}');}catch(e){o={};}}o=o||{};return {ni:o.ni===true,nc:o.nc===true,to:String(o.to||''),sn:String(o.sn||''),rv:String(o.rv||'').split(',').map(x=>x.trim()).filter((x,i,l)=>/^(david|ervin)$/.test(x)&&l.indexOf(x)===i).join(',')};};
 function bdAllowed(p,v,to){if(v&&(v.pq==='wait'||v.pq==='sent'))return false;   /* fizetős javítás: az árajánlat elfogadásáig zárolva */if(!p||!v||p.status==='atadva'||p.status==='lemondva'||v.st==='jovahagyva')return false;if(v.st==='vagasra'&&typeof rawWait==='function'&&rawWait(p,v))return false;
   const mgr=!ro()&&(isAdmin()||(S.me&&S.me.role==='editor')),me=ro()?boardMe():String(S.me&&S.me.crewId||''),ow=vidOwner(p,v),mine=!ow||(!!me&&ow===me);
   if(['vagasra','vagas','modositas'].includes(v.st)&&to==='leadva'&&mgr&&!!me&&ow===me)return true;   /* a saját utómunkáját az ügyvezető / termelési vezető belső ellenőrzés nélkül, egyenesen az ügyfélnek adhatja */
