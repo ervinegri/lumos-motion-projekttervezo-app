@@ -646,6 +646,14 @@ function crewHandover(cid){const d=S.draft;if(!d)return;const c=crewById(cid),id
       const ch={crew,equipment,editTasks:et};if(d.lead===cid)ch.lead=to;setDraft(ch);toast('Átadva '+((crewById(to)||{}).name||'')+' részére – mentés után küldd ki neki a meghívót');};
       closeModal();acceptedPosGate_(cid,rolesOfCrew_(d,cid),go);}});}   /* elfogadott meghívásnál: ugyanaz, mint a levételnél – megerősítés, értesítő e-mail, 7 napon belül lemondási díj (Ervin, 2026-11-30) */
 document.addEventListener('click',e=>{if(e.target.closest&&!e.target.closest('#crewGearMenu')&&!e.target.closest('[data-action="crew-gear"]'))crewGearClose();},true);
+/* Projektfejléc ⚙️ „Projekt beállításai” menü: a fejlécben renderelt <template> elemei (névmódosítás, projektmappa, részletek, naptár, lemondás, törlés) a body-ba kerülnek, így a mobilon görgethető gombsor nem vágja le. Az elemek a megszokott data-action akciókat hívják. */
+function projGearClose(){const m=document.getElementById('projGearMenu');if(m)m.remove();document.querySelectorAll('.proj-gear[aria-expanded]').forEach(x=>x.removeAttribute('aria-expanded'));}
+ACT['proj-gear']=b=>{const was=document.getElementById('projGearMenu');projGearClose();if(was)return;const t=b.parentNode&&b.parentNode.querySelector('template.pg-tpl');if(!t)return;
+  const m=document.createElement('div');m.id='projGearMenu';m.className='cg-menu pg-menu';m.setAttribute('role','menu');m.innerHTML='<div class="cg-h">Projekt beállításai</div>'+t.innerHTML;document.body.appendChild(m);b.setAttribute('aria-expanded','true');
+  const r=b.getBoundingClientRect();m.style.top=(window.scrollY+r.bottom+4)+'px';m.style.left=Math.max(8,window.scrollX+r.right-m.offsetWidth)+'px';
+  m.addEventListener('click',e=>{if(e.target.closest('.cg-it'))setTimeout(projGearClose,0);});};   /* előbb lefut az elem saját akciója, utána csukódik */
+document.addEventListener('click',e=>{if(e.target.closest&&!e.target.closest('#projGearMenu')&&!e.target.closest('[data-action="proj-gear"]'))projGearClose();},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('projGearMenu'))projGearClose();});
 
 /* lezárt (véglegesített) eszközlista: szerepkör / ember levétele csak feloldás után */
 function eqLockGuard_(d){if(!ro()&&eqFinalState(d)==='ok'&&!(S.eqEdit||{})[d.id]){toast('Az eszközök véglegesítve – a módosításhoz előbb oldd fel (🔓 Feloldás a Stáb és eszközök alján).',true);return true;}return false;}
