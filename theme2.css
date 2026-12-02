@@ -4839,3 +4839,6 @@ html body .pc-link-back{display:inline-block;margin:6px 0 0 2px;font-size:13px}
 html body .pc-up-box{border:1px dashed #c9d2da;border-radius:12px;padding:10px 14px;margin:0 0 12px}html body .pc-up-box .hint{margin:0 0 8px}html body .pc-up-ok{margin:0 0 12px;color:#1d6b3a}
 
 html body #vfGearMenu .vf-own-h{font-size:12px;font-weight:600;padding:4px 10px 2px;color:#4b5563}html body #vfGearMenu .vf-own.on{font-weight:700}
+
+/* projekt-fogaskerék a címsorban (Ervin, 2026-12-02) */
+html body .dtitle h2 .proj-gear{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-left:6px;padding:2px 6px;min-height:0;height:auto;font-size:18px;line-height:1;background:none!important;border:0!important;box-shadow:none!important;cursor:pointer;opacity:.75}html body .dtitle h2 .proj-gear:hover{opacity:1}
