@@ -1,7 +1,7 @@
 /* ===================== pCLOUD: KÖZVETLEN VIDEÓFELTÖLTÉS AZ APPBÓL (2026-12-01) =====================
    A vágó az Átnézésre küldés / linkcsere ablakba húzza a videót; a fájl a böngészőből EGYENESEN a céges pCloudra megy
    (nem az Apps Scripten / Vercelen át – így a több GB-os fájl is átmegy), a céges hozzáférés pedig végig itt, a háttérben marad.
-   1) pcloudUpStart: a projekt pCloud-mappája (<gyökér>/<év>/<projekt neve>, ha nincs, létrehozza) + egyszer használható feltöltőlink
+   1) pcloudUpStart: a videó pCloud-mappája (<gyökér>/<év>/<hónapnap>_<projekt>/<videó>/, pl. /Projektek/2026/1202_una_terra/short_1/ – ha nincs, létrehozza) + egyszer használható feltöltőlink
       (createuploadlink: 1 fájl, a fájl méretére korlátozva, 24 óráig él; vele csak feltölteni lehet, olvasni / törölni nem).
    2) a böngésző az uploadtolink végpontra küldi a fájlt (hitelesítés nélkül, csak a link kódjával; nopartial: félbeszakadt fájl nem marad).
    3) pcloudUpDone: megkeresi a feltöltött fájlt, szabályos névre nevezi (kisbetű, szám, _ – pl. short_video_3_v2.mp4),
@@ -23,6 +23,11 @@ function pcRoot_() { return pcPath_(PropertiesService.getScriptProperties().getP
 function pcPath_(p) { return '/' + String(p || '').split('/').map(s => s.trim()).filter(Boolean).join('/'); }
 /* pCloud-kompatibilis mappanév: a tiltott jelek (/ \ : * ? " < > |) helyett kötőjel */
 function pcDirName_(s) { return String(s || '').replace(/[\\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 120) || 'Projekt'; }
+/* a projekt pCloud-mappája: <gyökér>/<év>/<hónap><nap>_<projekt neve kisbetűvel, _-sal> – pl. /Projektek/2026/1202_una_terra (Ervin, 2026-12-02) */
+function pcProjDir_(p) {
+  const d = String(p.date || today_()).slice(0, 10), y = d.slice(0, 4), md = d.slice(5, 7) + d.slice(8, 10);
+  const nm = pcSlug_(p.name); return pcRoot_() + '/' + y + '/' + md + '_' + (nm === 'video' && !/vide/i.test(String(p.name || '')) ? 'projekt' : nm);
+}
 /* szabályos fájlnév (a meglévő pCloud-szabály: csak kisbetű, szám és _): „Short videó 3” → short_video_3 */
 function pcSlug_(s) {
   const t = String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
@@ -147,7 +152,7 @@ function pcloudUpStart_(u, a) {
   if (size > 200 * 1024 * 1024 * 1024) throw new Error('A fájl túl nagy (legfeljebb 200 GB).');
   const acc = pcVidAccess_(u, pid, vid), p = acc.p;
   try { pcUpsCleanup_(); } catch (e) { }
-  const path = pcRoot_() + '/' + String(p.date || today_()).slice(0, 4) + '/' + pcDirName_(p.name), fid = pcFolder_(path);
+  const path = pcProjDir_(p) + '/' + pcSlug_(acc.v.name), fid = pcFolder_(path);   /* <gyökér>/<év>/<hónapnap>_<projekt>/<videó>/ – pl. /Projektek/2026/1202_una_terra/short_1/ */
   const exp = Math.floor(Date.now() / 1000) + PC_UP_HOURS_ * 3600;
   const L = pcApi_('createuploadlink', { folderid: fid, comment: 'Lumos Motion Projekttervező – ' + String(acc.v.name || 'videó').slice(0, 80), expire: exp, maxfiles: 1, maxspace: Math.ceil(size + 16 * 1024 * 1024) });
   const up = 'u' + Utilities.getUuid().replace(/-/g, '').slice(0, 20), tk = pcTok_();
