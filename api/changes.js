@@ -2,6 +2,21 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "59e75dd67b",
+"at": "2026-12-02T20:05:50+01:00",
+"msg": "pCloud-feltöltő: kézi link mellett „Mégse – vissza a feltöltéshez”"
+},
+{
+"id": "55d51738f8",
+"at": "2026-12-02T20:05:34+01:00",
+"msg": "Belső ellenőrzés alatt a vágó hozzászólhat / válaszolhat és cserélheti a linket (az ellenőrző látja a beszélgetésben); pCloud-feltöltő: alsó magyarázó sor törölve"
+},
+{
+"id": "d65ebd061f",
+"at": "2026-12-02T20:02:56+01:00",
+"msg": "pCloud: a „Kapcsolat ellenőrzése” a feltöltés lépéseit is kipróbálja (mappa, feltöltőlink), hibánál a pontos pCloud-kóddal"
+},
+{
 "id": "04fdfabfcc",
 "at": "2026-12-02T19:47:46+01:00",
 "msg": "pCloud: auth-jellegű hibánál ellenőrzi, él-e a hozzáférés – ha igen, a pontos műveletet és pCloud-hibakódot írja ki (nem „megszakadt” kapcsolatot)"
@@ -130,21 +145,6 @@ const ITEMS = [
 "id": "d598524bc0",
 "at": "2026-12-02T07:02:29Z",
 "msg": "Lakat: vissza az eredeti 🔒 ikon, nyitáskor a kengyel kiemelkedik és oldalra (térben) elfordul"
-},
-{
-"id": "9f5beef6c1",
-"at": "2026-12-02T06:55:30Z",
-"msg": "Hozzászólás-értesítő: a 10 perces ritkítás kivéve – minden hozzászólás azonnal, külön levélben megy"
-},
-{
-"id": "a461fa01ea",
-"at": "2026-12-02T06:53:04Z",
-"msg": "Hozzászólás-értesítő: a 10 percen belüli további hozzászólások nem vesznek el, hanem összegyűjtve egy közös levélben mennek ki"
-},
-{
-"id": "c1b2181fe6",
-"at": "2026-12-02T06:52:15Z",
-"msg": "Lakat: felnyitáskor a projekt a Kész lépésen marad, a kengyel jobbra fordul"
 }
 ];
 const allowed = require('./_auth.js');
