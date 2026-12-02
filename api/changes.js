@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "6c7c6ac805",
+"at": "2026-12-02T07:22:18Z",
+"msg": "Utómunka kártyák: a Stáb kártyáinak mintájára, üres „Utómunka hozzáadása” kártya (kategória → típus); az utómunka balra, a terepi feladatok jobbra"
+},
+{
 "id": "5087d93502",
 "at": "2026-12-02T07:18:32Z",
 "msg": "Lezárt projekt: a szövegek kijelölhetők és másolhatók, a másolás- és QR-gomb is kattintható"
@@ -127,9 +132,9 @@ const ITEMS = [
 "msg": "Nyersanyag-e-mail: hamis „nincs e-mail-címe” jelzés javítása csak vágós projektnél"
 },
 {
-"id": "5d379e721e",
-"at": "2026-12-01T22:06:57Z",
-"msg": "Beállítások: a kollégák / info@ címéről történő közvetlen küldés utolsó hibája látható"
+"id": "94d285af87",
+"at": "2026-12-01T22:07:07Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
