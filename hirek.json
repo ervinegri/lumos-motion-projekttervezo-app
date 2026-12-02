@@ -1,5 +1,6 @@
 {"_megjegyzes":"Újdonságok a nem ügyvezető felhasználóknak (szakemberek, termelési vezető, értékesítők) – csak nagyobb fejlesztések, pénzügyi és értékesítési tételek NÉLKÜL. Új tétel a lista elejére, egyedi id-vel.",
 "items":[
+    {"id": "2026-12-02-pcloud-feltoltes", "at": "2026-12-02", "msg": "☁️ A videót mostantól közvetlenül az appból töltheted fel a céges pCloudra: az Átnézésre küldés ablakban húzd a videót a link alatti mezőbe. Az app maga teszi a projekt mappájába, szabályosan elnevezi (pl. short_1_v2.mp4), és beírja a linket."},
     {"id":"utomunka-kartyak-szolgaltatasok","at":"2026-12-02","msg":"🎬 A projekt Szolgáltatásainál az utómunka mostantól kártyákon látszik: minden megrendelt videó egy kártya a saját vágójával, az üres „Utómunka hozzáadása” kártyán kategória, típus és szakember választásával bővíthető. Ugyanezek a kártyák kerülnek az Utómunka táblára."},
     {"id":"vezeto-sajat-foglalt-napok","at":"2026-12-01","msg":"🔒 A Naptárban a termelési vezető is a „Foglalt napok” lakattal jelöli a saját szabadnapjait: kinyitod, a napokra koppintasz, majd lezárod."},
     {"id":"jovahagyas-nelkuli-atadas","at":"2026-12-01","msg":"⚡ Új: projektenként kikapcsolható a belső és/vagy az ügyfél-jóváhagyás. Ilyenkor a kész videó a „kész” jelzéssel automatikusan az ügyfélhez megy – előtte az app rákérdez, hogy biztosan a végleges változat-e."},

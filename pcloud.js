@@ -38,15 +38,15 @@ function pcloudPanel(){if(!isAdmin()||!S.pcloud)return '';const g=S.pcloud;
       A videók helye: <code>${esc(g.root)}/&lt;év&gt;/&lt;hónapnap&gt;_&lt;projekt&gt;/&lt;videó&gt;/</code> (pl. <code>${esc(g.root)}/2026/1202_una_terra/short_1/</code>), a fájlnév a videó nevéből készül (pl. <code>short_1.mp4</code>, javításnál <code>short_1_v2.mp4</code>).`;
     body=`${pcQuotaBox(g)}<div class="btns"><button type="button" class="btn ghost small" data-action="pc-check">Kapcsolat ellenőrzése</button><button type="button" class="btn ghost small" data-action="pc-disconnect">Kapcsolat bontása</button></div>`;}
   return `<div class="panel dwd-panel pc-panel"><div class="mp-head"><div class="grow">${head}<p class="hint">${hint}</p></div></div><div class="dwd-body">${body}</div></div>`;}
-/* tárhely-kijelző: sáv a foglalt részről, jelölő a 6 TB-os figyelmeztetési határnál (Ervin, 2026-12-02) */
-const PC_WARN_GB=6144;
+/* tárhely-kijelző: sáv a foglalt részről, jelölő a 90%-os figyelmeztetési határnál (Ervin, 2026-12-02) */
+const PC_WARN_PCT=90;   /* a teljes tárhely 90%-ánál figyelmeztetünk (Ervin, 2026-12-02) */
 function pcQuotaBox(g){if(!g.quota)return '<p class="hint pc-q-none">A tárhely adatai a „Kapcsolat ellenőrzése” gombbal tölthetők be.</p>';
-  const GB=1073741824,used=Number(g.used||0)/GB,tot=Number(g.quota||0)/GB,free=Math.max(0,tot-used),pct=tot?used/tot*100:0,wp=tot?Math.min(100,PC_WARN_GB/tot*100):0,
-    lvl=used>=PC_WARN_GB?'bad':used>=PC_WARN_GB*0.9?'warn':'ok',tb=x=>(x/1024).toLocaleString('hu-HU',{maximumFractionDigits:2})+' TB',left=PC_WARN_GB-used;
+  const GB=1073741824,used=Number(g.used||0)/GB,tot=Number(g.quota||0)/GB,free=Math.max(0,tot-used),pct=tot?used/tot*100:0,warnGB=tot*PC_WARN_PCT/100,
+    lvl=pct>=PC_WARN_PCT?'bad':pct>=PC_WARN_PCT-5?'warn':'ok',tb=x=>(x/1024).toLocaleString('hu-HU',{maximumFractionDigits:2})+' TB',left=Math.max(0,warnGB-used);
   return `<div class="pc-q pc-q-${lvl}"><div class="pc-q-top"><div><div class="pc-q-big">${tb(used)}<span> / ${tb(tot)}</span></div><div class="pc-q-sub">foglalt a céges pCloudon</div></div><div class="pc-q-pct">${pct.toLocaleString('hu-HU',{maximumFractionDigits:1})}%</div></div>
-    <div class="pc-q-bar" role="meter" aria-valuemin="0" aria-valuemax="${Math.round(tot)}" aria-valuenow="${Math.round(used)}" aria-label="Foglalt tárhely"><i style="width:${Math.min(100,pct).toFixed(2)}%"></i>${wp<100?`<b class="pc-q-mark" style="left:${wp.toFixed(2)}%" data-tip="Figyelmeztetési határ: 6 TB"></b>`:''}</div>
-    <div class="pc-q-leg"><span><i class="u"></i>Foglalt: ${tb(used)}</span><span><i class="f"></i>Szabad: ${tb(free)}</span><span><i class="m"></i>Figyelmeztetés: 6 TB-nál</span></div>
-    ${lvl==='bad'?`<p class="pc-q-msg">⚠️ Elérte a 6 TB-ot – már csak ${tb(free)} szabad. Érdemes régi projekteket archiválni vagy bővíteni a tárhelyet.</p>`:lvl==='warn'?`<p class="pc-q-msg">Közelít a 6 TB-os határhoz – még ${tb(left)} van addig.</p>`:`<p class="pc-q-note">A 6 TB-os határig még ${tb(left)} van. Ha eléri, e-mailben szólunk.</p>`}</div>`;}
+    <div class="pc-q-bar" role="meter" aria-valuemin="0" aria-valuemax="${Math.round(tot)}" aria-valuenow="${Math.round(used)}" aria-label="Foglalt tárhely"><i style="width:${Math.min(100,pct).toFixed(2)}%"></i><b class="pc-q-mark" style="left:${PC_WARN_PCT}%" data-tip="Figyelmeztetési határ: ${PC_WARN_PCT}%"></b></div>
+    <div class="pc-q-leg"><span><i class="u"></i>Foglalt: ${tb(used)}</span><span><i class="f"></i>Szabad: ${tb(free)}</span><span><i class="m"></i>Figyelmeztetés: ${PC_WARN_PCT}%-nál (${tb(warnGB)})</span></div>
+    ${lvl==='bad'?`<p class="pc-q-msg">⚠️ A tárhely ${PC_WARN_PCT}%-a foglalt – már csak ${tb(free)} szabad. Érdemes régi projekteket archiválni vagy bővíteni a tárhelyet.</p>`:lvl==='warn'?`<p class="pc-q-msg">Közelít a ${PC_WARN_PCT}%-os határhoz – még ${tb(left)} van addig.</p>`:`<p class="pc-q-note">A ${PC_WARN_PCT}%-os határig még ${tb(left)} van. Ha eléri, e-mailben szólunk.</p>`}</div>`;}
 async function pcSet(arg,b,ok){if(b)b.disabled=true;try{S.pcloud=await call('pcloudSet',arg);S.pcloudOn=!!S.pcloud.on;render(true);if(ok)toast(ok);}catch(e){handleErr(e);}finally{if(b)b.disabled=false;}}
 ACT['pc-app-save']=b=>{const cid=(($('pc-cid')||{}).value||'').trim(),sec=(($('pc-sec')||{}).value||'').trim();if(!cid||!sec){toast('Másold be a Client ID-t és a Client secretet is.',true);return;}pcSet({cid,secret:sec},b,'✓ Mentve – most kattints az „Összekapcsolás” gombra');};
 ACT['pc-app-reset']=()=>{S.pcloud=Object.assign({},S.pcloud,{app:false});render(true);};

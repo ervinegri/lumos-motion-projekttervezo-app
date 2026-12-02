@@ -70,16 +70,16 @@ function pcloudStatus_(check) {
   }
   return out;
 }
-/* tárhely-figyelés (Ervin, 2026-12-02): a mért értéket megjegyezzük, és ha a foglalt rész eléri a 6 TB-ot, az ügyvezető e-mailt kap –
-   egyszer, a határ átlépésekor (ha később 6 TB alá csökken, a jelzés újra élesedik). Méréskor: kapcsolat-ellenőrzés, minden feltöltés után, éjszakai karbantartás. */
-const PC_WARN_BYTES_ = 6144 * 1073741824;
+/* tárhely-figyelés (Ervin, 2026-12-02): a mért értéket megjegyezzük, és ha a foglalt rész eléri a teljes tárhely 90%-át, az ügyvezető e-mailt kap –
+   egyszer, a határ átlépésekor (ha később 90% alá csökken, a jelzés újra élesedik). Méréskor: kapcsolat-ellenőrzés, minden feltöltés után, éjszakai karbantartás. */
+const PC_WARN_RATIO_ = 0.9;   // a teljes tárhely 90%-ánál szólunk
 function pcQuotaNote_(used, quota) {
   if (!(quota > 0)) return; const P = PropertiesService.getScriptProperties(), info = pcJson_(PC_INFO_PROP) || {};
-  const over = used >= PC_WARN_BYTES_, was = !!info.qWarn; info.used = used; info.quota = quota; info.qAt = now_(); info.qWarn = over;
+  const over = used >= quota * PC_WARN_RATIO_, was = !!info.qWarn; info.used = used; info.quota = quota; info.qAt = now_(); info.qWarn = over;
   P.setProperty(PC_INFO_PROP, JSON.stringify(info));
   if (over && !was) {
     const tb = b => (b / 1099511627776).toLocaleString('hu-HU', { maximumFractionDigits: 2 }) + ' TB';
-    adminNtf_('pcQuota', '⚠️ pCloud: a tárhely elérte a 6 TB-ot', 'A céges pCloud-tárhelyen ' + tb(used) + ' foglalt a ' + tb(quota) + '-ból – már csak ' + tb(Math.max(0, quota - used)) + ' szabad.\n\nÉrdemes a régi projekteket archiválni vagy a tárhelyet bővíteni, mielőtt megtelik (tele tárhelynél a vágók nem tudnak feltölteni).\n\nRészletek: Projekttervező → Beállítások → pCloud.');
+    adminNtf_('pcQuota', '⚠️ pCloud: a tárhely 90%-a foglalt', 'A céges pCloud-tárhelyen ' + tb(used) + ' foglalt a ' + tb(quota) + '-ból – már csak ' + tb(Math.max(0, quota - used)) + ' szabad.\n\nÉrdemes a régi projekteket archiválni vagy a tárhelyet bővíteni, mielőtt megtelik (tele tárhelynél a vágók nem tudnak feltölteni).\n\nRészletek: Projekttervező → Beállítások → pCloud.');
   }
 }
 function pcQuotaCheck_() { const tk = pcTok_(); if (!tk) return; const j = pcApi_('userinfo', {}, tk); pcQuotaNote_(Number(j.usedquota) || 0, Number(j.quota) || 0); }
