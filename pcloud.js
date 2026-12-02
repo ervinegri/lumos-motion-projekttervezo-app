@@ -80,7 +80,13 @@ function pcUpInner(pid,vid){const s=PCUP[pcKey(pid,vid)];
 function pcLinkHide(id){const i=$(id);if(!i||i.dataset.pcHid)return;i.dataset.pcHid='1';const lb=document.querySelector('label[for="'+id+'"]');
   i.classList.add('pc-hid');if(lb)lb.classList.add('pc-hid');i.addEventListener('invalid',()=>pcLinkShow(id,true));}
 function pcLinkShow(id,focus){const i=$(id);if(!i)return;i.classList.remove('pc-hid');const lb=document.querySelector('label[for="'+id+'"]');if(lb)lb.classList.remove('pc-hid');
-  document.querySelectorAll('.pcup[data-pcup="'+CSS.escape(id)+'"]').forEach(z=>{if(!z.querySelector('.pcup-run'))z.classList.add('pc-hid');});   /* kézi link: a feltöltő mező eltűnik (futó feltöltésnél nem) */if(focus)setTimeout(()=>{try{i.focus();}catch(e){}},0);}
+  document.querySelectorAll('.pcup[data-pcup="'+CSS.escape(id)+'"]').forEach(z=>{if(!z.querySelector('.pcup-run'))z.classList.add('pc-hid');});
+  if(!document.querySelector('.pc-link-back[data-for="'+CSS.escape(id)+'"]')){const bk=document.createElement('button');bk.type='button';bk.className='linkbtn pc-link-back';bk.dataset.action='pc-link-back';bk.dataset.for=id;bk.textContent='Mégse – vissza a feltöltéshez';i.insertAdjacentElement('afterend',bk);}   /* kézi link: a feltöltő mező eltűnik (futó feltöltésnél nem) */if(focus)setTimeout(()=>{try{i.focus();}catch(e){}},0);}
+/* „Mégse”: vissza a feltöltőhöz – a link mező újra elrejtve (a beírt link törlődik, hogy ne menjen el véletlenül) */
+function pcLinkBack(id){const i=$(id);if(!i)return;i.value='';i.classList.add('pc-hid');const lb=document.querySelector('label[for="'+id+'"]');if(lb)lb.classList.add('pc-hid');
+  document.querySelectorAll('.pc-link-back[data-for="'+CSS.escape(id)+'"]').forEach(x=>x.remove());
+  document.querySelectorAll('.pcup[data-pcup="'+CSS.escape(id)+'"]').forEach(z=>{z.classList.remove('pc-hid');const pid=z.dataset.pid,vid=z.dataset.vid;if(pid&&vid)z.innerHTML=pcUpInner(pid,vid);});}
+ACT['pc-link-back']=b=>pcLinkBack(b.dataset.for);
 ACT['pc-link-show']=b=>{const z=b.closest('.pcup');if(z)pcLinkShow(z.dataset.pcup,true);};
 const pcPicker=()=>'<input type="file" class="pcup-file" accept="video/*,.mxf,.mts,.m2ts,.mkv" hidden>';
 function pcUpPaint(pid,vid){document.querySelectorAll(`.pcup[data-pck="${CSS.escape(pcKey(pid,vid))}"]`).forEach(z=>{z.innerHTML=pcUpInner(pid,vid);});}
