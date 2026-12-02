@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "42a5ac7a9e",
+"at": "2026-12-02T07:08:27Z",
+"msg": "Lakat-jelvény: a feloldott lakat zöld (a cím mellett és a szakaszfejléceken is)"
+},
+{
 "id": "059e7b6b89",
 "at": "2026-12-02T07:07:23Z",
 "msg": "Projekt-lakat: a szakaszfejlécek lakat-jelvénye, nagyobb méretben, oldalra forduló kengyellel"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "Fizetési korrekció: Törlés gomb a korrekció ablakban (kiküldött díjösszesítő után az ügyvezetőnek is)"
 },
 {
-"id": "08f30ef963",
-"at": "2026-12-01T21:59:36Z",
-"msg": "Fizetések tábla: frissítés után a görgetett tábla nem ugrik (egyetlen magasság-számítás)"
-},
-{
-"id": "52b7a4b47f",
-"at": "2026-12-01T21:57:57Z",
+"id": "335c94b190",
+"at": "2026-12-01T21:59:50Z",
 "msg": "Változásnapló frissítése"
 }
 ];
