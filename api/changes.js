@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "eeddd8cd96",
+"at": "2026-12-02T19:26:49+01:00",
+"msg": "Dupla levelek ellen: írásnál nincs automatikus újraküldés kapcsolati hiba / időtúllépés után; a levél-védőháló az app saját (mindig új) linkjeit nem veszi figyelembe"
+},
+{
 "id": "b79ce0f075",
 "at": "2026-12-02T19:24:38+01:00",
 "msg": "pCloud: látványos tárhely-kijelző (sáv, 6 TB-os határjelölő), e-mail az ügyvezetőnek 6 TB elérésekor; gyökérmappa-mező kivéve"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "dd6ea4bea1",
 "at": "2026-12-02T07:40:27+01:00",
 "msg": "Felnyitott (Kész) projektnél újra látszik a ⚙️ az Utómunka táblán"
-},
-{
-"id": "2a270433e0",
-"at": "2026-12-02T07:37:19+01:00",
-"msg": "Időzített ellenőrzés kivéve: a projekt a videók jóváhagyásakor lép Kész-be"
 }
 ];
 const allowed = require('./_auth.js');
