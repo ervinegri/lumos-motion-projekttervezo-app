@@ -4776,14 +4776,15 @@ html body .pay-sheet td.pay-st:has(.pst-emp){background:var(--ok,#2e7d52)!import
 html body button.done-lock.lock-top{background:none;border:0;padding:0 2px;margin:0;font:inherit;cursor:pointer;line-height:1}html body button.done-lock.lock-top:hover{transform:scale(1.12)}
 
 html body button.done-lock.lock-top .lk{display:block;width:22px;height:22px;overflow:visible}html body button.done-lock.lock-top{display:inline-flex;align-items:center;vertical-align:middle}
-/* lakat (Ervin, 2026-12-02): nyitáskor a kengyel kiemelkedik és a jobb szára körül jobbra fordul – a nyitott állapot messziről látszik; csak a felnyitás pillanatában animál, újrarajzoláskor nem */
-html body button.done-lock.lock-top .lk .lk-sh{transform-box:view-box;transform-origin:16px 11px;transition:none}
-html body button.done-lock.lock-top .lk.lk-open .lk-sh{transform:translateY(-3.2px) rotate(42deg)}
-html body button.done-lock.lock-top.lk-anim .lk.lk-open .lk-sh{animation:lkShOpen .7s cubic-bezier(.3,1.5,.55,1) both}
-html body button.done-lock.lock-top.lk-anim .lk{animation:lkPop .7s ease-out both}
-@keyframes lkShOpen{0%{transform:none}30%{transform:translateY(-3.6px) rotate(0)}100%{transform:translateY(-3.2px) rotate(42deg)}}
-@keyframes lkPop{0%{transform:scale(1)}35%{transform:scale(1.18)}100%{transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){html body button.done-lock.lock-top.lk-anim .lk,html body button.done-lock.lock-top.lk-anim .lk.lk-open .lk-sh{animation:none}}
+/* lakat (Ervin, 2026-12-02): az eredeti 🔒 két rétegben – nyitáskor a kengyel kiemelkedik és a jobb szára körül oldalra (térben) elfordul, mint egy igazi lakat; csak a felnyitás pillanatában animál */
+html body button.done-lock.lock-top .lk2{position:relative;display:inline-block;width:1.2em;height:1.2em;line-height:1.2em;perspective:2.4em;overflow:visible}
+html body button.done-lock.lock-top .lk2>span{position:absolute;left:0;top:0;width:100%;height:100%;text-align:center;line-height:inherit}
+html body button.done-lock.lock-top .lk2 .lk-sh{clip-path:inset(-20% -60% 56.5% -60%);transform-origin:66% 50%;backface-visibility:visible}
+html body button.done-lock.lock-top .lk2 .lk-bd{clip-path:inset(45% -10% -10% -10%)}
+html body button.done-lock.lock-top .lk2.lk-open .lk-sh{transform:translateY(-.13em) rotateY(180deg)}
+html body button.done-lock.lock-top.lk-anim .lk2.lk-open .lk-sh{animation:lkShOpen .8s cubic-bezier(.35,0,.25,1) both}
+@keyframes lkShOpen{0%{transform:translateY(0) rotateY(0)}30%{transform:translateY(-.13em) rotateY(0)}100%{transform:translateY(-.13em) rotateY(180deg)}}
+@media (prefers-reduced-motion:reduce){html body button.done-lock.lock-top.lk-anim .lk2.lk-open .lk-sh{animation:none}}
 /* Projektfejléc ⚙️ „Projekt beállításai” menü (2026-12-02) */
 html body .cg-menu .cg-h{font-size:11.5px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:#7a8696;padding:6px 10px 4px}
 html body .cg-menu a.cg-it{text-decoration:none}

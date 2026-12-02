@@ -326,8 +326,7 @@ function vidLink(p,cls,label,extra){if(!/^https:\/\//i.test(p.deliveryLink||''))
   return p.deliveryPass?`<span class="pass-wrap">${a}<span class="pass-pop" role="tooltip">🔑 Jelszó: <code>${esc(p.deliveryPass)}</code><button type="button" class="pass-copy" data-action="copy-pass" data-pass="${esc(p.deliveryPass)}">Másolás</button></span></span>`:a;}
 function extraLinks(p,cls){const l=(Array.isArray(p.deliveryLinks)?p.deliveryLinks:[]).filter(x=>/^https:\/\//i.test(x));
   return l.map((u,i)=>`<a class="${cls}" href="${esc(u)}" target="_blank" rel="noopener" title="${esc(u)}">${i+2}. link ↗</a>`).join('');}
-/* lakat ikon: a felnyitáskor a kengyel (felső rész) kiemelkedik és jobbra fordul (Ervin, 2026-12-02) */
-const lockSvg=open=>`<svg class="lk${open?' lk-open':''}" viewBox="0 0 24 24" aria-hidden="true"><path class="lk-sh" d="M8 11V7.5a4 4 0 0 1 8 0V11" fill="none" stroke="#8d939c" stroke-width="2.6" stroke-linecap="round"/><rect x="4" y="10.5" width="16" height="11.5" rx="2.6" fill="#e2a62b"/><rect x="4" y="10.5" width="16" height="3" rx="1.5" fill="#f2c45a"/><circle cx="12" cy="15.6" r="1.7" fill="#6b4a0e"/><rect x="11.25" y="16" width="1.5" height="3.2" rx=".7" fill="#6b4a0e"/></svg>`;
+const lockSvg=open=>`<span class="lk2${open?' lk-open':''}" aria-hidden="true"><span class="lk-sh">🔒</span><span class="lk-bd">🔒</span></span>`;   /* az eredeti 🔒 ikon két rétegben: a kengyel (felső rész) külön mozdul – nyitáskor kiemelkedik és a jobb szára körül oldalra fordul, mint egy igazi lakat (Ervin, 2026-12-02) */
 const DONE_CHECK=' <span class="done-check done-lock" data-tip="Lezárt projekt – csak Felnyitással módosítható" aria-label="Lezárva">🔒</span>';   // lezárt (Kész) projekt: lakat
 /* Figyelmeztetés a listában: a projekt csapata még nincs véglegesítve (vagy véglegesítés óta módosult) */
 function crewFinalWarn(p){if(ro()||!crewFinalOn()||p.status==='atadva'||p.status==='lemondva')return '';const r=pr(p);if(r&&r.end<todayISO())return '';
