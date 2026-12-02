@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e96486f4ee",
+"at": "2026-12-02T07:04:38Z",
+"msg": "Lakat: nyitott állapotban magasabb kengyel, nem vágódik le"
+},
+{
 "id": "eabc38a5c6",
 "at": "2026-12-02T07:03:46Z",
 "msg": "Szolgáltatások: projekt megnyitásakor csak a kiválasztottat tartalmazó kártya nyílik le"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "Fizetések: a státuszsorok számlálója egységes (minden sor minden szakembert számol; átvitt és bérszámfejtett teljesítettnek számít)"
 },
 {
-"id": "5249f38269",
-"at": "2026-12-01T21:56:50Z",
-"msg": "Fizetések: a másik hónapba átvitt (↪) cella sem halvány"
-},
-{
-"id": "1fd121398d",
-"at": "2026-12-01T21:56:28Z",
+"id": "267ce168c5",
+"at": "2026-12-01T21:57:01Z",
 "msg": "Változásnapló frissítése"
 }
 ];
