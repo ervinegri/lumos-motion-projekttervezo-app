@@ -4849,3 +4849,18 @@ html body .dhead .btns:empty{display:none!important}
 
 /* a projekt ⚙️ a címsor jobb szélén */
 html body .dtitle .grow h2{display:flex;align-items:center;gap:6px;min-width:0}html body .dtitle .grow h2 .pname{min-width:0;overflow:hidden;text-overflow:ellipsis}html body .dtitle h2 .proj-gear{margin-left:auto!important;flex:0 0 auto}
+
+/* telefon: hosszú ablakok (pl. számla kiállítása) – a fehér háttér végig kitart, a tartalom az ablakon belül görget; rendezett tétel- és gombsor (Ervin, 2026-12-02) */
+@media (max-width:700px){
+ html body #modalRoot .modal:not(.cf-layer) .mbox{overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+ html body #modalRoot .mbox .mfoot{background:#fff}
+ html body #modalRoot .mfoot:has(.left){display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+ html body #modalRoot .mfoot:has(.left)>.left{grid-column:1/-1;display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin:0!important}
+ html body #modalRoot .mfoot:has(.left)>.left>*{width:100%;min-width:0;white-space:normal;line-height:1.2}
+ html body #modalRoot .mfoot:has(.left)>.btn{width:100%;min-width:0}
+ html body #modalRoot .mfoot .btn{min-height:44px!important;height:auto!important}
+ html body .sz-items .sz-item{display:grid!important;grid-template-columns:58px 58px minmax(0,1fr) 86px 34px;gap:6px;align-items:center;margin-bottom:10px}
+ html body .sz-items .sz-item [name=it_name]{grid-column:1/-1}
+ html body .sz-items .sz-item .inp{min-width:0;width:100%;padding-left:10px;padding-right:8px}
+ html body .sz-items .sz-item .trash{justify-self:center;padding:0}
+}
