@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "eabc38a5c6",
+"at": "2026-12-02T07:03:46Z",
+"msg": "Szolgáltatások: projekt megnyitásakor csak a kiválasztottat tartalmazó kártya nyílik le"
+},
+{
 "id": "d598524bc0",
 "at": "2026-12-02T07:02:29Z",
 "msg": "Lakat: vissza az eredeti 🔒 ikon, nyitáskor a kengyel kiemelkedik és oldalra (térben) elfordul"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "Fizetések: a másik hónapba átvitt (↪) cella sem halvány"
 },
 {
-"id": "44f95fdc34",
-"at": "2026-12-01T21:56:16Z",
-"msg": "Fizetések tábla / idővonal: a tábla mellett görgetve is a tábla görget"
-},
-{
-"id": "a26d75faa8",
-"at": "2026-12-01T21:55:53Z",
+"id": "1fd121398d",
+"at": "2026-12-01T21:56:28Z",
 "msg": "Változásnapló frissítése"
 }
 ];
