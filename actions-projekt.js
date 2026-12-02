@@ -1,7 +1,7 @@
 'use strict';
 /* ===== Projekt szerkesztése ===== */
 /* projekt megnyitásakor a szakaszok alapállapota: utómunkában lévő projektnél az Utómunka nyitva, tervezésnél a Stáb (frissítés után a megjegyzett állapot marad) */
-function foldInit(p){if(!p||FOLD._pid===p.id)return;['basics','svc','crew','money','billing','board','content'].forEach(k=>{FOLD[k]=false;});if(POST_STAGES.includes(p.status))FOLD.board=true;else if(p.status==='tervezes'||p.status==='helyszin'||!p.status)FOLD.crew=true;}
+function foldInit(p){if(!p||FOLD._pid===p.id)return;Object.keys(FOLD).forEach(k=>{if(/^(t_|p_|eq_)/.test(k))delete FOLD[k];});   /* a szolgáltatás-kártyák nyitottsága projektenként indul: csak a kiválasztottat tartalmazó nyílik le (Ervin, 2026-12-02) */['basics','svc','crew','money','billing','board','content'].forEach(k=>{FOLD[k]=false;});if(POST_STAGES.includes(p.status))FOLD.board=true;else if(p.status==='tervezes'||p.status==='helyszin'||!p.status)FOLD.crew=true;}
 function openProject(id){if(isSales())return;   // az értékesítő nem nyithat meg projektet
 
   const p=projById(id);if(!p)return;S.crewDay='';
