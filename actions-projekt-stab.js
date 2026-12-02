@@ -124,12 +124,12 @@ document.addEventListener('change',e=>{const t=e.target,d=S.draft;if(!t.dataset|
 /* Extrák: egy „＋ Hozzáadás…” menüből (extra, kedvezmény, továbbszámlázott költség, ajánlói jutalék) */
 /* Utómunka kártyák (2026-12-02): az „Utómunka hozzáadása” kártyán kategória → típus → ki végzi (Ervin: ne ugorjon el, kérje tovább a szakembert) */
 function pcAddDo(k,who){const d=S.draft;if(!k||!d||ro()||projLocked())return;S.pcAdd=null;
-  let pt;if(k==='x_nyersVetel'||k==='x_nyersTarolas')pt={[k]:true};else if(k==='foto_db')pt={foto_db:FOTO_DEF};else if(k==='er_subs')pt=stepPatch(d,'er_subs',1);
+  let pt;if(k==='x_nyersVetel'||k==='x_nyersTarolas')pt={[k]:true};else if(k==='foto_db')pt=fotoN(d)>0?{foto_db:FOTO_DEF}:Object.assign(stepPatch(d,'x_foto_n',1),{foto_db:FOTO_DEF});   /* fotózás nélkül: a helyszíni fotós is bekerül */else if(k==='er_subs')pt=stepPatch(d,'er_subs',1);
   else{const it=pcItem(k);if(!it)return;const cur=pcCount(d,k);if(cur>=it.max){toast('Ebből legfeljebb '+it.max+' lehet.',true);render(true);return;}pt=stepPatch(d,k,cur+1);}
   const i=pcItem(k)&&k!=='er_subs'?pcCount(Object.assign({},d,pt),k):1;
   if(who){const r=postAssign(Object.assign({},d,pt),k,i,who);pt=Object.assign({},pt,{crew:r.crew,editTasks:r.editTasks});}
   setDraft(pt);const c=crewById(who);
-  if(pt.i_sarok)toast('🎤 Az „Interjúsarok” felvétel is bekerült a helyszíni munkák közé (a vágáshoz rögzítés kell).');else if(pt.er_creative)toast('🎥 A „Kreatív kamera” is bekerült a helyszíni munkák közé (az aftermovie-hoz felvétel kell).');else if(c)toast(pcLabel(k)+' – '+c.name);}
+  if(pt.i_sarok)toast('🎤 Az „Interjúsarok” felvétel is bekerült a helyszíni munkák közé (a vágáshoz rögzítés kell).');else if(pt.x_foto_n&&!fotoN(d))toast('📷 A „Fotós a helyszínen” is bekerült a terepi feladatok közé (a fotó utómunkájához fotózás kell).');else if(pt.er_creative)toast('🎥 A „Kreatív kamera” is bekerült a helyszíni munkák közé (az aftermovie-hoz felvétel kell).');else if(c)toast(pcLabel(k)+' – '+c.name);}
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!S.draft)return;const pid=S.draft.id;
   if(t.dataset.pcCat!==undefined){S.pcAdd={pid,cat:t.value||'',k:''};render(true);return;}
   if(t.dataset.pcType!==undefined){const k=t.value;if(!k)return;if(pcNeedsWho(k)){S.pcAdd={pid,cat:(S.pcAdd||{}).cat,k};render(true);setTimeout(()=>{const s=document.querySelector('select[data-pc-who]'),i=s&&s.parentNode.querySelector('.cmb-in');if(i)i.focus();},60);return;}pcAddDo(k,'');return;}

@@ -4791,7 +4791,7 @@ html body .cg-menu .cg-h{font-size:11.5px;font-weight:700;letter-spacing:.02em;t
 html body .cg-menu a.cg-it{text-decoration:none}
 html body .proj-gear[aria-expanded="true"]{background:#eef2f6}
 /* Szolgáltatások – Utómunka kártyákon (2026-12-02): ugyanolyan kártyák, mint a Stáb és eszközöknél */
-html body .pc-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px 10px;margin-top:4px;padding-top:10px}
+html body .pc-list{display:grid;grid-template-columns:1fr;gap:16px 10px;margin-top:4px;padding-top:10px}
 html body .pc-card{position:relative;display:flex;flex-direction:column;gap:8px;padding-top:18px}
 html body .pc-card.st-vagas{border-left:4px solid var(--violet,#7e57c2)}html body .pc-card.st-ellen{border-left:4px solid #e0a100}html body .pc-card.st-leadva{border-left:4px solid #3aa76d}html body .pc-card.st-jovahagyva{border-left:4px solid #2c6e49}html body .pc-card.st-modositas{border-left:4px solid #d93025}
 html body .pc-card.pc-new{border:1.5px dashed #b9a6ea;background:repeating-linear-gradient(135deg,#fff,#fff 8px,#f6f2ff 8px,#f6f2ff 16px)}

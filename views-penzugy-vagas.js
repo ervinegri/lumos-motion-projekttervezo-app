@@ -453,7 +453,7 @@ function rawWait(p,v){const r=pr(p);if(!r||editOnly(p))return '';if(r.start>toda
   if(v&&v.k==='foto')return '';   /* a fotók utómunkája: a fotós a saját képeit dolgozza fel – nem kell a nyersanyag-feltöltésre várni */
   if(typeof rawPending==='function'&&rawPending(p))return '⏳ A nyersanyag még nincs feltöltve – amint a termelési vezető a projektet az Utómunka lépésbe teszi, indulhat a vágás';return '';}
 /* Mentés előtti előnézet (Ervin, 2026-11-28): a projektoldalon a darabszám módosítása azonnal látszik az Utómunka táblán – az új videók szaggatott kártyán („mentéskor jön létre”), a feleslegessé váló, még el nem kezdett videók eltűnnek. A háttér (videosEnsure_) szabályát követi. */
-const VK_FE=[['int_sarok','Interjúsarok videó'],['interju','Kiállítói videó (imázsfilm)'],['int_resztvevo','Interjú'],['aftermovie','Aftermovie'],['short60','Short videó (40–60 mp)'],['short30','Short videó (30–40 mp)'],['short15','Short videó (15–20 mp)'],['er_post_n','Előadások utómunkája'],['er_summary','Összefoglaló videó az előadásokból'],['er_clips','Kivágás az előadásból (short)']];
+const VK_FE=[['int_sarok','Interjúsarok videó'],['interju','Kiállítói videó (imázsfilm)'],['int_resztvevo','Interjú'],['aftermovie','Aftermovie'],['short60','Short videó (40–60 mp)'],['short30','Short videó (30–40 mp)'],['short15','Short videó (15–20 mp)'],['er_post_n','Előadás utómunkája'],['er_summary','Összefoglaló videó az előadásokból'],['er_clips','Kivágás az előadásból (short)']];
 function vidPreview(saved,d){const cur=Array.isArray(saved.videos)?saved.videos:[],byId={};cur.forEach(x=>{byId[x.id]=x;});const want=[],fl=v=>v===true||v===1||/^(1|true|igen)$/i.test(String(v==null?'':v).trim());
   VK_FE.forEach(([k,lbl])=>{const n=Math.max(0,Math.min(40,Math.floor(Number(d[k])||0)));for(let i=1;i<=n;i++){const id=k+'-'+i,x=byId[id]||{id,k,editor:'',st:'vagasra',at:'',_new:1};const y=Object.assign({},x);if(!y.cn)y.name=lbl+(n>1?' '+i:'');want.push(y);}});
   if(fl(d.x_foto)||Number(d.x_foto_n)>0)want.push(byId['foto-1']||{id:'foto-1',k:'foto',name:'Fotók',editor:'',st:'vagasra',at:'',_new:1});
@@ -473,7 +473,7 @@ function boardLanes(cards,opt){opt=opt||{};const mgr=!ro()&&(isAdmin()||(S.me&&S
   const card=c=>{const nx=nextOf(c.v.st,c.p),nl=nx?(BOARD_COLS.find(x=>x[0]===nx)||[])[1]:'',drag=canMove(c,nx||c.v.st);
     const rw=c.v.st==='vagasra'?rawWait(c.p,c.v):'';
     if(c.v._new)return `<div class="bd-card bd-new st-vagasra" data-tip="Mentéskor jön létre"><div class="bd-t">${esc(vNameShort(c.v,c.p))}</div><div class="bd-m"><span class="bd-who">${esc('✂️ '+(nmShort((crewById(c.v.editor)||{}).name||'')||'Kiosztásra vár'))}</span><span class="bd-newtag">új · mentéskor</span></div></div>`;
-    return `<div class="bd-card st-${esc(c.v.st)}${c.v.link?' has-link':''}${rw?' bd-wait':''}"${rw?` data-tip="${esc(rw)}"`:!mgr&&c.v.st==='vagasra'?` data-tip="${esc(BD_START_HINT(drag))}"`:''}${drag?' draggable="true"':''} data-action="vid-view" data-pid="${esc(c.p.id)}" data-vid="${esc(c.v.id)}" data-bd-pid="${esc(c.p.id)}" data-bd-vid="${esc(c.v.id)}" data-bd-st="${esc(c.v.st)}"><div class="bd-t"${c.v.k==='foto'?'':` title="${esc(c.v.name)}"`}>${prChip(c.p,c.v,mgr)}${esc(c.v.k==='foto'?'📷 Fotók utómunkája':vNameShort(c.v,c.p))}</div>${(()=>{const tg=revPill(c.v)+seenPill(c.v);return tg?`<div class="bd-tags">${tg}</div>`:'';})()}
+    return `<div class="bd-card st-${esc(c.v.st)}${c.v.link?' has-link':''}${rw?' bd-wait':''}"${rw?` data-tip="${esc(rw)}"`:!mgr&&c.v.st==='vagasra'?` data-tip="${esc(BD_START_HINT(drag))}"`:''}${drag?' draggable="true"':''} data-action="vid-view" data-pid="${esc(c.p.id)}" data-vid="${esc(c.v.id)}" data-bd-pid="${esc(c.p.id)}" data-bd-vid="${esc(c.v.id)}" data-bd-st="${esc(c.v.st)}"><div class="bd-t"${c.v.k==='foto'?'':` title="${esc(c.v.name)}"`}>${prChip(c.p,c.v,mgr)}${esc(c.v.k==='foto'?'📷 Fotó utómunkája':vNameShort(c.v,c.p))}</div>${(()=>{const tg=revPill(c.v)+seenPill(c.v);return tg?`<div class="bd-tags">${tg}</div>`:'';})()}
       ${mgr||nx?`<div class="bd-m">${mgr?`<span class="bd-who">${esc((c.v.k==='foto'?'📷 ':'✂️ ')+(nmShort((crewById(c.ow)||{}).name||'')||'Kiosztásra vár'))}</span>`:''}${nx&&canMove(c,nx)?`<button type="button" class="bd-next" data-action="bd-move" data-pid="${esc(c.p.id)}" data-vid="${esc(c.v.id)}" data-st="${nx}" title="Tovább: ${esc(nl.replace(/^\S+\s/,''))}">→</button>`:''}</div>`:''}</div>`;};
   const byP=new Map();cards.forEach(c=>{if(!byP.has(c.p.id))byP.set(c.p.id,{p:c.p,L:[]});byP.get(c.p.id).L.push(c);});
   const lanes=[...byP.values()].sort((a,b)=>(prLane(a.L)-prLane(b.L))||String(dueDate(a.p)||'9999').localeCompare(String(dueDate(b.p)||'9999')));   /* a sürgősebb (1-es prioritású) munkát tartalmazó projekt kerül felülre, utána határidő szerint */
@@ -638,20 +638,22 @@ function svcLockBoth(p,L){if(ro()||projLocked())return '';const nm=id=>huFirst(S
    A vágó kártyánként választható (editTasks: v_<fajta>_<sorszám>, ld. core.js unitOwner). */
 /* kategóriák és alkategóriák az „Utómunka hozzáadása” kártyán (a stáb „Szerepkör hozzáadása” kártyájának mintájára) */
 const POST_CATS=[
-  {key:'rec',title:'🎙️ Előadások rögzítése',tag:'Előadás',items:['er_post_n','er_summary','er_clips','er_subs']},
+  {key:'rec',title:'🎙️ Előadás utómunkája',tag:'Előadás',items:['er_post_n','er_summary','er_clips','er_subs']},
   {key:'krea',title:'🎞️ Kreatív tartalmak',tag:'Kreatív',items:['aftermovie','short60','short30','short15','x_rush']},
   {key:'int',title:'🎤 Interjúk / imázsfilmek',tag:'Interjú',items:['int_sarok','interju','int_resztvevo']},
-  {key:'foto',title:'📷 Fotók',tag:'Fotó',items:['foto_db']},
+  {key:'foto',title:'📷 Fotó utómunkája',tag:'Fotó',items:['foto_db']},
   {key:'raw',title:'📦 Nyersanyag',tag:'Nyersanyag',items:['x_nyersVetel','x_nyersTarolas']}];
 const pcItem=k=>REC_COUNTS.concat(DELIVERABLES).find(x=>x.k===k);
 const pcCount=(p,k)=>k==='er_post_n'?postN(p):num(p[k]);
-const pcLabel=k=>k==='foto_db'?'Fotók utómunkája':(pcItem(k)||EXTRAS.find(e=>e.k===k)||{}).label||k;
+/* a kártyákon és a hozzáadásnál egyes számban (Ervin, 2026-12-02) */
+const PC_LBL={er_post_n:'Előadás utómunkája (helyszínenként)',er_summary:'Rövid összefoglaló videó az előadás anyagából',er_clips:'Kivágás (40–60 mp short videó)',er_subs:'Feliratozás (videónként)',int_sarok:'Interjúsarok videó',interju:'Kiállítói videó (imázsfilm)',int_resztvevo:'Interjú',foto_db:'Fotó utómunkája',x_nyersVetel:'Nyersanyag átadása',x_nyersTarolas:'Nyersanyag tárolása 5 évig'};
+const pcLabel=k=>PC_LBL[k]||(pcItem(k)||EXTRAS.find(e=>e.k===k)||{}).label||k;
 /* hozzáadható-e még (a villámgyors kézbesítés az ajánlatból jön – itt csak levehető; fotó-utómunka csak helyszíni fotózással) */
-function pcCanAdd(p,k){if(k==='x_rush')return false;if(k==='x_nyersVetel'||k==='x_nyersTarolas')return !p[k];if(k==='er_subs')return !num(p[k]);if(k==='foto_db')return fotoN(p)>0&&!fotoDb(p);const it=pcItem(k);return !!it&&pcCount(p,k)<it.max;}
+function pcCanAdd(p,k){if(k==='x_rush')return false;if(k==='x_nyersVetel'||k==='x_nyersTarolas')return !p[k];if(k==='er_subs')return !num(p[k]);if(k==='foto_db')return !fotoDb(p);   /* helyszíni fotózás nélkül is: hozzáadáskor a fotós is bekerül a terepi feladatok közé */const it=pcItem(k);return !!it&&pcCount(p,k)<it.max;}
 const vidStarted=v=>!!v&&(v.st!=='vagasra'||!!v.link||(v.cm||[]).length>0||(v.vers||[]).length>0||!!v.fb||!!v.rvAt||!!v.okAt);
 /* a kártyák listája: szerkesztés közben a mentés előtti állapot (ugyanaz az előnézet, mint a táblán) */
 function pcVideos(p){const saved=projById(p.id),ed=S.draft&&S.draft.id===p.id&&!ro();let L=ed?vidPreview(saved||{videos:[]},p):(Array.isArray(p.videos)?p.videos:[]);
-  if(p.er_post&&!num(p.er_post_n)&&!L.some(v=>v.k==='er_post_n'))L=[{id:'er_post_n-1',k:'er_post_n',name:'Előadások utómunkája',st:'vagasra',editor:'',_old:1}].concat(L);   // régi adat: pipa, darabszám nélkül
+  if(p.er_post&&!num(p.er_post_n)&&!L.some(v=>v.k==='er_post_n'))L=[{id:'er_post_n-1',k:'er_post_n',name:'Előadás utómunkája',st:'vagasra',editor:'',_old:1}].concat(L);   // régi adat: pipa, darabszám nélkül
   return L;}
 /* kinek kell választani szakembert az új kártyához: videók (vágó), fotók (fotós), nyersanyag átadása (a projekt egy munkatársa) */
 const pcNeedsWho=k=>k==='foto_db'||k==='x_nyersVetel'||k==='er_post_n'||unitIsKind(k);
@@ -671,7 +673,7 @@ function postCards(p,dis,lkP){const L=pcVideos(p),RR=recRoomsOf(p),lock=dis||lkP
   const stepper=(k,n,mx,act,min)=>`<div class="stepper"><button type="button" data-action="${act}" data-k="${k}" data-d="-1" aria-label="kevesebb"${n<=min||lock?' disabled':''}>−</button><input class="step-in" type="text" inputmode="numeric" pattern="[0-9]*" data-step-k="${k}" data-min="0" data-max="${mx}" aria-label="${esc(pcLabel(k))} (db)" value="${n}"${lock?' disabled':''}><button type="button" data-action="${act}" data-k="${k}" data-d="1" aria-label="több"${n>=mx||lock?' disabled':''}>+</button></div>`;
   const vCard=v=>{const tk=v.k==='foto'?'foto_db':vidTaskKey(p,v),idx=Number(String(v.id).split('-').pop())||1,n=pcCount(p,v.k),over=v.k!=='foto'&&!v._old&&idx>n,last=!over&&v.k!=='foto'&&idx===n&&!vidStarted(v);
     if(v.k==='foto'&&!fotoDb(p))return '';   // helyszíni fotózás, de nincs kért fotó-utómunka: a ＋ kártyán vehető fel
-    const sub=v.k==='er_post_n'&&erSplit(p)&&RR[idx-1]?roomName(RR[idx-1],idx-1):'',nm=v.k==='foto'?'Fotók utómunkája':vNameShort(v,pv);
+    const sub=v.k==='er_post_n'&&erSplit(p)&&RR[idx-1]?roomName(RR[idx-1],idx-1):'',nm=v.k==='foto'?'Fotó utómunkája':vNameShort(v,pv);
     const tip=over?'A megrendelt darabszámon felül – már elkezdett munka, ezért megmarad':vidStarted(v)&&v.k!=='foto'?'Már elkezdődött – nem törölhető':'';
     const inner=(v.k==='foto'?`<div class="pc-row"><span>${fotoDb(p)} db fotó</span>${stepper('foto_db',fotoDb(p),FOTO_MAX,'foto-step',FOTO_STEP)}</div>`:'')+`<div class="pc-asg">${unitIsKind(v.k)?unitAsg(p,v.k,idx):cutAsg(p,tk)}</div>`;
     return shell(v.k,nm,sub,inner,{x:last||(v.k==='foto'&&!lock),st:v.st||'vagasra',isNew:!!v._new,tip});};

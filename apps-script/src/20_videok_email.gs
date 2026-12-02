@@ -1,7 +1,7 @@
 /* ===================== Videónkénti vágói követés ===================== */
 const VIDEO_KINDS_ = [['int_sarok', 'Interjúsarok videó'], ['interju', 'Kiállítói videó (imázsfilm)'], ['int_resztvevo', 'Interjú'], ['aftermovie', 'Aftermovie'],
   ['short60', 'Short videó (40–60 mp)'], ['short30', 'Short videó (30–40 mp)'], ['short15', 'Short videó (15–20 mp)'],
-  ['er_post_n', 'Előadások utómunkája'], ['er_summary', 'Összefoglaló videó az előadásokból'], ['er_clips', 'Kivágás az előadásból (short)']];   // előadásrögzítés: helyszínenként az előadások utómunkája, az összefoglalók és a kivágások is kártyát kapnak
+  ['er_post_n', 'Előadás utómunkája'], ['er_summary', 'Összefoglaló videó az előadásokból'], ['er_clips', 'Kivágás az előadásból (short)']];   // előadásrögzítés: helyszínenként az előadások utómunkája, az összefoglalók és a kivágások is kártyát kapnak
 const flagOn_ = v => v === true || v === 1 || /^(1|true|igen)$/i.test(String(v == null ? '' : v).trim());
 /** Van-e a projektnek leadandó anyaga (videó, fotó, felvétel)? Ha nincs (csak helyszíni technika: fény, hang, vizuál, képkeverés, élő közvetítés), a rendezvény után rögtön kész. */
 function hasDeliverables_(p) {
