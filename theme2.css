@@ -4846,3 +4846,6 @@ html body .dtitle h2 .proj-gear{display:inline-flex;align-items:center;justify-c
 /* projekt fejléc: az üres gombsor ne foglaljon helyet (Ervin, 2026-12-02) */
 html body .dhead .btns:empty{display:none!important}
 @media (max-width:600px){html body .dhead{padding-bottom:4px!important;margin-bottom:6px!important;row-gap:6px!important}html body .dhead .dtitle{margin-bottom:0!important}}
+
+/* a projekt ⚙️ a címsor jobb szélén */
+html body .dtitle .grow h2{display:flex;align-items:center;gap:6px;min-width:0}html body .dtitle .grow h2 .pname{min-width:0;overflow:hidden;text-overflow:ellipsis}html body .dtitle h2 .proj-gear{margin-left:auto!important;flex:0 0 auto}

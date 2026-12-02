@@ -845,7 +845,7 @@ document.addEventListener('keydown',e=>{const t=e.target&&e.target.closest&&e.ta
 /* ===== Utómunka-instrukciók: a projekt összes videójára / fotójára vonatkozó megjegyzések; a vezető írja, az utómunkás hozzászólhat és kipipálhatja ===== */
 S._pn=S._pn||{};
 const pnLead=()=>!ro()&&(isAdmin()||(S.me&&S.me.role==='editor'));
-function pnFill(pid){const lk=pnLocked(pid);document.querySelectorAll(`.pn-box[data-pn="${CSS.escape(pid)}"]`).forEach(b=>{if(lk)b.open=false;b.classList.toggle('pn-lock',lk);b.innerHTML=pnInner(pid);b.hidden=!pnShow(pid);});}
+function pnFill(pid){const lk=pnLocked(pid);document.querySelectorAll(`.pn-box[data-pn="${CSS.escape(pid)}"]`).forEach(b=>{if(lk)b.open=false;b.classList.toggle('pn-lock',lk);b.innerHTML=pnInner(pid);b.hidden=!pnShow(pid)||lk;});}   /* a nyersanyag feltöltéséig a vágói visszajelzés sávja nem is látszik (Ervin, 2026-12-02) */
 /* forgatási visszajelzés: csak akkor van értelme, ha a vágón kívül más is forgatott (Nóri forgatta és Nóri vágja → nincs kinek írni; Ervin, 2026-12-01) */
 const pnShootOps=pid=>{const p=projById(pid);if(!p)return true;const A=p.crew||[],cut=new Set(A.filter(a=>a.role==='Vágó').map(a=>a.crewId));return A.some(a=>/operatőr|drón/i.test(String(a.role||''))&&!cut.has(a.crewId));};
 S._pnOpen=S._pnOpen||{};const pnShow=pid=>{const d=S._pn[pid]||{};if(pnK(pid).kind==='shoot'&&!pnShootOps(pnK(pid).pid)&&!(d.notes&&d.notes.length))return false;return pnCanAdd(pid)||!!(d.notes&&d.notes.length)||(!!d.err&&!/FORBIDDEN|jogosults/i.test(d.err));};   /* akinek nincs köze hozzá (pl. a csak vágó a stáb-instrukcióknál), annak nem látszik */
@@ -862,7 +862,7 @@ const pnSeenK=k=>'lpm_pn_seen_'+k,pnSeen=k=>{try{return localStorage.getItem(pnS
 /* a betöltött instrukciók a nézőhöz tartoznak: nézetváltáskor (pl. ügyvezető → szakember-nézet) újra kell kérni, különben a korábbi nézet adatai látszanának */
 function pnWhoCheck(){const w=S.me?[S.me.id,S.me.role,S.me.crewId||'',JSON.stringify(S.me.viewAs||'')].join('|'):'';if(S._pnWho!==w){S._pnWho=w;S._pn={};S._pnOpen={};}}
 function pnBox(pid){pnWhoCheck();if(!S._pn[pid]){S._pn[pid]={loading:1,notes:[]};call('postNotes',{projectId:pnK(pid).pid,kind:pnK(pid).kind}).then(r=>{S._pn[pid]={notes:r.notes||[],rcpt:r.rcpt};pnFill(pid);}).catch(e=>{S._pn[pid]={notes:[],err:errText(e)};pnFill(pid);});}
-  const lk=pnLocked(pid);return `<details class="pn-box${lk?' pn-lock':''}" data-pn="${esc(pid)}"${S._pnOpen[pid]&&!lk?' open':''}${pnShow(pid)?'':' hidden'}>${pnInner(pid)}</details>`;}   // alapból becsukva: csak a fejléc (darabszám) látszik
+  const lk=pnLocked(pid);return `<details class="pn-box${lk?' pn-lock':''}" data-pn="${esc(pid)}"${S._pnOpen[pid]&&!lk?' open':''}${pnShow(pid)&&!lk?'':' hidden'}>${pnInner(pid)}</details>`;}   // alapból becsukva: csak a fejléc (darabszám) látszik
 /* előtöltés: a videótábla megnyitásakor már kész legyen az instrukció-doboz (ne utólag ugorjon be) */
 function pnPrefetch(pid){pnWhoCheck();if(!pid||S._pn[pid])return;S._pn[pid]={loading:1,notes:[]};call('postNotes',{projectId:pnK(pid).pid,kind:pnK(pid).kind}).then(r=>{S._pn[pid]={notes:r.notes||[],rcpt:r.rcpt};pnFill(pid);}).catch(e=>{S._pn[pid]={notes:[],err:errText(e)};pnFill(pid);});}
 document.addEventListener('pointerover',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-action="bd-lane"]');if(t&&pnLead())pnPrefetch(t.dataset.id);},true);
