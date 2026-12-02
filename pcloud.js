@@ -50,7 +50,7 @@ function pcQuotaBox(g){if(!g.quota)return '<p class="hint pc-q-none">A tárhely 
 async function pcSet(arg,b,ok){if(b)b.disabled=true;try{S.pcloud=await call('pcloudSet',arg);S.pcloudOn=!!S.pcloud.on;render(true);if(ok)toast(ok);}catch(e){handleErr(e);}finally{if(b)b.disabled=false;}}
 ACT['pc-app-save']=b=>{const cid=(($('pc-cid')||{}).value||'').trim(),sec=(($('pc-sec')||{}).value||'').trim();if(!cid||!sec){toast('Másold be a Client ID-t és a Client secretet is.',true);return;}pcSet({cid,secret:sec},b,'✓ Mentve – most kattints az „Összekapcsolás” gombra');};
 ACT['pc-app-reset']=()=>{S.pcloud=Object.assign({},S.pcloud,{app:false});render(true);};
-ACT['pc-check']=async b=>{b.disabled=true;try{S.pcloud=await call('pcloudStatus');render(true);toast(S.pcloud.ok===false?S.pcloud.err:'✓ A pCloud-kapcsolat működik',S.pcloud.ok===false);}catch(e){handleErr(e);}finally{b.disabled=false;}};
+ACT['pc-check']=async b=>{b.disabled=true;try{S.pcloud=await call('pcloudStatus',{full:true});render(true);toast(S.pcloud.ok===false?S.pcloud.err:'✓ A pCloud-kapcsolat működik',S.pcloud.ok===false);}catch(e){handleErr(e);}finally{b.disabled=false;}};
 ACT['pc-disconnect']=()=>confirmLayer('Kapcsolat bontása','<p style="margin:0 16px">A vágók ezután nem tudnak közvetlenül feltölteni (a link kézi beillesztése továbbra is működik). Később újra összekapcsolhatod.</p>','Bontás',(b,layer)=>{layer.remove();pcSet({disconnect:true},null,'pCloud-kapcsolat bontva');});
 ACT['pc-connect']=async b=>{const w=window.open('about:blank','pcloud_auth','width=560,height=720');b.disabled=true;
   try{const r=await call('pcloudAuthUrl');if(w&&!w.closed)w.location.href=r.url;else location.href=r.url;toast('Engedélyezd a hozzáférést a pCloud ablakában – utána ez az oldal magától frissül.');}

@@ -573,7 +573,7 @@ function rpcInner_(token, name, arg) {
     case 'dealNoteDel': return dealNoteDel_(u, arg);
     case 'geminiSet': adminOnly(); return geminiSet_(u, arg);
     case 'openaiSet': adminOnly(); return openaiSet_(u, arg);
-    case 'pcloudStatus': adminOnly(); return pcloudStatus_(true);   // közvetlen pCloud-feltöltés: beállítás (csak ügyvezető)
+    case 'pcloudStatus': adminOnly(); return pcloudStatus_(arg && arg.full ? 'full' : true);   // full: a feltöltés lépéseinek próbája is   // közvetlen pCloud-feltöltés: beállítás (csak ügyvezető)
     case 'pcloudSet': adminOnly(); return pcloudSet_(u, arg);
     case 'pcloudAuthUrl': adminOnly(); return pcloudAuthUrl_(u);
     case 'pcloudAuthDone': adminOnly(); return pcloudAuthDone_(u, arg);

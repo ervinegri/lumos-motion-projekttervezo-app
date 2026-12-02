@@ -72,6 +72,13 @@ function pcloudStatus_(check) {
   if (check && tk) {
     try { const j = pcApi_('userinfo', {}, tk); out.email = j.email || out.email; out.quota = Number(j.quota) || 0; out.used = Number(j.usedquota) || 0; out.ok = true; pcQuotaNote_(out.used, out.quota); }
     catch (e) { out.ok = false; out.err = String(e && e.message || e).slice(0, 300); }
+    /* önellenőrzés: a feltöltéshez szükséges lépések próbája (mappa, feltöltőlink létrehozása és törlése) – a hiba pontos pCloud-kódjával */
+    if (out.ok && check === 'full') { out.test = [];
+      const step = (n, f) => { try { const r = f(); out.test.push({ s: n, ok: true }); return r; } catch (e) { out.test.push({ s: n, ok: false, err: String(e && e.message || e).slice(0, 300) }); return null; } };
+      const fid = step('mappa (' + pcRoot_() + ')', () => pcFolder_(pcRoot_()));
+      if (fid !== null) { const L = step('feltöltőlink', () => pcApi_('createuploadlink', { folderid: fid, comment: 'Lumos Motion Projekttervező – próba', expire: Math.floor(Date.now() / 1000) + 600, maxfiles: 1, maxspace: 1048576 }));
+        if (L) step('feltöltőlink törlése', () => pcApi_('deleteuploadlink', { uploadlinkid: L.uploadlinkid })); }
+      out.ok = out.test.every(x => x.ok); if (!out.ok) out.err = out.test.filter(x => !x.ok).map(x => x.s + ': ' + x.err).join(' · '); }
   }
   return out;
 }
