@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "daaa968ff2",
+"at": "2026-12-02T07:41:49+01:00",
+"msg": "Értékelés kérése: a címzettnél lenyíló lista a céghez kötött személyekkel (ügyfélkártya, képviselő, a cég többi projektjének kapcsolattartói)"
+},
+{
 "id": "dd6ea4bea1",
 "at": "2026-12-02T07:40:27+01:00",
 "msg": "Felnyitott (Kész) projektnél újra látszik a ⚙️ az Utómunka táblán"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Álló videó telefonon 20%-kal nagyobb"
 },
 {
-"id": "4b7a8bb3f2",
-"at": "2026-12-01T22:39:19+01:00",
-"msg": "Saját lejátszó tekerősáv: egyszerre egy ugrás, touch-action, pontos pozíció-visszajelzés"
-},
-{
-"id": "da9c70738a",
-"at": "2026-12-01T21:37:52Z",
+"id": "9a396a31a2",
+"at": "2026-12-01T21:39:28Z",
 "msg": "Változásnapló frissítése"
 }
 ];
