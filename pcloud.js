@@ -65,7 +65,7 @@ const PC_VID_RE=/\.(mp4|mov|m4v|mxf|avi|mkv|webm|mts|m2ts|wmv|mpg|mpeg)$/i;
 function pcStored(pid,vid){try{const r=JSON.parse(localStorage.getItem('lpm_pcup|'+pcKey(pid,vid))||'null');return r&&Date.now()-r.at<7*864e5?r:null;}catch(e){return null;}}
 /* a feltöltő mező a link alatt – csak ha a pCloud be van kapcsolva, és videóról van szó (a fotógaléria több képből áll, az marad kézi) */
 function pcUpZone(pid,vid,inputId){const p=projById(pid),v=p&&(p.videos||[]).find(x=>x.id===vid);if(!S.pcloudOn||!v||v.k==='foto')return '';
-  setTimeout(()=>pcUpSync(pid,vid),0);
+  setTimeout(()=>{pcLinkHide(inputId);pcUpSync(pid,vid);},0);
   return `<div class="pcup" data-pcup="${esc(inputId)}" data-pid="${esc(pid)}" data-vid="${esc(vid)}" data-pck="${esc(pcKey(pid,vid))}">${pcUpInner(pid,vid)}</div>`;}
 function pcUpInner(pid,vid){const s=PCUP[pcKey(pid,vid)];
   if(s&&(s.st==='up'||s.st==='fin')){const el=(Date.now()-s.t0)/1000,sp=el>2?s.loaded/el:0,left=sp?(s.total-s.loaded)/sp:0;
@@ -74,7 +74,14 @@ function pcUpInner(pid,vid){const s=PCUP[pcKey(pid,vid)];
       <div class="pcup-meta">${s.st==='fin'?'⏳ Elnevezés és megosztó link készítése…':`${Math.floor(s.pct)}% · ${pcMB(s.loaded)} / ${pcMB(s.total)}${sp?` · ${pcMB(sp)}/mp · még kb. ${pcDur(left)}`:''}${s.retry?` · újrapróbálás (${s.retry}.)`:''}`}</div>
       <p class="hint pcup-keep">Ne zárd be az appot, amíg tart. Az ablakot bezárhatod: a feltöltés a háttérben folytatódik, és a link a következő megnyitáskor itt lesz.</p></div>`;}
   if(s&&s.st==='done')return `<div class="pcup-ok">✓ Feltöltve a pCloudra: <b>${esc(s.name)}</b> – a link bekerült a mezőbe. <button type="button" class="linkbtn" data-action="pc-up-pick">Másik fájl</button></div>${pcPicker()}`;
-  return `${s&&s.st==='err'?`<div class="pcup-err" role="alert">⚠️ ${esc(s.msg)}</div>`:''}<div class="pcup-drop" data-action="pc-up-pick" tabindex="0" role="button">⬆ <b>Húzd ide a videót</b>, vagy kattints a kiválasztáshoz – az app feltölti a céges pCloudra, és a link magától a mezőbe kerül.</div>${pcPicker()}`;}
+  return `${s&&s.st==='err'?`<div class="pcup-err" role="alert">⚠️ ${esc(s.msg)}</div>`:''}<div class="pcup-drop" data-action="pc-up-pick" tabindex="0" role="button">⬆ <b>Húzd ide a videót</b>, vagy kattints a kiválasztáshoz – az app automatikusan feltölti a pCloudra, és a link magától a mezőbe kerül.</div><button type="button" class="linkbtn pcup-other" data-action="pc-link-show">🔗 YouTube vagy más link</button>${pcPicker()}`;}
+/* bekapcsolt pCloudnál a kézi link mező rejtve van (a feltöltés tölti ki); a „YouTube vagy más link” gombbal előhozható (Ervin, 2026-12-02).
+   Ha üresen próbálják elküldeni (required), a mező magától előjön, hogy a böngésző jelezni tudjon. */
+function pcLinkHide(id){const i=$(id);if(!i||i.dataset.pcHid)return;i.dataset.pcHid='1';const lb=document.querySelector('label[for="'+id+'"]');
+  i.classList.add('pc-hid');if(lb)lb.classList.add('pc-hid');i.addEventListener('invalid',()=>pcLinkShow(id,true));}
+function pcLinkShow(id,focus){const i=$(id);if(!i)return;i.classList.remove('pc-hid');const lb=document.querySelector('label[for="'+id+'"]');if(lb)lb.classList.remove('pc-hid');
+  document.querySelectorAll('.pcup[data-pcup="'+CSS.escape(id)+'"] .pcup-other').forEach(b=>b.remove());if(focus)setTimeout(()=>{try{i.focus();}catch(e){}},0);}
+ACT['pc-link-show']=b=>{const z=b.closest('.pcup');if(z)pcLinkShow(z.dataset.pcup,true);};
 const pcPicker=()=>'<input type="file" class="pcup-file" accept="video/*,.mxf,.mts,.m2ts,.mkv" hidden>';
 function pcUpPaint(pid,vid){document.querySelectorAll(`.pcup[data-pck="${CSS.escape(pcKey(pid,vid))}"]`).forEach(z=>{z.innerHTML=pcUpInner(pid,vid);});}
 /* megnyitáskor: a korábban (pl. bezárt ablak mellett) befejezett feltöltés linkje a mezőbe kerül, ha még nincs beírva */

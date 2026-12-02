@@ -4819,3 +4819,5 @@ html body .pc-q-leg i.u{background:#1f9d63}html body .pc-q-leg i.f{background:#e
 html body .pc-q-note{margin:8px 0 0;font-size:12px;color:#6b7280}html body .pc-q-msg{margin:9px 0 0;font-size:13px;font-weight:600}
 html body .pc-q-warn .pc-q-bar>i{background:linear-gradient(90deg,#f2b632,#e08e0b)}html body .pc-q-warn .pc-q-pct{color:#b26a00}html body .pc-q-warn .pc-q-msg{color:#8a5300}
 html body .pc-q-bad{border-color:#f0c4bd;background:linear-gradient(180deg,#fff8f7,#fdeeec)}html body .pc-q-bad .pc-q-bar>i{background:linear-gradient(90deg,#e0603f,#c0392b)}html body .pc-q-bad .pc-q-pct{color:#b42318}html body .pc-q-bad .pc-q-msg{color:#8a1f12}
+
+html body .pc-hid{display:none!important}html body .pcup .pcup-other{display:inline-block;margin:8px 0 0 2px;font-size:13px}
