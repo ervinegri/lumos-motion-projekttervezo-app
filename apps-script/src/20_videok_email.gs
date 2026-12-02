@@ -99,8 +99,13 @@ function videosBackfill_() {
 const REVIEWERS_ = { ervin: 'ervin.egri@lumosmotion.com', david: 'david.zajacz@lumosmotion.com' };
 /** Az ellenőrzők (egy vagy több): a: 'david' | 'david,ervin' | ['david','ervin'] → e-mail-címek */
 const rvList_ = a => (Array.isArray(a) ? a : String(a || '').split(',')).map(k => REVIEWERS_[String(k).trim()]).filter((m, i, arr) => m && arr.indexOf(m) === i);
+/* ismétlésvédelem: ugyanaz a küldés (ugyanaz a link, állapot és szöveg) 3 percen belül másodszor is megérkezett (újrapróbált / dupla kérés) → nem küldjük el újra (2026-12-02) */
+function sentAgo_(at) { const t = Date.parse(String(at || '').replace(' ', 'T')), n = Date.parse(now_().replace(' ', 'T')); return isNaN(t) ? 1e12 : n - t; }
+function vidRepeat_(pid, vid, test) { try { const p0 = readAll_('projects').find(x => x.id === pid); const v0 = p0 && parseVideos_(p0.videos).find(x => x.id === vid); return !!(p0 && v0 && test(v0, p0)) ? { p: p0, v: v0 } : null; } catch (e) { return null; } }
 function videoReview_(u, a) {
   a = a || {};
+  { const lk = str_(a.link, 500).trim(), nt = str_(a.note, 6000).trim(), rep = vidRepeat_(str_(a.projectId, 64), str_(a.id, 40), v => v.st === 'ellen' && v.rvBy === u.name && String(v.note || '') === nt && sentAgo_(v.rvAt) < 180000 && (v.link === lk || (v.vers || []).some(x => x && x.link === lk)));
+    if (rep && !a.noMail) { Logger.log('Ismételt átnézésre küldés kihagyva: ' + rep.p.name + ' – ' + rep.v.name); return { project: projectView_(fullProject_(rep.p), u), mail: true, repeat: true }; } }
   const tos = rvList_(a.to), to = tos.join(','); if (!tos.length) throw new Error('Válaszd ki, ki kapja az értesítést.');
   const link = str_(a.link, 500).trim(); if (!/^https?:\/\/\S+$/i.test(link)) throw new Error('Illeszd be a videó linkjét (https://…).');
   const note = str_(a.note, 6000).trim();
@@ -213,6 +218,8 @@ function videoCmDone_(u, a) {
 let VC_FINAL_ = false, VC_QUIET_ = false;   // videoAuto_ állítja: véglegesként (jóváhagyás nélkül) megy; a vágó saját kiküldésénél nincs „jóváhagyták” levél neki
 function videoClient_(u, a) {
   a = a || {}; const fin = VC_FINAL_;
+  { const lk = str_(a.link, 500).trim(), tl = str_(a.to, 600).trim().toLowerCase(), rep = vidRepeat_(str_(a.projectId, 64), str_(a.id, 40), v => v.st === (fin ? 'jovahagyva' : 'leadva') && v.link === lk && (v.cm || []).some(c => c && c.by === u.name && /^(Ügyfélnek elküldve|TESZT: az ügyfélnek)/.test(String(c.t || '')) && String(c.t || '').toLowerCase().indexOf(tl) >= 0 && sentAgo_(c.at) < 180000));
+    if (rep) { Logger.log('Ismételt ügyfélküldés kihagyva: ' + rep.p.name + ' – ' + rep.v.name); return { project: projectView_(fullProject_(rep.p), u), mail: true, repeat: true }; } }
   if (u.role !== 'admin' && u.role !== 'editor') throw new Error('FORBIDDEN: Az ügyfélnek a projektvezető küldheti el.');
   const tos = str_(a.to, 600).split(/\s*,\s*/).map(x => x.trim()).filter(Boolean).slice(0, 8), to = tos.join(', '); if (!tos.length || !tos.every(x => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x))) throw new Error('Adj meg érvényes e-mail címet.');   // több címzett is lehet
   const link = str_(a.link, 500).trim(); if (!/^https?:\/\/\S+$/i.test(link)) throw new Error('Illeszd be a videó linkjét (https://…).');
@@ -1271,8 +1278,8 @@ function gmailSend_(to, subject, text, opts, cat) {
   // a GmailApp a 4 bájtos karaktereket (emojik, pl. 😔) hibásan kódolja (������): a HTML-ben számkóddal (&#x1F614;) adjuk át, a szöveges változatból kivesszük
   if (opts.htmlBody) opts.htmlBody = String(opts.htmlBody).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, c => '&#x' + c.codePointAt(0).toString(16).toUpperCase() + ';').replace(/[\uD800-\uDFFF]/g, '');
   text = String(text || '').replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, '').replace(/[\uD800-\uDFFF]/g, '');
-  const pz = opts.__push; delete opts.__push; opts.__auto = 1; const sent = sendAs_(to, subj_(subject), text, opts);
-  if (pz && pz.to.length) { try { pushFromMail_(pz.to.join(','), subject, text, opts); } catch (e) { Logger.log('Push: ' + e); } }   // a csapatnak menő levél a telefonra is (valódi értesítésként)
+  const pz = opts.__push; delete opts.__push; opts.__auto = 1; MAIL_DUP_ = false; const sent = sendAs_(to, subj_(subject), text, opts);
+  if (pz && pz.to.length && !MAIL_DUP_) { try { pushFromMail_(pz.to.join(','), subject, text, opts); } catch (e) { Logger.log('Push: ' + e); } }   // a csapatnak menő levél a telefonra is (valódi értesítésként)
   return sent;
 }
 /* ===== Valódi (telefonos / asztali) értesítések – Web Push (Ervin, 2026-11-30) =====
@@ -1318,6 +1325,7 @@ function pushTest_(u, a) {
 /* ===== Hiábavaló levelek elleni védőháló (minden kimenő levél ezen megy át) =====
    1) ugyanaz a levél (címzett + tárgy + szöveg) 15 percen belül nem megy ki még egyszer – dupla kattintás, újraküldött kérés, visszatöltött szöveg ellen;
    (a hozzászólás-értesítőket nem ritkítjuk: minden hozzászólás külön levélben, azonnal kimegy – Ervin, 2026-12-02) */
+let MAIL_DUP_ = false;   // az utolsó sendAs_ ismétlés miatt maradt el → a telefonos értesítés sem megy ki újra
 function mailHash_(k) { return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, k, Utilities.Charset.UTF_8)).slice(0, 40); }
 function mailGuard_(to, subject, text) {
   let c = null; try { c = CacheService.getScriptCache(); } catch (e) { return ''; }
@@ -1325,13 +1333,14 @@ function mailGuard_(to, subject, text) {
   /* az app saját linkjei (pl. az ügyfél jóváhagyó oldalának minden küldéskor új rövid kódja) nem számítanak – különben az újraküldött kérés „más” levélnek látszana (2026-12-02: 9 azonos levél) */
   const body = String(text || '').replace(new RegExp(FRONTEND_URL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\/[^\\s"\'<>)]*', 'g'), FRONTEND_URL + '/…');
   const kd = 'mdup_' + mailHash_(rc + '\n' + subject + '\n' + body.replace(/\s+/g, ' ').trim());
-  try { if (c.get(kd)) return 'dup'; c.put(kd, '1', 900); } catch (e) { }
+  let lk = null; try { if (!(typeof SC_ !== 'undefined' && SC_.lock)) { lk = LockService.getScriptLock(); if (!lk.tryLock(5000)) lk = null; } } catch (e) { lk = null; }   /* már zárolt futásban nem zárolunk újra (és nem is oldjuk fel a külsőt) */   // két egyszerre futó kérés se küldje ki kétszer
+  try { if (c.get(kd)) return 'dup'; c.put(kd, '1', 900); } catch (e) { } finally { try { if (lk) lk.releaseLock(); } catch (e) { } }
   return '';
 }
 function sendAs_(to, subject, text, opts) {
   const auto = opts.__auto; delete opts.__auto;
   { const g = mailGuard_(to, subject, text);
-    if (g) { Logger.log('Levél kihagyva (ugyanez 15 percen belül már kiment): ' + to + ' – ' + subject);
+    if (g) { Logger.log('Levél kihagyva (ugyanez 15 percen belül már kiment): ' + to + ' – ' + subject); MAIL_DUP_ = true;
       if (auto) return false;
       throw new Error('Ugyanez a levél ugyanennek a címzettnek az elmúlt 15 percben már kiment – nem küldtük el újra.'); } }
   return sendAsRaw_(to, subject, text, opts);
