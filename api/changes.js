@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "2bc8e9a426",
+"at": "2026-12-02T19:41:01+01:00",
+"msg": "pCloud-feltöltő: a kézi link mező rejtve, a feltöltő alján „YouTube vagy más link” gomb hozza elő; új felirat"
+},
+{
 "id": "a45d124138",
 "at": "2026-12-02T19:32:44+01:00",
 "msg": "pCloud tárhely: figyelmeztetés a teljes tárhely 90%-ánál (sáv-jelölő és e-mail); újdonság a vágóknak a közvetlen pCloud-feltöltésről"
@@ -130,16 +135,6 @@ const ITEMS = [
 "id": "70619188a6",
 "at": "2026-12-02T07:45:19+01:00",
 "msg": "Projekt-lakat: vissza az eredeti ikon; felnyitáskor kinyíló, kibillenő animáció"
-},
-{
-"id": "5abd4970d5",
-"at": "2026-12-02T07:43:32+01:00",
-"msg": "Projekt-lakat: saját ikon, a felnyitott lakat szára jobban kinyílik / elfordul"
-},
-{
-"id": "0513525b49",
-"at": "2026-12-02T06:42:30Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
