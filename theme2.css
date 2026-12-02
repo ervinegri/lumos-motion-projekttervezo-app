@@ -4821,3 +4821,15 @@ html body .pc-q-warn .pc-q-bar>i{background:linear-gradient(90deg,#f2b632,#e08e0
 html body .pc-q-bad{border-color:#f0c4bd;background:linear-gradient(180deg,#fff8f7,#fdeeec)}html body .pc-q-bad .pc-q-bar>i{background:linear-gradient(90deg,#e0603f,#c0392b)}html body .pc-q-bad .pc-q-pct{color:#b42318}html body .pc-q-bad .pc-q-msg{color:#8a1f12}
 
 html body .pc-hid{display:none!important}html body .pcup .pcup-other{display:inline-block;margin:8px 0 0 2px;font-size:13px}
+
+/* pCloud-feltöltő: látványos ejtőmező (Ervin, 2026-12-02) */
+html body .pcup-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:22px 18px 18px;border:2px dashed #9cc0ee;border-radius:14px;background:linear-gradient(180deg,#f5f9ff,#eaf2fd);color:#2a4466;transition:border-color .2s,background .2s,transform .15s,box-shadow .2s}
+html body .pcup-drop .pcup-ic{display:inline-flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:50%;background:#2f7de1;color:#fff;box-shadow:0 6px 18px rgba(47,125,225,.35);margin-bottom:4px;transition:transform .2s}
+html body .pcup-drop .pcup-t{display:flex;flex-direction:column;gap:1px}html body .pcup-drop .pcup-t b{font-size:16px;color:#16345c}html body .pcup-drop .pcup-t span{font-size:13px;color:#4a6585}html body .pcup-drop .pcup-t u{text-underline-offset:2px}
+html body .pcup-drop .pcup-s{font-size:12px;color:#6b819c;max-width:380px}
+html body .pcup-drop:hover,html body .pcup-drop:focus-visible{border-color:#2f7de1;background:linear-gradient(180deg,#eef5ff,#e0ecfc);outline:none}
+html body .pcup-drop:hover .pcup-ic{transform:translateY(-3px)}
+html body .pcup.over .pcup-drop{border-color:#2f7de1;border-style:solid;background:linear-gradient(180deg,#e3efff,#d3e5fc);transform:scale(1.015);box-shadow:0 0 0 4px rgba(47,125,225,.15)}
+html body .pcup.over .pcup-drop .pcup-ic{animation:pcBob .7s ease-in-out infinite alternate}
+@keyframes pcBob{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+html.dark body .pcup-drop{background:linear-gradient(180deg,#14233a,#10203a);border-color:#2f5d99;color:#c7d8ee}html.dark body .pcup-drop .pcup-t b{color:#e3eefc}html.dark body .pcup-drop .pcup-t span,html.dark body .pcup-drop .pcup-s{color:#9bb3d1}
