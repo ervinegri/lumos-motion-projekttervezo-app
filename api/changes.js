@@ -2,11 +2,6 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
-"id": "59e75dd67b",
-"at": "2026-12-02T20:05:50+01:00",
-"msg": "pCloud-feltöltő: kézi link mellett „Mégse – vissza a feltöltéshez”"
-},
-{
 "id": "55d51738f8",
 "at": "2026-12-02T20:05:34+01:00",
 "msg": "Belső ellenőrzés alatt a vágó hozzászólhat / válaszolhat és cserélheti a linket (az ellenőrző látja a beszélgetésben); pCloud-feltöltő: alsó magyarázó sor törölve"
@@ -145,6 +140,11 @@ const ITEMS = [
 "id": "d598524bc0",
 "at": "2026-12-02T07:02:29Z",
 "msg": "Lakat: vissza az eredeti 🔒 ikon, nyitáskor a kengyel kiemelkedik és oldalra (térben) elfordul"
+},
+{
+"id": "f427e72fba",
+"at": "2026-12-02T06:55:41Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
