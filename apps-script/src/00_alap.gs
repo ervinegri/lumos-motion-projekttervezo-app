@@ -404,7 +404,6 @@ function jobsTick() {
   const awake = now - Number(C.get('neon_at') || 0) < 4 * 60e3, hot = !!C.get('jobs_hot');
   const h = Number(Utilities.formatDate(new Date(), SHEET_TZ, 'H')), gap = (h >= 22 || h < 6) ? 3 * 3600e3 : 3600e3;
   const last = Number(P.getProperty('BG_AT') || 0), runBg = (awake && now - last >= 55 * 60e3) || now - last >= gap;
-  try { mthrFlush_(); } catch (e) { Logger.log('Hozzászólás-gyűjtő: ' + e); }   // a 10 percen belül összegyűlt hozzászólás-értesítők (Neon nélkül is)
   if (!awake && !hot && !runBg) return;
   try { const r = jobsRun_(); if (r && (r.failed || r.of >= 25 || r.error)) C.put('jobs_hot', '1', 1800); else if (hot) C.remove('jobs_hot'); } catch (e) { Logger.log('jobsTick: ' + e); }
   if (!runBg) return;
