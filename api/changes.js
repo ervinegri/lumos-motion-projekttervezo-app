@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "059e7b6b89",
+"at": "2026-12-02T07:07:23Z",
+"msg": "Projekt-lakat: a szakaszfejlécek lakat-jelvénye, nagyobb méretben, oldalra forduló kengyellel"
+},
+{
 "id": "e96486f4ee",
 "at": "2026-12-02T07:04:38Z",
 "msg": "Lakat: nyitott állapotban magasabb kengyel, nem vágódik le"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "Fizetések tábla: frissítés után a görgetett tábla nem ugrik (egyetlen magasság-számítás)"
 },
 {
-"id": "5714537080",
-"at": "2026-12-01T21:57:47Z",
-"msg": "Fizetések: a státuszsorok számlálója egységes (minden sor minden szakembert számol; átvitt és bérszámfejtett teljesítettnek számít)"
-},
-{
-"id": "267ce168c5",
-"at": "2026-12-01T21:57:01Z",
+"id": "52b7a4b47f",
+"at": "2026-12-01T21:57:57Z",
 "msg": "Változásnapló frissítése"
 }
 ];
