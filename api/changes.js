@@ -2,6 +2,16 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "c6ae4c6d16",
+"at": "2026-12-02T19:22:47+01:00",
+"msg": "pCloud-teszt: az új mappaszerkezet (<év>/<hónapnap>_<projekt>/<videó>)"
+},
+{
+"id": "e8c07ac830",
+"at": "2026-12-02T19:20:16+01:00",
+"msg": "pCloud-feltöltés mappaszerkezete: <gyökér>/<év>/<hónapnap>_<projekt>/<videó>/ (pl. /Projektek/2026/1202_una_terra/short_1/)"
+},
+{
 "id": "876bd118eb",
 "at": "2026-12-02T07:42:27Z",
 "msg": "Mentés: a saját beosztású (via: self) munkatárs levehető a projektről – a felülettel egyezően; eddig a vágó cseréje a kártyán mentési hibát okozott"
@@ -127,14 +137,9 @@ const ITEMS = [
 "msg": "Időzített ellenőrzés kivéve: a projekt a videók jóváhagyásakor lép Kész-be"
 },
 {
-"id": "2587dcdc64",
-"at": "2026-12-02T07:32:27+01:00",
-"msg": "Automatikus Kész: ismétlődő ellenőrzés (5 percenként és belépéskor) – mentés nélkül is átmegy a teljesen jóváhagyott projekt"
-},
-{
-"id": "23cb7a43de",
-"at": "2026-12-02T07:26:20+01:00",
-"msg": "Minden videó jóváhagyva → a projekt automatikusan Kész projektmentéskor is (nem csak a jóváhagyás pillanatában)"
+"id": "1bfa82cc33",
+"at": "2026-12-02T06:32:37Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
