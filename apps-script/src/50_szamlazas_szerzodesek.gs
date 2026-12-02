@@ -468,7 +468,7 @@ function szDbkDelete_(u, a) {
     if (r) { try { const doc = XmlService.parse(r.body).getRootElement(); if (xmlText_(doc, 'sikeres') === 'false' && xmlText_(doc, 'hibakod') !== '335') throw new Error('számlázz.hu hiba (' + xmlText_(doc, 'hibakod') + '): ' + xmlText_(doc, 'hibauzenet')); }
       catch (e) { if (/számlázz\.hu hiba/.test(String(e.message))) throw e; } }
   }
-  withLock_(() => { const sh = sheetFor_('finInvoice'), row = findRow_(sh, id); if (row) sh.deleteRow(row); dbFlush_(); });
+  withLock_(() => { const sh = sheetFor_('finInvoice'), row = findRow_(sh, id); if (row) sh.deleteRow(row); dataBump_(); dbFlush_(); });
   logEvent_(u, 'Számlázás', x.buyer, 'Díjbekérő sztornózva (törölve): ' + x.no);
   return Object.assign(finData_(), { deletedNo: x.no });
 }
@@ -840,7 +840,7 @@ function crewDocDelete_(u, a) {
     const sh = sheetFor_('crewDocs'), d = readAll_('crewDocs').find(x => x.id === str_(a && a.id, 64));
     if (!d) return { crewDocs: crewDocsList_() };
     try { DriveApp.getFileById(String(d.fileId)).setTrashed(true); } catch (e) { }   // a kukába kerül (30 napig visszaállítható)
-    sh.deleteRow(findRow_(sh, d.id)); dbFlush_();
+    sh.deleteRow(findRow_(sh, d.id)); dataBump_(); dbFlush_();
     logEvent_(u, 'Munkatársi szerződés törölve', d.crewName || d.crewId, d.title || '');
     return { crewDocs: crewDocsList_() };
   });
@@ -1102,7 +1102,7 @@ function clientDocDelete_(u, a) {
   let known = false, name = '';
   withLock_(() => {
     const fsh = sheetFor_('finFramework');
-    readAll_('finFramework').filter(r => r.fileId === id || did(r.url) === id).forEach(r => { known = true; name = name || r.client; const row = findRow_(fsh, r.id); if (row) fsh.deleteRow(row); });
+    readAll_('finFramework').filter(r => r.fileId === id || did(r.url) === id).forEach(r => { known = true; name = name || r.client; const row = findRow_(fsh, r.id); if (row) fsh.deleteRow(row); dataBump_(); });
     const bsh = sheetFor_('finBilling');
     readAll_('finBilling').filter(r => r.contractFileId === id || did(r.contractUrl) === id).forEach(r => { known = true; const row = findRow_(bsh, r.id); if (!row) return;
       const x = readRow_('finBilling', bsh, row); Object.assign(x, { contractUrl: '', contractFileId: '', contractName: '', contractAt: '', contractBy: '', updatedAt: now_(), updatedBy: u.name }); putRow_('finBilling', bsh, x, row); });
@@ -1118,7 +1118,7 @@ function clientDocDelete_(u, a) {
   return Object.assign(finPart_(['frameworks', 'billing']), { folders: docs.folders, at: docs.at, trashed: trashed });
 }
 function fwDelete_(u, a) {
-  withLock_(() => { const sh = sheetFor_('finFramework'), row = findRow_(sh, str_(a && a.id, 64)); if (!row) throw new Error('A keretszerződés nem található.'); const r = readRow_('finFramework', sh, row); sh.deleteRow(row); dbFlush_(); logEvent_(u, 'Keretszerződés törölve', r.client, 'a Drive-fájl megmarad'); });
+  withLock_(() => { const sh = sheetFor_('finFramework'), row = findRow_(sh, str_(a && a.id, 64)); if (!row) throw new Error('A keretszerződés nem található.'); const r = readRow_('finFramework', sh, row); sh.deleteRow(row); dataBump_(); dbFlush_(); logEvent_(u, 'Keretszerződés törölve', r.client, 'a Drive-fájl megmarad'); });
   return finPart_(['frameworks']);
 }
 

@@ -245,7 +245,7 @@ function deleteClient_(u, a) {
     const sh = sheetFor_('clients'), row = findRow_(sh, id);
     if (!row) return { deleted: false, id: id };
     const old = readRow_('clients', sh, row);
-    sh.deleteRow(row); dbFlush_();
+    sh.deleteRow(row); dataBump_(); dbFlush_();
     logEvent_(u, 'Ügyfél törölve', old.name, '');
     return { deleted: true, id: id };
   });
@@ -257,7 +257,7 @@ function deleteItem_(u, a) {
     const sh = sheetFor_('inventory'), row = findRow_(sh, id);
     if (!row) return { deleted: false, id: id };
     const old = readRow_('inventory', sh, row);
-    sh.deleteRow(row);
+    sh.deleteRow(row); dataBump_();
     rewriteAssign_('eqAssign', r => r.itemId !== id, []);
     dbFlush_();
     logEvent_(u, 'Eszköz törölve', old.name, '');

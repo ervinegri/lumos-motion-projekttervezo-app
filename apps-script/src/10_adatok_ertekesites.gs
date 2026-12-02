@@ -358,7 +358,7 @@ function deleteDeal_(u, a) {
     const sh = sheetFor_('deals'), row = findRow_(sh, id); if (!row) return { deals: dealsFor_(u) };
     const d = readRow_('deals', sh, row); dealCan_(u, d);
     if (d.stage === 'nyert') throw new Error('Szerződött lehetőséget nem lehet törölni.');
-    sh.deleteRow(row); dealDaysPut_(u, id, []); dbFlush_(); logEvent_(u, 'Értékesítés: törölve', d.title, d.client);
+    sh.deleteRow(row); dataBump_(); dealDaysPut_(u, id, []); dbFlush_(); logEvent_(u, 'Értékesítés: törölve', d.title, d.client);
     return { deals: dealsFor_(u) };
   });
 }

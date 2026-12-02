@@ -371,6 +371,7 @@ function deleteProject_(u, a) {
     sh.deleteRow(row);
     rewriteAssign_('crewAssign', r => r.projectId !== id, []);
     rewriteAssign_('eqAssign', r => r.projectId !== id, []);
+    dataBump_();   // a gyorsítótárazott adatcsomag (és a többi böngésző) is frissüljön – különben a törölt projekt egy ideig visszajött
     dbFlush_();
     logEvent_(u, 'Projekt törölve', old.name, old.date ? 'Dátum: ' + old.date : '');
     try { dealOrphansClean_(); } catch (e) {}   // a hozzá tartozó (szerződött) értékesítési lehetőség is eltűnik

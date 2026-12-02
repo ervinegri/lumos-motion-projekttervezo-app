@@ -154,7 +154,7 @@ function deleteCrew_(u, a) {
     if (!row) return { deleted: false, id: id };
     const old = readRow_('crew', sh, row);
     crewArchiveAdd_(old.id, old.name);   // a név megmarad a korábbi díjaknál, kifizetéseknél
-    sh.deleteRow(row);
+    sh.deleteRow(row); dataBump_();
     rewriteAssign_('crewAssign', r => r.crewId !== id, []);
     dbFlush_();
     logEvent_(u, 'Munkatárs törölve', old.name, '');
