@@ -630,38 +630,43 @@ function svcLockBoth(p,L){if(ro()||projLocked())return '';const nm=id=>huFirst(S
    (er_post_n, short60 …) adják a kártyákat (háttér: videosEnsure_, felület: vidPreview), így a díjazás, az ajánlat és a tábla is ugyanebből dolgozik.
    ＋ menü: eggyel több darab (új kártya); ✕: eggyel kevesebb – csak a fajta utolsó, még el nem kezdett kártyáján (a megkezdett munka nem törölhető).
    A vágó fajtánként kiosztott (editTasks) – a kártyán ugyanazt a kiosztást állítod. */
-const POST_GROUPS=[
-  {key:'p_rec',title:'🎙️ Előadások',vk:['er_post_n','er_summary','er_clips'],cnt:['er_subs']},
-  {key:'p_int',title:'🎤 Interjúk / imázsfilmek',vk:['int_sarok','interju','int_resztvevo']},
-  {key:'p_krea',title:'🎞️ Kreatív tartalmak',vk:['aftermovie','short60','short30','short15'],fl:['x_rush']},
-  {key:'p_foto',title:'📷 Fotók utómunkája',foto:true},
-  {key:'p_raw',title:'📦 Nyersanyag',fl:['x_nyersVetel']}];
+/* kategóriák és alkategóriák az „Utómunka hozzáadása” kártyán (a stáb „Szerepkör hozzáadása” kártyájának mintájára) */
+const POST_CATS=[
+  {key:'rec',title:'🎙️ Előadások',tag:'Előadás',items:['er_post_n','er_summary','er_clips','er_subs']},
+  {key:'int',title:'🎤 Interjúk / imázsfilmek',tag:'Interjú',items:['int_sarok','interju','int_resztvevo']},
+  {key:'krea',title:'🎞️ Kreatív tartalmak',tag:'Kreatív',items:['aftermovie','short60','short30','short15','x_rush']},
+  {key:'foto',title:'📷 Fotók',tag:'Fotó',items:['foto_db']},
+  {key:'raw',title:'📦 Nyersanyag',tag:'Nyersanyag',items:['x_nyersVetel']}];
 const pcItem=k=>REC_COUNTS.concat(DELIVERABLES).find(x=>x.k===k);
 const pcCount=(p,k)=>k==='er_post_n'?postN(p):num(p[k]);
+const pcLabel=k=>k==='foto_db'?'Fotók utómunkája':(pcItem(k)||EXTRAS.find(e=>e.k===k)||{}).label||k;
+/* hozzáadható-e még (a villámgyors kézbesítés az ajánlatból jön – itt csak levehető; fotó-utómunka csak helyszíni fotózással) */
+function pcCanAdd(p,k){if(k==='x_rush')return false;if(k==='x_nyersVetel')return !p[k];if(k==='er_subs')return !num(p[k]);if(k==='foto_db')return fotoN(p)>0&&!fotoDb(p);const it=pcItem(k);return !!it&&pcCount(p,k)<it.max;}
 const vidStarted=v=>!!v&&(v.st!=='vagasra'||!!v.link||(v.cm||[]).length>0||(v.vers||[]).length>0||!!v.fb||!!v.rvAt||!!v.okAt);
 /* a kártyák listája: szerkesztés közben a mentés előtti állapot (ugyanaz az előnézet, mint a táblán) */
 function pcVideos(p){const saved=projById(p.id),ed=S.draft&&S.draft.id===p.id&&!ro();let L=ed?vidPreview(saved||{videos:[]},p):(Array.isArray(p.videos)?p.videos:[]);
   if(p.er_post&&!num(p.er_post_n)&&!L.some(v=>v.k==='er_post_n'))L=[{id:'er_post_n-1',k:'er_post_n',name:'Előadások utómunkája',st:'vagasra',editor:'',_old:1}].concat(L);   // régi adat: pipa, darabszám nélkül
   return L;}
-function postCards(p,dis,lkP){const L=pcVideos(p),RR=recRoomsOf(p),lock=dis||lkP.on,pv={videos:L};
-  const xBtn=(k,lbl)=>lock?'':`<button class="x pc-x" type="button" data-action="pc-del" data-k="${esc(k)}" aria-label="${esc(lbl)} törlése" data-tip="Kártya törlése">✕</button>`;
+function postCards(p,dis,lkP){const L=pcVideos(p),RR=recRoomsOf(p),lock=dis||lkP.on,pv={videos:L},catOf=k=>POST_CATS.find(c=>c.items.includes(k==='foto'?'foto_db':k))||{};
+  const xBtn=(k,lbl)=>lock?'':`<button class="pcrew-del pc-x" type="button" data-action="pc-del" data-k="${esc(k)}" aria-label="${esc(lbl)} törlése" data-tip="Kártya törlése">×</button>`;
+  const shell=(k,nm,sub,inner,o)=>{o=o||{};const c=catOf(k);return `<div class="pcrew pos-card pc-card${o.isNew?' pc-new':''}${o.st?' st-'+esc(o.st):''}"${o.tip?` data-tip="${esc(o.tip)}"`:''}><span class="pos-h ${k==='foto'||k==='foto_db'?'pt-photo':'pt-cut'}">${esc(c.tag||'Utómunka')}</span>${o.x?xBtn(k,nm):''}<div class="pc-name"><b>${esc(nm)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>${inner||''}${o.isNew?'<span class="bd-newtag pc-newtag">új · mentéskor jön létre</span>':''}</div>`;};
+  const stepper=(k,n,mx,act,min)=>`<div class="stepper"><button type="button" data-action="${act}" data-k="${k}" data-d="-1" aria-label="kevesebb"${n<=min||lock?' disabled':''}>−</button><input class="step-in" type="text" inputmode="numeric" pattern="[0-9]*" data-step-k="${k}" data-min="0" data-max="${mx}" aria-label="${esc(pcLabel(k))} (db)" value="${n}"${lock?' disabled':''}><button type="button" data-action="${act}" data-k="${k}" data-d="1" aria-label="több"${n>=mx||lock?' disabled':''}>+</button></div>`;
   const vCard=v=>{const tk=v.k==='foto'?'foto_db':vidTaskKey(p,v),idx=Number(String(v.id).split('-').pop())||1,n=pcCount(p,v.k),over=v.k!=='foto'&&!v._old&&idx>n,last=!over&&v.k!=='foto'&&idx===n&&!vidStarted(v);
-    const sub=v.k==='er_post_n'&&erSplit(p)&&RR[idx-1]?roomName(RR[idx-1],idx-1):'',nm=v.k==='foto'?'Fotók':vNameShort(v,pv);
+    if(v.k==='foto'&&!fotoDb(p))return '';   // helyszíni fotózás, de nincs kért fotó-utómunka: a ＋ kártyán vehető fel
+    const sub=v.k==='er_post_n'&&erSplit(p)&&RR[idx-1]?roomName(RR[idx-1],idx-1):'',nm=v.k==='foto'?'Fotók utómunkája':vNameShort(v,pv);
     const tip=over?'A megrendelt darabszámon felül – már elkezdett munka, ezért megmarad':vidStarted(v)&&v.k!=='foto'?'Már elkezdődött – nem törölhető':'';
-    const body=v.k==='foto'?`<div class="pc-foto">${fotoRow(p).replace('<div class="dl-name">Fotók utómunkája</div>','')}</div>`:'';
-    return `<div class="bd-card pc-card st-${esc(v.st||'vagasra')}${v._new?' bd-new':''}"${tip?` data-tip="${esc(tip)}"`:''}><div class="pc-top"><div class="bd-t">${esc(nm)}${sub?`<span class="pc-sub">${esc(sub)}</span>`:''}</div>${last?xBtn(v.k,nm):''}</div>${body}<div class="bd-m pc-asg">${cutAsg(p,tk)}${v._new?'<span class="bd-newtag">új · mentéskor</span>':''}</div></div>`;};
-  const xCard=(k,lbl,inner)=>`<div class="bd-card pc-card pc-extra"><div class="pc-top"><div class="bd-t">${esc(lbl)}</div>${xBtn(k,lbl)}</div>${inner||''}</div>`;
-  const grp=g=>{const order=(g.vk||[]).concat(g.foto?['foto']:[]),vs=L.filter(v=>order.includes(v.k)).sort((a,b)=>order.indexOf(a.k)-order.indexOf(b.k)||(Number(String(a.id).split('-').pop())||0)-(Number(String(b.id).split('-').pop())||0));
-    if(g.foto&&!(fotoN(p)>0)&&!vs.length)return '';   // fotózás nélkül nincs fotó-utómunka
-    const ex=(g.cnt||[]).filter(k=>num(p[k])>0).map(k=>{const it=pcItem(k),n=num(p[k]);return xCard(k,it.label.replace(/\s*\(videónként\)/,''),`<div class="pc-cnt"><span>hány videóhoz</span><div class="stepper"><button type="button" data-action="rec-step" data-k="${k}" data-d="-1" aria-label="${esc(it.label)}: kevesebb"${n<=1||lock?' disabled':''}>−</button><input class="step-in" type="text" inputmode="numeric" pattern="[0-9]*" data-step-k="${k}" data-min="0" data-max="${it.max}" aria-label="${esc(it.label)} (db)" value="${n}"${lock?' disabled':''}><button type="button" data-action="rec-step" data-k="${k}" data-d="1" aria-label="${esc(it.label)}: több"${n>=it.max||lock?' disabled':''}>+</button></div></div>`);})
-      .concat((g.fl||[]).filter(k=>p[k]).map(k=>xCard(k,(EXTRAS.find(e=>e.k===k)||{}).label||k)));
-    const opts=(g.vk||[]).map(k=>{const it=pcItem(k);return it&&pcCount(p,k)<it.max?`<option value="${k}">${esc(it.label)}${pcCount(p,k)?' – még egy':''}</option>`:'';}).join('')
-      +(g.cnt||[]).filter(k=>!num(p[k])).map(k=>`<option value="${k}">${esc(pcItem(k).label)}</option>`).join('')
-      +(g.fl||[]).filter(k=>k!=='x_rush'&&!p[k]).map(k=>`<option value="${k}">${esc((EXTRAS.find(e=>e.k===k)||{}).label||k)}</option>`).join('');   // a villámgyors kézbesítés az ajánlatból jön – itt csak levehető
-    const add=!lock&&opts?`<select class="inp ex-menu pc-add" data-pc-add="${g.key}" data-cmb="＋ Hozzáadás…" data-cmb-cls="ex-menu pc-add" aria-label="${esc(g.title.replace(/^\S+\s/,''))}: hozzáadás"><option value="">＋ Hozzáadás…</option>${opts}</select>`:'';
-    const cards=vs.map(vCard).join('')+ex.join('');
-    return `<div class="pc-grp${cards?' has-sel':''}" data-pc-grp="${g.key}"><div class="pc-h"><span class="pc-title">${g.title}</span>${add}</div>${cards?`<div class="pc-cards">${cards}</div>`:''}</div>`;};
-  return `<div class="pc-wrap${lkP.on?' svc-locked':''}"${lkP.on?' inert':''}>${POST_GROUPS.map(grp).join('')}</div>`;}
+    const inner=(v.k==='foto'?`<div class="pc-row"><span>${fotoDb(p)} db fotó</span>${stepper('foto_db',fotoDb(p),FOTO_MAX,'foto-step',FOTO_STEP)}</div>`:'')+`<div class="pc-asg">${cutAsg(p,tk)}</div>`;
+    return shell(v.k,nm,sub,inner,{x:last||(v.k==='foto'&&!lock),st:v.st||'vagasra',isNew:!!v._new,tip});};
+  const order=POST_CATS.flatMap(c=>c.items).map(k=>k==='foto_db'?'foto':k),pos=v=>order.indexOf(v.k),ix=v=>Number(String(v.id).split('-').pop())||0;
+  const vs=L.filter(v=>pos(v)>=0).sort((a,b)=>pos(a)-pos(b)||ix(a)-ix(b));
+  const ex=[];if(num(p.er_subs)>0)ex.push({k:'er_subs',h:shell('er_subs','Feliratozás','',`<div class="pc-row"><span>hány videóhoz</span>${stepper('er_subs',num(p.er_subs),pcItem('er_subs').max,'rec-step',1)}</div>`,{x:true})});
+  ['x_rush','x_nyersVetel'].forEach(k=>{if(p[k])ex.push({k,h:shell(k,pcLabel(k),'','',{x:true})});});
+  /* a kártyák kategória-sorrendben: a kiegészítők a saját kategóriájuk végén */
+  const all=vs.map(v=>({c:POST_CATS.indexOf(catOf(v.k)),h:vCard(v)})).concat(ex.map(x=>({c:POST_CATS.indexOf(catOf(x.k)),h:x.h}))).sort((a,b)=>a.c-b.c).map(x=>x.h).join('');
+  const cat=POST_CATS.find(c=>c.key===S.pcCat&&c.items.some(k=>pcCanAdd(p,k))),cats=POST_CATS.filter(c=>c.items.some(k=>pcCanAdd(p,k)));
+  const add=lock||!cats.length?'':`<div class="pcrew pcrew-add-card pc-add-card"><div class="pcrew-add-h"><span class="plus">+</span><span>Utómunka hozzáadása</span></div><div class="addrow labeled add-in-card"><div class="field"><label>Kategória</label><select class="inp" data-pc-cat data-cmb="Kategória…"><option value="">Kategória…</option>${cats.map(c=>`<option value="${c.key}"${cat===c?' selected':''}>${esc(c.title)}</option>`).join('')}</select></div>
+    <div class="field"><label>Videó / fotó típusa</label>${cat?`<select class="inp" data-pc-add data-cmb="Típus…"><option value="">Típus…</option>${cat.items.filter(k=>pcCanAdd(p,k)).map(k=>`<option value="${k}">${esc(pcLabel(k))}${pcItem(k)&&k!=='er_subs'&&pcCount(p,k)?' – még egy':''}</option>`).join('')}</select>`:'<p class="hint" style="margin:6px 0 0">Előbb válassz kategóriát.</p>'}</div></div></div>`;
+  return `<div class="pc-wrap${lkP.on?' svc-locked':''}"${lkP.on?' inert':''}><div class="pcrew-list pc-list">${all}${add}</div>${!all&&lock?'<p class="hint">Nincs megrendelt utómunka.</p>':''}</div>`;}
 function topicCards(p,{camRow,dlRow,D}){
   const tgl=(k,label)=>`<label class="toggle"><input type="checkbox" data-flag="${k}"${p[k]?' checked':''}${D()}><span class="tl">${esc(label)}</span></label>`;
   const A=(it,asg)=>{if(!it.on||!asg)return it;const a=`<div class="tc-asg">${asg}</div>`,h=it.html,i=h.lastIndexOf('<div class="stepper');   // kiválasztva: név · felelős · darabszám egy sorban
@@ -699,8 +704,8 @@ function topicCards(p,{camRow,dlRow,D}){
   const teL=TECH.map(t=>flag(t.k,t.label,t.role)).concat(REC_LIVE.map(c=>flag(c.k,c.label,c.role)));
   const due=needsDelivery(p)&&!editOnly(p)?(()=>{const r=pr(p),dd=dueDate(p),own=validISO(p.dueAt);return `<div class="due-row"><label for="f-dueAt">📅 Leadási határidő</label><input class="inp" id="f-dueAt" data-field="dueAt" type="date" value="${esc(dd||'')}"${r?` min="${esc(r.end)}"`:''}${ro()?' disabled':''}><span class="hint">${own?'egyedi határidő':noDefDue(p)?'nincs megadva – add meg a vágási határidőt':'alapértelmezett: a rendezvény utáni nap'}</span></div>`;})():'';
   const lkF=pastField(p)?Object.assign(svcLockOf(p,'field'),{on:false}):svcLockOf(p,'field'),lkP=svcLockOf(p,'post');
-  return `${svcLockBoth(p,editOnly(p)?[['post',lkP]]:[['field',lkF],['post',lkP]])}${due}<div class="tc-cols${editOnly(p)?' tc-one':''}">${editOnly(p)?'':`<section><h4 class="sub-h">📍 Terepi feladatok</h4><div class="tcards${lkF.on?' svc-locked':''}"${lkF.on?' inert':''}>${card('t_rec','🎙️ Előadásrögzítés',recL)}${card('t_krea','🎥 Kreatív videózás',krL)}${card('t_int','🎤 Interjúk / imázsfilmek videózása',intL)}${card('t_foto','📷 Fotózás',foL)}${card('t_tech','💡 Vizuál-, hang- és fénytechnika',teL)}</div></section>`}
-    <section><h4 class="sub-h">🎬 Utómunka</h4>${postCards(p,!!D(),lkP)}</section></div>`;   // az utómunka kártyákon (Ervin, 2026-12-02): ugyanazok a kártyák, mint az Utómunka táblán
+  return `${svcLockBoth(p,editOnly(p)?[['post',lkP]]:[['field',lkF],['post',lkP]])}${due}<div class="tc-cols${editOnly(p)?' tc-one':''}"><section><h4 class="sub-h">🎬 Utómunka</h4>${postCards(p,!!D(),lkP)}</section>
+    ${editOnly(p)?'':`<section><h4 class="sub-h">📍 Terepi feladatok</h4><div class="tcards${lkF.on?' svc-locked':''}"${lkF.on?' inert':''}>${card('t_rec','🎙️ Előadásrögzítés',recL)}${card('t_krea','🎥 Kreatív videózás',krL)}${card('t_int','🎤 Interjúk / imázsfilmek videózása',intL)}${card('t_foto','📷 Fotózás',foL)}${card('t_tech','💡 Vizuál-, hang- és fénytechnika',teL)}</div></section>`}</div>`;   // az utómunka kártyákon (Ervin, 2026-12-02): ugyanazok a kártyák, mint az Utómunka táblán
 }
 /* Videó rövid neve a táblán (Ervin, 2026-11-28): a terjedelem nélkül – „Short videó 2”; ha a projektben többféle hosszúságú short is van, a terjedelem marad (különben összekeverhetők) */
 const DUR_RE=/\s*\(\s*\d+\s*[–-]\s*\d+\s*mp\s*\)/;
@@ -864,7 +869,7 @@ function viewProject(p){
   
   ${ro()?roContentPanel(p):(()=>{const nSel=nRec+nKrea+nTech+nIntG+postTasks(p).length,openEd=FOLD.content!=null?FOLD.content:!nSel;   // egy panel: felül az összesítő (kiosztással), alatta a kiválasztás
     const SL=!ro()&&!projLocked()&&(crewLocked(p)||crewPast(p)),SP=crewPast(p);   // a stáb utólagos feloldása a szolgáltatásokat nem nyitja (külön lakat)   // véglegesített csapatnál a szolgáltatások is zárolva (szürkén), feloldással bővíthetők
-    return `<details class="panel content fold svc${SL&&!SP?' svc-locked':''}" data-fold="svc"${FOLD.svc!==false?' open':''}><summary><h3>🧾 Szolgáltatások ${foldAside(nRec+nKrea+nTech+nIntG)}${SL&&!SP?'<button class="btn outline small svc-unlock-btn" type="button" data-action="crew-edit" title="Ha utólag extra szolgáltatást kérnek: feloldja a szolgáltatásokat és a csapatot">🔓 Szolgáltatások módosítása</button>':''}</h3></summary><p class="hint" style="margin:-4px 0 12px">${SL&&SP?'A rendezvény már lezajlott: a terepi feladatok és a helyszíni csapat már nem módosíthatók, az utómunka (pl. utólag kért extra videók) igen.':SL?'A csapat véglegesítve van, ezért a szolgáltatások zárolva vannak. Ha utólag extra szolgáltatást kérnek, a „Szolgáltatások módosítása” gombbal oldhatod fel.':'Jelöld be, mit kell csinálni – a kiválasztott tétel alatt rögtön kiválaszthatod, ki csinálja. Az utómunkában minden videó egy kártya (＋ Hozzáadás…), ugyanez kerül az Utómunka táblára. A kiválasztott szakember a szerepével a Stáb és eszközök közé is bekerül.'}</p>
+    return `<details class="panel content fold svc${SL&&!SP?' svc-locked':''}" data-fold="svc"${FOLD.svc!==false?' open':''}><summary><h3>🧾 Szolgáltatások ${foldAside(nRec+nKrea+nTech+nIntG)}${SL&&!SP?'<button class="btn outline small svc-unlock-btn" type="button" data-action="crew-edit" title="Ha utólag extra szolgáltatást kérnek: feloldja a szolgáltatásokat és a csapatot">🔓 Szolgáltatások módosítása</button>':''}</h3></summary><p class="hint" style="margin:-4px 0 12px">${SL&&SP?'A rendezvény már lezajlott: a terepi feladatok és a helyszíni csapat már nem módosíthatók, az utómunka (pl. utólag kért extra videók) igen.':SL?'A csapat véglegesítve van, ezért a szolgáltatások zárolva vannak. Ha utólag extra szolgáltatást kérnek, a „Szolgáltatások módosítása” gombbal oldhatod fel.':'Jelöld be, mit kell csinálni – a kiválasztott tétel alatt rögtön kiválaszthatod, ki csinálja. Az utómunkában minden videó egy kártya (Utómunka hozzáadása: kategória, majd típus), ugyanez kerül az Utómunka táblára. A kiválasztott szakember a szerepével a Stáb és eszközök közé is bekerül.'}</p>
     ${(()=>{let tc=topicCards(p,{camRow,dlRow,D});if(SL&&SP){const PF=pastField(p);tc=tc.replace('<h4 class="sub-h">📍 Terepi feladatok</h4><div class="tcards',PF?'<h4 class="sub-h">📍 Terepi feladatok <span class="pf-on">✍️ utólagos rögzítés</span></h4><div class="tcards':'<h4 class="sub-h">📍 Terepi feladatok <button type="button" class="btn outline small pf-btn" data-action="past-field-open">✍️ Helyszínen kért feladat rögzítése</button></h4><div inert class="svc-locked tcards');}   /* lezajlott rendezvény: csak a terepi feladatok zártak, az utómunka (pl. utólag kért extra videók) a saját lakatjával szerkeszthető (Ervin, 2026-11-28) */
       const i=tc.indexOf('<div class="tc-cols');return (i>0?tc.slice(0,i):'')+`<div class="svc-body"${SL&&!SP?' inert':''}>${i>0?tc.slice(i):tc}</div>`;})()}</details>`;})()}
   <div class="crew-wide">${canSeeFees()?(()=>{const ce=crewEquipPanel(p,st,c,sortedCrew,leadOpts,leadBusy,personOpts,selRole,true);
