@@ -476,7 +476,7 @@ Object.assign(ACT,{
 });
 
 /* Kézi Google-értékelés kérés a videótábla „⭐ Értékelés” oszlopából: a levelet az ügyvezető / termelési vezető nézi át és küldi el */
-ACT['rv-send']=b=>{const p=S.projects.find(x=>x.id===b.dataset.pid);if(!p)return;const rem=b.dataset.rem==='1',first=String(p.contactName||'').trim().split(/\s+/).slice(-1)[0]||'',hi=first?'Kedves '+first+'!':'Kedves Ügyfelünk!';
+ACT['rv-send']=b=>{const p=S.projects.find(x=>x.id===b.dataset.pid);if(!p)return;window._rvCo=p.client||'';const rem=b.dataset.rem==='1',first=String(p.contactName||'').trim().split(/\s+/).slice(-1)[0]||'',hi=first?'Kedves '+first+'!':'Kedves Ügyfelünk!';
   const txt=rem?hi+'\n\nNemrég kértünk tőled egy rövid Google-értékelést a(z) „'+(p.name||'projekt')+'” kapcsán. Tudom, hogy sok a dolgod – ha van egy perced, nagyon sokat segítene nekünk, ha leírnád néhány mondatban, mit csináltunk nálatok:\n'+REVIEW_URL+'\n\nKöszönjük!'
     :hi+'\n\nKöszönjük, hogy minket választottatok! Ha elégedett voltál a munkánkkal, nagyon sokat segítene nekünk egy rövid Google-értékelés – egy perc az egész. Akár csak pár szóban leírhatod, mit csináltunk nálatok:\n'+REVIEW_URL+'\n\nKöszönjük!';
   const subj=rem?'Emlékeztető: egy perc a(z) '+(p.name||'projekt')+' kapcsán':'Egy kérés a(z) '+(p.name||'projekt')+' kapcsán';
@@ -610,21 +610,25 @@ document.addEventListener('auxclick',e=>{if(e.button!==1)return;const row=e.targ
 /* Értékelés kérése: címzett választása az ügyfelek kapcsolattartói / képviselői és a szereplők (modell, statiszta) közül (Ervin, 2026-11-28).
    Választáskor a „Kedves …!” megszólítás is kitöltődik a keresztnévvel. */
 let RM_ITEMS=[];
-function rmPeople(){const L=[],seen=new Set(),add=(name,email,sub,ic)=>{email=String(email||'').trim();if(!/^\S+@\S+\.\S+$/.test(email))return;const k=email.toLowerCase()+'|'+String(name||'').toLowerCase();if(seen.has(k))return;seen.add(k);L.push({name:String(name||'').trim(),email,sub,ic});};
+function rmPeople(co){const L=[],seen=new Set(),add=(name,email,sub,ic,own)=>{email=String(email||'').trim();if(!/^\S+@\S+\.\S+$/.test(email))return;const k=email.toLowerCase()+'|'+String(name||'').toLowerCase();if(seen.has(k))return;seen.add(k);L.push({name:String(name||'').trim(),email,sub,ic,own:!!own});};
+  /* a projekt cégéhez kötött személyek: az ügyfélkartya kapcsolattartója és képviselője, valamint a cég többi projektjének kapcsolattartói */
+  if(co){const cn=String(co).trim().toLowerCase();if(cn){(S.clients||[]).filter(c=>String(c.name||'').trim().toLowerCase()===cn).forEach(c=>{add(c.contactName||c.name,c.contactEmail,(c.name||'')+(c.contactName?' · kapcsolattartó':''),'🏢',1);if(c.repEmail)add(c.rep||c.name,c.repEmail,(c.name||'')+' · képviselő','🏢',1);});
+    (S.projects||[]).filter(q=>String(q.client||'').trim().toLowerCase()===cn).forEach(q=>add(q.contactName,q.contactEmail,(q.client||'')+' · '+(q.name||'projekt'),'🏢',1));}}
   (S.clients||[]).forEach(c=>{add(c.contactName||c.name,c.contactEmail,(c.name||'')+(c.contactName?' · kapcsolattartó':''),'🏢');if(c.repEmail)add(c.rep||c.name,c.repEmail,(c.name||'')+' · képviselő','🏢');});
   (S.crew||[]).filter(c=>typeof isExtraCrew==='function'?isExtraCrew(c):(c.roles||[]).some(r=>/Szereplő|Statiszta/.test(r))).forEach(c=>add(c.name,c.email,'Szereplő / modell','🎭'));
   return L;}
-function rmPick(el){const q=String(el.value||'').trim().toLowerCase(),nq=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''),Q=nq(q);
-  RM_ITEMS=rmPeople().filter(p=>!Q||nq(p.name+' '+p.email+' '+p.sub).includes(Q)).sort((a,b)=>(a.ic===b.ic?0:a.ic==='🏢'?-1:1)||a.name.localeCompare(b.name,'hu')).slice(0,14);
+function rmPick(el){const co=el.id==='m-rvTo'?window._rvCo:'',q=String(el.value||'').trim().toLowerCase(),nq=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''),Q=nq(q);
+  RM_ITEMS=rmPeople(co).filter(p=>!Q||nq(p.name+' '+p.email+' '+p.sub).includes(Q)).sort((a,b)=>(a.own===b.own?0:a.own?-1:1)||(a.ic===b.ic?0:a.ic==='🏢'?-1:1)||a.name.localeCompare(b.name,'hu')).slice(0,14);
   if(!RM_ITEMS.length){pickClose();return;}
-  pickShow(el,RM_ITEMS.map((p,i)=>`<button type="button" class="addr-item rm-item" data-rm="${i}"><b>${p.ic} ${esc(p.name||p.email)}</b><small>${esc(p.sub)} · ${esc(p.email)}</small></button>`).join(''));}
-document.addEventListener('focusin',e=>{if(e.target.id==='m-rmTo')rmPick(e.target);});
-document.addEventListener('input',e=>{if(e.target.id==='m-rmTo')rmPick(e.target);});
-document.addEventListener('focusout',e=>{if(e.target.id==='m-rmTo')setTimeout(()=>{if(document.activeElement&&document.activeElement.id==='m-rmTo')return;const b=$('hsBox');if(b&&b.querySelector('.rm-item'))pickClose();},150);});
-document.addEventListener('keydown',e=>{if(e.target.id==='m-rmTo'&&e.key==='Escape'&&$('hsBox')){e.stopPropagation();pickClose();}},true);
+  pickShow(el,RM_ITEMS.map((p,i)=>`<button type="button" class="addr-item rm-item" data-rm="${i}"><b>${p.ic} ${esc(p.name||p.email)}${p.own?' <span class="muted" style="font-weight:500">· a céghez kötve</span>':''}</b><small>${esc(p.sub)} · ${esc(p.email)}</small></button>`).join(''));}
+const RMID=e=>e.target.id==='m-rmTo'||e.target.id==='m-rvTo';
+document.addEventListener('focusin',e=>{if(RMID(e))rmPick(e.target);});
+document.addEventListener('input',e=>{if(RMID(e))rmPick(e.target);});
+document.addEventListener('focusout',e=>{if(RMID(e))setTimeout(()=>{if(document.activeElement&&/^m-r[mv]To$/.test(document.activeElement.id))return;const b=$('hsBox');if(b&&b.querySelector('.rm-item'))pickClose();},150);});
+document.addEventListener('keydown',e=>{if(RMID(e)&&e.key==='Escape'&&$('hsBox')){e.stopPropagation();pickClose();}},true);
 document.addEventListener('mousedown',e=>{const it=e.target.closest&&e.target.closest('.rm-item');if(!it)return;e.preventDefault();e.stopPropagation();const p=RM_ITEMS[Number(it.dataset.rm)];pickClose();if(!p)return;
-  const ti=$('m-rmTo');if(ti){ti.value=p.email;ti.dispatchEvent(new Event('input',{bubbles:true}));pickClose();}
-  const ta=$('m-rmText'),fn=huFirst(p.name);if(ta&&fn&&/Kedves …!/.test(ta.value)){ta.value=ta.value.replace('Kedves …!','Kedves '+fn+'!');rvMailBody('rm','m-rmText');}},true);
+  const rv=!!$('m-rvTo'),ti=$(rv?'m-rvTo':'m-rmTo');if(ti){ti.value=p.email;ti.dispatchEvent(new Event('input',{bubbles:true}));pickClose();}
+  const ta=$(rv?'m-rvText':'m-rmText'),fn=huFirst(p.name),re=rv?/Kedves [^!\n]*!/:/Kedves …!/;if(ta&&fn&&re.test(ta.value)){ta.value=ta.value.replace(re,'Kedves '+fn+'!');rvMailBody(rv?'rv':'rm',rv?'m-rvText':'m-rmText');}},true);
 
 /* Szabadság (2026-11-30) – az ablakok a views-stab-naptar-beallitasok.js-ben */
 ACT['cal-busy-chip']=()=>{};   /* a naptárban a foglalt-sáv kattintásra nem nyit ablakot (Ervin, 2026-12-01) – szerkesztés: a lakat */
