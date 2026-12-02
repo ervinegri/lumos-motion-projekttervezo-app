@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "799ba04b8e",
+"at": "2026-12-02T21:01:55+01:00",
+"msg": "Projektfelelős: a videótábla ⚙️ menüjében az ügyvezető / termelési vezető kijelöli; a belső jóváhagyásra küldés neki megy, a vágónak nem kell választania"
+},
+{
 "id": "461dc81472",
 "at": "2026-12-02T20:59:29+01:00",
 "msg": "Törlés után a gyorsítótárazott adatcsomag is frissül (dataBump_): a törölt projekt (ügyfél, eszköz, lehetőség, stb.) nem jön vissza"
@@ -130,16 +135,6 @@ const ITEMS = [
 "id": "279267c40d",
 "at": "2026-12-02T07:24:35Z",
 "msg": "Utómunka hozzáadása: a Nyersanyag kategóriában a nyersanyag tárolása is (a meglévő „Nyersanyag tárolása 5 évig” szolgáltatás)"
-},
-{
-"id": "6c7c6ac805",
-"at": "2026-12-02T07:22:18Z",
-"msg": "Utómunka kártyák: a Stáb kártyáinak mintájára, üres „Utómunka hozzáadása” kártya (kategória → típus); az utómunka balra, a terepi feladatok jobbra"
-},
-{
-"id": "6599f5dbbe",
-"at": "2026-12-02T07:18:42Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
