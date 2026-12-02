@@ -495,7 +495,11 @@ async function gs(fn,...args){const waits=[1500,4000,8000];
       if(!f.j.ok)throw new Error(f.j.error||'Ismeretlen hiba.');return f.j.data;}
     if(f.net&&!READ_RE.test(name))throw new Error('Nincs kapcsolat a szerverrel. Ellenőrizd az internetet, és próbáld újra.');}   /* íráskor bizonytalan hálózati hibánál nem küldjük el másodszor */
   for(let i=0;;i++){try{return await gsOnce(fn,...args);}
-    catch(e){if(i>=waits.length||!GS_TRANSIENT.test(String((e&&e.message)||e)))throw e;await new Promise(r=>setTimeout(r,waits[i]));}}}
+    catch(e){const m=String((e&&e.message)||e),nm=fn==='rpc'?String(args[1]||''):'';
+      /* írást csak akkor küldünk újra, ha a szerver biztosan NEM hajtotta végre (zárolás / túlterhelés elutasítás). Kapcsolati hiba, időtúllépés után
+         nem: a művelet (pl. az ügyfélnek szóló levél) lehet, hogy már lefutott – 2026-12-02: az újrapróbálások miatt 9 azonos levél ment ki */
+      const retry=GS_TRANSIENT.test(m)&&(fn!=='rpc'||READ_RE.test(nm)||/Lock|zárolás|Túl sok|Service invoked too many times/i.test(m));
+      if(i>=waits.length||!retry)throw e;await new Promise(r=>setTimeout(r,waits[i]));}}}
 async function gsOnce(fn,...args){
   if(!API_URL)throw new Error('Az app még nincs összekötve az Apps Script háttérrel.');
   const body=JSON.stringify({fn,args}),pt0=performance.now();

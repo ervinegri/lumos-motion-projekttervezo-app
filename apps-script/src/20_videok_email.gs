@@ -1322,7 +1322,9 @@ function mailHash_(k) { return Utilities.base64EncodeWebSafe(Utilities.computeDi
 function mailGuard_(to, subject, text) {
   let c = null; try { c = CacheService.getScriptCache(); } catch (e) { return ''; }
   const rc = String(to || '').toLowerCase().split(',').map(x => x.trim()).filter(Boolean).sort().join(',');
-  const kd = 'mdup_' + mailHash_(rc + '\n' + subject + '\n' + String(text || '').replace(/\s+/g, ' ').trim());
+  /* az app saját linkjei (pl. az ügyfél jóváhagyó oldalának minden küldéskor új rövid kódja) nem számítanak – különben az újraküldött kérés „más” levélnek látszana (2026-12-02: 9 azonos levél) */
+  const body = String(text || '').replace(new RegExp(FRONTEND_URL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\/[^\\s"\'<>)]*', 'g'), FRONTEND_URL + '/…');
+  const kd = 'mdup_' + mailHash_(rc + '\n' + subject + '\n' + body.replace(/\s+/g, ' ').trim());
   try { if (c.get(kd)) return 'dup'; c.put(kd, '1', 900); } catch (e) { }
   return '';
 }
