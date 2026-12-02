@@ -4776,3 +4776,4 @@ html body .pay-sheet td.pay-st:has(.pst-emp){background:var(--ok,#2e7d52)!import
 html body button.done-lock.lock-top{background:none;border:0;padding:0 2px;margin:0;font:inherit;cursor:pointer;line-height:1}html body button.done-lock.lock-top:hover{transform:scale(1.12)}
 
 html body button.done-lock.lock-top .lk{display:block;width:22px;height:22px;overflow:visible}html body button.done-lock.lock-top{display:inline-flex;align-items:center;vertical-align:middle}
+html body button.done-lock.lock-top.open{display:inline-block;transform-origin:30% 85%;animation:lkOpen .55s cubic-bezier(.3,1.6,.5,1) both}@keyframes lkOpen{0%{transform:rotate(0) scale(1)}35%{transform:rotate(-26deg) scale(1.18)}100%{transform:rotate(-12deg) scale(1.12)}}@media (prefers-reduced-motion:reduce){html body button.done-lock.lock-top.open{animation:none;transform:rotate(-12deg)}}
