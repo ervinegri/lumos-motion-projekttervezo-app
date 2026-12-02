@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "23cb7a43de",
+"at": "2026-12-02T07:26:20+01:00",
+"msg": "Minden videó jóváhagyva → a projekt automatikusan Kész projektmentéskor is (nem csak a jóváhagyás pillanatában)"
+},
+{
 "id": "a8d21ff045",
 "at": "2026-12-01T22:25:54Z",
 "msg": "Belső levelek: becenév a feladónévben és a szövegben (pl. „Nóri · Projekttervező”, „Nóri átnézésre küldte”); megszólításban is a becenév"
@@ -132,14 +137,9 @@ const ITEMS = [
 "msg": "Saját lejátszó: a kép koppintása ne váltson kétszer (a vidScrub már kezeli)"
 },
 {
-"id": "6e1f867890",
-"at": "2026-12-01T22:34:06+01:00",
-"msg": "Telefonon saját lejátszó-felület: lejátszás közben semmi nem takarja a videót"
-},
-{
-"id": "5cae2b6990",
-"at": "2026-12-01T21:33:13Z",
-"msg": "Naptár: a vezető is a lakattal jelöli a saját foglalt napjait (a „Ki mikor foglalt” lista helyett)"
+"id": "66a5d8bef5",
+"at": "2026-12-01T21:34:16Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
