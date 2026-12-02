@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "febe9b3bb2",
+"at": "2026-12-02T21:35:26+01:00",
+"msg": "A vezető a jóváhagyásra váró / jóváhagyott videó linkjét is cserélheti (pl. elfogyott a pCloud forgalmi kerete) – nem új verzió, csak új hely"
+},
+{
 "id": "2a34587202",
 "at": "2026-12-02T21:34:04+01:00",
 "msg": "Értékelés kérése után a videótábla is frissül (az Értékelés kártya a kiküldött állapotot mutatja)"
@@ -132,9 +137,9 @@ const ITEMS = [
 "msg": "Hozzáférések: Termelési vezető (egyes szám)"
 },
 {
-"id": "eeddd8cd96",
-"at": "2026-12-02T19:26:49+01:00",
-"msg": "Dupla levelek ellen: írásnál nincs automatikus újraküldés kapcsolati hiba / időtúllépés után; a levél-védőháló az app saját (mindig új) linkjeit nem veszi figyelembe"
+"id": "ebc627b213",
+"at": "2026-12-02T18:27:59Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
