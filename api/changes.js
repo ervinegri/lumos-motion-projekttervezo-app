@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b79ce0f075",
+"at": "2026-12-02T19:24:38+01:00",
+"msg": "pCloud: látványos tárhely-kijelző (sáv, 6 TB-os határjelölő), e-mail az ügyvezetőnek 6 TB elérésekor; gyökérmappa-mező kivéve"
+},
+{
 "id": "c6ae4c6d16",
 "at": "2026-12-02T19:22:47+01:00",
 "msg": "pCloud-teszt: az új mappaszerkezet (<év>/<hónapnap>_<projekt>/<videó>)"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "2a270433e0",
 "at": "2026-12-02T07:37:19+01:00",
 "msg": "Időzített ellenőrzés kivéve: a projekt a videók jóváhagyásakor lép Kész-be"
-},
-{
-"id": "1bfa82cc33",
-"at": "2026-12-02T06:32:37Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
