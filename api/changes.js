@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "2a34587202",
+"at": "2026-12-02T21:34:04+01:00",
+"msg": "Értékelés kérése után a videótábla is frissül (az Értékelés kártya a kiküldött állapotot mutatja)"
+},
+{
 "id": "68173a4cd8",
 "at": "2026-12-02T21:32:13+01:00",
 "msg": "Telefon, ablak alja: két mellékgombnál első sorban a mellékgombok, alatta Mégse | fő gomb"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "eeddd8cd96",
 "at": "2026-12-02T19:26:49+01:00",
 "msg": "Dupla levelek ellen: írásnál nincs automatikus újraküldés kapcsolati hiba / időtúllépés után; a levél-védőháló az app saját (mindig új) linkjeit nem veszi figyelembe"
-},
-{
-"id": "098fd052a8",
-"at": "2026-12-02T18:25:06Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
