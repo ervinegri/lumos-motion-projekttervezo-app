@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "9a0609512f",
+"at": "2026-12-02T22:10:11+01:00",
+"msg": "Számla: érthetőbb e-mail-küldés (Elküldjük a vevőnek → Ki küldje: mi a saját nevedben / a számlázz.hu, magyarázattal)"
+},
+{
 "id": "268f4bb5bc",
 "at": "2026-12-02T21:55:21+01:00",
 "msg": "Gyors út (Vercel): az adatcsomag-gyorsítótár nem a példány saját memóriájából jön – a máshol mentett változás (törlés, utómunka-felelős, foglalt nap) azonnal látszik, nem jön vissza a régi adat"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "2bc8e9a426",
 "at": "2026-12-02T19:41:01+01:00",
 "msg": "pCloud-feltöltő: a kézi link mező rejtve, a feltöltő alján „YouTube vagy más link” gomb hozza elő; új felirat"
-},
-{
-"id": "a45d124138",
-"at": "2026-12-02T19:32:44+01:00",
-"msg": "pCloud tárhely: figyelmeztetés a teljes tárhely 90%-ánál (sáv-jelölő és e-mail); újdonság a vágóknak a közvetlen pCloud-feltöltésről"
 }
 ];
 const allowed = require('./_auth.js');
