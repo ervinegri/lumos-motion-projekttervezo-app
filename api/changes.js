@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "455c151e69",
+"at": "2026-12-02T21:06:00+01:00",
+"msg": "Projektfelelős: mindkét vezető pipálható (több felelős is lehet, mindenki megkapja), a „Nincs” sor kivéve"
+},
+{
 "id": "799ba04b8e",
 "at": "2026-12-02T21:01:55+01:00",
 "msg": "Projektfelelős: a videótábla ⚙️ menüjében az ügyvezető / termelési vezető kijelöli; a belső jóváhagyásra küldés neki megy, a vágónak nem kell választania"
@@ -127,14 +132,9 @@ const ITEMS = [
 "msg": "Utómunka kártyák: egyes számú nevek (Előadás utómunkája, Fotó utómunkája), a kártyák egymás alatt, a fotó utómunkája helyszíni fotózás nélkül is felvehető (a fotós is bekerül)"
 },
 {
-"id": "1605943e2e",
-"at": "2026-12-02T07:29:58Z",
-"msg": "Utómunka kártyák: vágó kártyánként (editTasks v_<fajta>_<sorszám>, a háttér a videó vágóját ebből állítja), hozzáadás kategória → típus → szakember, nyersanyag átadásához is szakember, „Előadások rögzítése”, új kategóriasorrend"
-},
-{
-"id": "279267c40d",
-"at": "2026-12-02T07:24:35Z",
-"msg": "Utómunka hozzáadása: a Nyersanyag kategóriában a nyersanyag tárolása is (a meglévő „Nyersanyag tárolása 5 évig” szolgáltatás)"
+"id": "9df91e8658",
+"at": "2026-12-02T07:30:10Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
