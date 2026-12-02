@@ -4837,3 +4837,5 @@ html.dark body .pcup-drop{background:linear-gradient(180deg,#14233a,#10203a);bor
 html body .pc-link-back{display:inline-block;margin:6px 0 0 2px;font-size:13px}
 
 html body .pc-up-box{border:1px dashed #c9d2da;border-radius:12px;padding:10px 14px;margin:0 0 12px}html body .pc-up-box .hint{margin:0 0 8px}html body .pc-up-ok{margin:0 0 12px;color:#1d6b3a}
+
+html body #vfGearMenu .vf-own-h{font-size:12px;font-weight:600;padding:4px 10px 2px;color:#4b5563}html body #vfGearMenu .vf-own.on{font-weight:700}

@@ -562,6 +562,7 @@ function rpcInner_(token, name, arg) {
     case 'videoClient': return videoClient_(u, arg);
     case 'videoAuto': return videoAuto_(u, arg);   // jóváhagyás nélküli projekt: a kész videó automatikusan az ügyfélhez
     case 'vidFlowSet': return vidFlowSet_(u, arg);
+    case 'vidReviewerSet': return vidReviewerSet_(u, arg);
     case 'clientMailGet': return clientMailGet_(u, arg);
     case 'videoComment': return videoComment_(u, arg);
     case 'recList': return recList_(u, arg);   // beszélgetésrögzítés (Értékesítés) – a jogosultságot a lehetőség (dealCan_) dönti el
