@@ -80,7 +80,7 @@ function pcUpInner(pid,vid){const s=PCUP[pcKey(pid,vid)];
 function pcLinkHide(id){const i=$(id);if(!i||i.dataset.pcHid)return;i.dataset.pcHid='1';const lb=document.querySelector('label[for="'+id+'"]');
   i.classList.add('pc-hid');if(lb)lb.classList.add('pc-hid');i.addEventListener('invalid',()=>pcLinkShow(id,true));}
 function pcLinkShow(id,focus){const i=$(id);if(!i)return;i.classList.remove('pc-hid');const lb=document.querySelector('label[for="'+id+'"]');if(lb)lb.classList.remove('pc-hid');
-  document.querySelectorAll('.pcup[data-pcup="'+CSS.escape(id)+'"] .pcup-other').forEach(b=>b.remove());if(focus)setTimeout(()=>{try{i.focus();}catch(e){}},0);}
+  document.querySelectorAll('.pcup[data-pcup="'+CSS.escape(id)+'"]').forEach(z=>{if(!z.querySelector('.pcup-run'))z.classList.add('pc-hid');});   /* kézi link: a feltöltő mező eltűnik (futó feltöltésnél nem) */if(focus)setTimeout(()=>{try{i.focus();}catch(e){}},0);}
 ACT['pc-link-show']=b=>{const z=b.closest('.pcup');if(z)pcLinkShow(z.dataset.pcup,true);};
 const pcPicker=()=>'<input type="file" class="pcup-file" accept="video/*,.mxf,.mts,.m2ts,.mkv" hidden>';
 function pcUpPaint(pid,vid){document.querySelectorAll(`.pcup[data-pck="${CSS.escape(pcKey(pid,vid))}"]`).forEach(z=>{z.innerHTML=pcUpInner(pid,vid);});}
