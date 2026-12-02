@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "1605943e2e",
+"at": "2026-12-02T07:29:58Z",
+"msg": "Utómunka kártyák: vágó kártyánként (editTasks v_<fajta>_<sorszám>, a háttér a videó vágóját ebből állítja), hozzáadás kategória → típus → szakember, nyersanyag átadásához is szakember, „Előadások rögzítése”, új kategóriasorrend"
+},
+{
 "id": "279267c40d",
 "at": "2026-12-02T07:24:35Z",
 "msg": "Utómunka hozzáadása: a Nyersanyag kategóriában a nyersanyag tárolása is (a meglévő „Nyersanyag tárolása 5 évig” szolgáltatás)"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "5be174f48f",
 "at": "2026-12-01T22:10:55Z",
 "msg": "Belső levelek: az info@ postafiókjából álnév nélkül is (megbízással), így az info@ kivehető a telepítő „Küldés másként” címei közül"
-},
-{
-"id": "690a165aee",
-"at": "2026-12-01T22:08:50Z",
-"msg": "Nyersanyag-e-mail: hamis „nincs e-mail-címe” jelzés javítása csak vágós projektnél"
 }
 ];
 const allowed = require('./_auth.js');
