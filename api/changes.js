@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "c4a05b2b57",
+"at": "2026-12-02T20:35:53+01:00",
+"msg": "pCloud-feltöltő elrejtve, amíg a feltöltő alkalmazás nincs összekapcsolva (ne tévessze meg a vágókat); az újdonság-bejegyzés törölve"
+},
+{
 "id": "2211554a85",
 "at": "2026-12-02T20:24:11+01:00",
 "msg": "pCloud-feltöltés feltöltő alkalmazással: a pCloud a feltöltőlinket OAuth-tal nem engedi (1000), ezért a böngésző egy csak saját mappához hozzáférő alkalmazás tokenjével tölt fel (uploadfile) egy átmeneti mappába, a fő kapcsolat áthelyezi a projektmappába, átnevezi és linket készít; beállítás: 2. lépés a pCloud panelen; takarítás és megszakításkor törlés"
@@ -135,16 +140,6 @@ const ITEMS = [
 "id": "6d150a73f5",
 "at": "2026-12-02T07:16:18Z",
 "msg": "Szolgáltatások: az utómunka kártyákon – minden megrendelt videó egy kártya a vágójával, ＋ Hozzáadás / ✕ törlés; ugyanaz az adatforrás, mint az Utómunka táblán"
-},
-{
-"id": "5d8df929fe",
-"at": "2026-12-02T07:14:59Z",
-"msg": "Lakat: a felnyitás/visszazárás üzenetei elmaradnak (a lakat jelzi); felnyitva nem írja ki, hogy lezárva"
-},
-{
-"id": "b94bc83df5",
-"at": "2026-12-02T07:10:25Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
