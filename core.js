@@ -286,7 +286,9 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 const ro=()=>!S.me||S.me.role==='crew';
 const isAdmin=()=>S.me&&S.me.role==='admin';
 const isSales=()=>!!S.me&&S.me.role==='sales';
-const projLocked=()=>!!(S.tab==='projektek'&&S.draft&&S.draft.status==='atadva');   // lezárt projekt: semmi sem módosítható (a pénzügyek sem) – az ügyvezető felnyithatja
+const projUnlocked=p=>!!(p&&p.status==='atadva'&&isAdmin()&&typeof unlockGet==='function'&&unlockGet(p.id));   // felnyitott Kész projekt: a lépés marad „Kész”, de az adatok szerkeszthetők (Ervin, 2026-12-02)
+const projClosed=p=>!!p&&p.status==='atadva'&&!projUnlocked(p);
+const projLocked=()=>!!(S.tab==='projektek'&&S.draft&&projClosed(S.draft));   // lezárt projekt: semmi sem módosítható (a pénzügyek sem) – az ügyvezető felnyithatja
 const D=()=>ro()||projLocked()?' disabled':'';
 function uuid(){try{if(crypto.randomUUID)return crypto.randomUUID();}catch(e){}return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==='x'?r:(r&3|8)).toString(16);});}
 function initials(n){const p=String(n||'?').trim().split(/\s+/);return ((p[0]||'?')[0]+(p.length>1?p[p.length-1][0]:'')).toUpperCase();}
