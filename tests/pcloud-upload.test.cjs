@@ -71,11 +71,11 @@ assert.throws(() => A.pcloudUpStart_(op, { projectId: 'p1', id: 'v1', name: 'a.m
 assert.throws(() => A.pcloudUpStart_(nora, { projectId: 'p1', id: 'v1', name: 'a.pdf', size: 10 }), /nem videófájl/);
 const s1 = A.pcloudUpStart_(nora, { projectId: 'p1', id: 'v1', name: 'Export Final.MP4', size: 5000 });
 assert.match(s1.url, /^https:\/\/eapi\.pcloud\.com\/uploadtolink\?code=UPCODE\d+$/);
-assert.equal(s1.folder, '/Projektek/2026/Magyar Dermatológiai- Nagygyűlés');
+assert.equal(s1.folder, '/Projektek/2026/1120_magyar_dermatologiai_nagygyules/short_video_3');   // <év>/<hónapnap>_<projekt>/<videó>
 assert.ok(!JSON.stringify(s1).includes('TOK'), 'a böngésző nem kapja meg a tokent');
 
 // a böngésző feltöltött (a pCloud a feltöltő nevével almappába tette) → megkeressük, átnevezzük, link
-const proj = fsys[Object.keys(fsys).map(Number).find(k => fsys[k].name === 'Magyar Dermatológiai- Nagygyűlés')];
+const proj = fsys[Object.keys(fsys).map(Number).find(k => fsys[k].name === 'short_video_3')]   // a videó saját mappája;
 assert.throws(() => A.pcloudUpDone_(nora, { up: s1.up }), /PC_NOT_YET/);   // még nem látszik
 proj.contents.push({ folderid: 900, name: 'Nóra', isfolder: true, contents: [{ fileid: 501, name: 'Export Final.MP4', size: 5000, created: Math.floor(T0 / 1000), isfolder: false, parentfolderid: 900 }] }); fsys[900] = proj.contents[proj.contents.length - 1];
 assert.throws(() => A.pcloudUpDone_(admin.id === 'x' ? admin : { id: 'u-other', name: 'X', role: 'editor' }, { up: s1.up }), /FORBIDDEN/);   // más nem zárhatja le
