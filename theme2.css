@@ -4790,3 +4790,33 @@ html body button.lock-badge.proj-lock.lk-anim{animation:plkPop .8s ease-out both
 html body .cg-menu .cg-h{font-size:11.5px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:#7a8696;padding:6px 10px 4px}
 html body .cg-menu a.cg-it{text-decoration:none}
 html body .proj-gear[aria-expanded="true"]{background:#eef2f6}
+/* Szolgáltatások – Utómunka kártyákon (2026-12-02): ugyanaz a kártya, mint az Utómunka táblán */
+html body .pc-wrap{display:flex;flex-direction:column;gap:10px}
+html body .pc-grp{border:1px solid #e1e8ee;border-radius:14px;background:#fff;padding:10px 12px}
+html:where(.ax-stone) body .pc-grp{border-color:#e7e7ed}
+html body .pc-grp.has-sel{border-color:#c3ceda;background:linear-gradient(180deg,#f5f7fa 0,#fff 56px)}
+html body .pc-h{display:flex;align-items:center;gap:10px;min-height:34px;flex-wrap:wrap}
+html body .pc-title{font-weight:600;flex:1;min-width:0}
+html body .pc-grp.has-sel .pc-title{color:var(--accent)}
+html body .pc-h .cmb{display:inline-block}
+html body .pc-h .cmb-in.pc-add{width:190px}
+html body .pc-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px;margin-top:8px}
+html body .bd-card.pc-card{min-height:0;cursor:default;gap:6px}
+html body .pc-top{display:flex;align-items:flex-start;gap:6px}
+html body .pc-top .bd-t{flex:1;min-width:0;font-weight:600;font-size:13px;line-height:1.35}
+html body .pc-sub{display:block;font-weight:500;font-size:11.5px;color:var(--fg-2,#6b7684)}
+html body .pc-x{flex:none;width:22px;height:22px;font-size:11px;opacity:.55}
+html body .pc-x:hover{opacity:1}
+html body .bd-card.pc-card>.bd-m{margin-top:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+html body .pc-asg .cmb{display:block;max-width:100%}
+html body .pc-asg .cmb-in.op-cutsel{width:100%;max-width:100%}
+html body .pc-asg .op-cut{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .pc-asg .bd-newtag{margin-left:0}
+html body .pc-foto .dl{padding:0;border:0;background:none;min-height:0;display:flex;align-items:center;gap:8px}
+html body .pc-foto .dl>div:first-child{flex:1;min-width:0;font-size:12px;color:var(--fg-2,#6b7684)}
+html body .pc-cnt{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--fg-2,#6b7684)}
+html body .bd-card.pc-extra{border-left-color:#9fb3c8}
+html.dark body .pc-grp{background:#262a33;border-color:rgba(255,255,255,.09)}
+html.dark body .pc-grp.has-sel{background:linear-gradient(180deg,#2b303a 0,#262a33 56px)}
+html body .pc-h .cmb-in.pc-add{height:32px;min-height:32px;padding:4px 30px 4px 12px;font-size:13px;border-radius:999px}
+html body .pc-card .stepper button{width:28px;height:28px}html body .pc-card .stepper .step-in{width:46px;height:28px;font-size:13px}

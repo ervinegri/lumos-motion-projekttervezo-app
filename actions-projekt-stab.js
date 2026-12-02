@@ -102,6 +102,12 @@ document.addEventListener('change',e=>{const t=e.target,d=S.draft;if(!t.dataset|
   toast(id?(c?c.name:'')+' beosztva: '+(t.dataset.label||role)+extra:(c?c.name:'')+' lekerült erről a feladatról');});
 
 /* Extrák: egy „＋ Hozzáadás…” menüből (extra, kedvezmény, továbbszámlázott költség, ajánlói jutalék) */
+/* Utómunka kártyák: „＋ Hozzáadás…” – eggyel több darab (új kártya), illetve kiegészítő bekapcsolása (2026-12-02) */
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.pcAdd===undefined)return;const k=t.value;t.value='';const d=S.draft;if(!k||!d||ro()||projLocked())return;
+  if(k==='x_nyersVetel'){setDraft({x_nyersVetel:true});return;}
+  const it=pcItem(k);if(!it)return;const cur=pcCount(d,k);if(cur>=it.max){toast('Ebből legfeljebb '+it.max+' lehet.',true);render(true);return;}
+  const pt=stepPatch(d,k,cur+1);setDraft(pt);
+  if(pt.i_sarok)toast('🎤 Az „Interjúsarok” felvétel is bekerült a helyszíni munkák közé (a vágáshoz rögzítés kell).');else if(pt.er_creative)toast('🎥 A „Kreatív kamera” is bekerült a helyszíni munkák közé (az aftermovie-hoz felvétel kell).');});
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.exMenu===undefined)return;const v=t.value;t.value='';if(!v||!S.draft)return;
   if(v==='ref'){(S.refOn=S.refOn||{})[S.draft.id]=true;render(true);setTimeout(()=>{const s=$('ref-add');const i=s&&s.parentNode.querySelector('.cmb-in');if(i)i.focus();},80);return;}
   if(v==='sales'){(S.salesOn=S.salesOn||{})[S.draft.id]=true;render(true);setTimeout(()=>{const s=$('sales-sel');const i=s&&s.parentNode.querySelector('.cmb-in');if(i)i.focus();},80);return;}
