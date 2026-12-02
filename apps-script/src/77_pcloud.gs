@@ -91,9 +91,13 @@ function pcQuotaNote_(used, quota) {
   P.setProperty(PC_INFO_PROP, JSON.stringify(info));
   if (over && !was) {
     const tb = b => (b / 1099511627776).toLocaleString('hu-HU', { maximumFractionDigits: 2 }) + ' TB';
-    adminNtf_('pcQuota', '⚠️ pCloud: a tárhely 90%-a foglalt', 'A céges pCloud-tárhelyen ' + tb(used) + ' foglalt a ' + tb(quota) + '-ból – már csak ' + tb(Math.max(0, quota - used)) + ' szabad.\n\nÉrdemes a régi projekteket archiválni vagy a tárhelyet bővíteni, mielőtt megtelik (tele tárhelynél a vágók nem tudnak feltölteni).\n\nRészletek: Projekttervező → Beállítások → pCloud.');
+    pcQuotaMail_('⚠️ pCloud: a tárhely 90%-a foglalt', 'A céges pCloud-tárhelyen ' + tb(used) + ' foglalt a ' + tb(quota) + '-ból – már csak ' + tb(Math.max(0, quota - used)) + ' szabad.\n\nÉrdemes a régi projekteket archiválni vagy a tárhelyet bővíteni, mielőtt megtelik (tele tárhelynél a vágók nem tudnak feltölteni).\n\nRészletek: Projekttervező → Beállítások → pCloud.');
   }
 }
+/* a tárhely-figyelmeztetés címzettjei: a termelési vezető(k) és az ügyvezető(k) (Ervin, 2026-12-02) */
+function pcQuotaMail_(subject, text) {
+  try { const to = loadUsers_().filter(x => x && (x.role === 'admin' || x.role === 'editor') && !x.disabled && /@/.test(String(x.email || ''))).map(x => String(x.email).trim().toLowerCase()).filter((m, i, a) => a.indexOf(m) === i);
+    if (to.length) gmailSend_(to.join(','), subject, text, { __nk: 'pcQuota' }); } catch (e) { Logger.log('Tárhely-figyelmeztetés: ' + e); } }
 function pcQuotaCheck_() { const tk = pcTok_(); if (!tk) return; const j = pcApi_('userinfo', {}, tk); pcQuotaNote_(Number(j.usedquota) || 0, Number(j.quota) || 0); }
 function pcloudSet_(u, a) {
   a = a || {}; const P = PropertiesService.getScriptProperties();
