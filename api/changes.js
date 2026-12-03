@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "2a9abc062f",
+"at": "2026-12-03T12:05:29+01:00",
+"msg": "pCloud: a videók a meglévő /PROJECTS mappába kerülnek; a tévesen létrehozott /Projektek tartalma egyszer automatikusan átköltözik"
+},
+{
 "id": "1d3211084f",
 "at": "2026-12-03T10:50:49+01:00",
 "msg": "Új Google-értékelés értesítése: koppintásra magát az értékelést (válaszablak) nyitja meg"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "30ae4f1235",
 "at": "2026-12-02T21:29:56+01:00",
 "msg": "Telefon: hosszú ablakok fehér háttere végig kitart (az ablakon belül görget); számlaablak: rendezett tételsor és lábléc-gombok"
-},
-{
-"id": "bb4a19cf8a",
-"at": "2026-12-02T21:26:06+01:00",
-"msg": "Utómunka-felelős (korábban projektfelelős): az új projekt ablakában kijelölhető (alapból a létrehozó) a jóváhagyási menettel együtt; utómunkában lévő projektnél, ha nincs felelős, megnyitáskor egyszer rákérdez"
 }
 ];
 const allowed = require('./_auth.js');
