@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "6cee96d6f2",
+"at": "2026-12-03T15:44:09+01:00",
+"msg": "Videótábla érintős húzás: felemelés után a tábla nem görög az ujjal, csak a szélen tartva lapoz"
+},
+{
 "id": "6a9696e5a6",
 "at": "2026-12-03T15:41:27+01:00",
 "msg": "Levélfejléc: a Címzett mező pontosan a Tárgy mezővel egyező széles (iPhone); sötét előnézetben a logó fekete doboz nélkül"
@@ -132,9 +137,9 @@ const ITEMS = [
 "msg": "pCloud-feltöltés: a 🗑 törlés mindig látszik a feltöltött fájlnál (újranyitott ablakban is – név alapján keresi meg)"
 },
 {
-"id": "48a9c9e12b",
-"at": "2026-12-03T08:03:32+01:00",
-"msg": "pCloud-feltöltés: a sáv folyamatosan, animálva nő (a kártyát nem rajzolja újra)"
+"id": "ac497cb925",
+"at": "2026-12-03T07:03:43Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
