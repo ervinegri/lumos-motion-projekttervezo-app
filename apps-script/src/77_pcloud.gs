@@ -83,7 +83,7 @@ function pcloudStatus_(check) {
     /* önellenőrzés: a feltöltéshez szükséges lépések próbája (mappa, feltöltőlink létrehozása és törlése) – a hiba pontos pCloud-kódjával */
     if (out.ok && check === 'full') { out.test = [];
       const step = (n, f) => { try { const r = f(); out.test.push({ s: n, ok: true }); return r; } catch (e) { out.test.push({ s: n, ok: false, err: String(e && e.message || e).slice(0, 300) }); return null; } };
-      step('mappa (' + pcRoot_() + ')', () => pcFolder_(pcRoot_()));
+      { const rid = step('mappa (' + pcRoot_() + ')', () => pcFolder_(pcRoot_())); if (rid) out.rootWeb = pcWebDir_(tk.host, rid); }
       const ut = pcUpTok_(); if (!ut) out.test.push({ s: 'feltöltő alkalmazás', ok: false, err: 'még nincs összekapcsolva (lásd lent: 2. lépés)' });
       else step('feltöltő mappa (átmeneti)', () => pcUpDir_());
       out.ok = out.test.every(x => x.ok); if (!out.ok) out.err = out.test.filter(x => !x.ok).map(x => x.s + ': ' + x.err).join(' · '); }
@@ -253,6 +253,8 @@ function pcNextName_(fid, base, ext, skipId) {
   if (!any) return base + '.' + ext;
   for (let i = Math.max(2, max + 1); ; i++) { const n = base + '_v' + i + '.' + ext; if (!names[n]) return n; }
 }
+/* a mappa megnyitása a pCloud webes fájlkezelőjében (azonosító alapján – így pontosan oda visz, ahol a fájl valójában van) */
+function pcWebDir_(host, id) { return 'https://' + (host === 'eapi.pcloud.com' ? 'e.' : 'my.') + 'pcloud.com/#page=filemanager&folder=' + Number(id); }
 function pcPubUrl_(host, code) { return 'https://' + (host === 'eapi.pcloud.com' ? 'e.' : 'u.') + 'pcloud.link/publink/show?code=' + code; }
 function pcloudUpDone_(u, a) {
   const up = str_(a && a.up, 40), x = pcUpGet_(u, up), tk = pcTok_();
@@ -270,7 +272,7 @@ function pcloudUpDone_(u, a) {
   if (String(f.name) !== target || Number(f.parentfolderid) !== Number(x.fid)) meta = pcApi_('renamefile', { fileid: f.fileid, tofolderid: x.fid, toname: target }).metadata || f;
   const pub = pcApi_('getfilepublink', { fileid: f.fileid });
   if (x.lid) { try { pcApi_('deleteuploadlink', { uploadlinkid: x.lid }); } catch (e) { } }
-  const res = { link: pcPubUrl_(tk.host, pub.code), name: String(meta.name || target), size: x.size, fileid: Number(f.fileid) || 0 };
+  const res = { link: pcPubUrl_(tk.host, pub.code), name: String(meta.name || target), size: x.size, fileid: Number(f.fileid) || 0, dir: String(x.path || ''), web: pcWebDir_(tk.host, x.fid) };
   /* nem felejtjük el azonnal: az eredményt a rekordban tartjuk (a takarítás a szokásos idő után törli), így egy ismételt lezárás is a linket kapja */
   withLock_(() => { const m = pcUps_(); if (m[up]) { m[up] = { done: res, by: x.by, t: Date.now() }; pcUpsSave_(m); } });
   try { pcQuotaCheck_(); } catch (e) { }   // tárhely-figyelés minden feltöltés után
