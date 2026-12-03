@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "41c8f8119c",
+"at": "2026-12-03T08:36:28+01:00",
+"msg": "pCloud: ismételt lezárás ugyanazt a linket adja (nem 'lezárult' hiba); mobilon a modál gombjai alul"
+},
+{
 "id": "864c7b3830",
 "at": "2026-12-03T08:14:35+01:00",
 "msg": "pCloud-feltöltés: kétszer vastagabb sáv; a kezdeti szakaszok külön kiírva (előkészítés / kapcsolódás), a sebesség hamarabb látszik"
@@ -120,11 +125,6 @@ const ITEMS = [
 "id": "0dbf43984d",
 "at": "2026-12-02T19:18:47Z",
 "msg": "Háttérkód telepítési állapota: rendben"
-},
-{
-"id": "b205546d54",
-"at": "2026-12-02T20:15:38+01:00",
-"msg": "pCloud tárhely: a „Figyelmeztetés 90%-nál” felirat kivéve; a 90%-os figyelmeztetés a termelési vezetőnek és az ügyvezetőnek megy"
 }
 ];
 const allowed = require('./_auth.js');
