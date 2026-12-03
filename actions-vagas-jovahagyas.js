@@ -307,10 +307,10 @@ function bdDropTo(col,d){col.classList.remove('over');if(col.dataset.bdLane&&col
     items.forEach(x=>bdMove(x.pid,x.vid,st));if(items.length>1)toast(items.length+' videó áthelyezve');return;}
   BD_GRP=null;bdMove(d[1],d[2],st);}
 /* Telefon / tablet: saját húzás (hosszan nyomva felemelhető, ujjal áthúzható). Az iPhone beépített húzási képe fekete sarkú, csúnya kártyát mutat – Ervin, 2026-12-03 */
-(()=>{if(!matchMedia('(pointer:coarse)').matches)return;let tm=null,st=null,card=null,ghost=null,over=null,sx=0,sy=0,dx=0,dy=0,raf=0,lx=0,ly=0,last=0,wd=0;
+(()=>{if(!matchMedia('(pointer:coarse)').matches)return;let tm=null,st=null,card=null,ghost=null,over=null,sx=0,sy=0,dx=0,dy=0,raf=0,lx=0,ly=0,last=0,wd=0,hs=null,hsSnap='',edgeT=0,edgeD=0,pageT=0;
   const colAt=(x,y)=>{if(ghost)ghost.style.visibility='hidden';const el=document.elementFromPoint(x,y);if(ghost)ghost.style.visibility='';const c=el&&el.closest&&el.closest('[data-bd-col]');return c&&st&&bdCanTo(st.pid,st.vid,c.dataset.bdCol)&&(!c.dataset.bdLane||c.dataset.bdLane===st.pid)?c:null;};
   const mark=col=>{if(col===over)return;document.querySelectorAll('[data-bd-col].over').forEach(x=>x.classList.remove('over'));if(col)col.classList.add('over');over=col;};
-  const end=()=>{clearTimeout(tm);tm=null;clearInterval(wd);cancelAnimationFrame(raf);if(st&&st.c&&st.dr)st.c.setAttribute('draggable','true');if(ghost)ghost.remove();ghost=null;document.querySelectorAll('.bd-card.dragging').forEach(x=>x.classList.remove('dragging'));document.querySelectorAll('[data-bd-col].over').forEach(x=>x.classList.remove('over'));document.body.classList.remove('bd-dragging','bd-touchdrag');card=null;st=null;over=null;};
+  const end=()=>{clearTimeout(tm);tm=null;clearInterval(wd);cancelAnimationFrame(raf);if(hs){hs.style.scrollSnapType=hsSnap;hs=null;}edgeT=0;if(st&&st.c&&st.dr)st.c.setAttribute('draggable','true');if(ghost)ghost.remove();ghost=null;document.querySelectorAll('.bd-card.dragging').forEach(x=>x.classList.remove('dragging'));document.querySelectorAll('[data-bd-col].over').forEach(x=>x.classList.remove('over'));document.body.classList.remove('bd-dragging','bd-touchdrag');card=null;st=null;over=null;};
   document.addEventListener('touchstart',e=>{if(card){if(![...e.touches].some(x=>x.identifier===st.tid))end();return;}
     const c=e.target.closest&&e.target.closest('.bd-card[draggable]');if(!c||e.touches.length>1||e.target.closest('a,button,input,select,textarea,label'))return;
     const dr=c.getAttribute('draggable')==='true';if(!dr)return;c.setAttribute('draggable','false');   /* a böngésző saját (fekete sarkú) húzása ne induljon el */
@@ -318,13 +318,16 @@ function bdDropTo(col,d){col.classList.remove('over');if(col.dataset.bdLane&&col
     tm=setTimeout(()=>{if(!st)return;card=c;const r=c.getBoundingClientRect();dx=sx-r.left;dy=sy-r.top;const all=c.classList.contains('sel')?[...document.querySelectorAll('.bd-card.sel')]:[c];
       ghost=document.createElement('div');ghost.className='bd-tghost';Object.assign(ghost.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px'});
       const k=c.cloneNode(true);k.classList.remove('dragging','sel');k.removeAttribute('draggable');ghost.appendChild(k);if(all.length>1){const n=document.createElement('span');n.className='bd-ghost-n';n.textContent=all.length+' videó';ghost.appendChild(n);}
-      document.body.appendChild(ghost);all.forEach(x=>x.classList.add('dragging'));document.body.classList.add('bd-dragging','bd-touchdrag');last=Date.now();
+      document.body.appendChild(ghost);{let h=c.parentElement;while(h&&h!==document.body&&!(h.scrollWidth>h.clientWidth+2&&/(auto|scroll)/.test(getComputedStyle(h).overflowX)))h=h.parentElement;hs=h&&h!==document.body?h:null;if(hs){hsSnap=hs.style.scrollSnapType;hs.style.scrollSnapType='none';}}all.forEach(x=>x.classList.add('dragging'));document.body.classList.add('bd-dragging','bd-touchdrag');last=Date.now();
       wd=setInterval(()=>{if(!card){clearInterval(wd);return;}if(Date.now()-last>8000)end();},1000);try{navigator.vibrate&&navigator.vibrate(15);}catch(x){}},380);},{passive:true,capture:true});
   const mv=e=>{if(!st)return;last=Date.now();const t=[...e.touches].find(x=>x.identifier===st.tid)||e.touches[0];if(!t)return;
     if(!card){if(Math.abs(t.clientX-sx)>8||Math.abs(t.clientY-sy)>8){clearTimeout(tm);if(st.dr)st.c.setAttribute('draggable','true');st=null;}return;}
-    e.preventDefault();ghost.style.left=(t.clientX-dx)+'px';ghost.style.top=(t.clientY-dy)+'px';mark(colAt(t.clientX,t.clientY));
-    cancelAnimationFrame(raf);lx=t.clientX;ly=t.clientY;const step=()=>{const W=innerWidth,H=innerHeight,E=56,vx=lx<E?-Math.ceil((E-lx)/2)-4:lx>W-E?Math.ceil((lx-W+E)/2)+4:0,vy=ly<E+60?-Math.ceil((E+60-ly)/4):ly>H-E?Math.ceil((ly-H+E)/4):0;if(!vx&&!vy)return;
-      if(vx){let h=card&&card.closest('[data-bd-col]');while(h&&!(h.scrollWidth>h.clientWidth+2&&/(auto|scroll)/.test(getComputedStyle(h).overflowX)))h=h.parentElement;if(h)h.scrollLeft+=vx;}
+    e.preventDefault();const o=[...e.touches].find(x=>x.identifier!==st.tid);   /* a másik ujjal közben lapozhatók az oszlopok */
+    if(o&&hs){if(st.o&&st.o.id===o.identifier)hs.scrollLeft-=(o.clientX-st.o.x)*1.4;st.o={id:o.identifier,x:o.clientX};}else st.o=null;
+    ghost.style.left=(t.clientX-dx)+'px';ghost.style.top=(t.clientY-dy)+'px';mark(colAt(t.clientX,t.clientY));
+    cancelAnimationFrame(raf);lx=t.clientX;ly=t.clientY;const step=()=>{const W=innerWidth,H=innerHeight,E=48,vx=lx<E?-Math.ceil((E-lx)/2)-4:lx>W-E?Math.ceil((lx-W+E)/2)+4:0,vy=ly<E+60?-Math.ceil((E+60-ly)/4):ly>H-E?Math.ceil((ly-H+E)/4):0;if(!vx&&!vy)return;
+      if(vx&&hs){const now=Date.now();if(!edgeT||Math.sign(vx)!==edgeD){edgeT=now;edgeD=Math.sign(vx);}   /* a szélen tartva oszloponként lapoz (a lapozós tábla apró görgetést visszarántana) */
+        if(now-edgeT>280&&now-pageT>700){const c0=hs.querySelector('[data-bd-col]'),w=c0?c0.getBoundingClientRect().width+12:hs.clientWidth*.8;hs.scrollBy({left:edgeD*w,behavior:'smooth'});pageT=now;}}else edgeT=0;
       if(vy){const se=document.scrollingElement||document.documentElement;se.scrollTop+=vy;}mark(colAt(lx,ly));raf=requestAnimationFrame(step);};raf=requestAnimationFrame(step);};
   document.addEventListener('touchmove',mv,{passive:false});
   const fin=e=>{if(!st)return;if(![...e.changedTouches].some(x=>x.identifier===st.tid))return;const s0=st,col=card&&over;end();if(s0.dr)s0.c.setAttribute('draggable','true');
