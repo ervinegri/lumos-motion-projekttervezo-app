@@ -4906,3 +4906,6 @@ html body .pcup-run .pcup-bar{height:12px!important}
  html body #modalRoot .modal:not(.cf-layer) .mbox:not(.m-video):not(.mbox-scroll)>*{flex-shrink:0}
  html body #modalRoot .modal:not(.cf-layer) .mbox:not(.m-video):not(.mbox-scroll)>.mfoot{margin-top:auto!important}
 }
+/* Értékelési QR-kártya sötét módban (Ervin, 2026-12-03): fehér logó, világosabb, jobban ragyogó csillagok */
+html.dark .rq-logo{filter:brightness(0) invert(1)!important}
+html.dark .rq-stars span{background:linear-gradient(180deg,#fff7c2,#ffd84a 55%,#ffc21a)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;filter:drop-shadow(0 0 8px rgba(255,214,70,.55)) drop-shadow(0 2px 4px rgba(255,200,40,.35))!important}
