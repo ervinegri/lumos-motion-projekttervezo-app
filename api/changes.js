@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "1d3211084f",
+"at": "2026-12-03T10:50:49+01:00",
+"msg": "Új Google-értékelés értesítése: koppintásra magát az értékelést (válaszablak) nyitja meg"
+},
+{
 "id": "466c73f69d",
 "at": "2026-12-03T10:33:02+01:00",
 "msg": "Sötét mód: a kiemelt / kiválasztott gombok sötét palaszürkék fehér felirattal"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "bb4a19cf8a",
 "at": "2026-12-02T21:26:06+01:00",
 "msg": "Utómunka-felelős (korábban projektfelelős): az új projekt ablakában kijelölhető (alapból a létrehozó) a jóváhagyási menettel együtt; utómunkában lévő projektnél, ha nincs felelős, megnyitáskor egyszer rákérdez"
-},
-{
-"id": "21afe79ae5",
-"at": "2026-12-02T21:22:54+01:00",
-"msg": "Projekt ⚙️ a címsor jobb szélén; a vágói visszajelzés sávja a nyersanyag feltöltéséig nem látszik"
 }
 ];
 const allowed = require('./_auth.js');
