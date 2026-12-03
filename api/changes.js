@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "f7d5895584",
+"at": "2026-12-03T10:24:02+01:00",
+"msg": "Értékelési QR-kártya sötét módban: fehér logó, világosabb csillagok"
+},
+{
 "id": "4d87b11b8c",
 "at": "2026-12-03T09:24:29+01:00",
 "msg": "pCloud: „📂 Mappa” link a sikeres feltöltésnél és a beállításokban (a valódi mappát nyitja meg a pCloudban)"
@@ -120,11 +125,6 @@ const ITEMS = [
 "id": "455c151e69",
 "at": "2026-12-02T21:06:00+01:00",
 "msg": "Projektfelelős: mindkét vezető pipálható (több felelős is lehet, mindenki megkapja), a „Nincs” sor kivéve"
-},
-{
-"id": "799ba04b8e",
-"at": "2026-12-02T21:01:55+01:00",
-"msg": "Projektfelelős: a videótábla ⚙️ menüjében az ügyvezető / termelési vezető kijelöli; a belső jóváhagyásra küldés neki megy, a vágónak nem kell választania"
 }
 ];
 const allowed = require('./_auth.js');
