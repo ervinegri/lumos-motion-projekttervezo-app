@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "6a4f939b77",
+"at": "2026-12-03T14:34:11+01:00",
+"msg": "Videótábla telefonon: saját érintős húzás tiszta, lekerekített lebegő kártyával (a fekete sarkú beépített húzási kép helyett)"
+},
+{
 "id": "2a9abc062f",
 "at": "2026-12-03T12:05:29+01:00",
 "msg": "pCloud: a videók a meglévő /PROJECTS mappába kerülnek; a tévesen létrehozott /Projektek tartalma egyszer automatikusan átköltözik"
@@ -122,14 +127,9 @@ const ITEMS = [
 "msg": "Értékelés kérése után a videótábla is frissül (az Értékelés kártya a kiküldött állapotot mutatja)"
 },
 {
-"id": "68173a4cd8",
-"at": "2026-12-02T21:32:13+01:00",
-"msg": "Telefon, ablak alja: két mellékgombnál első sorban a mellékgombok, alatta Mégse | fő gomb"
-},
-{
-"id": "30ae4f1235",
-"at": "2026-12-02T21:29:56+01:00",
-"msg": "Telefon: hosszú ablakok fehér háttere végig kitart (az ablakon belül görget); számlaablak: rendezett tételsor és lábléc-gombok"
+"id": "025d72ccc5",
+"at": "2026-12-02T20:32:25Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
