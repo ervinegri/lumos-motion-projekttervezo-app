@@ -85,9 +85,9 @@ function pcUpInner(pid,vid){const s=PCUP[pcKey(pid,vid)];
       <span class="pcup-pct">${fin?'<span class="pcup-spin" aria-hidden="true"></span>':pct+'<small>%</small>'}</span>
       <button type="button" class="pcup-x" data-action="pc-up-cancel" data-pid="${esc(pid)}" data-vid="${esc(vid)}" aria-label="Feltöltés megszakítása" title="Mégse">✕</button></div>
       <div class="pcup-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${fin?100:s.pct.toFixed(1)}%"></i></div>
-      <div class="pcup-meta">${fin?'<span>☁️ Majdnem kész</span>':sp?`<span>⚡ ${pcMB(sp)}/mp</span><span>⏱ még kb. ${pcDur(left)}</span>`:`<span>${!s.up?'⏳ Előkészítés (mappa, feltöltési engedély)…':s.loaded>0?'⚡ Mérés…':'🔌 Kapcsolódás a pCloudhoz…'}</span>`}<span class="pcup-keep">Bezárhatod – a háttérben folytatódik.</span></div></div>`;}
-  if(s&&s.st==='done')return `<div class="pcup-ok"><span class="pcup-okic" aria-hidden="true">✓</span><span class="pcup-nm"><b title="${esc(s.name)}">${esc(s.name)}</b><small>Feltöltve a pCloudra – a link bekerült.</small></span>${s.doneId||s.name?`<button type="button" class="pcup-x pcup-del" data-action="pc-up-del" data-pid="${esc(pid)}" data-vid="${esc(vid)}" aria-label="A feltöltött fájl törlése" title="Törlés a pCloudról">🗑</button>`:''}</div>${pcPicker()}`;
-  return `${s&&s.st==='err'?`<div class="pcup-err" role="alert">⚠️ ${esc(s.msg)}</div>`:''}<div class="pcup-drop" data-action="pc-up-pick" tabindex="0" role="button" aria-label="Videó feltöltése a pCloudra"><span class="pcup-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.9-8.9A6 6 0 0 1 17.6 8 4 4 0 0 1 17 18"/><path d="M12 12v8"/><path d="m8.5 15.5 3.5-3.5 3.5 3.5"/></svg></span><span class="pcup-t"><b>Húzd ide a videót</b><span>vagy <u>kattints a kiválasztáshoz</u></span></span></div><button type="button" class="linkbtn pcup-other" data-action="pc-link-show">🔗 YouTube vagy más link</button>${pcPicker()}`;}
+      <div class="pcup-meta">${fin?'<span>☁️ Majdnem kész</span>':sp?`<span>⚡ ${pcMB(sp)}/mp</span><span>⏱ még kb. ${pcDur(left)}</span>`:`<span>${!s.up?'⏳ Előkészítés (mappa, feltöltési engedély)…':s.loaded>0?'⚡ Mérés…':'🔌 Kapcsolódás…'}</span>`}<span class="pcup-keep">Bezárhatod – a háttérben folytatódik.</span></div></div>`;}
+  if(s&&s.st==='done')return `<div class="pcup-ok"><span class="pcup-okic" aria-hidden="true">✓</span><span class="pcup-nm"><b title="${esc(s.name)}">${esc(s.name)}</b><small>Feltöltve a rendszerbe – a link bekerült.</small></span>${s.doneId||s.name?`<button type="button" class="pcup-x pcup-del" data-action="pc-up-del" data-pid="${esc(pid)}" data-vid="${esc(vid)}" aria-label="A feltöltött fájl törlése" title="Törlés a rendszerből">🗑</button>`:''}</div>${pcPicker()}`;
+  return `${s&&s.st==='err'?`<div class="pcup-err" role="alert">⚠️ ${esc(s.msg)}</div>`:''}<div class="pcup-drop" data-action="pc-up-pick" tabindex="0" role="button" aria-label="Videó feltöltése a rendszerbe"><span class="pcup-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.9-8.9A6 6 0 0 1 17.6 8 4 4 0 0 1 17 18"/><path d="M12 12v8"/><path d="m8.5 15.5 3.5-3.5 3.5 3.5"/></svg></span><span class="pcup-t"><b>Húzd ide a videót</b><span>vagy <u>kattints a kiválasztáshoz</u></span></span></div><button type="button" class="linkbtn pcup-other" data-action="pc-link-show">🔗 YouTube vagy más link</button>${pcPicker()}`;}
 /* bekapcsolt pCloudnál a kézi link mező rejtve van (a feltöltés tölti ki); a „YouTube vagy más link” gombbal előhozható (Ervin, 2026-12-02).
    Ha üresen próbálják elküldeni (required), a mező magától előjön, hogy a böngésző jelezni tudjon. */
 function pcLinkHide(id){const i=$(id);if(!i||i.dataset.pcHid)return;i.dataset.pcHid='1';const lb=document.querySelector('label[for="'+id+'"]');
@@ -130,7 +130,7 @@ async function pcUpStart(z,f){const pid=z.dataset.pid,vid=z.dataset.vid,k=pcKey(
   if(!f.size){toast('A fájl üres.',true);return;}
   const s=PCUP[k]={st:'up',pct:0,loaded:0,total:f.size,t0:Date.now(),name:f.name,retry:0};pcUpPaint(pid,vid);
   try{const r=await call('pcloudUpStart',{projectId:pid,id:vid,name:f.name,size:f.size});if(PCUP[k]!==s)return;s.up=r.up;s.url=r.url;s.direct=!!r.direct;s.tok=r.token||'';s.folderid=r.folderid;s.filename=r.filename||f.name;s.t0=Date.now();pcUpSend(pid,vid,s,f);}
-  catch(e){if(PCUP[k]===s){s.st='err';s.msg=String(e&&e.message||e).replace(/^FORBIDDEN:\s*/,'');pcUpPaint(pid,vid);}}}
+  catch(e){if(PCUP[k]===s){s.st='err';s.msg=pcHide(String(e&&e.message||e).replace(/^FORBIDDEN:\s*/,''));pcUpPaint(pid,vid);}}}
 /* maga a feltöltés: XHR (a folyamatjelzőhöz), hálózati hibánál magától újrakezdi (a feltöltőlink érvényes marad, félbeszakadt fájl nem marad a pCloudon) */
 function pcUpSend(pid,vid,s,f){const k=pcKey(pid,vid),x=new XMLHttpRequest();s.xhr=x;
   if(s.direct)x.open('POST',s.url+'?access_token='+encodeURIComponent(s.tok)+'&folderid='+encodeURIComponent(s.folderid)+'&nopartial=1');   /* közvetlen: a feltöltő alkalmazás (csak az átmeneti mappához hozzáférő) tokenjével */
@@ -141,20 +141,22 @@ function pcUpSend(pid,vid,s,f){const k=pcKey(pid,vid),x=new XMLHttpRequest();s.x
   x.onerror=()=>retry('A feltöltés megszakadt (hálózati hiba).');
   x.ontimeout=()=>retry('A feltöltés időtúllépés miatt megszakadt.');
   x.onload=()=>{if(PCUP[k]!==s)return;let j=null;try{j=JSON.parse(x.responseText);}catch(e){}
-    if(x.status>=500||!j){retry('A pCloud hibát jelzett ('+x.status+').');return;}
+    if(x.status>=500||!j){retry('A tárhely hibát jelzett ('+x.status+').');return;}
     if(j.result===0||j.result===7008){if(s.direct){const md=Array.isArray(j.metadata)?j.metadata[0]:j.metadata;s.fileid=md&&(md.fileid||md.id&&String(md.id).replace(/^f/,''))||'';}pcUpFinish(pid,vid,s);return;}
-    if(s.direct&&(j.result===1000||j.result===2000||j.result===2094||j.result===2095)){pcUpFail(pid,vid,s,'A pCloud feltöltő kapcsolata nem működik – szólj az ügyvezetőnek (Beállítások → pCloud).');return;}   // 7008: a fájl már fent van (pl. a válasz veszett el egy korábbi próbálkozásnál)
-    if(j.result===5000||j.result===5001||j.result===2041){retry('A pCloud átmeneti hibát jelzett.');return;}
-    pcUpFail(pid,vid,s,j.result===7004||j.result===2012||j.result===7002?'A feltöltőlink lejárt – húzd be újra a videót.':j.result===7007?'A fájl nagyobb, mint amire a feltöltés szólt – húzd be újra.':'pCloud-hiba: '+(j.error||j.result));};
+    if(s.direct&&(j.result===1000||j.result===2000||j.result===2094||j.result===2095)){pcUpFail(pid,vid,s,'A feltöltés most nem elérhető – szólj az ügyvezetőnek.');return;}   // 7008: a fájl már fent van (pl. a válasz veszett el egy korábbi próbálkozásnál)
+    if(j.result===5000||j.result===5001||j.result===2041){retry('Átmeneti hiba a feltöltésnél.');return;}
+    pcUpFail(pid,vid,s,j.result===7004||j.result===2012||j.result===7002?'A feltöltőlink lejárt – húzd be újra a videót.':j.result===7007?'A fájl nagyobb, mint amire a feltöltés szólt – húzd be újra.':'Feltöltési hiba: '+(j.error||j.result));};
   const fd=new FormData();fd.append('file',f,s.direct?s.filename:f.name);x.send(fd);}
 /* a frissen feltöltött fájl törlése (még nem ment ki): a pCloudról is törlődik, a link mező kiürül, és újra a feltöltő látszik */
 ACT['pc-up-del']=async b=>{const pid=b.dataset.pid,vid=b.dataset.vid,k=pcKey(pid,vid),s=PCUP[k];if(!s||!(s.doneId||s.name))return;b.disabled=true;
   try{await call('pcloudUpDelete',{projectId:pid,id:vid,fileid:s.doneId||0,name:s.name||''});
     document.querySelectorAll(`.pcup[data-pck="${CSS.escape(k)}"]`).forEach(z=>{const inp=$(z.dataset.pcup);if(inp&&inp.value===s.link){inp.value='';inp.dispatchEvent(new Event('input',{bubbles:true}));}});
-    delete PCUP[k];try{localStorage.removeItem('lpm_pcup|'+k);}catch(e){}pcUpPaint(pid,vid);toast('🗑 A feltöltött fájl törölve a pCloudról');}
+    delete PCUP[k];try{localStorage.removeItem('lpm_pcup|'+k);}catch(e){}pcUpPaint(pid,vid);toast('🗑 A feltöltött fájl törölve');}
   catch(e){b.disabled=false;handleErr(e);}};
-function pcUpFail(pid,vid,s,msg){const k=pcKey(pid,vid);if(PCUP[k]!==s)return;s.st='err';s.msg=msg;pcUpPaint(pid,vid);if(s.up)call('pcloudUpCancel',{up:s.up}).catch(()=>{});
-  if(!document.querySelector(`.pcup[data-pck="${CSS.escape(k)}"]`))toast('A pCloud-feltöltés nem sikerült: '+msg,true);}
+/* a felületen a vágók nem látják a tárhely nevét (Ervin, 2026-12-03): a hibaüzenetben „pCloud” helyett „tárhely” – az ügyvezető a pontos szöveget kapja */
+const pcHide=m=>{m=String(m||'');if(typeof isAdmin==='function'&&isAdmin()&&!(S.me&&S.me.viewAs))return m;return m.replace(/\(Beállítások → pCloud[^)]*\)/g,'').replace(/pCloud-([a-záéíóöőúüű]+)/gi,'$1').replace(/céges pCloud/gi,'céges').replace(/pCloud/g,'tárhely').replace(/\s{2,}/g,' ');};
+function pcUpFail(pid,vid,s,msg){const k=pcKey(pid,vid);if(PCUP[k]!==s)return;s.st='err';s.msg=pcHide(msg);pcUpPaint(pid,vid);if(s.up)call('pcloudUpCancel',{up:s.up}).catch(()=>{});
+  if(!document.querySelector(`.pcup[data-pck="${CSS.escape(k)}"]`))toast('A feltöltés nem sikerült: '+msg,true);}
 async function pcUpFinish(pid,vid,s){const k=pcKey(pid,vid);s.st='fin';s.pct=100;pcUpPaint(pid,vid);
   for(let i=0;;i++){try{const r=await call('pcloudUpDone',{up:s.up,fileid:s.fileid||''});if(PCUP[k]!==s)return;s.st='done';s.link=r.link;s.name=r.name;s.doneId=r.fileid||0;s.web=r.web||'';s.dir=r.dir||'';
       try{localStorage.setItem('lpm_pcup|'+k,JSON.stringify({link:r.link,name:r.name,at:Date.now()}));}catch(e){}
