@@ -4911,3 +4911,7 @@ html.dark .rq-logo{filter:brightness(0) invert(1)!important}
 html.dark .rq-stars span{background:linear-gradient(180deg,#fff7c2,#ffd84a 55%,#ffc21a)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;animation-name:rqStar,rqGlowD}
 @keyframes rqGlowD{0%,80%,100%{filter:drop-shadow(0 0 8px rgba(255,214,70,.55)) brightness(1.08)}88%{filter:drop-shadow(0 0 16px rgba(255,230,120,1)) brightness(1.3)}}
 @media (prefers-reduced-motion:reduce){html.dark .rq-stars span{filter:drop-shadow(0 0 8px rgba(255,214,70,.55)) brightness(1.08)}}
+/* mobil: gépelés közben (nyitott billentyűzet) a gombsor ne tapadjon a látható rész aljára – különben rácsúszik a szövegmezőre (Ervin, 2026-12-03) */
+@media (max-width:700px){
+ html body #modalRoot .mbox:has(textarea:focus,input:not([type=checkbox]):not([type=radio]):focus,[contenteditable="true"]:focus) .mfoot{position:static!important;box-shadow:none!important}
+}
