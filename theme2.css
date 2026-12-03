@@ -4895,3 +4895,5 @@ html body .pcup-ok{display:flex;align-items:center;gap:12px;border:1px solid #bf
 html body .pcup-ok .pcup-okic{background:#1f9d63;color:#fff;font-weight:700;font-size:18px;border-radius:50%}
 html body .pcup-err{border:1px solid #f0c4bd;border-radius:12px;padding:10px 12px;background:#fdf1ef;color:#8a1f12;margin-bottom:8px}
 @media (prefers-reduced-motion:reduce){html body .pcup-run .pcup-bar i::after,html body .pcup-spin{animation:none}}
+
+html body .pcup-run .pcup-bar i{transition:width .5s linear}

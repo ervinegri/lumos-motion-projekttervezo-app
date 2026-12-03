@@ -102,7 +102,14 @@ function pcLinkBack(id){const i=$(id);if(!i)return;i.value='';i.classList.add('p
 ACT['pc-link-back']=b=>pcLinkBack(b.dataset.for);
 ACT['pc-link-show']=b=>{const z=b.closest('.pcup');if(z)pcLinkShow(z.dataset.pcup,true);};
 const pcPicker=()=>'<input type="file" class="pcup-file" accept="video/*,.mxf,.mts,.m2ts,.mkv" hidden>';
-function pcUpPaint(pid,vid){document.querySelectorAll(`.pcup[data-pck="${CSS.escape(pcKey(pid,vid))}"]`).forEach(z=>{z.innerHTML=pcUpInner(pid,vid);});}
+/* feltöltés közben a kártyát nem rajzoljuk újra, csak a számokat és a sáv szélességét frissítjük – így a sáv folyamatosan (animálva) nő, nem ugrál */
+function pcUpPaint(pid,vid){const s=PCUP[pcKey(pid,vid)];
+  document.querySelectorAll(`.pcup[data-pck="${CSS.escape(pcKey(pid,vid))}"]`).forEach(z=>{const run=z.querySelector('.pcup-run:not(.fin)');
+    if(s&&s.st==='up'&&run){const tmp=document.createElement('div');tmp.innerHTML=pcUpInner(pid,vid);const nw=tmp.querySelector('.pcup-run');if(!nw){z.innerHTML=tmp.innerHTML;return;}
+      const bi=run.querySelector('.pcup-bar i'),nb=nw.querySelector('.pcup-bar i');if(bi&&nb)bi.style.width=nb.style.width;
+      const bar=run.querySelector('.pcup-bar');if(bar)bar.setAttribute('aria-valuenow',nw.querySelector('.pcup-bar').getAttribute('aria-valuenow'));
+      ['.pcup-pct','.pcup-nm small','.pcup-meta'].forEach(q=>{const o=run.querySelector(q),n=nw.querySelector(q);if(o&&n&&o.innerHTML!==n.innerHTML)o.innerHTML=n.innerHTML;});return;}
+    z.innerHTML=pcUpInner(pid,vid);});}
 /* megnyitáskor: a korábban (pl. bezárt ablak mellett) befejezett feltöltés linkje a mezőbe kerül, ha még nincs beírva */
 function pcUpSync(pid,vid){const r=pcStored(pid,vid),p=projById(pid),v=p&&(p.videos||[]).find(x=>x.id===vid);if(!r)return;
   if(v&&v.link===r.link){try{localStorage.removeItem('lpm_pcup|'+pcKey(pid,vid));}catch(e){}return;}   // már elmentve a videóhoz
