@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "1510e77ee4",
+"at": "2026-12-03T08:12:15+01:00",
+"msg": "pCloud-feltöltés: a 🗑 törlés mindig látszik a feltöltött fájlnál (újranyitott ablakban is – név alapján keresi meg)"
+},
+{
 "id": "48a9c9e12b",
 "at": "2026-12-03T08:03:32+01:00",
 "msg": "pCloud-feltöltés: a sáv folyamatosan, animálva nő (a kártyát nem rajzolja újra)"
@@ -122,8 +127,8 @@ const ITEMS = [
 "msg": "Háttérkód telepítési állapota: HIBA"
 },
 {
-"id": "12cf259248",
-"at": "2026-12-02T19:11:24Z",
+"id": "908b042650",
+"at": "2026-12-02T19:14:40Z",
 "msg": "Változásnapló frissítése"
 }
 ];
