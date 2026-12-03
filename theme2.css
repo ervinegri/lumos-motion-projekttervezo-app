@@ -4949,3 +4949,4 @@ html body .rq-t{margin-bottom:20px!important}
 html body .rv-mhead .rv-hf>*:not(span){flex:1 1 0%!important;min-width:0!important;max-width:100%!important;width:0!important;box-sizing:border-box!important;-webkit-appearance:none;appearance:none;margin-right:0!important}
 html.dark .rv-mhead .rv-hf .inp{background:#24262d!important}
 html.dark .mail-frame{background:#1c1d23!important}
+body.bd-touchdrag{touch-action:none!important;overscroll-behavior:none!important}
