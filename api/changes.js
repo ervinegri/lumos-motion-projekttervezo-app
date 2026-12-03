@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "bbbed9e0e9",
+"at": "2026-12-03T08:36:46+01:00",
+"msg": "teszt: a kész pCloud-feltöltések eredménye a takarításig megmarad"
+},
+{
 "id": "41c8f8119c",
 "at": "2026-12-03T08:36:28+01:00",
 "msg": "pCloud: ismételt lezárás ugyanazt a linket adja (nem 'lezárult' hiba); mobilon a modál gombjai alul"
@@ -120,11 +125,6 @@ const ITEMS = [
 "id": "2211554a85",
 "at": "2026-12-02T20:24:11+01:00",
 "msg": "pCloud-feltöltés feltöltő alkalmazással: a pCloud a feltöltőlinket OAuth-tal nem engedi (1000), ezért a böngésző egy csak saját mappához hozzáférő alkalmazás tokenjével tölt fel (uploadfile) egy átmeneti mappába, a fő kapcsolat áthelyezi a projektmappába, átnevezi és linket készít; beállítás: 2. lépés a pCloud panelen; takarítás és megszakításkor törlés"
-},
-{
-"id": "0dbf43984d",
-"at": "2026-12-02T19:18:47Z",
-"msg": "Háttérkód telepítési állapota: rendben"
 }
 ];
 const allowed = require('./_auth.js');
