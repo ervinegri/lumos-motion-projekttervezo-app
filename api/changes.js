@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b9f7486aae",
+"at": "2026-12-03T10:24:18+01:00",
+"msg": "QR-kártya sötét módban: a csillagok fénylése és pulzálása megmarad"
+},
+{
 "id": "f7d5895584",
 "at": "2026-12-03T10:24:02+01:00",
 "msg": "Értékelési QR-kártya sötét módban: fehér logó, világosabb csillagok"
@@ -122,9 +127,9 @@ const ITEMS = [
 "msg": "Projekt beállításai: csak egy ⚙️ a címsorban (felirat nélkül)"
 },
 {
-"id": "455c151e69",
-"at": "2026-12-02T21:06:00+01:00",
-"msg": "Projektfelelős: mindkét vezető pipálható (több felelős is lehet, mindenki megkapja), a „Nincs” sor kivéve"
+"id": "e0c16cb5b1",
+"at": "2026-12-02T20:06:11Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
