@@ -543,7 +543,7 @@ function dbBackup_() {
   return { ok: true, tables: out, at: now_() };
 }
 /* Éjszakai mentés (időzített futás, 2–3 óra között) */
-function dbNightlyBackup() { try { cupPendCleanup_(); } catch (e) { Logger.log('Feltöltés-karbantartás: ' + e); } try { pcUpsCleanup_(); } catch (e) { Logger.log('pCloud-karbantartás: ' + e); } try { pcQuotaCheck_(); } catch (e) { Logger.log('pCloud-tárhely: ' + e); } if (PropertiesService.getScriptProperties().getProperty(DB_MODE_PROPERTY) === 'neon') dbBackup_(); }
+function dbNightlyBackup() { try { cupPendCleanup_(); } catch (e) { Logger.log('Feltöltés-karbantartás: ' + e); } try { pcUpsCleanup_(); } catch (e) { Logger.log('pCloud-karbantartás: ' + e); } try { pcQuotaCheck_(); } catch (e) { Logger.log('pCloud-tárhely: ' + e); } try { pcMigrateOldRoot_(); } catch (e) { Logger.log('pCloud-költöztetés: ' + e); } if (PropertiesService.getScriptProperties().getProperty(DB_MODE_PROPERTY) === 'neon') dbBackup_(); }
 function installBackupTrigger() {
   if (ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'dbNightlyBackup')) return;
   ScriptApp.newTrigger('dbNightlyBackup').timeBased().atHour(2).everyDays(1).inTimezone(SHEET_TZ).create();

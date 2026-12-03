@@ -85,7 +85,7 @@ const s1 = A.pcloudUpStart_(nora, { projectId: 'p1', id: 'v1', name: 'Export Fin
 assert.equal(s1.direct, 1); assert.equal(s1.url, 'https://eapi.pcloud.com/uploadfile'); assert.equal(s1.token, 'UPT');
 assert.equal(s1.folderid, fsys[50].contents.find(c => c.name === 'feltoltes').folderid, 'az átmeneti mappa a feltöltő alkalmazás mappájában');
 assert.match(s1.filename, /^u[0-9a-f]{20}\.mp4$/);
-assert.equal(s1.folder, '/Projektek/2026/1120_magyar_dermatologiai_nagygyules/short_video_3');   // <év>/<hónapnap>_<projekt>/<videó>
+assert.equal(s1.folder, '/PROJECTS/2026/1120_magyar_dermatologiai_nagygyules/short_video_3');   // <év>/<hónapnap>_<projekt>/<videó>
 assert.ok(!JSON.stringify(s1).includes('"TOK"'), 'a böngésző nem kapja meg a teljes hozzáférésű tokent');
 
 // a böngésző feltöltött az átmeneti mappába → a fő kapcsolat áthelyezi a projektmappába, átnevezi, link

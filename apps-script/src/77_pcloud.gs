@@ -26,7 +26,33 @@ function pcloudOn_() {
   try { if (typeof __has === 'function') return !!(__has(PC_TOK_PROP) && __has(PC_UPTOK_PROP)); } catch (e) { }
   try { return !!(pcTok_() && pcUpTok_()); } catch (e) { return false; }
 }
-function pcRoot_() { return pcPath_(PropertiesService.getScriptProperties().getProperty(PC_ROOT_PROP) || '/Projektek'); }
+/* a projektek mappája a pCloudon: a cég meglévő /PROJECTS mappája (Ervin, 2026-12-03 – korábban tévesen külön /Projektek jött létre) */
+const PC_ROOT_DEF_ = '/PROJECTS', PC_OLD_ROOT_ = '/Projektek';
+function pcRoot_() { const v = PropertiesService.getScriptProperties().getProperty(PC_ROOT_PROP); return pcPath_(v && pcPath_(v) !== PC_OLD_ROOT_ ? v : PC_ROOT_DEF_); }
+/** egyszeri költöztetés: a tévesen létrehozott /Projektek tartalmát (év / projekt / videó mappák) átteszi a /PROJECTS alá, összefésülve a meglévőkkel; az üres régi mappát törli.
+    A megosztási linkek (publink) a fájlhoz tartoznak, ezért áthelyezés után is működnek. */
+function pcMigrateOldRoot_() {
+  const P = PropertiesService.getScriptProperties(); if (P.getProperty('PCLOUD_MIG_ROOT') || pcRoot_() === PC_OLD_ROOT_ || !pcTok_()) return null;
+  let old; try { old = pcApi_('listfolder', { path: PC_OLD_ROOT_, recursive: 1 }).metadata; } catch (e) { P.setProperty('PCLOUD_MIG_ROOT', now_() + ' · nincs régi mappa'); return null; }
+  let moved = 0;
+  const merge = (src, dstPath) => {   // src: mappa-metaadat (gyerekekkel); a tartalmát a dstPath mappába teszi
+    const dst = pcFolder_(dstPath), have = {};
+    (pcApi_('listfolder', { folderid: dst }).metadata.contents || []).forEach(c => { have[String(c.name)] = c; });
+    (src.contents || []).forEach(c => {
+      const h = have[String(c.name)];
+      if (c.isfolder) { if (h && h.isfolder) merge(c, dstPath + '/' + c.name); else { pcApi_('renamefolder', { folderid: c.folderid, tofolderid: dst }); moved++; } }
+      else if (!h) { pcApi_('renamefile', { fileid: c.fileid, tofolderid: dst }); moved++; }
+      else { pcApi_('renamefile', { fileid: c.fileid, tofolderid: dst, toname: String(c.name).replace(/(\.[^.]+)?$/, '_regi$1') }); moved++; }   // névütközés: semmi nem íródik felül
+    });
+  };
+  merge(old, pcRoot_());
+  const files = m => (m.contents || []).reduce((n, c) => n + (c.isfolder ? files(c) : 1), 0);
+  let left = 1; try { left = files(pcApi_('listfolder', { path: PC_OLD_ROOT_, recursive: 1 }).metadata); } catch (e) { }
+  if (!left) { try { pcApi_('deletefolderrecursive', { path: PC_OLD_ROOT_ }); } catch (e) { } }   // csak üres (legfeljebb üres almappákat tartalmazó) mappát törlünk
+  P.setProperty('PCLOUD_MIG_ROOT', now_() + ' · ' + moved + ' elem áthelyezve');
+  try { logEvent_({ name: 'Automatikus', role: 'admin' }, 'pCloud', '', 'A ' + PC_OLD_ROOT_ + ' tartalma áthelyezve ide: ' + pcRoot_() + ' (' + moved + ' elem)'); } catch (e) { }
+  return moved;
+}
 function pcPath_(p) { return '/' + String(p || '').split('/').map(s => s.trim()).filter(Boolean).join('/'); }
 /* pCloud-kompatibilis mappanév: a tiltott jelek (/ \ : * ? " < > |) helyett kötőjel */
 function pcDirName_(s) { return String(s || '').replace(/[\\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 120) || 'Projekt'; }
@@ -209,6 +235,7 @@ function pcUpsCleanup_() {
 function pcloudUpStart_(u, a) {
   a = a || {}; const pid = str_(a.projectId, 64), vid = str_(a.id, 40), name = str_(a.name, 250), size = Number(a.size) || 0;
   if (!pcTok_()) throw new Error('A pCloud-feltöltés még nincs bekapcsolva – illeszd be a linket kézzel, vagy szólj az ügyvezetőnek.');
+  try { pcMigrateOldRoot_(); } catch (e) { try { Logger.log('pCloud-költöztetés: ' + e); } catch (x) { } }
   if (!name || !(size > 0)) throw new Error('Válassz ki egy videófájlt.');
   if (!PC_VID_EXT_.test(name)) throw new Error('Ez nem videófájl (' + name + '). Videót tölts fel (pl. .mp4, .mov).');
   if (size > 200 * 1024 * 1024 * 1024) throw new Error('A fájl túl nagy (legfeljebb 200 GB).');
