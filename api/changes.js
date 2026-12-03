@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "0e6603a3b8",
+"at": "2026-12-03T15:46:37+01:00",
+"msg": "Feltöltés: a felületen nem szerepel a pCloud – „Feltöltve a rendszerbe”, a vágók hibaüzeneteiben „tárhely”"
+},
+{
 "id": "946fe481ec",
 "at": "2026-12-03T15:45:17+01:00",
 "msg": "Videó ablak (még nincs videó): „Kérdések vagy megjegyzések” cím rövid magyarázattal, a szerkesztő és a csatolás egy kártyában"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "864c7b3830",
 "at": "2026-12-03T08:14:35+01:00",
 "msg": "pCloud-feltöltés: kétszer vastagabb sáv; a kezdeti szakaszok külön kiírva (előkészítés / kapcsolódás), a sebesség hamarabb látszik"
-},
-{
-"id": "393253f15c",
-"at": "2026-12-03T07:12:33Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
