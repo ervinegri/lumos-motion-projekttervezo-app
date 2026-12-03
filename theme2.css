@@ -4920,3 +4920,22 @@ html.dark .rq-stars span{background:linear-gradient(180deg,#fff7c2,#ffd84a 55%,#
 .bd-tghost>.bd-card{margin:0!important;opacity:1!important;box-shadow:none!important}
 .bd-tghost .bd-ghost-n{position:absolute;right:-6px;top:-10px}
 body.bd-touchdrag,body.bd-touchdrag *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+/* Belső átnézésre küldés – kompakt ablak (Ervin, 2026-12-03) */
+html body #mform .rv-compact{margin:0 0 10px!important}
+html body #mform .rv-compact .hint{line-height:1.45}
+html body #mform .rv-note-ed .rte{min-height:84px!important}
+html body #mform .pcup-run{padding:10px 12px 9px!important;border-radius:12px!important}
+html body #mform .pcup-run .pcup-meta{margin-top:6px!important;gap:4px 12px!important}
+html body #mform .pcup-ok{padding:10px 12px!important}
+html body #mform .pcup-fic{width:38px!important;height:38px!important}
+html body #mform .pcup-okic{width:34px!important;height:34px!important;font-size:17px!important}
+/* futó pCloud-feltöltés a videótábla kártyáján */
+.bd-up{margin-top:8px;display:flex;align-items:center;gap:8px}
+.bd-up-bar{flex:1;height:6px;border-radius:99px;background:#e3e9f2;overflow:hidden}
+.bd-up-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8fb4f5,#3f6fd8);transition:width .5s linear}
+.bd-up.fin .bd-up-bar i{background:linear-gradient(90deg,#7fd3a0,#2f9e5c);animation:bdUpPulse 1.1s ease-in-out infinite}
+.bd-up.err .bd-up-bar i{background:#e8a3a3}
+.bd-up-t{font-size:11.5px;font-weight:600;color:#3f5f9e;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bd-up.err .bd-up-t{color:#b4483f}.bd-up.fin .bd-up-t{color:#2f8a52}
+@keyframes bdUpPulse{50%{opacity:.55}}
+html.dark .bd-up-bar{background:rgba(255,255,255,.12)}html.dark .bd-up-t{color:#9dbcf5}

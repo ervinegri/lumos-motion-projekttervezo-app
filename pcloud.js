@@ -1,5 +1,5 @@
 'use strict';
-/* Közvetlen pCloud-feltöltés (Ervin, 2026-12-01): a vágó az Átnézésre küldés / linkcsere ablakba húzza a videót,
+/* Közvetlen pCloud-feltöltés (Ervin, 2026-12-01): a vágó az Belső átnézésre küldés / linkcsere ablakba húzza a videót,
    a fájl a böngészőből egyenesen a céges pCloud projektmappájába megy (egyszer használható feltöltőlinkkel – a céges
    hozzáférés a háttérben marad), az app szabályos névre nevezi, megosztó linket készít, és beírja a link mezőbe.
    A régi út (a link kézi beillesztése) tartaléknak megmarad. Háttér: apps-script/src/77_pcloud.gs. */
@@ -27,7 +27,7 @@ function pcloudPanel(){if(!isAdmin()||!S.pcloud)return '';const g=S.pcloud;
   const head=`<h3>☁️ pCloud – közvetlen videófeltöltés</h3>`;
   const redir=`<code>${esc(g.redirect||'https://projekttervezo.lumosmotion.hu/')}</code>`;
   let hint,body;
-  if(!g.app){hint=`Kikapcsolva. A vágók így a videót az Átnézésre küldés ablakba húzhatják, és az app maga tölti fel a céges pCloudra, nevezi el szabályosan, és írja be a linket.<br>
+  if(!g.app){hint=`Kikapcsolva. A vágók így a videót a Belső átnézésre küldés ablakba húzhatják, és az app maga tölti fel a céges pCloudra, nevezi el szabályosan, és írja be a linket.<br>
       1. Lépj be a céges pCloud-fiókkal a <a href="https://docs.pcloud.com/my_apps/" target="_blank" rel="noopener">docs.pcloud.com → My Apps</a> oldalon, és hozz létre egy alkalmazást (teljes fiókhozzáféréssel). Redirect URI: ${redir}<br>
       2. Az alkalmazás <b>Client ID</b> és <b>Client secret</b> értékét másold be ide, majd kattints az „Összekapcsolás” gombra.`;
     body=`<div class="btns pc-app"><input class="inp" id="pc-cid" autocomplete="off" spellcheck="false" placeholder="Client ID" maxlength="80"><input class="inp" id="pc-sec" type="password" autocomplete="new-password" spellcheck="false" placeholder="Client secret" maxlength="200"><button type="button" class="btn primary small" data-action="pc-app-save">Mentés</button></div>`;}
@@ -85,8 +85,8 @@ function pcUpInner(pid,vid){const s=PCUP[pcKey(pid,vid)];
       <span class="pcup-pct">${fin?'<span class="pcup-spin" aria-hidden="true"></span>':pct+'<small>%</small>'}</span>
       <button type="button" class="pcup-x" data-action="pc-up-cancel" data-pid="${esc(pid)}" data-vid="${esc(vid)}" aria-label="Feltöltés megszakítása" title="Mégse">✕</button></div>
       <div class="pcup-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${fin?100:s.pct.toFixed(1)}%"></i></div>
-      <div class="pcup-meta">${fin?'<span>☁️ Majdnem kész</span>':sp?`<span>⚡ ${pcMB(sp)}/mp</span><span>⏱ még kb. ${pcDur(left)}</span>`:`<span>${!s.up?'⏳ Előkészítés (mappa, feltöltési engedély)…':s.loaded>0?'⚡ Mérés…':'🔌 Kapcsolódás a pCloudhoz…'}</span>`}<span class="pcup-keep">Az ablak bezárható – a feltöltés a háttérben folytatódik (az appot ne zárd be).</span></div></div>`;}
-  if(s&&s.st==='done')return `<div class="pcup-ok"><span class="pcup-okic" aria-hidden="true">✓</span><span class="pcup-nm"><b title="${esc(s.name)}">${esc(s.name)}</b><small>Feltöltve a pCloudra – a link bekerült.${s.web?` <a href="${esc(s.web)}" target="_blank" rel="noopener" title="${esc(s.dir||'')}">📂 Mappa</a>`:''}</small></span><button type="button" class="btn ghost small" data-action="pc-up-pick">Másik fájl</button>${s.doneId||s.name?`<button type="button" class="pcup-x pcup-del" data-action="pc-up-del" data-pid="${esc(pid)}" data-vid="${esc(vid)}" aria-label="A feltöltött fájl törlése" title="Törlés a pCloudról">🗑</button>`:''}</div>${pcPicker()}`;
+      <div class="pcup-meta">${fin?'<span>☁️ Majdnem kész</span>':sp?`<span>⚡ ${pcMB(sp)}/mp</span><span>⏱ még kb. ${pcDur(left)}</span>`:`<span>${!s.up?'⏳ Előkészítés (mappa, feltöltési engedély)…':s.loaded>0?'⚡ Mérés…':'🔌 Kapcsolódás a pCloudhoz…'}</span>`}<span class="pcup-keep">Bezárhatod – a háttérben folytatódik.</span></div></div>`;}
+  if(s&&s.st==='done')return `<div class="pcup-ok"><span class="pcup-okic" aria-hidden="true">✓</span><span class="pcup-nm"><b title="${esc(s.name)}">${esc(s.name)}</b><small>Feltöltve a pCloudra – a link bekerült.</small></span>${s.doneId||s.name?`<button type="button" class="pcup-x pcup-del" data-action="pc-up-del" data-pid="${esc(pid)}" data-vid="${esc(vid)}" aria-label="A feltöltött fájl törlése" title="Törlés a pCloudról">🗑</button>`:''}</div>${pcPicker()}`;
   return `${s&&s.st==='err'?`<div class="pcup-err" role="alert">⚠️ ${esc(s.msg)}</div>`:''}<div class="pcup-drop" data-action="pc-up-pick" tabindex="0" role="button" aria-label="Videó feltöltése a pCloudra"><span class="pcup-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.9-8.9A6 6 0 0 1 17.6 8 4 4 0 0 1 17 18"/><path d="M12 12v8"/><path d="m8.5 15.5 3.5-3.5 3.5 3.5"/></svg></span><span class="pcup-t"><b>Húzd ide a videót</b><span>vagy <u>kattints a kiválasztáshoz</u></span></span></div><button type="button" class="linkbtn pcup-other" data-action="pc-link-show">🔗 YouTube vagy más link</button>${pcPicker()}`;}
 /* bekapcsolt pCloudnál a kézi link mező rejtve van (a feltöltés tölti ki); a „YouTube vagy más link” gombbal előhozható (Ervin, 2026-12-02).
    Ha üresen próbálják elküldeni (required), a mező magától előjön, hogy a böngésző jelezni tudjon. */
@@ -103,7 +103,15 @@ ACT['pc-link-back']=b=>pcLinkBack(b.dataset.for);
 ACT['pc-link-show']=b=>{const z=b.closest('.pcup');if(z)pcLinkShow(z.dataset.pcup,true);};
 const pcPicker=()=>'<input type="file" class="pcup-file" accept="video/*,.mxf,.mts,.m2ts,.mkv" hidden>';
 /* feltöltés közben a kártyát nem rajzoljuk újra, csak a számokat és a sáv szélességét frissítjük – így a sáv folyamatosan (animálva) nő, nem ugrál */
-function pcUpPaint(pid,vid){const s=PCUP[pcKey(pid,vid)];
+/* a videótábla kártyáján is látszik a futó feltöltés (Ervin, 2026-12-03) */
+function pcBdBar(pid,vid){const s=PCUP[pcKey(pid,vid)];if(!s||!(s.st==='up'||s.st==='fin'||s.st==='err'))return '';
+  const fin=s.st==='fin',err=s.st==='err',pct=fin?100:Math.floor(s.pct||0);
+  return `<div class="bd-up${fin?' fin':''}${err?' err':''}" data-bdup="${esc(pcKey(pid,vid))}"><div class="bd-up-bar"><i style="width:${err?100:fin?100:(s.pct||0).toFixed(1)}%"></i></div><span class="bd-up-t">${err?'⚠️ Feltöltés megszakadt':fin?'☁️ Majdnem kész…':!s.up||!s.loaded?'☁️ Feltöltés indul…':'☁️ '+pct+'%'}</span></div>`;}
+function pcBdPaint(pid,vid){const k=pcKey(pid,vid),html=pcBdBar(pid,vid);
+  document.querySelectorAll(`.bd-card[data-bd-pid="${CSS.escape(pid)}"][data-bd-vid="${CSS.escape(vid)}"]`).forEach(c=>{const o=c.querySelector('.bd-up');
+    if(!html){if(o)o.remove();return;}if(!o){c.insertAdjacentHTML('beforeend',html);return;}
+    const t=document.createElement('div');t.innerHTML=html;const n=t.firstElementChild;o.className=n.className;const bi=o.querySelector('.bd-up-bar i'),ni=n.querySelector('.bd-up-bar i');if(bi&&ni)bi.style.width=ni.style.width;const ot=o.querySelector('.bd-up-t'),nt=n.querySelector('.bd-up-t');if(ot&&nt&&ot.textContent!==nt.textContent)ot.textContent=nt.textContent;});}
+function pcUpPaint(pid,vid){const s=PCUP[pcKey(pid,vid)];try{pcBdPaint(pid,vid);}catch(e){}
   document.querySelectorAll(`.pcup[data-pck="${CSS.escape(pcKey(pid,vid))}"]`).forEach(z=>{const run=z.querySelector('.pcup-run:not(.fin)');
     if(s&&s.st==='up'&&run){const tmp=document.createElement('div');tmp.innerHTML=pcUpInner(pid,vid);const nw=tmp.querySelector('.pcup-run');if(!nw){z.innerHTML=tmp.innerHTML;return;}
       const bi=run.querySelector('.pcup-bar i'),nb=nw.querySelector('.pcup-bar i');if(bi&&nb)bi.style.width=nb.style.width;
@@ -151,7 +159,7 @@ async function pcUpFinish(pid,vid,s){const k=pcKey(pid,vid);s.st='fin';s.pct=100
   for(let i=0;;i++){try{const r=await call('pcloudUpDone',{up:s.up,fileid:s.fileid||''});if(PCUP[k]!==s)return;s.st='done';s.link=r.link;s.name=r.name;s.doneId=r.fileid||0;s.web=r.web||'';s.dir=r.dir||'';
       try{localStorage.setItem('lpm_pcup|'+k,JSON.stringify({link:r.link,name:r.name,at:Date.now()}));}catch(e){}
       const zs=document.querySelectorAll(`.pcup[data-pck="${CSS.escape(k)}"]`);zs.forEach(z=>{const inp=$(z.dataset.pcup);if(inp)pcFill(inp,r.link);});pcUpPaint(pid,vid);
-      const p=projById(pid),v=p&&(p.videos||[]).find(x=>x.id===vid);toast(zs.length?'✓ Feltöltve: '+r.name+' – a link a mezőben van':'✓ A videó feltöltve ('+(v?v.name:r.name)+') – a link az Átnézésre küldés ablakban vár');return;}
+      const p=projById(pid),v=p&&(p.videos||[]).find(x=>x.id===vid);toast(zs.length?'✓ Feltöltve: '+r.name+' – a link a mezőben van':'✓ A videó feltöltve ('+(v?v.name:r.name)+') – a link a Belső átnézésre küldés ablakban vár');return;}
     catch(e){const m=String(e&&e.message||e);if(/PC_NOT_YET/.test(m)&&i<12){await new Promise(r=>setTimeout(r,2500+i*500));continue;}
       pcUpFail(pid,vid,s,m.replace(/^PC_NOT_YET:\s*/,'').replace(/^FORBIDDEN:\s*/,''));return;}}}
 ACT['pc-up-pick']=b=>{const z=b.closest('.pcup');const i=z&&z.querySelector('.pcup-file');if(i){i.value='';i.click();}};
