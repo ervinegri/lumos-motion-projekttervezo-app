@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "48a9c9e12b",
+"at": "2026-12-03T08:03:32+01:00",
+"msg": "pCloud-feltöltés: a sáv folyamatosan, animálva nő (a kártyát nem rajzolja újra)"
+},
+{
 "id": "8dafec676f",
 "at": "2026-12-03T07:59:54+01:00",
 "msg": "pCloud-feltöltés: modern folyamatkártya (ikon, nagy százalék, csillogó sáv, sebesség, hátralévő idő) és sikerkártya; a frissen feltöltött fájl törölhető (🗑 – a pCloudról is, a link mező kiürül)"
@@ -117,14 +122,9 @@ const ITEMS = [
 "msg": "Háttérkód telepítési állapota: HIBA"
 },
 {
-"id": "17409e3e10",
-"at": "2026-12-02T19:06:29Z",
-"msg": "Háttérkód telepítési állapota: rendben"
-},
-{
-"id": "59e75dd67b",
-"at": "2026-12-02T20:05:50+01:00",
-"msg": "pCloud-feltöltő: kézi link mellett „Mégse – vissza a feltöltéshez”"
+"id": "12cf259248",
+"at": "2026-12-02T19:11:24Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
