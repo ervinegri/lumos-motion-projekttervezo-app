@@ -4897,3 +4897,5 @@ html body .pcup-err{border:1px solid #f0c4bd;border-radius:12px;padding:10px 12p
 @media (prefers-reduced-motion:reduce){html body .pcup-run .pcup-bar i::after,html body .pcup-spin{animation:none}}
 
 html body .pcup-run .pcup-bar i{transition:width .5s linear}
+
+html body .pcup-run .pcup-bar{height:12px!important}
