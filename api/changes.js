@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "0542e99300",
+"at": "2026-12-03T15:36:23+01:00",
+"msg": "QR-kártya: kétszer akkora hely a cím alatt"
+},
+{
 "id": "fb7301109f",
 "at": "2026-12-03T15:35:07+01:00",
 "msg": "QR-kártya: cím „Értékelj minket a Google-ön!”, az „Elégedett voltál velünk?” törölve"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "a23c59bc79",
 "at": "2026-12-03T07:34:17+01:00",
 "msg": "Számlaablak: Vevő neve + E-mail, Település + Cím egy sorban"
-},
-{
-"id": "e03fdfb889",
-"at": "2026-12-02T21:14:24Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
