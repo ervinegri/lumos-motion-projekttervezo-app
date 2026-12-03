@@ -4939,3 +4939,7 @@ html body #mform .pcup-okic{width:34px!important;height:34px!important;font-size
 .bd-up.err .bd-up-t{color:#b4483f}.bd-up.fin .bd-up-t{color:#2f8a52}
 @keyframes bdUpPulse{50%{opacity:.55}}
 html.dark .bd-up-bar{background:rgba(255,255,255,.12)}html.dark .bd-up-t{color:#9dbcf5}
+/* értesítéslista: saját görgetés, a mögötte lévő oldal nem mozdul (Ervin, 2026-12-03) */
+html body #bellPop{overflow-y:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch}
+html.bell-open,html.bell-open body{overflow:hidden!important;overscroll-behavior:none!important}
+@media (max-width:700px){html body #bellPop{max-height:calc(100dvh - env(safe-area-inset-top,0px) - 90px)!important;touch-action:pan-y}}
