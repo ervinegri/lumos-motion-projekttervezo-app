@@ -115,7 +115,7 @@ assert.ok(!stg.contents.some(c => c.fileid === 504), 'a megszakított feltölté
 const s5 = A.pcloudUpStart_(nora, { projectId: 'p1', id: 'v1', name: 'y.mp4', size: 1 });
 const ups = JSON.parse(props.PCLOUD_UPS_PRIVATE); ups[s5.up].t = Date.now() - 30 * 3600e3; props.PCLOUD_UPS_PRIVATE = JSON.stringify(ups);
 stg.contents.push({ fileid: 505, name: 'regi.mp4', size: 1, created: Math.floor(Date.now() / 1000) - 72 * 3600, isfolder: false, parentfolderid: stg.folderid });
-assert.equal(A.pcUpsCleanup_(), 1); assert.deepEqual(JSON.parse(props.PCLOUD_UPS_PRIVATE), {});
+assert.equal(A.pcUpsCleanup_(), 1); { const left = JSON.parse(props.PCLOUD_UPS_PRIVATE); assert.ok(!left[s5.up], 'a lejárt törlődött'); assert.ok(Object.values(left).every(x => x.done), 'csak a friss, kész feltöltések eredménye marad'); }
 assert.ok(!stg.contents.some(c => c.fileid === 505), 'a 2 napnál régebbi átmeneti fájl törölve');
 
 // visszavont token: érthető üzenet
