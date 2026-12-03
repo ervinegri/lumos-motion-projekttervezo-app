@@ -61,7 +61,7 @@
 (()=>{try{const D=Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype,'srcdoc');if(!D||!D.set||HTMLIFrameElement.prototype.__lpmDark)return;HTMLIFrameElement.prototype.__lpmDark=1;
   const CSS='<style id="lpm-dark">html,body{background:#1c1d23!important;color:#e4e6ec!important;color-scheme:dark}'
    +'body *:not(img):not(svg):not(video){background-color:transparent!important;color:inherit!important;border-color:#3b3e49!important}'
-   +'a:not(#_),a:not(#_) *{color:#8ab4f8!important}img[alt="Lumos Motion"]{filter:invert(1) brightness(1.1)}'
+   +'a:not(#_),a:not(#_) *{color:#8ab4f8!important}img[alt="Lumos Motion"]{filter:invert(1);mix-blend-mode:lighten}'
    +'[style*="border-left"]{border-left-color:#5b6070!important}td[style*="background"],table[style*="background"],div[style*="background"]{background-color:#25272f!important}'
    +'::selection{background:#3d5a99}</style>';
   Object.defineProperty(HTMLIFrameElement.prototype,'srcdoc',{configurable:true,enumerable:D.enumerable,get:D.get,set(v){let s=String(v==null?'':v);

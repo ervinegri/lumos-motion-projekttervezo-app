@@ -4946,6 +4946,6 @@ html.bell-open,html.bell-open body{overflow:hidden!important;overscroll-behavior
 /* a cím alatt kétszer akkora hely a QR-kód előtt (Ervin, 2026-12-03) */
 html body .rq-t{margin-bottom:20px!important}
 /* levélfejléc: a címzett mező (és választója) ne lógjon ki jobbra */
-html body .rv-mhead .rv-hf>*:not(span){flex:1 1 auto!important;min-width:0!important;max-width:100%!important;width:auto!important;box-sizing:border-box}
+html body .rv-mhead .rv-hf>*:not(span){flex:1 1 0%!important;min-width:0!important;max-width:100%!important;width:0!important;box-sizing:border-box!important;-webkit-appearance:none;appearance:none;margin-right:0!important}
 html.dark .rv-mhead .rv-hf .inp{background:#24262d!important}
 html.dark .mail-frame{background:#1c1d23!important}
