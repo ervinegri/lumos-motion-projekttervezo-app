@@ -214,12 +214,13 @@ function pcloudUpStart_(u, a) {
   const sd = pcUpDir_(), ut = pcUpTok_(), up = 'u' + Utilities.getUuid().replace(/-/g, '').slice(0, 20);
   const ext = (String(name).match(/\.([a-z0-9]+)$/i) || [, 'mp4'])[1].toLowerCase(), tmp = up + '.' + ext;   // egyedi átmeneti név – a feltöltés után átnevezzük
   withLock_(() => { const m = pcUps_(); m[up] = { sd: sd, fid: fid, tmp: tmp, pid: pid, vid: vid, name: name, size: size, by: u.id, t: Date.now() }; pcUpsSave_(m); });
+  logEvent_(u, 'pCloud-feltöltés indul', String(p.name || ''), String(acc.v.name || '') + ' → ' + path + ' (' + (Math.round(size / 1048576 * 10) / 10).toLocaleString('hu-HU') + ' MB, ' + up + ')');   // a naplóból kiderül, hová ment és lezárult-e
   /* a böngésző a feltöltő alkalmazás (csak az átmeneti mappához hozzáférő) tokenjével tölt fel – a teljes hozzáférésű token nem megy ki */
   return { up: up, direct: 1, url: 'https://' + ut.host + '/uploadfile', token: ut.tok, folderid: sd, filename: tmp, folder: path };
 }
 function pcUpGet_(u, up) {
   const m = pcUps_(), x = m[str_(up, 40)];
-  if (!x) throw new Error('Ez a feltöltés már lezárult vagy lejárt – húzd be újra a videót.');
+  if (!x) { try { logEvent_(u, 'pCloud-feltöltés hiba', '', 'ismeretlen / lejárt feltöltés: ' + str_(up, 40)); } catch (e) { } throw new Error('Ez a feltöltés már lezárult vagy lejárt – húzd be újra a videót.'); }
   if (x.by !== u.id && u.role !== 'admin') throw new Error('FORBIDDEN: ezt a feltöltést más indította.');
   return x;
 }
