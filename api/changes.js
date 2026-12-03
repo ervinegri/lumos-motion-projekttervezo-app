@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a11de5cfca",
+"at": "2026-12-03T07:39:29+01:00",
+"msg": "Csak fotós munkánál nincs nyersanyag-feltöltés és „vágó nem tudja elkezdeni” figyelmeztetés"
+},
+{
 "id": "a23c59bc79",
 "at": "2026-12-03T07:34:17+01:00",
 "msg": "Számlaablak: Vevő neve + E-mail, Település + Cím egy sorban"
@@ -122,8 +127,8 @@ const ITEMS = [
 "msg": "Belső ellenőrzés alatt a vágó hozzászólhat / válaszolhat és cserélheti a linket (az ellenőrző látja a beszélgetésben); pCloud-feltöltő: alsó magyarázó sor törölve"
 },
 {
-"id": "9e7acbc86e",
-"at": "2026-12-02T19:03:25Z",
+"id": "94cca4d37b",
+"at": "2026-12-02T19:05:32Z",
 "msg": "Változásnapló frissítése"
 }
 ];
