@@ -265,5 +265,16 @@ function pcloudUpDone_(u, a) {
   pcUpForget_(up);
   try { pcQuotaCheck_(); } catch (e) { }   // tárhely-figyelés minden feltöltés után
   logEvent_(u, 'pCloud-feltöltés', String(acc.p.name || ''), String(acc.v.name || '') + ' → ' + target + ' (' + (Math.round(x.size / 1048576 * 10) / 10).toLocaleString('hu-HU') + ' MB)');
-  return { link: pcPubUrl_(tk.host, pub.code), name: String(meta.name || target), size: x.size };
+  return { link: pcPubUrl_(tk.host, pub.code), name: String(meta.name || target), size: x.size, fileid: Number(f.fileid) || 0 };
+}
+/** A frissen feltöltött (még el nem küldött) fájl törlése – csak a videó saját pCloud-mappájából (Ervin, 2026-12-03). a: {projectId, id, fileid} */
+function pcloudUpDelete_(u, a) {
+  a = a || {}; const pid = str_(a.projectId, 64), vid = str_(a.id, 40), fileid = Number(a.fileid) || 0; if (!fileid) throw new Error('Hiányzik a fájl azonosítója.');
+  const acc = pcVidAccess_(u, pid, vid), dir = pcFolder_(pcProjDir_(acc.p) + '/' + pcSlug_(acc.v.name));
+  const st = pcApi_('stat', { fileid: fileid }).metadata || {};
+  if (Number(st.parentfolderid) !== Number(dir)) throw new Error('Ez a fájl nem ennek a videónak a mappájában van – nem törölhető innen.');
+  if (acc.v.link && /pcloud/i.test(acc.v.link) && String(acc.v.link).indexOf(String(st.name || '')) >= 0) throw new Error('Ez a fájl már a videó elküldött linkje – nem törölhető.');
+  pcApi_('deletefile', { fileid: fileid });
+  logEvent_(u, 'pCloud-feltöltés', String(acc.p.name || ''), 'törölve: ' + String(st.name || fileid));
+  return { ok: true };
 }
