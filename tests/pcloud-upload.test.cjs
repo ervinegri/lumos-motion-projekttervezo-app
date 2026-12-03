@@ -97,7 +97,8 @@ const d1 = A.pcloudUpDone_(nora, { up: s1.up, fileid: 501 });
 assert.equal(d1.name, 'short_video_3.mp4'); assert.equal(d1.link, 'https://e.pcloud.link/publink/show?code=PUB501');
 assert.ok(proj.contents.some(c => c.fileid === 501 && c.name === 'short_video_3.mp4'), 'a projektmappába került, szabályos névvel');
 assert.ok(!stg.contents.length, 'az átmeneti mappa kiürült');
-assert.throws(() => A.pcloudUpDone_(nora, { up: s1.up }), /lezárult/);
+assert.deepEqual(A.pcloudUpDone_(nora, { up: s1.up }), d1);   // ismételt lezárás: ugyanaz a link, nem hiba
+assert.deepEqual(A.pcloudUpCancel_(nora, { up: s1.up }), { ok: true }); assert.ok(proj.contents.some(c => c.fileid === 501), 'a kész fájlt a megszakítás nem törli');
 
 // javított változat: _v2, majd _v3
 for (const [fid, want] of [[502, 'short_video_3_v2.mp4'], [503, 'short_video_3_v3.mp4']]) {

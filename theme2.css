@@ -4899,3 +4899,10 @@ html body .pcup-err{border:1px solid #f0c4bd;border-radius:12px;padding:10px 12p
 html body .pcup-run .pcup-bar i{transition:width .5s linear}
 
 html body .pcup-run .pcup-bar{height:12px!important}
+
+/* telefon: rövid ablaknál is a gombsor a képernyő alján (Ervin, 2026-12-03) */
+@media (max-width:700px){
+ html body #modalRoot .modal:not(.cf-layer) .mbox:not(.m-video):not(.mbox-scroll){display:flex!important;flex-direction:column}
+ html body #modalRoot .modal:not(.cf-layer) .mbox:not(.m-video):not(.mbox-scroll)>*{flex-shrink:0}
+ html body #modalRoot .modal:not(.cf-layer) .mbox:not(.m-video):not(.mbox-scroll)>.mfoot{margin-top:auto!important}
+}

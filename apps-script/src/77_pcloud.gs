@@ -226,6 +226,7 @@ function pcUpGet_(u, up) {
 function pcUpForget_(up) { withLock_(() => { const m = pcUps_(); if (m[up]) { delete m[up]; pcUpsSave_(m); } }); }
 function pcloudUpCancel_(u, a) {
   const up = str_(a && a.up, 40); let x; try { x = pcUpGet_(u, up); } catch (e) { return { ok: true }; }
+  if (x.done) return { ok: true };   // már kész feltöltés: a fájl a helyén marad (törlés csak a 🗑 gombbal)
   if (x.lid) { try { pcApi_('deleteuploadlink', { uploadlinkid: x.lid }); } catch (e) { } }
   if (x.sd) { try { (pcApi_('listfolder', { folderid: x.sd }).metadata.contents || []).forEach(c => { if (!c.isfolder && String(c.name) === x.tmp) pcApi_('deletefile', { fileid: c.fileid }); }); } catch (e) { } }
   pcUpForget_(up); return { ok: true };
@@ -250,6 +251,7 @@ function pcNextName_(fid, base, ext, skipId) {
 function pcPubUrl_(host, code) { return 'https://' + (host === 'eapi.pcloud.com' ? 'e.' : 'u.') + 'pcloud.link/publink/show?code=' + code; }
 function pcloudUpDone_(u, a) {
   const up = str_(a && a.up, 40), x = pcUpGet_(u, up), tk = pcTok_();
+  if (x.done) return x.done;   // már lezárt feltöltés ismételt lezárása (pl. a gyors út időtúllépése utáni újrapróbálás): ugyanaz az eredmény, nem hiba
   let f = null;
   if (x.sd) {   // közvetlen feltöltés az átmeneti mappába: a fájlt a fő kapcsolattal az azonosítója (vagy a neve) alapján keressük meg
     const fid0 = Number(a && a.fileid) || 0;
@@ -262,10 +264,12 @@ function pcloudUpDone_(u, a) {
   if (String(f.name) !== target || Number(f.parentfolderid) !== Number(x.fid)) meta = pcApi_('renamefile', { fileid: f.fileid, tofolderid: x.fid, toname: target }).metadata || f;
   const pub = pcApi_('getfilepublink', { fileid: f.fileid });
   if (x.lid) { try { pcApi_('deleteuploadlink', { uploadlinkid: x.lid }); } catch (e) { } }
-  pcUpForget_(up);
+  const res = { link: pcPubUrl_(tk.host, pub.code), name: String(meta.name || target), size: x.size, fileid: Number(f.fileid) || 0 };
+  /* nem felejtjük el azonnal: az eredményt a rekordban tartjuk (a takarítás a szokásos idő után törli), így egy ismételt lezárás is a linket kapja */
+  withLock_(() => { const m = pcUps_(); if (m[up]) { m[up] = { done: res, by: x.by, t: Date.now() }; pcUpsSave_(m); } });
   try { pcQuotaCheck_(); } catch (e) { }   // tárhely-figyelés minden feltöltés után
   logEvent_(u, 'pCloud-feltöltés', String(acc.p.name || ''), String(acc.v.name || '') + ' → ' + target + ' (' + (Math.round(x.size / 1048576 * 10) / 10).toLocaleString('hu-HU') + ' MB)');
-  return { link: pcPubUrl_(tk.host, pub.code), name: String(meta.name || target), size: x.size, fileid: Number(f.fileid) || 0 };
+  return res;
 }
 /** A frissen feltöltött (még el nem küldött) fájl törlése – csak a videó saját pCloud-mappájából (Ervin, 2026-12-03). a: {projectId, id, fileid} */
 function pcloudUpDelete_(u, a) {
