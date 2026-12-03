@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "507fdc6819",
+"at": "2026-12-03T14:42:56+01:00",
+"msg": "Videótábla érintős húzás: elengedés után a tábla a legközelebbi oszlophoz igazodik"
+},
+{
 "id": "0ab51b5f99",
 "at": "2026-12-03T14:40:24+01:00",
 "msg": "Videótábla érintős húzás: a szélen tartva oszloponként lapoz, a másik ujjal is lapozható"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "268f4bb5bc",
 "at": "2026-12-02T21:55:21+01:00",
 "msg": "Gyors út (Vercel): az adatcsomag-gyorsítótár nem a példány saját memóriájából jön – a máshol mentett változás (törlés, utómunka-felelős, foglalt nap) azonnal látszik, nem jön vissza a régi adat"
-},
-{
-"id": "550e9a7a6d",
-"at": "2026-12-02T20:35:39Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
