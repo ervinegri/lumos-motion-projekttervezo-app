@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "2f5ceb16a3",
+"at": "2026-12-03T15:25:25+01:00",
+"msg": "QR-kártya sötét módban: tömör aranysárga csillagok (nincs szürkés tető)"
+},
+{
 "id": "5e942cfc4b",
 "at": "2026-12-03T15:24:21+01:00",
 "msg": "QR-kártya sötét módban: a csillagok teteje is élénksárga (nem halvány, árnyékos)"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "5f2809a944",
 "at": "2026-12-02T22:14:14+01:00",
 "msg": "Pénzügyi kapcsolattartó: titulus mező"
-},
-{
-"id": "e38414a50b",
-"at": "2026-12-02T22:11:50+01:00",
-"msg": "Ügyfél: választható pénzügyi kapcsolattartó (név, e-mail, telefon) – a számlák alapból az ő e-mail-címére mennek"
 }
 ];
 const allowed = require('./_auth.js');
