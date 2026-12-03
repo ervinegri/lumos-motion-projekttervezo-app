@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "7942bf7e26",
+"at": "2026-12-03T15:21:43+01:00",
+"msg": "Értesítéslista telefonon: saját görgetés, a mögötte lévő oldal nem görög"
+},
+{
 "id": "507fdc6819",
 "at": "2026-12-03T14:42:56+01:00",
 "msg": "Videótábla érintős húzás: elengedés után a tábla a legközelebbi oszlophoz igazodik"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "9a0609512f",
 "at": "2026-12-02T22:10:11+01:00",
 "msg": "Számla: érthetőbb e-mail-küldés (Elküldjük a vevőnek → Ki küldje: mi a saját nevedben / a számlázz.hu, magyarázattal)"
-},
-{
-"id": "268f4bb5bc",
-"at": "2026-12-02T21:55:21+01:00",
-"msg": "Gyors út (Vercel): az adatcsomag-gyorsítótár nem a példány saját memóriájából jön – a máshol mentett változás (törlés, utómunka-felelős, foglalt nap) azonnal látszik, nem jön vissza a régi adat"
 }
 ];
 const allowed = require('./_auth.js');
