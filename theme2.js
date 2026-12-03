@@ -56,3 +56,14 @@
   window.lpmAx=function(v){if(v){try{localStorage.setItem('lpm_ax',v);}catch(e){}h.classList.toggle('ax-stone',v==='stone');if(on())build();}try{return localStorage.getItem('lpm_ax')==='sajat'?'sajat':'stone';}catch(e){return 'stone';}};
   window.lpmTheme=function(v){if(v){try{localStorage.setItem('lpm_theme',v);}catch(e){}}apply();if(on())build();return pref();};
 })();
+/* Sötét mód a levél-előnézetekben (iframe srcdoc) az egész appban – Ervin, 2026-12-03.
+   Minden levél-/szöveg-előnézet ugyanazon az úton kap sötét stílust; a számla-előnézet (tig-frame) papírszerű marad. A kiküldött levél nem változik. */
+(()=>{try{const D=Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype,'srcdoc');if(!D||!D.set||HTMLIFrameElement.prototype.__lpmDark)return;HTMLIFrameElement.prototype.__lpmDark=1;
+  const CSS='<style id="lpm-dark">html,body{background:#1c1d23!important;color:#e4e6ec!important;color-scheme:dark}'
+   +'body *:not(img):not(svg):not(video){background-color:transparent!important;color:inherit!important;border-color:#3b3e49!important}'
+   +'a:not(#_),a:not(#_) *{color:#8ab4f8!important}img[alt="Lumos Motion"]{filter:invert(1) brightness(1.1)}'
+   +'[style*="border-left"]{border-left-color:#5b6070!important}td[style*="background"],table[style*="background"],div[style*="background"]{background-color:#25272f!important}'
+   +'::selection{background:#3d5a99}</style>';
+  Object.defineProperty(HTMLIFrameElement.prototype,'srcdoc',{configurable:true,enumerable:D.enumerable,get:D.get,set(v){let s=String(v==null?'':v);
+    try{if(document.documentElement.classList.contains('dark')&&!this.classList.contains('tig-frame')&&!this.hasAttribute('data-light')){s=/<\/head>/i.test(s)?s.replace(/<\/head>/i,CSS+'</head>'):CSS+s;}}catch(e){}
+    D.set.call(this,s);}});}catch(e){}})();
