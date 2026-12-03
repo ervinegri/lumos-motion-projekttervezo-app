@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "4d87b11b8c",
+"at": "2026-12-03T09:24:29+01:00",
+"msg": "pCloud: „📂 Mappa” link a sikeres feltöltésnél és a beállításokban (a valódi mappát nyitja meg a pCloudban)"
+},
+{
 "id": "40a23bf00e",
 "at": "2026-12-03T08:50:54+01:00",
 "msg": "pCloud: a célmappa azonosítóját ellenőrzi (törölt / kukás mappa esetén újra létrehozza), a lezáráskor is"
@@ -120,11 +125,6 @@ const ITEMS = [
 "id": "799ba04b8e",
 "at": "2026-12-02T21:01:55+01:00",
 "msg": "Projektfelelős: a videótábla ⚙️ menüjében az ügyvezető / termelési vezető kijelöli; a belső jóváhagyásra küldés neki megy, a vágónak nem kell választania"
-},
-{
-"id": "461dc81472",
-"at": "2026-12-02T20:59:29+01:00",
-"msg": "Törlés után a gyorsítótárazott adatcsomag is frissül (dataBump_): a törölt projekt (ügyfél, eszköz, lehetőség, stb.) nem jön vissza"
 }
 ];
 const allowed = require('./_auth.js');
