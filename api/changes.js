@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "5e942cfc4b",
+"at": "2026-12-03T15:24:21+01:00",
+"msg": "QR-kártya sötét módban: a csillagok teteje is élénksárga (nem halvány, árnyékos)"
+},
+{
 "id": "7942bf7e26",
 "at": "2026-12-03T15:21:43+01:00",
 "msg": "Értesítéslista telefonon: saját görgetés, a mögötte lévő oldal nem görög"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "e38414a50b",
 "at": "2026-12-02T22:11:50+01:00",
 "msg": "Ügyfél: választható pénzügyi kapcsolattartó (név, e-mail, telefon) – a számlák alapból az ő e-mail-címére mennek"
-},
-{
-"id": "9a0609512f",
-"at": "2026-12-02T22:10:11+01:00",
-"msg": "Számla: érthetőbb e-mail-küldés (Elküldjük a vevőnek → Ki küldje: mi a saját nevedben / a számlázz.hu, magyarázattal)"
 }
 ];
 const allowed = require('./_auth.js');
