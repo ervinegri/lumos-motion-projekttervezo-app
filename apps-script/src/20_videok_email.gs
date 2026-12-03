@@ -601,8 +601,8 @@ function gbpSync_(u) {
         if (!o) { added++; if (Object.keys(old).length) fresh.push(row); } if (!o || JSON.stringify(Object.assign({}, o)) !== JSON.stringify(Object.assign({}, o, row))) putRow_('gReviews', sh, row, findRow_(sh, id) || null); });
       dataBump_(); dbFlush_(); });
     P.setProperty('GBP_SYNC', now_()); P.deleteProperty('GBP_ERR');
-    { const lim = Utilities.formatDate(new Date(Date.now() - 7 * 864e5), SHEET_TZ, 'yyyy-MM-dd'), url = appUrl_() + '#t=ertekesites';
-      fresh.filter(r => String(r.createdAt).slice(0, 10) >= lim).slice(0, 5).forEach(r => adminNtf_('gReview', '⭐ Új Google-értékelés: ' + (r.author || 'Névtelen') + ' · ' + '★'.repeat(Math.round(Number(r.stars) || 0)), (r.text ? String(r.text).slice(0, 400) + '\n\n' : '') + url)); }
+    { const lim = Utilities.formatDate(new Date(Date.now() - 7 * 864e5), SHEET_TZ, 'yyyy-MM-dd');   /* a link magát az értékelést nyitja meg (válaszablak) – Ervin, 2026-12-03 */
+      fresh.filter(r => String(r.createdAt).slice(0, 10) >= lim).slice(0, 5).forEach(r => adminNtf_('gReview', '⭐ Új Google-értékelés: ' + (r.author || 'Névtelen') + ' · ' + '★'.repeat(Math.round(Number(r.stars) || 0)), (r.text ? String(r.text).slice(0, 400) + '\n\n' : '') + appUrl_() + '#g=' + encodeURIComponent(r.id))); }
     if (added && u) logEvent_(u, 'Google-értékelések behúzva', added + ' új', '');
     return { connected: true, added: added, total: out.length };
   } catch (e) { return { connected: true, error: gbpErr_(e) }; }

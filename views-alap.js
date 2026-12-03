@@ -221,6 +221,7 @@ function mdHistBack(){   /* Vissza nyitott ablaknál: a legfelső réteg zárul;
   setTimeout(()=>{if(document.querySelector('#modalRoot .mbox')&&!MD_HIST.on){try{history.pushState({lpmModal:1},'',location.href);MD_HIST.on=true;}catch(e){}}},150);}
 window.addEventListener('popstate',()=>{if(MD_HIST.skip>0){MD_HIST.skip--;return;}
   {const vm=/^#p=([A-Za-z0-9-]{8,120})&v=([^&#]{1,120})$/.exec(location.hash||'');if(vm&&typeof pushGo==='function'){const u=location.href;try{history.replaceState(null,'',location.pathname+location.search+'#p='+vm[1]);}catch(e){}pushGo(u);return;}}   /* értesítés / levél videólinkje címváltásként (iOS): a projekt + a videó */
+  if(/^#g=/.test(location.hash||'')&&typeof pushGo==='function'){const u=location.href;try{history.replaceState(null,'',location.pathname+location.search+'#t=ertekesites');}catch(e){}pushGo(u);return;}   /* új Google-értékelés linkje: az értékelés nyílik meg */
   if(!S.me||!S.loaded)return;
   if(document.querySelector('#modalRoot .mbox')){mdHistBack();return;}   // nyitott felugró ablaknál a Vissza az ablakot zárja
   const h=location.hash||'';

@@ -55,6 +55,7 @@ Object.assign(ACT,{
 const PUSH_DIAG=(ev,d)=>{try{fetch('/api/push?op=diag',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({src:'app',js:'2026-12-01c',ev,href:location.href,loaded:!!((typeof S!=="undefined")&&S.loaded),me:!!((typeof S!=="undefined")&&S.me),pid:(typeof S!=="undefined")&&S.projectId||'',modal:!!document.querySelector('#modalRoot .mbox'),sa:!!navigator.standalone,vis:document.visibilityState},d||{}))}).catch(()=>{});}catch(_){}};   /* ideiglenes hibakeresés (iPhone-értesítés, 2026-12-01) */
 function pushTarget(url){try{const u=new URL(url,location.href);if(u.origin!==location.origin)return null;const h=u.hash||'';
   let m=/^#p=([A-Za-z0-9-]{8,120})(?:&v=([^&#]{1,120}))?$/.exec(h);if(m){let v=m[2]||'';try{v=decodeURIComponent(v);}catch(_){}return {h:'#p='+m[1],pid:m[1],vid:v};}
+  m=/^#g=([A-Za-z0-9_%.-]{4,300})$/.exec(h);if(m){let g=m[1];try{g=decodeURIComponent(g);}catch(_){}return {h:'#t=ertekesites',gid:g};}   /* új Google-értékelés: az értékelés (válaszablak) nyílik meg */
   m=/^#t=([a-z]+)$/.exec(h);return m?{h}:null;}catch(_){return null;}}
 const pushReady=()=>!!((typeof S!=="undefined")&&S.me&&S.loaded);
 function pushGo(url){const t=pushTarget(url);PUSH_DIAG('go',{url,t});if(!t)return;setTimeout(()=>{const b=document.querySelector('.vv-cm');PUSH_DIAG('result',{t,vv:b?b.dataset.vid:''});},6000);
@@ -62,6 +63,11 @@ function pushGo(url){const t=pushTarget(url);PUSH_DIAG('go',{url,t});if(!t)retur
   try{history.replaceState(null,'',location.pathname+location.search+t.h);}catch(_){}   /* még töltődik: az első megjelenés már a projekt lesz */
   let n=0;const w=()=>{if(pushReady())pushNav(t,0);else if(++n<400)setTimeout(w,250);};setTimeout(w,250);}   /* bejelentkezésre is vár (max. ~100 mp) */
 function pushNav(t,tries){
+  if(t.gid){if(document.querySelector('#modalRoot .mbox')){if(tries>=3)return;try{mdHistBack();}catch(_){try{closeModal();}catch(e){}}setTimeout(()=>pushNav(t,tries+1),450);return;}
+    if((location.hash||'')!==t.h||S.projectId){S.projectId=null;try{history.pushState(null,'',location.pathname+location.search+t.h);}catch(_){}dispatchEvent(new PopStateEvent('popstate'));}
+    let n=0;const go=()=>{const r=(S.gbp&&S.gbp.reviews||[]).find(x=>x.id===t.gid);if(r){ACT['gbp-reply']({dataset:{id:t.gid}});return;}
+      if(n===0||(n===12&&!S._gbpL)){S._gbpL=0;try{gbpLoad(n>0,true);}catch(_){}}   /* friss lista (az új értékelés még nincs benne): előbb a tárolt, majd behúzással */
+      if(++n<60)setTimeout(go,500);else{try{ACT['gbp-open']();}catch(_){}}};go();return;}
   if(t.vid){const box=document.querySelector('.vv-cm');if(box&&box.dataset.vid===t.vid)return;}   /* ez a videó már nyitva van */
   if(document.querySelector('#modalRoot .mbox')){if(tries>=3)return;try{mdHistBack();}catch(_){try{closeModal();}catch(e){}}setTimeout(()=>pushNav(t,tries+1),450);return;}
   const p=t.pid?projFromHash(t.pid):null;
