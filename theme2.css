@@ -4944,4 +4944,4 @@ html body #bellPop{overflow-y:auto!important;overscroll-behavior:contain!importa
 html.bell-open,html.bell-open body{overflow:hidden!important;overscroll-behavior:none!important}
 @media (max-width:700px){html body #bellPop{max-height:calc(100dvh - env(safe-area-inset-top,0px) - 90px)!important;touch-action:pan-y}}
 /* a cím alatt kétszer akkora hely a QR-kód előtt (Ervin, 2026-12-03) */
-html body .rq-t{margin-bottom:24px!important}
+html body .rq-t{margin-bottom:22px!important}
