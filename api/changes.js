@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "946fe481ec",
+"at": "2026-12-03T15:45:17+01:00",
+"msg": "Videó ablak (még nincs videó): „Kérdések vagy megjegyzések” cím rövid magyarázattal, a szerkesztő és a csatolás egy kártyában"
+},
+{
 "id": "6cee96d6f2",
 "at": "2026-12-03T15:44:09+01:00",
 "msg": "Videótábla érintős húzás: felemelés után a tábla nem görög az ujjal, csak a szélen tartva lapoz"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "pCloud-feltöltés: kétszer vastagabb sáv; a kezdeti szakaszok külön kiírva (előkészítés / kapcsolódás), a sebesség hamarabb látszik"
 },
 {
-"id": "1510e77ee4",
-"at": "2026-12-03T08:12:15+01:00",
-"msg": "pCloud-feltöltés: a 🗑 törlés mindig látszik a feltöltött fájlnál (újranyitott ablakban is – név alapján keresi meg)"
-},
-{
-"id": "ac497cb925",
-"at": "2026-12-03T07:03:43Z",
+"id": "393253f15c",
+"at": "2026-12-03T07:12:33Z",
 "msg": "Változásnapló frissítése"
 }
 ];
