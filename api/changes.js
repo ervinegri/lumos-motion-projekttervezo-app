@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "6a9696e5a6",
+"at": "2026-12-03T15:41:27+01:00",
+"msg": "Levélfejléc: a Címzett mező pontosan a Tárgy mezővel egyező széles (iPhone); sötét előnézetben a logó fekete doboz nélkül"
+},
+{
 "id": "4a7419a6b0",
 "at": "2026-12-03T15:39:22+01:00",
 "msg": "Sötét mód: a levél-előnézetek (iframe) az egész appban sötétek; levélfejléc címzett mezője nem lóg ki; QR-kártya: újabb 10%-kal kisebb hely a cím alatt"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "48a9c9e12b",
 "at": "2026-12-03T08:03:32+01:00",
 "msg": "pCloud-feltöltés: a sáv folyamatosan, animálva nő (a kártyát nem rajzolja újra)"
-},
-{
-"id": "8dafec676f",
-"at": "2026-12-03T07:59:54+01:00",
-"msg": "pCloud-feltöltés: modern folyamatkártya (ikon, nagy százalék, csillogó sáv, sebesség, hátralévő idő) és sikerkártya; a frissen feltöltött fájl törölhető (🗑 – a pCloudról is, a link mező kiürül)"
 }
 ];
 const allowed = require('./_auth.js');
