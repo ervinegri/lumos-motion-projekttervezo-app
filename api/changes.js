@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "0ab51b5f99",
+"at": "2026-12-03T14:40:24+01:00",
+"msg": "Videótábla érintős húzás: a szélen tartva oszloponként lapoz, a másik ujjal is lapozható"
+},
+{
 "id": "812b0c3712",
 "at": "2026-12-03T14:39:00+01:00",
 "msg": "Belső átnézésre küldés: új cím, kompakt ablak, nincs Mappa link és Másik fájl gomb; a futó pCloud-feltöltés a videótábla kártyáján is látszik"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "Gyors út (Vercel): az adatcsomag-gyorsítótár nem a példány saját memóriájából jön – a máshol mentett változás (törlés, utómunka-felelős, foglalt nap) azonnal látszik, nem jön vissza a régi adat"
 },
 {
-"id": "febe9b3bb2",
-"at": "2026-12-02T21:35:26+01:00",
-"msg": "A vezető a jóváhagyásra váró / jóváhagyott videó linkjét is cserélheti (pl. elfogyott a pCloud forgalmi kerete) – nem új verzió, csak új hely"
-},
-{
-"id": "50c127a825",
-"at": "2026-12-02T20:34:21Z",
+"id": "550e9a7a6d",
+"at": "2026-12-02T20:35:39Z",
 "msg": "Változásnapló frissítése"
 }
 ];
