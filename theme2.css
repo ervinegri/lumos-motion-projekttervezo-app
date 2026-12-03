@@ -4950,3 +4950,12 @@ html body .rv-mhead .rv-hf>*:not(span){flex:1 1 0%!important;min-width:0!importa
 html.dark .rv-mhead .rv-hf .inp{background:#24262d!important}
 html.dark .mail-frame{background:#1c1d23!important}
 body.bd-touchdrag{touch-action:none!important;overscroll-behavior:none!important}
+/* videó ablak, még nincs videó: „Kérdések vagy megjegyzések” blokk – cím, rövid magyarázat, szerkesztő és csatolás egy kártyában (Ervin, 2026-12-03) */
+html body .vv-ask-h{display:flex;flex-direction:column;gap:3px;margin:4px 0 10px}
+html body .vv-ask-h b{font-size:16px;font-weight:700;letter-spacing:-.01em}
+html body .vv-ask-h small{font-size:12.5px;line-height:1.45;color:var(--muted,#6b7684)}
+html body .vv-cm-new.vv-ask{border:1px solid var(--line,#e2e7ee);border-radius:14px;padding:10px;background:var(--panel2,#f8fafc)}
+html body .vv-cm-new.vv-ask .rte{min-height:120px!important;max-height:40vh!important;border-radius:10px!important}
+html body .vv-cm-new.vv-ask .vv-att{margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+html body .vv-cm-new.vv-ask .vv-att-btn{border-style:solid!important;font-size:13px!important;padding:6px 12px!important}
+html.dark .vv-cm-new.vv-ask{background:#1f2128;border-color:#30333d}
