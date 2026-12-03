@@ -180,7 +180,11 @@ function pcVidAccess_(u, pid, vid) {
 /* mappa útvonal szerint (folderid + név lépésenként – a pCloud a path paramétert nem ajánlja); a mappaazonosítót 6 órára megjegyezzük */
 function pcFolder_(path) {
   const C = CacheService.getScriptCache(), k = 'pc_dir_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, path, Utilities.Charset.UTF_8));
-  const hit = C.get(k); if (hit) return Number(hit);
+  const hit = C.get(k), last = path.split('/').filter(Boolean).pop();
+  if (hit) {   // a tárolt azonosítót ellenőrizzük: ha a mappát közben törölték / átnevezték a pCloudon, újra létrehozzuk (különben a fájl egy kukában lévő mappába kerülne)
+    try { const md = pcApi_('listfolder', { folderid: Number(hit), nofiles: 1 }).metadata || {}; if (!md.isdeleted && String(md.name) === last) return Number(hit); } catch (e) { }
+    C.remove(k);
+  }
   let id = 0; path.split('/').filter(Boolean).forEach(name => { id = Number(pcApi_('createfolderifnotexists', { folderid: id, name: name }).metadata.folderid); });
   C.put(k, String(id), 21600); return id;
 }
@@ -213,7 +217,7 @@ function pcloudUpStart_(u, a) {
   const path = pcProjDir_(p) + '/' + pcSlug_(acc.v.name), fid = pcFolder_(path);   /* <gyökér>/<év>/<hónapnap>_<projekt>/<videó>/ – pl. /Projektek/2026/1202_una_terra/short_1/ */
   const sd = pcUpDir_(), ut = pcUpTok_(), up = 'u' + Utilities.getUuid().replace(/-/g, '').slice(0, 20);
   const ext = (String(name).match(/\.([a-z0-9]+)$/i) || [, 'mp4'])[1].toLowerCase(), tmp = up + '.' + ext;   // egyedi átmeneti név – a feltöltés után átnevezzük
-  withLock_(() => { const m = pcUps_(); m[up] = { sd: sd, fid: fid, tmp: tmp, pid: pid, vid: vid, name: name, size: size, by: u.id, t: Date.now() }; pcUpsSave_(m); });
+  withLock_(() => { const m = pcUps_(); m[up] = { sd: sd, fid: fid, path: path, tmp: tmp, pid: pid, vid: vid, name: name, size: size, by: u.id, t: Date.now() }; pcUpsSave_(m); });
   logEvent_(u, 'pCloud-feltöltés indul', String(p.name || ''), String(acc.v.name || '') + ' → ' + path + ' (' + (Math.round(size / 1048576 * 10) / 10).toLocaleString('hu-HU') + ' MB, ' + up + ')');   // a naplóból kiderül, hová ment és lezárult-e
   /* a böngésző a feltöltő alkalmazás (csak az átmeneti mappához hozzáférő) tokenjével tölt fel – a teljes hozzáférésű token nem megy ki */
   return { up: up, direct: 1, url: 'https://' + ut.host + '/uploadfile', token: ut.tok, folderid: sd, filename: tmp, folder: path };
@@ -260,6 +264,7 @@ function pcloudUpDone_(u, a) {
   } else f = pcFindUp_(x);
   if (!f) throw new Error('PC_NOT_YET: a feltöltött fájl még nem látszik a pCloudon.');
   const acc = pcVidAccess_(u, x.pid, x.vid), ext = (String(x.name).match(/\.([a-z0-9]+)$/i) || [, 'mp4'])[1].toLowerCase();
+  if (x.path) x.fid = pcFolder_(x.path);   // a célmappa újraellenőrzése a lezáráskor (ha közben törölték, újra létrejön)
   const target = pcNextName_(x.fid, pcSlug_(acc.v.name), ext, f.fileid);
   let meta = f;
   if (String(f.name) !== target || Number(f.parentfolderid) !== Number(x.fid)) meta = pcApi_('renamefile', { fileid: f.fileid, tofolderid: x.fid, toname: target }).metadata || f;
