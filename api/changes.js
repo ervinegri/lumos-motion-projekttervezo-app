@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "cc47b66385",
+"at": "2026-12-04T14:07:00+01:00",
+"msg": "Utómunka hozzáadása: X-szel bezárható a félbehagyott választás"
+},
+{
 "id": "ec03e59493",
 "at": "2026-12-04T14:04:49+01:00",
 "msg": "Projekt-mappa: Link létrehozása és küldése – szerkeszthető levél-előnézettel, a küldő saját címéről"
@@ -122,14 +127,9 @@ const ITEMS = [
 "msg": "Belső átnézésre küldés: „Megjegyzés (nem kötelező)” a szövegdoboz helyőrzője, nem külön címke"
 },
 {
-"id": "be2646fa3a",
-"at": "2026-12-04T10:54:44+01:00",
-"msg": "Feltöltő kártya: sötétebb másodlagos szöveg"
-},
-{
-"id": "4226fa04e8",
-"at": "2026-12-04T10:54:18+01:00",
-"msg": "Feltöltő kártya: kész állapotban ugyanakkora, mint feltöltés közben"
+"id": "63fd28a7e2",
+"at": "2026-12-04T09:54:54Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
