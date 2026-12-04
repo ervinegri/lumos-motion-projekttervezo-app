@@ -305,6 +305,7 @@ function saveDraft(){
       let saved;for(let k=0;;k++){try{saved=await call('saveProject',payload);break;}
         catch(e){if(k<2&&/Zárol|lock/i.test(errText(e))){toast('A szerver épp foglalt (más is ment) – újrapróbálom… ('+(k+1)+'/2)');await new Promise(r=>setTimeout(r,2000*(k+1)));continue;}throw e;}}   // foglalt szerver: pár másodperc múlva újrapróbáljuk (ugyanaz a mutationId, nem duplikál)
       normProj(saved);const current=projById(d.id);if(current)current.updatedAt=saved.updatedAt;
+      try{if(typeof pcNmApply==='function')setTimeout(()=>pcNmApply(saved),0);}catch(e){}
       verifySavedFees(d,saved);
       const newer=--SAVE_PENDING[d.id]>0;   // közben újabb mentés is indult erre a projektre
       const k=S.projects.findIndex(x=>x.id===d.id||x.id===saved.id);

@@ -5020,3 +5020,8 @@ html body .vv-reps .vv-cm-i.vv-rep>*:not(b):not(.muted):not(button){font-size:in
 html body .pc-add-card .pcrew-add-h{position:relative;display:flex;align-items:center}
 html body .pc-add-card .pc-add-x{margin-left:auto;border:0;background:none;color:#6b7680;font-size:20px;line-height:1;width:28px;height:28px;border-radius:8px;cursor:pointer;padding:0}
 html body .pc-add-card .pc-add-x:hover{background:rgba(0,0,0,.06);color:#1d2a36}
+/* utómunka-kártya: videó átnevezése */
+html body .pc-card .pc-name .pc-nm{cursor:text}
+html body .pc-card .pc-ren{border:0;background:none;color:#8a959b;font-size:14px;padding:0 4px;margin-left:4px;cursor:pointer;opacity:.55;vertical-align:1px}
+html body .pc-card:hover .pc-ren,html body .pc-card .pc-ren:focus{opacity:1}html body .pc-card .pc-ren:hover{color:#1d2a36}
+html body .pc-card .pc-nm-in{font:inherit;font-weight:700;padding:4px 8px;width:min(100%,360px);height:auto}

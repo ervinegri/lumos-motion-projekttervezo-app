@@ -123,6 +123,19 @@ document.addEventListener('change',e=>{const t=e.target,d=S.draft;if(!t.dataset|
 
 /* Extrák: egy „＋ Hozzáadás…” menüből (extra, kedvezmény, továbbszámlázott költség, ajánlói jutalék) */
 /* Utómunka kártyák (2026-12-02): az „Utómunka hozzáadása” kártyán kategória → típus → ki végzi (Ervin: ne ugorjon el, kérje tovább a szakembert) */
+/* videó elnevezése az utómunka-kártyán (Ervin, 2026-12-04): a már létező videó azonnal átnevezve; az új (még nem mentett) kártyánál a név a projekt mentése után kerül rá */
+ACT['pc-rename']=b=>{const d=S.draft;if(!d||ro())return;const card=b.closest('.pc-card'),bx=card&&card.querySelector('.pc-name>b');if(!bx||bx.querySelector('input'))return;const vid=b.dataset.vid,key=d.id+'|'+vid;
+  const sv=(projById(d.id)||{}).videos||[],v=sv.find(x=>x.id===vid),cur=(S._pcNm||{})[key]||(v&&v.name)||bx.textContent.trim();
+  const inp=document.createElement('input');inp.className='inp pc-nm-in';inp.maxLength=120;inp.value=cur;bx.textContent='';bx.appendChild(inp);inp.focus();inp.select();let done=false;
+  const fin=async ok=>{if(done)return;done=true;const nm=inp.value.trim();if(!ok||!nm||nm===cur){render(true);return;}
+    if(!v){(S._pcNm=S._pcNm||{})[key]=nm;render(true);toast('✏️ A név a projekt mentésekor kerül rá');return;}
+    S._pcNm=S._pcNm||{};S._pcNm[key]=nm;render(true);
+    try{const r=await call('videoSet',{projectId:d.id,id:vid,name:nm});const pr2=r&&r.project;if(pr2){const i=S.projects.findIndex(x=>x.id===d.id);if(i>=0)S.projects[i]=normProj(pr2);[S.draft,S.draftBase].forEach(x=>{if(x&&x.id===d.id)['videos','updatedAt','updatedBy'].forEach(f=>{x[f]=pr2[f];});});}delete S._pcNm[key];render(true);toast('✏️ Átnevezve');}
+    catch(e){delete S._pcNm[key];render(true);handleErr(e);}};
+  inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();fin(true);}else if(e.key==='Escape'){e.preventDefault();fin(false);}});inp.addEventListener('blur',()=>fin(true));inp.addEventListener('click',e=>e.stopPropagation());};
+/* mentés után: az új kártyákra adott nevek rákerülnek a létrejött videókra */
+function pcNmApply(saved){const N=S._pcNm||{};Object.keys(N).forEach(k=>{const [pid,vid]=k.split('|');if(pid!==saved.id)return;const v=(saved.videos||[]).find(x=>x.id===vid);if(!v)return;const nm=N[k];delete N[k];if(v.name===nm)return;
+  call('videoSet',{projectId:pid,id:vid,name:nm}).then(r=>{const pr2=r&&r.project;if(pr2){const i=S.projects.findIndex(x=>x.id===pid);if(i>=0)S.projects[i]=normProj(pr2);[S.draft,S.draftBase].forEach(x=>{if(x&&x.id===pid)['videos','updatedAt','updatedBy'].forEach(f=>{x[f]=pr2[f];});});render(true);}}).catch(handleErr);});}
 ACT['pc-add-x']=()=>{S.pcAdd=null;render(true);};   /* félbehagyott hozzáadás bezárása (Ervin, 2026-12-04) */
 function pcAddDo(k,who){const d=S.draft;if(!k||!d||ro()||projLocked())return;S.pcAdd=null;
   let pt;if(k==='x_nyersVetel'||k==='x_nyersTarolas')pt={[k]:true};else if(k==='foto_db')pt=fotoN(d)>0?{foto_db:FOTO_DEF}:Object.assign(stepPatch(d,'x_foto_n',1),{foto_db:FOTO_DEF});   /* fotózás nélkül: a helyszíni fotós is bekerül */else if(k==='er_subs')pt=stepPatch(d,'er_subs',1);
