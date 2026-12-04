@@ -5034,3 +5034,7 @@ html body .pc-add-card label .pc-type-re{font-size:12px;font-weight:500;margin-l
 html body details.proj-board>summary>h3{flex:1 1 auto;display:flex;align-items:center;min-width:0}
 html body details.proj-board{position:relative}html body details.proj-board>summary>h3 .vf-mini{position:absolute;right:58px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:8px;margin:0}html body details.proj-board>summary{position:relative}html body details.proj-board>summary>h3 .vf-mini .vf-gear{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;margin:0}   /* a ⚙️ a többi szakasz lakata alatt (ugyanott: jobbról 58px) */
 html body .pcl-opt{display:flex;flex-direction:column;gap:8px}html body .pcl-opt .chk{margin:0}
+html body .pcl-opt .inp[hidden]{display:none!important}
+html body .pcl-pwbox{display:flex;align-items:center;gap:12px;margin:10px 0 0;padding:10px 12px;border:1px solid #e3d3b0;background:#fbf6ea;border-radius:10px}
+html body .pcl-pwbox .pcl-pwl{font-size:13px;font-weight:600;color:#5b4a26}
+html body .pcl-pwbox .pcl-pw{flex:1;font:600 18px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.06em;color:#1d2a36;background:none;padding:0;user-select:all}
