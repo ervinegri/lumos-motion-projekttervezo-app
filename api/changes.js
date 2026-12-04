@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d7ee01911f",
+"at": "2026-12-04T10:41:54+01:00",
+"msg": "Ügyfél jóváhagyó oldal: a videó címe, a projekt és a link másolása egy sorban (gépen)"
+},
+{
 "id": "b843ba63bb",
 "at": "2026-12-04T10:41:33+01:00",
 "msg": "Küldés az ügyfélnek: a videó linkje mező nem látszik (a feltöltésből megvan); csak hiányzó linknél kell megadni"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "4a7419a6b0",
 "at": "2026-12-03T15:39:22+01:00",
 "msg": "Sötét mód: a levél-előnézetek (iframe) az egész appban sötétek; levélfejléc címzett mezője nem lóg ki; QR-kártya: újabb 10%-kal kisebb hely a cím alatt"
-},
-{
-"id": "e9d6685e27",
-"at": "2026-12-03T15:37:18+01:00",
-"msg": "QR-kártya: 10%-kal kisebb hely a cím alatt"
 }
 ];
 const allowed = require('./_auth.js');
