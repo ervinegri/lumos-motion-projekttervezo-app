@@ -539,7 +539,7 @@ function videosPanel(p){const vs=Array.isArray(p.videos)?p.videos:[];if(!vs.leng
 function roContentPanel(p){window._roKanban='';
   // A fotók utómunkájára beosztott fotós a vágóval azonos Kanban-hozzáférést kap a saját feladataihoz.
   const me=boardMe(),isEditor=!!me&&(crewPostWork(p,me)||(p.videos||[]).some(v=>vidOwner(p,v)===me));
-  if(!isEditor)return '';
+  if(!isEditor){if(typeof pnBox==='function'&&!editOnly(p))window._roKanban=`<div class="panel content pn-solo">${pnBox('shoot:'+p.id)}</div>`;return '';}   /* operatőr: a vágói visszajelzés a forgatásáról neki is szól */
   const mineCards=(p.videos||[]).filter(v=>vidOwner(p,v)===me).map(v=>({p,v,ow:me}));
   const tasks=myPostTasks(p,me);
   const rows=tasks.map(t=>`<div class="op-row"><span class="op-n">${t.n}${t.k==='foto_db'?' db':'×'}</span><span class="op-l">${esc(t.label)}</span></div>`);
