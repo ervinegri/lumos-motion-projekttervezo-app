@@ -5044,3 +5044,9 @@ html body .pcl-pwin{font:600 16px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas
 html body .pcl-pwin[readonly],html body .pcl-pwin[readonly]:focus{background:#fbf6ea!important;border-color:#e3d3b0!important;box-shadow:none!important;outline:none!important;color:#1d2a36;cursor:default;font-size:18px!important}html body .pcl-pwin[readonly]::selection{background:#f1e2bd}
 html body .pcl-pwlock{flex:0 0 auto;align-self:center}
 html body .pcl-pwin[readonly]{pointer-events:none;user-select:none;-webkit-user-select:none;caret-color:transparent}
+/* a Generálás a jelszómezőn belül, jobb oldalt – nem tolja el a többi gombot (Ervin, 2026-12-04) */
+html body .pcl-pwwrap{position:relative;flex:1 1 auto;min-width:0;display:flex}
+html body .pcl-pwwrap .pcl-pwin{padding-right:118px!important}
+html body .pcl-pwwrap .pcl-gen{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:1px solid #d9e0e6;background:#f6f8fa;border-radius:8px;padding:5px 10px;font:500 13px/1.2 inherit;cursor:pointer;white-space:nowrap;color:#1d2a36}
+html body .pcl-pwwrap .pcl-gen:hover{background:#eef2f6}
+html body .pcl-pwwrap .pcl-pwin[readonly]{padding-right:12px!important}
