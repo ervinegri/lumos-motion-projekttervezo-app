@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "91672b4232",
+"at": "2026-12-04T20:42:39+01:00",
+"msg": "Szerepkör levétele: Levétel értesítés nélkül gomb"
+},
+{
 "id": "9cdf1acea5",
 "at": "2026-12-04T20:40:57+01:00",
 "msg": "Videótábla: az utolsó oszlop jobb széle sem vágódik le"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "6c684140de",
 "at": "2026-12-04T16:26:06+01:00",
 "msg": "Kézikönyv + újdonság: utómunka egy helyen, egy lakat a projekt címe mellett"
-},
-{
-"id": "64746c35fc",
-"at": "2026-12-04T16:25:49+01:00",
-"msg": "Utómunka egy helyen (kártyák + határidő + tábla az Utómunka szakaszban, a Szolgáltatásokban csak a terepi feladatok); szakasz-lakatok helyett egy lakat a projekt címe mellett (és a ragadós sávban); angol gomb az ügyfél-levél előnézetében"
 }
 ];
 const allowed = require('./_auth.js');
