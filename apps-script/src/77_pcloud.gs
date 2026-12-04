@@ -365,7 +365,7 @@ function pcloudProjLink_(u, a) {
   const tk = pcTok_(); if (!tk) throw new Error('A pCloud nincs összekapcsolva (Beállítások → pCloud).');
   const path = pcProjDir_(p), cur = pcLinkGet_(pid); let exists = false, fid = 0;
   try { fid = Number((pcApi_('listfolder', { path: path, nofiles: 1 }).metadata || {}).folderid) || 0; exists = !!fid; } catch (e) { }
-  return { path: path, exists: exists, web: fid ? pcWebDir_(tk.host, fid) : '', link: cur && cur.link || '', hasPass: !!(cur && cur.pass), expire: cur && cur.exp || '', maxdl: cur && cur.maxdl || 0, at: cur && cur.at || '', by: cur && cur.by || '' };
+  return { path: path, exists: exists, web: fid ? pcWebDir_(tk.host, fid) : '', link: cur && cur.link || '', hasPass: !!(cur && cur.pass), noDl: !!(cur && cur.nodl), expire: cur && cur.exp || '', maxdl: cur && cur.maxdl || 0, at: cur && cur.at || '', by: cur && cur.by || '' };
 }
 /** a: {projectId, password (új jelszó, vagy ''), clearPass (1: jelszó törlése → új link), expire ('YYYY-MM-DD' vagy ''), maxdl (0 = korlátlan), create (1), remove (1: megosztás megszüntetése)} */
 function pcloudProjLinkSet_(u, a) {
@@ -388,6 +388,12 @@ function pcloudProjLinkSet_(u, a) {
     if (maxdl !== (Number(cur.maxdl) || 0)) { prm.maxdownloads = maxdl; any = true; cur.maxdl = maxdl; }
     if (any) pcApi_('changepublink', prm);
   }
+  /* letöltés engedélyezése / tiltása (csak megtekintés): a pCloud nyilvános API-ja ezt nem dokumentálja – megpróbáljuk, és ellenőrizzük, hogy érvényesült-e (Ervin, 2026-12-04) */
+  if (a.dl !== undefined && a.dl !== null && a.dl !== '') { const want = Number(a.dl) ? 1 : 0;
+    if (want !== (cur.nodl ? 0 : 1)) { let ok = false;
+      try { pcApi_('changepublink', { linkid: cur.linkid, candownload: want }); const m = pcApi_('showpublink', { code: cur.code }) || {}; const v = m.candownload !== undefined ? m.candownload : (m.metadata || {}).candownload; ok = v !== undefined && !!Number(v) === !!want; } catch (e) { }
+      if (!ok) { cur.at = now_(); cur.by = u.name; pcLinkPut_(pid, cur); throw new Error('A letöltés tiltását a pCloud a programozott hozzáférésen (API) keresztül nem engedi – ezt a pCloud webes felületén lehet beállítani (Megosztás → Download). A többi beállítás elmentve.'); }
+      cur.nodl = !want; } }
   cur.at = now_(); cur.by = u.name; pcLinkPut_(pid, cur);
   logEvent_(u, 'pCloud-megosztás', p.name, [cur.pass ? 'jelszóval' : 'jelszó nélkül', cur.exp ? 'lejár: ' + cur.exp : 'nem jár le', cur.maxdl ? 'max. ' + cur.maxdl + ' letöltés' : 'korlátlan letöltés'].join(' · '));
   return pcloudProjLink_(u, { projectId: pid });
