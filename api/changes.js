@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "dbf41f31ae",
+"at": "2026-12-04T14:07:23+01:00",
+"msg": "Böngészőfül címe: az épp nyitott videó / projekt / fül neve"
+},
+{
 "id": "cc47b66385",
 "at": "2026-12-04T14:07:00+01:00",
 "msg": "Utómunka hozzáadása: X-szel bezárható a félbehagyott választás"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "Videótábla: frissítés után is a Belső átnézésre küldés ablaka nyílik, ha van kész, még el nem küldött feltöltés"
 },
 {
-"id": "4ea1c791bf",
-"at": "2026-12-04T10:55:09+01:00",
-"msg": "Belső átnézésre küldés: „Megjegyzés (nem kötelező)” a szövegdoboz helyőrzője, nem külön címke"
-},
-{
-"id": "63fd28a7e2",
-"at": "2026-12-04T09:54:54Z",
+"id": "cff680eb2c",
+"at": "2026-12-04T09:55:20Z",
 "msg": "Változásnapló frissítése"
 }
 ];
