@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "cc409d1814",
+"at": "2026-12-04T15:02:28+01:00",
+"msg": "Projekt-mappa: „Nincs jelszó” pipa, a jelszómező csak kikapcsolva jelenik meg"
+},
+{
 "id": "b5185aaa17",
 "at": "2026-12-04T15:01:45+01:00",
 "msg": "Projekt-mappa: Megnyitás a megosztó linkkel (bejelentkezés nélkül), feltűnő jelszó-doboz, rejtett lejárat-mező tényleg eltűnik"
@@ -122,9 +127,9 @@ const ITEMS = [
 "msg": "Videónéző: a válaszok betűmérete egyezik a hozzászólásokéval"
 },
 {
-"id": "033d5975ed",
-"at": "2026-12-04T13:47:08+01:00",
-"msg": "Videónéző: a hozzászólások maguktól frissülnek; nevek becenévvel / keresztnévvel a felületen és a levelekben"
+"id": "5b3414ffe3",
+"at": "2026-12-04T12:47:19Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
