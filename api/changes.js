@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "6c684140de",
+"at": "2026-12-04T16:26:06+01:00",
+"msg": "Kézikönyv + újdonság: utómunka egy helyen, egy lakat a projekt címe mellett"
+},
+{
 "id": "64746c35fc",
 "at": "2026-12-04T16:25:49+01:00",
 "msg": "Utómunka egy helyen (kártyák + határidő + tábla az Utómunka szakaszban, a Szolgáltatásokban csak a terepi feladatok); szakasz-lakatok helyett egy lakat a projekt címe mellett (és a ragadós sávban); angol gomb az ügyfél-levél előnézetében"
@@ -145,11 +150,6 @@ const ITEMS = [
 "id": "f8c9409999",
 "at": "2026-12-04T15:04:22+01:00",
 "msg": "Projekt-mappa: a lejárat mezője a „Nincs lejárat” pipánál tényleg eltűnik"
-},
-{
-"id": "2923c10e39",
-"at": "2026-12-04T15:04:02+01:00",
-"msg": "Projekt-mappa: a jelszó egy mezőben (a mostani jelszó benne, átírható, másolható, generálható)"
 }
 ];
 const allowed = require('./_auth.js');
