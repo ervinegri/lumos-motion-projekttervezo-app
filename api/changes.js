@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a75d21bfec",
+"at": "2026-12-04T20:22:06+01:00",
+"msg": "Számla kifizetése: nem pipálható kézzel (szakembernél), csak a banki utalásból automatikusan"
+},
+{
 "id": "fcb1f3a312",
 "at": "2026-12-04T20:11:52+01:00",
 "msg": "Kifizetés-párosítás: a hónap kezdete előtti utalás nem lehet az adott havi díj kifizetése; a hibás korábbi párosítások magától visszabontódnak"
@@ -137,14 +142,9 @@ const ITEMS = [
 "msg": "Jelszó mező: rövidebb, normál betűs hint"
 },
 {
-"id": "7df70a1202",
-"at": "2026-12-04T15:19:26+01:00",
-"msg": "Projekt-mappa: Link törlése felirat, lábléc egy sorban"
-},
-{
-"id": "34039272ea",
-"at": "2026-12-04T15:19:14+01:00",
-"msg": "Projekt-mappa: a lábléc egy sorban (Link törlése rövidebb felirattal)"
+"id": "799c24de19",
+"at": "2026-12-04T14:19:35Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
