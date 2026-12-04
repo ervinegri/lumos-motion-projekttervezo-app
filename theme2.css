@@ -5102,3 +5102,4 @@ html body .bd-card>button.bd-del{width:22px!important;height:22px!important;bord
 html body .bd-card>button.bd-del:hover{background:#fdecea!important;color:#c62828!important;border:0!important}
 html body .bd-who-pop{width:min(230px,calc(100vw - 16px))!important}
 html body .bd-who-pop>.pc-card{min-width:0!important;width:100%!important;padding:10px 12px!important}
+html body .bd-who-pop .pos-h{display:none!important}
