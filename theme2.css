@@ -5073,3 +5073,10 @@ html body .bd-who-pop{position:absolute;z-index:210;width:min(340px,calc(100vw -
 html body .bd-who-pop>.pc-card{margin:0;box-shadow:0 14px 34px rgba(16,25,35,.2)!important;background:#fff}
 html body .bd-who.bd-who-ed{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
 html body .bd-who.bd-who-ed:hover{background:#e8edf2}
+/* „+ Utómunka hozzáadása” a tábla első oszlopának alján, diszkréten */
+html body .bl-cell .pc-add-mini{display:block;width:100%;margin-top:6px;padding:8px 10px;border:1px dashed #cfd6dd;border-radius:10px;background:transparent;color:#6b7680;font:inherit;font-size:12.5px;text-align:left;cursor:pointer}
+html body .bl-cell .pc-add-mini:hover{border-color:#9aa6b0;color:#1d2a36;background:rgba(255,255,255,.6)}
+html body .bl-cell .pc-add-card.pc-add-in{margin-top:6px;padding:10px;box-shadow:none;border:1px dashed #cfd6dd}
+html body .bl-cell .pc-add-card.pc-add-in .pcrew-add-h{font-size:13px}
+html body .bl-cell .pc-add-card.pc-add-in .addrow{display:flex;flex-direction:column;gap:6px}
+html body .bl-cell .pc-add-card.pc-add-in label{font-size:11.5px}
