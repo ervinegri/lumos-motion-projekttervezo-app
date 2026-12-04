@@ -4995,3 +4995,9 @@ html body .pcup-run .pcup-nm small,html body .pcup-run .pcup-meta,html body .pcu
 html body .pcup-run .pcup-keep{color:#4f5b6b!important;opacity:1!important}
 html.dark .pcup-run .pcup-nm small,html.dark .pcup-run .pcup-meta,html.dark .pcup-run .pcup-meta span{color:#c9cfda!important}
 html.dark .pcup-run .pcup-keep{color:#b3bac6!important}
+/* Belső átnézésre küldés: egyforma távolság a fejléc, a feltöltő kártya és a megjegyzés között (Ervin, 2026-12-04) */
+html body #mform .rv-compact{margin:0!important}
+html body #mform .field:has(#m-rvLink){margin:14px 0!important;padding:0!important;gap:0!important;row-gap:0!important}
+html body #mform .field:has(#m-rvLink)>.pcup{margin:0!important}
+html body #mform .field:has(#m-rvLink)+.field{margin-top:0!important;padding-top:0!important}
+html body #mform .fields:has(#m-rvLink),html body #mform:has(#m-rvLink) .fields{row-gap:0!important;gap:0!important}
