@@ -5041,3 +5041,5 @@ html body .pcl-pwbox .pcl-pw{flex:1;font:600 18px/1.2 ui-monospace,SFMono-Regula
 /* zárolt Stáb és eszközök: a kukák és az eszköz-hozzárendelés nem látszik (Ervin, 2026-12-04) */
 html body .crew-body.svc-locked .trash,html body .crew-body.svc-locked .pcrew-del,html body .crew-body.svc-locked .pcrew-eq-add,html body .crew-body.svc-locked .eq-add,html body .crew-body.svc-locked .eqdd-btn{display:none!important}
 html body .pcl-pwin{font:600 16px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;letter-spacing:.05em}
+html body .pcl-pwin[readonly]{background:#f4f6f8!important;color:#1d2a36;cursor:default}
+html body .pcl-pwlock{flex:0 0 auto;align-self:center}
