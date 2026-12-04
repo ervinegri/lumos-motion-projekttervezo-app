@@ -5084,3 +5084,6 @@ html body .bd-card{position:relative}
 html body .bd-card>.bd-del{position:absolute;bottom:6px;right:6px;width:22px;height:22px;border:0;border-radius:6px;background:transparent;color:#8a959b;font-size:16px;line-height:1;cursor:pointer;opacity:0;transition:opacity .12s;z-index:2}
 html body .bd-card:hover>.bd-del,html body .bd-card>.bd-del:focus{opacity:1}html body .bd-card>.bd-del:hover{background:#fdecea;color:#c62828}
 @media (hover:none){html body .bd-card>.bd-del{opacity:.7}}
+/* törlés ×: kicsi, ikonszerű, a kártya jobb alsó sarkában (felülír minden általános gombstílust) */
+html body .bd-card>button.bd-del{position:absolute!important;bottom:6px!important;right:6px!important;top:auto!important;left:auto!important;width:24px!important;height:24px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;color:#9aa4ad!important;font:400 15px/24px system-ui,sans-serif!important;text-align:center!important;display:block!important;z-index:3}
+html body .bd-card>button.bd-del:hover{background:#fdecea!important;color:#c62828!important}
