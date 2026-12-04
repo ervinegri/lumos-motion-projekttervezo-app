@@ -1275,8 +1275,7 @@ async function pcLinkModal(pid){const p=projById(pid);if(!p)return;let g;try{g=a
     <div class="field half"><label for="m-pclExp">Lejárat <span class="muted">(üresen: nem jár le)</span></label><input class="inp" id="m-pclExp" name="expire" type="date" value="${esc(dt)}" min="${esc(todayISO())}"></div>
     <div class="field half"><label for="m-pclMax">Letöltési korlát <span class="muted">(0 = korlátlan)</span></label><input class="inp" id="m-pclMax" name="maxdl" type="number" min="0" max="100000" step="1" value="${Number(g.maxdl)||0}"></div>
     <div class="field full"><label class="chk"><input type="checkbox" name="dl" value="1"${g.noDl?'':' checked'}> <b>Letöltés</b> – a link birtokosa megnézheti és le is töltheti <span class="muted">(kikapcsolva: csak megtekintés)</span></label></div>
-    ${g.link?`<p style="margin:8px 0 0"><button type="button" class="linkbtn bad-txt" data-action="pcl-remove" data-pid="${esc(pid)}">Megosztás megszüntetése</button></p>`:''}
-    <p class="hint" style="margin:10px 0 0">A jelszót és a lejáratot a pCloud csak prémium / üzleti fiókban engedi – ha nem elérhető, a pCloud hibaüzenete megjelenik.</p>`,
+    ${g.link?`<p style="margin:8px 0 0"><button type="button" class="linkbtn bad-txt" data-action="pcl-remove" data-pid="${esc(pid)}">Megosztás megszüntetése</button></p>`:''}`,
     {submitLabel:g.link?'Mentés':'Link létrehozása',fresh:true,noDraft:true,submit:async fd=>{
       try{const r=await call('pcloudProjLinkSet',{projectId:pid,password:String(fd.get('password')||''),clearPass:fd.get('clearPass')?1:0,dl:fd.get('dl')?1:0,expire:String(fd.get('expire')||''),maxdl:Number(fd.get('maxdl')||0)});
         closeModal();toast('☁️ Megosztás mentve'+(r&&r.link?' – a link a vágólapon':''));if(r&&r.link){try{await navigator.clipboard.writeText(r.link);}catch(_){}}}catch(e){handleErr(e);}}});}
