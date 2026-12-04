@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "14953f31ba",
+"at": "2026-12-04T21:50:28+01:00",
+"msg": "Szakember-nézet: az Utómunka és a saját kanban egy szekcióban (határidő + terepi felvételek + tábla)"
+},
+{
 "id": "e63c81fc15",
 "at": "2026-12-04T21:48:36+01:00",
 "msg": "Szakember-nézet: a Stáb és eszközök a saját kanban fölé került"
@@ -137,9 +142,9 @@ const ITEMS = [
 "msg": "Fizetések: a párosított számla buborékában a bruttó is"
 },
 {
-"id": "a75d21bfec",
-"at": "2026-12-04T20:22:06+01:00",
-"msg": "Számla kifizetése: nem pipálható kézzel (szakembernél), csak a banki utalásból automatikusan"
+"id": "c3f4de5421",
+"at": "2026-12-04T19:22:17Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
