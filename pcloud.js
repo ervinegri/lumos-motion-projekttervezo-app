@@ -148,11 +148,11 @@ function pcUpSend(pid,vid,s,f){const k=pcKey(pid,vid),x=new XMLHttpRequest();s.x
     pcUpFail(pid,vid,s,j.result===7004||j.result===2012||j.result===7002?'A feltöltőlink lejárt – húzd be újra a videót.':j.result===7007?'A fájl nagyobb, mint amire a feltöltés szólt – húzd be újra.':'Feltöltési hiba: '+(j.error||j.result));};
   const fd=new FormData();fd.append('file',f,s.direct?s.filename:f.name);x.send(fd);}
 /* a frissen feltöltött fájl törlése (még nem ment ki): a pCloudról is törlődik, a link mező kiürül, és újra a feltöltő látszik */
-ACT['pc-up-del']=async b=>{const pid=b.dataset.pid,vid=b.dataset.vid,k=pcKey(pid,vid),s=PCUP[k];if(!s||!(s.doneId||s.name))return;b.disabled=true;
-  try{await Promise.race([call('pcloudUpDelete',{projectId:pid,id:vid,fileid:s.doneId||0,name:s.name||''}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('A törlés most nem válaszol – próbáld újra pár perc múlva.')),45000))]);   /* ne forogjon a végtelenségig */
-    document.querySelectorAll(`.pcup[data-pck="${CSS.escape(k)}"]`).forEach(z=>{const inp=$(z.dataset.pcup);if(inp&&inp.value===s.link){inp.value='';inp.dispatchEvent(new Event('input',{bubbles:true}));}});
-    delete PCUP[k];try{localStorage.removeItem('lpm_pcup|'+k);}catch(e){}pcUpPaint(pid,vid);toast('🗑 A feltöltött fájl törölve');}
-  catch(e){b.disabled=false;handleErr(e);}};
+ACT['pc-up-del']=b=>{const pid=b.dataset.pid,vid=b.dataset.vid,k=pcKey(pid,vid),s=PCUP[k];if(!s||!(s.doneId||s.name))return;
+  /* azonnal eltűnik a felületről (a tényleges törlés a háttérben fut, a tárhely lassú lehet); hiba esetén visszajön és szól – Ervin, 2026-12-04 */
+  const fill=[];document.querySelectorAll(`.pcup[data-pck="${CSS.escape(k)}"]`).forEach(z=>{const inp=$(z.dataset.pcup);if(inp&&inp.value===s.link){fill.push(inp);inp.value='';inp.dispatchEvent(new Event('input',{bubbles:true}));}});
+  delete PCUP[k];let st=null;try{st=localStorage.getItem('lpm_pcup|'+k);localStorage.removeItem('lpm_pcup|'+k);}catch(e){}pcUpPaint(pid,vid);toast('🗑 A feltöltött fájl törölve');
+  call('pcloudUpDelete',{projectId:pid,id:vid,fileid:s.doneId||0,name:s.name||''}).catch(e=>{if(PCUP[k])return;PCUP[k]=s;try{if(st)localStorage.setItem('lpm_pcup|'+k,st);}catch(_){}fill.forEach(i=>{if(i.isConnected&&!i.value)pcFill(i,s.link);});pcUpPaint(pid,vid);toast('A fájlt nem sikerült törölni: '+pcHide(String(e&&e.message||e)),true);});};
 /* a felületen a vágók nem látják a tárhely nevét (Ervin, 2026-12-03): a hibaüzenetben „pCloud” helyett „tárhely” – az ügyvezető a pontos szöveget kapja */
 const pcHide=m=>{m=String(m||'');if(typeof isAdmin==='function'&&isAdmin()&&!(S.me&&S.me.viewAs))return m;return m.replace(/\(Beállítások → pCloud[^)]*\)/g,'').replace(/pCloud-([a-záéíóöőúüű]+)/gi,'$1').replace(/céges pCloud/gi,'céges').replace(/pCloud/g,'tárhely').replace(/\s{2,}/g,' ');};
 function pcUpFail(pid,vid,s,msg){const k=pcKey(pid,vid);if(PCUP[k]!==s)return;s.st='err';s.msg=pcHide(msg);pcUpPaint(pid,vid);if(s.up&&!s.keep)call('pcloudUpCancel',{up:s.up}).catch(()=>{});
