@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e23ea30ecd",
+"at": "2026-12-04T16:52:05+01:00",
+"msg": "Projekt-mappa levél: időmérés"
+},
+{
 "id": "8b67fe1107",
 "at": "2026-12-04T16:49:49+01:00",
 "msg": "Állapotlap: a projekt-mappa link utolsó kiküldései (címek nélkül)"
@@ -140,16 +145,6 @@ const ITEMS = [
 "id": "8e36f34f67",
 "at": "2026-12-04T15:09:25+01:00",
 "msg": "pCloud: a megosztás-mentés / -megszüntetés ideje is mérve"
-},
-{
-"id": "e34f84dab9",
-"at": "2026-12-04T15:08:15+01:00",
-"msg": "Megosztás megszüntetése: azonnal bezár, a pCloud-törlés a háttérben (hibánál jelzés)"
-},
-{
-"id": "4b25ce33c0",
-"at": "2026-12-04T14:07:45Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
