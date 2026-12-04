@@ -5069,3 +5069,7 @@ html body .dtitle h2 .sec-master{margin-left:6px;vertical-align:middle}
 html body .sec-menu{position:absolute;z-index:200;background:#fff;border:1px solid #e3e8ee;border-radius:12px;box-shadow:0 12px 32px rgba(16,25,35,.16);padding:6px;display:flex;flex-direction:column;min-width:260px}
 html body .sec-menu>button{border:0;background:none;text-align:left;padding:9px 12px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer;color:#1d2a36}
 html body .sec-menu>button:hover{background:#f2f5f8}
+html body .bd-who-pop{position:absolute;z-index:210;width:min(340px,calc(100vw - 16px));background:transparent}
+html body .bd-who-pop>.pc-card{margin:0;box-shadow:0 14px 34px rgba(16,25,35,.2)!important;background:#fff}
+html body .bd-who.bd-who-ed{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+html body .bd-who.bd-who-ed:hover{background:#e8edf2}

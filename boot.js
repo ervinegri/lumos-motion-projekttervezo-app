@@ -209,12 +209,30 @@ document.addEventListener('dragstart',e=>{const t=e.target;if(t&&t.closest&&t.cl
   const sync=()=>{const h=document.querySelector('.dhead .dtitle h2');if(!h)return;const L=locks();let m=h.querySelector('.sec-master');
     if(!L.length){if(m)m.remove();return;}const shut=L.some(b=>!b.classList.contains('open'));
     if(!m){m=document.createElement('button');m.type='button';m.className='lock-badge sec-master';m.dataset.action='sec-master';const pl=h.querySelector('.proj-lock');(pl||h.querySelector('.pname')).after(m);}
-    const key=(shut?'1':'0')+L.length;if(m.dataset.k!==key){m.dataset.k=key;m.classList.toggle('open',!shut);m.innerHTML=shut?LOCK_SVG:UNLOCK_SVG;m.setAttribute('data-tip',shut?'Zárolt szakaszok – kattints a feloldáshoz':'Feloldott szakaszok – kattints a visszazáráshoz');m.setAttribute('aria-label',m.getAttribute('data-tip'));}};
+    const key=(shut?'1':'0')+L.length;if(m.dataset.k!==key){m.dataset.k=key;m.classList.toggle('open',!shut);m.innerHTML=shut?LOCK_SVG:UNLOCK_SVG;m.setAttribute('data-tip',shut?'Zárolva – kattints, és minden szakasz feloldódik':'Feloldva – kattints a visszazáráshoz');m.setAttribute('aria-label',m.getAttribute('data-tip'));}};
   setInterval(sync,700);document.addEventListener('click',()=>setTimeout(sync,60),true);
   const close=()=>{const x=document.getElementById('secMasterMenu');if(x)x.remove();};
-  ACT['sec-master']=b=>{if(document.getElementById('secMasterMenu')){close();return;}const L=locks();if(L.length===1){L[0].click();return;}
+  /* egy kattintás: minden szakasz feloldása (kérdések nélkül; visszazáráskor jön az értesítő-ajánlat) – ha minden nyitva, mindent visszazár (Ervin, 2026-12-04) */
+  ACT['sec-master']=b=>{close();const d=S.draft;if(!d)return;const L=locks(),shut=L.filter(x=>!x.classList.contains('open'));
+    if(shut.length){let snap=false;shut.forEach(x=>{const a=x.dataset.action;
+        if(a==='svc-lock-open'){String(x.dataset.k||'').split(',').filter(Boolean).forEach(k=>{try{if(!crewPast(d)&&svcLockWho(d,k).length)snap=true;}catch(e){}svcEditMap(k)[d.id]=true;});}
+        else if(a==='crew-lock-open'){if(Object.keys(d.invites||{}).some(k=>{const iv=d.invites[k];return iv&&!iv.pre&&iv.st==='yes'&&iv.via!=='self';}))snap=true;(S.crewEdit=S.crewEdit||{})[d.id]=true;}
+        else if(a==='crew-past-open'){(S.crewPastEdit=S.crewPastEdit||{})[d.id]=true;}
+        else{try{x.click();}catch(e){}}});
+      if(snap){try{noticeSnapTake(d.id);}catch(e){}}render(true);toast('🔓 Minden feloldva'+(snap?' – visszazáráskor megmutatom az értesítő e-mailt':''));return;}
+    L.forEach(x=>{const a=x.dataset.action;if(a==='svc-lock-close')String(x.dataset.k||'').split(',').filter(Boolean).forEach(k=>{delete svcEditMap(k)[d.id];});else if(a==='crew-lock-close'){if(S.crewEdit)delete S.crewEdit[d.id];}else if(a==='crew-past-close'){if(S.crewPastEdit)delete S.crewPastEdit[d.id];}else{try{x.click();}catch(e){}}});
+    render(true);toast('🔒 Visszazárva');try{noticeMaybe(d.id);}catch(e){}};
+  ACT['sec-master-list']=b=>{if(document.getElementById('secMasterMenu')){close();return;}const L=locks();if(L.length===1){L[0].click();return;}
     const m=document.createElement('div');m.id='secMasterMenu';m.className='sec-menu';
     m.innerHTML=L.map((x,i)=>{const op=x.classList.contains('open');return `<button type="button" data-i="${i}">${op?'🔓':'🔒'} <b>${esc(NM(x))}</b> <span class="muted">– ${op?'visszazárás':'feloldás'}</span></button>`;}).join('');
     document.body.appendChild(m);const r=b.getBoundingClientRect();m.style.top=(r.bottom+6+scrollY)+'px';m.style.left=Math.max(8,Math.min(r.left+scrollX,innerWidth-m.offsetWidth-8))+'px';
     m.addEventListener('click',e=>{const t=e.target.closest('[data-i]');if(!t)return;e.stopPropagation();close();const x=locks()[+t.dataset.i];if(x)x.click();});};
   document.addEventListener('click',e=>{if(!e.target.closest('#secMasterMenu,.sec-master'))close();},true);window.addEventListener('scroll',close,{passive:true});})();
+/* videótábla: a kártyán a „ki végzi” címkére kattintva kis ablak – ugyanaz a kártya, mint régen fent (vágó, darabszám, törlés) – Ervin, 2026-12-04 */
+(function(){const close=()=>{const x=document.getElementById('bdWhoPop');if(x)x.remove();};
+  ACT['bd-who']=b=>{const was=document.getElementById('bdWhoPop');close();if(was&&was.dataset.vid===b.dataset.vid)return;const d=S.draft;if(!d||d.id!==b.dataset.pid)return;
+    const h=postCards(d,projLocked(),svcLockOf(d,'post'),{vid:b.dataset.vid});if(!h)return;const m=document.createElement('div');m.id='bdWhoPop';m.className='bd-who-pop';m.dataset.vid=b.dataset.vid;m.innerHTML=h;document.body.appendChild(m);try{cmbAuto();}catch(e){}
+    const r=b.getBoundingClientRect();m.style.top=(r.bottom+6+scrollY)+'px';m.style.left=Math.max(8,Math.min(r.left+scrollX,innerWidth-m.offsetWidth-8))+'px';};
+  document.addEventListener('click',e=>{if(!e.target.closest('#bdWhoPop,[data-action=bd-who],.cmb-list,.cmb-pop'))close();},true);
+  document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#bdWhoPop'))setTimeout(close,0);});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});})();
