@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "4226fa04e8",
+"at": "2026-12-04T10:54:18+01:00",
+"msg": "Feltöltő kártya: kész állapotban ugyanakkora, mint feltöltés közben"
+},
+{
 "id": "dd18f840ef",
 "at": "2026-12-04T10:53:51+01:00",
 "msg": "Feltöltés vége: nyitott ablaknál nincs külön felugró üzenet (a zöld kártya mutatja)"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "102aade23a",
 "at": "2026-12-04T08:05:33+01:00",
 "msg": "Lépés áthúzása: a Helyszíni munka → Utómunka mindig rákérdez a nyersanyagra, ha még nincs fent; ha semmi nem történik, az app megmondja"
-},
-{
-"id": "51d1169f74",
-"at": "2026-12-03T15:59:39+01:00",
-"msg": "Videótábla érintős húzás: iPhone-on újra húzható (nem állítjuk át a tábla overflow-ját, ami megszakította az érintést); a tábla mozgását visszatartjuk, a lapozás saját animációval"
 }
 ];
 const allowed = require('./_auth.js');
