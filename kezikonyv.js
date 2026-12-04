@@ -127,7 +127,7 @@ A **Projektek** fül tetején a **⚠️ Figyelmeztetések** mutatják, mihez ke
 Egy projekt állapotai sorban: **Tervezés → Helyszíni munka → Utómunka → Videók leadva → Jóváhagyásra vár → Kész**. A projekt oldalán:
 
 - **📋 Alapadatok:** ügyfél, helyszín, időpont. Többnapos rendezvénynél a napok egyenként, saját kezdéssel és végzéssel adhatók meg.
-- **🧾 Szolgáltatások:** bal oldalt az utómunka kártyákon, jobb oldalt a terepi feladatok. Minden megrendelt videó egy kártya, rajta a vágóval; az üres **Utómunka hozzáadása** kártyán kategóriát, videó- vagy fotótípust, végül a szakembert választva új kártyát veszel fel. A vágó kártyánként állítható (pl. Short 1 Kata, Short 2 Dávid), a nyersanyag átadásánál pedig az, aki átadja, a ✕-szel leveszed (a már elkezdett videó nem törölhető). Ugyanezek a kártyák jelennek meg az Utómunka táblán.
+- **🧾 Szolgáltatások:** a terepi feladatok. **🎬 Utómunka:** felül a leadási határidő és az utómunka kártyái, alatta a videók táblája. Minden megrendelt videó egy kártya, rajta a vágóval; az üres **Utómunka hozzáadása** kártyán kategóriát, típust és nevet, végül a szakembert választva új kártyát veszel fel. A vágó kártyánként állítható (pl. Short 1 Kata, Short 2 Dávid), a nyersanyag átadásánál pedig az, aki átadja, a ✕-szel leveszed (a már elkezdett videó nem törölhető). A szakaszok zárolását a projekt neve melletti 🔒 lakat kezeli: kattintásra kiválaszthatod, melyik szakaszt oldod fel vagy zárod vissza.
 - **👥 Stáb és eszközök:** ki milyen szerepben dolgozik, és milyen eszköz van nála.
 - **Stáb-instrukciók:** közös jegyzet a helyszíni csapatnak, e-mail-értesítéssel és hozzászólással.
 - **🎞️ Videók:** a megrendelt videók, videónként vágóval és állapottal.
