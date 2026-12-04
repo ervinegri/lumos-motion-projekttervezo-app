@@ -432,7 +432,7 @@ const BD_PRE=['vagasra','vagas','ellen','modositas'];
 /* jóváhagyás nélküli átadás beállítása (ni: belső, nc: ügyfél-jóváhagyás nélkül; to: címzett, sn: akinek a nevében megy) */
 const vfOf=p=>{let o=p&&p.vidFlow;if(typeof o==='string'){try{o=JSON.parse(o||'{}');}catch(e){o={};}}o=o||{};return {ni:o.ni===true,nc:o.nc===true,to:String(o.to||''),sn:String(o.sn||''),rv:String(o.rv||'').split(',').map(x=>x.trim()).filter((x,i,l)=>/^(david|ervin)$/.test(x)&&l.indexOf(x)===i).join(',')};};
 /* a tábla kártyájáról törlés (Ervin, 2026-12-04): csak a még el nem kezdett, utolsó darab (különben átszámozódnának a többiek), a projekt oldalán, feloldott utómunkánál */
-function bdDelBtn(c,isNew){try{const d=S.draft,v=c.v;if(ro()||!d||d.id!==c.p.id||(!isNew&&!(S.bdDel||{})[d.id])||projLocked()||v.st!=='vagasra'||(!isNew&&vidStarted(v))||!(isAdmin()||(S.me&&S.me.role==='editor')))return '';
+function bdDelBtn(c,isNew){try{const d=S.draft,v=c.v;if(ro()||!d||d.id!==c.p.id||(!isNew&&!(S.bdDel||{})[d.id])||projLocked()||v.st!=='vagasra'||(!isNew&&(vidStarted(v)||v.link||(v.cm||[]).length||(v.vers||[]).length||v.fb||v.rvAt||v.okAt))||!(isAdmin()||(S.me&&S.me.role==='editor')))return '';
   if(v.k==='foto')return `<button type="button" class="bd-del" data-action="bd-del" data-k="foto" data-nm="${esc(v.name||'Fotó utómunkája')}" aria-label="Törlés" data-tip="Kártya törlése">×</button>`;
   const idx=Number(String(v.id).split('-').pop())||1;if(!pcItem(v.k)||idx!==pcCount(d,v.k))return '';
   return `<button type="button" class="bd-del" data-action="bd-del" data-k="${esc(v.k)}" data-nm="${esc(v.name||'')}" aria-label="Törlés" data-tip="Kártya törlése">×</button>`;}catch(e){return '';}}
@@ -463,7 +463,7 @@ function rawWait(p,v){const r=pr(p);if(!r||editOnly(p))return '';if(r.start>toda
 const VK_FE=[['int_sarok','Interjúsarok videó'],['interju','Kiállítói videó (imázsfilm)'],['int_resztvevo','Interjú'],['aftermovie','Aftermovie'],['short60','Short videó (40–60 mp)'],['short30','Short videó (30–40 mp)'],['short15','Short videó (15–20 mp)'],['er_post_n','Előadás utómunkája'],['er_summary','Összefoglaló videó az előadásokból'],['er_clips','Kivágás az előadásból (short)']];
 function vidPreview(saved,d){const cur=Array.isArray(saved.videos)?saved.videos:[],byId={};cur.forEach(x=>{byId[x.id]=x;});const want=[],fl=v=>v===true||v===1||/^(1|true|igen)$/i.test(String(v==null?'':v).trim());
   VK_FE.forEach(([k,lbl])=>{const n=Math.max(0,Math.min(40,Math.floor(Number(d[k])||0)));for(let i=1;i<=n;i++){const id=k+'-'+i,x=byId[id]||{id,k,editor:'',st:'vagasra',at:'',_new:1};const y=Object.assign({},x);if(!y.cn)y.name=lbl+(n>1?' '+i:'');want.push(y);}});
-  if(fl(d.x_foto)||Number(d.x_foto_n)>0)want.push(byId['foto-1']||{id:'foto-1',k:'foto',name:'Fotók',editor:'',st:'vagasra',at:'',_new:1});
+  if((fl(d.x_foto)||Number(d.x_foto_n)>0)&&!(String(d.foto_db==null?'':d.foto_db).trim()!==''&&Number(d.foto_db)===0))want.push(byId['foto-1']||{id:'foto-1',k:'foto',name:'Fotók',editor:'',st:'vagasra',at:'',_new:1});
   const ids={};want.forEach(x=>{ids[x.id]=1;});cur.forEach(x=>{if(!ids[x.id]&&(x.st!=='vagasra'||x.link||(x.cm||[]).length||(x.vers||[]).length||x.fb||x.rvAt||x.okAt))want.push(x);});
   const cut=[...new Set((d.crew||[]).filter(a=>a.role==='Vágó').map(a=>a.crewId))];if(cut.length===1)want.forEach(x=>{if(x._new&&!x.editor&&x.k!=='foto')x.editor=cut[0];});
   return want;}

@@ -31,7 +31,7 @@ function videosEnsure_(p, cutters) {
   const want = [];
   VIDEO_KINDS_.forEach(kn => { const n = Math.max(0, Math.min(40, Math.floor(Number(p[kn[0]]) || 0)));
     for (let i = 1; i <= n; i++) { const id = kn[0] + '-' + i, x = byId[id] || { id: id, k: kn[0], editor: '', st: 'vagasra', at: '' }; if (!x.cn) x.name = kn[1] + (n > 1 ? ' ' + i : ''); /* átnevezett videó neve megmarad */ want.push(x); } });
-  if (flagOn_(p.x_foto) || Number(p.x_foto_n) > 0) want.push(byId['foto-1'] || { id: 'foto-1', k: 'foto', name: 'Fotók', editor: '', st: 'vagasra', at: '' });   // a fotógaléria is leadandó / jóváhagyandó elem
+  if ((flagOn_(p.x_foto) || Number(p.x_foto_n) > 0) && !(String(p.foto_db == null ? '' : p.foto_db).trim() !== '' && Number(p.foto_db) === 0)) want.push(byId['foto-1'] || { id: 'foto-1', k: 'foto', name: 'Fotók', editor: '', st: 'vagasra', at: '' });   // a fotógaléria is leadandó / jóváhagyandó elem
   const ids = {}; want.forEach(x => { ids[x.id] = 1; });
   cur.forEach(x => { if (!ids[x.id] && (x.st !== 'vagasra' || x.link || (x.cm || []).length || (x.vers || []).length || x.fb || x.rvAt || x.okAt)) want.push(x); });   // a ténylegesen megkezdett munka megmarad; önmagában a kijelölt vágó nem tart fenn megszűnt feladatot
   const one = cutters && cutters.length === 1 ? cutters[0] : '';
@@ -77,7 +77,7 @@ function videosBackfill_() {
         const q = readRow_('projects', sh, r), l = parseVideos_(q.videos);
         const ids = new Set(videosEnsure_(q, []).map(x => x.id));
         const kept = l.filter(x => ids.has(x.id));
-        if ((flagOn_(q.x_foto) || Number(q.x_foto_n) > 0) && !kept.some(x => x.k === 'foto'))
+        if ((flagOn_(q.x_foto) || Number(q.x_foto_n) > 0) && !(String(q.foto_db == null ? '' : q.foto_db).trim() !== '' && Number(q.foto_db) === 0) && !kept.some(x => x.k === 'foto'))
           kept.push({ id: 'foto-1', k: 'foto', name: 'Fotók', editor: '', st: 'vagasra', at: '' });
         if (JSON.stringify(kept) === JSON.stringify(l)) return;
         q.videos = JSON.stringify(kept);
