@@ -164,6 +164,8 @@ function videoComment_(u, a) {
     /* ugyanaz a hozzászólás kétszer (duplán kattintott küldés, visszatöltött szöveg újraküldése): 15 percen belül nem kerül be újra, e-mail sem megy */
     const last = (v.cm || []).slice().reverse().find(c => c && c.by === u.name && c.k !== 'note');
     if (last && String(last.t || '').trim() === t && Date.parse(now_().replace(' ', 'T')) - Date.parse(String(last.at || '').replace(' ', 'T')) < 15 * 60000) { dup = true; return; }
+    /* ugyanarra a hozzászólásra ugyanaz a válasz (pl. a megőrzött piszkozat újra elküldve – 2026-12-04, Nóri) időkorlát nélkül sem kerül be kétszer */
+    if (isRep && (v.cm || []).some(c => c && c.by === u.name && String(c.t || '').trim() === t)) { dup = true; return; }
     v.cm = (v.cm || []).concat([{ by: u.name, at: now_(), t: t, ts: ts }]).slice(-100);
     p.videos = JSON.stringify(vids); p.updatedAt = now_(); p.updatedBy = u.name; p.mutationId = Utilities.getUuid(); putRow_('projects', sh, p, row); dataBump_(); dbFlush_(); });
   if (dup) return { project: projectView_(fullProject_(p), u), dup: true };
