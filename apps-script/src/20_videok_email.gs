@@ -167,14 +167,19 @@ function videoComment_(u, a) {
     v.cm = (v.cm || []).concat([{ by: u.name, at: now_(), t: t, ts: ts }]).slice(-100);
     p.videos = JSON.stringify(vids); p.updatedAt = now_(); p.updatedBy = u.name; p.mutationId = Utilities.getUuid(); putRow_('projects', sh, p, row); dataBump_(); dbFlush_(); });
   if (dup) return { project: projectView_(fullProject_(p), u), dup: true };
+  let sentTo = '';
   try { const c = v.editor ? readAll_('crew').find(x => x.id === v.editor) : null, own = c && u.crewId && c.id === u.crewId;
     const to = own ? String(v.rvTo || '').trim() : c ? String(c.email || '').trim() : '';
     if (to && to.toLowerCase() !== String(u.email || '').toLowerCase()) { const url = appUrl_() + '#p=' + pid + '&v=' + encodeURIComponent(vid), tl = ts !== '' ? ' [' + Math.floor(ts / 60) + ':' + ('0' + ts % 60).slice(-2) + ']' : '';
       gmailSend_(to, (appr ? '✅ Jóváhagyva: ' : 'Hozzászólás: ') + vShort_(v.name) + ' · ' + p.name, nick_(u.name, u.email) + (appr ? ' jóváhagyta' : ' hozzászólt') + (vShort_(v.name) !== v.name ? ': ' + v.name : '') + '\n\n' + tl.trim() + (tl ? ' ' : '') + pinStrip_(t) + '\n\n' + url,
-        Object.assign(mailOptsFor_(u, '<p><b>' + escapeHtml_(nick_(u.name, u.email)) + '</b>' + (appr ? ' jóváhagyta' : ' hozzászólt') + (vShort_(v.name) !== v.name ? ': <b>' + escapeHtml_(v.name) + '</b>' : '') + '</p><p style="padding:10px 12px;background:#f3f6fb;border-left:4px solid #2f6fdf">' + (tl ? '<b>' + escapeHtml_(tl.trim()) + '</b> ' : '') + mdMail_(pinStrip_(t)) + '</p><p><a href="' + escapeHtml_(url) + '">A videó megnyitása</a></p>'), { __nk: 'vidCm' })); } } catch (e) { Logger.log('Hozzászólás e-mail hiba: ' + e); }
+        Object.assign(mailOptsFor_(u, '<p><b>' + escapeHtml_(nick_(u.name, u.email)) + '</b>' + (appr ? ' jóváhagyta' : ' hozzászólt') + (vShort_(v.name) !== v.name ? ': <b>' + escapeHtml_(v.name) + '</b>' : '') + '</p><p style="padding:10px 12px;background:#f3f6fb;border-left:4px solid #2f6fdf">' + (tl ? '<b>' + escapeHtml_(tl.trim()) + '</b> ' : '') + mdMail_(pinStrip_(t)) + '</p><p><a href="' + escapeHtml_(url) + '">A videó megnyitása</a></p>'), { __nk: 'vidCm' }));
+      sentTo = cmRcptNames_(to); } } catch (e) { Logger.log('Hozzászólás e-mail hiba: ' + e); }
   logEvent_(u, 'Videó hozzászólás', p.name, v.name);
-  return { project: projectView_(fullProject_(p), u) };
+  return { project: projectView_(fullProject_(p), u), sentTo: sentTo };   // a küldő látja, kinek ment ki (Ervin, 2026-12-04)
 }
+/* a hozzászólás címzettjeinek neve (a stáblistából; ha ott nincs, az e-mail-cím) – a küldő saját választása / a projekt vágója */
+function cmRcptNames_(to) { let cr = []; try { cr = readAll_('crew'); } catch (e) {}
+  return String(to || '').split(/\s*[,;]\s*/).filter(Boolean).map(em => { const c = cr.find(x => String(x.email || '').toLowerCase().split(/[,;\s]+/).indexOf(em.toLowerCase()) >= 0); return c && String(c.name || '').trim() || em; }).join(', '); }
 /** Hozzászólás törlése: mindenki csak a sajátját. a: {projectId, id, idx, at} – az at a véletlen rossz törlés ellen. */
 function videoCommentDel_(u, a) {
   a = a || {};
