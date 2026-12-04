@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d735a2cf2d",
+"at": "2026-12-04T15:12:19+01:00",
+"msg": "Jelszó: a Generálás gomb a mezőn belül, jobb oldalt (nem tolja el a többit)"
+},
+{
 "id": "471bf73680",
 "at": "2026-12-04T15:10:51+01:00",
 "msg": "Zárolt jelszó: feloldás után nyitott lakat marad, vele visszazárható (a mostani jelszó visszaáll)"
@@ -127,14 +132,9 @@ const ITEMS = [
 "msg": "Projekt-mappa beállításai: betöltés pCloud-hívás nélkül (csak a tárolt állapot), időmérés, lassú válasznál Újra gomb"
 },
 {
-"id": "7d372c0b84",
-"at": "2026-12-04T14:20:12+01:00",
-"msg": "Utómunka hozzáadása: a típus és a név egy mezőben (előre kitöltött, átírható név; „más típus” visszalépés)"
-},
-{
-"id": "40c77d8f1b",
-"at": "2026-12-04T14:15:29+01:00",
-"msg": "Utómunka: név megadása létrehozáskor; a ceruza ikon kikerült a kártyákról"
+"id": "ae5e0f7cfd",
+"at": "2026-12-04T13:20:23Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
