@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "db35697b76",
+"at": "2026-12-04T14:26:42+01:00",
+"msg": "Projekt-mappa beállításai: betöltés pCloud-hívás nélkül (csak a tárolt állapot), időmérés, lassú válasznál Újra gomb"
+},
+{
 "id": "7d372c0b84",
 "at": "2026-12-04T14:20:12+01:00",
 "msg": "Utómunka hozzáadása: a típus és a név egy mezőben (előre kitöltött, átírható név; „más típus” visszalépés)"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "Nyersanyag feltöltve: ha a küldő maga az egyetlen vágó (pl. a termelési vezető), nincs levél – csak rögzítjük, és indul az utómunka"
 },
 {
-"id": "bb126e5cc5",
-"at": "2026-12-04T11:10:30+01:00",
-"msg": "Végleges jóváhagyás után a videó korábbi verziói törlődnek a pCloudról (kukába, visszaállítható) – háttérfeladatként"
-},
-{
-"id": "8c2f47f6a6",
-"at": "2026-12-04T10:08:30Z",
+"id": "e41f051495",
+"at": "2026-12-04T10:10:46Z",
 "msg": "Változásnapló frissítése"
 }
 ];
