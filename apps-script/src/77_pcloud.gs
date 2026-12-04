@@ -364,7 +364,10 @@ function pcloudProjLink_(u, a) {
   pcLinkMgr_(u); const pid = str_(a && a.projectId, 64), p = readAll_('projects').find(x => x.id === pid); if (!p) throw new Error('A projekt nem található.');
   const tk = pcTok_(); if (!tk) throw new Error('A pCloud nincs összekapcsolva (Beállítások → pCloud).');
   const path = pcProjDir_(p), cur = pcLinkGet_(pid); let exists = false, fid = 0;
-  try { fid = Number((pcApi_('listfolder', { path: path, nofiles: 1 }).metadata || {}).folderid) || 0; exists = !!fid; } catch (e) { }
+  /* gyors út: a már ismert mappa-azonosító (a link mentésekor / feltöltéskor tárolt) – nincs pCloud-hívás, az ablak azonnal megnyílik (Ervin, 2026-12-04) */
+  try { fid = Number(cur && cur.fid) || Number(CacheService.getScriptCache().get('pc_dir_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, path, Utilities.Charset.UTF_8)))) || 0; } catch (e) { fid = 0; }
+  if (fid) exists = true;
+  else try { fid = Number((pcApi_('listfolder', { path: path, nofiles: 1 }).metadata || {}).folderid) || 0; exists = !!fid; } catch (e) { }
   return { path: path, exists: exists, web: fid ? pcWebDir_(tk.host, fid) : '', link: cur && cur.link || '', hasPass: !!(cur && cur.pass), noDl: !!(cur && cur.nodl), expire: cur && cur.exp || '', maxdl: cur && cur.maxdl || 0, at: cur && cur.at || '', by: cur && cur.by || '', sentAt: cur && cur.sentAt || '', sentTo: cur && cur.sentTo || '' };
 }
 /** A projekt-mappa linkjének elküldése (előnézet után, a küldő saját címéről, mint az ügyfél-leveleknél) – a: {projectId, to, subject, text} (Ervin, 2026-12-04) */
@@ -399,7 +402,7 @@ function pcloudProjLinkSet_(u, a) {
   if (cur && cur.linkid && a.clearPass) { try { pcApi_('deletepublink', { linkid: cur.linkid }); } catch (e) { } cur = null; }   // jelszó eltávolítása: csak új linkkel lehet (a pCloud nem tudja levenni)
   if (!cur || !cur.linkid) {
     const fid = pcFolder_(pcProjDir_(p)), prm = { folderid: fid }; if (pass) prm.linkpassword = pass; if (expTs) prm.expire = expTs; if (maxdl) prm.maxdownloads = maxdl;
-    const r = pcApi_('getfolderpublink', prm); cur = { linkid: r.linkid, code: r.code, link: pcPubUrl_(tk.host, r.code), pass: !!pass, exp: exp, maxdl: maxdl };
+    const r = pcApi_('getfolderpublink', prm); cur = { linkid: r.linkid, code: r.code, link: pcPubUrl_(tk.host, r.code), pass: !!pass, exp: exp, maxdl: maxdl, fid: fid };
   } else {
     const prm = { linkid: cur.linkid }; let any = false;
     if (pass) { prm.linkpassword = pass; any = true; cur.pass = true; }
