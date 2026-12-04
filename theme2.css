@@ -5129,3 +5129,5 @@ html body .eq-own-tag{display:inline-block;margin-left:4px;padding:1px 7px;borde
 html body .eq-own-tag.own{background:#e8f1fd;color:#2457a6}html body .eq-own-tag.rent{background:#fdf0d6;color:#8a5a00}
 html body .eqrow.rent .eq-rent-sub{color:#8a6d1f}
 html.dark body .eqrow.rent{background:#2d2a20!important}
+/* a projekt videótáblájának oszlopai legalább két kártya magasak (Ervin, 2026-12-04) */
+html body .proj-board .bl-cell{min-height:196px!important}
