@@ -4985,3 +4985,4 @@ html body .bd-card .bd-t>.bd-pr.pr-0{position:absolute!important;top:6px;right:6
 /* feltöltő kártya: nagyobb apró betűk (méret, sebesség, hátralévő idő, bezárás) – Ervin, 2026-12-04 */
 html body .pcup-run .pcup-nm small,html body .pcup-run .pcup-meta,html body .pcup-run .pcup-meta span{font-size:13.5px!important}
 html body .pcup-run .pcup-keep{font-size:13px!important}
+html body .pcup-run .pcup-nm b,html body .pcup-ok .pcup-nm b,html body .pcup-ok b{font-size:16px!important;line-height:1.3}
