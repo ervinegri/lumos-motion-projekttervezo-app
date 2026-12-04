@@ -289,20 +289,22 @@ function pcloudUpDone_(u, a) {
   let f = null;
   if (x.sd) {   // közvetlen feltöltés az átmeneti mappába: a fájlt a fő kapcsolattal az azonosítója (vagy a neve) alapján keressük meg
     const fid0 = Number(a && a.fileid) || 0;
-    (pcApi_('listfolder', { folderid: x.sd, timeformat: 'timestamp' }).metadata.contents || []).forEach(c => { if (!c.isfolder && (Number(c.fileid) === fid0 || String(c.name) === x.tmp) && Number(c.size) === Number(x.size)) f = c; });
+    /* gyors út: a böngésző a feltöltés válaszából tudja a fájl azonosítóját – egyetlen lekérdezés (stat) a teljes mappalista helyett */
+    if (fid0) { try { const m = pcApi_('stat', { fileid: fid0 }).metadata || {}; if (Number(m.parentfolderid) === Number(x.sd) && Number(m.size) === Number(x.size)) f = m; } catch (e) { } }
+    if (!f) (pcApi_('listfolder', { folderid: x.sd, timeformat: 'timestamp' }).metadata.contents || []).forEach(c => { if (!c.isfolder && (Number(c.fileid) === fid0 || String(c.name) === x.tmp) && Number(c.size) === Number(x.size)) f = c; });
   } else f = pcFindUp_(x);
   if (!f) throw new Error('PC_NOT_YET: a feltöltött fájl még nem látszik a pCloudon.');
   const acc = pcVidAccess_(u, x.pid, x.vid), ext = (String(x.name).match(/\.([a-z0-9]+)$/i) || [, 'mp4'])[1].toLowerCase();
-  if (x.path) x.fid = pcFolder_(x.path);   // a célmappa újraellenőrzése a lezáráskor (ha közben törölték, újra létrejön)
-  const target = pcNextName_(x.fid, pcSlug_(acc.v.name), ext, f.fileid);
-  let meta = f;
-  if (String(f.name) !== target || Number(f.parentfolderid) !== Number(x.fid)) meta = pcApi_('renamefile', { fileid: f.fileid, tofolderid: x.fid, toname: target }).metadata || f;
+  /* a célmappát a feltöltés indulásakor ellenőriztük – csak akkor keressük újra, ha közben eltűnt (a lezárás így gyorsabb) */
+  let target, meta = f;
+  const mv = () => { target = pcNextName_(x.fid, pcSlug_(acc.v.name), ext, f.fileid); if (String(f.name) !== target || Number(f.parentfolderid) !== Number(x.fid)) meta = pcApi_('renamefile', { fileid: f.fileid, tofolderid: x.fid, toname: target }).metadata || f; };
+  try { mv(); } catch (e) { if (!x.path || !/2005|2002|folder|mappa/i.test(String(e))) throw e; x.fid = pcFolder_(x.path); mv(); }
   const pub = pcApi_('getfilepublink', { fileid: f.fileid });
   if (x.lid) { try { pcApi_('deleteuploadlink', { uploadlinkid: x.lid }); } catch (e) { } }
   const res = { link: pcPubUrl_(tk.host, pub.code), name: String(meta.name || target), size: x.size, fileid: Number(f.fileid) || 0, dir: String(x.path || ''), web: pcWebDir_(tk.host, x.fid) };
   /* nem felejtjük el azonnal: az eredményt a rekordban tartjuk (a takarítás a szokásos idő után törli), így egy ismételt lezárás is a linket kapja */
   withLock_(() => { const m = pcUps_(); if (m[up]) { m[up] = { done: res, by: x.by, t: Date.now() }; pcUpsSave_(m); } });
-  try { pcQuotaCheck_(); } catch (e) { }   // tárhely-figyelés minden feltöltés után
+  try { const C = CacheService.getScriptCache(); if (!C.get('pc_quota_chk')) { C.put('pc_quota_chk', '1', 1800); pcQuotaCheck_(); } } catch (e) { }   // tárhely-figyelés: félóránként legfeljebb egyszer (a lezárást nem lassítja minden alkalommal)
   logEvent_(u, 'pCloud-feltöltés', String(acc.p.name || ''), String(acc.v.name || '') + ' → ' + target + ' (' + (Math.round(x.size / 1048576 * 10) / 10).toLocaleString('hu-HU') + ' MB)');
   return res;
 }
