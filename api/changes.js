@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b8614061b0",
+"at": "2026-12-04T20:34:02+01:00",
+"msg": "Videótábla: a még nem mentett (új) kártya mindig törölhető; letisztult ×"
+},
+{
 "id": "d5bd3277eb",
 "at": "2026-12-04T20:33:15+01:00",
 "msg": "Ügyfél módosítást kér (táblán áthúzva): formázó eszköztár"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Utómunka → Jóváhagyva: megerősítés (az ügyfél nem kap levelet)"
 },
 {
-"id": "59d3f090bf",
-"at": "2026-12-04T16:15:36+01:00",
-"msg": "Videótábla: a vezető az Utómunka alattból közvetlenül a Jóváhagyva oszlopba húzhatja (megerősítéssel)"
-},
-{
-"id": "5619730ae3",
-"at": "2026-12-04T14:25:20Z",
+"id": "225503fbe7",
+"at": "2026-12-04T15:15:46Z",
 "msg": "Változásnapló frissítése"
 }
 ];
