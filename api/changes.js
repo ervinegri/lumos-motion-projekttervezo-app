@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "8b67fe1107",
+"at": "2026-12-04T16:49:49+01:00",
+"msg": "Állapotlap: a projekt-mappa link utolsó kiküldései (címek nélkül)"
+},
+{
 "id": "48ac5ebcdf",
 "at": "2026-12-04T16:46:47+01:00",
 "msg": "Projekt-mappa link: látszik, mikor és kinek ment ki; ugyanaz a levél 10 percen belül nem megy ki kétszer"
@@ -142,14 +147,9 @@ const ITEMS = [
 "msg": "Megosztás megszüntetése: azonnal bezár, a pCloud-törlés a háttérben (hibánál jelzés)"
 },
 {
-"id": "389759de7d",
-"at": "2026-12-04T15:07:28+01:00",
-"msg": "Zárolt jelszó: sárga (krém) háttér, nincs kék fókuszkeret, nem kap fókuszt"
-},
-{
-"id": "bcf55ad880",
-"at": "2026-12-04T15:06:44+01:00",
-"msg": "Megosztás megszüntetése: a megerősítés a beállítások fölött nyílik, Mégse oda vezet vissza"
+"id": "4b25ce33c0",
+"at": "2026-12-04T14:07:45Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
