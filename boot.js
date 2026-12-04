@@ -203,3 +203,18 @@ document.addEventListener('dragstart',e=>{const t=e.target;if(t&&t.closest&&t.cl
   if(!t&&S.loaded){const tb=(TABS()||[]).find(x=>x.id===S.tab);if(tb)t=String(tb.label||'').replace(/<[^>]*>/g,'').trim();}}catch(e){}
   const nt=t?t+' · '+base:base+' Projekttervező';if(nt!==last){last=nt;document.title=nt;}};
   setInterval(tick,800);document.addEventListener('click',()=>setTimeout(tick,50),true);})();
+/* Szakasz-lakatok (Ervin, 2026-12-04): a szakaszokban nem látszanak; helyettük egy lakat a projekt címe mellett. Kattintásra lista: melyik szakasz zárt / nyitott, onnan oldható fel vagy zárható vissza. */
+(function(){const NM=b=>{const d=b.closest('details');const h=d&&d.querySelector(':scope>summary h3');let t=h?h.cloneNode(true):null;if(t){t.querySelectorAll('.aside,button,.vf-mini').forEach(x=>x.remove());t=t.textContent.replace(/\s+/g,' ').trim();}return t||'Szakasz';};
+  const locks=()=>[...document.querySelectorAll('main .sec-lock')];
+  const sync=()=>{const h=document.querySelector('.dhead .dtitle h2');if(!h)return;const L=locks();let m=h.querySelector('.sec-master');
+    if(!L.length){if(m)m.remove();return;}const shut=L.some(b=>!b.classList.contains('open'));
+    if(!m){m=document.createElement('button');m.type='button';m.className='lock-badge sec-master';m.dataset.action='sec-master';const pl=h.querySelector('.proj-lock');(pl||h.querySelector('.pname')).after(m);}
+    const key=(shut?'1':'0')+L.length;if(m.dataset.k!==key){m.dataset.k=key;m.classList.toggle('open',!shut);m.innerHTML=shut?LOCK_SVG:UNLOCK_SVG;m.setAttribute('data-tip',shut?'Zárolt szakaszok – kattints a feloldáshoz':'Feloldott szakaszok – kattints a visszazáráshoz');m.setAttribute('aria-label',m.getAttribute('data-tip'));}};
+  setInterval(sync,700);document.addEventListener('click',()=>setTimeout(sync,60),true);
+  const close=()=>{const x=document.getElementById('secMasterMenu');if(x)x.remove();};
+  ACT['sec-master']=b=>{if(document.getElementById('secMasterMenu')){close();return;}const L=locks();if(L.length===1){L[0].click();return;}
+    const m=document.createElement('div');m.id='secMasterMenu';m.className='sec-menu';
+    m.innerHTML=L.map((x,i)=>{const op=x.classList.contains('open');return `<button type="button" data-i="${i}">${op?'🔓':'🔒'} <b>${esc(NM(x))}</b> <span class="muted">– ${op?'visszazárás':'feloldás'}</span></button>`;}).join('');
+    document.body.appendChild(m);const r=b.getBoundingClientRect();m.style.top=(r.bottom+6+scrollY)+'px';m.style.left=Math.max(8,Math.min(r.left+scrollX,innerWidth-m.offsetWidth-8))+'px';
+    m.addEventListener('click',e=>{const t=e.target.closest('[data-i]');if(!t)return;e.stopPropagation();close();const x=locks()[+t.dataset.i];if(x)x.click();});};
+  document.addEventListener('click',e=>{if(!e.target.closest('#secMasterMenu,.sec-master'))close();},true);window.addEventListener('scroll',close,{passive:true});})();

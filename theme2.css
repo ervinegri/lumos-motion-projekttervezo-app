@@ -5063,3 +5063,9 @@ html body .pcl-pwin::placeholder{font:400 14px/1.2 Inter,system-ui,-apple-system
 html body #mform.pcl-form .mfoot [data-action=pcl-remove]{color:#c62828!important;border-color:#e57373!important;background:#fff5f5!important;font-weight:600}
 html body #mform.pcl-form .mfoot [data-action=pcl-remove]:hover{background:#ffebee!important;border-color:#c62828!important}
 html body .ptbar .ptbar-lk{display:inline-flex;align-items:center;margin:0 6px 0 -2px}html body .ptbar .ptbar-lk:empty{display:none}html body .ptbar .ptbar-lk .lock-badge{position:static!important;transform:scale(.85)}
+/* a szakaszok saját lakatjai rejtve – a projekt címe melletti lakat kezeli őket (Ervin, 2026-12-04) */
+html body main .sec-lock{display:none!important}
+html body .dtitle h2 .sec-master{margin-left:6px;vertical-align:middle}
+html body .sec-menu{position:absolute;z-index:200;background:#fff;border:1px solid #e3e8ee;border-radius:12px;box-shadow:0 12px 32px rgba(16,25,35,.16);padding:6px;display:flex;flex-direction:column;min-width:260px}
+html body .sec-menu>button{border:0;background:none;text-align:left;padding:9px 12px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer;color:#1d2a36}
+html body .sec-menu>button:hover{background:#f2f5f8}

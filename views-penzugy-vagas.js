@@ -728,6 +728,8 @@ function topicCards(p,{camRow,dlRow,D}){
   const teL=TECH.map(t=>flag(t.k,t.label,t.role)).concat(REC_LIVE.map(c=>flag(c.k,c.label,c.role)));
   const due=needsDelivery(p)&&!editOnly(p)?(()=>{const r=pr(p),dd=dueDate(p),own=validISO(p.dueAt);return `<div class="due-row"><label for="f-dueAt">📅 Leadási határidő</label><input class="inp" id="f-dueAt" data-field="dueAt" type="date" value="${esc(dd||'')}"${r?` min="${esc(r.end)}"`:''}${ro()?' disabled':''}><span class="hint">${own?'egyedi határidő':noDefDue(p)?'nincs megadva – add meg a vágási határidőt':'alapértelmezett: a rendezvény utáni nap'}</span></div>`;})():'';
   const lkF=pastField(p)?Object.assign(svcLockOf(p,'field'),{on:false}):svcLockOf(p,'field'),lkP=svcLockOf(p,'post');
+  /* az utómunka-kártyák és a leadási határidő az Utómunka szakaszba költöztek (Ervin, 2026-12-04 – redundancia); itt csak a terepi feladatok */
+  if(projById(p.id)&&!ro()){if(editOnly(p))return '';return `${svcLockBoth(p,[['field',lkF]])}<div class="tc-cols tc-one"><section><h4 class="sub-h">📍 Terepi feladatok</h4><div class="tcards${lkF.on?' svc-locked':''}"${lkF.on?' inert':''}>${card('t_rec','🎙️ Előadásrögzítés',recL)}${card('t_krea','🎥 Kreatív videózás',krL)}${card('t_int','🎤 Interjúk / imázsfilmek videózása',intL)}${card('t_foto','📷 Fotózás',foL)}${card('t_tech','💡 Vizuál-, hang- és fénytechnika',teL)}</div></section></div>`;}
   return `${svcLockBoth(p,editOnly(p)?[['post',lkP]]:[['field',lkF],['post',lkP]])}${due}<div class="tc-cols${editOnly(p)?' tc-one':''}"><section><h4 class="sub-h">🎬 Utómunka</h4>${postCards(p,!!D(),lkP)}</section>
     ${editOnly(p)?'':`<section><h4 class="sub-h">📍 Terepi feladatok</h4><div class="tcards${lkF.on?' svc-locked':''}"${lkF.on?' inert':''}>${card('t_rec','🎙️ Előadásrögzítés',recL)}${card('t_krea','🎥 Kreatív videózás',krL)}${card('t_int','🎤 Interjúk / imázsfilmek videózása',intL)}${card('t_foto','📷 Fotózás',foL)}${card('t_tech','💡 Vizuál-, hang- és fénytechnika',teL)}</div></section>`}</div>`;   // az utómunka kártyákon (Ervin, 2026-12-02): ugyanazok a kártyák, mint az Utómunka táblán
 }
@@ -905,8 +907,11 @@ function viewProject(p){
 }
 
 /* Projekt oldalán a videótábla (kanban) – ugyanaz, mint a naptárból nyíló „Videók” ablakban */
-function projBoardPanel(p){if(ro()||!projById(p.id)||!((Array.isArray(p.videos)&&p.videos.length)||(S.dirty&&vidPreview(projById(p.id),p).length))||typeof laneModalBody!=='function')return '';
-  return `<details class="panel fold proj-board" data-fold="board"${FOLD.board===true?' open':''}><summary><h3>🎬 Utómunka${typeof vfBar==='function'?vfBar(projById(p.id)):''}</h3></summary>${typeof pnBox==='function'?pnBox(p.id):''}<div class="bd-proj" data-pid="${esc(p.id)}">${laneModalBody(p.id)}</div></details>`;}
+function projBoardPanel(p){if(ro()||!projById(p.id)||typeof laneModalBody!=='function')return '';
+  const hasV=(Array.isArray(p.videos)&&p.videos.length)||(S.dirty&&vidPreview(projById(p.id),p).length),lkP=svcLockOf(p,'post'),dis=projLocked();
+  const r=pr(p),dd=dueDate(p),own=validISO(p.dueAt),due=needsDelivery(p)?`<div class="due-row"><label for="f-dueAt">📅 Leadási határidő</label><input class="inp" id="f-dueAt" data-field="dueAt" type="date" value="${esc(dd||'')}"${r?` min="${esc(r.end)}"`:''}${dis?' disabled':''}><span class="hint">${own?'egyedi határidő':noDefDue(p)?'nincs megadva – add meg a vágási határidőt':'alapértelmezett: a rendezvény utáni nap'}</span></div>`:'';
+  /* egy helyen: a megrendelt utómunka (kártyák: típus, név, ki végzi, + hozzáadás) és alatta a videók táblája (Ervin, 2026-12-04) */
+  return `<details class="panel fold proj-board" data-fold="board"${FOLD.board===true||!hasV?' open':''}><summary><h3>🎬 Utómunka${typeof vfBar==='function'&&hasV?vfBar(projById(p.id)):''}</h3></summary>${svcLockBoth(p,[['post',lkP]])}${due}<div class="pb-cards">${postCards(p,dis,lkP)}</div>${hasV&&typeof pnBox==='function'?pnBox(p.id):''}${hasV?`<div class="bd-proj" data-pid="${esc(p.id)}">${laneModalBody(p.id)}</div>`:''}</details>`;}
 
 /* Utómunka-prioritás (Ervin, 2026-11-28): 1 = legsürgősebb, 2, 3; üres = nincs megadva. A kártyán színes jelvény; a vezető rákattintva állítja (1 → 2 → 3 → nincs). */
 const PR_RANK=v=>[1,2,3].includes(+v.pr)?+v.pr:9;
