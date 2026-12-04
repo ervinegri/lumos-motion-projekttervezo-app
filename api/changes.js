@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "f7ed830a57",
+"at": "2026-12-04T14:42:14+01:00",
+"msg": "Külföldi ügyfél: angol aláírás (Best regards, Managing Director) a videós és a projekt-mappa levelekben és az előnézetben"
+},
+{
 "id": "58f66a87a7",
 "at": "2026-12-04T14:39:34+01:00",
 "msg": "Külföldi ügyfélnek angol levelek (videó, javítás, fotó, végleges átadás, projekt-mappa link); jelszó-generálás; a mappa-beállítások ablaka a levél alatt marad; galéria: sorszám vonallal"
@@ -120,16 +125,6 @@ const ITEMS = [
 "id": "b70188806e",
 "at": "2026-12-04T11:49:47+01:00",
 "msg": "Videó ablak (még nincs videó): „Megjegyzések ehhez a videóhoz: <név>” – a vezetőnek kérdések nélkül, a kártya nevével"
-},
-{
-"id": "97ebcaa074",
-"at": "2026-12-04T11:37:25+01:00",
-"msg": "Projekt-mappa megosztása (ügyvezető / termelési vezető): pCloud-link a projekt mappájára jelszóval, lejárattal, letöltési korláttal – az Utómunka ⚙️ menüjéből"
-},
-{
-"id": "1d5f723525",
-"at": "2026-12-04T10:36:53Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
