@@ -5132,3 +5132,6 @@ html.dark body .eqrow.rent{background:#2d2a20!important}
 /* a projekt videótáblájának oszlopai legalább két kártya magasak (Ervin, 2026-12-04) */
 html body .proj-board .bl-cell{min-height:196px!important}
 html body .pn-solo:not(:has(.pn-box:not([hidden]))){display:none}
+/* törlés ×: piros háttér (Ervin, 2026-12-04) */
+html body .bd-card>button.bd-del{background:#e53935!important;color:#fff!important;border-radius:6px!important;font-weight:600!important}
+html body .bd-card>button.bd-del:hover{background:#c62828!important;color:#fff!important}
