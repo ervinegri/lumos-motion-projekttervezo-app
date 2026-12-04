@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "c7717facce",
+"at": "2026-12-04T10:42:12+01:00",
+"msg": "pCloud tárhely-ellenőrzés: hetente egyszer (éjszaka), a feltöltéseknél nem"
+},
+{
 "id": "d7ee01911f",
 "at": "2026-12-04T10:41:54+01:00",
 "msg": "Ügyfél jóváhagyó oldal: a videó címe, a projekt és a link másolása egy sorban (gépen)"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "6a9696e5a6",
 "at": "2026-12-03T15:41:27+01:00",
 "msg": "Levélfejléc: a Címzett mező pontosan a Tárgy mezővel egyező széles (iPhone); sötét előnézetben a logó fekete doboz nélkül"
-},
-{
-"id": "4a7419a6b0",
-"at": "2026-12-03T15:39:22+01:00",
-"msg": "Sötét mód: a levél-előnézetek (iframe) az egész appban sötétek; levélfejléc címzett mezője nem lóg ki; QR-kártya: újabb 10%-kal kisebb hely a cím alatt"
 }
 ];
 const allowed = require('./_auth.js');
