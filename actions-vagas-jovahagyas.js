@@ -987,7 +987,7 @@ function pnAttFiles(pid,files){const A=pnAtt(pid),k=pnK(pid);
         let tries=0;for(;;){try{res=await call('pnUpChunk',{upId:s0.upId,offset:off,b64:d});break;}catch(e){if(++tries>=3||/lejárt|Hibás/.test(e.message))throw e;await new Promise(r=>setTimeout(r,1500*tries));}}
         if(res&&res.done)break;off=res&&res.next!=null?res.next:off+blob.size;x.p=off/f.size;x.st='(tartalék út) '+Math.round(x.p*100)+'% · '+mbP(off)+' / '+mbP(f.size)+spd(off);up();}
       x.ts=0;Object.assign(x,{url:res.url,fileId:res.fileId,name:res.name,size:res.size,p:1});up();
-    }catch(e){x.ts=0;x.err=(e&&e.message)||'hiba';up();}});});}
+    }catch(e){x.ts=0;x.err=(e&&e.message)||'hiba';up();toast('📎 „'+x.name+'” feltöltése nem sikerült: '+x.err,true);}});});}
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('pn-att-in')&&t.files&&t.files.length)pnAttFiles(t.dataset.pid,t.files);});
 /* behúzás: az új instrukció doboza fogadja; jelzés csak a „Fájl csatolása” gombon */
 const pnDropBox=e=>{const z=e.target&&e.target.closest&&e.target.closest('.pn-new');return z&&z.querySelector('.pn-att-in')?z:null;};
@@ -1131,7 +1131,10 @@ const VV_PREP={};function vvUpPrep(){const bx=document.querySelector('.vv-cm');i
 const vvSec=t=>{const s=Math.floor((Date.now()-t)/1000);return s>=2?' · '+s+' mp':'';};
 let VV_TICK=0;function vvTick(on){if(on&&!VV_TICK)VV_TICK=setInterval(()=>{const bx=document.querySelector('.vv-cm');const busy=Object.values(S._vvAtt||{}).some(L=>L.some(x=>x.ts&&!x.url&&!x.err&&!x.cancel));if(!busy){clearInterval(VV_TICK);VV_TICK=0;return;}if(bx)vvAttRender();},1000);}
 addEventListener('beforeunload',e=>{const busy=Object.values(S._vvAtt||{}).some(L=>L.some(x=>!x.url&&!x.err&&!x.cancel));if(busy){e.preventDefault();e.returnValue='';}});   /* feltöltés közben a lap bezárása / frissítése előtt a böngésző rákérdez */
-function vvAttFiles(files){const bx=document.querySelector('.vv-cm');if(!bx)return;const pid=bx.dataset.pid,vid=bx.dataset.vid,A=vvAtt(vid);
+function vvAttFiles(files){const bx=document.querySelector('#mform .vv-cm')||document.querySelector('.vv-cm');if(!bx){toast('A fájlt nem tudtam csatolni: nincs nyitva hozzászólás-mező.',true);return;}const pid=bx.dataset.pid,vid=bx.dataset.vid,A=vvAtt(vid);
+  /* önellenőrzés (Ervin, 2026-12-04: „csatoltam, nem történt semmi”): ha nincs hova kirajzolni a feltöltést, létrehozzuk; és mindig látható visszajelzés */
+  if(!document.querySelector('.vv-att-list')){const h=bx.querySelector('.vv-att')||bx.querySelector('.vv-cm-new');if(h)h.insertAdjacentHTML('beforeend','<div class="vv-att-list"></div>');}
+  try{const L=[...files];if(L.length)toast('📎 Feltöltés indul: '+(L.length>1?L.length+' fájl':L[0].name));}catch(e){}
   setTimeout(()=>{const r=document.querySelector('.vv-att-list .vv-att-row:last-child');if(r)r.scrollIntoView({block:'nearest',behavior:'smooth'});},30);   /* a fájl sora rögtön látsszon (ne kelljen görgetni) */
   [...files].forEach(f=>{const x={name:f.name,p:0};A.push(x);vvAttRender();const up=()=>{if(document.querySelector('.vv-cm')&&document.querySelector('.vv-cm').dataset.vid===vid)vvAttRender();};
     vvAttSlot(async()=>{if(x.cancel)return;try{x.st='feltöltés előkészítése… · '+mbF(f.size);x.ts=Date.now();vvTick(true);up();const s0=await call('vidUpStart',{projectId:pid,id:vid,name:f.name,mime:f.type||'',size:f.size,origin:location.origin});let off=0,res=null;
