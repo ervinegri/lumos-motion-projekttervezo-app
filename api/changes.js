@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d5bd3277eb",
+"at": "2026-12-04T20:33:15+01:00",
+"msg": "Ügyfél módosítást kér (táblán áthúzva): formázó eszköztár"
+},
+{
 "id": "eea130385e",
 "at": "2026-12-04T20:32:54+01:00",
 "msg": "Ügyfél módosítást kér: formázó eszköztár; a gomb az „Ügyfél jóváhagyta” mellett"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Videótábla: a vezető az Utómunka alattból közvetlenül a Jóváhagyva oszlopba húzhatja (megerősítéssel)"
 },
 {
-"id": "ad9f967560",
-"at": "2026-12-04T15:25:11+01:00",
-"msg": "Projekt-mappa: a Mentés gomb nem duplázódhat"
-},
-{
-"id": "b4118f2a2c",
-"at": "2026-12-04T14:24:52Z",
+"id": "5619730ae3",
+"at": "2026-12-04T14:25:20Z",
 "msg": "Változásnapló frissítése"
 }
 ];
