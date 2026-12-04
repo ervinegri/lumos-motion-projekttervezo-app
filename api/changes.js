@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "05f004d172",
+"at": "2026-12-04T22:04:22+01:00",
+"msg": "Szolgáltatások: az „utólagos rögzítés” címke kikerült"
+},
+{
 "id": "6068a2fd54",
 "at": "2026-12-04T22:02:22+01:00",
 "msg": "Stábkártya: a „Még nincs nála eszköz” felirat kikerült"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "45086f2b44",
 "at": "2026-12-04T20:39:40+01:00",
 "msg": "Vágó-választó kis ablak: a kategória-címke nem kell"
-},
-{
-"id": "3b30c826c6",
-"at": "2026-12-04T20:39:26+01:00",
-"msg": "Csatolás: mindig látható visszajelzés (indul / hiba), hiányzó lista pótlása; a vágó-választó kis ablak keskenyebb"
 }
 ];
 const allowed = require('./_auth.js');
