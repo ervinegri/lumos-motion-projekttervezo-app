@@ -564,6 +564,7 @@ function rpcInner_(token, name, arg) {
     case 'rawMark': canEdit(); return rawMark_(u, arg);
     case 'crewDeliver': return crewDeliver_(u, arg);
     case 'videoSet': return videoSet_(u, arg);
+    case 'videoRemove': return videoRemove_(u, arg);
     case 'videoVerDelete': return videoVerDelete_(u, arg);   // próbából bent maradt korábbi verzió törlése
     case 'videoReview': return videoReview_(u, arg);
     case 'videoReviewBatch': return videoReviewBatch_(u, arg);

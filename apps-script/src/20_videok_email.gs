@@ -927,6 +927,36 @@ function videoVerFix_(u, a) {
     const old = v.vers[idx].at; v.vers[idx].at = at; p.videos = JSON.stringify(L); putRow_('projects', sh, p, row); dataBump_(); dbFlush_(); out = { old: old, at: at }; logEvent_(u, 'Videóverzió időpont javítva', p.name, v.name + ' v' + (idx + 1) + ': ' + old + ' → ' + at); });
   return out;
 }
+/** Kártya (videó / fotó-utómunka) törlése bármelyik oszlopból (Ervin, 2026-12-04) – csak ügyvezető / termelési vezető.
+    A megrendelt darabszám eggyel csökken; a törölt utáni azonos típusú videók egy hellyel előbbre lépnek (azonosító + vágó-hozzárendelés is), így nem keletkezik helyettük üres kártya. */
+function videoRemove_(u, a) {
+  if (!(u.role === 'admin' || u.role === 'editor')) throw new Error('FORBIDDEN: Kártyát csak az ügyvezető vagy a termelési vezető törölhet.');
+  a = a || {}; const pid = str_(a.projectId, 64), vid = str_(a.id, 40); let p, nm = '';
+  withLock_(() => {
+    const sh = sheetFor_('projects'), row = findRow_(sh, pid); if (!row) throw new Error('A projekt nem található.');
+    p = readRow_('projects', sh, row); if (p.status === 'atadva' || p.status === 'lemondva') throw new Error('A projekt már le van zárva.');
+    let vids = parseVideos_(p.videos); const v = vids.find(x => x.id === vid); if (!v) throw new Error('A kártya nem található.'); nm = v.name || '';
+    const et = parseEditTasks_(p.editTasks);
+    if (v.k === 'foto') { vids = vids.filter(x => x.id !== vid); p.foto_db = 0; Object.keys(et).forEach(c => { et[c] = (et[c] || []).filter(k => k !== 'foto_db'); }); }
+    else {
+      const k = v.k, i = Number(String(vid).split('-').pop()) || 1, n = Math.max(i, Math.floor(Number(p[k]) || 0));
+      const by = {}; vids.forEach(x => { by[x.id] = x; });
+      for (let j = i; j < n; j++) { const nx = by[k + '-' + (j + 1)]; if (nx) by[k + '-' + j] = Object.assign({}, nx, { id: k + '-' + j }); else delete by[k + '-' + j]; }
+      delete by[k + '-' + n];
+      vids = vids.filter(x => x.k !== k).concat(Object.keys(by).filter(id => id.indexOf(k + '-') === 0).sort((x, y) => Number(x.split('-').pop()) - Number(y.split('-').pop())).map(id => by[id]));
+      p[k] = Math.max(0, n - 1); if (k === 'er_post_n') p.er_post = n - 1 > 0;
+      const uk = j => 'v_' + k + '_' + j;
+      Object.keys(et).forEach(c => { et[c] = (et[c] || []).filter(x => x !== uk(i)).map(x => { const m = new RegExp('^v_' + k + '_(\\d+)$').exec(x); return m && Number(m[1]) > i ? uk(Number(m[1]) - 1) : x; }); });
+    }
+    p.editTasks = JSON.stringify(et);
+    p.videos = JSON.stringify(vids); p.videos = JSON.stringify(videosEnsure_(p, []));   // nevek újraszámozása (az átnevezettek maradnak)
+    p.updatedAt = now_(); p.updatedBy = u.name; p.mutationId = Utilities.getUuid();
+    putRow_('projects', sh, p, row); dbFlush_();
+  });
+  try { dataBump_(); } catch (e) { }
+  logEvent_(u, 'Kártya törölve', p.name, nm);
+  return { project: projectView_(fullProject_(p), u) };
+}
 function videoSet_(u, a) {
   a = a || {};
   APPR_NOTE_OK_ = false;
