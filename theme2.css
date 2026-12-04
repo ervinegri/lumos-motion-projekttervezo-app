@@ -5054,3 +5054,8 @@ html body .pcl-pwwrap .pcl-pwin[readonly]{padding-right:12px!important}
 html body .field.half>.pcl-opt{flex-direction:row;align-items:center;gap:12px;min-height:44px}
 html body .field.half>.pcl-opt>.chk{flex:0 0 auto;white-space:nowrap}
 html body .field.half>.pcl-opt>#pcl-exprow,html body .field.half>.pcl-opt>.inp{flex:1 1 auto;min-width:0}
+/* projekt-mappa ablak: a lábléc gombjai egy sorban */
+html body #mform.pcl-form .mfoot{flex-wrap:nowrap!important;gap:8px}
+html body #mform.pcl-form .mfoot .btn{white-space:nowrap;padding-inline:14px!important}
+html body #mform.pcl-form .mfoot>.left{margin-right:auto}
+@media (max-width:560px){html body #mform.pcl-form .mfoot{flex-wrap:wrap!important}}
