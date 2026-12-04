@@ -123,6 +123,7 @@ document.addEventListener('change',e=>{const t=e.target,d=S.draft;if(!t.dataset|
 
 /* Extrák: egy „＋ Hozzáadás…” menüből (extra, kedvezmény, továbbszámlázott költség, ajánlói jutalék) */
 /* Utómunka kártyák (2026-12-02): az „Utómunka hozzáadása” kártyán kategória → típus → ki végzi (Ervin: ne ugorjon el, kérje tovább a szakembert) */
+ACT['pc-add-x']=()=>{S.pcAdd=null;render(true);};   /* félbehagyott hozzáadás bezárása (Ervin, 2026-12-04) */
 function pcAddDo(k,who){const d=S.draft;if(!k||!d||ro()||projLocked())return;S.pcAdd=null;
   let pt;if(k==='x_nyersVetel'||k==='x_nyersTarolas')pt={[k]:true};else if(k==='foto_db')pt=fotoN(d)>0?{foto_db:FOTO_DEF}:Object.assign(stepPatch(d,'x_foto_n',1),{foto_db:FOTO_DEF});   /* fotózás nélkül: a helyszíni fotós is bekerül */else if(k==='er_subs')pt=stepPatch(d,'er_subs',1);
   else{const it=pcItem(k);if(!it)return;const cur=pcCount(d,k);if(cur>=it.max){toast('Ebből legfeljebb '+it.max+' lehet.',true);render(true);return;}pt=stepPatch(d,k,cur+1);}
