@@ -5025,3 +5025,7 @@ html body .pc-card .pc-name .pc-nm{cursor:text}
 html body .pc-card .pc-ren{border:0;background:none;color:#8a959b;font-size:14px;padding:0 4px;margin-left:4px;cursor:pointer;opacity:.55;vertical-align:1px}
 html body .pc-card:hover .pc-ren,html body .pc-card .pc-ren:focus{opacity:1}html body .pc-card .pc-ren:hover{color:#1d2a36}
 html body .pc-card .pc-nm-in{font:inherit;font-weight:700;padding:4px 8px;width:min(100%,360px);height:auto}
+/* átnevezés: látható Mentés / Mégse gomb */
+html body #mform .vv-title:has(.vv-name-in){display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+html body .vv-name-ok,html body .vv-name-no,html body .pc-nm-ok{padding:5px 12px!important;font-size:13px!important;height:auto!important;min-height:0!important;white-space:nowrap}
+html body .pc-card .pc-name>b:has(.pc-nm-in){display:flex;align-items:center;gap:6px}

@@ -126,7 +126,9 @@ document.addEventListener('change',e=>{const t=e.target,d=S.draft;if(!t.dataset|
 /* videó elnevezése az utómunka-kártyán (Ervin, 2026-12-04): a már létező videó azonnal átnevezve; az új (még nem mentett) kártyánál a név a projekt mentése után kerül rá */
 ACT['pc-rename']=b=>{const d=S.draft;if(!d||ro())return;const card=b.closest('.pc-card'),bx=card&&card.querySelector('.pc-name>b');if(!bx||bx.querySelector('input'))return;const vid=b.dataset.vid,key=d.id+'|'+vid;
   const sv=(projById(d.id)||{}).videos||[],v=sv.find(x=>x.id===vid),cur=(S._pcNm||{})[key]||(v&&v.name)||bx.textContent.trim();
-  const inp=document.createElement('input');inp.className='inp pc-nm-in';inp.maxLength=120;inp.value=cur;bx.textContent='';bx.appendChild(inp);inp.focus();inp.select();let done=false;
+  const inp=document.createElement('input');inp.className='inp pc-nm-in';inp.maxLength=120;inp.value=cur;bx.textContent='';bx.appendChild(inp);
+  const okB=document.createElement('button');okB.type='button';okB.className='btn primary small pc-nm-ok';okB.textContent='✓ Mentés';okB.addEventListener('mousedown',e=>e.preventDefault());okB.addEventListener('click',e=>{e.stopPropagation();fin(true);});bx.appendChild(okB);
+  inp.focus();inp.select();let done=false;
   const fin=async ok=>{if(done)return;done=true;const nm=inp.value.trim();if(!ok||!nm||nm===cur){render(true);return;}
     if(!v){(S._pcNm=S._pcNm||{})[key]=nm;render(true);toast('✏️ A név a projekt mentésekor kerül rá');return;}
     S._pcNm=S._pcNm||{};S._pcNm[key]=nm;render(true);

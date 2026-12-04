@@ -765,7 +765,11 @@ ACT['bd-sel-play']=()=>{const items=S._bdSel.map(k=>{const [pid,vid]=k.split('|'
 ACT['bd-col-play']=b=>{const col=b.dataset.col,pid=b.dataset.pid||'';const items=[...document.querySelectorAll(`.bl-cell[data-bd-col="${col}"] .bd-card`)].filter(c=>!pid||c.dataset.bdPid===pid).map(c=>({pid:c.dataset.bdPid,vid:c.dataset.bdVid}));if(!items.length)return;
   window._vvList={items,i:0,lane:!!document.querySelector('#modalRoot .bd-modal')};ACT['vid-view']({dataset:{pid:items[0].pid,vid:items[0].vid,list:'1'}});};
 ACT['vid-rename']=b=>{const sp=document.querySelector('#mform .vv-title');if(!sp||sp.querySelector('input'))return;const pid=b.dataset.pid,vid=b.dataset.vid,p=projById(pid),v=p&&(p.videos||[]).find(x=>x.id===vid);if(!v)return;
-  const inp=document.createElement('input');inp.className='inp vv-name-in';inp.value=v.name;sp.textContent='';sp.appendChild(inp);b.hidden=true;inp.focus();inp.select();let done=false;
+  const inp=document.createElement('input');inp.className='inp vv-name-in';inp.maxLength=120;inp.value=v.name;sp.textContent='';sp.appendChild(inp);
+  /* látható Mentés / Mégse gomb (Enter / Esc mellett) – eddig nem derült ki, hogyan kell menteni (Ervin, 2026-12-04) */
+  const ok=document.createElement('button');ok.type='button';ok.className='btn primary small vv-name-ok';ok.textContent='✓ Mentés';const no=document.createElement('button');no.type='button';no.className='btn outline small vv-name-no';no.textContent='Mégse';
+  [ok,no].forEach(x=>{x.addEventListener('mousedown',e=>e.preventDefault());sp.appendChild(x);});ok.addEventListener('click',e=>{e.stopPropagation();fin(true);});no.addEventListener('click',e=>{e.stopPropagation();fin(false);});
+  b.hidden=true;inp.focus();inp.select();let done=false;
   const fin=async ok=>{if(done)return;done=true;const nm=inp.value.trim();sp.textContent=''+(ok&&nm?nm:v.name);b.hidden=false;if(!ok||!nm||nm===v.name)return;
     try{const r=await call('videoSet',{projectId:pid,id:vid,name:nm});const pr2=r&&r.project;if(pr2){const i=S.projects.findIndex(x=>x.id===pid);if(i>=0)S.projects[i]=normProj(pr2);[S.draft,S.draftBase].forEach(d=>{if(d&&d.id===pid)['videos','updatedAt','updatedBy'].forEach(f=>{d[f]=pr2[f];});});}toast('✏️ Átnevezve');try{bdRefresh();}catch(e){}}catch(e){sp.textContent=''+v.name;handleErr(e);}};
   inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();fin(true);}else if(e.key==='Escape'){e.preventDefault();fin(false);}});inp.addEventListener('blur',()=>fin(true));};
