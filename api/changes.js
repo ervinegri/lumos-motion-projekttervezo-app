@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e413d80eae",
+"at": "2026-12-04T10:27:31+01:00",
+"msg": "Belső átnézésre küldés: elöl a kártya neve, utána a projekt"
+},
+{
 "id": "db50ff8924",
 "at": "2026-12-04T10:23:13+01:00",
 "msg": "Telefonos értesítés: egyedi címke (iPhone nem cseréli le némán az azonos videóról jövőt); a push eredménye naplózva"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "6a4f939b77",
 "at": "2026-12-03T14:34:11+01:00",
 "msg": "Videótábla telefonon: saját érintős húzás tiszta, lekerekített lebegő kártyával (a fekete sarkú beépített húzási kép helyett)"
-},
-{
-"id": "2a9abc062f",
-"at": "2026-12-03T12:05:29+01:00",
-"msg": "pCloud: a videók a meglévő /PROJECTS mappába kerülnek; a tévesen létrehozott /Projektek tartalma egyszer automatikusan átköltözik"
 }
 ];
 const allowed = require('./_auth.js');
