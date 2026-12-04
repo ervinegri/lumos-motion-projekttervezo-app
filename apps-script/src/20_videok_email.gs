@@ -152,7 +152,7 @@ function videoComment_(u, a) {
   if (/^\[file\]/m.test(t)) { try { vupShareProject_(pid, t); } catch (e) { Logger.log('Megosztás (hozzászólás): ' + e); } }   // a csatolt fájlt az utómunkások is megnyithassák
   if (!mgr && !readAll_('crewAssign').some(r => r.projectId === pid && r.crewId === u.crewId && r.role === 'Vágó')) throw new Error('FORBIDDEN: Csak a vezetők és a projekt vágója szólhat hozzá.');
   const ts = a.ts !== '' && a.ts != null && isFinite(Number(a.ts)) ? Math.max(0, Math.round(Number(a.ts))) : '';
-  let p, v, dup = false;
+  let p, v, dup = false, askAt = '';
   withLock_(() => { const sh = sheetFor_('projects'), row = findRow_(sh, pid); if (!row) throw new Error('A projekt nem található.');
     p = readRow_('projects', sh, row); const vids = parseVideos_(p.videos); v = vids.find(x => x.id === vid); if (!v) throw new Error('A videó nem található.');
     const isRep = /^⤷\{/.test(t);   // ask: vezető kérdése/üzenete belső ellenőrzésben, állapotváltás nélkül (Ervin, 2026-12-01)
@@ -164,10 +164,11 @@ function videoComment_(u, a) {
     /* ugyanaz a hozzászólás kétszer (duplán kattintott küldés, visszatöltött szöveg újraküldése): 15 percen belül nem kerül be újra, e-mail sem megy */
     const last = (v.cm || []).slice().reverse().find(c => c && c.by === u.name && c.k !== 'note');
     if (last && String(last.t || '').trim() === t && Date.parse(now_().replace(' ', 'T')) - Date.parse(String(last.at || '').replace(' ', 'T')) < 15 * 60000) { dup = true; return; }
-    /* ugyanarra a hozzászólásra ugyanaz a válasz (pl. a megőrzött piszkozat újra elküldve – 2026-12-04, Nóri) időkorlát nélkül sem kerül be kétszer */
-    if (isRep && (v.cm || []).some(c => c && c.by === u.name && String(c.t || '').trim() === t)) { dup = true; return; }
+    /* korábban már elküldött, szó szerint ugyanaz a szöveg (pl. a megőrzött piszkozat újra elküldve – 2026-12-04, Nóri): rákérdezünk, és csak megerősítésre (force) kerül be újra */
+    { const prev = (v.cm || []).slice().reverse().find(c => c && c.by === u.name && c.k !== 'note' && String(c.t || '').trim() === t); if (prev && a.force !== true) { askAt = String(prev.at || ''); return; } }
     v.cm = (v.cm || []).concat([{ by: u.name, at: now_(), t: t, ts: ts }]).slice(-100);
     p.videos = JSON.stringify(vids); p.updatedAt = now_(); p.updatedBy = u.name; p.mutationId = Utilities.getUuid(); putRow_('projects', sh, p, row); dataBump_(); dbFlush_(); });
+  if (askAt) return { dupAsk: true, at: askAt };
   if (dup) return { project: projectView_(fullProject_(p), u), dup: true };
   let sentTo = '';
   try { const c = v.editor ? readAll_('crew').find(x => x.id === v.editor) : null, own = c && u.crewId && c.id === u.crewId;
