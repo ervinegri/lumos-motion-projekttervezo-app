@@ -1318,7 +1318,7 @@ function pcLinkOpen(pid,g,wait){const p=projById(pid);if(!p)return;
         toast('☁️ Mentve'+(r&&r.link&&!(g&&g.link)?' – a link a vágólapon':''));if(r&&r.link&&!(g&&g.link)){try{await navigator.clipboard.writeText(r.link);}catch(_){}}}catch(e){handleErr(e);}}});
   {const fb=document.querySelector('#mform .mfoot button[type=submit]');if(fb)fb.insertAdjacentHTML('beforebegin','<button type="button" class="btn outline" data-action="pcl-only">Mentés</button>');}
   {const mf0=$('mform');if(mf0)mf0.dataset.send='1';}   /* link nélkül alapból: létrehozás és küldés */
-  const mf=$('mform');if(mf){mf.dataset.pcl=pid;mf.classList.add('pcl-form');if(wait)mf.querySelectorAll('input').forEach(x=>x.disabled=true);mf.addEventListener('input',()=>{mf.dataset.touched='1';});}}
+  const mf=$('mform');if(mf){mf.dataset.pcl=pid;mf.classList.add('pcl-form');mf.dataset.noBg='1';if(wait)mf.querySelectorAll('input').forEach(x=>x.disabled=true);mf.addEventListener('input',()=>{mf.dataset.touched='1';});}}
 ACT['pcl-send']=()=>{const f=$('mform');if(!f)return;f.dataset.send='1';f.requestSubmit();};
 ACT['pcl-only']=()=>{const f=$('mform');if(!f)return;f.dataset.send='';f.requestSubmit();};
 /* a projekt-mappa linkjének elküldése: címzett, tárgy és a levél szerkeszthető előnézete (aláírással), csak jóváhagyás után megy ki (Ervin, 2026-12-04) */
@@ -1345,6 +1345,7 @@ function pclMailModal(pid,g,pass){const p=projById(pid);if(!p)return;const fl=p.
     f.addEventListener('load',()=>{const dd=f.contentDocument;if(!dd)return;try{noNav(dd);}catch(_){}fit();setTimeout(fit,400);const ed=dd.getElementById('ed');
       ed.addEventListener('input',()=>{const c=ed.cloneNode(true);c.querySelectorAll('br').forEach(x=>x.replaceWith(dd.createTextNode('\n')));c.querySelectorAll('div,p').forEach(x=>{x.prepend(dd.createTextNode('\n'));});bd.value=c.textContent.replace(/\u00a0/g,' ').replace(/^\n/,'').replace(/\n{3,}/g,'\n\n');fit();});});
     box.appendChild(f);};
+  {const mf2=$('mform');if(mf2)mf2.dataset.noBg='1';}   /* mentés / küldés közben az ablak nem tűnik el (Ervin, 2026-12-04) */
   draw();if(EN){call('mySignature',{lang:'en'}).then(r=>{window._pclSig=(r&&r.html)||'';const bd=$('m-pclText');if(bd)draw();}).catch(()=>{});}else(S._mySig!=null?Promise.resolve(S._mySig):call('mySignature').then(r=>(S._mySig=(r&&r.html)||'')).catch(()=>(S._mySig=''))).then(()=>{const bd=$('m-pclText');if(bd)draw();});}
 ACT['pcl-retry']=b=>{const pid=b.dataset.pid;if(PCL[pid])PCL[pid].pr=null;closeModal();pcLinkModal(pid);};
 ACT['pcl-genpass']=()=>{const i=$('m-pclPass');if(!i)return;const A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789',r=new Uint32Array(10);crypto.getRandomValues(r);i.value=[...r].map(x=>A[x%A.length]).join('');i.dispatchEvent(new Event('input',{bubbles:true}));i.focus();i.select();};   /* könnyen diktálható (nincs 0/O, 1/l/I) – Ervin, 2026-12-04 */
