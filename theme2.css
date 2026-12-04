@@ -5106,3 +5106,11 @@ html body .bd-who-pop .pos-h{display:none!important}
 /* a tábla jobb széle (utolsó oszlop lekerekítése) ne legyen levágva görgetéskor */
 html body .proj-board .bd-proj>div{min-width:100%;box-sizing:border-box;padding-right:8px}
 html body .proj-board .bd-proj{padding-right:0}
+/* Utómunka: a leadási határidő a címmel egy sorban (Ervin, 2026-12-04) */
+html body details.proj-board{position:relative}
+@media (min-width:761px){
+  html body details.proj-board[open]>.due-row{position:absolute;top:10px;left:170px;right:110px;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;display:flex;align-items:center;gap:10px;z-index:2;min-height:0}
+  html body details.proj-board[open]>.due-row label{font-size:13px;white-space:nowrap}
+  html body details.proj-board[open]>.due-row .inp{height:36px!important;padding:6px 10px!important;width:220px!important;flex:0 0 auto}
+  html body details.proj-board[open]>.due-row .hint{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
