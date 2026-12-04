@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e1d1636792",
+"at": "2026-12-04T10:49:51+01:00",
+"msg": "Feltöltő kártya: nagyobb apró betűk"
+},
+{
 "id": "cb10da8cbe",
 "at": "2026-12-04T10:45:31+01:00",
 "msg": "Feltöltés indulása gyorsabb: a régi mappa költöztetése csak éjszaka fut; rövidebb feliratok (Előkészítés…, Az ablakot bezárhatod…)"
@@ -125,16 +130,6 @@ const ITEMS = [
 "id": "0e6603a3b8",
 "at": "2026-12-03T15:46:37+01:00",
 "msg": "Feltöltés: a felületen nem szerepel a pCloud – „Feltöltve a rendszerbe”, a vágók hibaüzeneteiben „tárhely”"
-},
-{
-"id": "946fe481ec",
-"at": "2026-12-03T15:45:17+01:00",
-"msg": "Videó ablak (még nincs videó): „Kérdések vagy megjegyzések” cím rövid magyarázattal, a szerkesztő és a csatolás egy kártyában"
-},
-{
-"id": "786641ac93",
-"at": "2026-12-03T14:44:20Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
