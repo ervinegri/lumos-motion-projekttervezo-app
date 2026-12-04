@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "19e0ef9640",
+"at": "2026-12-04T13:57:04+01:00",
+"msg": "Videónéző: a hozzászólás-mező betűmérete egyezik a hozzászólásokéval"
+},
+{
 "id": "30d3fbd503",
 "at": "2026-12-04T13:49:28+01:00",
 "msg": "Videónéző: a válaszok betűmérete egyezik a hozzászólásokéval"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "860cecf89e",
 "at": "2026-12-04T10:53:32+01:00",
 "msg": "Feltöltő kártya: nagyobb fájlnév"
-},
-{
-"id": "e1d1636792",
-"at": "2026-12-04T10:49:51+01:00",
-"msg": "Feltöltő kártya: nagyobb apró betűk"
 }
 ];
 const allowed = require('./_auth.js');
