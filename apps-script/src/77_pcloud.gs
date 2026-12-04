@@ -372,7 +372,8 @@ function pcloudProjLink0_(u, a) {
   return { path: path, exists: exists, web: fid ? pcWebDir_(tk.host, fid) : '', link: cur && cur.link || '', hasPass: !!(cur && cur.pass), pw: cur && cur.pass && cur.pw || '', noDl: !!(cur && cur.nodl), expire: cur && cur.exp || '', maxdl: cur && cur.maxdl || 0, at: cur && cur.at || '', by: cur && cur.by || '', sentAt: cur && cur.sentAt || '', sentTo: cur && cur.sentTo || '' };
 }
 /** A projekt-mappa linkjének elküldése (előnézet után, a küldő saját címéről, mint az ügyfél-leveleknél) – a: {projectId, to, subject, text} (Ervin, 2026-12-04) */
-function pcloudProjLinkMail_(u, a) {
+function pcloudProjLinkMail_(u, a) { return pcPerfRun_('mail', () => pcloudProjLinkMail0_(u, a)); }
+function pcloudProjLinkMail0_(u, a) {
   pcLinkMgr_(u); a = a || {}; const pid = str_(a.projectId, 64), p = readAll_('projects').find(x => x.id === pid); if (!p) throw new Error('A projekt nem található.');
   const cur = pcLinkGet_(pid); if (!cur || !cur.link) throw new Error('Még nincs megosztó link – előbb hozd létre.');
   const tos = str_(a.to, 600).split(/\s*[,;]\s*/).map(x => x.trim()).filter(Boolean).filter((x, i, l) => l.indexOf(x) === i).slice(0, 8);
@@ -386,6 +387,7 @@ function pcloudProjLinkMail_(u, a) {
   if (cur.sentAt && cur.sentTo === to && cur.sentHash === sha256hex_(text).slice(0, 16) && Date.now() - Date.parse(String(cur.sentAt).replace(' ', 'T')) < 600000) return { ok: true, test: !live, to: to, repeat: true };
   const subj = (live ? '' : '[TESZT – valójában neki: ' + to + '] ') + subj0, sig0 = signatureFor_(u), sig = sig0 && clientEn_(p) ? sigEn_(sig0, u.name) : sig0;
   const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + text.split('\n').map(l => escapeHtml_(l).replace(/(https?:\/\/\S+)/g, '<a href="$1">$1</a>')).join('<br>') + '</div>' + (sig ? '<br>' + sig.html : '');
+  pcPerfMark_('send…');
   const ok = gmailSend_(sendTo, subj, text + (sig ? '\n\n' + sig.text : ''), Object.assign(mailOptsFor_(u, html), { name: u.name || 'Lumos Motion', __keepFrom: 1 }));
   if (!ok) throw new Error('A levél nem ment ki – próbáld újra.');
   cur.sentAt = now_(); cur.sentTo = to; cur.sentBy = u.name; cur.sentHash = sha256hex_(text).slice(0, 16); pcLinkPut_(pid, cur);
