@@ -132,6 +132,8 @@ function pcQuotaNote_(used, quota) {
 function pcQuotaMail_(subject, text) {
   try { const to = loadUsers_().filter(x => x && (x.role === 'admin' || x.role === 'editor') && !x.disabled && /@/.test(String(x.email || ''))).map(x => String(x.email).trim().toLowerCase()).filter((m, i, a) => a.indexOf(m) === i);
     if (to.length) gmailSend_(to.join(','), subject, text, { __nk: 'pcQuota' }); } catch (e) { Logger.log('Tárhely-figyelmeztetés: ' + e); } }
+/** hetente egyszer (az éjszakai karbantartás hívja): tárhely-telítettség ellenőrzése – Ervin, 2026-12-04 */
+function pcQuotaWeekly_() { const P = PropertiesService.getScriptProperties(), last = Number(P.getProperty('PC_QUOTA_LAST') || 0); if (Date.now() - last < 6.5 * 864e5) return; pcQuotaCheck_(); P.setProperty('PC_QUOTA_LAST', String(Date.now())); }
 function pcQuotaCheck_() { const tk = pcTok_(); if (!tk) return; const j = pcApi_('userinfo', {}, tk); pcQuotaNote_(Number(j.usedquota) || 0, Number(j.quota) || 0); }
 function pcloudSet_(u, a) {
   a = a || {}; const P = PropertiesService.getScriptProperties();
@@ -304,7 +306,6 @@ function pcloudUpDone_(u, a) {
   const res = { link: pcPubUrl_(tk.host, pub.code), name: String(meta.name || target), size: x.size, fileid: Number(f.fileid) || 0, dir: String(x.path || ''), web: pcWebDir_(tk.host, x.fid) };
   /* nem felejtjük el azonnal: az eredményt a rekordban tartjuk (a takarítás a szokásos idő után törli), így egy ismételt lezárás is a linket kapja */
   withLock_(() => { const m = pcUps_(); if (m[up]) { m[up] = { done: res, by: x.by, t: Date.now() }; pcUpsSave_(m); } });
-  try { const C = CacheService.getScriptCache(); if (!C.get('pc_quota_chk')) { C.put('pc_quota_chk', '1', 1800); pcQuotaCheck_(); } } catch (e) { }   // tárhely-figyelés: félóránként legfeljebb egyszer (a lezárást nem lassítja minden alkalommal)
   logEvent_(u, 'pCloud-feltöltés', String(acc.p.name || ''), String(acc.v.name || '') + ' → ' + target + ' (' + (Math.round(x.size / 1048576 * 10) / 10).toLocaleString('hu-HU') + ' MB)');
   return res;
 }
