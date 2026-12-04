@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "3b52da12f8",
+"at": "2026-12-04T11:00:49+01:00",
+"msg": "Belső átnézésre küldés: egyforma térköz a fejléc, a feltöltő kártya és a megjegyzés között"
+},
+{
 "id": "45185e5983",
 "at": "2026-12-04T10:58:43+01:00",
 "msg": "pCloud-műveletek lépésenkénti időmérése (titok nélkül, a /api/dbstatus mutatja) – a lassú „Majdnem kész” okának megtalálásához"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "93c0c9d0f9",
 "at": "2026-12-04T10:16:23+01:00",
 "msg": "Belső átnézésre küldés: a projekt alatt a videókártya neve is"
-},
-{
-"id": "0a83354080",
-"at": "2026-12-04T09:59:47+01:00",
-"msg": "Fizetések: a lezajlott projekt utólagos meghívás-javítása nem teszi pendingessé a régi, meghívás nélküli díjakat (visszaállítva); gépen a tábla az oldallal együtt görög"
 }
 ];
 const allowed = require('./_auth.js');
