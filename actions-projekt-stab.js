@@ -139,6 +139,7 @@ ACT['pc-rename']=b=>{const d=S.draft;if(!d||ro())return;const card=b.closest('.p
 function pcNmApply(saved){const N=S._pcNm||{};Object.keys(N).forEach(k=>{const [pid,vid]=k.split('|');if(pid!==saved.id)return;const v=(saved.videos||[]).find(x=>x.id===vid);if(!v)return;const nm=N[k];delete N[k];if(v.name===nm)return;
   call('videoSet',{projectId:pid,id:vid,name:nm}).then(r=>{const pr2=r&&r.project;if(pr2){const i=S.projects.findIndex(x=>x.id===pid);if(i>=0)S.projects[i]=normProj(pr2);[S.draft,S.draftBase].forEach(x=>{if(x&&x.id===pid)['videos','updatedAt','updatedBy'].forEach(f=>{x[f]=pr2[f];});});render(true);}}).catch(handleErr);});}
 ACT['pc-add-open']=()=>{const d=S.draft;if(!d)return;S.pcAdd={pid:d.id,cat:'',k:''};render(true);setTimeout(()=>{const s=document.querySelector('select[data-pc-cat]'),i=s&&s.parentNode.querySelector('.cmb-in');if(i)i.focus();},60);};
+ACT['pc-cat-re']=()=>{if(S.pcAdd){S.pcAdd.cat='';S.pcAdd.k='';}render(true);setTimeout(()=>{const s=document.querySelector('select[data-pc-cat]'),i=s&&s.parentNode.querySelector('.cmb-in');if(i)i.focus();},60);};
 ACT['pc-type-re']=()=>{if(S.pcAdd){S.pcAdd.k='';S.pcAdd.nm='';}render(true);};
 ACT['pc-add-x']=()=>{S.pcAdd=null;render(true);};   /* félbehagyott hozzáadás bezárása (Ervin, 2026-12-04) */
 function pcAddDo(k,who){const d=S.draft;if(!k||!d||ro()||projLocked())return;{const ni=document.querySelector('input[data-pc-nm]');S.pcAdd0={nm:ni&&ni.value.trim()!==String(ni.dataset.def||'')?ni.value:''};}S.pcAdd=null;
@@ -152,7 +153,7 @@ function pcAddDo(k,who){const d=S.draft;if(!k||!d||ro()||projLocked())return;{co
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.pcNm!==undefined&&S.pcAdd)S.pcAdd.nm=t.value;});
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&t.dataset&&t.dataset.pcNm!==undefined){e.preventDefault();const s=document.querySelector('select[data-pc-who]'),i=s&&s.parentNode.querySelector('.cmb-in');if(i)i.focus();}});
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!S.draft)return;const pid=S.draft.id;
-  if(t.dataset.pcCat!==undefined){S.pcAdd={pid,cat:t.value||'',k:''};render(true);return;}
+  if(t.dataset.pcCat!==undefined){S.pcAdd={pid,cat:t.value||'',k:''};render(true);setTimeout(()=>{const s=document.querySelector('select[data-pc-type]'),i=s&&s.parentNode.querySelector('.cmb-in');if(i)i.focus();},60);return;}   /* kategória után ugyanott a típus (Ervin, 2026-12-04) */
   if(t.dataset.pcType!==undefined){const k=t.value;if(!k)return;if(pcNeedsWho(k)){S.pcAdd={pid,cat:(S.pcAdd||{}).cat,k};render(true);setTimeout(()=>{const n=document.querySelector('input[data-pc-nm]');if(n){n.focus();n.select();return;}const s=document.querySelector('select[data-pc-who]'),i=s&&s.parentNode.querySelector('.cmb-in');if(i)i.focus();},60);return;}pcAddDo(k,'');return;}
   if(t.dataset.pcWho!==undefined){const v=t.value;if(!v)return;pcAddDo((S.pcAdd||{}).k,v==='__later'?'':v);}});
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.exMenu===undefined)return;const v=t.value;t.value='';if(!v||!S.draft)return;
