@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "eea130385e",
+"at": "2026-12-04T20:32:54+01:00",
+"msg": "Ügyfél módosítást kér: formázó eszköztár; a gomb az „Ügyfél jóváhagyta” mellett"
+},
+{
 "id": "b0f41f4dc8",
 "at": "2026-12-04T20:29:10+01:00",
 "msg": "Állapotlap: a banki tételek frissessége (összegek nélkül)"
@@ -132,14 +137,9 @@ const ITEMS = [
 "msg": "Projekt-mappa: a Mentés gomb nem duplázódhat"
 },
 {
-"id": "9e982a00b5",
-"at": "2026-12-04T15:24:41+01:00",
-"msg": "Címzettek: az elsőnek is van ×"
-},
-{
-"id": "b6671c7c31",
-"at": "2026-12-04T15:21:58+01:00",
-"msg": "Projekt-mappa: mentés és küldés közben az ablak nem tűnik el, a levél ablaka fölé nyílik"
+"id": "b4118f2a2c",
+"at": "2026-12-04T14:24:52Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
