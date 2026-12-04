@@ -190,7 +190,7 @@ function rvAskMaybe(pid){const p=projById(pid);if(!p||!rvMgr()||RV_ASKED.has(pid
   RV_ASKED.add(pid);const me=rvMine();
   openModal('👤 Ki az utómunka-felelős?',`<p class="hint" style="margin:0 0 10px"><b>${esc(p.name||'')}</b> utómunkában van, de még nincs kijelölve, kinek menjen a belső jóváhagyás. Ha kijelölöd, a vágónak nem kell választania.</p>
     <div class="field full"><div class="rv-pick">${Object.keys(RV_NAMES).map(k=>`<label><input type="checkbox" name="rv" value="${k}"${k===me?' checked':''}> <span>${esc(RV_NAMES[k])}</span></label>`).join('')}</div></div>`,
-    {submitLabel:'Mentés',cancelLabel:'Később',noDraft:true,submit:async fd=>{const rv=fd.getAll('rv').join(',');if(!rv){toast('Válassz legalább egy felelőst – vagy kattints a „Később” gombra.',true);return;}
+    {submitLabel:'Mentés',cancelLabel:'Később',noDraft:true,fresh:true,submit:async fd=>{const rv=fd.getAll('rv').join(',');if(!rv){toast('Válassz legalább egy felelőst – vagy kattints a „Később” gombra.',true);return;}
       try{const r=await call('vidReviewerSet',{projectId:pid,rv});vfApply(r);closeModal();render(true);toast('👤 Utómunka-felelős: '+rv.split(',').map(k=>RV_NAMES[k]).join(' és '));}catch(e){handleErr(e);}}});}
 function rvNeedPick(){const pk=document.querySelector('#mform .rv-pick');if(!pk){toast('Válaszd ki, ki nézze át.',true);return;}pk.classList.remove('rv-bad');void pk.offsetWidth;pk.classList.add('rv-bad');
   if(!pk.nextElementSibling||!pk.nextElementSibling.classList.contains('rv-err'))pk.insertAdjacentHTML('afterend','<p class="rv-err">Válaszd ki, ki nézze át – legalább egy kell.</p>');pk.scrollIntoView({block:'nearest',behavior:'smooth'});}
