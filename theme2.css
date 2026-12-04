@@ -5060,3 +5060,5 @@ html body #mform.pcl-form .mfoot .btn{white-space:nowrap;padding-inline:14px!imp
 html body #mform.pcl-form .mfoot>.left{margin-right:auto}
 @media (max-width:560px){html body #mform.pcl-form .mfoot{flex-wrap:wrap!important}}
 html body .pcl-pwin::placeholder{font:400 14px/1.2 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:0}
+html body #mform.pcl-form .mfoot [data-action=pcl-remove]{color:#c62828!important;border-color:#e57373!important;background:#fff5f5!important;font-weight:600}
+html body #mform.pcl-form .mfoot [data-action=pcl-remove]:hover{background:#ffebee!important;border-color:#c62828!important}
