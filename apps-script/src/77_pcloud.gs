@@ -360,7 +360,7 @@ function pcPruneOld_(pid, vid) {
 function pcLinkMgr_(u) { if (!u || (u.role !== 'admin' && u.role !== 'editor')) throw new Error('Ezt csak az ügyvezető vagy a termelési vezető állíthatja.'); }
 function pcLinkGet_(pid) { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('pclink:' + pid) || 'null'); } catch (e) { return null; } }
 function pcLinkPut_(pid, o) { const P = PropertiesService.getScriptProperties(); if (o) P.setProperty('pclink:' + pid, JSON.stringify(o)); else P.deleteProperty('pclink:' + pid); }
-function pcloudProjLink_(u, a) { return pcPerfRun_('link', () => pcloudProjLink0_(u, a)); }
+function pcloudProjLink_(u, a) { return PC_PERF_ ? pcloudProjLink0_(u, a) : pcPerfRun_('link', () => pcloudProjLink0_(u, a)); }
 function pcloudProjLink0_(u, a) {
   pcLinkMgr_(u); const pid = str_(a && a.projectId, 64), p = readAll_('projects').find(x => x.id === pid); if (!p) throw new Error('A projekt nem található.');
   const tk = pcTok_(); if (!tk) throw new Error('A pCloud nincs összekapcsolva (Beállítások → pCloud).');
@@ -391,7 +391,8 @@ function pcloudProjLinkMail_(u, a) {
   return { ok: true, test: !live, to: to };
 }
 /** a: {projectId, password (új jelszó, vagy ''), clearPass (1: jelszó törlése → új link), expire ('YYYY-MM-DD' vagy ''), maxdl (0 = korlátlan), create (1), remove (1: megosztás megszüntetése)} */
-function pcloudProjLinkSet_(u, a) {
+function pcloudProjLinkSet_(u, a) { return pcPerfRun_('linkset', () => pcloudProjLinkSet0_(u, a)); }
+function pcloudProjLinkSet0_(u, a) {
   pcLinkMgr_(u); a = a || {}; const pid = str_(a.projectId, 64), p = readAll_('projects').find(x => x.id === pid); if (!p) throw new Error('A projekt nem található.');
   const tk = pcTok_(); if (!tk) throw new Error('A pCloud nincs összekapcsolva (Beállítások → pCloud).');
   let cur = pcLinkGet_(pid);
