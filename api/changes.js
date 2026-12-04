@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "07e4eb83af",
+"at": "2026-12-04T14:01:06+01:00",
+"msg": "Projekt-mappa beállításai: azonnal nyílik (előtöltés a menü megnyitásakor, legutóbbi állapot), a friss adat utána frissít"
+},
+{
 "id": "19e0ef9640",
 "at": "2026-12-04T13:57:04+01:00",
 "msg": "Videónéző: a hozzászólás-mező betűmérete egyezik a hozzászólásokéval"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "dd18f840ef",
 "at": "2026-12-04T10:53:51+01:00",
 "msg": "Feltöltés vége: nyitott ablaknál nincs külön felugró üzenet (a zöld kártya mutatja)"
-},
-{
-"id": "860cecf89e",
-"at": "2026-12-04T10:53:32+01:00",
-"msg": "Feltöltő kártya: nagyobb fájlnév"
 }
 ];
 const allowed = require('./_auth.js');
