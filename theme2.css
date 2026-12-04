@@ -5033,3 +5033,4 @@ html body .pc-add-card label .pc-type-re{font-size:12px;font-weight:500;margin-l
 /* Utómunka szakasz: a ⚙️ (és a jelzés) a sor jobb szélén, a nyíl mellett (Ervin, 2026-12-04) */
 html body details.proj-board>summary>h3{flex:1 1 auto;display:flex;align-items:center;min-width:0}
 html body details.proj-board>summary>h3 .vf-mini{margin-left:auto;margin-right:10px;display:inline-flex;align-items:center;gap:8px}
+html body .pcl-opt{display:flex;flex-direction:column;gap:8px}html body .pcl-opt .chk{margin:0}
