@@ -4990,3 +4990,8 @@ html body .pcup-run .pcup-nm b,html body .pcup-ok .pcup-nm b,html body .pcup-ok 
 html body .pcup-run,html body .pcup-ok{min-height:150px!important;box-sizing:border-box!important}
 html body .pcup-ok{display:flex!important;align-items:center!important;padding:16px 18px!important}
 html body #mform .pcup-run,html body #mform .pcup-ok{min-height:142px!important}
+/* feltöltő kártya: sötétebb, jobban olvasható másodlagos szöveg (Ervin, 2026-12-04) */
+html body .pcup-run .pcup-nm small,html body .pcup-run .pcup-meta,html body .pcup-run .pcup-meta span{color:#3d4a5c!important;opacity:1!important}
+html body .pcup-run .pcup-keep{color:#4f5b6b!important;opacity:1!important}
+html.dark .pcup-run .pcup-nm small,html.dark .pcup-run .pcup-meta,html.dark .pcup-run .pcup-meta span{color:#c9cfda!important}
+html.dark .pcup-run .pcup-keep{color:#b3bac6!important}
