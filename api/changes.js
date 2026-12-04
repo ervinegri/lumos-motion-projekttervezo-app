@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "389759de7d",
+"at": "2026-12-04T15:07:28+01:00",
+"msg": "Zárolt jelszó: sárga (krém) háttér, nincs kék fókuszkeret, nem kap fókuszt"
+},
+{
 "id": "bcf55ad880",
 "at": "2026-12-04T15:06:44+01:00",
 "msg": "Megosztás megszüntetése: a megerősítés a beállítások fölött nyílik, Mégse oda vezet vissza"
@@ -127,9 +132,9 @@ const ITEMS = [
 "msg": "Böngészőfül címe: az épp nyitott videó / projekt / fül neve"
 },
 {
-"id": "cc47b66385",
-"at": "2026-12-04T14:07:00+01:00",
-"msg": "Utómunka hozzáadása: X-szel bezárható a félbehagyott választás"
+"id": "e9c23f1741",
+"at": "2026-12-04T13:07:11Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
