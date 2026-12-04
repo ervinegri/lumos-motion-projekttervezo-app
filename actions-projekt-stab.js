@@ -241,7 +241,11 @@ ACT['crew-revert']=()=>{const d=S.draft,f=d&&d.crewFinal;if(!d||ro()||!f||!f.sig
   document.addEventListener('dragover',e=>{const el=dragEl();if(el&&e.target.closest&&(e.target.closest('.eqrow.dragging')||(()=>{const c=e.target.closest('.pcrew[data-eq-drop]'),s0=from!=null&&S.draft?L()[from]:null;return c&&s0&&(s0.crewId||'')===c.dataset.eqDrop&&!e.target.closest('.eqrow');})())){e.preventDefault();e.stopImmediatePropagation();return;}
     const r=rowT(e);if(!r)return;e.preventDefault();e.stopImmediatePropagation();try{e.dataTransfer.dropEffect='move';}catch(_){}const b=r.getBoundingClientRect(),after=e.clientY>b.top+b.height/2;
     if(el&&r!==el){if(after){if(r.nextElementSibling!==el)r.after(el);}else if(r.previousElementSibling!==el)r.before(el);moved=true;}clr();},true);
-  document.addEventListener('dragend',()=>{if(moved){moved=false;setTimeout(()=>{if(!document.querySelector('.eqrow.dragging'))render(true);},0);}},true);
+  /* félrehúzott állapotban, érvényes hely nélkül elengedve: a sor láthatóan visszacsúszik a helyére (Ervin, 2026-12-04) */
+  document.addEventListener('dragend',()=>{if(!moved)return;moved=false;const el=dragEl(),sel=from==null?'':(kind==='rent'?'.eqrow[data-rent-drag="'+from+'"]':'.eqrow[data-eq-drag="'+from+'"]'),r0=el?el.getBoundingClientRect():null;
+    setTimeout(()=>{render(true);if(!sel||!r0)return;requestAnimationFrame(()=>{const n=document.querySelector(sel);if(!n)return;const r1=n.getBoundingClientRect(),dx=r0.left-r1.left,dy=r0.top-r1.top;if(!dx&&!dy)return;
+      n.style.transition='none';n.style.transform=`translate(${dx}px,${dy}px)`;n.style.position='relative';n.style.zIndex='5';n.style.boxShadow='0 8px 20px rgba(16,25,35,.18)';
+      requestAnimationFrame(()=>{n.style.transition='transform .32s cubic-bezier(.2,.8,.2,1), box-shadow .32s';n.style.transform='';n.style.boxShadow='';setTimeout(()=>{n.style.transition='';n.style.position='';n.style.zIndex='';},360);});});},0);},true);
   document.addEventListener('drop',e=>{const el=dragEl();let r=null,after=false;
     if(moved&&el){const isRow=x=>x&&x.classList&&x.classList.contains('eqrow')&&(x.dataset.eqDrag!=null||x.dataset.rentDrag!=null);let n=el.nextElementSibling;while(n&&!isRow(n))n=n.nextElementSibling;if(n){r=n;after=false;}else{let q=el.previousElementSibling;while(q&&!isRow(q))q=q.previousElementSibling;if(q){r=q;after=true;}}}
     if(!r){r=rowT(e);if(r)after=r.classList.contains('eq-ins-after');}
