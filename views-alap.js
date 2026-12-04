@@ -471,7 +471,7 @@ function viewPayouts(){
   S.projects.filter(p=>p.status!=='lemondva'&&pr(p)).forEach(p=>{
     if(crewMode){const pd=p.invPending||isTent(p);if(myId&&p.myFee&&num(p.myFee.amount))add(p,myId,p.myFee.amount,pd?0:penDeduct(p,myId,p.myFee.amount),false,why(p,myId,p.myFee,false),pd?(p.invPending?'invited':'tent'):'');return;}   /* a meg nem válaszolt meghívás díja ⏳-val látszik, de az összegbe nem számít bele */   // szakember: csak a saját díja
     (p.fees||[]).forEach(f=>{const ref=f.kind==='fixed'&&f.refCrewId,cid=ref?f.refCrewId:f.kind==='fixed'?'':f.crewId;if(!cid||!num(f.amount))return;   // az ajánlói jutalék is a szakembernek jár
-      const inv=p.invites||{},iu=Object.keys(inv).some(k=>inv[k]&&inv[k].via!=='self'),ist=(inv[cid]||{}).st||'',ok=ref||p.lead===cid||ist==='yes'||(!ist&&!iu&&pr(p).end<todayISO());   // ugyanaz a szabály, mint a szakember nézetében; a vezető saját (automatikusan elfogadott) beosztása nem teszi a régi, meghívás nélküli projektet meghívásossá
+      const inv=p.invites||{},iu=Object.keys(inv).some(k=>inv[k]&&inv[k].via!=='self'&&inv[k].via!=='post'),ist=(inv[cid]||{}).st||'',ok=ref||p.lead===cid||ist==='yes'||(!ist&&!iu&&pr(p).end<todayISO());   // ugyanaz a szabály, mint a szakember nézetében; a vezető saját (automatikusan elfogadott) beosztása nem teszi a régi, meghívás nélküli projektet meghívásossá
       add(p,cid,f.amount,ref?0:penDeduct(p,cid,f.amount),!!ref,why(p,cid,f,!!ref),ok&&!(isTent(p)&&!ref)?(ist==='yes'&&!ref?'yes':''):isTent(p)&&!ref&&ist!=='no'?'tent':(ist==='no'?'no':ist==='invited'?'invited':'none'));});});
   if(!crewMode)crewSalesComm().forEach(x=>add(x.p,x.cid,x.amt,0,true,'💼 Értékesítői jutalék'));   // projektenkénti értékesítői jutalék
   if(crewMode&&myId)((S.mySales||[]).length?S.mySales:(S.deals||[]).length?crewSalesComm().filter(x=>x.cid===myId).map(x=>({projectId:x.p.id,amount:x.amt})):[]).forEach(x=>{const p=projById(x.projectId)||{id:x.projectId,name:x.name,date:x.date,endDate:x.endDate,status:'tervezes',crew:[],fees:[]};if(pr(p))add(p,myId,x.amount,0,true,'💼 Értékesítői jutalék');});   // a szakember saját értékesítői jutalékai
@@ -712,7 +712,11 @@ if(window.visualViewport)visualViewport.addEventListener('resize',()=>{try{tlHFi
 window.addEventListener('scroll',()=>{if(window.scrollY&&document.documentElement.classList.contains('tl-lock')&&document.querySelector('#view .tl-wrap:not(.dock-wrap)'))window.scrollTo(window.scrollX,0);},{passive:true});   /* forgatáskor újraszámol */
 /* Asztali gép: a Fizetések tábla kerete pontosan a képernyő aljáig ér, így csak a tábla görget – az oldal nem húzható le, nem rugózik */
 function payHFit(){const de=document.documentElement,w=document.querySelector('#view .pay-wrap:not(.dock-wrap)'),on=!!w&&matchMedia('(min-width:701px)').matches&&!matchMedia('(orientation:landscape) and (max-height:560px)').matches;
-  de.classList.toggle('pay-lock',on);if(!on){if(w)w.style.removeProperty('max-height');return;}
+  /* Ervin, 2026-12-04: gépen az egész táblázat az oldallal együtt görög (nem külön keretben); a nevek sora a menüsáv alá tapad.
+     Csak ha a tábla vízszintesen elfér – különben (nagyon sok oszlop) marad a saját görgető keret. */
+  if(on){const t=w.querySelector(':scope>table');w.classList.remove('pay-page');w.style.removeProperty('max-height');const fits=!t||t.scrollWidth<=w.clientWidth+2;
+    if(fits){de.classList.remove('pay-lock');w.classList.add('pay-page');const tb=document.querySelector('.topbar');de.style.setProperty('--pay-top',(tb&&getComputedStyle(tb).position!=='static'?tb.offsetHeight:0)+'px');return;}}
+  de.classList.toggle('pay-lock',on);if(!on){if(w){w.style.removeProperty('max-height');w.classList.remove('pay-page');}return;}
   const top=w.getBoundingClientRect().top+window.scrollY,h=Math.max(240,Math.floor(window.innerHeight-top-10)),cur=w.style.getPropertyValue('max-height'),st=w.scrollTop;w.style.setProperty('max-height',h+'px','important');
   const ex=document.documentElement.scrollHeight-window.innerHeight,hh=ex>0?Math.max(240,h-ex):h;w.style.setProperty('max-height',hh+'px','important');
   if(cur&&cur!==hh+'px'&&w.scrollTop!==st)w.scrollTop=st;   /* magasságváltáskor a görgetett helyzet nem ugrik */   /* az alatta lévő margó is beférjen */

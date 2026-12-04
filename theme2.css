@@ -4965,3 +4965,8 @@ html body #mform .rv-compact{display:flex;flex-direction:column;gap:8px;margin:0
 html body #mform .rv-who{font-size:14px;line-height:1.4;color:var(--muted,#6b7684)}
 html body #mform .rv-who b{color:var(--fg,#1d2a38);font-weight:600}
 html.dark #mform .rv-proj,html.dark #mform .rv-who b{color:#eceef3}
+/* Gép, Fizetések: a tábla az oldallal görög; a fejléc (nevek) a menüsáv alá tapad (Ervin, 2026-12-04) */
+@media (min-width:701px){
+html body #view .pay-wrap.pay-page{overflow:visible!important;max-height:none!important}
+html body #view .pay-wrap.pay-page .pay-sheet thead th{position:sticky!important;top:var(--pay-top,0px)!important;z-index:4}
+}

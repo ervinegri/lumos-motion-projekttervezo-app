@@ -1121,6 +1121,7 @@ function teamOnSite_(p, asg, exceptCid) {
 function projFieldOver_(p) { const e = String(p.endDate || p.date || '').slice(0, 10); return p.eventType !== 'Videóvágás' && /^\d{4}-\d{2}-\d{2}$/.test(e) && e < today_(); }
 /** lezajlott helyszíni munka: a beosztott szakemberek meghívása utólagos javításként elfogadott (nem kell meghívni). Igaz, ha változott. */
 function invPostFix_(p, inv, asg, by) { if (!projFieldOver_(p)) return false; let ch = false;
+  if (!Object.keys(inv).some(k => inv[k] && inv[k].via !== 'self' && inv[k].via !== 'post')) return false;   /* meghívás nélküli (régi) projekt: nincs teendő – ott a lezajlott munka díja magától beszámít; nem tesszük meghívásossá */
   Object.keys(rolesByCid_(p.lead, asg)).forEach(cid => { const iv = inv[cid]; if (!iv || (iv.st !== 'yes' && !iv.cx)) { inv[cid] = Object.assign(iv || {}, { st: 'yes', at: iv && iv.at || now_(), ans: now_(), dl: '', via: 'post', by: by || (iv && iv.by) || '', roles: rolesOfCid_(p.lead, asg, cid), prev: [] }); ch = true; } });
   return ch; }
 /** éjszakai javítás: a lezajlott (legfeljebb 60 napos) projektek függő meghívásai elfogadottá válnak */
