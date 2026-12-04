@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "1fd63f00a5",
+"at": "2026-12-04T14:08:19+01:00",
+"msg": "Projekt-mappa beállításai: gyorsabb betöltés (ismert mappa-azonosító, nincs pCloud-hívás), rendes töltésjelző"
+},
+{
 "id": "dbf41f31ae",
 "at": "2026-12-04T14:07:23+01:00",
 "msg": "Böngészőfül címe: az épp nyitott videó / projekt / fül neve"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "Videókártya: a kész, még el nem küldött feltöltés jelzése („Feltöltve – küldésre vár”)"
 },
 {
-"id": "af52adf006",
-"at": "2026-12-04T10:56:17+01:00",
-"msg": "Videótábla: frissítés után is a Belső átnézésre küldés ablaka nyílik, ha van kész, még el nem küldött feltöltés"
-},
-{
-"id": "cff680eb2c",
-"at": "2026-12-04T09:55:20Z",
+"id": "9649a7e74b",
+"at": "2026-12-04T09:56:29Z",
 "msg": "Változásnapló frissítése"
 }
 ];
