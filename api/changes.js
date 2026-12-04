@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e34f84dab9",
+"at": "2026-12-04T15:08:15+01:00",
+"msg": "Megosztás megszüntetése: azonnal bezár, a pCloud-törlés a háttérben (hibánál jelzés)"
+},
+{
 "id": "389759de7d",
 "at": "2026-12-04T15:07:28+01:00",
 "msg": "Zárolt jelszó: sárga (krém) háttér, nincs kék fókuszkeret, nem kap fókuszt"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Projekt-mappa beállításai: gyorsabb betöltés (ismert mappa-azonosító, nincs pCloud-hívás), rendes töltésjelző"
 },
 {
-"id": "dbf41f31ae",
-"at": "2026-12-04T14:07:23+01:00",
-"msg": "Böngészőfül címe: az épp nyitott videó / projekt / fül neve"
-},
-{
-"id": "e9c23f1741",
-"at": "2026-12-04T13:07:11Z",
+"id": "3ea1a082cd",
+"at": "2026-12-04T13:07:32Z",
 "msg": "Változásnapló frissítése"
 }
 ];
