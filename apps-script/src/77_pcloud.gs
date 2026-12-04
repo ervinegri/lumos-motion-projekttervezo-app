@@ -365,7 +365,26 @@ function pcloudProjLink_(u, a) {
   const tk = pcTok_(); if (!tk) throw new Error('A pCloud nincs összekapcsolva (Beállítások → pCloud).');
   const path = pcProjDir_(p), cur = pcLinkGet_(pid); let exists = false, fid = 0;
   try { fid = Number((pcApi_('listfolder', { path: path, nofiles: 1 }).metadata || {}).folderid) || 0; exists = !!fid; } catch (e) { }
-  return { path: path, exists: exists, web: fid ? pcWebDir_(tk.host, fid) : '', link: cur && cur.link || '', hasPass: !!(cur && cur.pass), noDl: !!(cur && cur.nodl), expire: cur && cur.exp || '', maxdl: cur && cur.maxdl || 0, at: cur && cur.at || '', by: cur && cur.by || '' };
+  return { path: path, exists: exists, web: fid ? pcWebDir_(tk.host, fid) : '', link: cur && cur.link || '', hasPass: !!(cur && cur.pass), noDl: !!(cur && cur.nodl), expire: cur && cur.exp || '', maxdl: cur && cur.maxdl || 0, at: cur && cur.at || '', by: cur && cur.by || '', sentAt: cur && cur.sentAt || '', sentTo: cur && cur.sentTo || '' };
+}
+/** A projekt-mappa linkjének elküldése (előnézet után, a küldő saját címéről, mint az ügyfél-leveleknél) – a: {projectId, to, subject, text} (Ervin, 2026-12-04) */
+function pcloudProjLinkMail_(u, a) {
+  pcLinkMgr_(u); a = a || {}; const pid = str_(a.projectId, 64), p = readAll_('projects').find(x => x.id === pid); if (!p) throw new Error('A projekt nem található.');
+  const cur = pcLinkGet_(pid); if (!cur || !cur.link) throw new Error('Még nincs megosztó link – előbb hozd létre.');
+  const tos = str_(a.to, 600).split(/\s*[,;]\s*/).map(x => x.trim()).filter(Boolean).filter((x, i, l) => l.indexOf(x) === i).slice(0, 8);
+  if (!tos.length) throw new Error('Add meg, kinek menjen a link (e-mail-cím).');
+  const bad = tos.find(x => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)); if (bad) throw new Error('Érvénytelen e-mail-cím: ' + bad);
+  let text = str_(a.text, 6000).trim(); if (!text) throw new Error('A levél szövege üres.');
+  if (text.indexOf(cur.link) < 0) text = text + '\n\n' + cur.link;   // a link mindenképp benne legyen
+  const subj0 = str_(a.subject, 200).trim() || ('A projekt anyagai – ' + p.name), live = clientMailLive_(), to = tos.join(', '), sendTo = live ? to : String(u.email || '');
+  if (!sendTo) throw new Error('Tesztüzemben a levél neked menne, de nincs e-mail címed.');
+  const subj = (live ? '' : '[TESZT – valójában neki: ' + to + '] ') + subj0, sig = signatureFor_(u);
+  const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + text.split('\n').map(l => escapeHtml_(l).replace(/(https?:\/\/\S+)/g, '<a href="$1">$1</a>')).join('<br>') + '</div>' + (sig ? '<br>' + sig.html : '');
+  const ok = gmailSend_(sendTo, subj, text + (sig ? '\n\n' + sig.text : ''), Object.assign(mailOptsFor_(u, html), { name: u.name || 'Lumos Motion', __keepFrom: 1 }));
+  if (!ok) throw new Error('A levél nem ment ki – próbáld újra.');
+  cur.sentAt = now_(); cur.sentTo = to; cur.sentBy = u.name; pcLinkPut_(pid, cur);
+  logEvent_(u, 'pCloud-megosztás elküldve', p.name, (live ? '' : 'TESZT · ') + to);
+  return { ok: true, test: !live, to: to };
 }
 /** a: {projectId, password (új jelszó, vagy ''), clearPass (1: jelszó törlése → új link), expire ('YYYY-MM-DD' vagy ''), maxdl (0 = korlátlan), create (1), remove (1: megosztás megszüntetése)} */
 function pcloudProjLinkSet_(u, a) {

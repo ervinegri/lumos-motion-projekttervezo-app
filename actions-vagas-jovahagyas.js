@@ -1292,9 +1292,35 @@ function pcLinkOpen(pid,g,wait){const p=projById(pid);if(!p)return;
     <div class="field half"><label for="m-pclMax">Letöltési korlát <span class="muted">(0 = korlátlan)</span></label><input class="inp" id="m-pclMax" name="maxdl" type="number" min="0" max="100000" step="1" value="${Number(g.maxdl)||0}"></div>
     <div class="field full"><label class="chk"><input type="checkbox" name="dl" value="1"${g.noDl?'':' checked'}> <b>Letöltés</b> – a link birtokosa megnézheti és le is töltheti <span class="muted">(kikapcsolva: csak megtekintés)</span></label></div>
     ${g.link?`<p style="margin:8px 0 0"><button type="button" class="linkbtn bad-txt" data-action="pcl-remove" data-pid="${esc(pid)}">Megosztás megszüntetése</button></p>`:''}`,
-    {submitLabel:g.link?'Mentés':'Link létrehozása',fresh:true,noDraft:true,submit:async fd=>{if(wait){toast('Egy pillanat – még töltöm a mostani beállításokat.',true);return;}
+    {submitLabel:g.link?'Mentés':'📧 Link létrehozása és küldése',fresh:true,noDraft:true,submit:async fd=>{if(wait){toast('Egy pillanat – még töltöm a mostani beállításokat.',true);return;}
       try{const r=await call('pcloudProjLinkSet',{projectId:pid,password:String(fd.get('password')||''),clearPass:fd.get('clearPass')?1:0,dl:fd.get('dl')?1:0,expire:String(fd.get('expire')||''),maxdl:Number(fd.get('maxdl')||0)});
-        PCL[pid]={g:r,t:Date.now()};try{localStorage.setItem('lpm_pcl_'+pid,JSON.stringify(r));}catch(_){}closeModal();toast('☁️ Megosztás mentve'+(r&&r.link?' – a link a vágólapon':''));if(r&&r.link){try{await navigator.clipboard.writeText(r.link);}catch(_){}}}catch(e){handleErr(e);}}});
+        PCL[pid]={g:r,t:Date.now()};try{localStorage.setItem('lpm_pcl_'+pid,JSON.stringify(r));}catch(_){}const snd=$('mform')&&$('mform').dataset.send==='1';closeModal();
+        if(snd&&r&&r.link){pclMailModal(pid,r,String(fd.get('password')||''));return;}
+        toast('☁️ Megosztás mentve'+(r&&r.link?' – a link a vágólapon':''));if(r&&r.link){try{await navigator.clipboard.writeText(r.link);}catch(_){}}}catch(e){handleErr(e);}}});
+  {const fb=document.querySelector('#mform .mfoot button[type=submit]');if(fb)fb.insertAdjacentHTML('beforebegin',g.link?'<button type="button" class="btn outline" data-action="pcl-send">📧 Mentés és küldés</button>':'<button type="button" class="btn outline" data-action="pcl-only">Csak létrehozás</button>');}
+  {const mf0=$('mform');if(mf0&&!g.link)mf0.dataset.send='1';}   /* link nélkül alapból: létrehozás és küldés */
   const mf=$('mform');if(mf){mf.dataset.pcl=pid;if(wait)mf.querySelectorAll('input').forEach(x=>x.disabled=true);mf.addEventListener('input',()=>{mf.dataset.touched='1';});}}
+ACT['pcl-send']=()=>{const f=$('mform');if(!f)return;f.dataset.send='1';f.requestSubmit();};
+ACT['pcl-only']=()=>{const f=$('mform');if(!f)return;f.dataset.send='';f.requestSubmit();};
+/* a projekt-mappa linkjének elküldése: címzett, tárgy és a levél szerkeszthető előnézete (aláírással), csak jóváhagyás után megy ki (Ervin, 2026-12-04) */
+function pclMailModal(pid,g,pass){const p=projById(pid);if(!p)return;const fl=p.vidFlow||{},to0=String(fl.to||p.contactEmail||'').trim(),em1=to0.split(/\s*[,;]\s*/)[0]||'';
+  const cn=String(p.contactName||'').trim(),nm=cn&&(!em1||String(p.contactEmail||'').trim().toLowerCase()===em1.toLowerCase())?huFirst(cn):(()=>{const lp=em1.split('@')[0].split(/[._-]/)[0];return lp?lp[0].toUpperCase()+lp.slice(1):'';})();
+  const art=(w=>w[0].toUpperCase()+w.slice(1))(huArt(p.name||'')),exp=g.expire?String(g.expire).replace(/-/g,'.')+'.':'';
+  const text=`Kedves ${nm||'Ügyfelünk'}!\n\n${art} „${p.name}” projekt anyagai ezen a linken érhetők el:\n${g.link}\n${pass?'\nJelszó: '+pass+'\n':g.hasPass?'\nA link jelszóval védett – a jelszót külön küldöm.\n':''}${exp?'\nA link '+exp+'-ig érvényes.\n':''}\nAz oldalon megnézheted${g.noDl?'':' és letöltheted'} a fájlokat, a linket bárkinek továbbküldheted.`;
+  openModal('📧 A projekt-mappa linkjének küldése',`<p class="hint" style="margin:0 0 10px">Így megy ki a levél. Kattints a szövegbe, ha át akarsz írni valamit.</p>
+    <div class="fields"><div class="field full"><label for="m-pclTo">Címzett <span class="muted">(több címet vesszővel)</span></label><input class="inp" id="m-pclTo" name="to" type="text" maxlength="600" value="${esc(to0)}" placeholder="ugyfel@ceg.hu"></div>
+    <div class="field full"><label for="m-pclSubj">Tárgy</label><input class="inp" id="m-pclSubj" name="subject" type="text" maxlength="200" value="${esc('A projekt anyagai – '+(p.name||''))}"></div></div>
+    <div class="cl-prev-box"><div class="inv-h pe-head mail-head"><div><span>Feladó:</span> ${esc((S.me&&S.me.name)||'')} · Lumos Motion &lt;${esc((S.me&&S.me.email)||'')}&gt;</div></div><div id="pcl-prev"></div></div>
+    <textarea id="m-pclText" name="text" hidden data-no-keep maxlength="6000">${esc(text)}</textarea>`,
+    {submitLabel:'📧 Küldés',fresh:true,noDraft:true,submit:async fd=>{const to=String(fd.get('to')||'').trim();if(!to){toast('Add meg, kinek menjen a link.',true);const i=$('m-pclTo');if(i)i.focus();return;}
+      try{const r=await call('pcloudProjLinkMail',{projectId:pid,to,subject:String(fd.get('subject')||''),text:String(fd.get('text')||'')});closeModal();delete PCL[pid];toast(r&&r.test?'TESZT: a levél csak neked ment ki ('+r.to+' helyett)':'📧 Link elküldve: '+(r&&r.to||to));}catch(e){handleErr(e);}}});
+  const draw=()=>{const box=$('pcl-prev'),bd=$('m-pclText');if(!box||!bd)return;const html=bd.value.split('\n').map(l=>esc(l).replace(/(https?:\/\/\S+)/g,'<a href="$1">$1</a>')).join('<br>');
+    box.innerHTML='';const f=document.createElement('iframe');f.className='mail-frame';f.title='A levél (szerkeszthető)';
+    f.srcdoc='<!doctype html><html><head><meta charset="utf-8"><style>body{margin:16px;background:#fff;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#111}#ed:focus{outline:none}#ed{min-height:80px}</style></head><body><div id="ed" contenteditable="true" spellcheck="true">'+html+'</div><br><div contenteditable="false">'+(S._mySig||'')+'</div></body></html>';
+    const fit=()=>{try{f.style.height=ifrH(f)+'px';}catch(_){}};
+    f.addEventListener('load',()=>{const dd=f.contentDocument;if(!dd)return;try{noNav(dd);}catch(_){}fit();setTimeout(fit,400);const ed=dd.getElementById('ed');
+      ed.addEventListener('input',()=>{const c=ed.cloneNode(true);c.querySelectorAll('br').forEach(x=>x.replaceWith(dd.createTextNode('\n')));c.querySelectorAll('div,p').forEach(x=>{x.prepend(dd.createTextNode('\n'));});bd.value=c.textContent.replace(/\u00a0/g,' ').replace(/^\n/,'').replace(/\n{3,}/g,'\n\n');fit();});});
+    box.appendChild(f);};
+  draw();(S._mySig!=null?Promise.resolve(S._mySig):call('mySignature').then(r=>(S._mySig=(r&&r.html)||'')).catch(()=>(S._mySig=''))).then(()=>{const bd=$('m-pclText');if(bd)draw();});}
 ACT['pcl-copy']=async()=>{const i=$('m-pclLink');if(!i)return;try{await navigator.clipboard.writeText(i.value);toast('🔗 Link másolva');}catch(e){i.select();}};
 ACT['pcl-remove']=b=>{const pid=b.dataset.pid;confirmModal('Megosztás megszüntetése','A projekt-mappa linkje megszűnik – aki eddig megkapta, többé nem éri el a mappát. A fájlok megmaradnak.','Megszüntetés',async()=>{try{await call('pcloudProjLinkSet',{projectId:pid,remove:1});delete PCL[pid];try{localStorage.removeItem('lpm_pcl_'+pid);}catch(_){}closeModal();toast('A megosztás megszűnt');}catch(e){handleErr(e);}});};

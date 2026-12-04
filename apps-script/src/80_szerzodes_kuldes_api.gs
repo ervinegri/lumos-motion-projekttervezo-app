@@ -592,6 +592,7 @@ function rpcInner_(token, name, arg) {
     case 'pcloudUpDelete': return pcloudUpDelete_(u, arg);
     case 'pcloudProjLink': return pcloudProjLink_(u, arg);
     case 'pcloudProjLinkSet': return pcloudProjLinkSet_(u, arg);
+    case 'pcloudProjLinkMail': return pcloudProjLinkMail_(u, arg);
     case 'vidUpPrep': return vidUpPrep_(u, arg);   // a feltöltés előkészítése, amíg a fájlt választja (gyorsabb indítás)
     case 'vidUpStart': return vidUpStart_(u, arg);   // fájl csatolása a videó hozzászólásához
     case 'vidUpChunk': return vidUpChunk_(u, arg);
