@@ -4970,5 +4970,5 @@ html.dark #mform .rv-proj,html.dark #mform .rv-who b{color:#eceef3}
 html body #view .pay-wrap.pay-page{overflow:visible!important;max-height:none!important}
 html body #view .pay-wrap.pay-page .pay-sheet thead th{position:sticky!important;top:var(--pay-top,0px)!important;z-index:4}
 }
-html body #mform .rv-card{font-size:15px;font-weight:600;line-height:1.35;color:var(--fg,#1d2a38);margin-top:-4px}
-html.dark #mform .rv-card{color:#e4e6ec}
+html body #mform .rv-card{font-weight:500;color:var(--muted,#5b6672)}
+html.dark #mform .rv-card{color:#aeb4c0}
