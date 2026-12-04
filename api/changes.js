@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "8e36f34f67",
+"at": "2026-12-04T15:09:25+01:00",
+"msg": "pCloud: a megosztás-mentés / -megszüntetés ideje is mérve"
+},
+{
 "id": "e34f84dab9",
 "at": "2026-12-04T15:08:15+01:00",
 "msg": "Megosztás megszüntetése: azonnal bezár, a pCloud-törlés a háttérben (hibánál jelzés)"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Projekt-mappa: Mentés + küldés gombok; szerverhívás: gyors, nem JSON válasznál (telepítés alatt) biztonságos újrapróbálás íráskor is"
 },
 {
-"id": "1fd63f00a5",
-"at": "2026-12-04T14:08:19+01:00",
-"msg": "Projekt-mappa beállításai: gyorsabb betöltés (ismert mappa-azonosító, nincs pCloud-hívás), rendes töltésjelző"
-},
-{
-"id": "3ea1a082cd",
-"at": "2026-12-04T13:07:32Z",
+"id": "864563e528",
+"at": "2026-12-04T13:08:32Z",
 "msg": "Változásnapló frissítése"
 }
 ];
