@@ -564,6 +564,8 @@ const OPT={
     const cov=new Set();L.forEach(o=>{if(o.crewId===cid)toDaysOf(o).forEach(d=>cov.add(d));});
     (a.add||[]).forEach(d=>{if(!cov.has(d)&&!del.has(d)){L=L.concat([{id:'tmp-'+d,crewId:cid,crewName:'',from:d,to:d,half:'',kind:'egyeb',note:''}]);cov.add(d);}});b.timeoff=L;}},
   timeoffDelete:{replay:true,patch:(b,a)=>{if(Array.isArray(b.timeoff))b.timeoff=b.timeoff.filter(x=>x.id!==a.id);}},
+  /* belső átnézésre küldés: gyors frissítés után se ugorjon vissza (a szerver 3 percen belül ugyanazt a küldést nem ismétli meg, ezért újraküldhető) – Ervin, 2026-12-04 */
+  videoReview:{replay:true,patch:(b,a)=>{const x=Object.assign({projectId:a.projectId,id:a.id,st:'ellen'},a.link?{link:a.link}:{});vidPatch(b.projects,x);if(b.project)vidPatch([b.project],x);}},
   videoSet:{replay:false,patch:(b,a)=>{if(a.st===undefined&&a.name===undefined&&a.link===undefined)return;vidPatch(b.projects,a);if(b.project)vidPatch([b.project],a);}}
 };
 /* a megerősített művelet még PEND_GRACE ideig rávezetődik a beérkező adatokra: a még a mentés előtt elindult (régi állapotot hozó) frissítés se ugrassa vissza (Ervin, 2026-12-01) */
