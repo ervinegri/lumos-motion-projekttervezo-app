@@ -5103,3 +5103,6 @@ html body .bd-card>button.bd-del:hover{background:#fdecea!important;color:#c6282
 html body .bd-who-pop{width:min(230px,calc(100vw - 16px))!important}
 html body .bd-who-pop>.pc-card{min-width:0!important;width:100%!important;padding:10px 12px!important}
 html body .bd-who-pop .pos-h{display:none!important}
+/* a tábla jobb széle (utolsó oszlop lekerekítése) ne legyen levágva görgetéskor */
+html body .proj-board .bd-proj>div{min-width:100%;box-sizing:border-box;padding-right:8px}
+html body .proj-board .bd-proj{padding-right:0}
