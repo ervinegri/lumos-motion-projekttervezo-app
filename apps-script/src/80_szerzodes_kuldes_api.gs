@@ -510,7 +510,7 @@ function rpcInner_(token, name, arg) {
     case 'billSave': adminOnly(); return billSave_(u, arg);
     case 'billUpload': adminOnly(); return billUpload_(u, arg);
     case 'extraFileUpload': adminOnly(); return extraFileUpload_(u, arg);
-    case 'mySignature': { const sg = signatureFor_(u); return { html: sg ? sg.html : '' }; }   // a saját e-mail aláírás előnézete (pl. az ügyfélnek küldött levél alatt)
+    case 'mySignature': { const sg0 = signatureFor_(u), sg = sg0 && arg && arg.lang === 'en' ? sigEn_(sg0, u.name) : sg0; return { html: sg ? sg.html : '' }; }   // a saját e-mail aláírás előnézete (pl. az ügyfélnek küldött levél alatt)
     case 'fwSave': adminOnly(); return fwSave_(u, arg);
     case 'crewDocSave': adminOnly(); return crewDocSave_(u, arg);
     case 'crewDocFromDrive': adminOnly(); return crewDocFromDrive_(u, arg);

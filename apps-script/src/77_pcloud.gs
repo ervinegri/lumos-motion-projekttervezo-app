@@ -382,7 +382,7 @@ function pcloudProjLinkMail_(u, a) {
   if (text.indexOf(cur.link) < 0) text = text + '\n\n' + cur.link;   // a link mindenképp benne legyen
   const subj0 = str_(a.subject, 200).trim() || ('A projekt anyagai – ' + p.name), live = clientMailLive_(), to = tos.join(', '), sendTo = live ? to : String(u.email || '');
   if (!sendTo) throw new Error('Tesztüzemben a levél neked menne, de nincs e-mail címed.');
-  const subj = (live ? '' : '[TESZT – valójában neki: ' + to + '] ') + subj0, sig = signatureFor_(u);
+  const subj = (live ? '' : '[TESZT – valójában neki: ' + to + '] ') + subj0, sig0 = signatureFor_(u), sig = sig0 && clientEn_(p) ? sigEn_(sig0, u.name) : sig0;
   const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + text.split('\n').map(l => escapeHtml_(l).replace(/(https?:\/\/\S+)/g, '<a href="$1">$1</a>')).join('<br>') + '</div>' + (sig ? '<br>' + sig.html : '');
   const ok = gmailSend_(sendTo, subj, text + (sig ? '\n\n' + sig.text : ''), Object.assign(mailOptsFor_(u, html), { name: u.name || 'Lumos Motion', __keepFrom: 1 }));
   if (!ok) throw new Error('A levél nem ment ki – próbáld újra.');
