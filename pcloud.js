@@ -155,7 +155,7 @@ ACT['pc-up-del']=async b=>{const pid=b.dataset.pid,vid=b.dataset.vid,k=pcKey(pid
   catch(e){b.disabled=false;handleErr(e);}};
 /* a felületen a vágók nem látják a tárhely nevét (Ervin, 2026-12-03): a hibaüzenetben „pCloud” helyett „tárhely” – az ügyvezető a pontos szöveget kapja */
 const pcHide=m=>{m=String(m||'');if(typeof isAdmin==='function'&&isAdmin()&&!(S.me&&S.me.viewAs))return m;return m.replace(/\(Beállítások → pCloud[^)]*\)/g,'').replace(/pCloud-([a-záéíóöőúüű]+)/gi,'$1').replace(/céges pCloud/gi,'céges').replace(/pCloud/g,'tárhely').replace(/\s{2,}/g,' ');};
-function pcUpFail(pid,vid,s,msg){const k=pcKey(pid,vid);if(PCUP[k]!==s)return;s.st='err';s.msg=pcHide(msg);pcUpPaint(pid,vid);if(s.up)call('pcloudUpCancel',{up:s.up}).catch(()=>{});
+function pcUpFail(pid,vid,s,msg){const k=pcKey(pid,vid);if(PCUP[k]!==s)return;s.st='err';s.msg=pcHide(msg);pcUpPaint(pid,vid);if(s.up&&!s.keep)call('pcloudUpCancel',{up:s.up}).catch(()=>{});
   if(!document.querySelector(`.pcup[data-pck="${CSS.escape(k)}"]`))toast('A feltöltés nem sikerült: '+msg,true);}
 async function pcUpFinish(pid,vid,s){const k=pcKey(pid,vid);s.st='fin';s.pct=100;pcUpPaint(pid,vid);
   for(let i=0;;i++){try{const r=await call('pcloudUpDone',{up:s.up,fileid:s.fileid||''});if(PCUP[k]!==s)return;s.st='done';s.link=r.link;s.name=r.name;s.doneId=r.fileid||0;s.web=r.web||'';s.dir=r.dir||'';
@@ -163,6 +163,9 @@ async function pcUpFinish(pid,vid,s){const k=pcKey(pid,vid);s.st='fin';s.pct=100
       const zs=document.querySelectorAll(`.pcup[data-pck="${CSS.escape(k)}"]`);zs.forEach(z=>{const inp=$(z.dataset.pcup);if(inp)pcFill(inp,r.link);});pcUpPaint(pid,vid);
       const p=projById(pid),v=p&&(p.videos||[]).find(x=>x.id===vid);toast(zs.length?'✓ Feltöltve: '+r.name+' – a link a mezőben van':'✓ A videó feltöltve ('+(v?v.name:r.name)+') – a link a Belső átnézésre küldés ablakban vár');return;}
     catch(e){const m=String(e&&e.message||e);if(/PC_NOT_YET/.test(m)&&i<12){await new Promise(r=>setTimeout(r,2500+i*500));continue;}
+      /* kapcsolati hiba / időtúllépés a lezáráskor (pl. épp frissült a háttér): a fájl fent van, a lezárás ismételhető (ugyanazt adja) – újrapróbáljuk, és NEM töröljük a feltöltött fájlt */
+      if(/Nincs kapcsolat|nem érhető el|Lock|zárolás|Túl sok|Service invoked/i.test(m)&&(s.netTry=(s.netTry||0)+1)<=6){await new Promise(r=>setTimeout(r,4000*s.netTry));continue;}
+      if(/Nincs kapcsolat|nem érhető el/i.test(m)){if(PCUP[k]!==s)return;s.st='err';s.msg='A feltöltés megérkezett, de a lezárás most nem sikerült – nyomd meg újra a „Küldés” gombot pár perc múlva, vagy húzd be újra a videót.';s.keep=1;pcUpPaint(pid,vid);return;}
       pcUpFail(pid,vid,s,m.replace(/^PC_NOT_YET:\s*/,'').replace(/^FORBIDDEN:\s*/,''));return;}}}
 ACT['pc-up-pick']=b=>{const z=b.closest('.pcup');const i=z&&z.querySelector('.pcup-file');if(i){i.value='';i.click();}};
 ACT['pc-up-cancel']=b=>{const k=pcKey(b.dataset.pid,b.dataset.vid),s=PCUP[k];if(!s)return;delete PCUP[k];try{s.xhr&&s.xhr.abort();}catch(e){}if(s.up)call('pcloudUpCancel',{up:s.up}).catch(()=>{});pcUpPaint(b.dataset.pid,b.dataset.vid);toast('Feltöltés megszakítva');};
