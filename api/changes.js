@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "3655058378",
+"at": "2026-12-04T16:15:50+01:00",
+"msg": "Utómunka → Jóváhagyva: megerősítés (az ügyfél nem kap levelet)"
+},
+{
 "id": "59d3f090bf",
 "at": "2026-12-04T16:15:36+01:00",
 "msg": "Videótábla: a vezető az Utómunka alattból közvetlenül a Jóváhagyva oszlopba húzhatja (megerősítéssel)"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "43d9a8dfa9",
 "at": "2026-12-04T14:59:35+01:00",
 "msg": "Utómunka: ⚙️ a lakatok vonalában; lezajlott helyszíni munka után, ha egy tétel már munkában / ellenőrzésen van, a projekt magától Utómunkába lép (azonnal + éjszakai pótlás)"
-},
-{
-"id": "bca59b5b07",
-"at": "2026-12-04T14:56:36+01:00",
-"msg": "Projekt-mappa: a megadott / generált jelszó megmarad és látszik (másolható), a levélbe is bekerül; újrarajzoláskor nem vész el a beírt jelszó"
 }
 ];
 const allowed = require('./_auth.js');
