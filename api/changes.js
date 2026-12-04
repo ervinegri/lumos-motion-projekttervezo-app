@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "93a1127200",
+"at": "2026-12-04T17:03:28+01:00",
+"msg": "Kártya törlése: elegáns kis × a sarokban"
+},
+{
 "id": "d76ee254dd",
 "at": "2026-12-04T17:02:50+01:00",
 "msg": "Videótábla: a még el nem kezdett (utolsó) kártya törölhető a táblán (×, megerősítéssel)"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "d735a2cf2d",
 "at": "2026-12-04T15:12:19+01:00",
 "msg": "Jelszó: a Generálás gomb a mezőn belül, jobb oldalt (nem tolja el a többit)"
-},
-{
-"id": "e29666e343",
-"at": "2026-12-04T14:11:00Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
