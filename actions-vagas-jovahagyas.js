@@ -1316,7 +1316,7 @@ function pcLinkOpen(pid,g,wait){const p=projById(pid);if(!p)return;
         if(snd&&r&&r.link){const pw=String(fd.get('password')||'');pcLinkOpen(pid,r,false);modalStash();pclMailModal(pid,r,pw);return;}   /* a beállítások ablaka alatta marad (Mégse: vissza oda) – Ervin, 2026-12-04 */
         pcLinkOpen(pid,r,false);   /* az ablak nyitva marad, a friss állapottal (Ervin, 2026-12-04) */
         toast('☁️ Mentve'+(r&&r.link&&!(g&&g.link)?' – a link a vágólapon':''));if(r&&r.link&&!(g&&g.link)){try{await navigator.clipboard.writeText(r.link);}catch(_){}}}catch(e){handleErr(e);}}});
-  {const fb=document.querySelector('#mform .mfoot button[type=submit]');if(fb)fb.insertAdjacentHTML('beforebegin','<button type="button" class="btn outline" data-action="pcl-only">Mentés</button>');}
+  {const fb=document.querySelector('#mform .mfoot button[type=submit]');if(fb&&!document.querySelector('#mform .mfoot [data-action=pcl-only]'))fb.insertAdjacentHTML('beforebegin','<button type="button" class="btn outline" data-action="pcl-only">Mentés</button>');}
   {const mf0=$('mform');if(mf0)mf0.dataset.send='1';}   /* link nélkül alapból: létrehozás és küldés */
   const mf=$('mform');if(mf){mf.dataset.pcl=pid;mf.classList.add('pcl-form');mf.dataset.noBg='1';if(wait)mf.querySelectorAll('input').forEach(x=>x.disabled=true);mf.addEventListener('input',()=>{mf.dataset.touched='1';});}}
 ACT['pcl-send']=()=>{const f=$('mform');if(!f)return;f.dataset.send='1';f.requestSubmit();};
