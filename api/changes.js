@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "37bb3a9c42",
+"at": "2026-12-04T21:01:25+01:00",
+"msg": "Eszköz átadása másik kártyára: a kiválasztott sor elé / mögé kerül"
+},
+{
 "id": "749453d93d",
 "at": "2026-12-04T20:59:46+01:00",
 "msg": "Eszközök: a kártyán belül húzással sorba rendezhetők"
@@ -137,9 +142,9 @@ const ITEMS = [
 "msg": "Utómunka hozzáadása: diszkrét gomb a tábla Utómunkára vár oszlopának alján (kattintásra nyílik)"
 },
 {
-"id": "9c11dcb2c9",
-"at": "2026-12-04T16:53:56+01:00",
-"msg": "Fő lakat: egy kattintással minden szakasz feloldása / visszazárása; Utómunka: a videók csak a táblán (a fenti kártyák helyett), a vágó a tábla kártyáján a nevére kattintva állítható"
+"id": "a89bbf8065",
+"at": "2026-12-04T15:54:06Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
