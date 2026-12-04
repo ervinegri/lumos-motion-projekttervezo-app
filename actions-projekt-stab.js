@@ -230,17 +230,27 @@ ACT['crew-revert']=()=>{const d=S.draft,f=d&&d.crewFinal;if(!d||ro()||!f||!f.sig
   const tgt=e=>{if(from==null)return null;const c=e.target.closest&&e.target.closest('.pcrew[data-eq-drop]');if(!c)return null;const it=L()[from];if(!it||(it.crewId||'')===c.dataset.eqDrop)return null;return c;};
   /* nem helyszíni munkatárs (csak vágó, remote vezető…) nem kaphat eszközt: az eszköz az eredeti gazdájánál marad (Ervin, 2026-11-30) */
   const offSite=c=>{const to=c&&c.dataset.eqDrop;return !!to&&!!S.draft&&!onSiteIds(S.draft).has(to)&&!((S.draft.crew||[]).some(a=>a.crewId===to)&&feeSales(S.draft,to));};
-  /* sorrend a saját kártyán belül: egy másik eszköz sorára húzva elé kerül (Ervin, 2026-12-04) */
-  const rowT=e=>{if(from==null)return null;const r=e.target.closest&&e.target.closest(kind==='rent'?'.eqrow[data-rent-drag]':'.eqrow[data-eq-drag]');if(!r)return null;const to=Number(kind==='rent'?r.dataset.rentDrag:r.dataset.eqDrag),L0=L();if(to===from||!L0[to]||!L0[from])return null;if((L0[to].crewId||'')!==(L0[from].crewId||'')){const c=r.closest('.pcrew[data-eq-drop]');if(!c||offSite(c))return null;}return r;};   /* másik kártyán is: a sor elé / mögé kerül */
+  /* sorrend: bármelyik eszközsorra húzva elé / mögé kerül – a saját / bérelt és a raktári eszközök közös sorrendben (ord), másik kártyán is (Ervin, 2026-12-04) */
+  const rowInfo=r=>r.dataset.rentDrag!=null?{k:'rent',i:Number(r.dataset.rentDrag)}:{k:'eq',i:Number(r.dataset.eqDrag)};
+  const rowT=e=>{if(from==null)return null;const r=e.target.closest&&e.target.closest('.eqrow[data-eq-drag],.eqrow[data-rent-drag]');if(!r)return null;const ri=rowInfo(r);if(ri.k===kind&&ri.i===from)return null;
+    const src=L()[from],dl=ri.k==='rent'?(S.draft.rentals||[]):(S.draft.equipment||[]),dst=dl[ri.i];if(!src||!dst)return null;if((dst.crewId||'')!==(src.crewId||'')){const c=r.closest('.pcrew[data-eq-drop]');if(!c||offSite(c))return null;}return r;};
   const rowClr=()=>document.querySelectorAll('.eqrow.eq-ins-before,.eqrow.eq-ins-after').forEach(x=>x.classList.remove('eq-ins-before','eq-ins-after'));
   document.addEventListener('dragover',e=>{const r=rowT(e);if(!r)return;e.preventDefault();e.stopImmediatePropagation();try{e.dataTransfer.dropEffect='move';}catch(_){}const b=r.getBoundingClientRect(),after=e.clientY>b.top+b.height/2;rowClr();r.classList.add(after?'eq-ins-after':'eq-ins-before');},true);
   document.addEventListener('drop',e=>{const r=rowT(e);if(!r)return;e.preventDefault();e.stopImmediatePropagation();const after=r.classList.contains('eq-ins-after');rowClr();clr();const d=S.draft;if(!d||ro()||projLocked()||eqLocked(d))return;
-    const list=clone(L()),src=list[from],dst=list[Number(kind==='rent'?r.dataset.rentDrag:r.dataset.eqDrag)];from=null;if(!src||!dst)return;const fromCid=src.crewId||'',to=dst.crewId||'',move=fromCid!==to;
-    S.eqPersonEdit=S.eqPersonEdit||{};[fromCid,to].forEach(cid=>{if(cid)S.eqPersonEdit[d.id+'|'+cid]=true;});
-    if(kind==='rent'){if(move)src.crewId=to;list.splice(list.indexOf(src),1);let k=list.indexOf(dst);if(after)k++;list.splice(k,0,src);setDraft({rentals:list});if(move)toast(`${src.name||'Eszköz'} → ${(crewById(to)||{}).name||''} – mentsd a módosítást`);return;}   /* saját / bérelt eszköz is mozgatható és rendezhető */
-    if(move){const j=list.findIndex(x=>x!==src&&x.itemId===src.itemId&&(x.crewId||'')===to);if(j>=0){list[j].qty=num(list[j].qty)+num(src.qty);list.splice(list.indexOf(src),1);const it=itemById(src.itemId),et=eqSlotClaim(d,src.itemId,to);setDraft(et?{equipment:list,editTasks:et}:{equipment:list});toast(`${it?it.name:'Eszköz'} → ${(crewById(to)||{}).name||''} – mentsd a módosítást`);return;}src.crewId=to;}
-    list.splice(list.indexOf(src),1);let k=list.indexOf(dst);if(after)k++;list.splice(k,0,src);
-    if(move){const it=itemById(src.itemId),et=eqSlotClaim(d,src.itemId,to);setDraft(et?{equipment:list,editTasks:et}:{equipment:list});toast(`${it?it.name:'Eszköz'} → ${(crewById(to)||{}).name||''} – mentsd a módosítást`);}else setDraft({equipment:list});},true);
+    const EQ=clone(d.equipment||[]),RE=clone(d.rentals||[]),ri=rowInfo(r),src=(kind==='rent'?RE:EQ)[from],dst=(ri.k==='rent'?RE:EQ)[ri.i];const sk=kind;from=null;if(!src||!dst)return;
+    const fromCid=src.crewId||'',to=dst.crewId||'',move=fromCid!==to;S.eqPersonEdit=S.eqPersonEdit||{};[fromCid,to].forEach(cid=>{if(cid)S.eqPersonEdit[d.id+'|'+cid]=true;});
+    const nm=sk==='rent'?(src.name||'Eszköz'):((itemById(src.itemId)||{}).name||'Eszköz');let et=null;
+    if(move&&sk==='eq'){const j=EQ.findIndex(x=>x!==src&&x.itemId===src.itemId&&(x.crewId||'')===to);if(j>=0){EQ[j].qty=num(EQ[j].qty)+num(src.qty);EQ.splice(EQ.indexOf(src),1);et=eqSlotClaim(d,src.itemId,to);setDraft(Object.assign({equipment:EQ},et?{editTasks:et}:{}));toast(nm+' → '+((crewById(to)||{}).name||'')+' – mentsd a módosítást');return;}et=eqSlotClaim(d,src.itemId,to);}
+    if(move)src.crewId=to;
+    /* a célkártya közös sorrendje */
+    const isR=x=>RE.includes(x);let rk=0;const eqRank=new Map();EQ.forEach(x=>{if((x.crewId||'')===to&&x!==src)eqRank.set(x,rk++);});
+    const ordOf=x=>isR(x)?((x.pos!=null&&x.pos!==''?Number(x.pos)-0.5:1000)+RE.indexOf(x)*0.001):eqRank.get(x);
+    const all=EQ.concat(RE).filter(x=>(x.crewId||'')===to&&x!==src).sort((a,b)=>ordOf(a)-ordOf(b));
+    let k=all.indexOf(dst);if(after)k++;all.splice(k,0,src);
+    /* tárolás: a raktári eszközök tömb-sorrendje + a saját / bérelt eszköz „pos”-a (hányadik raktári eszköz elé kerül) */
+    const eqT=all.filter(x=>!isR(x)),first=EQ.findIndex(x=>(x.crewId||'')===to||x===src);const restEQ=EQ.filter(x=>!eqT.includes(x));const at=first<0?restEQ.length:Math.min(restEQ.length,EQ.slice(0,first).filter(x=>!eqT.includes(x)).length);restEQ.splice(at,0,...eqT);EQ.length=0;restEQ.forEach(x=>EQ.push(x));
+    let ne=0;all.forEach(x=>{if(isR(x))x.pos=ne;else ne++;});const reT=all.filter(isR),restRE=RE.filter(x=>!reT.includes(x));RE.length=0;restRE.concat(reT).forEach(x=>RE.push(x));
+    setDraft(Object.assign({equipment:EQ,rentals:RE},et?{editTasks:et}:{}));if(move)toast(nm+' → '+((crewById(to)||{}).name||'')+' – mentsd a módosítást');},true);
   document.addEventListener('dragend',rowClr);
   document.addEventListener('dragover',e=>{const c=tgt(e);if(!c)return;e.preventDefault();if(offSite(c)){try{e.dataTransfer.dropEffect='none';}catch(_){}clr();return;}try{e.dataTransfer.dropEffect='move';}catch(_){}if(!c.classList.contains('eq-drop-hi')){clr();c.classList.add('eq-drop-hi');}});
   document.addEventListener('drop',e=>{const c=tgt(e);clr();if(!c)return;e.preventDefault();const d=S.draft;if(!d||ro()||projLocked()||eqLocked(d))return;

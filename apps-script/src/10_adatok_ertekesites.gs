@@ -475,7 +475,7 @@ function parseNotes_(raw) {
 function parseRentals_(raw) {
   let arr = raw; if (typeof raw === 'string') { try { arr = raw ? JSON.parse(raw) : []; } catch (e) { arr = []; } }
   if (!Array.isArray(arr)) return [];
-  return arr.slice(0, 60).map(x => ({ id: str_(x && x.id, 40), crewId: str_(x && x.crewId, 64), name: str_(x && x.name, 120), company: x && x.own ? '' : str_(x && x.company, 120), price: x && x.own ? 0 : int_(x && x.price, 0, FEE_MAX, 0), own: !!(x && x.own) }))
+  return arr.slice(0, 60).map(x => ({ id: str_(x && x.id, 40), crewId: str_(x && x.crewId, 64), name: str_(x && x.name, 120), company: x && x.own ? '' : str_(x && x.company, 120), price: x && x.own ? 0 : int_(x && x.price, 0, FEE_MAX, 0), own: !!(x && x.own), pos: x && x.pos != null && x.pos !== '' && isFinite(Number(x.pos)) ? Math.max(0, Math.min(999, Math.floor(Number(x.pos)))) : '' }))   // pos: hányadik raktári eszköz elé kerül a kártyán (közös sorrend)
     .filter(x => x.name);
 }
 let CREW_MAP_CACHE_ = null;
