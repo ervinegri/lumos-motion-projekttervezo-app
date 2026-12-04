@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "dd18f840ef",
+"at": "2026-12-04T10:53:51+01:00",
+"msg": "Feltöltés vége: nyitott ablaknál nincs külön felugró üzenet (a zöld kártya mutatja)"
+},
+{
 "id": "860cecf89e",
 "at": "2026-12-04T10:53:32+01:00",
 "msg": "Feltöltő kártya: nagyobb fájlnév"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "51d1169f74",
 "at": "2026-12-03T15:59:39+01:00",
 "msg": "Videótábla érintős húzás: iPhone-on újra húzható (nem állítjuk át a tábla overflow-ját, ami megszakította az érintést); a tábla mozgását visszatartjuk, a lapozás saját animációval"
-},
-{
-"id": "6a18be0673",
-"at": "2026-12-03T15:49:34+01:00",
-"msg": "Belső átnézésre küldés: nagyobb projektnév, alatta „Belső ellenőrzés: név”, a videó neve nélkül, levegősebb sorok"
 }
 ];
 const allowed = require('./_auth.js');
