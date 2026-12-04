@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "be2646fa3a",
+"at": "2026-12-04T10:54:44+01:00",
+"msg": "Feltöltő kártya: sötétebb másodlagos szöveg"
+},
+{
 "id": "4226fa04e8",
 "at": "2026-12-04T10:54:18+01:00",
 "msg": "Feltöltő kártya: kész állapotban ugyanakkora, mint feltöltés közben"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "08e9ab53b4",
 "at": "2026-12-04T09:10:40+01:00",
 "msg": "Lezajlott helyszíni munka utólagos javítása: új szerepkör / új szakember nem kap meghívót, magától elfogadottnak számít"
-},
-{
-"id": "102aade23a",
-"at": "2026-12-04T08:05:33+01:00",
-"msg": "Lépés áthúzása: a Helyszíni munka → Utómunka mindig rákérdez a nyersanyagra, ha még nincs fent; ha semmi nem történik, az app megmondja"
 }
 ];
 const allowed = require('./_auth.js');
