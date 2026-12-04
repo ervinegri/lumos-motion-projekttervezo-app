@@ -188,8 +188,13 @@ ACT['crew-revert']=()=>{const d=S.draft,f=d&&d.crewFinal;if(!d||ro()||!f||!f.sig
     if(ro()){if(t.dataset.v==='jovahagyas'&&cur==='utomunka')cutDeliverModal();return;}   // vágó: a leadás ablaka (link + értesítés)
     const d=S.draft;if(!d||ro())return;const ids=[...document.querySelectorAll('.stages .stage[data-v]')].map(x=>x.dataset.v),ci=ids.indexOf(cur),ti=ids.indexOf(t.dataset.v);if(cur==='atadva'&&ti<ci&&projUnlocked(d)){ACT.stage({dataset:{v:t.dataset.v}});return;}if(ti<=ci)return;   /* felnyitott Kész projekt: visszahúzás az előző lépésre */
     const done=new Set(String(d.stepsDone||'').split(',').filter(Boolean)),TK=['tervezes','helyszin','utomunka','jovahagyas'];
-    if(ti===ci+1&&TK.includes(cur)&&!done.has(cur))ACT['step-done']({dataset:{v:cur}});   // a következő lépésre: mintha kipipálnád (a beszámoló, nyersanyag-levél stb. ugyanúgy feljön)
-    else ACT.stage({dataset:{v:t.dataset.v}});});})();
+    const to=t.dataset.v,st0=d.status||'',k0=d.stepsDone||'';
+    try{if(ti===ci+1&&TK.includes(cur)&&!done.has(cur))ACT['step-done']({dataset:{v:cur}});   // a következő lépésre: mintha kipipálnád (a beszámoló, nyersanyag-levél stb. ugyanúgy feljön)
+      else if(cur==='helyszin'&&to==='utomunka'&&typeof rawPending==='function'&&rawPending(d)&&rawEditors(d).length)rawAskModal(()=>ACT.stage({dataset:{v:to}}));   /* a helyszíni munka már ki volt pipálva, de a nyersanyag még nincs fent: most is rákérdez */
+      else ACT.stage({dataset:{v:to}});}catch(err){console.error('Lépés áthúzása',err);toast('A lépést nem sikerült áthúzni: '+(err&&err.message||err),true);return;}
+    /* soha ne maradjon néma: ha semmi nem nyílt meg és nem is változott semmi, megmondjuk */
+    setTimeout(()=>{const D=S.draft;if(!D||document.querySelector('#modalRoot .mbox')||($('toast')&&$('toast').classList.contains('show')))return;if((D.status||'')!==st0||(D.stepsDone||'')!==k0)return;
+      toast('A projekt nem lépett tovább – nézd meg a fenti piros jelzéseket (pl. hiányzó adat, stáb véglegesítése), vagy pipáld ki a lépést a kártyán.',true);},700);});})();
 
 /* Eszköz áthúzása egyik munkatárs kártyájáról a másikra (vagy a közös eszközökhöz). Leltári és bérelt eszköz is (a saját eszköz a tulajdonosánál marad).
    Elfogadott meghívásnál is: a két érintett kártya módosíthatóvá válik, mentéskor mindketten e-mailt kapnak a változásról (Ervin, 2026-11-30). */
