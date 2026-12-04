@@ -100,7 +100,9 @@ module.exports = async function (req, res) {
       const gone = out.filter(x => x.gone).map(x => x.ep), ok = out.filter(x => x.ok).map(x => x.ep);
       if (gone.length) await sql("DELETE FROM push_subs WHERE endpoint = ANY(string_to_array($1, E'\\n'))", [gone.join('\n')]);
       if (ok.length) await sql("UPDATE push_subs SET last_ok = now() WHERE endpoint = ANY(string_to_array($1, E'\\n'))", [ok.join('\n')]);
-      res.end(JSON.stringify({ sent: ok.length, devices: rows.length, gone: gone.length, errors: out.filter(x => x.err || (!x.ok && !x.gone)).map(x => ({ status: x.status, err: x.err })) })); return;
+      const errs = out.filter(x => x.err || (!x.ok && !x.gone)).map(x => ({ host: String(x.ep || '').replace(/^https:\/\/([^/]+).*/, '$1'), status: x.status, err: x.err }));
+      console.log('[push-result] ' + JSON.stringify({ sent: ok.length, devices: rows.length, gone: gone.length, errors: errs }));   // hibakeresés: hány eszközre ment ki ténylegesen
+      res.end(JSON.stringify({ sent: ok.length, devices: rows.length, gone: gone.length, errors: errs })); return;
     }
     res.statusCode = 400; res.end(JSON.stringify({ message: 'Ismeretlen művelet.' }));
   } catch (e) { res.statusCode = 500; res.end(JSON.stringify({ message: String(e.message || e) })); }

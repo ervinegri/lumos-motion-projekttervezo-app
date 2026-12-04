@@ -1321,7 +1321,7 @@ function pushFromMail_(to, subject, text, opts) {
   if (!rc.length) return;
   try { const C = CacheService.getScriptCache(), k = 'pdup_' + mailHash_(rc.slice().sort().join(',') + '\n' + subject + '\n' + String(text || '').replace(/\s+/g, ' ').slice(0, 400)); if (C.get(k)) return; C.put(k, '1', 900); } catch (e) {}   // ugyanaz az értesítés 15 percen belül nem megy ki kétszer
   const d = ntfDigest_(subject, text, opts), url = d.url, body = d.body;
-  pushApi_('send', { emails: rc, payload: { title: String(subject || 'Lumos Motion').slice(0, 120), body: body, url: url, tag: url } });
+  pushApi_('send', { emails: rc, payload: { title: String(subject || 'Lumos Motion').slice(0, 120), body: body, url: url, tag: url.slice(0, 200) + '|' + Date.now() } });   /* egyedi címke: az iPhone az azonos címkéjű értesítést némán lecserélné (hang / felugrás nélkül) – Ervin, 2026-12-04 */
 }
 /** a bejelentkezett felhasználó feliratkozása erről az eszközről (a böngésző adja az adatokat) */
 function pushSub_(u, a) {
