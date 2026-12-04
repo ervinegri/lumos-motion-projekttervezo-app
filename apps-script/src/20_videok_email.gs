@@ -955,6 +955,7 @@ function videoSet_(u, a) {
       if (mgr && u.id !== 'client' && v.st === 'ellen' && (a.st === 'leadva' || a.st === 'jovahagyva') && a.apprNote) { const n = str_(a.apprNote, 6000).trim();   /* jóváhagyáskor írt megjegyzés: hozzászólásként is bekerül, és a vágó egyetlen levélben kapja meg (nem külön „Jóváhagyva” levélben) */
         if (n) { v.cm = (v.cm || []).concat([{ by: u.name, at: now_(), t: '✅ Jóváhagyva – megjegyzés: ' + n, ts: '' }]).slice(-100); APPR_NOTE_OK_ = true; if (OK_MAIL_ && OK_MAIL_.v === v) OK_MAIL_.note = n; } }
       if (OK_MAIL_ && OK_MAIL_.v === v && a._via === 'client') OK_MAIL_.via = 'client';
+      if (a.st === 'jovahagyva' && v.st !== 'jovahagyva' && v.k !== 'foto') PC_PRUNE_.push([pid, v.id]);   /* végleges jóváhagyás: a korábbi verziók törlése a pCloudról (kukába) – Ervin, 2026-12-04 */
       if (a.st === 'jovahagyva' && v.st !== 'jovahagyva') { v.okAt = now_(); v.okBy = (u.id === 'client' || v.st === 'leadva') ? 'client' : 'team'; }   // a jóváhagyás időpontja; okBy: az ügyfél hagyta jóvá (a jóváhagyó oldalon, vagy az ügyfélnek elküldött videónál a vezető rögzítette) vagy belső jóváhagyás
       if (a.st === 'leadva' && v.st !== 'leadva') { v.seenAt = ''; v.seenLast = ''; v.seenN = 0; }   // újbóli leadás: a korábbi megnyitás már nem számít
       if (u.id !== 'client' && v.st === 'ellen' && (a.st === 'leadva' || a.st === 'jovahagyva') && !v.rvAt) v.rvAt = today_();   /* átment a belső ellenőrzésen – csak vágásos projektnél ennek a napja a kifizetés hónapja */
@@ -972,6 +973,7 @@ function videoSet_(u, a) {
     p.updatedAt = now_(); p.updatedBy = u.name; p.mutationId = Utilities.getUuid();
     putRow_('projects', sh, p, row); dataBump_(); dbFlush_();
   });
+  { const L = PC_PRUNE_.splice(0); L.forEach(x => { try { pcPruneQueue_(x[0], x[1]); } catch (e) { Logger.log('Régi verziók törlése: ' + e); } }); }
   logEvent_(u, 'Videó állapota', p.name, changed);
   if (SALES_DONE_) { const sd = SALES_DONE_; SALES_DONE_ = null; salesNotify_(sd, 'done'); }   // automatikus lezárás: az értékesítő értesül az átadásról
   if (OK_MAIL_) { const om = OK_MAIL_; OK_MAIL_ = null; try { const c = readAll_('crew').find(x => x.id === om.v.editor), em = c && String(c.email || '').trim();

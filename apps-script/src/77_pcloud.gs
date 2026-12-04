@@ -333,3 +333,24 @@ function pcloudUpDelete_0(u, a) {
   logEvent_(u, 'pCloud-feltöltés', String(acc.p.name || ''), 'törölve: ' + String(st.name || fileid));
   return { ok: true };
 }
+
+/* ===== Jóváhagyás után a korábbi verziók törlése (Ervin, 2026-12-04: „töröld őket, max visszahozom a kukából”) =====
+   A végleges (ügyfél / vezető) jóváhagyáskor a videó pCloud-mappájából minden más fájl a kukába kerül – csak a jóváhagyott verzió marad.
+   Háttérfeladatként fut (a jóváhagyás nem lassul), ha az adatbázis-sor nem elérhető, azonnal. */
+var PC_PRUNE_ = [];
+function pcPruneQueue_(pid, vid) {
+  if (typeof dbOn_ === 'function' && dbOn_()) { try { neonSql_([{ query: JOBS_DDL_ }, { query: 'INSERT INTO lpm_jobs (fn, args) VALUES ($1, $2::jsonb)', params: ['pcPruneOld_', JSON.stringify([pid, vid])] }]); return; } catch (e) { Logger.log('Régi verziók – sorba tétel: ' + e); } }
+  pcPruneOld_(pid, vid); }
+function pcPruneOld_(pid, vid) {
+  if (!pcTok_()) return 0;
+  const p = readAll_('projects').find(x => x.id === pid); if (!p) return 0;
+  const v = parseVideos_(p.videos).find(x => x.id === vid); if (!v || v.st !== 'jovahagyva') return 0;   // azóta újranyitották: nem törlünk
+  const m = /[?&]code=([A-Za-z0-9]+)/.exec(String(v.link || '')); if (!m || !/pcloud\.(link|com)/i.test(String(v.link))) return 0;   // nem pCloud-link: nincs teendő
+  const pub = pcApi_('showpublink', { code: m[1] }).metadata || {}; const keepId = Number(pub.fileid) || 0; if (!keepId) return 0;
+  const st = pcApi_('stat', { fileid: keepId }).metadata || {}, dir = Number(st.parentfolderid) || 0; if (!dir) return 0;
+  const fo = pcApi_('listfolder', { folderid: dir }).metadata || {};
+  if (String(fo.name) !== pcSlug_(v.name)) return 0;   // biztonság: csak a videó saját mappájában törlünk
+  const del = (fo.contents || []).filter(c => !c.isfolder && Number(c.fileid) !== keepId);
+  del.forEach(c => { try { pcApi_('deletefile', { fileid: c.fileid }); } catch (e) { Logger.log('Régi verzió törlése: ' + e); } });
+  if (del.length) try { logEvent_({ name: 'Automatikus', role: 'admin' }, 'pCloud', String(p.name || ''), String(v.name || '') + ': ' + del.length + ' korábbi verzió törölve (a pCloud kukájából visszaállítható) – megmaradt: ' + String(st.name || '')); } catch (e) { }
+  return del.length; }

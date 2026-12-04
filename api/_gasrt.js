@@ -27,7 +27,8 @@ function scripts() {
     var __boot = bootstrap_; bootstrap_ = function (u, light) { if (light || !u) return __boot(u, light); const r = __boot(u, true); __jobOnce('bootMaint_', JSON.stringify([u]), 'bm_' + u.role + '_' + (u.crewId || u.id)); return r; };   // a karbantartás (Google Naptár stb.) az Apps Scriptben, a háttérben
     dwdOn_ = function () { return __has('LUMOS_DWD_SA'); };   /* a megbízás kulcsa csak az Apps Scriptben van; itt elég tudni, hogy be van-e állítva (a küldés úgyis ott történik) */
     hsOn_ = function () { return __has('HUBSPOT_TOKEN') && PropertiesService.getScriptProperties().getProperty('HS_WRITE') !== '0'; };
-    hsDealQueue_ = function (d) { if (!d || typeof hsOn_ === 'function' && !hsOn_()) return; __job('hsDealQueue_', JSON.stringify([d])); };`, { filename: '__fast_patch.js' }));
+    hsDealQueue_ = function (d) { if (!d || typeof hsOn_ === 'function' && !hsOn_()) return; __job('hsDealQueue_', JSON.stringify([d])); };
+    pcPruneQueue_ = function (pid, vid) { __job('pcPruneOld_', JSON.stringify([pid, vid])); };   /* jóváhagyás után a régi verziók törlése: háttérfeladat (az Apps Script végzi) */`, { filename: '__fast_patch.js' }));
   return SCRIPTS;
 }
 
