@@ -161,7 +161,7 @@ async function pcUpFinish(pid,vid,s){const k=pcKey(pid,vid);s.st='fin';s.pct=100
   for(let i=0;;i++){try{const r=await call('pcloudUpDone',{up:s.up,fileid:s.fileid||''});if(PCUP[k]!==s)return;s.st='done';s.link=r.link;s.name=r.name;s.doneId=r.fileid||0;s.web=r.web||'';s.dir=r.dir||'';
       try{localStorage.setItem('lpm_pcup|'+k,JSON.stringify({link:r.link,name:r.name,at:Date.now()}));}catch(e){}
       const zs=document.querySelectorAll(`.pcup[data-pck="${CSS.escape(k)}"]`);zs.forEach(z=>{const inp=$(z.dataset.pcup);if(inp)pcFill(inp,r.link);});pcUpPaint(pid,vid);
-      const p=projById(pid),v=p&&(p.videos||[]).find(x=>x.id===vid);toast(zs.length?'✓ Feltöltve: '+r.name+' – a link a mezőben van':'✓ A videó feltöltve ('+(v?v.name:r.name)+') – a link a Belső átnézésre küldés ablakban vár');return;}
+      const p=projById(pid),v=p&&(p.videos||[]).find(x=>x.id===vid);if(!zs.length)toast('✓ A videó feltöltve ('+(v?v.name:r.name)+') – a link a Belső átnézésre küldés ablakban vár');return;}   /* nyitott ablaknál a zöld kártya már mutatja – nincs külön felugró üzenet */
     catch(e){const m=String(e&&e.message||e);if(/PC_NOT_YET/.test(m)&&i<12){await new Promise(r=>setTimeout(r,2500+i*500));continue;}
       /* kapcsolati hiba / időtúllépés a lezáráskor (pl. épp frissült a háttér): a fájl fent van, a lezárás ismételhető (ugyanazt adja) – újrapróbáljuk, és NEM töröljük a feltöltött fájlt */
       if(/Nincs kapcsolat|nem érhető el|Lock|zárolás|Túl sok|Service invoked/i.test(m)&&(s.netTry=(s.netTry||0)+1)<=6){await new Promise(r=>setTimeout(r,4000*s.netTry));continue;}
