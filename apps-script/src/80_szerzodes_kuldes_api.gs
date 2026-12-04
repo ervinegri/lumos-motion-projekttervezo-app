@@ -67,11 +67,15 @@ function rawNotify_(u, a) {
   const sh = sheetFor_('projects'), row = findRow_(sh, str_(a.projectId, 64)); if (!row) throw new Error('A projekt nem található.');
   const p = readRow_('projects', sh, row), crew = byId_(readAll_('crew'));
   const ids = (Array.isArray(a.crewIds) ? a.crewIds : []).map(x => str_(x, 64)), to = ids.map(id => crew[id] && crew[id].email).filter(e => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(e || '')));
+  /* nem kell nyersanyagot feltölteni (pl. a vágó a saját gépén dolgozik / maga forgatta): a vezető jelöli, levél nélkül – Ervin, 2026-12-04 */
+  if (a.none) { if (!u || (u.role !== 'admin' && u.role !== 'editor')) throw new Error('Ezt csak az ügyvezető vagy a termelési vezető jelölheti.');
+    withLock_(() => { const sh2 = sheetFor_('projects'), r2 = findRow_(sh2, p.id); if (!r2) return; const q = readRow_('projects', sh2, r2); if (!q.rawSentAt) { q.rawSentAt = today_(); putRow_('projects', sh2, q, r2); dataBump_(); dbFlush_(); } });
+    PropertiesService.getScriptProperties().setProperty('rawMail:' + p.id, JSON.stringify({ manual: true, none: true, by: u.name, at: new Date().toISOString() })); logEvent_(u, 'Nyersanyag', p.name, 'nem kell feltölteni'); return { sentTo: [], none: true }; }
   /* a vágó maga a küldő (pl. a termelési vezető az egyetlen vágó): nincs levél, csak rögzítjük, hogy fent van a nyersanyag – Ervin, 2026-12-04 */
   if (a.self) { if (ids.length && ids.every(id => id === u.crewId)) { withLock_(() => { const sh2 = sheetFor_('projects'), r2 = findRow_(sh2, p.id); if (!r2) return; const q = readRow_('projects', sh2, r2); if (!q.rawSentAt) { q.rawSentAt = today_(); putRow_('projects', sh2, q, r2); dataBump_(); dbFlush_(); } });
       PropertiesService.getScriptProperties().setProperty('rawMail:' + p.id, JSON.stringify({ manual: true, by: u.name, at: new Date().toISOString() })); logEvent_(u, 'Nyersanyag feltöltve', p.name, 'saját vágás – e-mail nélkül'); return { sentTo: [], self: true }; }
     throw new Error('Ehhez a projekthez más vágó is tartozik – neki e-mailt kell küldeni.'); }
-  if (!to.length) throw new Error('A kiválasztott vágónak nincs e-mail-címe a Stáb listában.');
+  if (!to.length && !a.none && !a.self) throw new Error('A kiválasztott vágónak nincs e-mail-címe a Stáb listában.');
   const link = /^https:\/\//i.test(String(a.link || '')) ? str_(a.link, 500) : '', text = str_(a.text, 5000), sig = signatureFor_(u);
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const html = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#111;line-height:1.5">' + esc(text).replace(/\n/g, '<br>').replace(/(https:\/\/[^\s<]+)/g, '<a href="$1">$1</a>') + '</div>' + (sig ? '<br>' + sig.html : '');
