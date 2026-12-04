@@ -1479,7 +1479,8 @@ function szDocsView_() {
     const tx = txs.filter(t => Math.round(Number(t.amount) || 0) === g && String(t.valueDate || '') >= String(d.kelt || '') && (pn.some(w => szBankNorm_(t.partnerName).indexOf(w) >= 0) || String(t.note || '').indexOf(d.no) >= 0)).sort((a, b) => String(a.valueDate).localeCompare(String(b.valueDate)))[0];
     byExp[d.expenseId] = { no: d.no, partnerName: d.partnerName, partnerTax: d.partnerTax, kelt: d.kelt, telj: d.telj, fizh: d.fizh, net: d.net, gross: d.gross, items: d.items, pdfUrl: d.pdfUrl, payMethod: d.payMethod, paid: d.paid, paidAt: d.paidAt, handledBy: d.handledBy, handledAt: d.handledAt,
       tx: tx ? { id: tx.id, valueDate: tx.valueDate, amount: tx.amount, partnerName: tx.partnerName, partnerAccount: tx.partnerAccount, note: tx.note, account: tx.account, szId: tx.szId } : null }; });
-  return { open: open, bankMonths: bankMonths, byExp: byExp };
+  const crewGross = {}; docs.filter(d => d.kind === 'be' && d.crewId && d.no && String(d.kelt || '') >= lim).forEach(d => { crewGross[d.no] = Math.round(Number(d.gross) || 0); });   // a szakemberek számláinak bruttója (Fizetések – buborék)
+  return { open: open, bankMonths: bankMonths, byExp: byExp, crewGross: crewGross };
 }
 /** Az ügyvezető döntése egy jóváírásról: párosítás egy bizonylathoz (kifizetettre állítja, a számlázz.hu-ban is jóváírja) vagy elvetés. */
 /** Csak a számlázz.hu-ban kiállított (az appban nem szereplő) számlák kifizetése egy banki tételből: jóváírás a számlázz.hu-ban, és nálunk is. */
