@@ -309,11 +309,13 @@ function pcloudUpDone_(u, a) {
 /** A frissen feltöltött (még el nem küldött) fájl törlése – csak a videó saját pCloud-mappájából (Ervin, 2026-12-03). a: {projectId, id, fileid} */
 function pcloudUpDelete_(u, a) {
   a = a || {}; const pid = str_(a.projectId, 64), vid = str_(a.id, 40), nm = str_(a.name, 200).trim(); let fileid = Number(a.fileid) || 0;
-  const acc = pcVidAccess_(u, pid, vid), dir = pcFolder_(pcProjDir_(acc.p) + '/' + pcSlug_(acc.v.name));
-  if (!fileid && nm) { const hit = (pcApi_('listfolder', { folderid: dir }).metadata.contents || []).find(c => !c.isfolder && String(c.name) === nm); if (hit) fileid = Number(hit.fileid) || 0; }   // név alapján (pl. újranyitott ablakból)
+  const acc = pcVidAccess_(u, pid, vid), vSlug = pcSlug_(acc.v.name), pSlug = String(pcProjDir_(acc.p)).split('/').pop();
+  if (!fileid && nm) { const dir = pcFolder_(pcProjDir_(acc.p) + '/' + vSlug); const hit = (pcApi_('listfolder', { folderid: dir, nofiles: 0 }).metadata.contents || []).find(c => !c.isfolder && String(c.name) === nm); if (hit) fileid = Number(hit.fileid) || 0; }   // név alapján (pl. újranyitott ablakból)
   if (!fileid) throw new Error('A fájl már nincs meg a videó mappájában.');
-  const st = pcApi_('stat', { fileid: fileid }).metadata || {};
-  if (Number(st.parentfolderid) !== Number(dir)) throw new Error('Ez a fájl nem ennek a videónak a mappájában van – nem törölhető innen.');
+  let st; try { st = pcApi_('stat', { fileid: fileid }).metadata || {}; } catch (e) { if (/2009|not found|nem található/i.test(String(e))) return { ok: true, gone: true }; throw e; }   // már törölték: kész
+  /* ellenőrzés mappák létrehozása nélkül: a fájl a videó mappájában van, az pedig a projekt mappájában (áthelyezett / régi gyökér alatti fájl is törölhető) */
+  const fo = pcApi_('listfolder', { folderid: Number(st.parentfolderid), nofiles: 1 }).metadata || {}, gp = pcApi_('listfolder', { folderid: Number(fo.parentfolderid), nofiles: 1 }).metadata || {};
+  if (String(fo.name) !== vSlug || String(gp.name) !== pSlug) throw new Error('Ez a fájl nem ennek a videónak a mappájában van – nem törölhető innen.');
   if (acc.v.link && /pcloud/i.test(acc.v.link) && String(acc.v.link).indexOf(String(st.name || '')) >= 0) throw new Error('Ez a fájl már a videó elküldött linkje – nem törölhető.');
   pcApi_('deletefile', { fileid: fileid });
   logEvent_(u, 'pCloud-feltöltés', String(acc.p.name || ''), 'törölve: ' + String(st.name || fileid));

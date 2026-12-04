@@ -4972,3 +4972,5 @@ html body #view .pay-wrap.pay-page .pay-sheet thead th{position:sticky!important
 }
 html body #mform .rv-card{font-weight:inherit;color:inherit}
 html.dark #mform .rv-card{color:inherit}
+html body .pcup-ok small.pcup-oktx{font-size:14px!important;font-weight:600;color:#2f7d4f}
+html.dark .pcup-ok small.pcup-oktx{color:#7fd3a0}
