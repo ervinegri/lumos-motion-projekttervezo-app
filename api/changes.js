@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "7cb8cfb64d",
+"at": "2026-12-04T15:15:22+01:00",
+"msg": "Projekt-mappa: Mentés után az ablak nyitva marad (friss állapottal)"
+},
+{
 "id": "d735a2cf2d",
 "at": "2026-12-04T15:12:19+01:00",
 "msg": "Jelszó: a Generálás gomb a mezőn belül, jobb oldalt (nem tolja el a többit)"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Videónéző: Küldés az ügyfélnek gomb a vezetőnek (javítás alatt); válasz nem küldhető el kétszer (piszkozat törlése + háttér-ellenőrzés)"
 },
 {
-"id": "db35697b76",
-"at": "2026-12-04T14:26:42+01:00",
-"msg": "Projekt-mappa beállításai: betöltés pCloud-hívás nélkül (csak a tárolt állapot), időmérés, lassú válasznál Újra gomb"
-},
-{
-"id": "ae5e0f7cfd",
-"at": "2026-12-04T13:20:23Z",
+"id": "e033a0ac75",
+"at": "2026-12-04T13:26:52Z",
 "msg": "Változásnapló frissítése"
 }
 ];
