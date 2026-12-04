@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "8ec6ab6035",
+"at": "2026-12-04T15:16:59+01:00",
+"msg": "Projekt-mappa: lejárat és letöltési korlát pipa + mező egy sorban; lejárat alapból 30 nap"
+},
+{
 "id": "d33a1f2f5f",
 "at": "2026-12-04T15:16:05+01:00",
 "msg": "Projekt-mappa: Megosztás megszüntetése gomb a lábléc bal szélén"
@@ -132,9 +137,9 @@ const ITEMS = [
 "msg": "Hozzászólás / válasz: ha szó szerint ugyanezt már elküldte, figyelmeztet, és csak megerősítésre küldi újra"
 },
 {
-"id": "7c71020ee1",
-"at": "2026-12-04T14:34:16+01:00",
-"msg": "Fotógaléria: feltűnőbb almappa-címek (sorszám-jelvény, nagyobb cím, darabszám)"
+"id": "cbb749b8d8",
+"at": "2026-12-04T13:34:25Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
