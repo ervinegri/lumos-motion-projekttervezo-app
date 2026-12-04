@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ce94ed4cbb",
+"at": "2026-12-04T14:32:06+01:00",
+"msg": "Videónéző: Küldés az ügyfélnek gomb a vezetőnek (javítás alatt); válasz nem küldhető el kétszer (piszkozat törlése + háttér-ellenőrzés)"
+},
+{
 "id": "db35697b76",
 "at": "2026-12-04T14:26:42+01:00",
 "msg": "Projekt-mappa beállításai: betöltés pCloud-hívás nélkül (csak a tárolt állapot), időmérés, lassú válasznál Újra gomb"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "Nyersanyag: „Nem kell nyersanyag” lehetőség (a kérdező ablakban és a piros figyelmeztetésben) – levél nélkül rögzíti, a figyelmeztetés eltűnik"
 },
 {
-"id": "39e376ac77",
-"at": "2026-12-04T11:19:31+01:00",
-"msg": "Nyersanyag feltöltve: ha a küldő maga az egyetlen vágó (pl. a termelési vezető), nincs levél – csak rögzítjük, és indul az utómunka"
-},
-{
-"id": "e41f051495",
-"at": "2026-12-04T10:10:46Z",
+"id": "6ab1ad2e15",
+"at": "2026-12-04T10:19:41Z",
 "msg": "Változásnapló frissítése"
 }
 ];
