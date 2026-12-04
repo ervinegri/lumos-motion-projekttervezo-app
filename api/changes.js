@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "38bdfbcbdd",
+"at": "2026-12-04T21:45:17+01:00",
+"msg": "Utómunka mindenhol csak a videótáblán: a stábkártyákról (vezetői és szakember-nézetben is) kikerült az Elkészítendő munkák és a vágói szerep"
+},
+{
 "id": "4f85c9e8a7",
 "at": "2026-12-04T21:41:47+01:00",
 "msg": "Eszköz húzása: érvényes hely nélkül elengedve a sor láthatóan visszacsúszik"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "fcb1f3a312",
 "at": "2026-12-04T20:11:52+01:00",
 "msg": "Kifizetés-párosítás: a hónap kezdete előtti utalás nem lehet az adott havi díj kifizetése; a hibás korábbi párosítások magától visszabontódnak"
-},
-{
-"id": "7fcc2616e6",
-"at": "2026-12-04T17:09:44+01:00",
-"msg": "Utómunka zárolva (meghívott vágó): a törlés mód és a hozzáadás is működik – magától feloldja, visszazáráskor értesítő-ajánlat"
 }
 ];
 const allowed = require('./_auth.js');
