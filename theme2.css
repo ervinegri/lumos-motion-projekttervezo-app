@@ -5043,3 +5043,4 @@ html body .crew-body.svc-locked .trash,html body .crew-body.svc-locked .pcrew-de
 html body .pcl-pwin{font:600 16px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;letter-spacing:.05em}
 html body .pcl-pwin[readonly],html body .pcl-pwin[readonly]:focus{background:#fbf6ea!important;border-color:#e3d3b0!important;box-shadow:none!important;outline:none!important;color:#1d2a36;cursor:default;font-size:18px!important}html body .pcl-pwin[readonly]::selection{background:#f1e2bd}
 html body .pcl-pwlock{flex:0 0 auto;align-self:center}
+html body .pcl-pwin[readonly]{pointer-events:none;user-select:none;-webkit-user-select:none;caret-color:transparent}
