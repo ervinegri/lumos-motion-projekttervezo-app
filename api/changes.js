@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "c606194085",
+"at": "2026-12-04T10:30:58+01:00",
+"msg": "Videótábla: feltöltés alatt a kártyára kattintva a Belső átnézésre küldés ablaka nyílik (a feltöltés állapotával)"
+},
+{
 "id": "d59dbd2e9a",
 "at": "2026-12-04T10:29:33+01:00",
 "msg": "Feltöltés lezárása: kapcsolati hibánál újrapróbál és nem törli a feltöltött fájlt; Belső átnézésre küldés: egységes, szűkebb sorköz"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "0ab51b5f99",
 "at": "2026-12-03T14:40:24+01:00",
 "msg": "Videótábla érintős húzás: a szélen tartva oszloponként lapoz, a másik ujjal is lapozható"
-},
-{
-"id": "812b0c3712",
-"at": "2026-12-03T14:39:00+01:00",
-"msg": "Belső átnézésre küldés: új cím, kompakt ablak, nincs Mappa link és Másik fájl gomb; a futó pCloud-feltöltés a videótábla kártyáján is látszik"
 }
 ];
 const allowed = require('./_auth.js');
