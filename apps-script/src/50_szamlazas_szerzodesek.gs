@@ -1302,7 +1302,8 @@ function szBankCrewMatch_(t) {
   const byName = crew.filter(c => pn && [c.name, c.company].some(nameHit)).map(c => c.id);
   const noteK = szNoKey_(t.note);
   let best = null;
-  readAll_('payStatus').filter(p => p.invoicedAt && !p.paidAt).forEach(p => {
+  const vd = String(t.valueDate || '').slice(0, 10);
+  readAll_('payStatus').filter(p => p.invoicedAt && !p.paidAt && !(vd && /^\d{4}-\d{2}$/.test(String(p.month || '')) && vd < p.month + '-01')).forEach(p => {   // a hónap előtti utalás nem lehet annak a hónapnak a kifizetése (Ervin, 2026-12-04: novemberi utalás → decemberi számla)
     const nos = String(p.invoiceNo || '').split(/\s*,\s*/).filter(Boolean), dd = docs.filter(d => d.crewId === p.crewId && nos.indexOf(d.no) >= 0);
     const inNote = nos.some(n => { const k = szNoKey_(n); return k.length >= 4 && noteK.indexOf(k) >= 0; });   // a közleményben a számla száma
     const ac = byAcc.indexOf(p.crewId) >= 0, nm = byName.indexOf(p.crewId) >= 0; if (!ac && !nm && !inNote) return;
@@ -1320,6 +1321,16 @@ function szBankCrewMatch_(t) {
     Újra is lefut (NAV-szinkron, banki tétel érkezése, Pénzügyek megnyitása), mert a számla gyakran az utalás után érkezik a NAV-ból. */
 function szBankCrewAuto_() {
   let txs = []; try { txs = readAll_('bankTx'); } catch (e) { return 0; }
+  /* önjavítás: a gép korábban a hónap kezdete előtti utalást is párosította (pl. nov. 13-i utalás a decemberi díjhoz) – ezeket visszabontjuk */
+  try { const PS = readAll_('payStatus'), bot0 = { name: 'Bank (automatikus)', role: 'admin', id: '', email: '' }; let fx = 0;
+    txs.filter(t => t.status === 'parositva' && /^pay:/.test(t.matchInvoice || '') && t.handledBy === 'Bank (automatikus)').forEach(t => {
+      const p = PS.find(x => x.id === String(t.matchInvoice).slice(4)), vd = String(t.valueDate || '').slice(0, 10);
+      if (!p || !/^\d{4}-\d{2}$/.test(String(p.month || '')) || !vd || vd >= p.month + '-01') return;
+      if (p.paidAt && String(p.paidAt).slice(0, 10) === vd) setPayStatus_(bot0, { month: p.month, crewId: p.crewId, field: 'paid', on: false });
+      withLock_(() => { const sh = sheetFor_('bankTx'), r = findRow_(sh, t.id); if (!r) return; const row = readRow_('bankTx', sh, r); row.status = ''; row.matchInvoice = ''; row.matchScore = ''; row.handledBy = ''; row.handledAt = ''; putRow_('bankTx', sh, row, r); dbFlush_(); });
+      t.status = ''; t.matchInvoice = ''; fx++; Logger.log('Kimenő utalás visszabontva (hónap előtti): ' + t.id + ' → ' + p.id); });
+    if (fx) { try { logEvent_(bot0, 'Kifizetés-párosítás javítva', fx + ' db', 'a hónap kezdete előtti utalás nem az adott havi díj kifizetése'); } catch (e) { } }
+  } catch (e) { Logger.log('Párosítás-javítás: ' + e); }
   const lim = Utilities.formatDate(new Date(Date.now() - 120 * 864e5), SHEET_TZ, 'yyyy-MM-dd'), bot = { name: 'Bank (automatikus)', role: 'admin', id: '', email: '' };
   let n = 0;
   txs.filter(t => t.dir === 'KI' && !t.technical && /^HUF$/i.test(t.currency || 'HUF') && String(t.valueDate || '') >= lim && (!t.status || (t.status === 'javaslat' && /^pay:/.test(t.matchInvoice || ''))) && Math.abs(Number(t.amount) || 0) >= 1000)
