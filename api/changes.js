@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "91744f3df6",
+"at": "2026-12-04T17:00:39+01:00",
+"msg": "Utómunka hozzáadása: a kategória után ugyanabban a mezőben a típus (más kategória visszalépés)"
+},
+{
 "id": "23ae00f718",
 "at": "2026-12-04T16:58:15+01:00",
 "msg": "Utómunka hozzáadása: diszkrét gomb a tábla Utómunkára vár oszlopának alján (kattintásra nyílik)"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Zárolt jelszó: feloldás után nyitott lakat marad, vele visszazárható (a mostani jelszó visszaáll)"
 },
 {
-"id": "fcda485f24",
-"at": "2026-12-04T15:10:24+01:00",
-"msg": "Projekt-mappa: a Lejárat és a Letöltési korlát cím is kikerült"
-},
-{
-"id": "c9fbc28239",
-"at": "2026-12-04T14:10:20Z",
+"id": "c68065f382",
+"at": "2026-12-04T14:10:33Z",
 "msg": "Változásnapló frissítése"
 }
 ];
