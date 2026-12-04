@@ -5050,3 +5050,7 @@ html body .pcl-pwwrap .pcl-pwin{padding-right:118px!important}
 html body .pcl-pwwrap .pcl-gen{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:1px solid #d9e0e6;background:#f6f8fa;border-radius:8px;padding:5px 10px;font:500 13px/1.2 inherit;cursor:pointer;white-space:nowrap;color:#1d2a36}
 html body .pcl-pwwrap .pcl-gen:hover{background:#eef2f6}
 html body .pcl-pwwrap .pcl-pwin[readonly]{padding-right:12px!important}
+/* lejárat / letöltési korlát: a pipa és a mező egy sorban */
+html body .field.half>.pcl-opt{flex-direction:row;align-items:center;gap:12px;min-height:44px}
+html body .field.half>.pcl-opt>.chk{flex:0 0 auto;white-space:nowrap}
+html body .field.half>.pcl-opt>#pcl-exprow,html body .field.half>.pcl-opt>.inp{flex:1 1 auto;min-width:0}
