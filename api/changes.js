@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "023322b14c",
+"at": "2026-12-04T11:08:19+01:00",
+"msg": "Belső átnézésre küldés: elküldés után gyors frissítésnél sem ugrik vissza a videó (függő módosításként rávezetjük)"
+},
+{
 "id": "d86531b177",
 "at": "2026-12-04T11:05:05+01:00",
 "msg": "Belső átnézésre küldés: az előző küldés megjegyzése nem töltődik vissza"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "7c32fe735c",
 "at": "2026-12-04T10:19:43+01:00",
 "msg": "Belső átnézésre küldés: a kártya neve is fekete, a projektnévvel egyező"
-},
-{
-"id": "af40d02b9a",
-"at": "2026-12-04T10:17:07+01:00",
-"msg": "Belső átnézésre küldés: projekt és kártya neve egy sorban"
 }
 ];
 const allowed = require('./_auth.js');
