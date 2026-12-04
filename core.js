@@ -498,13 +498,13 @@ async function gs(fn,...args){const waits=[1500,4000,8000];
     catch(e){const m=String((e&&e.message)||e),nm=fn==='rpc'?String(args[1]||''):'';
       /* írást csak akkor küldünk újra, ha a szerver biztosan NEM hajtotta végre (zárolás / túlterhelés elutasítás). Kapcsolati hiba, időtúllépés után
          nem: a művelet (pl. az ügyfélnek szóló levél) lehet, hogy már lefutott – 2026-12-02: az újrapróbálások miatt 9 azonos levél ment ki */
-      const retry=GS_TRANSIENT.test(m)&&(fn!=='rpc'||READ_RE.test(nm)||/Lock|zárolás|Túl sok|Service invoked too many times/i.test(m));
+      const retry=(e&&e.srvBusy)||(GS_TRANSIENT.test(m)&&(fn!=='rpc'||READ_RE.test(nm)||/Lock|zárolás|Túl sok|Service invoked too many times/i.test(m)));
       if(i>=waits.length||!retry)throw e;await new Promise(r=>setTimeout(r,waits[i]));}}}
 async function gsOnce(fn,...args){
   if(!API_URL)throw new Error('Az app még nincs összekötve az Apps Script háttérrel.');
   const body=JSON.stringify({fn,args}),pt0=performance.now();
   const modes=body.length<6000?['get','post']:['post','post'];
-  let j=null,netErr=false;
+  let j=null,netErr=false,srvBusy=false;
   for(const mode of modes){
     /* időkorlát: telefonon (alvás / háttérbe tétel) egy kérés válasz nélkül „beragadhat” – ilyenkor az app sosem frissülne. 90 mp után hibának vesszük. */
     const ac=typeof AbortController==='function'?new AbortController():null,tm=ac?setTimeout(()=>{try{ac.abort();}catch(_){}},90000):0;
@@ -512,12 +512,13 @@ async function gsOnce(fn,...args){
       const res=mode==='get'
         ?await fetch(API_URL+(API_URL.indexOf('?')>=0?'&':'?')+'p='+encodeURIComponent(body),{redirect:'follow',keepalive:body.length<8000,signal:ac?ac.signal:undefined})
         :await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,redirect:'follow',keepalive:body.length<60000,signal:ac?ac.signal:undefined});   // keepalive: frissítés/bezárás közben is végigmegy a mentés
-      j=await res.json();netErr=false;
+      let tx='';try{tx=await res.text();j=JSON.parse(tx);}catch(pe){j=null;if(res&&performance.now()-pt0<6000){srvBusy=true;}throw pe;}netErr=false;
     }catch(e){j=null;netErr=true;break;}
     finally{if(tm)clearTimeout(tm);}
     if(j&&j.ok&&!('data' in j))continue; /* nem a kérésre érkezett válasz: próbáljuk a másik módon */
     break;
   }
+  if(srvBusy&&!j){const e=new Error('A szerver épp nem válaszolt rendesen (pl. frissítés közben) – próbáld újra pár másodperc múlva.');e.srvBusy=true;throw e;}   /* gyors, nem JSON válasz: a háttér el sem indult (pl. telepítés alatt) – biztonságosan újrapróbálható, íráskor is */
   if(netErr||!j)throw new Error('Nincs kapcsolat a szerverrel. Ellenőrizd az internetet, és próbáld újra.');
   try{perfRec(fn==='rpc'?String(args[1]||''):fn,performance.now()-pt0,j.pf,!j.ok);}catch(_){}
   if(!j.ok)throw new Error(j.error||'Ismeretlen hiba.');
@@ -525,7 +526,7 @@ async function gsOnce(fn,...args){
   return j.data;
 }
 const FIN_MUT_RE=/^(bill(Save|Upload)|fw(Save|Delete)|clientDoc(Delete|Upload)|fin(?!Data$)[A-Z]\w*|sz(Invoice|Link|Unlink|Sync|Manual|LinkBatch|SetKind|BankSet|DocSet)|tig(Create|Save|Send)|inc\w*|exp\w*|loan\w*)$/;
-const READ_RE=/^(perfStats|vidUp\w+|pnUp\w+|recUp\w+|recList|vidShareFiles|emailCheck|contractPdf|gbpList|companyIndex|hsClientLinks|ctTplList|clientInvoices|inviteStatus|crewAddress|crewContractTpl|inviteCancelInfo|viewBoot|hsActivity|contractTpl|bootstrap|finData|calendarEvents|dataVer|dbPing|geoSearch|getLog|settingsData|szPdf|szSearch|szPeek|lookupTaxpayer|hubspot\w*|changesList|projectHistory|\w*Preview|mySignature|crewDocGet|clientDocs|clientFolder|deliverRecipients|cancelRecipients|navInvoices|tigReplies|paySentHtml|arkPricesGet|projSales\w*|rawNotify|setViewAs|logout|whoAmI)$/;
+const READ_RE=/^(perfStats|pcloudProjLink|vidUp\w+|pnUp\w+|recUp\w+|recList|vidShareFiles|emailCheck|contractPdf|gbpList|companyIndex|hsClientLinks|ctTplList|clientInvoices|inviteStatus|crewAddress|crewContractTpl|inviteCancelInfo|viewBoot|hsActivity|contractTpl|bootstrap|finData|calendarEvents|dataVer|dbPing|geoSearch|getLog|settingsData|szPdf|szSearch|szPeek|lookupTaxpayer|hubspot\w*|changesList|projectHistory|\w*Preview|mySignature|crewDocGet|clientDocs|clientFolder|deliverRecipients|cancelRecipients|navInvoices|tigReplies|paySentHtml|arkPricesGet|projSales\w*|rawNotify|setViewAs|logout|whoAmI)$/;
 const BG_RE=/^(szSync|salesSyncNow|crewDocsImport|navSync|syncCalendar)$/;   // háttér-szinkronok: nem tartják vissza a betöltést
 /* ===== AZONNALI MÓDOSÍTÁSOK, VISSZAUGRÁS NÉLKÜL (2026-11-21) =====
    A regisztrált műveletek (állapotváltások) azonnal látszanak, és egy helyi „függő” listába kerülnek (localStorage – oldalfrissítést is túlél).

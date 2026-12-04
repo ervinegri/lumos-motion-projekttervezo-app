@@ -1292,13 +1292,13 @@ function pcLinkOpen(pid,g,wait){const p=projById(pid);if(!p)return;
     <div class="field half"><label for="m-pclMax">Letöltési korlát <span class="muted">(0 = korlátlan)</span></label><input class="inp" id="m-pclMax" name="maxdl" type="number" min="0" max="100000" step="1" value="${Number(g.maxdl)||0}"></div>
     <div class="field full"><label class="chk"><input type="checkbox" name="dl" value="1"${g.noDl?'':' checked'}> <b>Letöltés</b> – a link birtokosa megnézheti és le is töltheti <span class="muted">(kikapcsolva: csak megtekintés)</span></label></div>
     ${g.link?`<p style="margin:8px 0 0"><button type="button" class="linkbtn bad-txt" data-action="pcl-remove" data-pid="${esc(pid)}">Megosztás megszüntetése</button></p>`:''}`,
-    {submitLabel:g.link?'Mentés':'📧 Link létrehozása és küldése',fresh:true,noDraft:true,submit:async fd=>{if(wait){toast('Egy pillanat – még töltöm a mostani beállításokat.',true);return;}
+    {submitLabel:g.link?'📧 Mentés és küldés':'📧 Link létrehozása és küldése',fresh:true,noDraft:true,submit:async fd=>{if(wait){toast('Egy pillanat – még töltöm a mostani beállításokat.',true);return;}
       try{const r=await call('pcloudProjLinkSet',{projectId:pid,password:String(fd.get('password')||''),clearPass:fd.get('clearPass')?1:0,dl:fd.get('dl')?1:0,expire:String(fd.get('expire')||''),maxdl:Number(fd.get('maxdl')||0)});
         PCL[pid]={g:r,t:Date.now()};try{localStorage.setItem('lpm_pcl_'+pid,JSON.stringify(r));}catch(_){}const snd=$('mform')&&$('mform').dataset.send==='1';closeModal();
         if(snd&&r&&r.link){pclMailModal(pid,r,String(fd.get('password')||''));return;}
         toast('☁️ Megosztás mentve'+(r&&r.link?' – a link a vágólapon':''));if(r&&r.link){try{await navigator.clipboard.writeText(r.link);}catch(_){}}}catch(e){handleErr(e);}}});
-  {const fb=document.querySelector('#mform .mfoot button[type=submit]');if(fb)fb.insertAdjacentHTML('beforebegin',g.link?'<button type="button" class="btn outline" data-action="pcl-send">📧 Mentés és küldés</button>':'<button type="button" class="btn outline" data-action="pcl-only">Csak létrehozás</button>');}
-  {const mf0=$('mform');if(mf0&&!g.link)mf0.dataset.send='1';}   /* link nélkül alapból: létrehozás és küldés */
+  {const fb=document.querySelector('#mform .mfoot button[type=submit]');if(fb)fb.insertAdjacentHTML('beforebegin','<button type="button" class="btn outline" data-action="pcl-only">Mentés</button>');}
+  {const mf0=$('mform');if(mf0)mf0.dataset.send='1';}   /* link nélkül alapból: létrehozás és küldés */
   const mf=$('mform');if(mf){mf.dataset.pcl=pid;if(wait)mf.querySelectorAll('input').forEach(x=>x.disabled=true);mf.addEventListener('input',()=>{mf.dataset.touched='1';});}}
 ACT['pcl-send']=()=>{const f=$('mform');if(!f)return;f.dataset.send='1';f.requestSubmit();};
 ACT['pcl-only']=()=>{const f=$('mform');if(!f)return;f.dataset.send='';f.requestSubmit();};
