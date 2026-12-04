@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "7c71020ee1",
+"at": "2026-12-04T14:34:16+01:00",
+"msg": "Fotógaléria: feltűnőbb almappa-címek (sorszám-jelvény, nagyobb cím, darabszám)"
+},
+{
 "id": "ce94ed4cbb",
 "at": "2026-12-04T14:32:06+01:00",
 "msg": "Videónéző: Küldés az ügyfélnek gomb a vezetőnek (javítás alatt); válasz nem küldhető el kétszer (piszkozat törlése + háttér-ellenőrzés)"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "Videó ablak: a hozzászólások az írómező fölött, lent kezdődnek"
 },
 {
-"id": "aaa0200e5f",
-"at": "2026-12-04T11:25:14+01:00",
-"msg": "Nyersanyag: „Nem kell nyersanyag” lehetőség (a kérdező ablakban és a piros figyelmeztetésben) – levél nélkül rögzíti, a figyelmeztetés eltűnik"
-},
-{
-"id": "6ab1ad2e15",
-"at": "2026-12-04T10:19:41Z",
+"id": "a6cd48682a",
+"at": "2026-12-04T10:25:24Z",
 "msg": "Változásnapló frissítése"
 }
 ];
