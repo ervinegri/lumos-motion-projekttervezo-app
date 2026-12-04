@@ -313,7 +313,7 @@ function pcloudUpDelete_(u, a) {
   a = a || {}; const pid = str_(a.projectId, 64), vid = str_(a.id, 40), nm = str_(a.name, 200).trim(); let fileid = Number(a.fileid) || 0;
   const acc = pcVidAccess_(u, pid, vid), vSlug = pcSlug_(acc.v.name), pSlug = String(pcProjDir_(acc.p)).split('/').pop();
   if (!fileid && nm) { const dir = pcFolder_(pcProjDir_(acc.p) + '/' + vSlug); const hit = (pcApi_('listfolder', { folderid: dir, nofiles: 0 }).metadata.contents || []).find(c => !c.isfolder && String(c.name) === nm); if (hit) fileid = Number(hit.fileid) || 0; }   // név alapján (pl. újranyitott ablakból)
-  if (!fileid) throw new Error('A fájl már nincs meg a videó mappájában.');
+  if (!fileid) return { ok: true, gone: true };   // már nincs meg (pl. korábban törölték, és a böngésző még emlékezett rá): nincs mit törölni
   let st; try { st = pcApi_('stat', { fileid: fileid }).metadata || {}; } catch (e) { if (/2009|not found|nem található/i.test(String(e))) return { ok: true, gone: true }; throw e; }   // már törölték: kész
   /* ellenőrzés mappák létrehozása nélkül: a fájl a videó mappájában van, az pedig a projekt mappájában (áthelyezett / régi gyökér alatti fájl is törölhető) */
   const fo = pcApi_('listfolder', { folderid: Number(st.parentfolderid), nofiles: 1 }).metadata || {}, gp = pcApi_('listfolder', { folderid: Number(fo.parentfolderid), nofiles: 1 }).metadata || {};
