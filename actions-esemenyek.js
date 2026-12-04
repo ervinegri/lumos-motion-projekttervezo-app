@@ -671,8 +671,10 @@ function eqLockGuard_(d){if(!ro()&&eqFinalState(d)==='ok'&&!(S.eqEdit||{})[d.id]
 function crewRoleRemove(cid){const d=S.draft;if(!d||eqLockGuard_(d))return;const L=[];if(d.lead===cid)L.push({k:'lead',lbl:'Projektvezető'});(d.crew||[]).forEach((a,i)=>{if(a.crewId===cid)L.push({k:String(i),lbl:a.role||'Szerepkör'});});
   if(L.length<2){toast('Ez az egyetlen szerepköre – a projektről a „Levétel a projektről” menüponttal veheted le.',true);return;}
   const go=k=>{if(k==='lead')ACT['lead-remove']();else ACT['crew-remove']({dataset:{i:k}});};
-  const c=crewById(cid);openModal('Szerepkör eltávolítása – '+(c?c.name:''),`<div class="fields"><div class="field full"><label for="m-rmrole">Melyik szerepkört veszed le?</label><select class="inp" id="m-rmrole" name="k" data-cmb="Válassz szerepkört…">${L.map(x=>`<option value="${esc(x.k)}">${esc(x.lbl)}</option>`).join('')}</select></div></div>`,
-    {submitLabel:'Szerepkör eltávolítása',noDraft:true,danger:true,submit:fd=>{const k=String(fd.get('k')||'');closeModal();go(k);}});}
+  /* minden szerepköre rögtön látszik, mindegyiken ×  (Ervin, 2026-12-04) */
+  const c=crewById(cid);window._rmRoleGo=go;openModal('Szerepkörei – '+(c?c.name:''),`<p class="hint" style="margin:0 0 10px">Kattints a × gombra annál a szerepkörnél, amelyiket leveszed. A többi marad.</p><div class="rm-roles">${L.map(x=>`<span class="rm-role"><span>${esc(x.lbl)}</span><button type="button" class="rm-role-x" data-action="rm-role-x" data-k="${esc(x.k)}" aria-label="${esc(x.lbl)} levétele" data-tip="${esc(x.lbl)} levétele">×</button></span>`).join('')}</div>`,
+    {cancelLabel:'Bezárás',noDraft:true});}
+ACT['rm-role-x']=b=>{const k=b.dataset.k,go=window._rmRoleGo;closeModal();if(go)go(k);};
 
 /* Felnyitott (korábban lezárt) projektek – hogy vissza lehessen zárni ugyanarra a dátumra. Böngészőnként megjegyezve. */
 function unlockAll(){try{return JSON.parse(localStorage.getItem('lm_unlocked')||'{}')||{};}catch(e){return S._unl||{};}}

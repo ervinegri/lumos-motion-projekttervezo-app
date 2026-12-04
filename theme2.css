@@ -5115,3 +5115,7 @@ html body details.proj-board{position:relative}
   html body details.proj-board[open]>.due-row .hint{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
 @media (min-width:761px){html body details.proj-board[open]>.due-row{top:15px}}
+html body .rm-roles{display:flex;flex-wrap:wrap;gap:8px}
+html body .rm-role{display:inline-flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;border:1px solid #dfe5eb;border-radius:999px;background:#f6f8fa;font-size:14px;font-weight:600;color:#1d2a36}
+html body .rm-role-x{border:0;background:transparent;width:22px;height:22px;border-radius:50%;color:#8a959b;font-size:16px;line-height:22px;cursor:pointer;padding:0}
+html body .rm-role-x:hover{background:#fdecea;color:#c62828}
