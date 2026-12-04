@@ -118,9 +118,12 @@ const backFresh=()=>{if(document.visibilityState==='visible'&&S.loaded&&!S.dirty
 document.addEventListener('visibilitychange',backFresh);window.addEventListener('pageshow',e=>{if(e.persisted)backFresh();});window.addEventListener('focus',backFresh);
 /* változásfigyelés: 15 mp-enként, és azonnal, amikor a felhasználó visszatér a lapra vagy megnyit egy videótáblát / videót
    (pl. e-mailt kap, hogy ellenőrzésre küldtek valamit – a tábla ne a fél perccel korábbi állapotot mutassa) */
-async function verCheck(force){if(!TOKEN||VER_BUSY||!(force||userActive())||!(idleOk()||boardIdle()))return;VER_BUSY=true;
-  try{const r=await call('dataVer');const v=r&&r.v;if(v&&S.dataVer&&v!==S.dataVer&&(idleOk()||boardIdle())){S.dataVer=v;if(S.tab==='naptar')calForceFresh();const bd=boardIdle();await load(true);if(bd&&boardIdle()&&typeof bdRefresh==='function')bdRefresh();}else if(v)S.dataVer=v;}catch(e){}finally{VER_BUSY=false;}}
-setInterval(()=>verCheck(),15000);
+/* nyitott videónéző is frissülhet (új hozzászólás, ügyfél-jóváhagyás – Ervin, 2026-12-04): ha nincs mentetlen munka, nincs felugró réteg és épp nem gépelsz */
+const vvIdle=()=>{const mr=$('modalRoot');return S.loaded&&!S.dirty&&!S.saving&&!S.loading&&document.visibilityState==='visible'&&!!(mr&&mr.querySelector('.vv-cm'))&&!document.querySelector('#modalRoot .cf-layer')&&Date.now()-(window._vvTypedAt||0)>4000;};
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='m-vvCm')window._vvTypedAt=Date.now();},true);
+async function verCheck(force){if(!TOKEN||VER_BUSY||!(force||userActive())||!(idleOk()||boardIdle()||vvIdle()))return;VER_BUSY=true;
+  try{const r=await call('dataVer');const v=r&&r.v;if(v&&S.dataVer&&v!==S.dataVer&&(idleOk()||boardIdle()||vvIdle())){S.dataVer=v;if(S.tab==='naptar')calForceFresh();const bd=boardIdle();await load(true);if(bd&&boardIdle()&&typeof bdRefresh==='function')bdRefresh();}else if(v)S.dataVer=v;}catch(e){}finally{VER_BUSY=false;}}
+setInterval(()=>verCheck(),15000);setInterval(()=>{if(document.querySelector('#modalRoot .vv-cm'))verCheck();},5000);   /* nyitott videónézőnél gyakrabban: a beszélgetés szinte élőben frissül */
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>verCheck(true),300);});window.addEventListener('focus',()=>setTimeout(()=>verCheck(true),300));
 setInterval(()=>{const mgr=S.me&&(S.me.role==='admin'||S.me.role==='editor');if(userActive()&&idleOk()&&Date.now()-S.lastLoad>(mgr?120000:300000))load(true);},30000);   // a vezetőknél 2 percenként (értesítések)
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.loaded&&!S.dirty&&!S.saving&&Date.now()-S.lastLoad>60000)load(true);});

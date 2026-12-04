@@ -179,7 +179,7 @@ function videoComment_(u, a) {
 }
 /* a hozzászólás címzettjeinek neve (a stáblistából; ha ott nincs, az e-mail-cím) – a küldő saját választása / a projekt vágója */
 function cmRcptNames_(to) { let cr = []; try { cr = readAll_('crew'); } catch (e) {}
-  return String(to || '').split(/\s*[,;]\s*/).filter(Boolean).map(em => { const c = cr.find(x => String(x.email || '').toLowerCase().split(/[,;\s]+/).indexOf(em.toLowerCase()) >= 0); return c && String(c.name || '').trim() || em; }).join(', '); }
+  return String(to || '').split(/\s*[,;]\s*/).filter(Boolean).map(em => { const c = cr.find(x => String(x.email || '').toLowerCase().split(/[,;\s]+/).indexOf(em.toLowerCase()) >= 0); return c && String(c.name || '').trim() ? nick_(c.name, em) : em; }).join(', '); }
 /** Hozzászólás törlése: mindenki csak a sajátját. a: {projectId, id, idx, at} – az at a véletlen rossz törlés ellen. */
 function videoCommentDel_(u, a) {
   a = a || {};
@@ -1215,7 +1215,7 @@ function cancelNotify_(pid, u) {
     const me = String(u && u.email || '').toLowerCase();
     const to = loadUsers_().filter(x => (x.role === 'editor' || x.role === 'admin') && !x.disabled && /@/.test(String(x.email || '')) && String(x.email).toLowerCase() !== me).map(x => String(x.email).trim());
     if (!to.length) return;
-    const pn = sval_(p.name), cl = sval_(p.client), dt = /^\d{4}-\d{2}-\d{2}$/.test(String(p.date || '')) ? String(p.date).replace(/-/g, '.') + '.' : '', why = sval_(p.cancelReason), who = sval_(u && u.name);
+    const pn = sval_(p.name), cl = sval_(p.client), dt = /^\d{4}-\d{2}-\d{2}$/.test(String(p.date || '')) ? String(p.date).replace(/-/g, '.') + '.' : '', why = sval_(p.cancelReason), who = u && u.name ? nick_(u.name, u.email) : '';
     const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55;color:#202124"><p style="margin:0 0 12px">Szia!</p><p style="margin:0 0 14px">A projekt <b>lemondásra került</b>.</p>'
       + '<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 16px"><tr><td style="background:#fdecea;border-left:4px solid #c0392b;padding:12px 16px;border-radius:0 8px 8px 0"><div style="font-size:15px;font-weight:bold;color:#a0281c">🚫 ' + escapeHtml_([cl, dt].filter(Boolean).join(' · ') || 'Lemondva') + '</div>' + (why ? '<div style="margin-top:8px"><b>A lemondás oka:</b> ' + escapeHtml_(why) + '</div>' : '') + (who ? '<div style="margin-top:6px;font-size:12px;color:#80868b">Az appban rögzítette: ' + escapeHtml_(who) + '</div>' : '') + '</td></tr></table>'
       + '<p style="margin:0">A projekt lekerült a naptárból, és nem számít bele az ütközésekbe és a határidőkbe. Ha volt beosztott stáb vagy lefoglalt eszköz, érdemes velük egyeztetni.</p>'

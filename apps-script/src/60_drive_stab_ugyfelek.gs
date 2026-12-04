@@ -290,7 +290,7 @@ function penMailCrew_(u, p, x) {
       return gmailSend_(c.email, 'Díjcsökkentés – ' + p.name, penPlain_(x.mail) + '\n\n' + (sig ? sig.text : 'Üdvözlettel:\nLumos Motion'), o2, 'penalty');
     }
     const k = PEN_KINDS_[x.kind], amt = penAmount_(p, x), url = projLink_(p), RS = '\u0000INDOKLAS';   // az indoklás formázott (rte-jelölések): HTML-ben mdMail_, szövegben jelölések nélkül
-    const lines = ['Kedves ' + c.name + '!', '', 'A(z) „' + p.name + '” projekten (' + (fmtHuDate_(p.date) || p.date || '') + ') a megbízási szerződés minőségi mellékletének ' + k.ref + ' pontja alapján díjcsökkentés történt.', '',
+    const lines = ['Kedves ' + nick_(c.name, c.email) + '!', '', 'A(z) „' + p.name + '” projekten (' + (fmtHuDate_(p.date) || p.date || '') + ') a megbízási szerződés minőségi mellékletének ' + k.ref + ' pontja alapján díjcsökkentés történt.', '',
       'Kategória: ' + k.label + (x.kind === 'damage' ? '' : ' (' + x.pct + '%' + (x.day ? ', a ' + (fmtHuDate_(x.day) || x.day) + ' napi díjból' : '') + ')'), x.kind === 'damage' ? 'Kártérítés összege: ' + amt.toLocaleString('hu-HU') + ' Ft' : 'Levont összeg: ' + amt.toLocaleString('hu-HU') + ' Ft',
       x.caseText ? 'Eset: ' + x.caseText : '', x.link ? 'Bizonyíték: ' + x.link : '', '', 'Indoklás:', RS, '',
       'Ha nem értesz egyet, a projekt oldalán a „Kifogásolom” gombbal írásban jelezheted: ' + url, '', 'Üdvözlettel:', 'Lumos Motion'].filter((l, i, a) => l !== '' || a[i - 1] !== '');
@@ -334,7 +334,7 @@ function addPenalty_(u, a) {
   logEvent_(u, 'Díjcsökkentés ' + (x.status === 'approved' ? 'kiróva' : 'javasolva'), r.p.name, crewName + ' · ' + k.label + (pct ? ' ' + pct + '%' : ' ' + amount + ' Ft'));
   let mailed = false;
   if (x.status === 'approved') mailed = penMailCrew_(u, r.p, x);
-  else penMailAdmins_(u, 'Jóváhagyásra vár: díjcsökkentés – ' + r.p.name, u.name + ' díjcsökkentést javasolt.\n\nProjekt: ' + r.p.name + '\nSzakember: ' + crewName + '\nKategória: ' + k.label + (pct ? ' (' + pct + '%)' : ' (' + amount + ' Ft)') + '\nIndoklás: ' + penPlain_(reason) + '\n\nJóváhagyás az appban: ' + projLink_(r.p));
+  else penMailAdmins_(u, 'Jóváhagyásra vár: díjcsökkentés – ' + r.p.name, nick_(u.name, u.email) + ' díjcsökkentést javasolt.\n\nProjekt: ' + r.p.name + '\nSzakember: ' + crewName + '\nKategória: ' + k.label + (pct ? ' (' + pct + '%)' : ' (' + amount + ' Ft)') + '\nIndoklás: ' + penPlain_(reason) + '\n\nJóváhagyás az appban: ' + projLink_(r.p));
   return { penalties: r.list, mailed: mailed };
 }
 function decidePenalty_(u, a) {
@@ -378,7 +378,7 @@ function objectPenalty_(u, a) {
     x.objection = { text: text, at: now_() };
   });
   logEvent_(u, 'Díjcsökkentés kifogásolva', r.p.name, text.slice(0, 120));
-  penMailAdmins_(u, 'Kifogás: díjcsökkentés – ' + r.p.name, u.name + ' kifogást nyújtott be.\n\nProjekt: ' + r.p.name + '\nKategória: ' + PEN_KINDS_[x.kind].label + '\n\nKifogás:\n' + text + '\n\nMegnyitás: ' + projLink_(r.p));
+  penMailAdmins_(u, 'Kifogás: díjcsökkentés – ' + r.p.name, nick_(u.name, u.email) + ' kifogást nyújtott be.\n\nProjekt: ' + r.p.name + '\nKategória: ' + PEN_KINDS_[x.kind].label + '\n\nKifogás:\n' + text + '\n\nMegnyitás: ' + projLink_(r.p));
   return { penalties: r.list.filter(i => i.crewId === u.crewId && i.status === 'approved') };
 }
 

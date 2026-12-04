@@ -1257,7 +1257,7 @@ function inviteCancel_(u, a) {
     p.invites = JSON.stringify(inv); p.updatedAt = now_(); p.updatedBy = u.name; putRow_('projects', sh, p, r); dataBump_(); dbFlush_(); });
   const TL = { free: 'díjmentes (30 napnál korábbi, idei ' + (terms.used + 1) + '. visszamondás)', p50: 'a díjazás 50%-a kötbér', p100: 'a díjazás 100%-a kötbér' }[terms.tier];
   logEvent_(u, 'Projekt visszamondva (elfogadás után)', p.name, terms.days + ' nap · ' + TL + ' · ' + why);
-  try { const iv = parseInvites_(p.invites)[cid] || {}, cr = readAll_('crew').find(x => x.id === cid) || {}, who = cr.name || u.name, url = appUrl_() + '#p=' + pid;
+  try { const iv = parseInvites_(p.invites)[cid] || {}, cr = readAll_('crew').find(x => x.id === cid) || {}, who = nick_(cr.name || u.name, cr.email || ''), url = appUrl_() + '#p=' + pid;
     const to = [iv.bye || ((loadUsers_().find(x => x.name === iv.by) || {}).email || '')].concat(loadUsers_().filter(x => x.role === 'admin').map(x => x.email)).filter((e, i, A) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e || '') && A.indexOf(e) === i);
     if (to.length) { const subj = '⚠️ ' + who + ' visszamondta · ' + p.name + ' · ' + terms.days + ' nappal előtte' + (terms.pct ? ' · kötbér: ' + terms.pct + '%' : '');
       const html = '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#202124;max-width:560px"><p style="margin:0 0 10px">Feltétel: <b>' + escapeHtml_(TL) + '</b>' + (terms.pct ? '<br><span style="color:#5f6368">Ledolgozás vagy kifizetés – a szakember választ (keretszerződés 2.5.5.). Igazolt, elháríthatatlan ok esetén nem jár kötbér.</span>' : '') + '</p>'
@@ -1279,7 +1279,7 @@ function inviteRespond_(u, a) {
   const isPre = !!(parseInvites_(p.invites)[cid] || {}).pre;
   logEvent_(u, isPre ? (yes ? 'Előfoglalás visszaigazolva' : 'Előfoglalás elutasítva') : (yes ? 'Meghívás elfogadva' : 'Meghívás elutasítva'), p.name, '');
   try {   // visszajelzés a meghívónak
-    const iv = parseInvites_(p.invites)[cid] || {}, to = iv.bye || ((loadUsers_().find(x => x.name === iv.by) || {}).email || ''), cr = readAll_('crew').find(x => x.id === cid) || {}, who = cr.name || u.name;
+    const iv = parseInvites_(p.invites)[cid] || {}, to = iv.bye || ((loadUsers_().find(x => x.name === iv.by) || {}).email || ''), cr = readAll_('crew').find(x => x.id === cid) || {}, who = nick_(cr.name || u.name, cr.email || '');
     if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) { const url = appUrl_() + '#p=' + pid, first = huFirst_(iv.by || '') || '';
       // tömör értesítés: ki, mit, milyen szerepben, mikor – megszólítás és magyarázó szöveg nélkül
       const roles = readAll_('crewAssign').filter(r => r.projectId === pid && r.crewId === cid).map(r => String(r.role || '')).filter(r => r && r !== 'Értékesítő');
@@ -1310,7 +1310,7 @@ function invitesSync_(projects, onlyCid) {
       withLock_(() => { const sh = sheetFor_('projects'), r = findRow_(sh, p.id); if (!r) return; const q = readRow_('projects', sh, r), iv = parseInvites_(q.invites);
         Object.keys(upd).forEach(k => { if (iv[k] && iv[k].st === 'invited' && iv[k].calSt !== upd[k]) { iv[k].calSt = upd[k]; sent.push([k, upd[k], iv[k]]); } });
         q.invites = JSON.stringify(iv); putRow_('projects', sh, q, r); p.invites = q.invites; changed = true; });
-      sent.forEach(([k, r0, iv]) => { try { const cr = readAll_('crew').find(x => x.id === k) || {}, who = cr.name || 'A munkatárs', url = appUrl_() + '#inv=' + encodeURIComponent(p.id), yes = r0 === 'accepted';
+      sent.forEach(([k, r0, iv]) => { try { const cr = readAll_('crew').find(x => x.id === k) || {}, who = cr.name ? nick_(cr.name, cr.email) : 'A munkatárs', url = appUrl_() + '#inv=' + encodeURIComponent(p.id), yes = r0 === 'accepted';
         if (yes && /@/.test(crewEm[k] || '')) gmailSend_(crewEm[k], 'Fogadd el a meghívást az appban: ' + p.name, 'Kedves ' + (nick_(cr.name, cr.email) || '') + '!\n\nA Google Naptárban jelezted, hogy ott leszel – köszönjük! A meghívást a Projekttervezőben kell elfogadnod.\n\nElfogadás: ' + url, { htmlBody: mailCard_(nick_(cr.name, cr.email) || '', 'A Google Naptárban jelezted, hogy ott leszel – köszönjük!', 'A meghívást a Projekttervezőben kell elfogadnod.', url, 'Elfogadom az appban'), name: 'Lumos Motion Projekttervező' }, 'assign');
         const to = iv.bye || ((loadUsers_().find(x => x.name === iv.by) || {}).email || '');
         if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) gmailSend_(to, (yes ? '📅 ' : '📅❌ ') + who + ' a naptárban ' + (yes ? '„Igen”-t' : '„Nem”-et') + ' jelzett · ' + p.name, 'A Projekttervezőben még nem válaszolt' + (yes ? ' (emlékeztetőt kapott, hogy ott fogadja el).' : '. A meghívás még válaszra vár – érdemes rákérdezni.') + '\n\n' + appUrl_() + '#p=' + p.id, { name: 'Lumos Motion Projekttervező' });
@@ -1429,7 +1429,7 @@ function preOffer_(u, a) {
   withLock_(() => { const sh = sheetFor_('projects'), r = findRow_(sh, pid); if (!r) throw new Error('A projekt nem található.'); p = readRow_('projects', sh, r);
     const inv = parseInvites_(p.invites); iv = inv[cid]; if (!iv || !iv.pre || iv.st !== 'yes') throw new Error('Ehhez a projekthez nincs élő előfoglalásod.');
     if (iv.off) return; iv.off = now_(); p.invites = JSON.stringify(inv); p.updatedAt = now_(); p.updatedBy = u.name; putRow_('projects', sh, p, r); dataBump_(); dbFlush_(); });
-  const due = new Date(new Date(iv.off).getTime() + PRE_OFFER_H_ * 3600 * 1000), cr = readAll_('crew').find(x => x.id === cid) || {}, who = cr.name || u.name;
+  const due = new Date(new Date(iv.off).getTime() + PRE_OFFER_H_ * 3600 * 1000), cr = readAll_('crew').find(x => x.id === cid) || {}, who = nick_(cr.name || u.name, cr.email || '');
   logEvent_(u, 'Előfoglalás – más ajánlat', p.name, who);
   try { const to = preStaffTo_(iv), url = appUrl_() + '#p=' + pid; if (to.length) { const subj = '⚠️ ' + who + ' más ajánlatot kapott · ' + p.name + ' · döntés: ' + preHuTime_(due);
       const html = '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#202124;max-width:560px"><p style="margin:0 0 10px">Más ajánlatot kapott az előfoglalt napra (' + escapeHtml_(preHuDate_(p.date)) + ').</p>'
