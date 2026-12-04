@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "7c32fe735c",
+"at": "2026-12-04T10:19:43+01:00",
+"msg": "Belső átnézésre küldés: a kártya neve is fekete, a projektnévvel egyező"
+},
+{
 "id": "af40d02b9a",
 "at": "2026-12-04T10:17:07+01:00",
 "msg": "Belső átnézésre küldés: projekt és kártya neve egy sorban"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "466c73f69d",
 "at": "2026-12-03T10:33:02+01:00",
 "msg": "Sötét mód: a kiemelt / kiválasztott gombok sötét palaszürkék fehér felirattal"
-},
-{
-"id": "e70b3b0efc",
-"at": "2026-12-03T10:28:39+01:00",
-"msg": "Sötét mód: a fehér (kiemelt / kiválasztott) gombok visszafogottabb világosszürkék"
 }
 ];
 const allowed = require('./_auth.js');
