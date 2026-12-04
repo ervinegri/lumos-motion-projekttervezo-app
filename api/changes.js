@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "8992ccbe70",
+"at": "2026-12-04T15:20:05+01:00",
+"msg": "Link törlése gomb: pirosabb"
+},
+{
 "id": "fd927d89ed",
 "at": "2026-12-04T15:19:44+01:00",
 "msg": "Jelszó mező: rövidebb, normál betűs hint"
@@ -137,9 +142,9 @@ const ITEMS = [
 "msg": "Projekt-mappa link küldése: címzettek soronként, „+ Újabb címzett” gombbal"
 },
 {
-"id": "f7ed830a57",
-"at": "2026-12-04T14:42:14+01:00",
-"msg": "Külföldi ügyfél: angol aláírás (Best regards, Managing Director) a videós és a projekt-mappa levelekben és az előnézetben"
+"id": "c23f878e58",
+"at": "2026-12-04T13:42:24Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
