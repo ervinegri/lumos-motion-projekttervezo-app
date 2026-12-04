@@ -196,3 +196,10 @@ document.addEventListener('dragstart',e=>{const t=e.target;if(t&&t.closest&&t.cl
   try{document.documentElement.style.minHeight='calc(100% + 1px)';requestAnimationFrame(()=>{document.documentElement.style.minHeight='';});}catch(e){}};
   const chk=()=>{const o=innerWidth>innerHeight;if(o===lastO)return;lastO=o;[50,300,700].forEach(t=>setTimeout(fix,t));};
   addEventListener('orientationchange',()=>[100,400,900].forEach(t=>setTimeout(fix,t)));addEventListener('resize',chk);})();
+/* böngészőfül címe: amin épp vagy – videó, projekt vagy a fül neve (Ervin, 2026-12-04) */
+(function(){const base='Lumos Motion';let last='';const tick=()=>{let t='';try{
+  const b=document.querySelector('#modalRoot .vv-cm');if(b){const p=projById(b.dataset.pid),v=p&&(p.videos||[]).find(x=>x.id===b.dataset.vid);if(v)t=(v.name||'Videó')+' · '+(p.name||'');}
+  if(!t&&S.projectId){const p=(S.draft&&S.draft.id===S.projectId)?S.draft:projById(S.projectId);if(p)t=p.name||'Új projekt';}
+  if(!t&&S.loaded){const tb=(TABS()||[]).find(x=>x.id===S.tab);if(tb)t=String(tb.label||'').replace(/<[^>]*>/g,'').trim();}}catch(e){}
+  const nt=t?t+' · '+base:base+' Projekttervező';if(nt!==last){last=nt;document.title=nt;}};
+  setInterval(tick,800);document.addEventListener('click',()=>setTimeout(tick,50),true);})();
