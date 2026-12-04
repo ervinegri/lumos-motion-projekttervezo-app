@@ -5030,3 +5030,6 @@ html body #mform .vv-title:has(.vv-name-in){display:inline-flex;align-items:cent
 html body .vv-name-ok,html body .vv-name-no,html body .pc-nm-ok{padding:5px 12px!important;font-size:13px!important;height:auto!important;min-height:0!important;white-space:nowrap}
 html body .pc-card .pc-name>b:has(.pc-nm-in){display:flex;align-items:center;gap:6px}
 html body .pc-add-card label .pc-type-re{font-size:12px;font-weight:500;margin-left:8px}
+/* Utómunka szakasz: a ⚙️ (és a jelzés) a sor jobb szélén, a nyíl mellett (Ervin, 2026-12-04) */
+html body details.proj-board>summary>h3{flex:1 1 auto;display:flex;align-items:center;min-width:0}
+html body details.proj-board>summary>h3 .vf-mini{margin-left:auto;margin-right:10px;display:inline-flex;align-items:center;gap:8px}
