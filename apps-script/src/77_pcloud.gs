@@ -237,7 +237,6 @@ function pcUpsCleanup_() {
 function pcloudUpStart_(u, a) {
   a = a || {}; const pid = str_(a.projectId, 64), vid = str_(a.id, 40), name = str_(a.name, 250), size = Number(a.size) || 0;
   if (!pcTok_()) throw new Error('A pCloud-feltöltés még nincs bekapcsolva – illeszd be a linket kézzel, vagy szólj az ügyvezetőnek.');
-  try { pcMigrateOldRoot_(); } catch (e) { try { Logger.log('pCloud-költöztetés: ' + e); } catch (x) { } }
   if (!name || !(size > 0)) throw new Error('Válassz ki egy videófájlt.');
   if (!PC_VID_EXT_.test(name)) throw new Error('Ez nem videófájl (' + name + '). Videót tölts fel (pl. .mp4, .mov).');
   if (size > 200 * 1024 * 1024 * 1024) throw new Error('A fájl túl nagy (legfeljebb 200 GB).');
