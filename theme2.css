@@ -5029,3 +5029,4 @@ html body .pc-card .pc-nm-in{font:inherit;font-weight:700;padding:4px 8px;width:
 html body #mform .vv-title:has(.vv-name-in){display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
 html body .vv-name-ok,html body .vv-name-no,html body .pc-nm-ok{padding:5px 12px!important;font-size:13px!important;height:auto!important;min-height:0!important;white-space:nowrap}
 html body .pc-card .pc-name>b:has(.pc-nm-in){display:flex;align-items:center;gap:6px}
+html body .pc-add-card label .pc-type-re{font-size:12px;font-weight:500;margin-left:8px}
