@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d76ee254dd",
+"at": "2026-12-04T17:02:50+01:00",
+"msg": "Videótábla: a még el nem kezdett (utolsó) kártya törölhető a táblán (×, megerősítéssel)"
+},
+{
 "id": "91744f3df6",
 "at": "2026-12-04T17:00:39+01:00",
 "msg": "Utómunka hozzáadása: a kategória után ugyanabban a mezőben a típus (más kategória visszalépés)"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Jelszó: a Generálás gomb a mezőn belül, jobb oldalt (nem tolja el a többit)"
 },
 {
-"id": "471bf73680",
-"at": "2026-12-04T15:10:51+01:00",
-"msg": "Zárolt jelszó: feloldás után nyitott lakat marad, vele visszazárható (a mostani jelszó visszaáll)"
-},
-{
-"id": "c68065f382",
-"at": "2026-12-04T14:10:33Z",
+"id": "e29666e343",
+"at": "2026-12-04T14:11:00Z",
 "msg": "Változásnapló frissítése"
 }
 ];
