@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ad9f967560",
+"at": "2026-12-04T15:25:11+01:00",
+"msg": "Projekt-mappa: a Mentés gomb nem duplázódhat"
+},
+{
 "id": "9e982a00b5",
 "at": "2026-12-04T15:24:41+01:00",
 "msg": "Címzettek: az elsőnek is van ×"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "3e780fca82",
 "at": "2026-12-04T14:53:44+01:00",
 "msg": "Projekt-mappa beállításai: „Nincs lejárat” és „Korlátlan letöltés” kapcsoló, a mező csak kikapcsolva jelenik meg"
-},
-{
-"id": "06b49c59ed",
-"at": "2026-12-04T14:52:38+01:00",
-"msg": "Utómunka szakasz: a fogaskerék a sor jobb szélére"
 }
 ];
 const allowed = require('./_auth.js');
