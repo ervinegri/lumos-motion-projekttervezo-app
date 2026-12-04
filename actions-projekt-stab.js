@@ -230,6 +230,14 @@ ACT['crew-revert']=()=>{const d=S.draft,f=d&&d.crewFinal;if(!d||ro()||!f||!f.sig
   const tgt=e=>{if(from==null)return null;const c=e.target.closest&&e.target.closest('.pcrew[data-eq-drop]');if(!c)return null;const it=L()[from];if(!it||(it.crewId||'')===c.dataset.eqDrop)return null;return c;};
   /* nem helyszíni munkatárs (csak vágó, remote vezető…) nem kaphat eszközt: az eszköz az eredeti gazdájánál marad (Ervin, 2026-11-30) */
   const offSite=c=>{const to=c&&c.dataset.eqDrop;return !!to&&!!S.draft&&!onSiteIds(S.draft).has(to)&&!((S.draft.crew||[]).some(a=>a.crewId===to)&&feeSales(S.draft,to));};
+  /* sorrend a saját kártyán belül: egy másik eszköz sorára húzva elé kerül (Ervin, 2026-12-04) */
+  const rowT=e=>{if(from==null||kind!=='eq')return null;const r=e.target.closest&&e.target.closest('.eqrow[data-eq-drag]');if(!r)return null;const to=Number(r.dataset.eqDrag),L0=L();if(to===from||!L0[to]||!L0[from]||(L0[to].crewId||'')!==(L0[from].crewId||''))return null;return r;};
+  const rowClr=()=>document.querySelectorAll('.eqrow.eq-ins-before,.eqrow.eq-ins-after').forEach(x=>x.classList.remove('eq-ins-before','eq-ins-after'));
+  document.addEventListener('dragover',e=>{const r=rowT(e);if(!r)return;e.preventDefault();e.stopImmediatePropagation();try{e.dataTransfer.dropEffect='move';}catch(_){}const b=r.getBoundingClientRect(),after=e.clientY>b.top+b.height/2;rowClr();r.classList.add(after?'eq-ins-after':'eq-ins-before');},true);
+  document.addEventListener('drop',e=>{const r=rowT(e);if(!r)return;e.preventDefault();e.stopImmediatePropagation();const after=r.classList.contains('eq-ins-after');rowClr();clr();const d=S.draft;if(!d||ro()||projLocked()||eqLocked(d))return;
+    const list=clone(L()),src=list[from],dst=list[Number(r.dataset.eqDrag)];from=null;if(!src||!dst)return;list.splice(list.indexOf(src),1);let k=list.indexOf(dst);if(after)k++;list.splice(k,0,src);
+    if(src.crewId){S.eqPersonEdit=S.eqPersonEdit||{};S.eqPersonEdit[d.id+'|'+src.crewId]=true;}setDraft({equipment:list});},true);
+  document.addEventListener('dragend',rowClr);
   document.addEventListener('dragover',e=>{const c=tgt(e);if(!c)return;e.preventDefault();if(offSite(c)){try{e.dataTransfer.dropEffect='none';}catch(_){}clr();return;}try{e.dataTransfer.dropEffect='move';}catch(_){}if(!c.classList.contains('eq-drop-hi')){clr();c.classList.add('eq-drop-hi');}});
   document.addEventListener('drop',e=>{const c=tgt(e);clr();if(!c)return;e.preventDefault();const d=S.draft;if(!d||ro()||projLocked()||eqLocked(d))return;
     if(offSite(c)){const it=L()[from],own=it&&it.crewId?(crewById(it.crewId)||{}).name:'';from=null;toast(`${(crewById(c.dataset.eqDrop)||{}).name||'Ő'} nincs a helyszínen, nem kaphat eszközt – az eszköz ${own?own+' kártyáján':'a helyén'} maradt.`,true);return;}
