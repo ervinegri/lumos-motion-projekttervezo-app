@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "4f85c9e8a7",
+"at": "2026-12-04T21:41:47+01:00",
+"msg": "Eszköz húzása: érvényes hely nélkül elengedve a sor láthatóan visszacsúszik"
+},
+{
 "id": "f3459c4bd8",
 "at": "2026-12-04T21:39:44+01:00",
 "msg": "Eszközök: a saját kártya üres részére húzva a lista végére kerül"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "7fcc2616e6",
 "at": "2026-12-04T17:09:44+01:00",
 "msg": "Utómunka zárolva (meghívott vágó): a törlés mód és a hozzáadás is működik – magától feloldja, visszazáráskor értesítő-ajánlat"
-},
-{
-"id": "00208e743d",
-"at": "2026-12-04T17:06:39+01:00",
-"msg": "Kártyák törlése: a ⚙️ menüben kapcsolható törlés mód, a × csak akkor látszik"
 }
 ];
 const allowed = require('./_auth.js');
