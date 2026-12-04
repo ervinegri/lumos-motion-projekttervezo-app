@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "cb10da8cbe",
+"at": "2026-12-04T10:45:31+01:00",
+"msg": "Feltöltés indulása gyorsabb: a régi mappa költöztetése csak éjszaka fut; rövidebb feliratok (Előkészítés…, Az ablakot bezárhatod…)"
+},
+{
 "id": "c7717facce",
 "at": "2026-12-04T10:42:12+01:00",
 "msg": "pCloud tárhely-ellenőrzés: hetente egyszer (éjszaka), a feltöltéseknél nem"
@@ -127,14 +132,9 @@ const ITEMS = [
 "msg": "Videó ablak (még nincs videó): „Kérdések vagy megjegyzések” cím rövid magyarázattal, a szerkesztő és a csatolás egy kártyában"
 },
 {
-"id": "6cee96d6f2",
-"at": "2026-12-03T15:44:09+01:00",
-"msg": "Videótábla érintős húzás: felemelés után a tábla nem görög az ujjal, csak a szélen tartva lapoz"
-},
-{
-"id": "6a9696e5a6",
-"at": "2026-12-03T15:41:27+01:00",
-"msg": "Levélfejléc: a Címzett mező pontosan a Tárgy mezővel egyező széles (iPhone); sötét előnézetben a logó fekete doboz nélkül"
+"id": "786641ac93",
+"at": "2026-12-03T14:44:20Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
