@@ -4979,3 +4979,6 @@ html body #mform .rv-compact{gap:6px!important;margin:0 0 10px!important}
 html body #mform .rv-compact+.field,html body #mform .rv-compact~.field:has(#m-rvLink){margin-top:0!important;padding-top:0!important}
 html body #mform .field:has(#m-rvLink)>.hint{display:block;margin:0 0 10px!important;line-height:1.4}
 html body #mform .field:has(#m-rvLink)>label[hidden],html body #mform .field:has(#m-rvLink)>label:empty{display:none}
+/* videókártya: a még meg nem adott prioritás („P”) nem foglal helyet – a cím ott kezdődik, ahol alatta az olló; a P a kártya jobb felső sarkában jelenik meg (Ervin, 2026-12-04) */
+html body .bd-card{position:relative}
+html body .bd-card .bd-t>.bd-pr.pr-0{position:absolute!important;top:6px;right:6px;margin:0!important;z-index:2}
