@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "54e76e7701",
+"at": "2026-12-04T13:34:38+01:00",
+"msg": "Hozzászólás küldése: a visszajelzés kiírja, kinek ment ki az értesítés"
+},
+{
 "id": "9e9352cba3",
 "at": "2026-12-04T12:05:34+01:00",
 "msg": "„Projekt-mappa beállításai” felirat"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Ügyfél jóváhagyó oldal: a videó címe, a projekt és a link másolása egy sorban (gépen)"
 },
 {
-"id": "b843ba63bb",
-"at": "2026-12-04T10:41:33+01:00",
-"msg": "Küldés az ügyfélnek: a videó linkje mező nem látszik (a feltöltésből megvan); csak hiányzó linknél kell megadni"
-},
-{
-"id": "b2324b991c",
-"at": "2026-12-04T09:40:50Z",
+"id": "abbb3b1b5b",
+"at": "2026-12-04T09:41:44Z",
 "msg": "Változásnapló frissítése"
 }
 ];
