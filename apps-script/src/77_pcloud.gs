@@ -354,3 +354,41 @@ function pcPruneOld_(pid, vid) {
   del.forEach(c => { try { pcApi_('deletefile', { fileid: c.fileid }); } catch (e) { Logger.log('Régi verzió törlése: ' + e); } });
   if (del.length) try { logEvent_({ name: 'Automatikus', role: 'admin' }, 'pCloud', String(p.name || ''), String(v.name || '') + ': ' + del.length + ' korábbi verzió törölve (a pCloud kukájából visszaállítható) – megmaradt: ' + String(st.name || '')); } catch (e) { }
   return del.length; }
+
+/* ===== Projekt-mappa megosztása: link, jelszó, lejárat, letöltési korlát (Ervin, 2026-12-04) – csak az ügyvezető és a termelési vezető =====
+   A beállítás a projekthez (Script Property: pclink:<projekt>) tárolódik; a pCloud-link a projekt mappájára mutat (minden videó benne). */
+function pcLinkMgr_(u) { if (!u || (u.role !== 'admin' && u.role !== 'editor')) throw new Error('Ezt csak az ügyvezető vagy a termelési vezető állíthatja.'); }
+function pcLinkGet_(pid) { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('pclink:' + pid) || 'null'); } catch (e) { return null; } }
+function pcLinkPut_(pid, o) { const P = PropertiesService.getScriptProperties(); if (o) P.setProperty('pclink:' + pid, JSON.stringify(o)); else P.deleteProperty('pclink:' + pid); }
+function pcloudProjLink_(u, a) {
+  pcLinkMgr_(u); const pid = str_(a && a.projectId, 64), p = readAll_('projects').find(x => x.id === pid); if (!p) throw new Error('A projekt nem található.');
+  const tk = pcTok_(); if (!tk) throw new Error('A pCloud nincs összekapcsolva (Beállítások → pCloud).');
+  const path = pcProjDir_(p), cur = pcLinkGet_(pid); let exists = false, fid = 0;
+  try { fid = Number((pcApi_('listfolder', { path: path, nofiles: 1 }).metadata || {}).folderid) || 0; exists = !!fid; } catch (e) { }
+  return { path: path, exists: exists, web: fid ? pcWebDir_(tk.host, fid) : '', link: cur && cur.link || '', hasPass: !!(cur && cur.pass), expire: cur && cur.exp || '', maxdl: cur && cur.maxdl || 0, at: cur && cur.at || '', by: cur && cur.by || '' };
+}
+/** a: {projectId, password (új jelszó, vagy ''), clearPass (1: jelszó törlése → új link), expire ('YYYY-MM-DD' vagy ''), maxdl (0 = korlátlan), create (1), remove (1: megosztás megszüntetése)} */
+function pcloudProjLinkSet_(u, a) {
+  pcLinkMgr_(u); a = a || {}; const pid = str_(a.projectId, 64), p = readAll_('projects').find(x => x.id === pid); if (!p) throw new Error('A projekt nem található.');
+  const tk = pcTok_(); if (!tk) throw new Error('A pCloud nincs összekapcsolva (Beállítások → pCloud).');
+  let cur = pcLinkGet_(pid);
+  if (a.remove) { if (cur && cur.linkid) { try { pcApi_('deletepublink', { linkid: cur.linkid }); } catch (e) { } } pcLinkPut_(pid, null); logEvent_(u, 'pCloud-megosztás', p.name, 'megszüntetve'); return pcloudProjLink_(u, { projectId: pid }); }
+  const pass = String(a.password || ''); if (pass && pass.length < 6) throw new Error('A jelszó legalább 6 karakter legyen.');
+  const exp = /^\d{4}-\d{2}-\d{2}$/.test(String(a.expire || '')) ? String(a.expire) : '', maxdl = Math.max(0, Math.min(100000, Number(a.maxdl) || 0));
+  if (exp && exp < today_()) throw new Error('A lejárat napja nem lehet a múltban.');
+  const expTs = exp ? exp + ' 23:59:59' : '';
+  if (cur && cur.linkid && a.clearPass) { try { pcApi_('deletepublink', { linkid: cur.linkid }); } catch (e) { } cur = null; }   // jelszó eltávolítása: csak új linkkel lehet (a pCloud nem tudja levenni)
+  if (!cur || !cur.linkid) {
+    const fid = pcFolder_(pcProjDir_(p)), prm = { folderid: fid }; if (pass) prm.linkpassword = pass; if (expTs) prm.expire = expTs; if (maxdl) prm.maxdownloads = maxdl;
+    const r = pcApi_('getfolderpublink', prm); cur = { linkid: r.linkid, code: r.code, link: pcPubUrl_(tk.host, r.code), pass: !!pass, exp: exp, maxdl: maxdl };
+  } else {
+    const prm = { linkid: cur.linkid }; let any = false;
+    if (pass) { prm.linkpassword = pass; any = true; cur.pass = true; }
+    if (exp !== (cur.exp || '')) { if (exp) prm.expire = expTs; else prm.deleteexpire = 1; any = true; cur.exp = exp; }
+    if (maxdl !== (Number(cur.maxdl) || 0)) { prm.maxdownloads = maxdl; any = true; cur.maxdl = maxdl; }
+    if (any) pcApi_('changepublink', prm);
+  }
+  cur.at = now_(); cur.by = u.name; pcLinkPut_(pid, cur);
+  logEvent_(u, 'pCloud-megosztás', p.name, [cur.pass ? 'jelszóval' : 'jelszó nélkül', cur.exp ? 'lejár: ' + cur.exp : 'nem jár le', cur.maxdl ? 'max. ' + cur.maxdl + ' letöltés' : 'korlátlan letöltés'].join(' · '));
+  return pcloudProjLink_(u, { projectId: pid });
+}
