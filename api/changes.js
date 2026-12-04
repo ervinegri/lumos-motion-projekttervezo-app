@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "23ae00f718",
+"at": "2026-12-04T16:58:15+01:00",
+"msg": "Utómunka hozzáadása: diszkrét gomb a tábla Utómunkára vár oszlopának alján (kattintásra nyílik)"
+},
+{
 "id": "9c11dcb2c9",
 "at": "2026-12-04T16:53:56+01:00",
 "msg": "Fő lakat: egy kattintással minden szakasz feloldása / visszazárása; Utómunka: a videók csak a táblán (a fenti kártyák helyett), a vágó a tábla kártyáján a nevére kattintva állítható"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Projekt-mappa: a Lejárat és a Letöltési korlát cím is kikerült"
 },
 {
-"id": "fc8590ca33",
-"at": "2026-12-04T15:10:11+01:00",
-"msg": "Projekt-mappa: a Jelszó cím kikerült"
-},
-{
-"id": "52ce2196ea",
-"at": "2026-12-04T14:10:03Z",
+"id": "c9fbc28239",
+"at": "2026-12-04T14:10:20Z",
 "msg": "Változásnapló frissítése"
 }
 ];
