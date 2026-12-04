@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "af52adf006",
+"at": "2026-12-04T10:56:17+01:00",
+"msg": "Videótábla: frissítés után is a Belső átnézésre küldés ablaka nyílik, ha van kész, még el nem küldött feltöltés"
+},
+{
 "id": "4ea1c791bf",
 "at": "2026-12-04T10:55:09+01:00",
 "msg": "Belső átnézésre küldés: „Megjegyzés (nem kötelező)” a szövegdoboz helyőrzője, nem külön címke"
@@ -127,9 +132,9 @@ const ITEMS = [
 "msg": "Utómunka-felelős kérdés: a Mentés gomb az előre bejelölt javaslattal is kattintható"
 },
 {
-"id": "883676cc8f",
-"at": "2026-12-04T09:15:56+01:00",
-"msg": "Lezajlott helyszíni munka: a függő meghívások azonnal (megjelenítéskor) és éjszaka is elfogadottá válnak – mentés nélkül sem kell meghívni"
+"id": "941582448f",
+"at": "2026-12-04T08:16:05Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
