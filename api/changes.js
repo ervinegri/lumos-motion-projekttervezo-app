@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "6a58043c33",
+"at": "2026-12-04T22:01:31+01:00",
+"msg": "Kinek menjen a kész videó: minden cím pipálható, új címzett a + gombbal"
+},
+{
 "id": "68a53030f4",
 "at": "2026-12-04T22:00:59+01:00",
 "msg": "Kártya törlése: piros hátterű ×"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "ca711d8567",
 "at": "2026-12-04T20:38:00+01:00",
 "msg": "Fotó-utómunka ablak: nincs kézi Link beillesztése; a cím egyezik a kártyával (Fotó utómunkája), fotósnak szóló súgó"
-},
-{
-"id": "bae3436869",
-"at": "2026-12-04T19:35:39Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
