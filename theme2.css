@@ -5087,3 +5087,8 @@ html body .bd-card:hover>.bd-del,html body .bd-card>.bd-del:focus{opacity:1}html
 /* törlés ×: kicsi, ikonszerű, a kártya jobb alsó sarkában (felülír minden általános gombstílust) */
 html body .bd-card>button.bd-del{position:absolute!important;bottom:6px!important;right:6px!important;top:auto!important;left:auto!important;width:24px!important;height:24px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;color:#9aa4ad!important;font:400 15px/24px system-ui,sans-serif!important;text-align:center!important;display:block!important;z-index:3}
 html body .bd-card>button.bd-del:hover{background:#fdecea!important;color:#c62828!important}
+/* nyersanyagra váró kártya: szürke, de olvasható (Ervin, 2026-12-04) */
+html body .bd-card.bd-wait{opacity:1!important;filter:none!important;background:#f1f3f5!important;border-left-color:#c3cad1!important}
+html body .bd-card.bd-wait .bd-t,html body .bd-card.bd-wait .bd-t *{color:#4b5661!important}
+html body .bd-card.bd-wait .bd-who,html body .bd-card.bd-wait .bd-m{color:#5d6873!important;opacity:1!important}
+html.dark body .bd-card.bd-wait{background:#2a2e37!important}html.dark body .bd-card.bd-wait .bd-t,html.dark body .bd-card.bd-wait .bd-t *{color:#b9c0cb!important}
