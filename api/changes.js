@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "6210568d83",
+"at": "2026-12-04T21:07:59+01:00",
+"msg": "Eszközök: a bérelt / más tulajdonában lévő eszköz sora egységes a többivel"
+},
+{
 "id": "37bb3a9c42",
 "at": "2026-12-04T21:01:25+01:00",
 "msg": "Eszköz átadása másik kártyára: a kiválasztott sor elé / mögé kerül"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Utómunka hozzáadása: a kategória után ugyanabban a mezőben a típus (más kategória visszalépés)"
 },
 {
-"id": "23ae00f718",
-"at": "2026-12-04T16:58:15+01:00",
-"msg": "Utómunka hozzáadása: diszkrét gomb a tábla Utómunkára vár oszlopának alján (kattintásra nyílik)"
-},
-{
-"id": "a89bbf8065",
-"at": "2026-12-04T15:54:06Z",
+"id": "61089f1cb1",
+"at": "2026-12-04T15:58:30Z",
 "msg": "Változásnapló frissítése"
 }
 ];
