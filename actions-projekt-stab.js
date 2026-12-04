@@ -140,6 +140,7 @@ function pcNmApply(saved){const N=S._pcNm||{};Object.keys(N).forEach(k=>{const [
   call('videoSet',{projectId:pid,id:vid,name:nm}).then(r=>{const pr2=r&&r.project;if(pr2){const i=S.projects.findIndex(x=>x.id===pid);if(i>=0)S.projects[i]=normProj(pr2);[S.draft,S.draftBase].forEach(x=>{if(x&&x.id===pid)['videos','updatedAt','updatedBy'].forEach(f=>{x[f]=pr2[f];});});render(true);}}).catch(handleErr);});}
 ACT['pc-add-open']=()=>{const d=S.draft;if(!d)return;S.pcAdd={pid:d.id,cat:'',k:''};render(true);setTimeout(()=>{const s=document.querySelector('select[data-pc-cat]'),i=s&&s.parentNode.querySelector('.cmb-in');if(i)i.focus();},60);};
 ACT['pc-cat-re']=()=>{if(S.pcAdd){S.pcAdd.cat='';S.pcAdd.k='';}render(true);setTimeout(()=>{const s=document.querySelector('select[data-pc-cat]'),i=s&&s.parentNode.querySelector('.cmb-in');if(i)i.focus();},60);};
+ACT['bd-del']=b=>{const k=b.dataset.k,nm=b.dataset.nm||'';const go=()=>ACT['pc-del']({dataset:{k}});if($('mform'))confirmLayer('Kártya törlése','<p style="margin:0">Törlöd: „'+esc(nm)+'”?</p>','Törlés',(bt,l)=>{l.remove();go();});else confirmModal('Kártya törlése','Törlöd: „'+nm+'”?','Törlés',go);};
 ACT['pc-type-re']=()=>{if(S.pcAdd){S.pcAdd.k='';S.pcAdd.nm='';}render(true);};
 ACT['pc-add-x']=()=>{S.pcAdd=null;render(true);};   /* félbehagyott hozzáadás bezárása (Ervin, 2026-12-04) */
 function pcAddDo(k,who){const d=S.draft;if(!k||!d||ro()||projLocked())return;{const ni=document.querySelector('input[data-pc-nm]');S.pcAdd0={nm:ni&&ni.value.trim()!==String(ni.dataset.def||'')?ni.value:''};}S.pcAdd=null;
