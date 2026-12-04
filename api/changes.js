@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "8c0d62aa7f",
+"at": "2026-12-04T10:21:00+01:00",
+"msg": "Feltöltött fájl törlése: mappák létrehozása nélkül ellenőriz, már törölt fájlnál kész, 45 mp után hibaüzenet (nem forog végtelenül); „Feltöltve a rendszerbe.” nagyobb betűvel"
+},
+{
 "id": "7c32fe735c",
 "at": "2026-12-04T10:19:43+01:00",
 "msg": "Belső átnézésre küldés: a kártya neve is fekete, a projektnévvel egyező"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "1d3211084f",
 "at": "2026-12-03T10:50:49+01:00",
 "msg": "Új Google-értékelés értesítése: koppintásra magát az értékelést (válaszablak) nyitja meg"
-},
-{
-"id": "466c73f69d",
-"at": "2026-12-03T10:33:02+01:00",
-"msg": "Sötét mód: a kiemelt / kiválasztott gombok sötét palaszürkék fehér felirattal"
 }
 ];
 const allowed = require('./_auth.js');
