@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "8cf504caa6",
+"at": "2026-12-04T10:38:14+01:00",
+"msg": "Videó ablak: a „Link cseréje” megszűnt; feltöltött fájl törlése: ha már nincs meg, egyszerűen kész (nem hiba)"
+},
+{
 "id": "0ea2eabbca",
 "at": "2026-12-04T10:33:44+01:00",
 "msg": "Feltöltés lezárása gyorsabb: a fájlt azonosító alapján egy lekérdezéssel találja meg, a célmappát nem ellenőrzi újra, a tárhely-ellenőrzés félóránként egyszer"
@@ -132,14 +137,9 @@ const ITEMS = [
 "msg": "QR-kártya: cím „Értékelj minket a Google-ön!”, az „Elégedett voltál velünk?” törölve"
 },
 {
-"id": "2f5ceb16a3",
-"at": "2026-12-03T15:25:25+01:00",
-"msg": "QR-kártya sötét módban: tömör aranysárga csillagok (nincs szürkés tető)"
-},
-{
-"id": "5e942cfc4b",
-"at": "2026-12-03T15:24:21+01:00",
-"msg": "QR-kártya sötét módban: a csillagok teteje is élénksárga (nem halvány, árnyékos)"
+"id": "e8cc073a2a",
+"at": "2026-12-03T14:25:36Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
