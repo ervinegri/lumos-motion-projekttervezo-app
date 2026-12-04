@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "fcb1f3a312",
+"at": "2026-12-04T20:11:52+01:00",
+"msg": "Kifizetés-párosítás: a hónap kezdete előtti utalás nem lehet az adott havi díj kifizetése; a hibás korábbi párosítások magától visszabontódnak"
+},
+{
 "id": "7fcc2616e6",
 "at": "2026-12-04T17:09:44+01:00",
 "msg": "Utómunka zárolva (meghívott vágó): a törlés mód és a hozzáadás is működik – magától feloldja, visszazáráskor értesítő-ajánlat"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "34039272ea",
 "at": "2026-12-04T15:19:14+01:00",
 "msg": "Projekt-mappa: a lábléc egy sorban (Link törlése rövidebb felirattal)"
-},
-{
-"id": "8ec6ab6035",
-"at": "2026-12-04T15:16:59+01:00",
-"msg": "Projekt-mappa: lejárat és letöltési korlát pipa + mező egy sorban; lejárat alapból 30 nap"
 }
 ];
 const allowed = require('./_auth.js');
