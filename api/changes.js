@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d543ddf32b",
+"at": "2026-12-04T21:59:03+01:00",
+"msg": "Háttér: az ügyvezető / termelési vezető bárki kártyáját mozgathatja az utómunka oszlopai között"
+},
+{
 "id": "746f1a954b",
 "at": "2026-12-04T21:56:58+01:00",
 "msg": "Kártyák törlése bármelyik oszlopból (törlés módban): a darabszám csökken, a későbbi azonos típusú videók előrelépnek (vágó-hozzárendeléssel együtt)"
@@ -140,16 +145,6 @@ const ITEMS = [
 "id": "b8614061b0",
 "at": "2026-12-04T20:34:02+01:00",
 "msg": "Videótábla: a még nem mentett (új) kártya mindig törölhető; letisztult ×"
-},
-{
-"id": "d5bd3277eb",
-"at": "2026-12-04T20:33:15+01:00",
-"msg": "Ügyfél módosítást kér (táblán áthúzva): formázó eszköztár"
-},
-{
-"id": "cfb267c896",
-"at": "2026-12-04T19:33:06Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
