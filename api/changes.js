@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "39e376ac77",
+"at": "2026-12-04T11:19:31+01:00",
+"msg": "Nyersanyag feltöltve: ha a küldő maga az egyetlen vágó (pl. a termelési vezető), nincs levél – csak rögzítjük, és indul az utómunka"
+},
+{
 "id": "bb126e5cc5",
 "at": "2026-12-04T11:10:30+01:00",
 "msg": "Végleges jóváhagyás után a videó korábbi verziói törlődnek a pCloudról (kukába, visszaállítható) – háttérfeladatként"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "db50ff8924",
 "at": "2026-12-04T10:23:13+01:00",
 "msg": "Telefonos értesítés: egyedi címke (iPhone nem cseréli le némán az azonos videóról jövőt); a push eredménye naplózva"
-},
-{
-"id": "8c0d62aa7f",
-"at": "2026-12-04T10:21:00+01:00",
-"msg": "Feltöltött fájl törlése: mappák létrehozása nélkül ellenőriz, már törölt fájlnál kész, 45 mp után hibaüzenet (nem forog végtelenül); „Feltöltve a rendszerbe.” nagyobb betűvel"
 }
 ];
 const allowed = require('./_auth.js');
