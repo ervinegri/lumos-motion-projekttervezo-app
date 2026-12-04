@@ -368,6 +368,7 @@ function crewEquipPanel(p,st,c,sortedCrew,leadOpts,leadBusy,personOpts,selRole,i
   roleKeys.forEach(rl=>{const filled=entries.filter(x=>x.a.role===rl||(rl==='Operatőr'&&OP_SUB.includes(x.a.role)&&!order.includes(x.a.role)));
     filled.forEach(x=>{if(shownIds.includes(x.a.crewId)&&!slots.some(z=>z.idx===x.i))slots.push({role:x.a.role,cid:x.a.crewId,idx:x.i});});
     const need=(st.find(z=>z.role===rl)||{}).need||0;for(let k=filled.length;k<need;k++)slots.push({role:rl,cid:null});});
+  if(!ro()){for(let k=slots.length-1;k>=0;k--){const z=slots[k];if(z.role==='Vágó'&&!(z.cid&&onsiteCut(p,z.cid)))slots.splice(k,1);}}   /* a Stábban nem látszik az utómunka (a vágót az Utómunka szakasz kezeli) – a helyszíni vágó marad (Ervin, 2026-12-04) */
   slots.sort((a,b)=>(!a.cid)-(!b.cid));   /* a betöltetlen szerepkörök a végére kerülnek (a többi sorrend marad) */
   const seenP={};slots.forEach(z=>{if(!z.cid)return;if(seenP[z.cid]){z.secondary=true;z.primaryRole=seenP[z.cid];}else seenP[z.cid]=z.role;});
   const emptyCard=z=>{const people=(S.crew||[]).filter(c=>!c.archived),only=roleOnly(z.role,people),fit=only||people.filter(x=>(x.roles||[]).includes(z.role)||(OP_SUB.includes(z.role)&&(x.roles||[]).includes('Operatőr'))),rest=only?[]:people.filter(x=>!fit.includes(x)),offL=a=>a.sort((x,y)=>!!offForProj(x.id,p)-!!offForProj(y.id,p));offL(fit);offL(rest);   /* a szabadságon lévők a lista végére */
@@ -768,7 +769,7 @@ function ctVidSt(p,cid){const vs=(Array.isArray(p.videos)?p.videos:[]).filter(v=
   const ok=v=>v.st==='jovahagyva',line=v=>ok(v)?'✅ Jóváhagyva':esc(lbl[v.st]||'');   /* minden jóváhagyott videó (az ügyfél vagy mi hagytuk jóvá) – Ervin, 2026-11-29 */
   if(vs.length>1&&vs.every(ok))return `<div class="ct-vst"><span class="ok-txt">✅ Mind a ${vs.length} videó jóváhagyva</span></div>`;
   return `<div class="ct-vst">${vs.map(v=>`<div class="ct-vrow"><span class="ct-vn">${esc(v.name||'')}</span><span class="${ok(v)?'ok-txt':'muted'}">${line(v)}</span></div>`).join('')}</div>`;}
-function cutTasksBlock(p,cid){
+function cutTasksBlock(p,cid){if(!ro())return '';   /* a Stábban nem látszik az utómunka – az Utómunka szakasz mutatja (Ervin, 2026-12-04); a szakember saját nézetében marad */
   const tasks=postTasks(p).filter(t=>t.k!=='foto_db');if(!(p.crew||[]).some(a=>a.crewId===cid&&a.role==='Vágó'))return '';   // a fotók utómunkája a vágónál nem választható
   if(!tasks.length&&ro())return '';   // a szakember (vágó) nézetében nincs szervezői figyelmeztetés
   if(!tasks.length){const ri=(p.crew||[]).findIndex(a=>a.crewId===cid&&a.role==='Vágó');
