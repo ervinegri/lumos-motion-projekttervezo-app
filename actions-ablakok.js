@@ -334,3 +334,6 @@ function coPick(btn){const c=(S._coL||[])[Number(btn.dataset.i)];if(!c)return;co
   const t=$('m-clientTax');if(t&&c.t){t.value=c.t;t._done=1;}set('m-clientAddress',c.a);const b=$('coSug');if(b)b.hidden=true;
   if(c.t&&!c.a&&typeof taxLookup==='function')taxLookup();   // ha csak adószám van, a címet a NAV-ból tölti be
   toast(c.t?'Cégadatok kitöltve':'Cégnév kitöltve – az adószám nincs meg, add meg vagy keresd a NAV-ban');}
+/* ⌘/Ctrl+Enter a levél-előnézetben (szerkeszthető iframe) is elküldi / menti az ablakot – az iframe billentyűi nem jutnak ki maguktól (Ervin, 2026-12-04) */
+document.addEventListener('load',e=>{const f=e.target;if(!f||f.tagName!=='IFRAME'||!f.closest||!f.closest('#modalRoot'))return;let d;try{d=f.contentDocument;}catch(_){return;}if(!d||d._cmdEnter)return;d._cmdEnter=1;
+  d.addEventListener('keydown',ev=>{if(ev.key!=='Enter'||!(ev.metaKey||ev.ctrlKey)||ev.isComposing)return;ev.preventDefault();const fm=f.closest('form')||$('mform'),b=fm&&fm.querySelector('.mfoot button[type=submit]');if(b&&!b.disabled){try{f.blur();}catch(_){}if(fm.requestSubmit)fm.requestSubmit(b);else b.click();}});},true);
