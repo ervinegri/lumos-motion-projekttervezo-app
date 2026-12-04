@@ -5092,3 +5092,5 @@ html body .bd-card.bd-wait{opacity:1!important;filter:none!important;background:
 html body .bd-card.bd-wait .bd-t,html body .bd-card.bd-wait .bd-t *{color:#4b5661!important}
 html body .bd-card.bd-wait .bd-who,html body .bd-card.bd-wait .bd-m{color:#5d6873!important;opacity:1!important}
 html.dark body .bd-card.bd-wait{background:#2a2e37!important}html.dark body .bd-card.bd-wait .bd-t,html.dark body .bd-card.bd-wait .bd-t *{color:#b9c0cb!important}
+html body .bd-card>button.bd-del{opacity:1!important;color:#c62828!important;background:#fff5f5!important;border:1px solid #f3c5c5!important}
+html body .bd-card>button.bd-del:hover{background:#fdecea!important;border-color:#c62828!important}

@@ -432,7 +432,7 @@ const BD_PRE=['vagasra','vagas','ellen','modositas'];
 /* jóváhagyás nélküli átadás beállítása (ni: belső, nc: ügyfél-jóváhagyás nélkül; to: címzett, sn: akinek a nevében megy) */
 const vfOf=p=>{let o=p&&p.vidFlow;if(typeof o==='string'){try{o=JSON.parse(o||'{}');}catch(e){o={};}}o=o||{};return {ni:o.ni===true,nc:o.nc===true,to:String(o.to||''),sn:String(o.sn||''),rv:String(o.rv||'').split(',').map(x=>x.trim()).filter((x,i,l)=>/^(david|ervin)$/.test(x)&&l.indexOf(x)===i).join(',')};};
 /* a tábla kártyájáról törlés (Ervin, 2026-12-04): csak a még el nem kezdett, utolsó darab (különben átszámozódnának a többiek), a projekt oldalán, feloldott utómunkánál */
-function bdDelBtn(c){try{const d=S.draft,v=c.v;if(ro()||!d||d.id!==c.p.id||projLocked()||v.st!=='vagasra'||vidStarted(v)||svcLockOf(d,'post').on||!(isAdmin()||(S.me&&S.me.role==='editor')))return '';
+function bdDelBtn(c){try{const d=S.draft,v=c.v;if(ro()||!d||d.id!==c.p.id||!(S.bdDel||{})[d.id]||projLocked()||v.st!=='vagasra'||vidStarted(v)||svcLockOf(d,'post').on||!(isAdmin()||(S.me&&S.me.role==='editor')))return '';
   if(v.k==='foto')return `<button type="button" class="bd-del" data-action="bd-del" data-k="foto" data-nm="${esc(v.name||'Fotó utómunkája')}" aria-label="Törlés" data-tip="Kártya törlése">×</button>`;
   const idx=Number(String(v.id).split('-').pop())||1;if(!pcItem(v.k)||idx!==pcCount(d,v.k))return '';
   return `<button type="button" class="bd-del" data-action="bd-del" data-k="${esc(v.k)}" data-nm="${esc(v.name||'')}" aria-label="Törlés" data-tip="Kártya törlése">×</button>`;}catch(e){return '';}}
