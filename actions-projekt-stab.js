@@ -235,8 +235,17 @@ ACT['crew-revert']=()=>{const d=S.draft,f=d&&d.crewFinal;if(!d||ro()||!f||!f.sig
   const rowT=e=>{if(from==null)return null;const r=e.target.closest&&e.target.closest('.eqrow[data-eq-drag],.eqrow[data-rent-drag]');if(!r)return null;const ri=rowInfo(r);if(ri.k===kind&&ri.i===from)return null;
     const src=L()[from],dl=ri.k==='rent'?(S.draft.rentals||[]):(S.draft.equipment||[]),dst=dl[ri.i];if(!src||!dst)return null;if((dst.crewId||'')!==(src.crewId||'')){const c=r.closest('.pcrew[data-eq-drop]');if(!c||offSite(c))return null;}return r;};
   const rowClr=()=>document.querySelectorAll('.eqrow.eq-ins-before,.eqrow.eq-ins-after').forEach(x=>x.classList.remove('eq-ins-before','eq-ins-after'));
-  document.addEventListener('dragover',e=>{const r=rowT(e);if(!r)return;e.preventDefault();e.stopImmediatePropagation();try{e.dataTransfer.dropEffect='move';}catch(_){}const b=r.getBoundingClientRect(),after=e.clientY>b.top+b.height/2;rowClr();r.classList.add(after?'eq-ins-after':'eq-ins-before');},true);
-  document.addEventListener('drop',e=>{const r=rowT(e);if(!r)return;e.preventDefault();e.stopImmediatePropagation();const after=r.classList.contains('eq-ins-after');rowClr();clr();const d=S.draft;if(!d||ro()||projLocked()||eqLocked(d))return;
+  /* élő előnézet: húzás közben a sor már a helyére csúszik (Ervin, 2026-12-04) */
+  let moved=false;const dragEl=()=>document.querySelector('.eqrow.dragging');
+  document.addEventListener('dragstart',()=>{moved=false;},true);
+  document.addEventListener('dragover',e=>{const el=dragEl();if(moved&&el&&e.target.closest&&e.target.closest('.eqrow.dragging')){e.preventDefault();e.stopImmediatePropagation();return;}
+    const r=rowT(e);if(!r)return;e.preventDefault();e.stopImmediatePropagation();try{e.dataTransfer.dropEffect='move';}catch(_){}const b=r.getBoundingClientRect(),after=e.clientY>b.top+b.height/2;
+    if(el&&r!==el){if(after){if(r.nextElementSibling!==el)r.after(el);}else if(r.previousElementSibling!==el)r.before(el);moved=true;}clr();},true);
+  document.addEventListener('dragend',()=>{if(moved){moved=false;setTimeout(()=>{if(!document.querySelector('.eqrow.dragging'))render(true);},0);}},true);
+  document.addEventListener('drop',e=>{const el=dragEl();let r=null,after=false;
+    if(moved&&el){const isRow=x=>x&&x.classList&&x.classList.contains('eqrow')&&(x.dataset.eqDrag!=null||x.dataset.rentDrag!=null);let n=el.nextElementSibling;while(n&&!isRow(n))n=n.nextElementSibling;if(n){r=n;after=false;}else{let q=el.previousElementSibling;while(q&&!isRow(q))q=q.previousElementSibling;if(q){r=q;after=true;}}}
+    if(!r){r=rowT(e);if(!r)return;after=r.classList.contains('eq-ins-after');}
+    moved=false;e.preventDefault();e.stopImmediatePropagation();rowClr();clr();const d=S.draft;if(!d||ro()||projLocked()||eqLocked(d))return;
     const EQ=clone(d.equipment||[]),RE=clone(d.rentals||[]),ri=rowInfo(r),src=(kind==='rent'?RE:EQ)[from],dst=(ri.k==='rent'?RE:EQ)[ri.i];const sk=kind;from=null;if(!src||!dst)return;
     const fromCid=src.crewId||'',to=dst.crewId||'',move=fromCid!==to;S.eqPersonEdit=S.eqPersonEdit||{};[fromCid,to].forEach(cid=>{if(cid)S.eqPersonEdit[d.id+'|'+cid]=true;});
     const nm=sk==='rent'?(src.name||'Eszköz'):((itemById(src.itemId)||{}).name||'Eszköz');let et=null;
