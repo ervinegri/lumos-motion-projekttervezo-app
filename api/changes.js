@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "7d372c0b84",
+"at": "2026-12-04T14:20:12+01:00",
+"msg": "Utómunka hozzáadása: a típus és a név egy mezőben (előre kitöltött, átírható név; „más típus” visszalépés)"
+},
+{
 "id": "40c77d8f1b",
 "at": "2026-12-04T14:15:29+01:00",
 "msg": "Utómunka: név megadása létrehozáskor; a ceruza ikon kikerült a kártyákról"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "Végleges jóváhagyás után a videó korábbi verziói törlődnek a pCloudról (kukába, visszaállítható) – háttérfeladatként"
 },
 {
-"id": "023322b14c",
-"at": "2026-12-04T11:08:19+01:00",
-"msg": "Belső átnézésre küldés: elküldés után gyors frissítésnél sem ugrik vissza a videó (függő módosításként rávezetjük)"
-},
-{
-"id": "a687d334a2",
-"at": "2026-12-04T10:05:15Z",
+"id": "8c2f47f6a6",
+"at": "2026-12-04T10:08:30Z",
 "msg": "Változásnapló frissítése"
 }
 ];
