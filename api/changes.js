@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "0a83354080",
+"at": "2026-12-04T09:59:47+01:00",
+"msg": "Fizetések: a lezajlott projekt utólagos meghívás-javítása nem teszi pendingessé a régi, meghívás nélküli díjakat (visszaállítva); gépen a tábla az oldallal együtt görög"
+},
+{
 "id": "969786bcf4",
 "at": "2026-12-04T09:57:41+01:00",
 "msg": "Utómunka-felelős kérdés: a Mentés gomb az előre bejelölt javaslattal is kattintható"
@@ -137,9 +142,9 @@ const ITEMS = [
 "msg": "QR-kártya sötét módban: a csillagok fénylése és pulzálása megmarad"
 },
 {
-"id": "f7d5895584",
-"at": "2026-12-03T10:24:02+01:00",
-"msg": "Értékelési QR-kártya sötét módban: fehér logó, világosabb csillagok"
+"id": "c86b5b3965",
+"at": "2026-12-03T09:24:15Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
