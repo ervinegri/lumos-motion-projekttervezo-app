@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "102aade23a",
+"at": "2026-12-04T08:05:33+01:00",
+"msg": "Lépés áthúzása: a Helyszíni munka → Utómunka mindig rákérdez a nyersanyagra, ha még nincs fent; ha semmi nem történik, az app megmondja"
+},
+{
 "id": "51d1169f74",
 "at": "2026-12-03T15:59:39+01:00",
 "msg": "Videótábla érintős húzás: iPhone-on újra húzható (nem állítjuk át a tábla overflow-ját, ami megszakította az érintést); a tábla mozgását visszatartjuk, a lapozás saját animációval"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "eaa67eae71",
 "at": "2026-12-03T08:49:11+01:00",
 "msg": "pCloud: a feltöltés indulása (cél mappa) és a lejárt lezárás is a naplóba kerül"
-},
-{
-"id": "bbbed9e0e9",
-"at": "2026-12-03T08:36:46+01:00",
-"msg": "teszt: a kész pCloud-feltöltések eredménye a takarításig megmarad"
 }
 ];
 const allowed = require('./_auth.js');
