@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "2b540a292d",
+"at": "2026-12-04T14:11:21+01:00",
+"msg": "Projekt-mappa: Mentés + küldés gombok; szerverhívás: gyors, nem JSON válasznál (telepítés alatt) biztonságos újrapróbálás íráskor is"
+},
+{
 "id": "1fd63f00a5",
 "at": "2026-12-04T14:08:19+01:00",
 "msg": "Projekt-mappa beállításai: gyorsabb betöltés (ismert mappa-azonosító, nincs pCloud-hívás), rendes töltésjelző"
@@ -120,16 +125,6 @@ const ITEMS = [
 "id": "45185e5983",
 "at": "2026-12-04T10:58:43+01:00",
 "msg": "pCloud-műveletek lépésenkénti időmérése (titok nélkül, a /api/dbstatus mutatja) – a lassú „Majdnem kész” okának megtalálásához"
-},
-{
-"id": "43e28cd225",
-"at": "2026-12-04T10:56:32+01:00",
-"msg": "Videókártya: a kész, még el nem küldött feltöltés jelzése („Feltöltve – küldésre vár”)"
-},
-{
-"id": "9649a7e74b",
-"at": "2026-12-04T09:56:29Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
