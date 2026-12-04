@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "40c77d8f1b",
+"at": "2026-12-04T14:15:29+01:00",
+"msg": "Utómunka: név megadása létrehozáskor; a ceruza ikon kikerült a kártyákról"
+},
+{
 "id": "c174f8d327",
 "at": "2026-12-04T14:14:07+01:00",
 "msg": "Átnevezés: látható Mentés / Mégse gomb a videónézőben és az utómunka-kártyán"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "Belső átnézésre küldés: elküldés után gyors frissítésnél sem ugrik vissza a videó (függő módosításként rávezetjük)"
 },
 {
-"id": "d86531b177",
-"at": "2026-12-04T11:05:05+01:00",
-"msg": "Belső átnézésre küldés: az előző küldés megjegyzése nem töltődik vissza"
-},
-{
-"id": "92f2c27a4a",
-"at": "2026-12-04T10:01:05Z",
+"id": "a687d334a2",
+"at": "2026-12-04T10:05:15Z",
 "msg": "Változásnapló frissítése"
 }
 ];
