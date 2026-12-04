@@ -5001,3 +5001,6 @@ html body #mform .field:has(#m-rvLink){margin:14px 0!important;padding:0!importa
 html body #mform .field:has(#m-rvLink)>.pcup{margin:0!important}
 html body #mform .field:has(#m-rvLink)+.field{margin-top:0!important;padding-top:0!important}
 html body #mform .fields:has(#m-rvLink),html body #mform:has(#m-rvLink) .fields{row-gap:0!important;gap:0!important}
+/* videó ablak: a hozzászólások lent, az írómező fölött kezdődnek (csevegésszerűen), nem a panel tetején – Ervin, 2026-12-04 */
+html body #mform.m-video .vv-cm>.vv-cm-l{margin-top:auto!important}
+html body #mform.m-video .vv-cm.vv-cm-up>.vv-cm-new{margin-top:10px!important}
