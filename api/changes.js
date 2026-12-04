@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "aaa0200e5f",
+"at": "2026-12-04T11:25:14+01:00",
+"msg": "Nyersanyag: „Nem kell nyersanyag” lehetőség (a kérdező ablakban és a piros figyelmeztetésben) – levél nélkül rögzíti, a figyelmeztetés eltűnik"
+},
+{
 "id": "39e376ac77",
 "at": "2026-12-04T11:19:31+01:00",
 "msg": "Nyersanyag feltöltve: ha a küldő maga az egyetlen vágó (pl. a termelési vezető), nincs levél – csak rögzítjük, és indul az utómunka"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "e413d80eae",
 "at": "2026-12-04T10:27:31+01:00",
 "msg": "Belső átnézésre küldés: elöl a kártya neve, utána a projekt"
-},
-{
-"id": "db50ff8924",
-"at": "2026-12-04T10:23:13+01:00",
-"msg": "Telefonos értesítés: egyedi címke (iPhone nem cseréli le némán az azonos videóról jövőt); a push eredménye naplózva"
 }
 ];
 const allowed = require('./_auth.js');
