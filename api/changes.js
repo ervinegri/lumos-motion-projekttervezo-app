@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "06b49c59ed",
+"at": "2026-12-04T14:52:38+01:00",
+"msg": "Utómunka szakasz: a fogaskerék a sor jobb szélére"
+},
+{
 "id": "3303823a40",
 "at": "2026-12-04T14:46:37+01:00",
 "msg": "Projekt-mappa link küldése: címzettek soronként, „+ Újabb címzett” gombbal"
@@ -117,14 +122,9 @@ const ITEMS = [
 "msg": "„Projekt-mappa beállításai” felirat"
 },
 {
-"id": "a7409ec876",
-"at": "2026-12-04T12:03:14+01:00",
-"msg": "Projekt-mappa megosztása: a prémiumfiókos megjegyzés törölve"
-},
-{
-"id": "5725ab649a",
-"at": "2026-12-04T12:03:03+01:00",
-"msg": "Projekt-mappa megosztása: Letöltés engedélyezése / csak megtekintés (ellenőrzötten – ha a pCloud nem engedi, szól)"
+"id": "1e434101b1",
+"at": "2026-12-04T11:03:29Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
