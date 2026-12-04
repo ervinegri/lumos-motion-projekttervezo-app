@@ -227,7 +227,7 @@ function saveProject_(u, a) {
       const inv = parseInvites_(p.invites), oldAsg = readAll_('crewAssign').filter(x => x.projectId === id); let ch = false;
       /* lezajlott helyszíni munka utólagos javítása (Ervin, 2026-12-04): új szerepkör / új szakember már nem kap meghívót – magától rendben (utólagos korrekció) */
       const postFix = projFieldOver_(p);
-      if (postFix) Object.keys(rolesByCid_(p.lead, crew)).forEach(cid => { const iv = inv[cid]; if (!iv || (iv.st !== 'yes' && !iv.cx)) { inv[cid] = Object.assign(iv || {}, { st: 'yes', at: iv && iv.at || now_(), ans: now_(), dl: '', via: 'post', by: u && u.name || '', roles: rolesOfCid_(p.lead, crew, cid), prev: [] }); ch = true; } });
+      if (postFix && invPostFix_(p, inv, crew, u && u.name)) ch = true;
       Object.keys(inv).forEach(cid => { const iv = inv[cid]; if (!iv || iv.st !== 'yes') return; const now = rolesOfCid_(p.lead, crew, cid); if (!now.length) return;
         const acc = iv.roles && iv.roles.length ? iv.roles : rolesOfCid_(old.lead, oldAsg, cid), opSub = ['Kreatív operatőr', 'Statív operatőr', 'Interjú operatőr'], add = now.filter(r => acc.indexOf(r) < 0 && (iv.decl || []).indexOf(r) < 0 && !(opSub.indexOf(r) >= 0 && acc.indexOf('Operatőr') >= 0));   // a sima „Operatőr” konkrét típusra cserélése nem új szerepkör (nem kell újra elfogadni)
         if (add.length && iv.via !== 'self' && !postFix) { inv[cid] = Object.assign(iv, { st: 'invited', at: '', ans: '', dl: '', prev: acc, roles: acc }); ch = true; }
@@ -1119,6 +1119,16 @@ function teamOnSite_(p, asg, exceptCid) {
   return { lead: lead, others: others }; }
 /** a projekt helyszíni munkája lezajlott: az utolsó nap (vagy az első, ha nincs utolsó) már elmúlt */
 function projFieldOver_(p) { const e = String(p.endDate || p.date || '').slice(0, 10); return p.eventType !== 'Videóvágás' && /^\d{4}-\d{2}-\d{2}$/.test(e) && e < today_(); }
+/** lezajlott helyszíni munka: a beosztott szakemberek meghívása utólagos javításként elfogadott (nem kell meghívni). Igaz, ha változott. */
+function invPostFix_(p, inv, asg, by) { if (!projFieldOver_(p)) return false; let ch = false;
+  Object.keys(rolesByCid_(p.lead, asg)).forEach(cid => { const iv = inv[cid]; if (!iv || (iv.st !== 'yes' && !iv.cx)) { inv[cid] = Object.assign(iv || {}, { st: 'yes', at: iv && iv.at || now_(), ans: now_(), dl: '', via: 'post', by: by || (iv && iv.by) || '', roles: rolesOfCid_(p.lead, asg, cid), prev: [] }); ch = true; } });
+  return ch; }
+/** éjszakai javítás: a lezajlott (legfeljebb 60 napos) projektek függő meghívásai elfogadottá válnak */
+function invPostFixAll_() { const lim = Utilities.formatDate(new Date(Date.now() - 60 * 864e5), SHEET_TZ, 'yyyy-MM-dd'), asgAll = readAll_('crewAssign'); let n = 0;
+  readAll_('projects').forEach(p => { const e = String(p.endDate || p.date || '').slice(0, 10); if (!projFieldOver_(p) || e < lim || p.status === 'lemondva') return;
+    const asg = asgAll.filter(x => x.projectId === p.id), inv = parseInvites_(p.invites); if (!invPostFix_(p, inv, asg, 'Automatikus')) return;
+    withLock_(() => { const sh = sheetFor_('projects'), r = findRow_(sh, p.id); if (!r) return; const q = readRow_('projects', sh, r), qi = parseInvites_(q.invites); if (invPostFix_(q, qi, asg, 'Automatikus')) { q.invites = JSON.stringify(qi); putRow_('projects', sh, q, r); n++; } }); });
+  if (n) { try { dbFlush_(); dataBump_(); } catch (e) { } } return n; }
 /** szakemberenként a projektben vállalt szerepkörök (projektvezető + beosztások) */
 function rolesByCid_(lead, crew) { const o = {}; if (lead) o[lead] = 1; (crew || []).forEach(a => { if (a && a.crewId && a.role !== 'Értékesítő') o[a.crewId] = 1; }); return o; }
 function rolesOfCid_(lead, asg, cid) { const r = (lead === cid ? ['Projektvezető'] : []).concat((asg || []).filter(x => x.crewId === cid && x.role !== 'Értékesítő').map(x => String(x.role || ''))); return r.filter((x, i) => x && r.indexOf(x) === i); }
