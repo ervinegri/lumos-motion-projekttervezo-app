@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "157ad8a779",
+"at": "2026-12-04T21:54:31+01:00",
+"msg": "Vágói visszajelzés a forgatásról: az Utómunka szakaszba került (vezetői és szakember-nézet)"
+},
+{
 "id": "81fc846a97",
 "at": "2026-12-04T21:53:08+01:00",
 "msg": "Szakember Utómunka szekció: a terepi felvételek kikerültek"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "b0f41f4dc8",
 "at": "2026-12-04T20:29:10+01:00",
 "msg": "Állapotlap: a banki tételek frissessége (összegek nélkül)"
-},
-{
-"id": "e06eb75093",
-"at": "2026-12-04T19:24:05Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
