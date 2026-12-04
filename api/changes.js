@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "97ebcaa074",
+"at": "2026-12-04T11:37:25+01:00",
+"msg": "Projekt-mappa megosztása (ügyvezető / termelési vezető): pCloud-link a projekt mappájára jelszóval, lejárattal, letöltési korláttal – az Utómunka ⚙️ menüjéből"
+},
+{
 "id": "a9e27f49b3",
 "at": "2026-12-04T11:36:44+01:00",
 "msg": "Nyersanyag-kérdés: rendezett gombok (fő válasz fent, két lehetőség egymás mellett, Mégse alul)"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Belső átnézésre küldés: az előző verzió linkje nem látszik"
 },
 {
-"id": "6ecdb1dc84",
-"at": "2026-12-04T10:31:23+01:00",
-"msg": "Videókártya: a cím az olló vonalában kezdődik; a megadatlan prioritás jele a jobb felső sarokba került"
-},
-{
-"id": "cbbd6cc6c0",
-"at": "2026-12-04T09:31:08Z",
+"id": "70d578478e",
+"at": "2026-12-04T09:31:32Z",
 "msg": "Változásnapló frissítése"
 }
 ];
