@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "fef2939a37",
+"at": "2026-12-04T10:40:39+01:00",
+"msg": "Feltöltött fájl törlése: azonnal eltűnik, a törlés a háttérben fut (hibánál visszajön és szól)"
+},
+{
 "id": "8cf504caa6",
 "at": "2026-12-04T10:38:14+01:00",
 "msg": "Videó ablak: a „Link cseréje” megszűnt; feltöltött fájl törlése: ha már nincs meg, egyszerűen kész (nem hiba)"
@@ -130,16 +135,6 @@ const ITEMS = [
 "id": "0542e99300",
 "at": "2026-12-03T15:36:23+01:00",
 "msg": "QR-kártya: kétszer akkora hely a cím alatt"
-},
-{
-"id": "fb7301109f",
-"at": "2026-12-03T15:35:07+01:00",
-"msg": "QR-kártya: cím „Értékelj minket a Google-ön!”, az „Elégedett voltál velünk?” törölve"
-},
-{
-"id": "e8cc073a2a",
-"at": "2026-12-03T14:25:36Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
