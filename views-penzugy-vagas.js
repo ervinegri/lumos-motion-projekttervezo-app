@@ -434,6 +434,7 @@ function bdAllowed(p,v,to){if(v&&(v.pq==='wait'||v.pq==='sent'))return false;   
   const mgr=!ro()&&(isAdmin()||(S.me&&S.me.role==='editor')),me=ro()?boardMe():String(S.me&&S.me.crewId||''),ow=vidOwner(p,v),mine=!ow||(!!me&&ow===me);
   if(['vagasra','vagas','modositas'].includes(v.st)&&to==='leadva'&&mgr&&!!me&&ow===me)return true;   /* a saját utómunkáját az ügyvezető / termelési vezető belső ellenőrzés nélkül, egyenesen az ügyfélnek adhatja */
   if(['vagasra','vagas','modositas'].includes(v.st)&&vfOf(p).ni&&(to==='leadva'||(to==='jovahagyva'&&vfOf(p).nc))&&mine)return true;   /* belső jóváhagyás nélkül: a vágó egyenesen az ügyfélnek adja (a kiküldő ablak rákérdez) */
+  if(['vagasra','vagas','modositas'].includes(v.st)&&to==='jovahagyva'&&mgr)return true;   /* a vezető közvetlenül jóváhagyottnak jelölheti (pl. az ügyfél máshol jóváhagyta) – Ervin, 2026-12-04 */
   if(BD_PRE.includes(v.st)&&BD_PRE.includes(to)){if(!mine)return false;if(mgr)return true;
     if(to==='vagasra')return v.st==='vagas';return ['vagas','ellen'].includes(to)&&!(v.st==='ellen'&&to!=='ellen');}
   if(v.st==='ellen')return mgr&&['leadva','jovahagyva'].includes(to);
