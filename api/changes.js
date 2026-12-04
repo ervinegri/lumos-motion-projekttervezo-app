@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "746f1a954b",
+"at": "2026-12-04T21:56:58+01:00",
+"msg": "Kártyák törlése bármelyik oszlopból (törlés módban): a darabszám csökken, a későbbi azonos típusú videók előrelépnek (vágó-hozzárendeléssel együtt)"
+},
+{
 "id": "780c97c282",
 "at": "2026-12-04T21:54:47+01:00",
 "msg": "Vágói visszajelzés: a nem vágó szakember (operatőr) is látja, külön sávban"
@@ -142,9 +147,9 @@ const ITEMS = [
 "msg": "Ügyfél módosítást kér (táblán áthúzva): formázó eszköztár"
 },
 {
-"id": "eea130385e",
-"at": "2026-12-04T20:32:54+01:00",
-"msg": "Ügyfél módosítást kér: formázó eszköztár; a gomb az „Ügyfél jóváhagyta” mellett"
+"id": "cfb267c896",
+"at": "2026-12-04T19:33:06Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
