@@ -369,7 +369,7 @@ function pcloudProjLink0_(u, a) {
   try { fid = Number(cur && cur.fid) || Number(CacheService.getScriptCache().get('pc_dir_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, path, Utilities.Charset.UTF_8)))) || 0; } catch (e) { fid = 0; }
   if (fid) exists = true;
   else if (a && a.web) try { fid = Number((pcApi_('listfolder', { path: path, nofiles: 1 }).metadata || {}).folderid) || 0; exists = !!fid; } catch (e) { }   // a pCloud-hívás csak kérésre (lassú lehet) – az ablakhoz nem kell
-  return { path: path, exists: exists, web: fid ? pcWebDir_(tk.host, fid) : '', link: cur && cur.link || '', hasPass: !!(cur && cur.pass), noDl: !!(cur && cur.nodl), expire: cur && cur.exp || '', maxdl: cur && cur.maxdl || 0, at: cur && cur.at || '', by: cur && cur.by || '', sentAt: cur && cur.sentAt || '', sentTo: cur && cur.sentTo || '' };
+  return { path: path, exists: exists, web: fid ? pcWebDir_(tk.host, fid) : '', link: cur && cur.link || '', hasPass: !!(cur && cur.pass), pw: cur && cur.pass && cur.pw || '', noDl: !!(cur && cur.nodl), expire: cur && cur.exp || '', maxdl: cur && cur.maxdl || 0, at: cur && cur.at || '', by: cur && cur.by || '', sentAt: cur && cur.sentAt || '', sentTo: cur && cur.sentTo || '' };
 }
 /** A projekt-mappa linkjének elküldése (előnézet után, a küldő saját címéről, mint az ügyfél-leveleknél) – a: {projectId, to, subject, text} (Ervin, 2026-12-04) */
 function pcloudProjLinkMail_(u, a) {
@@ -403,10 +403,10 @@ function pcloudProjLinkSet_(u, a) {
   if (cur && cur.linkid && a.clearPass) { try { pcApi_('deletepublink', { linkid: cur.linkid }); } catch (e) { } cur = null; }   // jelszó eltávolítása: csak új linkkel lehet (a pCloud nem tudja levenni)
   if (!cur || !cur.linkid) {
     const fid = pcFolder_(pcProjDir_(p)), prm = { folderid: fid }; if (pass) prm.linkpassword = pass; if (expTs) prm.expire = expTs; if (maxdl) prm.maxdownloads = maxdl;
-    const r = pcApi_('getfolderpublink', prm); cur = { linkid: r.linkid, code: r.code, link: pcPubUrl_(tk.host, r.code), pass: !!pass, exp: exp, maxdl: maxdl, fid: fid };
+    const r = pcApi_('getfolderpublink', prm); cur = { linkid: r.linkid, code: r.code, link: pcPubUrl_(tk.host, r.code), pass: !!pass, pw: pass || '', exp: exp, maxdl: maxdl, fid: fid };
   } else {
     const prm = { linkid: cur.linkid }; let any = false;
-    if (pass) { prm.linkpassword = pass; any = true; cur.pass = true; }
+    if (pass) { prm.linkpassword = pass; any = true; cur.pass = true; cur.pw = pass; }   // a jelszó megmarad (a vezetők később is látják / kimásolhatják – Ervin, 2026-12-04)
     if (exp !== (cur.exp || '')) { if (exp) prm.expire = expTs; else prm.deleteexpire = 1; any = true; cur.exp = exp; }
     if (maxdl !== (Number(cur.maxdl) || 0)) { prm.maxdownloads = maxdl; any = true; cur.maxdl = maxdl; }
     if (any) pcApi_('changepublink', prm);
