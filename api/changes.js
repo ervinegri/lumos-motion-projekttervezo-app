@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "5f91e121e6",
+"at": "2026-12-04T20:56:59+01:00",
+"msg": "Utómunka: a határidő pontosan a cím vonalában"
+},
+{
 "id": "62a95f35db",
 "at": "2026-12-04T20:56:10+01:00",
 "msg": "Utómunka: a leadási határidő a címmel egy sorban"
@@ -132,9 +137,9 @@ const ITEMS = [
 "msg": "Projekt-mappa levél: időmérés"
 },
 {
-"id": "8b67fe1107",
-"at": "2026-12-04T16:49:49+01:00",
-"msg": "Állapotlap: a projekt-mappa link utolsó kiküldései (címek nélkül)"
+"id": "c9496985a0",
+"at": "2026-12-04T15:49:59Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
