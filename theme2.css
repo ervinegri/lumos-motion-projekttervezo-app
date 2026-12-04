@@ -5114,3 +5114,4 @@ html body details.proj-board{position:relative}
   html body details.proj-board[open]>.due-row .inp{height:36px!important;padding:6px 10px!important;width:220px!important;flex:0 0 auto}
   html body details.proj-board[open]>.due-row .hint{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
+@media (min-width:761px){html body details.proj-board[open]>.due-row{top:15px}}
