@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "54d0addd66",
+"at": "2026-12-04T20:23:55+01:00",
+"msg": "Fizetések: a párosított számla buborékában a bruttó is"
+},
+{
 "id": "a75d21bfec",
 "at": "2026-12-04T20:22:06+01:00",
 "msg": "Számla kifizetése: nem pipálható kézzel (szakembernél), csak a banki utalásból automatikusan"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Link törlése gomb: pirosabb"
 },
 {
-"id": "fd927d89ed",
-"at": "2026-12-04T15:19:44+01:00",
-"msg": "Jelszó mező: rövidebb, normál betűs hint"
-},
-{
-"id": "799c24de19",
-"at": "2026-12-04T14:19:35Z",
+"id": "4f79551392",
+"at": "2026-12-04T14:19:54Z",
 "msg": "Változásnapló frissítése"
 }
 ];
