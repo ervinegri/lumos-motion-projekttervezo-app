@@ -139,16 +139,19 @@ ACT['pc-rename']=b=>{const d=S.draft;if(!d||ro())return;const card=b.closest('.p
 function pcNmApply(saved){const N=S._pcNm||{};Object.keys(N).forEach(k=>{const [pid,vid]=k.split('|');if(pid!==saved.id)return;const v=(saved.videos||[]).find(x=>x.id===vid);if(!v)return;const nm=N[k];delete N[k];if(v.name===nm)return;
   call('videoSet',{projectId:pid,id:vid,name:nm}).then(r=>{const pr2=r&&r.project;if(pr2){const i=S.projects.findIndex(x=>x.id===pid);if(i>=0)S.projects[i]=normProj(pr2);[S.draft,S.draftBase].forEach(x=>{if(x&&x.id===pid)['videos','updatedAt','updatedBy'].forEach(f=>{x[f]=pr2[f];});});render(true);}}).catch(handleErr);});}
 ACT['pc-add-x']=()=>{S.pcAdd=null;render(true);};   /* félbehagyott hozzáadás bezárása (Ervin, 2026-12-04) */
-function pcAddDo(k,who){const d=S.draft;if(!k||!d||ro()||projLocked())return;S.pcAdd=null;
+function pcAddDo(k,who){const d=S.draft;if(!k||!d||ro()||projLocked())return;{const ni=document.querySelector('input[data-pc-nm]');S.pcAdd0={nm:ni?ni.value:''};}S.pcAdd=null;
   let pt;if(k==='x_nyersVetel'||k==='x_nyersTarolas')pt={[k]:true};else if(k==='foto_db')pt=fotoN(d)>0?{foto_db:FOTO_DEF}:Object.assign(stepPatch(d,'x_foto_n',1),{foto_db:FOTO_DEF});   /* fotózás nélkül: a helyszíni fotós is bekerül */else if(k==='er_subs')pt=stepPatch(d,'er_subs',1);
   else{const it=pcItem(k);if(!it)return;const cur=pcCount(d,k);if(cur>=it.max){toast('Ebből legfeljebb '+it.max+' lehet.',true);render(true);return;}pt=stepPatch(d,k,cur+1);}
   const i=pcItem(k)&&k!=='er_subs'?pcCount(Object.assign({},d,pt),k):1;
+  {const nm=String((S.pcAdd0&&S.pcAdd0.nm)||'').trim();S.pcAdd0=null;if(nm&&pcItem(k)&&k!=='er_subs')(S._pcNm=S._pcNm||{})[d.id+'|'+k+'-'+i]=nm;}   /* létrehozáskor adott név (Ervin, 2026-12-04) – mentés után kerül a videóra */
   if(who){const r=postAssign(Object.assign({},d,pt),k,i,who);pt=Object.assign({},pt,{crew:r.crew,editTasks:r.editTasks});}
   setDraft(pt);const c=crewById(who);
   if(pt.i_sarok)toast('🎤 Az „Interjúsarok” felvétel is bekerült a helyszíni munkák közé (a vágáshoz rögzítés kell).');else if(pt.x_foto_n&&!fotoN(d))toast('📷 A „Fotós a helyszínen” is bekerült a terepi feladatok közé (a fotó utómunkájához fotózás kell).');else if(pt.er_creative)toast('🎥 A „Kreatív kamera” is bekerült a helyszíni munkák közé (az aftermovie-hoz felvétel kell).');else if(c)toast(pcLabel(k)+' – '+c.name);}
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.pcNm!==undefined&&S.pcAdd)S.pcAdd.nm=t.value;});
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&t.dataset&&t.dataset.pcNm!==undefined){e.preventDefault();const s=document.querySelector('select[data-pc-who]'),i=s&&s.parentNode.querySelector('.cmb-in');if(i)i.focus();}});
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!S.draft)return;const pid=S.draft.id;
   if(t.dataset.pcCat!==undefined){S.pcAdd={pid,cat:t.value||'',k:''};render(true);return;}
-  if(t.dataset.pcType!==undefined){const k=t.value;if(!k)return;if(pcNeedsWho(k)){S.pcAdd={pid,cat:(S.pcAdd||{}).cat,k};render(true);setTimeout(()=>{const s=document.querySelector('select[data-pc-who]'),i=s&&s.parentNode.querySelector('.cmb-in');if(i)i.focus();},60);return;}pcAddDo(k,'');return;}
+  if(t.dataset.pcType!==undefined){const k=t.value;if(!k)return;if(pcNeedsWho(k)){S.pcAdd={pid,cat:(S.pcAdd||{}).cat,k};render(true);setTimeout(()=>{const n=document.querySelector('input[data-pc-nm]');if(n){n.focus();return;}const s=document.querySelector('select[data-pc-who]'),i=s&&s.parentNode.querySelector('.cmb-in');if(i)i.focus();},60);return;}pcAddDo(k,'');return;}
   if(t.dataset.pcWho!==undefined){const v=t.value;if(!v)return;pcAddDo((S.pcAdd||{}).k,v==='__later'?'':v);}});
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.exMenu===undefined)return;const v=t.value;t.value='';if(!v||!S.draft)return;
   if(v==='ref'){(S.refOn=S.refOn||{})[S.draft.id]=true;render(true);setTimeout(()=>{const s=$('ref-add');const i=s&&s.parentNode.querySelector('.cmb-in');if(i)i.focus();},80);return;}
