@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "bca59b5b07",
+"at": "2026-12-04T14:56:36+01:00",
+"msg": "Projekt-mappa: a megadott / generált jelszó megmarad és látszik (másolható), a levélbe is bekerül; újrarajzoláskor nem vész el a beírt jelszó"
+},
+{
 "id": "3e780fca82",
 "at": "2026-12-04T14:53:44+01:00",
 "msg": "Projekt-mappa beállításai: „Nincs lejárat” és „Korlátlan letöltés” kapcsoló, a mező csak kikapcsolva jelenik meg"
@@ -122,9 +127,9 @@ const ITEMS = [
 "msg": "Hozzászólás küldése: a visszajelzés kiírja, kinek ment ki az értesítés"
 },
 {
-"id": "9e9352cba3",
-"at": "2026-12-04T12:05:34+01:00",
-"msg": "„Projekt-mappa beállításai” felirat"
+"id": "318f283fd2",
+"at": "2026-12-04T11:05:47Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
