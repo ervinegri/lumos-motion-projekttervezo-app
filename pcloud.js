@@ -104,7 +104,10 @@ ACT['pc-link-show']=b=>{const z=b.closest('.pcup');if(z)pcLinkShow(z.dataset.pcu
 const pcPicker=()=>'<input type="file" class="pcup-file" accept="video/*,.mxf,.mts,.m2ts,.mkv" hidden>';
 /* feltöltés közben a kártyát nem rajzoljuk újra, csak a számokat és a sáv szélességét frissítjük – így a sáv folyamatosan (animálva) nő, nem ugrál */
 /* a videótábla kártyáján is látszik a futó feltöltés (Ervin, 2026-12-03) */
-function pcBdBar(pid,vid){const s=PCUP[pcKey(pid,vid)];if(!s||!(s.st==='up'||s.st==='fin'||s.st==='err'))return '';
+function pcBdBar(pid,vid){const s=PCUP[pcKey(pid,vid)];
+  if(!s||s.st==='done'){const r=s&&s.st==='done'?s:pcStored(pid,vid),p=projById(pid),v=p&&(p.videos||[]).find(x=>x.id===vid);   /* kész, de még el nem küldött feltöltés: a kártyán is látszik */
+    return r&&r.link&&v&&v.link!==r.link&&['vagas','modositas','vagasra'].includes(v.st)?`<div class="bd-up fin done"><span class="bd-up-t">✓ Feltöltve – küldésre vár</span></div>`:'';}
+  if(!(s.st==='up'||s.st==='fin'||s.st==='err'))return '';
   const fin=s.st==='fin',err=s.st==='err',pct=fin?100:Math.floor(s.pct||0);
   return `<div class="bd-up${fin?' fin':''}${err?' err':''}" data-bdup="${esc(pcKey(pid,vid))}"><div class="bd-up-bar"><i style="width:${err?100:fin?100:(s.pct||0).toFixed(1)}%"></i></div><span class="bd-up-t">${err?'⚠️ Feltöltés megszakadt':fin?'☁️ Majdnem kész…':!s.up||!s.loaded?'☁️ Feltöltés indul…':'☁️ '+pct+'%'}</span></div>`;}
 function pcBdPaint(pid,vid){const k=pcKey(pid,vid),html=pcBdBar(pid,vid);
