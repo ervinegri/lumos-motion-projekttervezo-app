@@ -536,7 +536,7 @@ function videosPanel(p){const vs=Array.isArray(p.videos)?p.videos:[];if(!vs.leng
     return `<div class="vid-row vr-${esc(v.st||'vagasra')}"><button type="button" class="vid-n" data-action="${v.link?'vid-view':'bd-lane'}" data-pid="${esc(p.id)}" data-vid="${esc(v.id)}" data-id="${esc(p.id)}">${v.link?'▶':photo?'📷':'🎞️'} ${esc(itemLabel)}</button><span class="vid-st">${okv?'<span class="tl-ok">✓</span> ':''}${esc(stl)}</span>${mgr||photo?`<span class="vid-ed">${ed}</span>`:who?`<span class="vid-ed muted">✂️ ${esc((crewById(who)||{}).name||'')}</span>`:''}</div>`;}).join('');
   const pct=vs.length?Math.round(done/vs.length*100):0;
   return `<section class="panel content vid-panel" id="proj-videos"><div class="vp-head"><h3>🎞️ Videók</h3><span class="vp-prog" title="${done}/${vs.length} leadva"><i style="width:${pct}%"></i></span><span class="vp-cnt">${done}/${vs.length} leadva${appr?` · ${appr} ✓`:''}</span><span class="vp-btns"><button type="button" class="btn outline small" data-action="bd-lane" data-id="${esc(p.id)}">📋 Videótábla</button><button type="button" class="btn outline small" data-action="proj-tl" data-id="${esc(p.id)}">🗓️ Idővonal</button></span></div>${typeof pnBox==='function'?pnBox(p.id):''}<div class="vid-list">${rows}</div></section>`;}
-function roContentPanel(p){
+function roContentPanel(p){window._roKanban='';
   // A fotók utómunkájára beosztott fotós a vágóval azonos Kanban-hozzáférést kap a saját feladataihoz.
   const me=boardMe(),isEditor=!!me&&(crewPostWork(p,me)||(p.videos||[]).some(v=>vidOwner(p,v)===me));
   if(!isEditor)return '';
@@ -554,9 +554,9 @@ function roContentPanel(p){
   const due=dueDate(p),di=due?dueInfo(p):null,r=pr(p);
   const dueHtml=due?`<div class="cut-due${di&&di.cls!=='ok'?' late':''}"><span>📅 Utómunka leadási határideje</span><b>${esc(fmtDay(due))}</b>${cutLeft(p)&&p.status!=='atadva'?`<span class="cd-left">⏳ ${esc(cutLeft(p).txt)}</span>`:''}</div>`:'';
   const showField=!editOnly(p)&&field.length>0;   // nincs megadott terepi felvétel: a rész nem jelenik meg (a forgatás napja az utómunka alatt)
-  return `<div class="panel content"><h3>✂️ Utómunka</h3>${dueHtml}<div class="cut-grid${showField?'':' single'}">
-    ${showField?`<section><h4 class="sub-h">📍 Terepi felvételek</h4>${roList(field)}${r?`<p class="hint" style="margin:8px 0 0">Forgatás: ${esc(fmtRange(p))}</p>`:''}</section>`:''}
-    <section><h4 class="sub-h">✂️ Utómunka anyagok</h4>${rows.length?`<div class="op-list">${rows.join('')}</div>`:`<p class="hint" style="margin:0">${postTasks(p).length?'Ehhez a projekthez még nincs hozzád rendelt utómunka.':'Ehhez a projekthez nincs megrendelt utómunka.'}</p>`}${!showField&&r&&!editOnly(p)?`<p class="hint" style="margin:8px 0 0">Forgatás: ${esc(fmtRange(p))}</p>`:''}</section></div></div>${(window._roKanban=mineCards.length?`<section class="panel content crew-board-panel"><h3>📋 Kanban · Saját utómunkáim</h3><div class="crew-board-scroll">${boardLanes(mineCards,{noLink:true,single:true})}</div></section>`:'',''),''}${videosPanel(p)}`;   /* a kanban a Stáb és eszközök alá kerül (Ervin, 2026-12-04) */
+  /* egy szekció (Ervin, 2026-12-04 – redundancia): határidő + terepi felvételek + a saját kanban; a külön „Utómunka anyagok” lista kimarad */
+  window._roKanban=`<section class="panel content crew-board-panel"><h3>✂️ Utómunka</h3>${dueHtml}${showField?`<div class="ro-field"><h4 class="sub-h">📍 Terepi felvételek</h4>${roList(field)}${r?`<p class="hint" style="margin:6px 0 0">Forgatás: ${esc(fmtRange(p))}</p>`:''}</div>`:''}${p.x_rush&&tasks.length?'<p class="hint" style="margin:8px 0 0">⚡ Villámgyors kézbesítés</p>':''}${mineCards.length?`<div class="crew-board-scroll">${boardLanes(mineCards,{noLink:true,single:true})}</div>`:`<p class="hint" style="margin:10px 0 0">${postTasks(p).length?'Ehhez a projekthez még nincs hozzád rendelt utómunka.':'Ehhez a projekthez nincs megrendelt utómunka.'}</p>`}</section>`;
+  return `${videosPanel(p)}`;   /* a fenti szekció a Stáb és eszközök alatt jelenik meg */   /* a kanban a Stáb és eszközök alá kerül (Ervin, 2026-12-04) */
 
 }
 /* Tartalmak témánként: minden téma egy kártya – bal oldalt a helyszíni feladat, jobb oldalt a hozzá tartozó utómunka.
