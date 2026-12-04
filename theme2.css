@@ -5059,3 +5059,4 @@ html body #mform.pcl-form .mfoot{flex-wrap:nowrap!important;gap:8px}
 html body #mform.pcl-form .mfoot .btn{white-space:nowrap;padding-inline:14px!important}
 html body #mform.pcl-form .mfoot>.left{margin-right:auto}
 @media (max-width:560px){html body #mform.pcl-form .mfoot{flex-wrap:wrap!important}}
+html body .pcl-pwin::placeholder{font:400 14px/1.2 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:0}
