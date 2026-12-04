@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "fc8590ca33",
+"at": "2026-12-04T15:10:11+01:00",
+"msg": "Projekt-mappa: a Jelszó cím kikerült"
+},
+{
 "id": "3af3a0b422",
 "at": "2026-12-04T15:09:48+01:00",
 "msg": "Zárolt jelszó: nem kattintható bele, nincs kurzor"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "0d9841c92c",
 "at": "2026-12-04T14:13:09+01:00",
 "msg": "Utómunka-kártyák: a videók elnevezhetők (új kártyánál mentés után kerül rá)"
-},
-{
-"id": "2b540a292d",
-"at": "2026-12-04T14:11:21+01:00",
-"msg": "Projekt-mappa: Mentés + küldés gombok; szerverhívás: gyors, nem JSON válasznál (telepítés alatt) biztonságos újrapróbálás íráskor is"
 }
 ];
 const allowed = require('./_auth.js');
