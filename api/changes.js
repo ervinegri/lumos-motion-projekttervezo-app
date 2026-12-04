@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "9e9352cba3",
+"at": "2026-12-04T12:05:34+01:00",
+"msg": "„Projekt-mappa beállításai” felirat"
+},
+{
 "id": "a7409ec876",
 "at": "2026-12-04T12:03:14+01:00",
 "msg": "Projekt-mappa megosztása: a prémiumfiókos megjegyzés törölve"
@@ -127,14 +132,9 @@ const ITEMS = [
 "msg": "Küldés az ügyfélnek: a videó linkje mező nem látszik (a feltöltésből megvan); csak hiányzó linknél kell megadni"
 },
 {
-"id": "fef2939a37",
-"at": "2026-12-04T10:40:39+01:00",
-"msg": "Feltöltött fájl törlése: azonnal eltűnik, a törlés a háttérben fut (hibánál visszajön és szól)"
-},
-{
-"id": "8cf504caa6",
-"at": "2026-12-04T10:38:14+01:00",
-"msg": "Videó ablak: a „Link cseréje” megszűnt; feltöltött fájl törlése: ha már nincs meg, egyszerűen kész (nem hiba)"
+"id": "b2324b991c",
+"at": "2026-12-04T09:40:50Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
