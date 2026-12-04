@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "45086f2b44",
+"at": "2026-12-04T20:39:40+01:00",
+"msg": "Vágó-választó kis ablak: a kategória-címke nem kell"
+},
+{
 "id": "3b30c826c6",
 "at": "2026-12-04T20:39:26+01:00",
 "msg": "Csatolás: mindig látható visszajelzés (indul / hiba), hiányzó lista pótlása; a vágó-választó kis ablak keskenyebb"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "74926ee020",
 "at": "2026-12-04T16:23:00+01:00",
 "msg": "Ragadós projektcím: a projekt lakatja is megjelenik"
-},
-{
-"id": "5fe454186e",
-"at": "2026-12-04T16:20:45+01:00",
-"msg": "⌘/Ctrl+Enter a levél-előnézetben is elküldi a levelet"
 }
 ];
 const allowed = require('./_auth.js');
