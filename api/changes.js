@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "5725ab649a",
+"at": "2026-12-04T12:03:03+01:00",
+"msg": "Projekt-mappa megosztása: Letöltés engedélyezése / csak megtekintés (ellenőrzötten – ha a pCloud nem engedi, szól)"
+},
+{
 "id": "b70188806e",
 "at": "2026-12-04T11:49:47+01:00",
 "msg": "Videó ablak (még nincs videó): „Megjegyzések ehhez a videóhoz: <név>” – a vezetőnek kérdések nélkül, a kártya nevével"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "8cf504caa6",
 "at": "2026-12-04T10:38:14+01:00",
 "msg": "Videó ablak: a „Link cseréje” megszűnt; feltöltött fájl törlése: ha már nincs meg, egyszerűen kész (nem hiba)"
-},
-{
-"id": "0ea2eabbca",
-"at": "2026-12-04T10:33:44+01:00",
-"msg": "Feltöltés lezárása gyorsabb: a fájlt azonosító alapján egy lekérdezéssel találja meg, a célmappát nem ellenőrzi újra, a tárhely-ellenőrzés félóránként egyszer"
 }
 ];
 const allowed = require('./_auth.js');
