@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "34039272ea",
+"at": "2026-12-04T15:19:14+01:00",
+"msg": "Projekt-mappa: a lábléc egy sorban (Link törlése rövidebb felirattal)"
+},
+{
 "id": "8ec6ab6035",
 "at": "2026-12-04T15:16:59+01:00",
 "msg": "Projekt-mappa: lejárat és letöltési korlát pipa + mező egy sorban; lejárat alapból 30 nap"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Külföldi ügyfélnek angol levelek (videó, javítás, fotó, végleges átadás, projekt-mappa link); jelszó-generálás; a mappa-beállítások ablaka a levél alatt marad; galéria: sorszám vonallal"
 },
 {
-"id": "1ddbb5c234",
-"at": "2026-12-04T14:35:54+01:00",
-"msg": "Hozzászólás / válasz: ha szó szerint ugyanezt már elküldte, figyelmeztet, és csak megerősítésre küldi újra"
-},
-{
-"id": "cbb749b8d8",
-"at": "2026-12-04T13:34:25Z",
+"id": "58825c3c43",
+"at": "2026-12-04T13:36:05Z",
 "msg": "Változásnapló frissítése"
 }
 ];
