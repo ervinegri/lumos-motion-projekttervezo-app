@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "fd927d89ed",
+"at": "2026-12-04T15:19:44+01:00",
+"msg": "Jelszó mező: rövidebb, normál betűs hint"
+},
+{
 "id": "7df70a1202",
 "at": "2026-12-04T15:19:26+01:00",
 "msg": "Projekt-mappa: Link törlése felirat, lábléc egy sorban"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "f7ed830a57",
 "at": "2026-12-04T14:42:14+01:00",
 "msg": "Külföldi ügyfél: angol aláírás (Best regards, Managing Director) a videós és a projekt-mappa levelekben és az előnézetben"
-},
-{
-"id": "58f66a87a7",
-"at": "2026-12-04T14:39:34+01:00",
-"msg": "Külföldi ügyfélnek angol levelek (videó, javítás, fotó, végleges átadás, projekt-mappa link); jelszó-generálás; a mappa-beállítások ablaka a levél alatt marad; galéria: sorszám vonallal"
 }
 ];
 const allowed = require('./_auth.js');
