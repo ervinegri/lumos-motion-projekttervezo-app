@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "81fc846a97",
+"at": "2026-12-04T21:53:08+01:00",
+"msg": "Szakember Utómunka szekció: a terepi felvételek kikerültek"
+},
+{
 "id": "14953f31ba",
 "at": "2026-12-04T21:50:28+01:00",
 "msg": "Szakember-nézet: az Utómunka és a saját kanban egy szekcióban (határidő + terepi felvételek + tábla)"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Állapotlap: a banki tételek frissessége (összegek nélkül)"
 },
 {
-"id": "54d0addd66",
-"at": "2026-12-04T20:23:55+01:00",
-"msg": "Fizetések: a párosított számla buborékában a bruttó is"
-},
-{
-"id": "c3f4de5421",
-"at": "2026-12-04T19:22:17Z",
+"id": "e06eb75093",
+"at": "2026-12-04T19:24:05Z",
 "msg": "Változásnapló frissítése"
 }
 ];
