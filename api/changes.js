@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "9c11dcb2c9",
+"at": "2026-12-04T16:53:56+01:00",
+"msg": "Fő lakat: egy kattintással minden szakasz feloldása / visszazárása; Utómunka: a videók csak a táblán (a fenti kártyák helyett), a vágó a tábla kártyáján a nevére kattintva állítható"
+},
+{
 "id": "e23ea30ecd",
 "at": "2026-12-04T16:52:05+01:00",
 "msg": "Projekt-mappa levél: időmérés"
@@ -137,14 +142,9 @@ const ITEMS = [
 "msg": "Projekt-mappa: a Jelszó cím kikerült"
 },
 {
-"id": "3af3a0b422",
-"at": "2026-12-04T15:09:48+01:00",
-"msg": "Zárolt jelszó: nem kattintható bele, nincs kurzor"
-},
-{
-"id": "8e36f34f67",
-"at": "2026-12-04T15:09:25+01:00",
-"msg": "pCloud: a megosztás-mentés / -megszüntetés ideje is mérve"
+"id": "52ce2196ea",
+"at": "2026-12-04T14:10:03Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
