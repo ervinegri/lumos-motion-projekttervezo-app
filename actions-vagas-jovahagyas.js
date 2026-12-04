@@ -1314,8 +1314,8 @@ function pcLinkOpen(pid,g,wait){const p=projById(pid);if(!p)return;
       try{const r=await call('pcloudProjLinkSet',{projectId:pid,password:fd.get('noPass')||String(fd.get('password')||'')===String(g.pw||'')?'':String(fd.get('password')||''),clearPass:fd.get('noPass')&&g.hasPass?1:0,dl:fd.get('dl')?1:0,expire:$('pcl-exprow')&&$('pcl-exprow').style.display!=='none'?String(fd.get('expire')||''):'',maxdl:$('m-pclMax')&&!$('m-pclMax').hidden?Number(fd.get('maxdl')||0):0});
         PCL[pid]={g:r,t:Date.now()};try{localStorage.setItem('lpm_pcl_'+pid,JSON.stringify(r));}catch(_){}const snd=$('mform')&&$('mform').dataset.send==='1';
         if(snd&&r&&r.link){const pw=String(fd.get('password')||'');pcLinkOpen(pid,r,false);modalStash();pclMailModal(pid,r,pw);return;}   /* a beállítások ablaka alatta marad (Mégse: vissza oda) – Ervin, 2026-12-04 */
-        closeModal();
-        toast('☁️ Megosztás mentve'+(r&&r.link?' – a link a vágólapon':''));if(r&&r.link){try{await navigator.clipboard.writeText(r.link);}catch(_){}}}catch(e){handleErr(e);}}});
+        pcLinkOpen(pid,r,false);   /* az ablak nyitva marad, a friss állapottal (Ervin, 2026-12-04) */
+        toast('☁️ Mentve'+(r&&r.link&&!(g&&g.link)?' – a link a vágólapon':''));if(r&&r.link&&!(g&&g.link)){try{await navigator.clipboard.writeText(r.link);}catch(_){}}}catch(e){handleErr(e);}}});
   {const fb=document.querySelector('#mform .mfoot button[type=submit]');if(fb)fb.insertAdjacentHTML('beforebegin','<button type="button" class="btn outline" data-action="pcl-only">Mentés</button>');}
   {const mf0=$('mform');if(mf0)mf0.dataset.send='1';}   /* link nélkül alapból: létrehozás és küldés */
   const mf=$('mform');if(mf){mf.dataset.pcl=pid;if(wait)mf.querySelectorAll('input').forEach(x=>x.disabled=true);mf.addEventListener('input',()=>{mf.dataset.touched='1';});}}
