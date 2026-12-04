@@ -231,15 +231,18 @@ function videoClient_(u, a) {
   const pid = str_(a.projectId, 64), vid = str_(a.id, 40), note = str_(a.note, 6000).trim(); let text = str_(a.text, 6000).trim();
   const ids = (Array.isArray(a.ids) && a.ids.length > 1 ? a.ids : [vid]).map(x => str_(x, 40)).filter(Boolean).slice(0, 30);   // több videó egy levélben (közös jóváhagyó oldal)
   let apprOk = false; ids.forEach(id => { const r0 = videoSet_(u, Object.assign({ projectId: pid, id: id, st: fin ? 'jovahagyva' : 'leadva', _via: 'client' }, VC_QUIET_ ? { _quiet: 1 } : {}, id === vid && a.apprNote ? { apprNote: a.apprNote } : {})); if (r0 && r0.apprNote) apprOk = true; });   /* a belső jóváhagyás megjegyzése a vágónak szóló EGY levélben megy (Ervin, 2026-11-26) */
-  let p, v, names = [];
+  let p, v, names = [], fwd = [];
   withLock_(() => { const sh = sheetFor_('projects'), row = findRow_(sh, pid); p = readRow_('projects', sh, row); const vids = parseVideos_(p.videos); v = vids.find(x => x.id === vid);
-    ids.forEach(id => { const w = vids.find(x => x.id === id); if (!w) return; names.push(w.name); if (id === vid || ids.length === 1) w.link = link; w.seenAt = ''; w.seenLast = ''; w.seenN = 0; if (fin) { w.okBy = 'auto'; w.okAt = w.okAt || now_(); }   // jóváhagyás nélkül, véglegesként átadva
+    ids.forEach(id => { const w = vids.find(x => x.id === id); if (!w) return; names.push(w.name); if (id === vid || ids.length === 1) w.link = link; fwd.push({ n: w.name, l: String(w.link || '').trim() }); w.seenAt = ''; w.seenLast = ''; w.seenN = 0; if (fin) { w.okBy = 'auto'; w.okAt = w.okAt || now_(); }   // jóváhagyás nélkül, véglegesként átadva
       w.cm = (w.cm || []).concat([{ by: u.name, at: now_(), t: (clientMailLive_() ? 'Ügyfélnek elküldve (' + to + ')' : 'TESZT: az ügyfélnek szóló levél (' + to + ') csak neked ment ki') + (ids.length > 1 ? ' – ' + ids.length + ' videó egy levélben' : '') + (fin ? ' – véglegesként, jóváhagyás nélkül' : '') + (note ? ': ' + note : ''), ts: '' }]).slice(-100); });
     p.videos = JSON.stringify(vids); p.updatedAt = now_(); p.updatedBy = u.name; putRow_('projects', sh, p, row); dataBump_(); dbFlush_(); });
   const live = clientMailLive_(), sendTo = live ? to : String(u.email || '');   // TESZT: amíg nincs élesítve, a levél a küldőhöz megy, nem az ügyfélhez
   if (!sendTo) throw new Error('Tesztüzemben a levél neked menne, de nincs e-mail címed.');
   const pageUrl = FRONTEND_URL + '/' + clientShort_(clientToken_(Object.assign({ p: pid, v: vid, s: String(u.email || ''), c: to }, ids.length > 1 ? { vs: ids } : {}, fin ? { f: 1 } : {})));   // rövid link: /v/<kód> → jóváhagyó oldal   // egyetlen link: a jóváhagyó oldal (ott nézi meg a videót, és ott dönt)
   text = text.split(link).join(pageUrl); if (text.indexOf(pageUrl) < 0) text = text + '\n\n' + pageUrl;
+  /* véglegesként (ügyfél-jóváhagyás nélkül): a videó saját linkje is a levélbe kerül, hogy az ügyfél csak kimásolja és továbbküldje (Ervin, 2026-12-04 – Szilvi kérése) */
+  if (fin) { const F = fwd.filter(x => /^https?:\/\/\S+$/i.test(x.l)).filter((x, i, l) => l.findIndex(y => y.l === x.l) === i);
+    if (F.length) text = text + '\n\n' + (F.length > 1 ? 'Továbbküldéshez – ezeket a linkeket bárki megnyithatja, csak másold ki és küldd tovább:' : 'Továbbküldéshez – ezt a linket bárki megnyithatja, csak másold ki és küldd tovább:') + '\n' + (F.length > 1 ? F.map(x => vShort_(x.n) + ': ' + x.l).join('\n') : F[0].l); }
   const btn = '<a class="lmbtn" href="' + escapeHtml_(pageUrl) + '" style="display:inline-block;background:#f6efe1;border:1px solid #e3d3b0;border-radius:10px;padding:6px 22px 6px 10px;text-decoration:none;color:#1d2a38;font-family:Montserrat,Arial,sans-serif;line-height:1.2">'
     + '<img class="lmstamp" src="' + FRONTEND_URL + '/mail/stamp.png" width="48" height="48" alt="Lumos Motion" style="vertical-align:middle;border:0;display:inline-block">'
     + '<span style="display:inline-block;vertical-align:middle;border-left:1px solid #e3d3b0;padding-left:14px;margin-left:12px">'
