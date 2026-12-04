@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "43e28cd225",
+"at": "2026-12-04T10:56:32+01:00",
+"msg": "Videókártya: a kész, még el nem küldött feltöltés jelzése („Feltöltve – küldésre vár”)"
+},
+{
 "id": "af52adf006",
 "at": "2026-12-04T10:56:17+01:00",
 "msg": "Videótábla: frissítés után is a Belső átnézésre küldés ablaka nyílik, ha van kész, még el nem küldött feltöltés"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "969786bcf4",
 "at": "2026-12-04T09:57:41+01:00",
 "msg": "Utómunka-felelős kérdés: a Mentés gomb az előre bejelölt javaslattal is kattintható"
-},
-{
-"id": "941582448f",
-"at": "2026-12-04T08:16:05Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
