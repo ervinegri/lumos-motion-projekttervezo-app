@@ -5014,3 +5014,5 @@ html body .vv-ask-h .vv-ask-v{color:#5b4fa8}html.dark .vv-ask-h .vv-ask-v{color:
 /* a válaszok betűmérete ugyanaz, mint a hozzászólásé (Ervin, 2026-12-04) */
 html body .vv-reps .vv-cm-i.vv-rep,html body #mform.m-video .vv-reps .vv-cm-i.vv-rep{font-size:inherit!important;line-height:inherit!important}
 html body .vv-reps .vv-cm-i.vv-rep>*:not(b):not(.muted):not(button){font-size:inherit!important}
+/* gépen a hozzászólás-mező betűmérete ugyanaz, mint a hozzászólásoké (Ervin, 2026-12-04); telefonon 16px marad (iOS nem nagyít rá) */
+@media (min-width:761px){html body #mform.m-video .vv-cm-new .rte,html body #mform.m-video .vv-cm-new textarea#m-vvCm{font-size:inherit!important;line-height:1.5}}
