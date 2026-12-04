@@ -1284,7 +1284,9 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.targ
 const PCL={};function pclFetch(pid){const c=PCL[pid];if(c&&c.pr&&Date.now()-c.t<20000)return c.pr;const pr=call('pcloudProjLink',{projectId:pid}).then(g=>{PCL[pid]={g,t:Date.now(),pr:null};try{localStorage.setItem('lpm_pcl_'+pid,JSON.stringify(g));}catch(e){}return g;});PCL[pid]=Object.assign({},c||{},{pr,t:Date.now()});pr.catch(()=>{if(PCL[pid])PCL[pid].pr=null;});return pr;}
 function pclKnown(pid){const c=PCL[pid];if(c&&c.g)return c.g;try{const x=JSON.parse(localStorage.getItem('lpm_pcl_'+pid)||'null');if(x)return x;}catch(e){}return null;}
 async function pcLinkModal(pid){const p=projById(pid);if(!p)return;const pr=pclFetch(pid),g0=pclKnown(pid);
-  pcLinkOpen(pid,g0||{},!g0);let g;try{g=await pr;}catch(e){if($('m-pclPass')&&document.querySelector('#mform[data-pcl]'))closeModal();handleErr(e);return;}
+  pcLinkOpen(pid,g0||{},!g0);
+  if(!g0)setTimeout(()=>{const w=document.querySelector('#mform[data-pcl="'+pid+'"] .pcl-wait');if(w)w.innerHTML='⏳ A szerver lassan válaszol… <button type="button" class="linkbtn" data-action="pcl-retry" data-pid="'+esc(pid)+'">Újra</button>';},12000);
+  let g;try{g=await pr;}catch(e){if($('m-pclPass')&&document.querySelector('#mform[data-pcl]'))closeModal();handleErr(e);return;}
   const f=document.querySelector('#mform[data-pcl="'+pid+'"]');if(!f)return;if(f.dataset.touched&&g0)return;   /* közben már átírtál valamit: nem írjuk felül */
   if(JSON.stringify(g)!==JSON.stringify(g0))pcLinkOpen(pid,g,false);}
 function pcLinkOpen(pid,g,wait){const p=projById(pid);if(!p)return;
@@ -1326,5 +1328,6 @@ function pclMailModal(pid,g,pass){const p=projById(pid);if(!p)return;const fl=p.
       ed.addEventListener('input',()=>{const c=ed.cloneNode(true);c.querySelectorAll('br').forEach(x=>x.replaceWith(dd.createTextNode('\n')));c.querySelectorAll('div,p').forEach(x=>{x.prepend(dd.createTextNode('\n'));});bd.value=c.textContent.replace(/\u00a0/g,' ').replace(/^\n/,'').replace(/\n{3,}/g,'\n\n');fit();});});
     box.appendChild(f);};
   draw();(S._mySig!=null?Promise.resolve(S._mySig):call('mySignature').then(r=>(S._mySig=(r&&r.html)||'')).catch(()=>(S._mySig=''))).then(()=>{const bd=$('m-pclText');if(bd)draw();});}
+ACT['pcl-retry']=b=>{const pid=b.dataset.pid;if(PCL[pid])PCL[pid].pr=null;closeModal();pcLinkModal(pid);};
 ACT['pcl-copy']=async()=>{const i=$('m-pclLink');if(!i)return;try{await navigator.clipboard.writeText(i.value);toast('🔗 Link másolva');}catch(e){i.select();}};
 ACT['pcl-remove']=b=>{const pid=b.dataset.pid;confirmModal('Megosztás megszüntetése','A projekt-mappa linkje megszűnik – aki eddig megkapta, többé nem éri el a mappát. A fájlok megmaradnak.','Megszüntetés',async()=>{try{await call('pcloudProjLinkSet',{projectId:pid,remove:1});delete PCL[pid];try{localStorage.removeItem('lpm_pcl_'+pid);}catch(_){}closeModal();toast('A megosztás megszűnt');}catch(e){handleErr(e);}});};

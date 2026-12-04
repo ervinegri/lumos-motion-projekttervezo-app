@@ -360,14 +360,15 @@ function pcPruneOld_(pid, vid) {
 function pcLinkMgr_(u) { if (!u || (u.role !== 'admin' && u.role !== 'editor')) throw new Error('Ezt csak az ügyvezető vagy a termelési vezető állíthatja.'); }
 function pcLinkGet_(pid) { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('pclink:' + pid) || 'null'); } catch (e) { return null; } }
 function pcLinkPut_(pid, o) { const P = PropertiesService.getScriptProperties(); if (o) P.setProperty('pclink:' + pid, JSON.stringify(o)); else P.deleteProperty('pclink:' + pid); }
-function pcloudProjLink_(u, a) {
+function pcloudProjLink_(u, a) { return pcPerfRun_('link', () => pcloudProjLink0_(u, a)); }
+function pcloudProjLink0_(u, a) {
   pcLinkMgr_(u); const pid = str_(a && a.projectId, 64), p = readAll_('projects').find(x => x.id === pid); if (!p) throw new Error('A projekt nem található.');
   const tk = pcTok_(); if (!tk) throw new Error('A pCloud nincs összekapcsolva (Beállítások → pCloud).');
   const path = pcProjDir_(p), cur = pcLinkGet_(pid); let exists = false, fid = 0;
   /* gyors út: a már ismert mappa-azonosító (a link mentésekor / feltöltéskor tárolt) – nincs pCloud-hívás, az ablak azonnal megnyílik (Ervin, 2026-12-04) */
   try { fid = Number(cur && cur.fid) || Number(CacheService.getScriptCache().get('pc_dir_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, path, Utilities.Charset.UTF_8)))) || 0; } catch (e) { fid = 0; }
   if (fid) exists = true;
-  else try { fid = Number((pcApi_('listfolder', { path: path, nofiles: 1 }).metadata || {}).folderid) || 0; exists = !!fid; } catch (e) { }
+  else if (a && a.web) try { fid = Number((pcApi_('listfolder', { path: path, nofiles: 1 }).metadata || {}).folderid) || 0; exists = !!fid; } catch (e) { }   // a pCloud-hívás csak kérésre (lassú lehet) – az ablakhoz nem kell
   return { path: path, exists: exists, web: fid ? pcWebDir_(tk.host, fid) : '', link: cur && cur.link || '', hasPass: !!(cur && cur.pass), noDl: !!(cur && cur.nodl), expire: cur && cur.exp || '', maxdl: cur && cur.maxdl || 0, at: cur && cur.at || '', by: cur && cur.by || '', sentAt: cur && cur.sentAt || '', sentTo: cur && cur.sentTo || '' };
 }
 /** A projekt-mappa linkjének elküldése (előnézet után, a küldő saját címéről, mint az ügyfél-leveleknél) – a: {projectId, to, subject, text} (Ervin, 2026-12-04) */
