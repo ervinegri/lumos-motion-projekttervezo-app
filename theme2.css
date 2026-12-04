@@ -5095,3 +5095,5 @@ html.dark body .bd-card.bd-wait{background:#2a2e37!important}html.dark body .bd-
 html body .bd-card>button.bd-del{opacity:1!important;color:#c62828!important;background:#fff5f5!important;border:1px solid #f3c5c5!important}
 html body .bd-card>button.bd-del:hover{background:#fdecea!important;border-color:#c62828!important}
 html body .pst-auto{font-size:12px;white-space:nowrap}
+html body #mform .mfoot .vv-rej-r{color:#b3261e!important;border-color:#e9b4b0!important;background:#fff!important}
+html body #mform .mfoot .vv-rej-r:hover{background:#fdecea!important}
