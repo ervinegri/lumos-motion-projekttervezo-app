@@ -983,6 +983,9 @@ function videoSet_(u, a) {
       v.st = a.st; if (a.st === 'leadva') v.at = today_(); if (!v.editor && !mgr && v.k !== 'foto') v.editor = u.crewId; changed += (changed ? ', ' : '') + v.name + ': ' + a.st;
     }
     p.videos = JSON.stringify(vids);
+    /* a helyszíni munka már lezajlott, és egy tétel már munkában / ellenőrzésen van (pl. a fotós leadta a fotókat): a projekt magától az Utómunka lépésbe kerül (Ervin, 2026-12-04) */
+    if ((p.status === 'tervezes' || p.status === 'helyszin') && vids.some(x => ['vagas', 'ellen', 'leadva', 'jovahagyva'].indexOf(x.st) >= 0) && (function () { try { return projFieldOver_(p); } catch (e) { return false; } })()) {
+      p.prevStatus = p.status; p.status = 'utomunka'; const sd0 = String(p.stepsDone || '').split(',').filter(String); ['tervezes', 'helyszin'].forEach(x => { if (sd0.indexOf(x) < 0) sd0.push(x); }); p.stepsDone = sd0.join(','); }
     const allDel = vids.length > 0 && vids.every(x => x.st === 'leadva' || x.st === 'jovahagyva');   // minden videó leadva → a projekt jóváhagyásra vár; ha újra nyitnak egyet, vissza az utómunkába
     if (p.status === 'utomunka' && allDel) { p.status = 'jovahagyas'; p.leadvaAt = p.leadvaAt || today_();
       const sd = String(p.stepsDone || '').split(',').filter(String); ['tervezes', 'helyszin', 'utomunka'].forEach(x => { if (sd.indexOf(x) < 0) sd.push(x); }); p.stepsDone = sd.join(','); }

@@ -5032,5 +5032,5 @@ html body .pc-card .pc-name>b:has(.pc-nm-in){display:flex;align-items:center;gap
 html body .pc-add-card label .pc-type-re{font-size:12px;font-weight:500;margin-left:8px}
 /* Utómunka szakasz: a ⚙️ (és a jelzés) a sor jobb szélén, a nyíl mellett (Ervin, 2026-12-04) */
 html body details.proj-board>summary>h3{flex:1 1 auto;display:flex;align-items:center;min-width:0}
-html body details.proj-board>summary>h3 .vf-mini{margin-left:auto;margin-right:10px;display:inline-flex;align-items:center;gap:8px}
+html body details.proj-board{position:relative}html body details.proj-board>summary>h3 .vf-mini{position:absolute;right:58px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:8px;margin:0}html body details.proj-board>summary{position:relative}html body details.proj-board>summary>h3 .vf-mini .vf-gear{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;margin:0}   /* a ⚙️ a többi szakasz lakata alatt (ugyanott: jobbról 58px) */
 html body .pcl-opt{display:flex;flex-direction:column;gap:8px}html body .pcl-opt .chk{margin:0}

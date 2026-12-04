@@ -1118,6 +1118,13 @@ function teamOnSite_(p, asg, exceptCid) {
     const R = rolesOfCid_(p.lead, asg, cid).map(r => String(r).toLowerCase()); others.push(c.name + (R.length ? ' (' + R.join(', ') + ')' : '')); });
   return { lead: lead, others: others }; }
 /** a projekt helyszíni munkája lezajlott: az utolsó nap (vagy az első, ha nincs utolsó) már elmúlt */
+/** éjszakai pótlás: lezajlott helyszíni munkájú projekt, amelynek egy tétele már munkában / ellenőrzésen van → Utómunka (Ervin, 2026-12-04) */
+function projAutoPostAll_() { const sh = sheetFor_('projects'); let n = 0;
+  readAll_('projects').filter(p => (p.status === 'tervezes' || p.status === 'helyszin') && projFieldOver_(p) && parseVideos_(p.videos).some(x => ['vagas', 'ellen', 'leadva', 'jovahagyva'].indexOf(x.st) >= 0)).forEach(p0 => {
+    withLock_(() => { const row = findRow_(sh, p0.id); if (!row) return; const p = readRow_('projects', sh, row); if (p.status !== 'tervezes' && p.status !== 'helyszin') return;
+      p.prevStatus = p.status; p.status = 'utomunka'; const sd = String(p.stepsDone || '').split(',').filter(String); ['tervezes', 'helyszin'].forEach(x => { if (sd.indexOf(x) < 0) sd.push(x); }); p.stepsDone = sd.join(',');
+      p.updatedAt = now_(); p.updatedBy = 'App (utómunka)'; p.mutationId = Utilities.getUuid(); putRow_('projects', sh, p, row); n++; }); });
+  if (n) { dataBump_(); dbFlush_(); } return n; }
 function projFieldOver_(p) { const e = String(p.endDate || p.date || '').slice(0, 10); return p.eventType !== 'Videóvágás' && /^\d{4}-\d{2}-\d{2}$/.test(e) && e < today_(); }
 /** lezajlott helyszíni munka: a beosztott szakemberek meghívása utólagos javításként elfogadott (nem kell meghívni). Igaz, ha változott. */
 function invPostFix_(p, inv, asg, by) { if (!projFieldOver_(p)) return false; let ch = false;
