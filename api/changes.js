@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "780c97c282",
+"at": "2026-12-04T21:54:47+01:00",
+"msg": "Vágói visszajelzés: a nem vágó szakember (operatőr) is látja, külön sávban"
+},
+{
 "id": "157ad8a779",
 "at": "2026-12-04T21:54:31+01:00",
 "msg": "Vágói visszajelzés a forgatásról: az Utómunka szakaszba került (vezetői és szakember-nézet)"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "eea130385e",
 "at": "2026-12-04T20:32:54+01:00",
 "msg": "Ügyfél módosítást kér: formázó eszköztár; a gomb az „Ügyfél jóváhagyta” mellett"
-},
-{
-"id": "b0f41f4dc8",
-"at": "2026-12-04T20:29:10+01:00",
-"msg": "Állapotlap: a banki tételek frissessége (összegek nélkül)"
 }
 ];
 const allowed = require('./_auth.js');
