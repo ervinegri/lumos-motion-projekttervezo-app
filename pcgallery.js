@@ -13,7 +13,7 @@
 .pcg-head b{color:#101923;font-size:14px}
 .pcg-head a{margin-left:auto;color:inherit;font-size:12px;text-decoration:none;opacity:.85}
 .pcg-head a:hover{text-decoration:underline;opacity:1}
-.pcg-fold{margin:14px 0 6px;font-size:12px;font-weight:700;color:#56656f;text-transform:uppercase;letter-spacing:.04em}
+.pcg-fold{display:flex;align-items:center;gap:10px;margin:26px 0 10px;padding:0 0 8px;border-bottom:2px solid #e3e8ee;font-size:18px;font-weight:700;color:#101923;line-height:1.25}.pcg-fold:first-of-type{margin-top:6px}.pcg-fold .pcg-fn{flex:0 0 auto;min-width:28px;height:28px;padding:0 8px;box-sizing:border-box;border-radius:8px;background:#101923;color:#fff;font-size:14px;display:inline-flex;align-items:center;justify-content:center}.pcg-fold small{font-size:13px;font-weight:500;color:#6b7680;margin-left:2px}
 .pcg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .pcg-mas{display:flex;align-items:flex-start;gap:6px}.pcg-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:6px}
 .pcg-mas .pcg-t{aspect-ratio:auto;min-height:60px}.pcg-mas .pcg-t img{height:auto;object-fit:contain}.pcg-mas .pcg-t.noimg{aspect-ratio:1!important}
@@ -95,7 +95,7 @@
       const tile=(it,i)=>{const ar=it.w&&it.h?it.w/it.h:0;return `<button type="button" class="pcg-t" data-i="${i}" title="${esc(it.name)}"${ar?` style="aspect-ratio:${ar.toFixed(4)}"`:''}><img loading="lazy" decoding="async" alt="${esc(it.name)}" referrerpolicy="no-referrer" draggable="false" src="${esc(thumb(g,it,'640x640',0))}">${opts.wm?wmHtml(opts.wm,6):''}<span class="pcg-nm">${esc(it.name)}</span></button>`;};
       const group=list=>{const cols=Array.from({length:NC},()=>({h:0,s:''}));list.forEach(([it,i])=>{const c=cols.reduce((m,x)=>x.h<m.h-0.01?x:m,cols[0]);c.s+=tile(it,i);c.h+=it.w&&it.h?it.h/it.w:0.75;});return '<div class="pcg-grid pcg-mas">'+cols.map(c=>`<div class="pcg-col">${c.s}</div>`).join('')+'</div>';};
       const groups=[];g.items.forEach((it,i)=>{const L=groups[groups.length-1];if(!L||L.f!==it.folder)groups.push({f:it.folder,l:[[it,i]]});else L.l.push([it,i]);});
-      groups.forEach(G=>{h+=(multi?`<div class="pcg-fold">${esc(G.f||'Fő mappa')}</div>`:'')+group(G.l);});
+      groups.forEach(G=>{h+=(multi?(()=>{const f=String(G.f||'Fő mappa'),m=/^(\d{1,3})[_\s.-]+(.+)$/.exec(f),t=(m?m[2]:f).replace(/_/g,' ');return `<div class="pcg-fold">${m?`<span class="pcg-fn">${esc(m[1])}</span>`:''}<span>${esc(t)}</span><small>· ${G.l.length} fotó</small></div>`;})():'')+group(G.l);});
       if(opts.onCount)try{opts.onCount(g.items.length,opts.wm?'':link);}catch(e){}
       el.innerHTML=(opts.noHead?'':`<div class="pcg-head"><b>📷 ${g.items.length} fotó</b>${ext}</div>`)+h;
       el.querySelectorAll('.pcg-t img').forEach(im=>im.addEventListener('load',()=>{const b=im.closest('.pcg-t');if(b&&!b.style.aspectRatio&&im.naturalWidth)b.style.aspectRatio=(im.naturalWidth/im.naturalHeight).toFixed(4);},{once:true}));
