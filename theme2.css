@@ -5010,3 +5010,4 @@ html body #mform:has(#raw-ask-mk) .mfoot>.left{display:contents!important}
 html body #mform:has(#raw-ask-mk) .mfoot button{width:100%!important;margin:0!important;min-height:44px;justify-content:center}
 html body #mform:has(#raw-ask-mk) .mfoot>button[type=submit]{grid-column:1/-1;order:-1}
 html body #mform:has(#raw-ask-mk) .mfoot>[data-action=modal-cancel]{grid-column:1/-1;order:9}
+html body .vv-ask-h .vv-ask-v{color:#5b4fa8}html.dark .vv-ask-h .vv-ask-v{color:#b9b0f0}
