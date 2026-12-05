@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e057dd3f7b",
+"at": "2026-12-05T22:15:12+01:00",
+"msg": "Belső ellenőrzés: a vágó a videóablakban újra beküldheti a javított változatot (📤 Javított változat beküldése), ha az ellenőrző üzenetben kért változtatást"
+},
+{
 "id": "235264cdb3",
 "at": "2026-12-05T22:10:22+01:00",
 "msg": "Klónozott projekt: a projekt értéke, a termelői keret és az extrák az azonos ügyfél azonos nevű korábbi projektjéből jönnek (új projektnél és önjavítással a meglévőknél)"
@@ -132,14 +137,9 @@ const ITEMS = [
 "msg": "Eszköz átadása másik kártyára: a kiválasztott sor elé / mögé kerül"
 },
 {
-"id": "749453d93d",
-"at": "2026-12-04T20:59:46+01:00",
-"msg": "Eszközök: a kártyán belül húzással sorba rendezhetők"
-},
-{
-"id": "f7a50cb4ec",
-"at": "2026-12-04T20:57:53+01:00",
-"msg": "Szerepkör eltávolítása: minden szerepkör rögtön látszik, mindegyiken ×"
+"id": "077ce8f3c7",
+"at": "2026-12-04T19:59:56Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
