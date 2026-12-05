@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d77acbec8b",
+"at": "2026-12-05T22:41:23+01:00",
+"msg": "Sablon: az átadás módja (jóváhagyás típusa, címzett, utómunka-felelős, ügyfél saját tárhelye) is átmásolódik"
+},
+{
 "id": "2de597db2b",
 "at": "2026-12-05T22:39:02+01:00",
 "msg": "Sablon: a számlázási beállítások is a háttérben másolódnak (termelési vezetőnél is); a név szerinti pénzügyi öröklés kivéve"
@@ -132,14 +137,9 @@ const ITEMS = [
 "msg": "Eszköz húzása: érvényes hely nélkül elengedve a sor láthatóan visszacsúszik"
 },
 {
-"id": "f3459c4bd8",
-"at": "2026-12-04T21:39:44+01:00",
-"msg": "Eszközök: a saját kártya üres részére húzva a lista végére kerül"
-},
-{
-"id": "8b4fde1b16",
-"at": "2026-12-04T21:39:02+01:00",
-"msg": "Eszközök húzása: a sor már elengedés előtt a helyére csúszik (élő előnézet)"
+"id": "09b92e7474",
+"at": "2026-12-04T20:39:54Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
