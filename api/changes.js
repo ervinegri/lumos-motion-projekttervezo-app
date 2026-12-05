@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "3d8fde53d1",
+"at": "2026-12-05T23:12:32+01:00",
+"msg": "Szakember: a Beosztásaim fölül kikerült a „Mikor vagyok foglalt” sáv; lejárt leadási határidő élénkpiros jelzéssel"
+},
+{
 "id": "bb5bf3802b",
 "at": "2026-12-05T22:59:04+01:00",
 "msg": "Egyes videók az ügyfél saját tárhelyére: videónként kapcsolható (📦 a videóablakban), a kártyán jelzés, leadáskor csak jelezni kell"
@@ -125,16 +130,6 @@ const ITEMS = [
 "id": "746f1a954b",
 "at": "2026-12-04T21:56:58+01:00",
 "msg": "Kártyák törlése bármelyik oszlopból (törlés módban): a darabszám csökken, a későbbi azonos típusú videók előrelépnek (vágó-hozzárendeléssel együtt)"
-},
-{
-"id": "780c97c282",
-"at": "2026-12-04T21:54:47+01:00",
-"msg": "Vágói visszajelzés: a nem vágó szakember (operatőr) is látja, külön sávban"
-},
-{
-"id": "6858ebad9e",
-"at": "2026-12-04T20:54:41Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
