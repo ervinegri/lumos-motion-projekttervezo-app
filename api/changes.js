@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e2a8627a3c",
+"at": "2026-12-05T22:27:38+01:00",
+"msg": "„Mit küldesz a vágónak?” ablak: két nagy, jól olvasható választás, apró súgó nélkül"
+},
+{
 "id": "b05015bccc",
 "at": "2026-12-05T22:20:01+01:00",
 "msg": "Belső ellenőrzés: „Küldés a vágónak” előtt rákérdez – javítást kér (visszamegy a vágóhoz) vagy csak kérdez (marad ellenőrzésen)"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Eszközök: saját / bérelt jól megkülönböztetve, közös sorrend a raktári eszközökkel (bárhová húzható); a „rendezvény már lezajlott” sáv kikerült"
 },
 {
-"id": "3638aa4f4d",
-"at": "2026-12-04T21:18:45+01:00",
-"msg": "Saját és bérelt eszközök is áthúzhatók és rendezhetők"
-},
-{
-"id": "91813a2b57",
-"at": "2026-12-04T20:08:08Z",
+"id": "0c6914dff0",
+"at": "2026-12-04T20:18:56Z",
 "msg": "Változásnapló frissítése"
 }
 ];
