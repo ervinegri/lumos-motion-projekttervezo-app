@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d4bd585860",
+"at": "2026-12-05T22:07:12+01:00",
+"msg": "Belépés: a csengő / értesítés / push kérései nem tartják vissza a friss adat megjelenését (eddig 8–10 mp-ig a gyorsítótár látszott)"
+},
+{
 "id": "30be24657d",
 "at": "2026-12-05T22:03:34+01:00",
 "msg": "Leadás az ügyfél tárhelyére: értesítést csak a projektfelelős kap (felelős nélkül a termelési vezető), az ügyvezető nem"
@@ -135,16 +140,6 @@ const ITEMS = [
 "id": "5f91e121e6",
 "at": "2026-12-04T20:56:59+01:00",
 "msg": "Utómunka: a határidő pontosan a cím vonalában"
-},
-{
-"id": "62a95f35db",
-"at": "2026-12-04T20:56:10+01:00",
-"msg": "Utómunka: a leadási határidő a címmel egy sorban"
-},
-{
-"id": "3d0009c25f",
-"at": "2026-12-04T19:46:14Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
