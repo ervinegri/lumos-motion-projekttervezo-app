@@ -962,7 +962,12 @@ function videoExtDone_(u, a) {
   const sys = { id: 'ext', name: u.name, role: 'admin', email: u.email || '', crewId: u.crewId || '' };
   EXT_OK_ = true; try { ids.forEach(id => { const v = (parseVideos_((readAll_('projects').find(x => x.id === pid) || {}).videos)).find(x => x.id === id); if (v && v.st !== 'jovahagyva') videoSet_(sys, { projectId: pid, id: id, st: 'jovahagyva', _quiet: true }); }); } finally { EXT_OK_ = false; }
   logEvent_(u, 'Leadva az ügyfél tárhelyére', p0.name, vs.map(x => x.name).join(', '));
-  try { const to = loadUsers_().filter(x => x && !x.disabled && (x.role === 'admin' || x.role === 'editor') && String(x.email || '').trim() && String(x.email).toLowerCase() !== String(u.email || '').toLowerCase()).map(x => String(x.email).trim());
+  try { /* csak a projektfelelős kap levelet (Ervin, 2026-12-05: az ügyvezető kiszáll a termelési levelekből); felelős nélkül a termelési vezető */
+    const me = String(u.email || '').toLowerCase(), US = loadUsers_().filter(x => x && !x.disabled);
+    const lc = p0.lead ? (readAll_('crew').find(c => c.id === p0.lead) || {}) : {}, lu = p0.lead ? US.find(x => x.crewId === p0.lead) : null;
+    let to = [String((lu && lu.email) || lc.email || '').trim()].filter(Boolean);
+    if (!to.length && !(p0.lead && p0.lead === u.crewId)) to = US.filter(x => x.role === 'editor' && String(x.email || '').trim()).map(x => String(x.email).trim());
+    to = to.filter(x => x.toLowerCase() !== me);
     if (to.length) gmailSend_(to.join(','), '📦 Leadva az ügyfél tárhelyére: ' + vs.map(x => x.name).join(', ') + ' – ' + p0.name, nick_(u.name, u.email) + ' leadta az ügyfél saját tárhelyére: ' + vs.map(x => x.name).join(', ') + ' (' + p0.name + ').' + (link ? '\nMappa: ' + link : '') + (note ? '\nMegjegyzés: ' + note : '') + '\n\n' + appUrl_() + '#p=' + pid, { __nk: 'vidOk' }); } catch (e) { Logger.log('Értesítés (tárhely): ' + e); }
   const pz = readAll_('projects').find(x => x.id === pid);
   return { project: projectView_(fullProject_(pz), u), done: !!pz && pz.status === 'atadva' };
