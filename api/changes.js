@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "dd095640a8",
+"at": "2026-12-05T22:52:06+01:00",
+"msg": "pCloud ikon: a pCloud saját (kék) ikonja a Google ikon-szolgáltatásán át (a pcloud.com/favicon.ico nem töltődött be)"
+},
+{
 "id": "f9381a184d",
 "at": "2026-12-05T22:46:48+01:00",
 "msg": "Utómunka-felelős: az ügyfélnek szóló automatikus levél az ő nevében megy; pCloud ikon a ⚙️ menüben"
@@ -127,14 +132,9 @@ const ITEMS = [
 "msg": "Szakember-nézet: az Utómunka és a saját kanban egy szekcióban (határidő + terepi felvételek + tábla)"
 },
 {
-"id": "e63c81fc15",
-"at": "2026-12-04T21:48:36+01:00",
-"msg": "Szakember-nézet: a Stáb és eszközök a saját kanban fölé került"
-},
-{
-"id": "38bdfbcbdd",
-"at": "2026-12-04T21:45:17+01:00",
-"msg": "Utómunka mindenhol csak a videótáblán: a stábkártyákról (vezetői és szakember-nézetben is) kikerült az Elkészítendő munkák és a vágói szerep"
+"id": "75737cc362",
+"at": "2026-12-04T20:48:44Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
