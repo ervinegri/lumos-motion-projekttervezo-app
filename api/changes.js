@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "233788acb8",
+"at": "2026-12-05T23:45:14+01:00",
+"msg": "Betöltéskor a gyorsítótárból nem a régi figyelmeztetések látszanak: „frissítés…”, amíg a friss adat meg nem jön"
+},
+{
 "id": "c8ac4de453",
 "at": "2026-12-05T23:14:11+01:00",
 "msg": "Szakember: a lejárt leadási határidő a Beosztásaim fölött, a Figyelmeztetések dobozban (mint a vezetőnél) – a címke színe a régi"
@@ -127,9 +132,9 @@ const ITEMS = [
 "msg": "Kártya törlése: piros hátterű ×"
 },
 {
-"id": "d543ddf32b",
-"at": "2026-12-04T21:59:03+01:00",
-"msg": "Háttér: az ügyvezető / termelési vezető bárki kártyáját mozgathatja az utómunka oszlopai között"
+"id": "a48b83c813",
+"at": "2026-12-04T20:59:13Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
