@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b8378a50a0",
+"at": "2026-12-05T22:33:42+01:00",
+"msg": "Terepi feladat: ha egyetlen szóba jöhető ember van a projekten, magától őt osztja be; a saját beosztásnál az eszközlista mindig bővíthető"
+},
+{
 "id": "0c7d139d44",
 "at": "2026-12-05T22:28:49+01:00",
 "msg": "Felirat: pCloud-mappa beállításai"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "25787e2594",
 "at": "2026-12-04T21:29:31+01:00",
 "msg": "Projekt videótábla: az oszlopok legalább két kártya magasak"
-},
-{
-"id": "53a4947de5",
-"at": "2026-12-04T20:27:42Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
