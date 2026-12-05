@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "30be24657d",
+"at": "2026-12-05T22:03:34+01:00",
+"msg": "Leadás az ügyfél tárhelyére: értesítést csak a projektfelelős kap (felelős nélkül a termelési vezető), az ügyvezető nem"
+},
+{
 "id": "632f0a4037",
 "at": "2026-12-05T21:59:42+01:00",
 "msg": "Újdonság: leadás az ügyfél saját tárhelyére"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Utómunka: a leadási határidő a címmel egy sorban"
 },
 {
-"id": "848791ad0c",
-"at": "2026-12-04T20:46:02+01:00",
-"msg": "Naptár: a fotók utómunkájának sávja a fotók jóváhagyását nézi (✓ zölden, nem ⏳)"
-},
-{
-"id": "74a9cb13b3",
-"at": "2026-12-04T19:45:08Z",
+"id": "3d0009c25f",
+"at": "2026-12-04T19:46:14Z",
 "msg": "Változásnapló frissítése"
 }
 ];
