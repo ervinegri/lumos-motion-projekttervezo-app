@@ -186,6 +186,7 @@ function saveProject_(u, a) {
         if (!(u.role === 'admin' && a.projectValue !== undefined && a.projectValue !== null && a.projectValue !== '')) p.quotePrice = tp.quotePrice;
         if (!(u.role === 'admin' && a.budgetMode)) { p.budgetMode = tp.budgetMode; p.budgetVal = tp.budgetVal; }
         if (!(u.role === 'admin' && Array.isArray(a.extras))) p.extras = tp.extras;
+        p.vidFlow = tp.vidFlow || '';   // az átadás módja (belső / ügyfél-jóváhagyás nélkül, címzett, utómunka-felelős, ügyfél saját tárhelye) is a sablonból (Ervin, 2026-12-05)
       }
     }
     if (a.crewNotes !== undefined) p.crewNotes = JSON.stringify(parseNotes_(a.crewNotes));
