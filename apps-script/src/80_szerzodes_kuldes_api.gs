@@ -571,6 +571,8 @@ function rpcInner_(token, name, arg) {
     case 'videoClient': return videoClient_(u, arg);
     case 'videoAuto': return videoAuto_(u, arg);   // jóváhagyás nélküli projekt: a kész videó automatikusan az ügyfélhez
     case 'vidFlowSet': return vidFlowSet_(u, arg);
+    case 'vidExtSet': return vidExtSet_(u, arg);
+    case 'videoExtDone': return videoExtDone_(u, arg);
     case 'vidReviewerSet': return vidReviewerSet_(u, arg);
     case 'clientMailGet': return clientMailGet_(u, arg);
     case 'videoComment': return videoComment_(u, arg);
