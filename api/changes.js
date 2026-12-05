@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "07034fa35f",
+"at": "2026-12-05T22:53:07+01:00",
+"msg": "Automatikus terepi beosztás javítása: csak a kiválasztott szolgáltatásra; a tévesen (ki nem választott feladatra, pl. kreatív kamerára) kiosztott szerepkör magától visszaáll"
+},
+{
 "id": "dd095640a8",
 "at": "2026-12-05T22:52:06+01:00",
 "msg": "pCloud ikon: a pCloud saját (kék) ikonja a Google ikon-szolgáltatásán át (a pcloud.com/favicon.ico nem töltődött be)"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Szakember Utómunka szekció: a terepi felvételek kikerültek"
 },
 {
-"id": "14953f31ba",
-"at": "2026-12-04T21:50:28+01:00",
-"msg": "Szakember-nézet: az Utómunka és a saját kanban egy szekcióban (határidő + terepi felvételek + tábla)"
-},
-{
-"id": "75737cc362",
-"at": "2026-12-04T20:48:44Z",
+"id": "c90b5f4a5f",
+"at": "2026-12-04T20:50:39Z",
 "msg": "Változásnapló frissítése"
 }
 ];
