@@ -572,6 +572,7 @@ function svcCanField(p){return svcCan(p)||(pastField(p)&&!ro()&&!projLocked()&&!
 function svcCan(p){return !ro()&&!projLocked()&&!crewLocked(p)&&!crewPast(p)&&!!S.draft&&S.draft.id===p.id;}
 function fieldAsg(p,k,role,label,n,only){const ids=slotOwners(p,k),nm=id=>(crewById(id)||{}).name||'?',slots=Math.max(1,n||1,ids.length);
   /* Egyetlen szóba jöhető ember a projekten (pl. egy operatőr): magától őt osztjuk be a feladatra (Dávid, 2026-12-05 – „ez lehet automatikus”) */
+  if(S.draft&&S.draft.id===p.id&&!ro()&&typeof fieldHealQ==='function')fieldHealQ(p.id);
   if(!ids.length&&(only==null||only===0)&&k!=='x_vago'&&S.draft&&S.draft.id===p.id&&!ro()){const el=[...new Set((p.crew||[]).filter(a=>a.role===role||(role==='Operatőr'&&isOpRole(a.role))).map(a=>a.crewId).concat(role==='Operatőr'&&p.lead&&!(p.crew||[]).some(a=>a.crewId!==p.lead&&isOpRole(a.role))&&(p.crew||[]).some(a=>a.crewId===p.lead&&isOpRole(a.role))?[p.lead]:[]))];
     if(el.length===1&&typeof fieldAutoQ==='function')fieldAutoQ(p.id,k,role,label,el[0]);}   // annyi választó, ahány ember kell (pl. 2 kamera → 2 operatőr)
   if(!svcCanField(p))return svcUnlockBtn(p,`data-pick="f:${esc(k)}"`,ids.length?'👥 '+ids.map(nm).join(', '):'👥 nincs beosztva',!ids.length);
@@ -710,7 +711,7 @@ function topicCards(p,{camRow,dlRow,D}){
   const tgl=(k,label)=>`<label class="toggle"><input type="checkbox" data-flag="${k}"${p[k]?' checked':''}${D()}><span class="tl">${esc(label)}</span></label>`;
   const A=(it,asg)=>{if(!it.on||!asg)return it;const a=`<div class="tc-asg">${asg}</div>`,h=it.html,i=h.lastIndexOf('<div class="stepper');   // kiválasztva: név · felelős · darabszám egy sorban
     return Object.assign({},it,{html:i>=0?h.slice(0,i)+a+h.slice(i):`<div class="tc-line">${h}${a}</div>`});};
-  const OP='Operatőr',F=(it,k,role,label,n)=>A(it,fieldAsg(p,k,role,label,n));
+  const OP='Operatőr',F=(it,k,role,label,n)=>it.on?A(it,fieldAsg(p,k,role,label,n)):it;   /* csak a kiválasztott szolgáltatásnál (a kiválasztatlanra nem osztunk be senkit – 2026-12-05) */
   const cam=c=>{if(c.k==='er_creative'&&p[c.k]){const can=svcCanField(p),own=slotOwners(p,c.k),nm=id=>(crewById(id)||{}).name||'?';   // kreatív kamera: minden kamera külön sor, saját operatőrrel; „+ kamera” új sort nyit
       const cc=CAM_COUNTS.find(x=>x.flag===c.k),n=camN(p,c.k),rows=Math.max(n,slotOwners(p,c.k).length),dis=!!D();
       const html=Array.from({length:rows},(_,i)=>`<div class="tc-line cam-multi">${i===0?tgl(c.k,c.label):`<span class="tl cam-n">${i+1}. ${esc(c.label.toLowerCase())}</span>`}<div class="tc-asg">${can?fieldAsg(p,c.k,OP,c.label,rows,i):i===0?fieldAsg(p,c.k,OP,c.label,rows):`<span class="op-cut${own[i]?'':' none'}">👥 ${esc(own[i]?nm(own[i]):'nincs beosztva')}</span>`}</div>${i>0&&i===rows-1&&cc&&!dis&&can?`<button class="x w" type="button" data-action="rec-step" data-k="${cc.k}" data-d="-1" title="Kamera levétele" aria-label="Kamera levétele">✕</button>`:''}</div>`).join('')

@@ -383,10 +383,20 @@ ACT['past-field-open']=()=>{const id=S.projectId;if(!id)return;(S.pastField=S.pa
 /* Terepi feladat automatikus kiosztása: ha a feladatra a projekten egyetlen szóba jöhető ember van (Dávid, 2026-12-05) – egyszer próbáljuk feladatonként */
 let FIELD_AQ=[],FIELD_AT=0;const FIELD_DONE={};
 function fieldAutoQ(pid,k,role,label,id){const key=pid+'|'+k;if(FIELD_DONE[key])return;FIELD_DONE[key]=1;FIELD_AQ.push({pid,k,role,label,id});clearTimeout(FIELD_AT);FIELD_AT=setTimeout(fieldAutoRun,0);}
+function fieldHealQ(pid){const key='heal|'+pid;if(FIELD_DONE[key])return;FIELD_DONE[key]=1;clearTimeout(FIELD_AT);FIELD_AT=setTimeout(fieldAutoRun,0);}
+/* Javítás (2026-12-05): az első automatikus kiosztás tévesen a KI NEM VÁLASZTOTT szolgáltatásokra is beosztott (pl. kreatív kamera) – ezt visszacsináljuk:
+   a ki nem választott szolgáltatás terepi feladata lekerül, és ha a szerepkört emiatt kapta, visszaáll a megfelelőre */
+function fieldHeal(d,et,crew){const keys=[...new Set([].concat(typeof REC_CAMS!=='undefined'?REC_CAMS:[],typeof INT_FLAGS!=='undefined'?INT_FLAGS:[]).map(c=>c.k))].filter(k=>!d[k]&&!(k==='er_creative'&&camN(d,k)>0));if(!keys.length)return 0;
+  const roomCam=recRoomsOf(d).some(r=>roomVidCams(r).length)||REC_CAMS.some(c=>c.k!=='er_creative'&&d[c.k]),intOn=INT_FLAGS.some(c=>d[c.k]);let n=0;
+  Object.keys(et).forEach(id=>{const rm=(et[id]||[]).filter(x=>keys.some(k=>x==='f_'+k));if(!rm.length)return;et[id]=et[id].filter(x=>!rm.includes(x));if(!et[id].length)delete et[id];n++;
+    const roles=[...new Set(rm.map(x=>opRoleFor(x.slice(2),'Operatőr')))];
+    crew.forEach((a,i)=>{if(a.crewId!==id||!roles.includes(a.role))return;const ok=a.role==='Kreatív operatőr'?false:a.role==='Interjú operatőr'?intOn:a.role==='Statív operatőr'?roomCam:true;if(ok)return;
+      const alt=roomCam?'Statív operatőr':intOn?'Interjú operatőr':'Operatőr';if(crew.some((b,j)=>j!==i&&b.crewId===id&&isOpRole(b.role)))crew[i]=null;else crew[i]={crewId:id,role:alt};});});
+  for(let i=crew.length-1;i>=0;i--)if(!crew[i])crew.splice(i,1);return n;}
 function fieldAutoRun(){const L=FIELD_AQ;FIELD_AQ=[];const d=S.draft;if(!d||ro()||!(isAdmin()||(S.me&&S.me.role==='editor')))return;
-  const et=etWithField(d),crew=clone(d.crew||[]),done=[];
+  const et=etWithField(d),crew=clone(d.crew||[]),done=[];const healed=fieldHeal(d,et,crew);
   L.filter(x=>x.pid===d.id&&!slotOwners(d,x.k).length).forEach(({k,role,label,id})=>{const r=opRoleFor(k,role);et[id]=(et[id]||[]).concat(['f_'+k]);
     if(r&&!crew.some(a=>a.crewId===id&&a.role===r)){const gi=r!=='Operatőr'&&OP_SUB.includes(r)?crew.findIndex(a=>a.crewId===id&&a.role==='Operatőr'):-1;if(gi>=0)crew[gi]={crewId:id,role:r};else if(!(r==='Operatőr'&&crew.some(a=>a.crewId===id&&isOpRole(a.role))))crew.push({crewId:id,role:r});}
     done.push(label||k);});
-  if(!done.length)return;const y0=scrollY;S._noTick=true;try{setDraft({crew,editTasks:et});}finally{S._noTick=false;}requestAnimationFrame(()=>scrollTo(0,y0));
-  const c=crewById(L[0].id);toast('👥 '+(c?c.name:'')+' magától beosztva: '+done.join(', '));}
+  if(!done.length&&!healed)return;const y0=scrollY;S._noTick=true;try{setDraft({crew,editTasks:et});}finally{S._noTick=false;}requestAnimationFrame(()=>scrollTo(0,y0));
+  if(done.length){const c=crewById(L[0].id);toast('👥 '+(c?c.name:'')+' magától beosztva: '+done.join(', '));}}
