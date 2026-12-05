@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "f9381a184d",
+"at": "2026-12-05T22:46:48+01:00",
+"msg": "Utómunka-felelős: az ügyfélnek szóló automatikus levél az ő nevében megy; pCloud ikon a ⚙️ menüben"
+},
+{
 "id": "d77acbec8b",
 "at": "2026-12-05T22:41:23+01:00",
 "msg": "Sablon: az átadás módja (jóváhagyás típusa, címzett, utómunka-felelős, ügyfél saját tárhelye) is átmásolódik"
@@ -130,16 +135,6 @@ const ITEMS = [
 "id": "38bdfbcbdd",
 "at": "2026-12-04T21:45:17+01:00",
 "msg": "Utómunka mindenhol csak a videótáblán: a stábkártyákról (vezetői és szakember-nézetben is) kikerült az Elkészítendő munkák és a vágói szerep"
-},
-{
-"id": "4f85c9e8a7",
-"at": "2026-12-04T21:41:47+01:00",
-"msg": "Eszköz húzása: érvényes hely nélkül elengedve a sor láthatóan visszacsúszik"
-},
-{
-"id": "09b92e7474",
-"at": "2026-12-04T20:39:54Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
