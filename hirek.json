@@ -1,5 +1,6 @@
 {"_megjegyzes":"Újdonságok a nem ügyvezető felhasználóknak (szakemberek, termelési vezető, értékesítők) – csak nagyobb fejlesztések, pénzügyi és értékesítési tételek NÉLKÜL. Új tétel a lista elejére, egyedi id-vel.",
 "items":[
+    {"id":"leadas-ugyfel-tarhely","at":"2026-12-05","msg":"📦 Ha az ügyfél a saját tárhelyére kéri az anyagot, a videó kártyáján egy gombbal jelezheted, hogy leadtad (link és megjegyzés nem kötelező) – nem kell feltölteni, és az ügyfél nem kap levelet az apptól."},
     {"id":"utomunka-egy-helyen","at":"2026-12-04","msg":"🎬 Az utómunka egy helyre került: a projekt Utómunka szakaszában felül a megrendelt videók kártyái (új videót névvel együtt itt veszel fel), alatta a videók táblája. A szakaszok zárolását a projekt neve melletti lakat kezeli."},
     {"id":"utomunka-kartyak-szolgaltatasok","at":"2026-12-02","msg":"🎬 A projekt Szolgáltatásainál az utómunka mostantól kártyákon látszik: minden megrendelt videó egy kártya a saját vágójával, az üres „Utómunka hozzáadása” kártyán kategória, típus és szakember választásával bővíthető. Ugyanezek a kártyák kerülnek az Utómunka táblára."},
     {"id":"vezeto-sajat-foglalt-napok","at":"2026-12-01","msg":"🔒 A Naptárban a termelési vezető is a „Foglalt napok” lakattal jelöli a saját szabadnapjait: kinyitod, a napokra koppintasz, majd lezárod."},
