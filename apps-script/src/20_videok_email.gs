@@ -17,7 +17,7 @@ function vidLinkKey_(l) { l = String(l || '').trim(); var m = l.match(/drive\.go
 function vidRoundFb_(v) { const vs = v.vers || [], b = vs.length ? vs[vs.length - 1].at : ''; return (v.cm || []).some(c => c.at > b && c.k !== 'note' && !/^(Ügyfélnek elküldve|TESZT:|👁️|💧|📄)/.test(String(c.t || ''))); }
 function vidSetLink_(v, link) { link = String(link || ''); if (v.link && link && vidLinkKey_(v.link) !== vidLinkKey_(link) && vidRoundFb_(v)) { v.vers = (v.vers || []).concat([{ at: now_(), link: v.link }]).slice(-30); v.seenAt = ''; v.seenLast = ''; v.seenN = 0; } v.link = link; }   // új verzió: a megnyitás újra számít
 function parseVideos_(v) { let l = v; if (typeof v === 'string') { try { l = JSON.parse(v || '[]'); } catch (e) { l = []; } }
-  return (Array.isArray(l) ? l : []).slice(0, 120).map(x => ({ id: str_(x && x.id, 40), k: str_(x && x.k, 30), name: str_(x && x.name, 120), editor: str_(x && x.editor, 64),
+  return (Array.isArray(l) ? l : []).slice(0, 120).map(x => ({ ...(x && x.extD === true ? { extD: true } : {}), id: str_(x && x.id, 40), k: str_(x && x.k, 30), name: str_(x && x.name, 120), editor: str_(x && x.editor, 64),
     st: x && x.st === 'modositas' ? 'vagas' : VIDEO_STATES_.indexOf(x && x.st) >= 0 ? x.st : 'vagasra', at: str_(x && x.at, 30),
     link: str_(x && x.link, 500), note: str_(x && x.note, 6000), rvTo: str_(x && x.rvTo, 300), rvBy: str_(x && x.rvBy, 120), rvAt: str_(x && x.rvAt, 30),
     fb: str_(x && x.fb, 6000), fbBy: str_(x && x.fbBy, 120), fbAt: str_(x && x.fbAt, 30), okAt: str_(x && x.okAt, 30), okBy: ['client', 'team', 'auto'].indexOf(x && x.okBy) >= 0 ? x.okBy : '', pq: ['wait', 'sent', 'ok', 'no'].indexOf(x && x.pq) >= 0 ? x.pq : '', pqAt: str_(x && x.pqAt, 30), pqSent: str_(x && x.pqSent, 30), pqOk: str_(x && x.pqOk, 30), pqNo: str_(x && x.pqNo, 40), pqTo: str_(x && x.pqTo, 300), pqTotal: Math.max(0, Math.round(Number(x && x.pqTotal) || 0)), pqItems: (Array.isArray(x && x.pqItems) ? x.pqItems : []).slice(0, 20).map(r => ({ name: str_(r && r.name, 200), net: Math.max(0, Math.round(Number(r && r.net) || 0)) })).filter(r => r.name), pqDec: str_(x && x.pqDec, 30), pqNote: str_(x && x.pqNote, 2000), pqReq: str_(x && x.pqReq, 6000), vers: (Array.isArray(x && x.vers) ? x.vers : []).slice(-30).map(r => ({ at: str_(r && r.at, 30), link: str_(r && r.link, 500) })).filter(r => r.at), cn: x && x.cn ? 1 : 0, pr: [1, 2, 3].indexOf(Number(x && x.pr)) >= 0 ? Number(x.pr) : 0, seenAt: str_(x && x.seenAt, 30), seenLast: str_(x && x.seenLast, 30), seenN: Math.max(0, Math.round(Number(x && x.seenN) || 0)),
@@ -952,8 +952,8 @@ function videoExtDone_(u, a) {
   if (link && !/^https?:\/\/\S+$/i.test(link)) throw new Error('A mappa linkje https://-sel kezdődjön (vagy hagyd üresen).');
   const p0 = readAll_('projects').find(x => x.id === pid); if (!p0) throw new Error('A projekt nem található.');
   if (p0.status === 'atadva' || p0.status === 'lemondva') throw new Error('A projekt már le van zárva.');
-  if (!vidFlowOf_(p0).ext) throw new Error('Ennél a projektnél nincs bekapcsolva a „Leadás az ügyfél saját tárhelyére” – frissítsd az oldalt.');
   const all = parseVideos_(p0.videos), vs = ids.map(id => all.find(x => x.id === id)); if (!ids.length || vs.some(x => !x)) throw new Error('A videó nem található.');
+  if (!vidFlowOf_(p0).ext && vs.some(x => !x.extD)) throw new Error('Ennél a videónál nincs bekapcsolva a „Leadás az ügyfél saját tárhelyére” – frissítsd az oldalt.');
   if (!mgr) { const asg = readAll_('crewAssign').filter(r => r.projectId === pid && r.crewId === u.crewId), et = parseEditTasks_(p0.editTasks);
     vs.forEach(v => { const own = v.k === 'foto' ? asg.some(r => r.role === 'Fotós') && (et[u.crewId] || []).indexOf('foto_db') >= 0 : asg.some(r => r.role === 'Vágó') && (!v.editor || v.editor === u.crewId); if (!own) throw new Error('FORBIDDEN: Ezt a tételt a hozzá rendelt utómunka-felelős jelezheti leadottnak.'); }); }
   withLock_(() => { const sh = sheetFor_('projects'), row = findRow_(sh, pid); const p = readRow_('projects', sh, row), L = parseVideos_(p.videos);
@@ -973,6 +973,18 @@ function videoExtDone_(u, a) {
     if (to.length) gmailSend_(to.join(','), '📦 Leadva az ügyfél tárhelyére: ' + vs.map(x => x.name).join(', ') + ' – ' + p0.name, nick_(u.name, u.email) + ' leadta az ügyfél saját tárhelyére: ' + vs.map(x => x.name).join(', ') + ' (' + p0.name + ').' + (link ? '\nMappa: ' + link : '') + (note ? '\nMegjegyzés: ' + note : '') + '\n\n' + appUrl_() + '#p=' + pid, { __nk: 'vidOk' }); } catch (e) { Logger.log('Értesítés (tárhely): ' + e); }
   const pz = readAll_('projects').find(x => x.id === pid);
   return { project: projectView_(fullProject_(pz), u), done: !!pz && pz.status === 'atadva' };
+}
+/** Egyes videók az ügyfél saját tárhelyére (Ervin, 2026-12-05 – PP Konferencia: Dávid a saját Drive-járól küldi): a: {projectId, id, on} */
+function videoExtFlag_(u, a) {
+  a = a || {}; if (u.role !== 'admin' && u.role !== 'editor') throw new Error('FORBIDDEN: Ezt a termelési vezető vagy az ügyvezető állítja.');
+  const pid = str_(a.projectId, 64), vid = str_(a.id, 40), on = a.on === true; let p, v;
+  withLock_(() => { const sh = sheetFor_('projects'), row = findRow_(sh, pid); if (!row) throw new Error('A projekt nem található.');
+    p = readRow_('projects', sh, row); const L = parseVideos_(p.videos); v = L.find(x => x.id === vid); if (!v) throw new Error('A videó nem található.');
+    if (v.st === 'jovahagyva') throw new Error('A videó már jóvá van hagyva.');
+    if (on) v.extD = true; else delete v.extD;
+    p.videos = JSON.stringify(L); p.updatedAt = now_(); p.updatedBy = u.name; p.mutationId = Utilities.getUuid(); putRow_('projects', sh, p, row); dataBump_(); dbFlush_(); });
+  logEvent_(u, 'Videó az ügyfél tárhelyére', p.name, v.name + (on ? ' – bekapcsolva' : ' – kikapcsolva'));
+  return { project: projectView_(fullProject_(p), u) };
 }
 function videoRemove_(u, a) {
   if (!(u.role === 'admin' || u.role === 'editor')) throw new Error('FORBIDDEN: Kártyát csak az ügyvezető vagy a termelési vezető törölhet.');

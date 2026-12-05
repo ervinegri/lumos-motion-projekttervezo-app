@@ -573,6 +573,7 @@ function rpcInner_(token, name, arg) {
     case 'vidFlowSet': return vidFlowSet_(u, arg);
     case 'vidExtSet': return vidExtSet_(u, arg);
     case 'videoExtDone': return videoExtDone_(u, arg);
+    case 'videoExtFlag': return videoExtFlag_(u, arg);
     case 'vidReviewerSet': return vidReviewerSet_(u, arg);
     case 'clientMailGet': return clientMailGet_(u, arg);
     case 'videoComment': return videoComment_(u, arg);
