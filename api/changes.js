@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "0c7d139d44",
+"at": "2026-12-05T22:28:49+01:00",
+"msg": "Felirat: pCloud-mappa beállításai"
+},
+{
 "id": "e2a8627a3c",
 "at": "2026-12-05T22:27:38+01:00",
 "msg": "„Mit küldesz a vágónak?” ablak: két nagy, jól olvasható választás, apró súgó nélkül"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Projekt videótábla: az oszlopok legalább két kártya magasak"
 },
 {
-"id": "cc09ea9fb1",
-"at": "2026-12-04T21:27:31+01:00",
-"msg": "Eszközök: saját / bérelt jól megkülönböztetve, közös sorrend a raktári eszközökkel (bárhová húzható); a „rendezvény már lezajlott” sáv kikerült"
-},
-{
-"id": "0c6914dff0",
-"at": "2026-12-04T20:18:56Z",
+"id": "53a4947de5",
+"at": "2026-12-04T20:27:42Z",
 "msg": "Változásnapló frissítése"
 }
 ];
