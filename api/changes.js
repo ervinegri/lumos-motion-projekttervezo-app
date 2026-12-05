@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "bb5bf3802b",
+"at": "2026-12-05T22:59:04+01:00",
+"msg": "Egyes videók az ügyfél saját tárhelyére: videónként kapcsolható (📦 a videóablakban), a kártyán jelzés, leadáskor csak jelezni kell"
+},
+{
 "id": "b302c2d3ad",
 "at": "2026-12-05T22:54:29+01:00",
 "msg": "Automatikus terepi beosztás: csak nyitott projektnél és mentetlen módosítás nélkül fut, és rögtön el is menti (nem jön „Mentetlen módosítások”)"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Vágói visszajelzés: a nem vágó szakember (operatőr) is látja, külön sávban"
 },
 {
-"id": "157ad8a779",
-"at": "2026-12-04T21:54:31+01:00",
-"msg": "Vágói visszajelzés a forgatásról: az Utómunka szakaszba került (vezetői és szakember-nézet)"
-},
-{
-"id": "16187441dd",
-"at": "2026-12-04T20:53:25Z",
+"id": "6858ebad9e",
+"at": "2026-12-04T20:54:41Z",
 "msg": "Változásnapló frissítése"
 }
 ];
