@@ -357,7 +357,9 @@ function videoAuto_(u, a) {
   if (ids.length === 1 && !link && !vs[0].link) throw new Error('Illeszd be a videó linkjét (https://…).');
   /* a küldő: aki a beállítást mentette (az ő nevében, az ő aláírásával megy) – vezetőnél ő maga */
   const users = loadUsers_(), active = x => x && !x.disabled && (x.role === 'admin' || x.role === 'editor') && String(x.email || '').trim();
-  const su = mgr ? u : (users.find(x => active(x) && String(x.email).trim().toLowerCase() === fl.s.toLowerCase()) || users.find(x => active(x) && x.role === 'admin'));
+  /* az utómunka-felelős nevében megy a levél az ügyfélnek (Ervin, 2026-12-05); ha nincs kijelölve: a beállított küldő, végül az ügyvezető */
+  const rvMail = String(fl.rv || '').split(',').map(k => REVIEWERS_[k.trim()]).filter(Boolean)[0] || '', byMail = m => m ? users.find(x => active(x) && String(x.email).trim().toLowerCase() === String(m).toLowerCase()) : null;
+  const su = mgr ? u : (byMail(rvMail) || byMail(fl.s) || users.find(x => active(x) && x.role === 'admin'));
   if (!su) throw new Error('Nincs, akinek a nevében a levél kimenne – szólj a termelési vezetőnek.');
   const sender = mgr ? u : { id: su.id || 'auto', name: su.name || 'Lumos Motion', email: String(su.email || '').trim(), role: su.role, crewId: su.crewId || '' };
   /* a leadás adatai (mint az átnézésre küldésnél): link, kísérő megjegyzés, a leadás ideje (a vágói kifizetés hónapjához) */
