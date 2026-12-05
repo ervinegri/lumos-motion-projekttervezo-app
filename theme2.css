@@ -5140,3 +5140,10 @@ html body .bd-card>button.bd-del:hover{background:#c62828!important;color:#fff!i
 html body .cg-it.vf-to-it{display:block;text-align:left;line-height:1.45}
 html body .cg-it.vf-to-it .vf-to-ed{float:right;color:var(--accent,#2563eb);font-size:12px}
 html body .cg-it.vf-to-it .vf-to-l{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* „Mit küldesz a vágónak?” – két jól olvasható választás (Ervin, 2026-12-05) */
+html body .cf-layer .ask-ch{display:flex;flex-direction:column;gap:10px;padding:4px 20px 8px}
+html body .cf-layer .ask-opt{display:block;width:100%;text-align:left;padding:14px 16px;border:1.5px solid var(--line,#d9dee3);border-radius:12px;background:#fff;cursor:pointer;font:inherit;color:#1f2933}
+html body .cf-layer .ask-opt:hover,html body .cf-layer .ask-opt:focus-visible{border-color:#1f2933;background:#f6f7f9;outline:none}
+html body .cf-layer .ask-opt b{display:block;font-size:16px;margin:0 0 4px}
+html body .cf-layer .ask-opt span{display:block;font-size:15px;line-height:1.45;color:#3d4a55}
