@@ -109,6 +109,7 @@ function noNegotiationOnce_() {
 }
 function bootstrap_(u, light) {   // light: nézetváltáskor a karbantartó lépések kimaradnak (gyorsabb) – a következő normál betöltés elvégzi
   if (u.role === 'sales') return viewAsPick_(salesBootstrap_(u), u);   // az értékesítő csak a saját lehetőségeit és az ügyfeleket kapja meg – projektet, díjat, stábot nem
+  if (!light && u.role === 'admin') { try { finInheritHeal_(); } catch (e) { Logger.log('finInheritHeal: ' + e); } }   // klónozott projektek pénzügyi adatai (2026-12-05)
   if (!light) {
     // (a Jégvarázs egyszeri visszaállítása kikapcsolva – Ervin: „maradjon így, hadd dolgozzanak rajta”, 2026-11-25)
     try { migrateEmployeesOnce_(); } catch (e) {}

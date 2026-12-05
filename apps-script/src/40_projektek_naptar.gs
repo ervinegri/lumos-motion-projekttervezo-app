@@ -188,6 +188,8 @@ function saveProject_(u, a) {
         if (!(u.role === 'admin' && Array.isArray(a.extras))) p.extras = tp.extras;
       }
     }
+    /* Kézzel „klónozott” új projekt (sablon nélkül, ugyanaz az ügyfél és név): a pénzügyi adatok az előzőből jönnek (Ervin, 2026-12-05) */
+    if (!old && !a.tplFrom && (u.role === 'admin' || u.role === 'editor')) { try { finInherit_(p, readAll_('projects')); } catch (e) { Logger.log('finInherit: ' + e); } delete p.finFrom_; }
     if (a.crewNotes !== undefined) p.crewNotes = JSON.stringify(parseNotes_(a.crewNotes));
     if (a.crewDays !== undefined) p.crewDays = JSON.stringify(parseCrewDays_(a.crewDays));
     if (p.crewDays == null) p.crewDays = old ? old.crewDays : '';
@@ -1484,4 +1486,37 @@ function invitesExpire_(projects) {
       if (!ch) return; q.invites = JSON.stringify(inv); putRow_('projects', sh, q, row); const lp = projects.find(x => x.id === pid); if (lp) lp.invites = q.invites; });
     dataBump_(); dbFlush_(); });
   return true;
+}
+
+/* ── Pénzügyi adatok öröklése (Ervin, 2026-12-05: „ha klónozza, a pénzügyi részét is másolja át, hogy nekem ne kelljen kitölteni”) ──
+   Ugyanannak az ügyfélnek azonos nevű (számok nélkül egyező) korábbi projektjéből: projekt értéke, termelői keret, extrák – csak ha az újnál üres. */
+const finNm_ = s => String(s || '').toLowerCase().replace(/\d+/g, ' ').replace(/[^a-z0-9áéíóöőúüű]+/g, ' ').trim();
+const finEmpty_ = v => v === '' || v == null;
+function finSource_(p, all) {
+  const c = String(p.client || '').trim().toLowerCase(), n = finNm_(p.name); if (!c || n.length < 3) return null;
+  const L = all.filter(x => x && x.id !== p.id && x.status !== 'lemondva' && String(x.client || '').trim().toLowerCase() === c && !finEmpty_(x.quotePrice) && (finNm_(x.name) === n));
+  if (!L.length) return null;
+  const pd = String(p.date || '9999');   // a legközelebbi korábbi (vagy ha nincs, a legkorábbi későbbi) azonos projekt
+  const before = L.filter(x => String(x.date || '') <= pd).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  return before[0] || L.sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')))[0];
+}
+function finInherit_(p, all) {
+  if (!finEmpty_(p.quotePrice) && !finEmpty_(p.budgetMode)) return false;
+  const src = finSource_(p, all); if (!src) return false; let ch = false;
+  if (finEmpty_(p.quotePrice)) { p.quotePrice = src.quotePrice; ch = true; }
+  if (finEmpty_(p.budgetMode) && !finEmpty_(src.budgetMode)) { p.budgetMode = src.budgetMode; p.budgetVal = src.budgetVal; ch = true; }
+  if (finEmpty_(p.extras) && !finEmpty_(src.extras)) { p.extras = src.extras; ch = true; }
+  if (ch) p.finFrom_ = src.name + (src.date ? ' (' + src.date + ')' : '');
+  return ch;
+}
+/** Önjavítás (ügyvezetői betöltéskor): nyitott, üres pénzügyi adatú projektek pótlása az azonos korábbi projektből */
+function finInheritHeal_() {
+  const all = readAll_('projects'), cand = all.filter(p => p && !['atadva', 'lemondva'].includes(p.status) && finEmpty_(p.quotePrice) && finEmpty_(p.budgetMode) && finSource_(p, all));
+  if (!cand.length) return 0; let n = 0;
+  withLock_(() => { const sh = sheetFor_('projects'), A = readAll_('projects');
+    cand.forEach(c => { const row = findRow_(sh, c.id); if (!row) return; const p = readRow_('projects', sh, row);
+      if (!finInherit_(p, A)) return; const from = p.finFrom_; delete p.finFrom_; putRow_('projects', sh, p, row); n++;
+      try { logEvent_({ name: 'Rendszer', role: 'admin' }, 'Pénzügyi adatok átvéve', p.name, 'innen: ' + from); } catch (e) { } });
+    if (n) { dataBump_(); dbFlush_(); } });
+  return n;
 }
