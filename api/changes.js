@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b05015bccc",
+"at": "2026-12-05T22:20:01+01:00",
+"msg": "Belső ellenőrzés: „Küldés a vágónak” előtt rákérdez – javítást kér (visszamegy a vágóhoz) vagy csak kérdez (marad ellenőrzésen)"
+},
+{
 "id": "9adae9403d",
 "at": "2026-12-05T22:17:00+01:00",
 "msg": "⚙️ menü: a címzettek egymás alatt; a tárhely-pipa ugyanabból az állapotból, mint a fejléc jelzése"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Saját és bérelt eszközök is áthúzhatók és rendezhetők"
 },
 {
-"id": "6210568d83",
-"at": "2026-12-04T21:07:59+01:00",
-"msg": "Eszközök: a bérelt / más tulajdonában lévő eszköz sora egységes a többivel"
-},
-{
-"id": "79ca02bd38",
-"at": "2026-12-04T20:01:35Z",
+"id": "91813a2b57",
+"at": "2026-12-04T20:08:08Z",
 "msg": "Változásnapló frissítése"
 }
 ];
