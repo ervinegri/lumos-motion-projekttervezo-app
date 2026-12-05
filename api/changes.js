@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "2de597db2b",
+"at": "2026-12-05T22:39:02+01:00",
+"msg": "Sablon: a számlázási beállítások is a háttérben másolódnak (termelési vezetőnél is); a név szerinti pénzügyi öröklés kivéve"
+},
+{
 "id": "b8378a50a0",
 "at": "2026-12-05T22:33:42+01:00",
 "msg": "Terepi feladat: ha egyetlen szóba jöhető ember van a projekten, magától őt osztja be; a saját beosztásnál az eszközlista mindig bővíthető"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "8b4fde1b16",
 "at": "2026-12-04T21:39:02+01:00",
 "msg": "Eszközök húzása: a sor már elengedés előtt a helyére csúszik (élő előnézet)"
-},
-{
-"id": "25787e2594",
-"at": "2026-12-04T21:29:31+01:00",
-"msg": "Projekt videótábla: az oszlopok legalább két kártya magasak"
 }
 ];
 const allowed = require('./_auth.js');
