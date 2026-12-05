@@ -364,9 +364,13 @@ function dueInfo(p){
   const left=diffDays(todayISO(),due);
   return {due,left,cls:left<=1?'bad':left<=3?'warn':'ok',txt:left<0?`${-left} napja lejárt`:left===0?'Ma kell átadni':`${left} nap az átadásig`};
 }
+/* Szakembernek (csak a saját munkájáról): lejárt leadási határidő ugyanabban a Figyelmeztetések dobozban, mint a vezetőnél (Ervin, 2026-12-05) */
+function crewIssues(){const cid=(S.me&&S.me.viewAs&&S.me.viewAs.crewId)||(S.me&&S.me.crewId);if(!cid)return [];const out=[];
+  (S.projects||[]).filter(p=>p&&p.status!=='lemondva'&&p.status!=='atadva'&&typeof crewCuts==='function'&&crewCuts(p,cid)).forEach(p=>{const c=cutLeft(p),di=dueInfo(p);if(!c||!di||di.left==null||di.left>=0)return;
+    out.push({level:'bad',text:`✂️ A leadási határidő ${-di.left} napja lejárt (${fmtShort(di.due||dueDate(p))}).`,pids:[p.id]});});return out;}
 /* Vágónak: hány nap van hátra a leadásig (rövid és hosszú felirat) */
 function cutLeft(p){const di=dueInfo(p);if(!di||di.left==null)return null;const n=di.left;
-  return {cls:n<0?'bad late':di.cls,short:n<0?'lejárt':n===0?'ma':n+' nap',txt:n<0?`${-n} napja lejárt a leadás`:n===0?'Ma kell leadni':n===1?'Holnap kell leadni':`${n} nap van hátra a leadásig`};}
+  return {cls:di.cls,short:n<0?'lejárt':n===0?'ma':n+' nap',txt:n<0?`${-n} napja lejárt a leadás`:n===0?'Ma kell leadni':n===1?'Holnap kell leadni':`${n} nap van hátra a leadásig`};}
 /* Szakember nézet: a lezárt projekt szürke és nem nyitható; ha nem ő vág, az utómunkára váró projekt is */
 function crewDim(p){if(!ro())return false;const st=p.status||'tervezes';if(st==='atadva'||st==='lemondva')return true;
   const r=pr(p),post=POST_STAGES.includes(st)||(r&&r.end<todayISO());if(!post)return false;
@@ -595,7 +599,7 @@ function viewProjects(){
   const ahead=list.filter(p=>!closed(p)&&(!pr(p)||pr(p).end>=T)).sort((a,b)=>!pr(a)?1:!pr(b)?-1:byStart(b,a));   // terepi munkára vár (dátum nélküliek a végén)
   const past=list.filter(p=>!closed(p)&&pr(p)&&pr(p).end<T).sort((a,b)=>byStart(b,a));   // lezajlott, utómunkára vár
   const done=(crewOld?(q?crewOld.filter(p=>fold([p.name,p.client,p.venue,p.eventType,p.contactName].join(' ')).includes(fold(q))):crewOld):list.filter(closed)).sort((a,b)=>!pr(a)?1:!pr(b)?-1:byStart(b,a));   // lezárt: hónaponként (szakembernél: a korábbi beosztásai)
-  const issues=ro()?[]:computeIssues();
+  const issues=ro()?crewIssues():computeIssues();
   const badP=new Set(issues.filter(i=>i.level==='bad').flatMap(i=>i.pids||[]));   // piros figyelmeztetésű projektek: a listában is pirosan
   const row=p=>{const r=pr(p),di=dueInfo(p),sub=(ro()?[p.venue]:[p.client,p.venue]).filter(Boolean).join(' · ')||(ro()?'':'Nincs ügyfél megadva'),days=r&&r.end!==r.start?` · ${diffDays(r.start,r.end)+1} napos`:'';
     const nCrew=crewN(p),nSite=siteCrewN(p),sz=nSite>=6?3:nSite>=3?2:1,crewChip=nSite?`<span class="pt-crew sz${sz}" title="${nSite} fő a helyszínen (vágó és utómunka nélkül)">👥 ${nSite}</span>`:'';
@@ -639,7 +643,7 @@ function viewProjects(){
     ${invitesBox()}
     
     ${ro()&&!S.me.crewId?`<div class="banner"><p>A felhasználód még nincs összekapcsolva a stáblistával, ezért nem látod a beosztásaidat. Szólj az ügyvezetőnek.</p></div>`:''}
-    ${ro()||!issues.length?'':`<div class="panel issues-panel"><h3>⚠️ Figyelmeztetések <span class="aside">${issues.length} db</span></h3><div class="issues">${issues.map(i=>issueRow(i)).join('')}</div></div>`}
+    ${!issues.length?'':`<div class="panel issues-panel"><h3>⚠️ Figyelmeztetések <span class="aside">${issues.length} db</span></h3><div class="issues">${issues.map(i=>issueRow(i)).join('')}</div></div>`}
     ${isAdmin()?pendingPenPanel()+pendingBudgetPanel():''}
     ${ro()||body?'':`<div class="toolbar">${qIn}</div>`}
     ${body?`<div class="sheet-wrap proj-wrap"><table class="sheet proj-table"><thead><tr><th>${ro()?`<div class="pt-th"><span>Beosztásaim</span>${qIn.replace('Keresés név, ügyfél, helyszín szerint','Keresés…')}</div>`:`<div class="pt-th"><span>Projekt</span>${qIn}</div>`}</th>${ro()?'<th>Szereped</th>':'<th><div class="pt-th pt-th-st"><span>Státusz</span><button class="btn primary w" type="button" data-action="new-project">+ Új projekt</button></div></th>'}</tr></thead><tbody>${body}</tbody></table></div>`
