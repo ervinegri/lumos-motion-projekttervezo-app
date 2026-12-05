@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b302c2d3ad",
+"at": "2026-12-05T22:54:29+01:00",
+"msg": "Automatikus terepi beosztás: csak nyitott projektnél és mentetlen módosítás nélkül fut, és rögtön el is menti (nem jön „Mentetlen módosítások”)"
+},
+{
 "id": "07034fa35f",
 "at": "2026-12-05T22:53:07+01:00",
 "msg": "Automatikus terepi beosztás javítása: csak a kiválasztott szolgáltatásra; a tévesen (ki nem választott feladatra, pl. kreatív kamerára) kiosztott szerepkör magától visszaáll"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Vágói visszajelzés a forgatásról: az Utómunka szakaszba került (vezetői és szakember-nézet)"
 },
 {
-"id": "81fc846a97",
-"at": "2026-12-04T21:53:08+01:00",
-"msg": "Szakember Utómunka szekció: a terepi felvételek kikerültek"
-},
-{
-"id": "c90b5f4a5f",
-"at": "2026-12-04T20:50:39Z",
+"id": "16187441dd",
+"at": "2026-12-04T20:53:25Z",
 "msg": "Változásnapló frissítése"
 }
 ];
