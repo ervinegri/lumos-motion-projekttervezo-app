@@ -5135,3 +5135,8 @@ html body .pn-solo:not(:has(.pn-box:not([hidden]))){display:none}
 /* törlés ×: piros háttér (Ervin, 2026-12-04) */
 html body .bd-card>button.bd-del{background:#e53935!important;color:#fff!important;border-radius:6px!important;font-weight:600!important}
 html body .bd-card>button.bd-del:hover{background:#c62828!important;color:#fff!important}
+
+/* ⚙️ menü: a címzettek egymás alatt (Ervin, 2026-12-05) */
+html body .cg-it.vf-to-it{display:block;text-align:left;line-height:1.45}
+html body .cg-it.vf-to-it .vf-to-ed{float:right;color:var(--accent,#2563eb);font-size:12px}
+html body .cg-it.vf-to-it .vf-to-l{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
