@@ -5154,3 +5154,6 @@ html body .btn.vv-ext.on{background:#fff4d6;border-color:#e0b84a;color:#6b4e00}
 
 /* lejárt leadási határidő a vágónak: feltűnően piros (Ervin, 2026-12-05) */
 html body .statuspill.late{background:#d93025!important;color:#fff!important;border-color:#d93025!important;font-weight:700}
+
+/* a gyorsítótárból betöltött (régi) figyelmeztetések nem látszanak – csak a friss adat után (Ervin, 2026-12-05) */
+html body .issues-stale h3{margin:0}html body .issues-stale .aside{display:inline-flex;align-items:center;gap:6px}
