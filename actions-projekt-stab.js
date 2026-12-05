@@ -379,3 +379,14 @@ ACT['pre-deal-open']=b=>{const d=(S.deals||[]).find(x=>x.id===b.dataset.id);if(d
 
 /* lezajlott rendezvény: a helyszínen kért, már teljesített feladat utólagos rögzítése (Ervin, 2026-11-28) */
 ACT['past-field-open']=()=>{const id=S.projectId;if(!id)return;(S.pastField=S.pastField||{})[id]=true;render(true);};
+
+/* Terepi feladat automatikus kiosztása: ha a feladatra a projekten egyetlen szóba jöhető ember van (Dávid, 2026-12-05) – egyszer próbáljuk feladatonként */
+let FIELD_AQ=[],FIELD_AT=0;const FIELD_DONE={};
+function fieldAutoQ(pid,k,role,label,id){const key=pid+'|'+k;if(FIELD_DONE[key])return;FIELD_DONE[key]=1;FIELD_AQ.push({pid,k,role,label,id});clearTimeout(FIELD_AT);FIELD_AT=setTimeout(fieldAutoRun,0);}
+function fieldAutoRun(){const L=FIELD_AQ;FIELD_AQ=[];const d=S.draft;if(!d||ro()||!(isAdmin()||(S.me&&S.me.role==='editor')))return;
+  const et=etWithField(d),crew=clone(d.crew||[]),done=[];
+  L.filter(x=>x.pid===d.id&&!slotOwners(d,x.k).length).forEach(({k,role,label,id})=>{const r=opRoleFor(k,role);et[id]=(et[id]||[]).concat(['f_'+k]);
+    if(r&&!crew.some(a=>a.crewId===id&&a.role===r)){const gi=r!=='Operatőr'&&OP_SUB.includes(r)?crew.findIndex(a=>a.crewId===id&&a.role==='Operatőr'):-1;if(gi>=0)crew[gi]={crewId:id,role:r};else if(!(r==='Operatőr'&&crew.some(a=>a.crewId===id&&isOpRole(a.role))))crew.push({crewId:id,role:r});}
+    done.push(label||k);});
+  if(!done.length)return;const y0=scrollY;S._noTick=true;try{setDraft({crew,editTasks:et});}finally{S._noTick=false;}requestAnimationFrame(()=>scrollTo(0,y0));
+  const c=crewById(L[0].id);toast('👥 '+(c?c.name:'')+' magától beosztva: '+done.join(', '));}
