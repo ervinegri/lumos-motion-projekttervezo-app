@@ -5157,3 +5157,7 @@ html body .statuspill.late{background:#d93025!important;color:#fff!important;bor
 
 /* a gyorsítótárból betöltött (régi) figyelmeztetések nem látszanak – csak a friss adat után (Ervin, 2026-12-05) */
 html body .issues-stale h3{margin:0}html body .issues-stale .aside{display:inline-flex;align-items:center;gap:6px}
+
+/* „Az ügyfél módosítást kér” ablak: ugyanaz a formázó, mint a hozzászólásnál (a nyers mező rejtve) – 2026-12-06 */
+.rte-host>textarea#m-cliFb,.rte-host>textarea#m-cliFb2{display:none!important}
+html body .cf-layer .cli-fb-ed .rte{min-height:120px}
