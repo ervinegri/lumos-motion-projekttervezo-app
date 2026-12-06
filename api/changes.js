@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "41a314677e",
+"at": "2026-12-06T08:33:46+01:00",
+"msg": "Videóablak: az „Ügyfél tárhelyére” gomb helyett ⚙️ a fejlécben, benne a beállítás"
+},
+{
 "id": "56163a128b",
 "at": "2026-12-06T08:31:08+01:00",
 "msg": "Videó hozzászólás: @-os megjelölés – „@” után lista (vezetők, projektvezető; vezetőnél a stáb is), a megjelölt e-mailt kap"
@@ -125,16 +130,6 @@ const ITEMS = [
 "id": "632f0a4037",
 "at": "2026-12-05T21:59:42+01:00",
 "msg": "Újdonság: leadás az ügyfél saját tárhelyére"
-},
-{
-"id": "7899b2a753",
-"at": "2026-12-05T21:57:25+01:00",
-"msg": "Leadás az ügyfél saját tárhelyére: projekt-beállítás (⚙️), a vágó csak jelzi a leadást (link/megjegyzés opcionális), a kártya Jóváhagyva lesz, az ügyfél nem kap levelet, a vezetők értesítést kapnak"
-},
-{
-"id": "a3120f2fc8",
-"at": "2026-12-04T21:05:35Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
