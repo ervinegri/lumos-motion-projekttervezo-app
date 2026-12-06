@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "2a1c8c0ab0",
+"at": "2026-12-06T08:36:28+01:00",
+"msg": "@-megjelölés: nem duplázódik a kukac, a kiválasztott név kéken, félkövéren látszik; a megjegyzés-súgó kikerült"
+},
+{
 "id": "efd4b90f74",
 "at": "2026-12-06T08:34:45+01:00",
 "msg": "Videóablak: a „Megjegyzések ehhez a videóhoz” fejlécből kikerült a videó neve (a címben már szerepel)"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Belépés: a csengő / értesítés / push kérései nem tartják vissza a friss adat megjelenését (eddig 8–10 mp-ig a gyorsítótár látszott)"
 },
 {
-"id": "30be24657d",
-"at": "2026-12-05T22:03:34+01:00",
-"msg": "Leadás az ügyfél tárhelyére: értesítést csak a projektfelelős kap (felelős nélkül a termelési vezető), az ügyvezető nem"
-},
-{
-"id": "cc5d1d5c73",
-"at": "2026-12-05T20:59:52Z",
+"id": "7b3e979931",
+"at": "2026-12-05T21:03:44Z",
 "msg": "Változásnapló frissítése"
 }
 ];
