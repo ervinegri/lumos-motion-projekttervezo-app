@@ -5200,3 +5200,13 @@ html body .vv-proj.vv-proj-btn{height:26px!important;padding:0 10px!important;fo
 html body #mform .mhead h3.vv-h{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px!important;min-width:0;flex:1 1 auto}
 html body #mform .mhead h3.vv-h>.vv-meta{display:inline-flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;margin:0!important;flex:0 0 auto;white-space:nowrap}
 html body #mform .mhead h3.vv-h .vv-proj.vv-proj-btn{margin-left:4px!important}
+
+/* Telefonon: az ablak alja egy sorban, kis gombokkal; gépelés közben (billentyűzet nyitva) a gombsor nem ragad középre,
+   hanem a tartalom végére kerül – nem takarja a levél előnézetét (Ervin, 2026-12-06) */
+@media (max-width:700px){
+  html body #modalRoot .mbox .mfoot{flex-wrap:nowrap!important;gap:6px!important;align-items:stretch}
+  html body #modalRoot .mbox .mfoot .btn{flex:1 1 0!important;min-width:0!important;padding:8px 8px!important;font-size:13.5px!important;line-height:1.2!important;min-height:40px;white-space:normal;width:auto!important}
+  html body #modalRoot .mbox .mfoot .btn.primary{flex:1.4 1 0!important}
+  html body #modalRoot .mbox .mfoot .left{display:contents!important}
+  html body #modalRoot .mbox:has(input:focus,textarea:focus,[contenteditable]:focus)>.mfoot{position:static!important}
+}
