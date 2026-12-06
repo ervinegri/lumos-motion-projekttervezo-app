@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "25654c6726",
+"at": "2026-12-06T08:17:45+01:00",
+"msg": "Videótábla: az oszlopfejlécek ▶ és ☑ ikonjai kikerültek"
+},
+{
 "id": "233788acb8",
 "at": "2026-12-05T23:45:14+01:00",
 "msg": "Betöltéskor a gyorsítótárból nem a régi figyelmeztetések látszanak: „frissítés…”, amíg a friss adat meg nem jön"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "68a53030f4",
 "at": "2026-12-04T22:00:59+01:00",
 "msg": "Kártya törlése: piros hátterű ×"
-},
-{
-"id": "a48b83c813",
-"at": "2026-12-04T20:59:13Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
