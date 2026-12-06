@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "15eb3e6fee",
+"at": "2026-12-06T08:54:57+01:00",
+"msg": "Videóablak fejléc: a ⚙️ a „Projekt megnyitása” mellett, egy sorban; kisebb gomb"
+},
+{
 "id": "5c32159a62",
 "at": "2026-12-06T08:49:26+01:00",
 "msg": "Videóablak: a projektnév-link helyett „Projekt megnyitása” gomb; a ⚙️ nem takar"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Terepi feladat: ha egyetlen szóba jöhető ember van a projekten, magától őt osztja be; a saját beosztásnál az eszközlista mindig bővíthető"
 },
 {
-"id": "0c7d139d44",
-"at": "2026-12-05T22:28:49+01:00",
-"msg": "Felirat: pCloud-mappa beállításai"
-},
-{
-"id": "0d07283e6f",
-"at": "2026-12-05T21:27:47Z",
+"id": "1377e84394",
+"at": "2026-12-05T21:28:59Z",
 "msg": "Változásnapló frissítése"
 }
 ];
