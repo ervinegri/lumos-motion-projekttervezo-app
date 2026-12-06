@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "efd4b90f74",
+"at": "2026-12-06T08:34:45+01:00",
+"msg": "Videóablak: a „Megjegyzések ehhez a videóhoz” fejlécből kikerült a videó neve (a címben már szerepel)"
+},
+{
 "id": "41a314677e",
 "at": "2026-12-06T08:33:46+01:00",
 "msg": "Videóablak: az „Ügyfél tárhelyére” gomb helyett ⚙️ a fejlécben, benne a beállítás"
@@ -127,9 +132,9 @@ const ITEMS = [
 "msg": "Leadás az ügyfél tárhelyére: értesítést csak a projektfelelős kap (felelős nélkül a termelési vezető), az ügyvezető nem"
 },
 {
-"id": "632f0a4037",
-"at": "2026-12-05T21:59:42+01:00",
-"msg": "Újdonság: leadás az ügyfél saját tárhelyére"
+"id": "cc5d1d5c73",
+"at": "2026-12-05T20:59:52Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
