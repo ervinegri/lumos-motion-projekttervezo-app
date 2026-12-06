@@ -669,6 +669,8 @@ const vvIsCm=a=>!!a&&(a.id==='m-vvCm'||!!(a._ta&&a._ta.id==='m-vvCm'));
 const MENT_C={};S._ment=S._ment||{};
 function mentCtx(){const bx=document.querySelector('.vv-cm');return bx?{pid:bx.dataset.pid||(document.querySelector('#mform [data-pid]')||{dataset:{}}).dataset.pid,vid:bx.dataset.vid}:null;}
 async function mentList(pid){if(MENT_C[pid])return MENT_C[pid];const r=await call('mentionList',{projectId:pid});MENT_C[pid]=(r&&r.list)||[];return MENT_C[pid];}
+/* a megjelölt név zárt egység: a kurzor nem kerülhet bele, így a folytatás normál formázású marad */
+function mentLock(ed){ed.querySelectorAll('b').forEach(x=>{const c=String(x.style.color||'').replace(/\s/g,'');if((c==='rgb(26,86,219)'||c.toLowerCase()==='#1a56db')&&/^@\S/.test(x.textContent||'')&&x.contentEditable!=='false')x.contentEditable='false';});}
 function mentClose(){const x=document.querySelector('.ment-pop');if(x)x.remove();}
 async function mentOpen(ed){const c=mentCtx();if(!c||!c.pid)return;mentClose();const g=getSelection();if(!g.rangeCount)return;ed._mentR=g.getRangeAt(0).cloneRange();const rr=g.getRangeAt(0).getBoundingClientRect(),eb=ed.getBoundingClientRect();
   const pop=document.createElement('div');pop.className='ment-pop';pop.setAttribute('role','listbox');pop.innerHTML='<div class="ment-ld">Betöltés…</div>';document.body.appendChild(pop);
@@ -680,7 +682,7 @@ async function mentOpen(ed){const c=mentCtx();if(!c||!c.pid)return;mentClose();c
 function mentPick(ed,b){const c=mentCtx();ed.focus();
   try{const r=ed._mentR,g=getSelection();if(r){g.removeAllRanges();g.addRange(r);}const R=g.getRangeAt(0),n=R.startContainer,o=R.startOffset;
     if(n.nodeType===3&&o>0&&n.nodeValue[o-1]==='@'){n.deleteData(o-1,1);R.setStart(n,o-1);R.collapse(true);}
-    const tag=document.createElement('b');tag.style.color='#1a56db';tag.textContent='@'+b.dataset.nm;const sp=document.createTextNode('\u00a0');R.insertNode(sp);R.insertNode(tag);
+    const tag=document.createElement('b');tag.style.color='#1a56db';tag.contentEditable='false';tag.textContent='@'+b.dataset.nm;const sp=document.createTextNode('\u00a0');R.insertNode(sp);R.insertNode(tag);
     const R2=document.createRange();R2.setStartAfter(sp);R2.collapse(true);g.removeAllRanges();g.addRange(R2);ed.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){console.warn('Megjelölés:',e);}
   if(c){(S._ment[c.vid]=S._ment[c.vid]||{})[b.dataset.nm]=b.dataset.mid;}mentClose();}
 function mentOf(vid,t){const m=S._ment[vid]||{};return Object.keys(m).filter(nm=>String(t||'').includes('@'+nm)).map(nm=>m[nm]);}
@@ -689,7 +691,8 @@ document.addEventListener('keydown',e=>{const pop=document.querySelector('.ment-
   if(!I.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();const n=(i+(e.key==='ArrowDown'?1:-1)+I.length)%I.length;I.forEach(x=>x.classList.remove('on'));I[n].classList.add('on');return;}
   if(e.key==='Enter'||e.key==='Tab'){const ed=document.querySelector('.vv-cm .rte');if(ed&&I[i]){e.preventDefault();e.stopPropagation();mentPick(ed,I[i]);}}},true);
 document.addEventListener('mousedown',e=>{if(!e.target.closest('.ment-pop'))mentClose();});
-document.addEventListener('input',e=>{const ed=e.target&&e.target.closest&&e.target.closest('.vv-cm .rte');if(!ed)return;if(e.data==='@')mentOpen(ed);else if(document.querySelector('.ment-pop')&&(e.inputType||'').startsWith('delete'))mentClose();},true);
+document.addEventListener('focusin',e=>{const ed=e.target&&e.target.closest&&e.target.closest('.vv-cm .rte');if(ed)mentLock(ed);});
+document.addEventListener('input',e=>{const ed=e.target&&e.target.closest&&e.target.closest('.vv-cm .rte');if(!ed)return;mentLock(ed);if(e.data==='@')mentOpen(ed);else if(document.querySelector('.ment-pop')&&(e.inputType||'').startsWith('delete'))mentClose();},true);
 function vvRte(ta){if(ta._rte)return ta._rte;const ed=rteAttach(ta,{cls:'vv-rte',onChip:vvSeekChip,onLine:c=>{vvSeekChip(c);ed.querySelectorAll('.tcc.on').forEach(x=>x.classList.remove('on'));c.classList.add('on');},
     onPasteFiles:fs=>{if(document.querySelector('.vv-att-in'))vvAttFiles(fs);}});
   ta.addEventListener('input',()=>{const v=document.querySelector('.vv-player video');if(v)try{pinsShow(v,v.currentTime);}catch(e){}});

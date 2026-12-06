@@ -5181,3 +5181,8 @@ html body .vv-gear-pop .cg-it{display:flex;gap:8px;align-items:center;padding:8p
 /* videóablak ⚙️: a × mellé, jobbra (2026-12-06) */
 html body .mhead{position:relative}
 html body .mhead .vv-gear{position:absolute;right:44px;top:50%;transform:translateY(-50%);margin:0}
+
+/* csatolt fájlok: a gomb mellett, balra igazítva, egy sorban (Ervin, 2026-12-06) */
+html body .vv-cm .vv-att{flex-direction:row!important;align-items:center!important;flex-wrap:wrap!important;gap:8px!important;justify-content:flex-start!important}
+html body .vv-cm .vv-att-list{display:flex!important;flex-wrap:wrap;gap:6px;margin:0!important;padding:0!important;justify-content:flex-start!important;width:auto!important;flex:0 1 auto!important}
+html body .vv-cm .vv-att-row{margin:0!important}
