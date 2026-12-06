@@ -660,6 +660,27 @@ document.addEventListener('keypress',e=>{if(e.key!==' ')return;const v=document.
    kattintva a videó odaugrik (a jelölővel együtt), ↑ ↓ a sorok között szintén; üres mezőbe lépve az aktuális időkód már ott van. */
 function vvSeekChip(c){const vd=document.querySelector('.vv-player video');if(!vd||!c||!c.dataset.tc)return;const q=c.dataset.tc.split('|');vd.pause();vd.currentTime=vidSnap(vd,tcSec(q[0],q[1],q[3],q[2]));vd._pinFocus=c.dataset.x?{x:+c.dataset.x,y:+c.dataset.y,t:vd.currentTime}:null;try{pinsShow(vd,vd.currentTime);}catch(e){}}
 const vvIsCm=a=>!!a&&(a.id==='m-vvCm'||!!(a._ta&&a._ta.id==='m-vvCm'));
+/* ── @-os megjelölés a videó hozzászólásaiban (Ervin, 2026-12-06): „@” → lista → a kiválasztott e-mailt kap ── */
+const MENT_C={};S._ment=S._ment||{};
+function mentCtx(){const bx=document.querySelector('.vv-cm');return bx?{pid:bx.dataset.pid||(document.querySelector('#mform [data-pid]')||{dataset:{}}).dataset.pid,vid:bx.dataset.vid}:null;}
+async function mentList(pid){if(MENT_C[pid])return MENT_C[pid];const r=await call('mentionList',{projectId:pid});MENT_C[pid]=(r&&r.list)||[];return MENT_C[pid];}
+function mentClose(){const x=document.querySelector('.ment-pop');if(x)x.remove();}
+async function mentOpen(ed){const c=mentCtx();if(!c||!c.pid)return;mentClose();const g=getSelection();if(!g.rangeCount)return;const rr=g.getRangeAt(0).getBoundingClientRect(),eb=ed.getBoundingClientRect();
+  const pop=document.createElement('div');pop.className='ment-pop';pop.setAttribute('role','listbox');pop.innerHTML='<div class="ment-ld">Betöltés…</div>';document.body.appendChild(pop);
+  const top=(rr.bottom||eb.top+24)+6,left=Math.min((rr.left||eb.left)+0,innerWidth-280);pop.style.top=top+'px';pop.style.left=Math.max(8,left)+'px';
+  let L=[];try{L=await mentList(c.pid);}catch(e){pop.innerHTML='<div class="ment-ld">Nem sikerült betölteni.</div>';return;}
+  if(!document.body.contains(pop))return;if(!L.length){pop.innerHTML='<div class="ment-ld">Nincs kit megjelölni.</div>';return;}
+  pop.innerHTML=L.map((x,i)=>`<button type="button" class="ment-it${i?'':' on'}" role="option" data-mid="${esc(x.id)}" data-nm="${esc(x.name)}"><b>${esc(x.name)}</b><small>${esc(x.tag||'')}</small></button>`).join('');
+  pop.querySelectorAll('.ment-it').forEach(b=>{b.onmousedown=e=>{e.preventDefault();mentPick(ed,b);};});}
+function mentPick(ed,b){const c=mentCtx();ed.focus();try{document.execCommand('delete');document.execCommand('insertText',false,'@'+b.dataset.nm+' ');}catch(e){}
+  if(c){(S._ment[c.vid]=S._ment[c.vid]||{})[b.dataset.nm]=b.dataset.mid;}mentClose();}
+function mentOf(vid,t){const m=S._ment[vid]||{};return Object.keys(m).filter(nm=>String(t||'').includes('@'+nm)).map(nm=>m[nm]);}
+document.addEventListener('keydown',e=>{const pop=document.querySelector('.ment-pop');if(!pop)return;const I=[...pop.querySelectorAll('.ment-it')];const i=I.findIndex(x=>x.classList.contains('on'));
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();mentClose();return;}
+  if(!I.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();const n=(i+(e.key==='ArrowDown'?1:-1)+I.length)%I.length;I.forEach(x=>x.classList.remove('on'));I[n].classList.add('on');return;}
+  if(e.key==='Enter'||e.key==='Tab'){const ed=document.querySelector('.vv-cm .rte');if(ed&&I[i]){e.preventDefault();e.stopPropagation();mentPick(ed,I[i]);}}},true);
+document.addEventListener('mousedown',e=>{if(!e.target.closest('.ment-pop'))mentClose();});
+document.addEventListener('input',e=>{const ed=e.target&&e.target.closest&&e.target.closest('.vv-cm .rte');if(!ed)return;if(e.data==='@')mentOpen(ed);else if(document.querySelector('.ment-pop')&&(e.inputType||'').startsWith('delete'))mentClose();},true);
 function vvRte(ta){if(ta._rte)return ta._rte;const ed=rteAttach(ta,{cls:'vv-rte',onChip:vvSeekChip,onLine:c=>{vvSeekChip(c);ed.querySelectorAll('.tcc.on').forEach(x=>x.classList.remove('on'));c.classList.add('on');},
     onPasteFiles:fs=>{if(document.querySelector('.vv-att-in'))vvAttFiles(fs);}});
   ta.addEventListener('input',()=>{const v=document.querySelector('.vv-player video');if(v)try{pinsShow(v,v.currentTime);}catch(e){}});
@@ -863,7 +884,7 @@ function vvRestore(){if(S._vvRestored)return;   /* a betöltés korán (még a f
 /* auto: bezáráskor / továbblépéskor – csak azt küldjük el, amit most, ebben az ablakban gépeltek be; a visszatöltött (korábban félbehagyott) szöveg magától soha nem megy el */
 async function vidFlush(pid,vid,auto,ask){{const p0=projById(pid),v0=p0&&(p0.videos||[]).find(x=>x.id===vid);if(v0&&(v0.st==='leadva'||v0.st==='ellen')&&!(ask&&v0.st==='ellen'))return;}   /* belső ellenőrzésben bezáráskor sem megy el külön hozzászólásként: a szöveg piszkozat marad, csak Visszadobással megy ki */const ta=$('m-vvCm'),t=String(ta&&ta.value||'').trim();if(auto&&!(ta&&ta.dataset.typed==='1'))return;if(!t||!t.replace(TC_RE,'').trim())return;   /* csak időkód, szöveg nélkül: nem mentjük */let tk='';try{tk=txtKey(ta);}catch(e){}ta.value='';taHl();vvSave({draft:''});
   let lat='';{const p=projById(pid),v=p&&(p.videos||[]).find(x=>x.id===vid);if(v){const d=new Date(),z=n=>String(n).padStart(2,'0');v.cm=(v.cm||[]).concat([{by:S.me&&S.me.name||'',at:d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds()),t,ts:'',_local:1}]);lat=v.cm[v.cm.length-1].at;}}   /* azonnal látszik (gyors újranyitáskor is); a szerver válasza felülírja */
-  try{const fc=window._cmForce===t;window._cmForce=null;const r=await call('videoComment',Object.assign({projectId:pid,id:vid,text:t,ts:''},ask?{ask:true}:{},fc?{force:true}:{}));
+  try{const fc=window._cmForce===t;window._cmForce=null;const mn=mentOf(vid,t);const r=await call('videoComment',Object.assign({projectId:pid,id:vid,text:t,ts:''},ask?{ask:true}:{},fc?{force:true}:{},mn.length?{mention:mn}:{}));
     if(r&&r.dupAsk){{const p=projById(pid),v=p&&(p.videos||[]).find(x=>x.id===vid);if(v&&lat)v.cm=(v.cm||[]).filter(c=>!(c._local&&c.at===lat));}const ta2=$('m-vvCm');if(ta2&&!String(ta2.value||'').trim()){ta2.value=t;try{taHl();}catch(e2){}}if(tk)txtPut(tk,t);return {dupAsk:true,at:r.at,t};}   /* már elküldte egyszer: a szöveg visszakerül, a küldő dönt */
     const pr2=r&&r.project;
     if(pr2){const i=S.projects.findIndex(x=>x.id===pid);if(i>=0)S.projects[i]=normProj(pr2);[S.draft,S.draftBase].forEach(d=>{if(d&&d.id===pid)['videos','updatedAt','updatedBy'].forEach(f=>{d[f]=pr2[f];});});}

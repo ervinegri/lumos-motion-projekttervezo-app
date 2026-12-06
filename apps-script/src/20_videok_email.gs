@@ -170,13 +170,22 @@ function videoComment_(u, a) {
     p.videos = JSON.stringify(vids); p.updatedAt = now_(); p.updatedBy = u.name; p.mutationId = Utilities.getUuid(); putRow_('projects', sh, p, row); dataBump_(); dbFlush_(); });
   if (askAt) return { dupAsk: true, at: askAt };
   if (dup) return { project: projectView_(fullProject_(p), u), dup: true };
-  let sentTo = '';
+  let sentTo = '', cmTo = '';
   try { const c = v.editor ? readAll_('crew').find(x => x.id === v.editor) : null, own = c && u.crewId && c.id === u.crewId;
     const to = own ? String(v.rvTo || '').trim() : c ? String(c.email || '').trim() : '';
     if (to && to.toLowerCase() !== String(u.email || '').toLowerCase()) { const url = appUrl_() + '#p=' + pid + '&v=' + encodeURIComponent(vid), tl = ts !== '' ? ' [' + Math.floor(ts / 60) + ':' + ('0' + ts % 60).slice(-2) + ']' : '';
       gmailSend_(to, (appr ? '✅ Jóváhagyva: ' : 'Hozzászólás: ') + vShort_(v.name) + ' · ' + p.name, nick_(u.name, u.email) + (appr ? ' jóváhagyta' : ' hozzászólt') + (vShort_(v.name) !== v.name ? ': ' + v.name : '') + '\n\n' + tl.trim() + (tl ? ' ' : '') + pinStrip_(t) + '\n\n' + url,
         Object.assign(mailOptsFor_(u, '<p><b>' + escapeHtml_(nick_(u.name, u.email)) + '</b>' + (appr ? ' jóváhagyta' : ' hozzászólt') + (vShort_(v.name) !== v.name ? ': <b>' + escapeHtml_(v.name) + '</b>' : '') + '</p><p style="padding:10px 12px;background:#f3f6fb;border-left:4px solid #2f6fdf">' + (tl ? '<b>' + escapeHtml_(tl.trim()) + '</b> ' : '') + mdMail_(pinStrip_(t)) + '</p><p><a href="' + escapeHtml_(url) + '">A videó megnyitása</a></p>'), { __nk: 'vidCm' }));
-      sentTo = cmRcptNames_(to); } } catch (e) { Logger.log('Hozzászólás e-mail hiba: ' + e); }
+      sentTo = cmRcptNames_(to); cmTo = to; } } catch (e) { Logger.log('Hozzászólás e-mail hiba: ' + e); }
+  /* @-os megjelölés (Ervin, 2026-12-06): a megjelöltek külön levelet kapnak – csak a megengedett körből (mentionTargets_), a címeket a háttér oldja fel */
+  try { const want = (Array.isArray(a.mention) ? a.mention : []).map(x => str_(x, 60)).slice(0, 10);
+    if (want.length) { const T = mentionTargets_(u, p), me = String(u.email || '').toLowerCase(), done = String(cmTo || '').toLowerCase().split(',').map(x => x.trim());
+      const url = appUrl_() + '#p=' + pid + '&v=' + encodeURIComponent(vid), names = [];
+      want.forEach(id => { const t2 = T.find(x => x.id === id); if (!t2 || !t2.email || t2.email.toLowerCase() === me || done.includes(t2.email.toLowerCase())) return; done.push(t2.email.toLowerCase());
+        gmailSend_(t2.email, '📣 ' + nick_(u.name, u.email) + ' megemlített: ' + vShort_(v.name) + ' · ' + p.name, nick_(u.name, u.email) + ' megemlített egy hozzászólásban (' + v.name + ' – ' + p.name + '):\n\n' + pinStrip_(t) + '\n\n' + url,
+          Object.assign(mailOptsFor_(u, '<p><b>' + escapeHtml_(nick_(u.name, u.email)) + '</b> megemlített egy hozzászólásban: <b>' + escapeHtml_(v.name) + '</b> – ' + escapeHtml_(p.name) + '</p><p style="padding:10px 12px;background:#f3f6fb;border-left:4px solid #2f6fdf">' + mdMail_(pinStrip_(t)) + '</p><p><a href="' + escapeHtml_(url) + '">Megnyitás és válasz</a></p>'), { __nk: 'vidCm' }));
+        names.push(t2.name); });
+      if (names.length) sentTo = [sentTo].concat(names).filter(Boolean).join(', '); } } catch (e) { Logger.log('Megjelölés e-mail hiba: ' + e); }
   logEvent_(u, 'Videó hozzászólás', p.name, v.name);
   return { project: projectView_(fullProject_(p), u), sentTo: sentTo };   // a küldő látja, kinek ment ki (Ervin, 2026-12-04)
 }
@@ -985,6 +994,22 @@ function videoExtFlag_(u, a) {
     p.videos = JSON.stringify(L); p.updatedAt = now_(); p.updatedBy = u.name; p.mutationId = Utilities.getUuid(); putRow_('projects', sh, p, row); dataBump_(); dbFlush_(); });
   logEvent_(u, 'Videó az ügyfél tárhelyére', p.name, v.name + (on ? ' – bekapcsolva' : ' – kikapcsolva'));
   return { project: projectView_(fullProject_(p), u) };
+}
+/* @-os megjelölés: kit jelölhet meg a felhasználó ennél a projektnél.
+   Vezető (ügyvezető / termelési vezető): a vezetők és a projekt stábja. Szakember: csak a vezetők és a projekt felelőse – más szakembert nem (adatvédelem). */
+function mentionTargets_(u, p) {
+  const out = [], seen = {}, add = (id, name, email, tag) => { const e = String(email || '').trim(); if (!e || seen[e.toLowerCase()]) return; seen[e.toLowerCase()] = 1; out.push({ id: id, name: name, email: e, tag: tag }); };
+  const US = loadUsers_().filter(x => x && !x.disabled), mgr = u.role === 'admin' || u.role === 'editor', cr = readAll_('crew');
+  US.filter(x => x.role === 'admin' || x.role === 'editor').forEach(x => add('u:' + (x.id || x.email), nick_(x.name, x.email), x.email, x.role === 'admin' ? 'ügyvezető' : 'termelési vezető'));
+  if (p.lead) { const c = cr.find(x => x.id === p.lead), us = US.find(x => x.crewId === p.lead); if (c || us) add('c:' + p.lead, nick_((c && c.name) || us.name, (us && us.email) || (c && c.email)), (us && us.email) || (c && c.email), 'projektvezető'); }
+  if (mgr) { const ids = readAll_('crewAssign').filter(r => r.projectId === p.id).map(r => r.crewId).filter((x, i, l) => x && l.indexOf(x) === i);
+    ids.forEach(cid => { const c = cr.find(x => x.id === cid), us = US.find(x => x.crewId === cid); if (c) add('c:' + cid, nick_(c.name, (us && us.email) || c.email), (us && us.email) || c.email, 'stáb'); }); }
+  return out.filter(x => x.email.toLowerCase() !== String(u.email || '').toLowerCase());
+}
+function mentionList_(u, a) {
+  const pid = str_((a || {}).projectId, 64), p = readAll_('projects').find(x => x.id === pid); if (!p) throw new Error('A projekt nem található.');
+  if (u.role !== 'admin' && u.role !== 'editor' && !(u.crewId && (p.lead === u.crewId || readAll_('crewAssign').some(r => r.projectId === pid && r.crewId === u.crewId)))) throw new Error('FORBIDDEN');
+  return { list: mentionTargets_(u, p).map(x => ({ id: x.id, name: x.name, tag: x.tag })) };   // e-mail-cím nem megy ki
 }
 function videoRemove_(u, a) {
   if (!(u.role === 'admin' || u.role === 'editor')) throw new Error('FORBIDDEN: Kártyát csak az ügyvezető vagy a termelési vezető törölhet.');

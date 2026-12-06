@@ -5164,3 +5164,10 @@ html body .cf-layer .cli-fb-ed .rte{min-height:120px}
 
 /* „Az ügyfél módosítást kér”: 50%-kal szélesebb ablak (Ervin, 2026-12-06) */
 html body .cf-layer .mbox:has(.cli-fb-ed){width:min(780px,calc(100vw - 24px))!important;max-width:min(780px,calc(100vw - 24px))!important}
+
+/* @-os megjelölés lista (2026-12-06) */
+.ment-pop{position:fixed;z-index:10050;min-width:220px;max-width:300px;background:#fff;border:1px solid #d5dae0;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.16);padding:4px}
+.ment-pop .ment-it{display:flex;justify-content:space-between;align-items:baseline;gap:10px;width:100%;padding:8px 10px;border:0;background:none;border-radius:7px;cursor:pointer;font:inherit;font-size:14px;text-align:left;color:#1f2933}
+.ment-pop .ment-it small{color:#5b6670;font-size:12px}
+.ment-pop .ment-it.on,.ment-pop .ment-it:hover{background:#eef3fb}
+.ment-pop .ment-ld{padding:8px 10px;font-size:13px;color:#5b6670}
