@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "36bfd07c29",
+"at": "2026-12-06T08:22:41+01:00",
+"msg": "Az ügyfél kérését rögzítő visszaküldés ügyfél-javításnak számít (nem belsőnek), és a címke azonnal megjelenik"
+},
+{
 "id": "56d02a08a4",
 "at": "2026-12-06T08:21:23+01:00",
 "msg": "„Az ügyfél módosítást kér”: 50%-kal szélesebb ablak"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "05f004d172",
 "at": "2026-12-04T22:04:22+01:00",
 "msg": "Szolgáltatások: az „utólagos rögzítés” címke kikerült"
-},
-{
-"id": "6068a2fd54",
-"at": "2026-12-04T22:02:22+01:00",
-"msg": "Stábkártya: a „Még nincs nála eszköz” felirat kikerült"
 }
 ];
 const allowed = require('./_auth.js');
