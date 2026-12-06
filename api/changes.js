@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "56d02a08a4",
+"at": "2026-12-06T08:21:23+01:00",
+"msg": "„Az ügyfél módosítást kér”: 50%-kal szélesebb ablak"
+},
+{
 "id": "a84e04a0ec",
 "at": "2026-12-06T08:19:53+01:00",
 "msg": "„Az ügyfél módosítást kér” ablak: a formázó eszköztár rendesen jelenik meg (eddig szétesett, és a nyers mező is látszott)"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "6068a2fd54",
 "at": "2026-12-04T22:02:22+01:00",
 "msg": "Stábkártya: a „Még nincs nála eszköz” felirat kikerült"
-},
-{
-"id": "6a58043c33",
-"at": "2026-12-04T22:01:31+01:00",
-"msg": "Kinek menjen a kész videó: minden cím pipálható, új címzett a + gombbal"
 }
 ];
 const allowed = require('./_auth.js');
