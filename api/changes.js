@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e6c195e837",
+"at": "2026-12-06T18:30:56+01:00",
+"msg": "Ha a vágó maga küldi ki az ügyfélnek (belső jóváhagyás nélkül), a projekt felelőse és a javítást kérő vezető értesítést kap"
+},
+{
 "id": "6b81d39fbe",
 "at": "2026-12-06T18:27:25+01:00",
 "msg": "Telefon: az ablakok gombsora egy sorban, kisebb gombokkal; gépelés közben nem ragad a képernyő közepére"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "f9381a184d",
 "at": "2026-12-05T22:46:48+01:00",
 "msg": "Utómunka-felelős: az ügyfélnek szóló automatikus levél az ő nevében megy; pCloud ikon a ⚙️ menüben"
-},
-{
-"id": "d77acbec8b",
-"at": "2026-12-05T22:41:23+01:00",
-"msg": "Sablon: az átadás módja (jóváhagyás típusa, címzett, utómunka-felelős, ügyfél saját tárhelye) is átmásolódik"
 }
 ];
 const allowed = require('./_auth.js');
