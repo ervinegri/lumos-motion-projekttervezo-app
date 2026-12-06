@@ -5190,3 +5190,8 @@ html body .vv-cm .vv-att-row{margin:0!important}
 /* videóablak: „Projekt megnyitása” gomb a projektnév-link helyett; a ⚙️ ne takarja (Ervin, 2026-12-06) */
 html body .vv-proj.vv-proj-btn{display:inline-flex;align-items:center;height:28px;padding:0 10px;font-size:13px;font-weight:600;border-radius:8px;text-decoration:none!important;margin-left:6px}
 html body .mhead:has(.vv-gear){padding-right:84px!important}
+
+/* videóablak fejléc: a ⚙️ a „Projekt megnyitása” gomb mellett, egy sorban (2026-12-06) */
+html body .mhead:has(.vv-gear){padding-right:revert!important}
+html body .mhead .vv-gear,html body .vv-meta .vv-gear{position:static!important;transform:none!important;margin:0 0 0 4px!important;vertical-align:middle;font-size:17px;line-height:1;padding:3px 5px}
+html body .vv-proj.vv-proj-btn{height:26px!important;padding:0 10px!important;font-size:12.5px!important;white-space:nowrap;vertical-align:middle;margin-left:8px!important}
