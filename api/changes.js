@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a7da604610",
+"at": "2026-12-06T08:43:54+01:00",
+"msg": "Gyors út: a „…_AT” végű beállítások (pl. SZ_BANK_KEY_AT időbélyeg) nem titkok – a Pénzügyek adatai is a gyors úton jönnek (eddig ~4–5 mp Apps Script)"
+},
+{
 "id": "bfcfc3efd3",
 "at": "2026-12-06T08:42:36+01:00",
 "msg": "@-megjelölés: csak a név kiemelt, a folytatás normál formázású; a csatolt fájlok a gomb mellett, balra igazítva"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "b05015bccc",
 "at": "2026-12-05T22:20:01+01:00",
 "msg": "Belső ellenőrzés: „Küldés a vágónak” előtt rákérdez – javítást kér (visszamegy a vágóhoz) vagy csak kérdez (marad ellenőrzésen)"
-},
-{
-"id": "9adae9403d",
-"at": "2026-12-05T22:17:00+01:00",
-"msg": "⚙️ menü: a címzettek egymás alatt; a tárhely-pipa ugyanabból az állapotból, mint a fejléc jelzése"
 }
 ];
 const allowed = require('./_auth.js');
