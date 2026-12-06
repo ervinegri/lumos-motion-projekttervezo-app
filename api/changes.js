@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "6b81d39fbe",
+"at": "2026-12-06T18:27:25+01:00",
+"msg": "Telefon: az ablakok gombsora egy sorban, kisebb gombokkal; gépelés közben nem ragad a képernyő közepére"
+},
+{
 "id": "20caf6bb4e",
 "at": "2026-12-06T09:14:14+01:00",
 "msg": "Videóablak: ha a projekt már nyitva van mögötte, nincs „Projekt megnyitása” gomb"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "d77acbec8b",
 "at": "2026-12-05T22:41:23+01:00",
 "msg": "Sablon: az átadás módja (jóváhagyás típusa, címzett, utómunka-felelős, ügyfél saját tárhelye) is átmásolódik"
-},
-{
-"id": "0168e46349",
-"at": "2026-12-05T21:39:15Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
