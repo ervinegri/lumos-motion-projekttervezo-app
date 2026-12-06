@@ -5161,3 +5161,6 @@ html body .issues-stale h3{margin:0}html body .issues-stale .aside{display:inlin
 /* „Az ügyfél módosítást kér” ablak: ugyanaz a formázó, mint a hozzászólásnál (a nyers mező rejtve) – 2026-12-06 */
 .rte-host>textarea#m-cliFb,.rte-host>textarea#m-cliFb2{display:none!important}
 html body .cf-layer .cli-fb-ed .rte{min-height:120px}
+
+/* „Az ügyfél módosítást kér”: 50%-kal szélesebb ablak (Ervin, 2026-12-06) */
+html body .cf-layer .mbox:has(.cli-fb-ed){width:min(780px,calc(100vw - 24px))!important;max-width:min(780px,calc(100vw - 24px))!important}
