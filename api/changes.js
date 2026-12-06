@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "5c32159a62",
+"at": "2026-12-06T08:49:26+01:00",
+"msg": "Videóablak: a projektnév-link helyett „Projekt megnyitása” gomb; a ⚙️ nem takar"
+},
+{
 "id": "a7da604610",
 "at": "2026-12-06T08:43:54+01:00",
 "msg": "Gyors út: a „…_AT” végű beállítások (pl. SZ_BANK_KEY_AT időbélyeg) nem titkok – a Pénzügyek adatai is a gyors úton jönnek (eddig ~4–5 mp Apps Script)"
@@ -127,14 +132,9 @@ const ITEMS = [
 "msg": "Felirat: pCloud-mappa beállításai"
 },
 {
-"id": "e2a8627a3c",
-"at": "2026-12-05T22:27:38+01:00",
-"msg": "„Mit küldesz a vágónak?” ablak: két nagy, jól olvasható választás, apró súgó nélkül"
-},
-{
-"id": "b05015bccc",
-"at": "2026-12-05T22:20:01+01:00",
-"msg": "Belső ellenőrzés: „Küldés a vágónak” előtt rákérdez – javítást kér (visszamegy a vágóhoz) vagy csak kérdez (marad ellenőrzésen)"
+"id": "0d07283e6f",
+"at": "2026-12-05T21:27:47Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
