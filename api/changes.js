@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "20caf6bb4e",
+"at": "2026-12-06T09:14:14+01:00",
+"msg": "Videóablak: ha a projekt már nyitva van mögötte, nincs „Projekt megnyitása” gomb"
+},
+{
 "id": "894b452ce9",
 "at": "2026-12-06T08:56:06+01:00",
 "msg": "Videóablak fejléc: egy sorba tömörítve"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Sablon: az átadás módja (jóváhagyás típusa, címzett, utómunka-felelős, ügyfél saját tárhelye) is átmásolódik"
 },
 {
-"id": "2de597db2b",
-"at": "2026-12-05T22:39:02+01:00",
-"msg": "Sablon: a számlázási beállítások is a háttérben másolódnak (termelési vezetőnél is); a név szerinti pénzügyi öröklés kivéve"
-},
-{
-"id": "5fddc365ed",
-"at": "2026-12-05T21:33:52Z",
+"id": "0168e46349",
+"at": "2026-12-05T21:39:15Z",
 "msg": "Változásnapló frissítése"
 }
 ];
