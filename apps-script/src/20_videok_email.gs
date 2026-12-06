@@ -384,6 +384,15 @@ function videoAuto_(u, a) {
   let r; VC_FINAL_ = fin; VC_QUIET_ = !mgr;
   try { r = videoClient_(sender, Object.assign({ projectId: pid, id: ids[0], to: fl.to, link: lk, text: m.text, subject: m.subject, note: '' }, ids.length > 1 ? { ids: ids } : {})); }
   finally { VC_FINAL_ = false; VC_QUIET_ = false; }
+  /* belső értesítés, ha a vágó maga küldte ki (Ervin, 2026-12-06 – „nem kaptam értesítést, hogy a vágó javította”):
+     a projekt felelőse és aki a javítást kérte / rögzítette (ha vezető) – a vágó és a levél nevében küldő nem duplán */
+  if (!mgr) try { const me = String(u.email || '').toLowerCase(), act = users.filter(x => x && !x.disabled && String(x.email || '').trim()), to = [];
+    const add = x => { const e = x && String(x.email || '').trim(); if (e && e.toLowerCase() !== me && to.indexOf(e) < 0) to.push(e); };
+    if (p0.lead) add(act.find(x => x.crewId === p0.lead) || (readAll_('crew').find(c => c.id === p0.lead) || null));
+    vs.forEach(v => { const fb = String(v.fbBy || ''); if (!fb) return; act.filter(x => (x.role === 'admin' || x.role === 'editor') && (fb === x.name || fb.indexOf(nick_(x.name, x.email) + ' rögzítette') >= 0)).forEach(add); });
+    if (to.length) { const fix = vs.some(v => (v.cm || []).some(c => /^↩/.test(String(c.t || '')))), nm = vs2.map(x => x.name).join(', ');
+      gmailSend_(to.join(','), (fix ? '✅ Javítva és kiküldve: ' : '📤 Kiküldve az ügyfélnek: ') + nm + ' – ' + p0.name,
+        nick_(u.name, u.email) + (fix ? ' elkészítette a javítást, és ' : ' ') + 'kiküldte az ügyfélnek' + (fin ? ' (végleges)' : ' jóváhagyásra') + ': ' + nm + ' (' + p0.name + ').' + (note ? '\n\nMegjegyzés: ' + note : '') + '\n\n' + appUrl_() + '#p=' + pid + '&v=' + encodeURIComponent(ids[0]), { __nk: 'vidOk' }); } } catch (e) { Logger.log('Belső értesítés (kiküldés): ' + e); }
   logEvent_(u, fin ? 'Végleges videó automatikusan az ügyfélnek' : 'Videó belső ellenőrzés nélkül az ügyfélnek', p0.name, vs2.map(x => x.name).join(', ') + (mgr ? '' : ' (a levél ' + sender.name + ' nevében)'));
   const pz = readAll_('projects').find(x => x.id === pid);
   return { project: projectView_(fullProject_(pz), u), mail: !!(r && r.mail), test: !!(r && r.test), fin: !!fin, done: !!pz && pz.status === 'atadva' };
