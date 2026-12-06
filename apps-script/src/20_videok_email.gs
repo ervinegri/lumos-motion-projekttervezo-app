@@ -1002,8 +1002,9 @@ function mentionTargets_(u, p) {
   const US = loadUsers_().filter(x => x && !x.disabled), mgr = u.role === 'admin' || u.role === 'editor', cr = readAll_('crew');
   US.filter(x => x.role === 'admin' || x.role === 'editor').forEach(x => add('u:' + (x.id || x.email), nick_(x.name, x.email), x.email, x.role === 'admin' ? 'ügyvezető' : 'termelési vezető'));
   if (p.lead) { const c = cr.find(x => x.id === p.lead), us = US.find(x => x.crewId === p.lead); if (c || us) add('c:' + p.lead, nick_((c && c.name) || us.name, (us && us.email) || (c && c.email)), (us && us.email) || (c && c.email), 'projektvezető'); }
-  if (mgr) { const ids = readAll_('crewAssign').filter(r => r.projectId === p.id).map(r => r.crewId).filter((x, i, l) => x && l.indexOf(x) === i);
-    ids.forEach(cid => { const c = cr.find(x => x.id === cid), us = US.find(x => x.crewId === cid); if (c) add('c:' + cid, nick_(c.name, (us && us.email) || c.email), (us && us.email) || c.email, 'stáb'); }); }
+  if (mgr) { const A = readAll_('crewAssign').filter(r => r.projectId === p.id), ids = A.map(r => r.crewId).filter((x, i, l) => x && l.indexOf(x) === i);
+    ids.forEach(cid => { const c = cr.find(x => x.id === cid), us = US.find(x => x.crewId === cid), roles = A.filter(r => r.crewId === cid).map(r => String(r.role || '').toLowerCase()).filter((x, i, l) => x && l.indexOf(x) === i).join(', ');   // a konkrét feladat(ok) ezen a projekten (Ervin, 2026-12-06)
+      if (c) add('c:' + cid, nick_(c.name, (us && us.email) || c.email), (us && us.email) || c.email, roles || 'stáb'); }); }
   return out.filter(x => x.email.toLowerCase() !== String(u.email || '').toLowerCase());
 }
 function mentionList_(u, a) {
