@@ -419,7 +419,7 @@ function bgMergeOnce_(P) { if (P.getProperty('BG_MERGE_V1')) return;
   try { ScriptApp.getProjectTriggers().filter(t => /^(gbpHourly|hsPullHourly)$/.test(t.getHandlerFunction())).forEach(t => ScriptApp.deleteTrigger(t)); P.setProperty('GBP_HOURLY_INSTALLED', '1'); P.setProperty('HS_PULL_INSTALLED', '1'); P.setProperty('BG_MERGE_V1', now_()); } catch (e) { Logger.log('bgMerge: ' + e); } }
 /* Kulcs–érték tár a Neonban (2026-11-26): a gyors út (Vercel) ebből látja a felhasználókat, munkameneteket, beállításokat (titkok nélkül) és a változásjelzőt */
 const KV_DDL_ = 'CREATE TABLE IF NOT EXISTS lpm_kv (k text PRIMARY KEY, v text, at timestamptz NOT NULL DEFAULT now())';
-const KV_SECRET_RE_ = /(SECRET|PASS|TOKEN|KEY|REFRESH|LOGIN|NEON_URL|AGENT|CRED|PRIVATE|DWD)/i;   // DWD: a szolgáltatásfiók kulcsa (LUMOS_DWD_SA) sem kerülhet a tükörbe
+const KV_SECRET_RE_ = /(SECRET|PASS|TOKEN|KEY|REFRESH|LOGIN|NEON_URL|AGENT|CRED|PRIVATE|DWD)/i;   // a „…_AT” végű nevek csak időbélyegek (pl. SZ_BANK_KEY_AT: mikor készült a banki kulcs) – azok nem titkok, tükrözhetők (2026-12-06)   // DWD: a szolgáltatásfiók kulcsa (LUMOS_DWD_SA) sem kerülhet a tükörbe
 function kvOk_() { try { return CacheService.getScriptCache().get('kv_ok') === '1'; } catch (e) { return false; } }
 function kvOkSet_() { try { CacheService.getScriptCache().put('kv_ok', '1', 21600); } catch (e) { } }
 /** A szkripttulajdonságok tükre a Neonban (titkok nélkül) – csak ha változott (ellenőrzőösszeg a gyorsítótárban). */
@@ -427,7 +427,7 @@ function kvMirror_() {
   if (!dbOn_()) return;
   try {
     const P = PropertiesService.getScriptProperties().getProperties(), o = {};
-    Object.keys(P).forEach(k => { if (!KV_SECRET_RE_.test(k)) o['p:' + k] = P[k]; else if (String(P[k] || '').trim()) o['m:has:' + k] = '1'; });   // titoknál csak annyi, hogy be van-e állítva
+    Object.keys(P).forEach(k => { if (!KV_SECRET_RE_.test(k) || /_AT$/.test(k)) o['p:' + k] = P[k]; else if (String(P[k] || '').trim()) o['m:has:' + k] = '1'; });   // titoknál csak annyi, hogy be van-e állítva
     try { o['m:owner'] = Session.getEffectiveUser().getEmail() || ''; } catch (e) { }
     try { o['m:aliases'] = JSON.stringify(GmailApp.getAliases() || []); } catch (e) { }   // a feladó-álnevek (a gyors út a levelek összeállításához)
     o['m:build'] = typeof GAS_BUILD_ !== 'undefined' ? String(GAS_BUILD_) : '';   // a telepített kód azonosítója (zz_build.js, az Action írja) – a gyors út csak egyező kóddal dolgozik

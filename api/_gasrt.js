@@ -124,7 +124,7 @@ function runOnce(raw, kv) {
   const deny = name => new Proxy(function () { }, { get: (t, p) => (p === Symbol.toPrimitive || p === 'toString') ? (() => '[' + name + ']') : need(name + '.' + String(p)), apply: () => need(name + '()') });
   const SECRET = /(SECRET|PASS|TOKEN|KEY|REFRESH|LOGIN|AGENT|CRED|PRIVATE|DWD)/i;
   const props = {
-    getProperty(k) { k = String(k); if (k === 'NEON_URL') return DBURL; if (SECRET.test(k)) need('titok: ' + k); const v = kv['p:' + k]; return v === undefined ? null : v; },
+    getProperty(k) { k = String(k); if (k === 'NEON_URL') return DBURL; if (SECRET.test(k) && !/_AT$/.test(k)) need('titok: ' + k);   /* …_AT: csak időbélyeg (pl. SZ_BANK_KEY_AT), nem titok */ const v = kv['p:' + k]; return v === undefined ? null : v; },
     getProperties() { const o = {}; Object.keys(kv).forEach(k => { if (k.slice(0, 2) === 'p:') o[k.slice(2)] = kv[k]; }); return o; },   // a titkok nélkül (azokat csak az Apps Script látja)
     getKeys() { return Object.keys(kv).filter(k => k.slice(0, 2) === 'p:').map(k => k.slice(2)); },
     setProperty(k) { need('beállítás írása: ' + k); }, setProperties() { need('beállítás írása'); }, deleteProperty(k) { need('beállítás törlése: ' + k); }, deleteAllProperties() { need('beállítás törlése'); }
