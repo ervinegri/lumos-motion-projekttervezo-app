@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "c64a6ebb29",
+"at": "2026-12-07T15:55:28+01:00",
+"msg": "Videók kiküldése: nincs pCloud-ellenőrzés / áthelyezés megnyitáskor (az új projektekben minden a helyén van)"
+},
+{
 "id": "ec01ca3d9a",
 "at": "2026-12-07T15:52:29+01:00",
 "msg": "Jóváhagyás után a videófájl tiszta, verziószám nélküli nevet kap (short_video_1.mp4); a töltésjelzés szövege egyszerűbb"
@@ -115,16 +120,6 @@ const ITEMS = [
 "id": "6b81d39fbe",
 "at": "2026-12-06T18:27:25+01:00",
 "msg": "Telefon: az ablakok gombsora egy sorban, kisebb gombokkal; gépelés közben nem ragad a képernyő közepére"
-},
-{
-"id": "20caf6bb4e",
-"at": "2026-12-06T09:14:14+01:00",
-"msg": "Videóablak: ha a projekt már nyitva van mögötte, nincs „Projekt megnyitása” gomb"
-},
-{
-"id": "39319e2fbe",
-"at": "2026-12-06T07:56:15Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
