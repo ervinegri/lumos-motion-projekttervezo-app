@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "05a5d81713",
+"at": "2026-12-08T00:41:01+01:00",
+"msg": "Kiküldés: a szerkeszthető levélben a valódi link látszik, {link} jelölő nélkül"
+},
+{
 "id": "4672458abe",
 "at": "2026-12-08T00:38:56+01:00",
 "msg": "Kiküldés jóváhagyás nélkül: a vezető átírhatja a levél tárgyát és szövegét (formázással); megszólítás: az e-mail-címhez illő keresztnév"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "Teljesítésigazolás: a videó linkje magától kitöltődik (átadási link / egyetlen jóváhagyott videó / a projekt pCloud-mappájának linkje)"
 },
 {
-"id": "680b1dff9c",
-"at": "2026-12-07T14:27:28+01:00",
-"msg": "Videók kiküldése: a {link} helyén a projekt pCloud-mappájának linkje (jelszóval, ha van); a magyarázó sor és az aláírás-felirat kikerült"
-},
-{
-"id": "2e92c0f6c3",
-"at": "2026-12-07T13:24:23Z",
+"id": "b3cb5305a1",
+"at": "2026-12-07T13:27:39Z",
 "msg": "Változásnapló frissítése"
 }
 ];
