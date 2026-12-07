@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "3d425dad78",
+"at": "2026-12-07T16:28:32+01:00",
+"msg": "NAV: sztornózott szakember-számla – a párosítás törlődik (ha még nincs kifizetve), és a helyettesítő számla párosul; kifizetett számla sztornójánál naplóbejegyzés"
+},
+{
 "id": "00b9d37b49",
 "at": "2026-12-07T16:24:43+01:00",
 "msg": "Kifizetések: a „számla kiállítása” nem jelölhető kézzel – a NAV-ból magától pipálódik"
@@ -117,9 +122,9 @@ const ITEMS = [
 "msg": "Az összes jóváhagyott videó kiküldése az ügyfélnek egy levélben (📧 Kiküldés a Kész lépésnél és a ⚙️ menüben); az állapot és a jóváhagyás nem változik"
 },
 {
-"id": "781861c480",
-"at": "2026-12-07T13:12:21+01:00",
-"msg": "Mentés után nyitva marad az ablak – az egész appban"
+"id": "8dc997abc9",
+"at": "2026-12-07T12:12:35Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
