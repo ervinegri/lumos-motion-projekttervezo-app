@@ -1067,7 +1067,7 @@ function vidAutoPreview_(u, a) {
   const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + String(m.text).split(/\n/).map(l => l.trim() === link ? btn : escapeHtml_(l)).join('<br>') + '</div>' + (sig ? '<br>' + sig.html : '');
   const tos = String(fl.to || '').split(/\s*,\s*/).filter(Boolean);
   const subjD = m.subject || (vs.length > 1 ? 'Elkészültek: ' + vs.length + ' db videó – ' + p.name : 'Elkészült: ' + vs[0].name + ' – ' + p.name);
-  return { text: mgr ? String(m.text).split(link).join('{link}') : '', subject: subjD, sig: sig ? sig.html : '', fin: fin, to: mgr ? tos.join(', ') : '', toTxt: mgr ? '' : (tos.length > 1 ? 'az ügyfél (' + tos.length + ' címzett)' : 'az ügyfél'), from: nick_(su.name, su.email) + (mgr ? ' <' + String(su.email || '') + '>' : ''), html: html, test: !clientMailLive_() };
+  return { text: mgr ? String(m.text) : '', subject: subjD, sig: sig ? sig.html : '', fin: fin, to: mgr ? tos.join(', ') : '', toTxt: mgr ? '' : (tos.length > 1 ? 'az ügyfél (' + tos.length + ' címzett)' : 'az ügyfél'), from: nick_(su.name, su.email) + (mgr ? ' <' + String(su.email || '') + '>' : ''), html: html, test: !clientMailLive_() };
 }
 function videoRemove_(u, a) {
   if (!(u.role === 'admin' || u.role === 'editor')) throw new Error('FORBIDDEN: Kártyát csak az ügyvezető vagy a termelési vezető törölhet.');
