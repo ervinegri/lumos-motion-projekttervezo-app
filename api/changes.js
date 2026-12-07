@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "34549f3d92",
+"at": "2026-12-07T15:49:42+01:00",
+"msg": "Kiküldés előtt a videók eredeti pCloud-fájlja kerül át a projekt mappájába (másolat helyett; a korábbi másolat törlődik, a linkek változatlanok)"
+},
+{
 "id": "04914953a2",
 "at": "2026-12-07T15:47:26+01:00",
 "msg": "pCloud: a videómappák egységes neve zárójeles rész nélkül (short_video_1, short_video_2…); a régi nevű mappák átnevezése"
@@ -120,11 +125,6 @@ const ITEMS = [
 "id": "15eb3e6fee",
 "at": "2026-12-06T08:54:57+01:00",
 "msg": "Videóablak fejléc: a ⚙️ a „Projekt megnyitása” mellett, egy sorban; kisebb gomb"
-},
-{
-"id": "5c32159a62",
-"at": "2026-12-06T08:49:26+01:00",
-"msg": "Videóablak: a projektnév-link helyett „Projekt megnyitása” gomb; a ⚙️ nem takar"
 }
 ];
 const allowed = require('./_auth.js');
