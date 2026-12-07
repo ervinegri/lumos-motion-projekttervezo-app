@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "680b1dff9c",
+"at": "2026-12-07T14:27:28+01:00",
+"msg": "Videók kiküldése: a {link} helyén a projekt pCloud-mappájának linkje (jelszóval, ha van); a magyarázó sor és az aláírás-felirat kikerült"
+},
+{
 "id": "4af4056bd8",
 "at": "2026-12-07T14:24:12+01:00",
 "msg": "Beszélgetés: más eszközzel rögzített felvétel feltöltése (hang- vagy videófájl) – ugyanúgy átirat és összefoglaló készül"
@@ -122,14 +127,9 @@ const ITEMS = [
 "msg": "Videó hozzászólás: @-os megjelölés – „@” után lista (vezetők, projektvezető; vezetőnél a stáb is), a megjelölt e-mailt kap"
 },
 {
-"id": "36bfd07c29",
-"at": "2026-12-06T08:22:41+01:00",
-"msg": "Az ügyfél kérését rögzítő visszaküldés ügyfél-javításnak számít (nem belsőnek), és a címke azonnal megjelenik"
-},
-{
-"id": "56d02a08a4",
-"at": "2026-12-06T08:21:23+01:00",
-"msg": "„Az ügyfél módosítást kér”: 50%-kal szélesebb ablak"
+"id": "a49d2438f6",
+"at": "2026-12-06T07:22:50Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
