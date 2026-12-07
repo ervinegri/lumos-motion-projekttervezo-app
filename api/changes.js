@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d3389f281c",
+"at": "2026-12-07T16:22:00+01:00",
+"msg": "Videó-hozzászólás: gépelés közben nem frissül újra a hozzászólás-oszlop (eddig elvitte a fókuszt és leütéseket); dupla kattintásra az időkód nem esik szét"
+},
+{
 "id": "c64a6ebb29",
 "at": "2026-12-07T15:55:28+01:00",
 "msg": "Videók kiküldése: nincs pCloud-ellenőrzés / áthelyezés megnyitáskor (az új projektekben minden a helyén van)"
@@ -115,11 +120,6 @@ const ITEMS = [
 "id": "e6c195e837",
 "at": "2026-12-06T18:30:56+01:00",
 "msg": "Ha a vágó maga küldi ki az ügyfélnek (belső jóváhagyás nélkül), a projekt felelőse és a javítást kérő vezető értesítést kap"
-},
-{
-"id": "6b81d39fbe",
-"at": "2026-12-06T18:27:25+01:00",
-"msg": "Telefon: az ablakok gombsora egy sorban, kisebb gombokkal; gépelés közben nem ragad a képernyő közepére"
 }
 ];
 const allowed = require('./_auth.js');
