@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "1a12072616",
+"at": "2026-12-07T16:31:17+01:00",
+"msg": "Kifizetések: „NAV-ra vár” homokóra nélkül (a 🔄 jel mellette), a súgóból kikerült a belső megjegyzés"
+},
+{
 "id": "3d425dad78",
 "at": "2026-12-07T16:28:32+01:00",
 "msg": "NAV: sztornózott szakember-számla – a párosítás törlődik (ha még nincs kifizetve), és a helyettesítő számla párosul; kifizetett számla sztornójánál naplóbejegyzés"
@@ -115,16 +120,6 @@ const ITEMS = [
 "id": "47e3078133",
 "at": "2026-12-07T14:10:29+01:00",
 "msg": "Videók kiküldése: előre megírt, formázható levél („innen megnézheted és letöltheted az összes videót”), alatta az aláírás"
-},
-{
-"id": "51446a74e6",
-"at": "2026-12-07T14:05:08+01:00",
-"msg": "Az összes jóváhagyott videó kiküldése az ügyfélnek egy levélben (📧 Kiküldés a Kész lépésnél és a ⚙️ menüben); az állapot és a jóváhagyás nem változik"
-},
-{
-"id": "8dc997abc9",
-"at": "2026-12-07T12:12:35Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
