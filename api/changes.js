@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a0747c5230",
+"at": "2026-12-07T16:50:07+01:00",
+"msg": "Kifizetések: az oszlopok az összeg szerint csökkenő sorrendben, az értékesítők is"
+},
+{
 "id": "5b16489ba5",
 "at": "2026-12-07T16:47:30+01:00",
 "msg": "NAV-sztornó: ha a NAV nem adja meg az eredeti számot, az ellentett összegű korábbi számla a pár; a lekérdezés visszajelzi a sztornó miatt törölt párosításokat"
@@ -120,11 +125,6 @@ const ITEMS = [
 "id": "09223f07dd",
 "at": "2026-12-07T14:21:29+01:00",
 "msg": "Projekt törlésekor a pCloud-mappája is törlődik (a pCloud kukájába); a korábban törölt projektek megmaradt mappái egyszer, éjjel pótlólag"
-},
-{
-"id": "a9c7a55f62",
-"at": "2026-12-07T14:17:38+01:00",
-"msg": "Videók kiküldése: {link} helyén a közös megtekintő oldal (mind a videó); ha egy projekt minden videója jóváhagyva, a korábbi verziók törlődnek (azonnal, betöltéskor és éjjel is)"
 }
 ];
 const allowed = require('./_auth.js');
