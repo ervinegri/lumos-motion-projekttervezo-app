@@ -104,20 +104,25 @@ function navSync_(u, a) {
   sent.forEach(x => { const m = String(x.month); if (!/^\d{4}-\d{2}$/.test(m) || (one && x.crewId !== one)) return; if (want ? m === want : m >= addMonths_(today.slice(0, 7), -3)) (months[m] = months[m] || []).push(x); });
   if (one && want && !months[want]) throw new Error('Ehhez a munkatárshoz ebben a hónapban még nem ment ki díjösszesítő – előbb küldd ki, utána párosítható a számla.');
   const used = {}; status.forEach(s => { if (one && s.id === want + '|' + one) return; if (s.invoiceNo) String(s.invoiceNo).split(/\s*,\s*/).forEach(no => { used[no + '|' + String(s.invoiceTax || '')] = 1; }); });
-  const found = [], missingTax = [];
+  const found = [], missingTax = [], cleared = [];
   Object.keys(months).sort().forEach(m => {
     const from = m + '-01', endTry = addMonths_(m, 3) + '-01', to = endTry < today ? endTry : today;
     const all = navInbound_(cfg, from, to), inv0 = all.filter(x => x.operation !== 'STORNO' && x.operation !== 'MODIFY');
     /* sztornózott számla (Ervin, 2026-12-07): az eredeti nem számít kiállított számlának – a párosítás törlődik, és a helyettesítő számla párosul */
-    const storn = {}; all.filter(x => x.operation === 'STORNO' && x.original).forEach(x => { storn[x.original + '|' + String(x.supplierTax).slice(0, 8)] = x.number; });
+    const storn = {}; all.filter(x => x.operation === 'STORNO' || x.net < 0).forEach(x => { const t8 = String(x.supplierTax).slice(0, 8);
+      if (x.original) { storn[x.original + '|' + t8] = x.number; return; }
+      /* ha a NAV nem adja meg az eredeti számot: ugyanattól a szállítótól a korábbi, pontosan ellentett összegű (és még nem sztornózott) számla */
+      const o = inv0.filter(i => String(i.supplierTax).slice(0, 8) === t8 && i.net === -x.net && i.issueDate <= x.issueDate && !storn[i.number + '|' + t8]).sort((a2, b2) => b2.issueDate.localeCompare(a2.issueDate))[0];
+      if (o) storn[o.number + '|' + t8] = x.number; });
+    Logger.log('NAV ' + m + ': ' + all.length + ' számla, ebből sztornó: ' + Object.keys(storn).length);
     const inv = inv0.filter(i => !storn[i.number + '|' + String(i.supplierTax).slice(0, 8)]);
     months[m].forEach(x => {
       const c = crew[x.crewId]; if (!c || isEmployee_(c)) return;   // alkalmazott: nem számláz
       let st = status.find(s => s.id === m + '|' + x.crewId) || {};
-      { const t8 = String(st.invoiceTax || '').slice(0, 8), hit = String(st.invoiceNo || '').split(/\s*,\s*/).filter(no => no && storn[no + '|' + t8]);
+      { const t8 = (String(st.invoiceTax || '') || String(c.tax || '').replace(/\D/g, '')).slice(0, 8), hit = String(st.invoiceNo || '').split(/\s*,\s*/).filter(no => no && storn[no + '|' + t8]);
         if (hit.length) { if (st.paidAt) { logEvent_(u, 'NAV: sztornózott számla', c ? c.name : x.crewId, m + ': ' + hit.join(', ') + ' sztornózva, de már ki van fizetve – nézd meg'); return; }
           payStatusClear_(m, c); logEvent_(u, 'NAV: sztornózott számla', c ? c.name : x.crewId, m + ': ' + hit.join(', ') + ' sztornózva (' + hit.map(no => storn[no + '|' + t8]).join(', ') + ') – a párosítás törölve, a helyettesítő számlát várjuk');
-          hit.forEach(no => { delete used[no + '|' + t8]; }); st = {}; } }
+          hit.forEach(no => { delete used[no + '|' + t8]; }); cleared.push({ name: c.name, month: m, number: hit.join(', ') }); st = {}; } }
       if (st.invoiceNo && !one) return;   // már párosítva (egyéni lekérdezésnél újrapárosít)
       const tax8 = String(c.tax || '').replace(/\D/g, '').slice(0, 8); if (tax8.length !== 8) { missingTax.push(c.name); return; }
       // nem nézünk visszamenőleg: csak a hónap utolsó napján vagy a díjösszesítő kiküldése után kiállított számlák számítanak (a hónap eleji számla az előző hónapé)
@@ -136,7 +141,7 @@ function navSync_(u, a) {
   PropertiesService.getScriptProperties().setProperty('NAV_LAST_SYNC', now_());
   if (found.length) logEvent_(u, 'NAV-számlák párosítva', found.map(f => f.name).join(', '), found.map(f => f.month + ': ' + f.number).join(' · '));
   try { szBankCrewAuto_(); } catch (e) { Logger.log('szBankCrewAuto_: ' + e); }   // a most érkezett számlákhoz a már megtörtént utalások
-  return { found: found, missingTax: missingTax.filter((v, i, arr) => arr.indexOf(v) === i), payStatus: readAll_('payStatus'), at: now_() };
+  return { found: found, cleared: cleared, missingTax: missingTax.filter((v, i, arr) => arr.indexOf(v) === i), payStatus: readAll_('payStatus'), at: now_() };
 }
 function addMonths_(ym, n) { const y = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7)) - 1 + n; return new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 7); }
 function payStatusClear_(month, c) {   // téves NAV-párosítás törlése
