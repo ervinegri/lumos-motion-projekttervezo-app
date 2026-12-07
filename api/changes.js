@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "47e3078133",
+"at": "2026-12-07T14:10:29+01:00",
+"msg": "Videók kiküldése: előre megírt, formázható levél („innen megnézheted és letöltheted az összes videót”), alatta az aláírás"
+},
+{
 "id": "51446a74e6",
 "at": "2026-12-07T14:05:08+01:00",
 "msg": "Az összes jóváhagyott videó kiküldése az ügyfélnek egy levélben (📧 Kiküldés a Kész lépésnél és a ⚙️ menüben); az állapot és a jóváhagyás nem változik"
@@ -130,16 +135,6 @@ const ITEMS = [
 "id": "b302c2d3ad",
 "at": "2026-12-05T22:54:29+01:00",
 "msg": "Automatikus terepi beosztás: csak nyitott projektnél és mentetlen módosítás nélkül fut, és rögtön el is menti (nem jön „Mentetlen módosítások”)"
-},
-{
-"id": "07034fa35f",
-"at": "2026-12-05T22:53:07+01:00",
-"msg": "Automatikus terepi beosztás javítása: csak a kiválasztott szolgáltatásra; a tévesen (ki nem választott feladatra, pl. kreatív kamerára) kiosztott szerepkör magától visszaáll"
-},
-{
-"id": "61c0a8fc66",
-"at": "2026-12-05T21:52:16Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
