@@ -39,7 +39,7 @@ function navRequest_(cfg, body, page, dir) {
   const tag = (src, n) => { const m = new RegExp('<(?:\\w+:)?' + n + '\\b[^>]*>([\\s\\S]*?)</(?:\\w+:)?' + n + '>').exec(src); return m ? m[1].trim() : ''; };
   const items = []; const re = /<(?:\w+:)?invoiceDigest>([\s\S]*?)<\/(?:\w+:)?invoiceDigest>/g; let m;
   while ((m = re.exec(txt))) { const d = m[1];
-    items.push({ number: tag(d, 'invoiceNumber'), operation: tag(d, 'invoiceOperation'), issueDate: tag(d, 'invoiceIssueDate'), deliveryDate: tag(d, 'invoiceDeliveryDate'), supplierTax: tag(d, 'supplierTaxNumber'), supplierName: tag(d, 'supplierName'),
+    items.push({ number: tag(d, 'invoiceNumber'), operation: tag(d, 'invoiceOperation'), issueDate: tag(d, 'invoiceIssueDate'), deliveryDate: tag(d, 'invoiceDeliveryDate'), supplierTax: tag(d, 'supplierTaxNumber'), supplierName: tag(d, 'supplierName'), original: tag(d, 'originalInvoiceNumber'),
       net: Math.round(Number(tag(d, 'invoiceNetAmountHUF') || tag(d, 'invoiceNetAmount')) || 0), vat: Math.round(Number(tag(d, 'invoiceVatAmountHUF') || tag(d, 'invoiceVatAmount')) || 0) }); }
   return { items: items, pages: Number(tag(txt, 'availablePage')) || 1 };
 }
@@ -107,10 +107,18 @@ function navSync_(u, a) {
   const found = [], missingTax = [];
   Object.keys(months).sort().forEach(m => {
     const from = m + '-01', endTry = addMonths_(m, 3) + '-01', to = endTry < today ? endTry : today;
-    const inv = navInbound_(cfg, from, to).filter(x => x.operation !== 'STORNO' && x.operation !== 'MODIFY');
+    const all = navInbound_(cfg, from, to), inv0 = all.filter(x => x.operation !== 'STORNO' && x.operation !== 'MODIFY');
+    /* sztornózott számla (Ervin, 2026-12-07): az eredeti nem számít kiállított számlának – a párosítás törlődik, és a helyettesítő számla párosul */
+    const storn = {}; all.filter(x => x.operation === 'STORNO' && x.original).forEach(x => { storn[x.original + '|' + String(x.supplierTax).slice(0, 8)] = x.number; });
+    const inv = inv0.filter(i => !storn[i.number + '|' + String(i.supplierTax).slice(0, 8)]);
     months[m].forEach(x => {
       const c = crew[x.crewId]; if (!c || isEmployee_(c)) return;   // alkalmazott: nem számláz
-      const st = status.find(s => s.id === m + '|' + x.crewId) || {}; if (st.invoiceNo && !one) return;   // már párosítva (egyéni lekérdezésnél újrapárosít)
+      let st = status.find(s => s.id === m + '|' + x.crewId) || {};
+      { const t8 = String(st.invoiceTax || '').slice(0, 8), hit = String(st.invoiceNo || '').split(/\s*,\s*/).filter(no => no && storn[no + '|' + t8]);
+        if (hit.length) { if (st.paidAt) { logEvent_(u, 'NAV: sztornózott számla', c ? c.name : x.crewId, m + ': ' + hit.join(', ') + ' sztornózva, de már ki van fizetve – nézd meg'); return; }
+          payStatusClear_(m, c); logEvent_(u, 'NAV: sztornózott számla', c ? c.name : x.crewId, m + ': ' + hit.join(', ') + ' sztornózva (' + hit.map(no => storn[no + '|' + t8]).join(', ') + ') – a párosítás törölve, a helyettesítő számlát várjuk');
+          hit.forEach(no => { delete used[no + '|' + t8]; }); st = {}; } }
+      if (st.invoiceNo && !one) return;   // már párosítva (egyéni lekérdezésnél újrapárosít)
       const tax8 = String(c.tax || '').replace(/\D/g, '').slice(0, 8); if (tax8.length !== 8) { missingTax.push(c.name); return; }
       // nem nézünk visszamenőleg: csak a hónap utolsó napján vagy a díjösszesítő kiküldése után kiállított számlák számítanak (a hónap eleji számla az előző hónapé)
       const lastDay = new Date(Date.UTC(Number(m.slice(0, 4)), Number(m.slice(5, 7)), 0)).toISOString().slice(0, 10);
