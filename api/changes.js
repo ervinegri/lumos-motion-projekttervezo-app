@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a078fbd8e5",
+"at": "2026-12-07T15:46:43+01:00",
+"msg": "Videók kiküldése: a levél csak a pCloud-link megérkezése után jelenik meg ({link} soha nem látszik); töltés közben jelzés, hibánál üzenet és Újra; addig nem küldhető"
+},
+{
 "id": "4cf465ec88",
 "at": "2026-12-07T15:44:42+01:00",
 "msg": "Jóváhagyó oldal: a letöltés gombja zöld"
@@ -120,11 +125,6 @@ const ITEMS = [
 "id": "a7da604610",
 "at": "2026-12-06T08:43:54+01:00",
 "msg": "Gyors út: a „…_AT” végű beállítások (pl. SZ_BANK_KEY_AT időbélyeg) nem titkok – a Pénzügyek adatai is a gyors úton jönnek (eddig ~4–5 mp Apps Script)"
-},
-{
-"id": "bfcfc3efd3",
-"at": "2026-12-06T08:42:36+01:00",
-"msg": "@-megjelölés: csak a név kiemelt, a folytatás normál formázású; a csatolt fájlok a gomb mellett, balra igazítva"
 }
 ];
 const allowed = require('./_auth.js');
