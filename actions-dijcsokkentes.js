@@ -172,11 +172,12 @@ $('modalRoot').addEventListener('submit',async e=>{
   const ht=setTimeout(()=>{if(!form.isConnected||form.dataset.noBg==='1'||root.querySelector('.cf-layer')||!((S._mutLive||0)>0))return;
     hid=true;root.classList.add('md-bg');document.documentElement.classList.add('md-bg-on');S.saving=(S.saving||0)+1;try{renderChrome();}catch(_){}
     mo=new MutationObserver(()=>{if(root.querySelector('.cf-layer')||!form.isConnected)unhide();});mo.observe(root,{childList:true,subtree:true});},250);
-  try{await workTrack(modalSubmit(new FormData(form),form));if(MD_KEY!==k||!$('mform'))mdClear(k);}   // sikeres mentés: a piszkozat törlődik
+  const ks=form._keep&&!MD_STASH?{form,close:false,ids:mdIds()}:null;MD_SAVE=ks;let saved=false;   /* „Mentés” után nyitva marad: a kezelő bezárását csak megjegyezzük (closeModal) */
+  try{await workTrack(modalSubmit(new FormData(form),form));saved=true;if(MD_KEY!==k||!$('mform'))mdClear(k);}   // sikeres mentés: a piszkozat törlődik
   catch(err){clearTimeout(ht);unhide();console.error(err);try{handleErr(err);}catch(_){toast('Hiba történt: '+((err&&err.message)||err),true);}}   // váratlan hiba se maradjon néma; a beírt adatok az ablakban maradnak
-  finally{clearTimeout(ht);unhide();if(btn&&btn.isConnected){btn.disabled=false;btn.textContent=btn.dataset.l;}{const q=window._mdBgQ;window._mdBgQ=null;if(q)setTimeout(()=>{if(!$('modalRoot').innerHTML)q();},60);}}
+  finally{clearTimeout(ht);unhide();if(btn&&btn.isConnected){btn.disabled=false;btn.textContent=btn.dataset.l;}if(MD_SAVE===ks)MD_SAVE=null;const kept=ks&&ks.close&&$('mform')===form;{const q=window._mdBgQ;window._mdBgQ=null;if(q){if(kept)closeModal(true);setTimeout(()=>{if(!$('modalRoot').innerHTML)q();},60);}else if(kept){if(saved){try{mdClear(k);}catch(_){}if(MD_KEY===k)MD_KEY='';form._keepPending=true;setTimeout(()=>mdKeep(form,ks),120);}}}}   /* sikeres mentés: kis várakozás (a kezelő esetleg másik ablakot nyit), aztán friss adatokkal újrarajzol */
 });
-document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!$('modalRoot').innerHTML||$('modalRoot').classList.contains('md-bg'))return;const cf=$('modalRoot').querySelector('.cf-layer');if(cf){cf.remove();return;}closeModal();});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!$('modalRoot').innerHTML||$('modalRoot').classList.contains('md-bg'))return;const cf=$('modalRoot').querySelector('.cf-layer');if(cf){cf.remove();return;}closeModal(true);});
 /* Folyamatban lévő művelet gombja (pl. „Mentés…”, „Feltöltés…”, „Rögzítés…”): forgó jel + fénycsík, amíg tart */
 const BUSY_SYNC=b=>{if(!b||b.tagName!=='BUTTON')return;const on=!!b.dataset.busy||b.disabled&&/…\s*$/.test(b.textContent||'');b.classList.toggle('is-busy',on);if(on)b.setAttribute('aria-busy','true');else b.removeAttribute('aria-busy');};
 if(typeof MutationObserver!=='undefined')new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='attributes')BUSY_SYNC(m.target);else if(m.type==='characterData')BUSY_SYNC(m.target.parentElement&&m.target.parentElement.closest('button'));else{BUSY_SYNC(m.target.closest&&m.target.closest('button'));}}))

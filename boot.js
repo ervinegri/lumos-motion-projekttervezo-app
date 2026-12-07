@@ -236,3 +236,6 @@ document.addEventListener('dragstart',e=>{const t=e.target;if(t&&t.closest&&t.cl
   document.addEventListener('click',e=>{if(!e.target.closest('#bdWhoPop,[data-action=bd-who],.cmb-list,.cmb-pop'))close();},true);
   document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#bdWhoPop'))setTimeout(close,0);});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});})();
+
+/* Mentés után nyitva maradó ablak (2026-12-07): minden …Modal függvény hívását megjegyezzük, hogy mentés után ugyanazzal – friss adatokkal – újra ki tudjuk rajzolni (mdKeep) */
+Object.getOwnPropertyNames(window).filter(n=>/Modal$/.test(n)&&!/^(openModal|closeModal|confirmModal)$/.test(n)&&typeof window[n]==='function').forEach(n=>{const o=window[n];if(o._mdw)return;const w=function(...a){MD_BLD={name:n,args:a,t:Date.now()};return o.apply(this,a);};w._mdw=1;try{window[n]=w;}catch(e){}});

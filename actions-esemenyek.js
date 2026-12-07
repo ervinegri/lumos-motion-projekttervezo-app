@@ -121,9 +121,9 @@ const ACT={
   'del-crew':b=>arm(b,async()=>{try{const old=S.crew.find(c=>c.id===b.dataset.id);const dr=await call('deleteCrew',{id:b.dataset.id});if(dr&&dr.deleted===false){S.crew=S.crew.filter(c=>c.id!==b.dataset.id);closeModal();await load(true);toast('Ez a munkatárs a szerveren már nem volt meg – frissítettem a listát.',true);return;}if(old)entRec('crew','munkatárs törlése: '+old.name,old.id,clone(old),null);S.crew=S.crew.filter(c=>c.id!==b.dataset.id);closeModal();await load(true);toast('Munkatárs törölve');}catch(e){handleErr(e);}}),
   'del-item':b=>arm(b,async()=>{try{const old=S.inventory.find(i=>i.id===b.dataset.id);await call('deleteItem',{id:b.dataset.id});if(old)entRec('item','eszköz törlése: '+old.name,old.id,clone(old),null);S.inventory=S.inventory.filter(i=>i.id!==b.dataset.id);closeModal();await load(true);toast('Eszköz törölve');}catch(e){handleErr(e);}}),
   'del-user':b=>arm(b,async()=>{try{S.users=await call('deleteUser',{id:b.dataset.id});refreshLog();closeModal();render(true);toast('Felhasználó törölve');}catch(e){handleErr(e);}}),
-  'modal-close':()=>closeModal(),
+  'modal-close':()=>closeModal(true),
   'modal-bg':()=>{},   // mellékattintásra nem zárul be (a tartalom megmarad)
-  'modal-cancel':()=>{const k=MD_KEY;MD_KEY='';mdClear(k);closeModal();},
+  'modal-cancel':()=>{const k=MD_KEY;MD_KEY='';mdClear(k);closeModal(true);},
   save:()=>saveChecked(),
   'discard':()=>{histPush();discardDraft();render(true);toast('Módosítások elvetve');},
   'tpl-clear':()=>{const q=$('m-tplQ'),h=$('m-tplId'),x=document.querySelector('.tpl-clear');if(q)q.value='';if(h)h.value='';if(x)x.hidden=true;if(q)q.focus();},
