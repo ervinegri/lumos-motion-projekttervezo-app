@@ -228,6 +228,9 @@ html,body{overflow-x:clip}
 }
 /* gépen a videó címe, a projekt és a link másolása egy sorban (Ervin, 2026-12-04) */
 @media (min-width:760px){.body>div>.ttl{display:flex!important;align-items:baseline;flex-wrap:wrap;gap:2px 0}.body>div>.ttl h1{margin:0!important}.body>div>.ttl .sub{display:inline-flex!important}.body>div>.ttl .sub::before{content:"·";margin:0 8px;color:var(--mut)}}
+/* a letöltés gombja zöld, mint a jóváhagyás (Ervin, 2026-12-07) */
+.dl-big:not(.vdl-h){background:#2e7d4f;border-color:#2e7d4f;color:#fff}
+.dl-big:not(.vdl-h):hover{background:#256a42;border-color:#256a42;color:#fff}
 </style>
 <link rel="preload" href="logo-jovahagyas.png" as="image">
 <style>html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}.cplink{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}.cplink:hover{opacity:.8}</style>
