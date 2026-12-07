@@ -593,7 +593,7 @@ ACT['deal-vcf']=async()=>{const v=id=>String(($(id)||{}).value||'').trim(),row=d
    Személyes megbeszélés / kihangosított telefonhívás: mikrofon; online megbeszélés: mikrofon + a megosztott böngészőfül / képernyő hangja.
    A felvétel közben az app használható (lebegő sáv), a darabok a böngészőben (IndexedDB) is megmaradnak – lefagyás / újratöltés után feltölthető.
    Feltöltés után (ha be van állítva a Gemini) szó szerinti átirat + összefoglaló + javasolt következő lépés készül. A partner hozzájárulása kötelező. */
-const REC_KINDS=[['mic','🤝 Személyes megbeszélés','a gép / telefon mikrofonja'],['phone','📞 Telefonhívás','kihangosítva – a gép mikrofonja rögzíti mindkét felet'],['online','💻 Online megbeszélés','Meet / Zoom / Teams: a megosztott böngészőfül hangja + a mikrofonod']];
+const REC_KINDS=[['mic','🤝 Személyes megbeszélés','a gép / telefon mikrofonja'],['phone','📞 Telefonhívás','kihangosítva – a gép mikrofonja rögzíti mindkét felet'],['online','💻 Online megbeszélés','Meet / Zoom / Teams: a megosztott böngészőfül hangja + a mikrofonod'],['file','📁 Felvétel feltöltése','más eszközzel (telefon, diktafon, Zoom) rögzített hang- vagy videófájl']];
 let REC=null;   // a futó felvétel
 const recDur=s=>{s=Math.max(0,Math.round(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0');};
 function recDb(){return new Promise((ok,no)=>{try{const q=indexedDB.open('lpm_rec',1);q.onupgradeneeded=()=>{const db=q.result;if(!db.objectStoreNames.contains('c'))db.createObjectStore('c',{autoIncrement:true});if(!db.objectStoreNames.contains('m'))db.createObjectStore('m',{keyPath:'sid'});};q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error);}catch(e){no(e);}});}
@@ -626,9 +626,23 @@ ACT['rec-start']=b=>{const did=b.dataset.id;if(REC){toast('Már fut egy felvéte
     <label class="rec-consent"><input type="checkbox" id="rec-ok" checked> <span>A beszélgetőpartner(ek) <b>hozzájárult(ak) a rögzítéshez</b>. <small class="muted">Kérdezd meg a beszélgetés elején: „Rögzíthetem a beszélgetést, hogy ne maradjon ki semmi?” – a hozzájárulás ténye a lehetőség jegyzetébe is bekerül.</small></span></label>
     <p class="hint" style="margin:8px 0 0">Felvétel közben az app használható (alul egy sáv mutatja). Telefonon a böngésző a hívás hangját nem éri el – hívásnál kihangosíts, és a gépen indítsd a rögzítést.</p></div>`,'● Rögzítés indítása',async(btn,lay)=>{
     const ok=document.getElementById('rec-ok');if(!ok||!ok.checked){toast('A rögzítéshez a partner hozzájárulása kell – pipáld be, ha megkérdezted.',true);return;}
+    if(((lay.querySelector('input[name=recKind]:checked')||{}).value)==='file'){lay.remove();recFilePick(did);return;}   /* kész felvétel feltöltése (Ervin, 2026-12-07) */
     const kind=(lay.querySelector('input[name=recKind]:checked')||{}).value||'mic',ms=document.getElementById('rec-mic'),dev=ms?ms.value:'';try{localStorage.setItem('lpm_rec_mic',dev);}catch(e){}lay.remove();let actx=null;try{actx=new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume();}catch(e){}recBegin(did,kind,deal.title||'',dev,actx);});   /* a hangkörnyezet a kattintáskor indul (iPhone-on csak így él – különben a hullámforma áll) */
   setTimeout(recMicFill,0);
-  setTimeout(()=>{const L=document.querySelector('.cf-layer');if(!L)return;L.querySelectorAll('input[name=recKind]').forEach(x=>x.addEventListener('change',()=>{const o=L.querySelector('.rec-onl');if(o)o.hidden=x.value!=='online'||!x.checked;}));},0);};
+  setTimeout(()=>{const L=document.querySelector('.cf-layer');if(!L)return;L.querySelectorAll('input[name=recKind]').forEach(x=>x.addEventListener('change',()=>{const o=L.querySelector('.rec-onl');if(o)o.hidden=x.value!=='online'||!x.checked;const f=x.checked&&x.value==='file',mw=L.querySelector('.rec-mic'),bt=L.querySelector('[data-cf=ok]');if(mw)mw.style.display=f?'none':'';if(bt)bt.textContent=f?'📁 Fájl kiválasztása…':'● Rögzítés indítása';}));},0);};
+
+/* Kész felvétel feltöltése (más eszközzel rögzítve): ugyanaz az út, mint a saját felvételnél – Drive-ba, majd átirat és összefoglaló */
+function recFilePick(did){const inp=document.createElement('input');inp.type='file';inp.accept='audio/*,video/mp4,video/quicktime,video/webm,.m4a,.mp3,.wav,.ogg,.aac';
+  inp.onchange=()=>{const f=inp.files&&inp.files[0];if(f)recFileUpload(did,f);};inp.click();}
+async function recFileUpload(did,file){if(file.size>120*1024*1024){toast('A fájl túl nagy (legfeljebb 120 MB).',true);return;}
+  const mime=file.type||(/\.m4a$/i.test(file.name)?'audio/mp4':/\.mp3$/i.test(file.name)?'audio/mpeg':/\.wav$/i.test(file.name)?'audio/wav':'audio/webm');
+  const dur=await new Promise(ok=>{try{const a=document.createElement('audio');a.preload='metadata';a.onloadedmetadata=()=>{const d=a.duration;URL.revokeObjectURL(a.src);ok(isFinite(d)?d:0);};a.onerror=()=>ok(0);a.src=URL.createObjectURL(file);setTimeout(()=>ok(0),5000);}catch(e){ok(0);}});
+  const tst=t=>toast(t);tst('📁 Feltöltés indul: '+file.name);
+  try{const st=await call('recUpStart',{dealId:did,size:file.size,mime,kind:'file',dur:Math.round(dur||0),consent:true});let off=0,res=null,lastPc=-1;
+    while(off<file.size){const part=file.slice(off,off+st.chunk),b64=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]||'');fr.onerror=()=>no(fr.error);fr.readAsDataURL(part);});
+      res=await recXhr('recUpChunk',{upId:st.upId,offset:off,b64});off=res&&res.next!=null?res.next:off+part.size;const pc=Math.round(off/file.size*100);if(pc>=lastPc+25||pc>=100){lastPc=pc;tst('📁 Feltöltés… '+pc+'%');}}
+    if(res&&res.deals)S.deals=res.deals;recLoadIf(did);if(res&&res.ai&&res.rec){recStatus('✓ Feltöltve · átirat készül…');recRun(did,res.rec.id);}else toast('✓ A felvétel feltöltve');}
+  catch(e){toast('A feltöltés nem sikerült: '+errText(e),true);}}
 
 /* Mikrofon-választó: a böngésző a rendszer alapértelmezettjét adná (Macen ez lehet a közeli iPhone is – Continuity). A választás megmarad;
    ha még nincs, a gép beépített mikrofonja az alapértelmezett. A nevekhez egyszer engedély kell – ezt a párbeszéd megnyitásakor kérjük. */

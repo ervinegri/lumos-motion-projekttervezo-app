@@ -5,7 +5,7 @@
    így hosszú felvételnél sem fut ki az Apps Script időkorlátja). Az adatok a lehetőséghez kötve: qPut_('REC_' + dealId).
    Hozzájárulás nélkül nem indulhat felvétel (GDPR) – a tény a lehetőség jegyzetébe is bekerül. */
 const REC_MAX = 120 * 1024 * 1024, REC_CHUNK = 8 * 1024 * 1024, REC_SEG = 8 * 60, GEMINI_PROP = 'GEMINI_API_KEY', GEMINI_MODEL_PROP = 'GEMINI_MODEL';
-const REC_KIND = { mic: 'Személyes megbeszélés', phone: 'Telefonhívás (kihangosítva)', online: 'Online megbeszélés' };
+const REC_KIND = { mic: 'Személyes megbeszélés', phone: 'Telefonhívás (kihangosítva)', online: 'Online megbeszélés', file: 'Feltöltött felvétel (más eszközzel rögzítve)' };
 function recFolder_() {
   const P = PropertiesService.getScriptProperties(); let f = null; try { const id = P.getProperty('REC_FOLDER'); f = id ? DriveApp.getFolderById(id) : null; } catch (e) { f = null; }
   if (!f) { f = DriveApp.createFolder('Lumos – beszélgetések'); P.setProperty('REC_FOLDER', f.getId()); }
@@ -34,8 +34,10 @@ function recUpStart_(u, a) {
   a = a || {}; const did = str_(a.dealId, 64), d = recDeal_(u, did);
   if (a.consent !== true) throw new Error('A rögzítéshez a beszélgetőpartner hozzájárulása szükséges.');
   const size = Math.round(Number(a.size) || 0); if (!(size > 0)) throw new Error('Üres felvétel.'); if (size > REC_MAX) throw new Error('A felvétel túl nagy (legfeljebb 120 MB).');
-  const mime = /^audio\/[\w.+-]+(;[\w=.,+ -]*)?$/.test(String(a.mime || '')) ? String(a.mime).split(';')[0] : 'audio/webm', kind = REC_KIND[a.kind] ? a.kind : 'mic';
-  const ext = /mp4|m4a|aac/.test(mime) ? 'm4a' : /ogg/.test(mime) ? 'ogg' : 'webm';
+  let mime = /^(audio|video)\/[\w.+-]+(;[\w=.,+ -]*)?$/.test(String(a.mime || '')) ? String(a.mime).split(';')[0] : 'audio/webm', kind = REC_KIND[a.kind] ? a.kind : 'mic';
+  if (/^video\//.test(mime)) mime = mime === 'video/webm' ? 'audio/webm' : 'audio/mp4';   // feltöltött videófájl (pl. telefonos felvétel): a hangja kell
+  if (mime === 'audio/x-m4a') mime = 'audio/mp4';
+  const ext = /mp4|m4a|aac/.test(mime) ? 'm4a' : /ogg/.test(mime) ? 'ogg' : /mpeg|mp3/.test(mime) ? 'mp3' : /wav/.test(mime) ? 'wav' : 'webm';
   const fname = Utilities.formatDate(new Date(), SHEET_TZ, 'yyyy-MM-dd HH.mm') + ' – ' + String(d.title || 'Lehetőség').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-').slice(0, 90) + ' – ' + (REC_KIND[kind] || '') + '.' + ext;
   const res = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true', { method: 'post', contentType: 'application/json; charset=UTF-8', muteHttpExceptions: true,
     headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'X-Upload-Content-Type': mime, 'X-Upload-Content-Length': String(size) },
