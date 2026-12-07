@@ -70,6 +70,16 @@ function pcSlug_(s) {
 /* pCloud API-hívás a céges hozzáféréssel (POST, a token a törzsben – nem kerül URL-be / naplóba) */
 /* időmérés (titok nélkül): a pCloud-műveletek lépésenkénti ideje – a /api/dbstatus mutatja (hibakereséshez, Ervin, 2026-12-04) */
 let PC_PERF_ = null;
+/* a videó mappájának / fájljának neve: a zárójeles rész nélkül, egységesen (pl. „Short videó (40–60 mp) 2” → short_video_2) – Ervin, 2026-12-07 */
+function pcVidSlug_(name) { return pcSlug_(String(name || '').replace(/\([^)]*\)/g, ' ')); }
+const pcVidSlugOk_ = (folderName, vname) => String(folderName) === pcVidSlug_(vname) || String(folderName) === pcSlug_(vname);   // a régi (zárójeles) név is a videóé
+/** a videó mappája a projektben; ha még a régi néven van, átnevezzük az egységesre */
+function pcVidDir_(p, vname) {
+  const base = pcProjDir_(p), nu = pcVidSlug_(vname), old = pcSlug_(vname);
+  if (old !== nu) try { const pf = pcFolder_(base), C = (pcApi_('listfolder', { folderid: pf, nofiles: 1 }).metadata.contents || []).filter(c => c.isfolder);
+    const o = C.find(c => String(c.name) === old); if (o && !C.some(c => String(c.name) === nu)) pcApi_('renamefolder', { folderid: Number(o.folderid), toname: nu }); } catch (e) { Logger.log('pcVidDir_: ' + e); }
+  return pcFolder_(base + '/' + nu);
+}
 function pcPerfMark_(lbl) { if (PC_PERF_) PC_PERF_.steps.push(lbl + '@' + (Date.now() - PC_PERF_.t0)); }
 function pcPerfRun_(op, fn) { PC_PERF_ = { t0: Date.now(), steps: [] }; let ok = false; try { const r = fn(); ok = true; return r; } finally { const P = PC_PERF_; PC_PERF_ = null;
   try { const C = CacheService.getScriptCache(); let L = []; try { L = JSON.parse(C.get('pc_perf') || '[]'); } catch (e) { }
@@ -250,7 +260,7 @@ function pcloudUpStart_0(u, a) {
   if (size > 200 * 1024 * 1024 * 1024) throw new Error('A fájl túl nagy (legfeljebb 200 GB).');
   const acc = pcVidAccess_(u, pid, vid), p = acc.p;
   try { pcUpsCleanup_(); } catch (e) { }
-  const path = pcProjDir_(p) + '/' + pcSlug_(acc.v.name), fid = pcFolder_(path);   /* <gyökér>/<év>/<hónapnap>_<projekt>/<videó>/ – pl. /Projektek/2026/1202_una_terra/short_1/ */
+  const path = pcProjDir_(p) + '/' + pcVidSlug_(acc.v.name), fid = pcVidDir_(p, acc.v.name);   /* <gyökér>/<év>/<hónapnap>_<projekt>/<videó>/ – pl. /Projektek/2026/1202_una_terra/short_1/ */
   const sd = pcUpDir_(), ut = pcUpTok_(), up = 'u' + Utilities.getUuid().replace(/-/g, '').slice(0, 20);
   const ext = (String(name).match(/\.([a-z0-9]+)$/i) || [, 'mp4'])[1].toLowerCase(), tmp = up + '.' + ext;   // egyedi átmeneti név – a feltöltés után átnevezzük
   withLock_(() => { const m = pcUps_(); m[up] = { sd: sd, fid: fid, path: path, tmp: tmp, pid: pid, vid: vid, name: name, size: size, by: u.id, t: Date.now() }; pcUpsSave_(m); });
@@ -307,7 +317,7 @@ function pcloudUpDone_0(u, a) {
   pcPerfMark_('found'); const acc = pcVidAccess_(u, x.pid, x.vid), ext = (String(x.name).match(/\.([a-z0-9]+)$/i) || [, 'mp4'])[1].toLowerCase();
   /* a célmappát a feltöltés indulásakor ellenőriztük – csak akkor keressük újra, ha közben eltűnt (a lezárás így gyorsabb) */
   let target, meta = f;
-  const mv = () => { target = pcNextName_(x.fid, pcSlug_(acc.v.name), ext, f.fileid); if (String(f.name) !== target || Number(f.parentfolderid) !== Number(x.fid)) meta = pcApi_('renamefile', { fileid: f.fileid, tofolderid: x.fid, toname: target }).metadata || f; };
+  const mv = () => { target = pcNextName_(x.fid, pcVidSlug_(acc.v.name), ext, f.fileid); if (String(f.name) !== target || Number(f.parentfolderid) !== Number(x.fid)) meta = pcApi_('renamefile', { fileid: f.fileid, tofolderid: x.fid, toname: target }).metadata || f; };
   try { mv(); } catch (e) { if (!x.path || !/2005|2002|folder|mappa/i.test(String(e))) throw e; x.fid = pcFolder_(x.path); mv(); }
   const pub = pcApi_('getfilepublink', { fileid: f.fileid });
   if (x.lid) { try { pcApi_('deleteuploadlink', { uploadlinkid: x.lid }); } catch (e) { } }
@@ -321,13 +331,13 @@ function pcloudUpDone_0(u, a) {
 function pcloudUpDelete_(u, a) { return pcPerfRun_('delete', () => pcloudUpDelete_0(u, a)); }
 function pcloudUpDelete_0(u, a) {
   a = a || {}; const pid = str_(a.projectId, 64), vid = str_(a.id, 40), nm = str_(a.name, 200).trim(); let fileid = Number(a.fileid) || 0;
-  const acc = pcVidAccess_(u, pid, vid), vSlug = pcSlug_(acc.v.name), pSlug = String(pcProjDir_(acc.p)).split('/').pop();
+  const acc = pcVidAccess_(u, pid, vid), vSlug = pcVidSlug_(acc.v.name), pSlug = String(pcProjDir_(acc.p)).split('/').pop();
   if (!fileid && nm) { const dir = pcFolder_(pcProjDir_(acc.p) + '/' + vSlug); const hit = (pcApi_('listfolder', { folderid: dir, nofiles: 0 }).metadata.contents || []).find(c => !c.isfolder && String(c.name) === nm); if (hit) fileid = Number(hit.fileid) || 0; }   // név alapján (pl. újranyitott ablakból)
   if (!fileid) return { ok: true, gone: true };   // már nincs meg (pl. korábban törölték, és a böngésző még emlékezett rá): nincs mit törölni
   let st; try { st = pcApi_('stat', { fileid: fileid }).metadata || {}; } catch (e) { if (/2009|not found|nem található/i.test(String(e))) return { ok: true, gone: true }; throw e; }   // már törölték: kész
   /* ellenőrzés mappák létrehozása nélkül: a fájl a videó mappájában van, az pedig a projekt mappájában (áthelyezett / régi gyökér alatti fájl is törölhető) */
   const fo = pcApi_('listfolder', { folderid: Number(st.parentfolderid), nofiles: 1 }).metadata || {}, gp = pcApi_('listfolder', { folderid: Number(fo.parentfolderid), nofiles: 1 }).metadata || {};
-  if (String(fo.name) !== vSlug || String(gp.name) !== pSlug) throw new Error('Ez a fájl nem ennek a videónak a mappájában van – nem törölhető innen.');
+  if (!pcVidSlugOk_(fo.name, acc.v.name) || String(gp.name) !== pSlug) throw new Error('Ez a fájl nem ennek a videónak a mappájában van – nem törölhető innen.');
   if (acc.v.link && /pcloud/i.test(acc.v.link) && String(acc.v.link).indexOf(String(st.name || '')) >= 0) throw new Error('Ez a fájl már a videó elküldött linkje – nem törölhető.');
   pcApi_('deletefile', { fileid: fileid });
   logEvent_(u, 'pCloud-feltöltés', String(acc.p.name || ''), 'törölve: ' + String(st.name || fileid));
@@ -349,7 +359,7 @@ function pcPruneOld_(pid, vid) {
   const pub = pcApi_('showpublink', { code: m[1] }).metadata || {}; const keepId = Number(pub.fileid) || 0; if (!keepId) return 0;
   const st = pcApi_('stat', { fileid: keepId }).metadata || {}, dir = Number(st.parentfolderid) || 0; if (!dir) return 0;
   const fo = pcApi_('listfolder', { folderid: dir }).metadata || {};
-  if (String(fo.name) !== pcSlug_(v.name)) return 0;   // biztonság: csak a videó saját mappájában törlünk
+  if (!pcVidSlugOk_(fo.name, v.name)) return 0;   // biztonság: csak a videó saját mappájában törlünk
   const del = (fo.contents || []).filter(c => !c.isfolder && Number(c.fileid) !== keepId);
   del.forEach(c => { try { pcApi_('deletefile', { fileid: c.fileid }); } catch (e) { Logger.log('Régi verzió törlése: ' + e); } });
   if (del.length) try { logEvent_({ name: 'Automatikus', role: 'admin' }, 'pCloud', String(p.name || ''), String(v.name || '') + ': ' + del.length + ' korábbi verzió törölve (a pCloud kukájából visszaállítható) – megmaradt: ' + String(st.name || '')); } catch (e) { }
@@ -463,13 +473,13 @@ function pcloudProjCollect0_(u, a) {
   const walk = (m) => (m.contents || []).forEach(c => { if (c.isfolder) walk(c); else have[Number(c.fileid)] = 1; });
   try { walk(pcApi_('listfolder', { folderid: root, recursive: 1 }).metadata || {}); } catch (e) { }
   let copied = 0; const missing = [];
-  parseVideos_(p.videos).filter(v => v.st === 'jovahagyva').forEach(v => {
+  parseVideos_(p.videos).filter(v => v.st === 'jovahagyva').forEach(v => { try { if (pcSlug_(v.name) !== pcVidSlug_(v.name)) pcVidDir_(p, v.name); } catch (e) { }
     const m = /[?&]code=([A-Za-z0-9]+)/.exec(String(v.link || ''));
     if (!m || !/pcloud\.(link|com)/i.test(String(v.link))) { if (v.link) missing.push(v.name); return; }
     try { const pub = pcApi_('showpublink', { code: m[1] }).metadata || {};
       if (pub.isfolder) return;   // mappa-link: nem másolunk
       const fid = Number(pub.fileid) || 0; if (!fid || have[fid]) return;
-      const to = pcFolder_(dir + '/' + pcSlug_(v.name));
+      const to = pcVidDir_(p, v.name);
       const ex = (pcApi_('listfolder', { folderid: to }).metadata.contents || []).some(c => !c.isfolder && String(c.name) === String(pub.name) && Number(c.size) === Number(pub.size));
       if (!ex) { pcApi_('copyfile', { fileid: fid, tofolderid: to }); copied++; }
     } catch (e) { Logger.log('pcloudProjCollect: ' + v.name + ': ' + e); missing.push(v.name); } });
