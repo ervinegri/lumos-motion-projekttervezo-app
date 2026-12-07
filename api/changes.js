@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "6cb235662e",
+"at": "2026-12-07T16:34:04+01:00",
+"msg": "Kifizetések: a részszámla cellája teljes egészében kék"
+},
+{
 "id": "ebe8384c3c",
 "at": "2026-12-07T16:33:18+01:00",
 "msg": "Kifizetések: a státuszcellák nem nyílnak szét (egy sor, hosszú számlaszám levágva)"
@@ -120,11 +125,6 @@ const ITEMS = [
 "id": "7d52d70c04",
 "at": "2026-12-07T14:14:15+01:00",
 "msg": "Videók kiküldése: előre bepipálva az, akinek a videókat korábban elküldtük, különben a projekt kapcsolattartója"
-},
-{
-"id": "4a6fa75119",
-"at": "2026-12-07T14:13:26+01:00",
-"msg": "Videók kiküldése: a nyers szövegmező rejtve, az aláírás nem lóg ki"
 }
 ];
 const allowed = require('./_auth.js');
