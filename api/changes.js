@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a935ce700d",
+"at": "2026-12-07T15:24:04+01:00",
+"msg": "pCloud-link lejárata: nap mellett óra:perc is (budapesti idő), a levélben is"
+},
+{
 "id": "b2f8db945c",
 "at": "2026-12-07T15:21:28+01:00",
 "msg": "Kiküldés jóváhagyás nélkül: a kimenő levél előnézete feladóval, címzettel, tárggyal és aláírással"
@@ -122,14 +127,9 @@ const ITEMS = [
 "msg": "@-megjelölés: nem duplázódik a kukac, a kiválasztott név kéken, félkövéren látszik; a megjegyzés-súgó kikerült"
 },
 {
-"id": "efd4b90f74",
-"at": "2026-12-06T08:34:45+01:00",
-"msg": "Videóablak: a „Megjegyzések ehhez a videóhoz” fejlécből kikerült a videó neve (a címben már szerepel)"
-},
-{
-"id": "41a314677e",
-"at": "2026-12-06T08:33:46+01:00",
-"msg": "Videóablak: az „Ügyfél tárhelyére” gomb helyett ⚙️ a fejlécben, benne a beállítás"
+"id": "ac15c03197",
+"at": "2026-12-06T07:34:54Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
