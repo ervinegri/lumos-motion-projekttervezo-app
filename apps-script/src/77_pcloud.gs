@@ -426,3 +426,25 @@ function pcloudProjLinkSet0_(u, a) {
   logEvent_(u, 'pCloud-megosztás', p.name, [cur.pass ? 'jelszóval' : 'jelszó nélkül', cur.exp ? 'lejár: ' + cur.exp : 'nem jár le', cur.maxdl ? 'max. ' + cur.maxdl + ' letöltés' : 'korlátlan letöltés'].join(' · '));
   return pcloudProjLink_(u, { projectId: pid });
 }
+
+/* ===== Törölt projekt pCloud-mappája (Ervin, 2026-12-07 – „amikor kitörlünk egy projektet, töröld ki a pcloud mappáját is”) =====
+   A mappa a pCloud kukájába kerül (onnan visszaállítható). Biztonság: csak a gyökér alatti, a projekt nevéből és dátumából képzett mappa,
+   és csak ha jelenleg egyetlen meglévő projekt sem ugyanabba a mappába tölt. */
+function pcProjDirQueue_(name, date, pid) {
+  if (typeof dbOn_ === 'function' && dbOn_()) { try { neonSql_([{ query: JOBS_DDL_ }, { query: 'INSERT INTO lpm_jobs (fn, args) VALUES ($1, $2::jsonb)', params: ['pcProjDirDelete_', JSON.stringify([name, date, pid])] }]); return; } catch (e) { Logger.log('pCloud-mappa törlés sorba: ' + e); } }
+  pcProjDirDelete_(name, date, pid); }
+function pcProjDirDelete_(name, date, pid) {
+  if (!pcTok_()) return 0;
+  const path = pcProjDir_({ name: name, date: date }), root = pcRoot_();
+  if (!path || path.indexOf(root + '/') !== 0 || path.split('/').filter(Boolean).length < root.split('/').filter(Boolean).length + 2) return 0;
+  if (readAll_('projects').some(x => x.id !== pid && pcProjDir_(x) === path)) return 0;   // egy másik projekt is ezt a mappát használja
+  let md; try { md = pcApi_('listfolder', { path: path, nofiles: 1 }).metadata || {}; } catch (e) { return 0; }   // nincs ilyen mappa: kész
+  if (!md.folderid || md.isdeleted || String(md.name) !== path.split('/').pop()) return 0;
+  pcApi_('deletefolderrecursive', { folderid: Number(md.folderid) });
+  try { if (pid) pcLinkPut_(pid, null); } catch (e) { }
+  try { logEvent_({ name: 'Automatikus', role: 'admin' }, 'pCloud', String(name || ''), 'A törölt projekt mappája a pCloud kukájába került: ' + path); } catch (e) { }
+  return 1; }
+/* egyszeri pótlás: a korábban törölt projektek (napló: „Projekt törölve”) megmaradt mappái */
+function pcProjDirSweep_() { const P = PropertiesService.getScriptProperties(); if (P.getProperty('PC_DIRSWEEP_1')) return 0; let n = 0;
+  try { (typeof dbGetLog_ === 'function' ? dbGetLog_() : []).filter(r => r.action === 'Projekt törölve').forEach(r => { const d = (/Dátum: (\d{4}-\d{2}-\d{2})/.exec(String(r.details || '')) || [])[1]; if (!d) return; try { n += pcProjDirDelete_(r.subject, d, '') || 0; } catch (e) { Logger.log('pcProjDirSweep: ' + e); } }); P.setProperty('PC_DIRSWEEP_1', String(Date.now())); } catch (e) { Logger.log('pcProjDirSweep: ' + e); }
+  return n; }

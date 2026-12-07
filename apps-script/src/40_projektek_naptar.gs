@@ -379,6 +379,7 @@ function deleteProject_(u, a) {
     dataBump_();   // a gyorsítótárazott adatcsomag (és a többi böngésző) is frissüljön – különben a törölt projekt egy ideig visszajött
     dbFlush_();
     logEvent_(u, 'Projekt törölve', old.name, old.date ? 'Dátum: ' + old.date : '');
+    try { pcProjDirQueue_(old.name, old.date, id); } catch (e) { Logger.log('pCloud-mappa törlése: ' + e); }   // a projekt pCloud-mappája is (a pCloud kukájába)
     try { dealOrphansClean_(); } catch (e) {}   // a hozzá tartozó (szerződött) értékesítési lehetőség is eltűnik
     return { deleted: true, id: id };
   });
@@ -1121,7 +1122,7 @@ function teamOnSite_(p, asg, exceptCid) {
   return { lead: lead, others: others }; }
 /** a projekt helyszíni munkája lezajlott: az utolsó nap (vagy az első, ha nincs utolsó) már elmúlt */
 /** éjszakai pótlás: lezajlott helyszíni munkájú projekt, amelynek egy tétele már munkában / ellenőrzésen van → Utómunka (Ervin, 2026-12-04) */
-function projAutoPostAll_() { try { vidPruneAll_(); } catch (e) { Logger.log('vidPruneAll: ' + e); } const sh = sheetFor_('projects'); let n = 0;
+function projAutoPostAll_() { try { pcProjDirSweep_(); } catch (e) { Logger.log('pcProjDirSweep: ' + e); } try { vidPruneAll_(); } catch (e) { Logger.log('vidPruneAll: ' + e); } const sh = sheetFor_('projects'); let n = 0;
   readAll_('projects').filter(p => (p.status === 'tervezes' || p.status === 'helyszin') && projFieldOver_(p) && parseVideos_(p.videos).some(x => ['vagas', 'ellen', 'leadva', 'jovahagyva'].indexOf(x.st) >= 0)).forEach(p0 => {
     withLock_(() => { const row = findRow_(sh, p0.id); if (!row) return; const p = readRow_('projects', sh, row); if (p.status !== 'tervezes' && p.status !== 'helyszin') return;
       p.prevStatus = p.status; p.status = 'utomunka'; const sd = String(p.stepsDone || '').split(',').filter(String); ['tervezes', 'helyszin'].forEach(x => { if (sd.indexOf(x) < 0) sd.push(x); }); p.stepsDone = sd.join(',');
