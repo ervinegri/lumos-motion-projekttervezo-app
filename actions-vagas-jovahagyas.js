@@ -1155,12 +1155,15 @@ function vvPendCheck(){const pd=S._vvPend;if(!pd)return;if(Date.now()>pd.until){
 function vvSig(v){v=v||{};return [v.st||'',v.link||'',(v.links||[]).length,v.note||'',v.rvAt||'',(v.vers||[]).length,v.editor||''].join('|');}
 /* csak a hozzászólás-oszlop frissül (más írt közben): a félig beírt szöveg, a kurzor, a fókusz és a görgetés megmarad */
 function vvCmSig(v){const all=[].concat(v.cm||[],...((v.vers||[]).map(r=>(r&&r.cm)||[])));return all.length+'|'+all.map(c=>(c&&c.at||'')+(c&&c.by||'')+String(c&&c.t||'').length).join(',')+'|'+(v.seenAt||'')+(v.seenN||'')+(v.okAt||'');}
-function vvCmLive(b,v){const sg=vvCmSig(v);if(!b.dataset.cmsig){b.dataset.cmsig=sg;return;}if(b.dataset.cmsig===sg)return;
+/* épp gépelsz a hozzászólás-mezőbe (vagy az elmúlt pár mp-ben gépeltél): a frissítés vár – különben az újrarajzolás elvinné a fókuszt és a leütéseket (Ervin, 2026-12-07) */
+let VV_TYPED=0;document.addEventListener('input',e=>{if(e.target&&e.target.closest&&e.target.closest('.vv-cm'))VV_TYPED=Date.now();},true);
+const vvTyping=b=>{const a=document.activeElement;return Date.now()-VV_TYPED<4000||!!(a&&b&&b.contains(a)&&(a.isContentEditable||/^(TEXTAREA|INPUT)$/.test(a.tagName)));};
+function vvCmLive(b,v){const sg=vvCmSig(v);if(!b.dataset.cmsig){b.dataset.cmsig=sg;return;}if(b.dataset.cmsig===sg)return;if(vvTyping(b))return;
   if(b.querySelector('[data-reply-open], .vv-rep-form')&&document.activeElement&&b.contains(document.activeElement)&&document.activeElement.id!=='m-vvCm')return;   /* épp egy válaszon dolgozol: később */
   const ta=$('m-vvCm'),dr=ta?ta.value:'',foc=ta&&document.activeElement===ta,s0=ta?ta.selectionStart:0,s1=ta?ta.selectionEnd:0,end=b.scrollHeight-b.scrollTop-b.clientHeight<60,st=b.scrollTop,rp=ta&&ta.dataset.reply;
   b.innerHTML=vidCmHtml(v);b.dataset.cmsig=sg;const t2=$('m-vvCm');if(t2){if(dr){t2.value=dr;}if(rp)t2.dataset.reply=rp;try{taHl();}catch(e){}if(foc){t2.focus();try{t2.setSelectionRange(s0,s1);}catch(e){}}}
   if(end)vvScrollEnd();else b.scrollTop=st;}
-function vvRefreshOpen(){const b=document.querySelector('.vv-cm');if(!b)return;const p=projById(b.dataset.pid),v=p&&(p.videos||[]).find(x=>x.id===b.dataset.vid);if(!v)return;
+function vvRefreshOpen(){const b=document.querySelector('.vv-cm');if(!b)return;if(vvTyping(b))return;const p=projById(b.dataset.pid),v=p&&(p.videos||[]).find(x=>x.id===b.dataset.vid);if(!v)return;
   const sig=vvSig(v);if(b.dataset.vsig===sig){vvCmLive(b,v);return;}
   {const pv0=document.querySelector('.vv-player video');if(pv0&&!pv0.paused&&!pv0.ended){vvCmLive(b,v);return;}}   /* lejátszás közben nem nyitjuk újra (megszakadna) – csak a hozzászólások frissülnek, a többi a megállítás utáni ellenőrzéskor */   /* a megnyitáskori állapothoz mérünk: ha a gyorsítótárból (régi adatból) nyílt meg – pl. levélből –, a friss adat megérkezésekor újrarajzoljuk (Ervin, 2026-12-01) */
   const ta=$('m-vvCm'),dr=ta?ta.value:'',pv=document.querySelector('.vv-player video'),pt=pv&&pv.readyState?pv.currentTime:0;ACT['vid-view']({dataset:{pid:b.dataset.pid,vid:b.dataset.vid}});const t2=$('m-vvCm');if(t2&&dr){t2.value=dr;try{taHl();}catch(e){}}   /* a félig beírt szöveg és a lejátszási pozíció megmarad */

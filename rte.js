@@ -96,7 +96,8 @@ window.rteAttach=function(ta,o){if(ta._rte)return ta._rte;o=o||{};const max=o.ma
     if(caretAfter){const r=document.createRange();if(caretAfter.node){r.setStart(caretAfter.node,caretAfter.off);}else{const nx=caretAfter.nextSibling;if(nx&&nx.nodeType===3){r.setStart(nx,0);}else{const sp=document.createTextNode('​');caretAfter.after(sp);r.setStart(sp,1);}}r.collapse(true);setR(r);}
     return true;};
   ed.addEventListener('input',()=>{rechip();sync();keepR();});
-  ed.addEventListener('dblclick',e=>{const c=e.target.closest&&e.target.closest('.tcc');if(!c||!ed.contains(c))return;e.preventDefault();const tx=document.createTextNode(c.textContent);c.replaceWith(tx);const r=document.createRange();r.setStart(tx,1);r.setEnd(tx,Math.max(1,tx.length-1));setR(r);sync();});   /* dupla kattintás az időkódon: átírható szöveggé válik */
+  ed.addEventListener('dblclick',e=>{const c=e.target.closest&&e.target.closest('.tcc');if(!c||!ed.contains(c))return;e.preventDefault();e.stopPropagation();try{getSelection().removeAllRanges();}catch(_){}});   /* dupla kattintás az időkódon: marad időkód (színes), nem esik szét szöveggé (Ervin, 2026-12-07) – törölni Backspace-szel lehet */
+  ed.addEventListener('blur',()=>{try{rechip();sync();}catch(_){}});   /* ha egy időkód mégis szöveggé vált, elhagyáskor újra időkód lesz */
   const tooLong=add=>{if(ser(ed).length+add<=max)return false;try{toast('A szöveg legfeljebb '+max+' karakter lehet – kérlek, rövidítsd.',true);}catch(e){}return true;};
   ed.addEventListener('beforeinput',e=>{if(/^insert/.test(e.inputType)&&e.inputType!=='insertFromPaste'&&tooLong(1))e.preventDefault();});
   ed.addEventListener('paste',e=>{const cd=e.clipboardData;if(!cd)return;const fs=[...(cd.files||[])];if(fs.length&&o.onPasteFiles){e.preventDefault();o.onPasteFiles(fs);return;}
