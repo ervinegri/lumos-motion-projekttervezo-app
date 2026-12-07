@@ -296,7 +296,7 @@ function deliverModal(pid){const p=projById(pid);if(!p)return;const V=(p.videos|
     const sub=document.querySelector('#mform .mfoot .btn.primary');if(sub)sub.disabled=true;
     const ban=(h)=>{const w=$('dl-nolink');if(w){w.hidden=!h;w.innerHTML=h||'';}};
     const run=()=>{st.className='dl-load';st.innerHTML='<span class="spin"></span> A pCloud-link előkészítése…';let made=false,miss=[];
-      call('pcloudProjCollect',{projectId:pid}).catch(()=>null).then(c=>{miss=(c&&c.missing)||[];return call('pcloudProjLink',{projectId:pid});})
+      call('pcloudProjLink',{projectId:pid})   /* nincs ellenőrzés / áthelyezés: az új projektekben a videók már a helyükön vannak (Ervin, 2026-12-07) */
         .then(r=>r&&r.link?r:call('pcloudProjLinkSet',{projectId:pid,dl:1}).then(x=>{made=true;return x;}))
         .then(r=>{if(!ta||!document.body.contains(ta))return;const lk=r&&r.link;if(!lk)throw new Error('a pCloud nem adott linket');
           ta.value=ta.value.split('{link}').join(lk+(r.hasPass&&r.pw?'\n'+(typeof clEn==='function'&&clEn(p)?'Password: ':'Jelszó: ')+r.pw:''));
