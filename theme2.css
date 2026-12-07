@@ -5236,3 +5236,8 @@ html body .dl-sig:empty{display:none}
 
 html body .dl-load{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px;border:1px dashed #cfd6dd;border-radius:10px;background:#f8fafc;font-size:14px;min-height:120px}
 html body .dl-load.bad{background:#fdecea;border-color:#f1b5ae;color:#8a1f12;min-height:0}
+
+/* „NAV-ra vár” cella: a 🔄 a cellán belül, a felirat előtt, mindig látszik (Ervin, 2026-12-07) */
+html body .pay-sheet td.pay-st .pst-line:has(>.pst-auto){display:inline-flex!important;align-items:center;justify-content:flex-end;gap:5px;width:100%}
+html body .pay-sheet td.pay-st .pst-line:has(>.pst-auto)>.nav-one{position:static!important;transform:none!important;opacity:.85!important;pointer-events:auto!important;margin:0!important;box-shadow:none!important;background:none!important;padding:0 2px!important;line-height:1}
+html body .pay-sheet td.pay-st .pst-line:has(>.pst-auto)>.nav-one:hover{opacity:1!important}
