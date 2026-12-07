@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b2f8db945c",
+"at": "2026-12-07T15:21:28+01:00",
+"msg": "Kiküldés jóváhagyás nélkül: a kimenő levél előnézete feladóval, címzettel, tárggyal és aláírással"
+},
+{
 "id": "ca6da5035a",
 "at": "2026-12-07T14:29:59+01:00",
 "msg": "Teljesítésigazolás: a videó linkje magától kitöltődik (átadási link / egyetlen jóváhagyott videó / a projekt pCloud-mappájának linkje)"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "41a314677e",
 "at": "2026-12-06T08:33:46+01:00",
 "msg": "Videóablak: az „Ügyfél tárhelyére” gomb helyett ⚙️ a fejlécben, benne a beállítás"
-},
-{
-"id": "67519f603b",
-"at": "2026-12-06T07:31:18Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
