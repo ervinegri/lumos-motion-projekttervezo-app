@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "51446a74e6",
+"at": "2026-12-07T14:05:08+01:00",
+"msg": "Az összes jóváhagyott videó kiküldése az ügyfélnek egy levélben (📧 Kiküldés a Kész lépésnél és a ⚙️ menüben); az állapot és a jóváhagyás nem változik"
+},
+{
 "id": "781861c480",
 "at": "2026-12-07T13:12:21+01:00",
 "msg": "Mentés után nyitva marad az ablak – az egész appban"
@@ -132,9 +137,9 @@ const ITEMS = [
 "msg": "Automatikus terepi beosztás javítása: csak a kiválasztott szolgáltatásra; a tévesen (ki nem választott feladatra, pl. kreatív kamerára) kiosztott szerepkör magától visszaáll"
 },
 {
-"id": "dd095640a8",
-"at": "2026-12-05T22:52:06+01:00",
-"msg": "pCloud ikon: a pCloud saját (kék) ikonja a Google ikon-szolgáltatásán át (a pcloud.com/favicon.ico nem töltődött be)"
+"id": "61c0a8fc66",
+"at": "2026-12-05T21:52:16Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
