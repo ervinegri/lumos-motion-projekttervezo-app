@@ -570,6 +570,7 @@ function rpcInner_(token, name, arg) {
     case 'videoReviewBatch': return videoReviewBatch_(u, arg);
     case 'videoClient': return videoClient_(u, arg);
     case 'videoDeliver': return videoDeliver_(u, arg);
+    case 'vidAutoPreview': return vidAutoPreview_(u, arg);
     case 'videoAuto': return videoAuto_(u, arg);   // jóváhagyás nélküli projekt: a kész videó automatikusan az ügyfélhez
     case 'vidFlowSet': return vidFlowSet_(u, arg);
     case 'vidExtSet': return vidExtSet_(u, arg);

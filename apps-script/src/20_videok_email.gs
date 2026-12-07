@@ -1045,6 +1045,25 @@ function vidPruneProj_(pid) {
   return ok;
 }
 function vidPruneAll_() { let n = 0; readAll_('projects').filter(vidPruneNeeded_).forEach(p => { if (vidPruneProj_(p.id)) n++; }); return n; }
+/** Az automatikus ügyfél-levél előnézete a kiküldés előtt (Ervin, 2026-12-07 – „jöjjön fel az email előnézete, és lássuk, kinek megy ki”).
+ *  a: {projectId, ids:[…], link?} → {to, toTxt, from, subject, html, fin}. A szakember a címzett e-mail-címét nem látja, csak hogy az ügyfél kapja. */
+function vidAutoPreview_(u, a) {
+  a = a || {}; const pid = str_(a.projectId, 64), mgr = u.role === 'admin' || u.role === 'editor';
+  const p = readAll_('projects').find(x => x.id === pid); if (!p) throw new Error('A projekt nem található.');
+  const fl = vidFlowOf_(p), all = parseVideos_(p.videos), ids = (Array.isArray(a.ids) ? a.ids : []).map(x => str_(x, 40)).slice(0, 30), vs = ids.map(id => all.find(x => x.id === id)).filter(Boolean);
+  if (!vs.length) throw new Error('A videó nem található.');
+  if (!mgr && !(u.crewId && readAll_('crewAssign').some(r => r.projectId === pid && r.crewId === u.crewId))) throw new Error('FORBIDDEN');
+  const pre = vs.every(v => ['vagasra', 'vagas', 'modositas'].indexOf(v.st) >= 0), fin = pre ? !!fl.nc : true;
+  const link = str_(a.link, 500).trim() || vs[0].link || 'https://…';
+  const users = loadUsers_(), active = x => x && !x.disabled && (x.role === 'admin' || x.role === 'editor') && String(x.email || '').trim();
+  const rvMail = String(fl.rv || '').split(',').map(k => REVIEWERS_[k.trim()]).filter(Boolean)[0] || '', byMail = m => m ? users.find(x => active(x) && String(x.email).trim().toLowerCase() === String(m).toLowerCase()) : null;
+  const su = mgr ? u : (byMail(rvMail) || byMail(fl.s) || users.find(x => active(x) && x.role === 'admin')) || u;
+  const m = vidAutoText_(p, vs, fin, fl.to, link), sig0 = signatureFor_(su), sig = sig0 && clientEn_(p) ? sigEn_(sig0, su.name) : sig0;
+  const btn = '<span style="display:inline-block;background:#f6efe1;border:1px solid #e3d3b0;border-radius:10px;padding:8px 18px;font-weight:600;color:#1d2a38">' + (clientEn_(p) ? (vs.length > 1 ? 'Watch the videos' : 'Watch the video') : (vs.length > 1 ? 'Videók megtekintése' : vs[0].k === 'foto' ? 'Fotók megtekintése' : 'Videó megtekintése')) + ' ▶</span>';
+  const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + String(m.text).split(/\n/).map(l => l.trim() === link ? btn : escapeHtml_(l)).join('<br>') + '</div>' + (sig ? '<br>' + sig.html : '');
+  const tos = String(fl.to || '').split(/\s*,\s*/).filter(Boolean);
+  return { fin: fin, to: mgr ? tos.join(', ') : '', toTxt: mgr ? '' : (tos.length > 1 ? 'az ügyfél (' + tos.length + ' címzett)' : 'az ügyfél'), from: nick_(su.name, su.email) + (mgr ? ' <' + String(su.email || '') + '>' : ''), subject: m.subject, html: html, test: !clientMailLive_() };
+}
 function videoRemove_(u, a) {
   if (!(u.role === 'admin' || u.role === 'editor')) throw new Error('FORBIDDEN: Kártyát csak az ügyvezető vagy a termelési vezető törölhet.');
   a = a || {}; const pid = str_(a.projectId, 64), vid = str_(a.id, 40); let p, nm = '';
