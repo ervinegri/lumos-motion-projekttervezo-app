@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "4fe9f04a2d",
+"at": "2026-12-07T17:08:50+01:00",
+"msg": "Kifizetések: a NAV-ra vár felirat elfér a cellában"
+},
+{
 "id": "a0747c5230",
 "at": "2026-12-07T16:50:07+01:00",
 "msg": "Kifizetések: az oszlopok az összeg szerint csökkenő sorrendben, az értékesítők is"
@@ -120,11 +125,6 @@ const ITEMS = [
 "id": "4af4056bd8",
 "at": "2026-12-07T14:24:12+01:00",
 "msg": "Beszélgetés: más eszközzel rögzített felvétel feltöltése (hang- vagy videófájl) – ugyanúgy átirat és összefoglaló készül"
-},
-{
-"id": "09223f07dd",
-"at": "2026-12-07T14:21:29+01:00",
-"msg": "Projekt törlésekor a pCloud-mappája is törlődik (a pCloud kukájába); a korábban törölt projektek megmaradt mappái egyszer, éjjel pótlólag"
 }
 ];
 const allowed = require('./_auth.js');
