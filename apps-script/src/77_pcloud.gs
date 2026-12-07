@@ -463,8 +463,8 @@ function pcProjDirSweep_() { const P = PropertiesService.getScriptProperties(); 
   return n; }
 
 /* ===== A projekt-mappa teljessé tétele kiküldés előtt (Ervin, 2026-12-07 – „a link csak az 1. videót mutatja”) =====
-   A jóváhagyott videók pCloud-fájljai közül, amelyek nincsenek a projekt mappájában (pl. máshonnan bemásolt link), egy másolat
-   a projekt mappájába kerül: <projekt>/<videó neve>/. A meglévő linkek nem változnak. Nem pCloud-linkkel (YouTube, Drive) nincs teendő. */
+   A jóváhagyott videók pCloud-fájljai közül, amelyek nincsenek a projekt mappájában (pl. a projekt korábbi nevű mappájában), az eredeti fájl
+   átkerül a projekt mappájába: <projekt>/<videó neve>/. A meglévő linkek nem változnak (a pCloud-link a fájlhoz tartozik). Nem pCloud-linkkel (YouTube, Drive) nincs teendő. */
 function pcloudProjCollect_(u, a) { return pcPerfRun_('collect', () => pcloudProjCollect0_(u, a)); }
 function pcloudProjCollect0_(u, a) {
   pcLinkMgr_(u); const pid = str_(a && a.projectId, 64), p = readAll_('projects').find(x => x.id === pid); if (!p) throw new Error('A projekt nem található.');
@@ -480,9 +480,10 @@ function pcloudProjCollect0_(u, a) {
       if (pub.isfolder) return;   // mappa-link: nem másolunk
       const fid = Number(pub.fileid) || 0; if (!fid || have[fid]) return;
       const to = pcVidDir_(p, v.name);
-      const ex = (pcApi_('listfolder', { folderid: to }).metadata.contents || []).some(c => !c.isfolder && String(c.name) === String(pub.name) && Number(c.size) === Number(pub.size));
-      if (!ex) { pcApi_('copyfile', { fileid: fid, tofolderid: to }); copied++; }
+      /* az eredeti fájlt helyezzük át (a meglévő link ugyanúgy működik, nincs dupla példány); a korábban ide tett másolat törlődik (Ervin, 2026-12-07) */
+      (pcApi_('listfolder', { folderid: to }).metadata.contents || []).filter(c => !c.isfolder && Number(c.fileid) !== fid && String(c.name) === String(pub.name) && Number(c.size) === Number(pub.size)).forEach(c => { try { pcApi_('deletefile', { fileid: c.fileid }); } catch (e) { } });
+      pcApi_('renamefile', { fileid: fid, tofolderid: to }); copied++;
     } catch (e) { Logger.log('pcloudProjCollect: ' + v.name + ': ' + e); missing.push(v.name); } });
-  if (copied) try { logEvent_(u, 'pCloud', p.name, copied + ' videó bemásolva a projekt mappájába (kiküldés előtt)'); } catch (e) { }
+  if (copied) try { logEvent_(u, 'pCloud', p.name, copied + ' videó áthelyezve a projekt mappájába (kiküldés előtt)'); } catch (e) { }
   return { copied: copied, missing: missing };
 }
