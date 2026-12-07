@@ -451,3 +451,28 @@ function pcProjDirDelete_(name, date, pid) {
 function pcProjDirSweep_() { const P = PropertiesService.getScriptProperties(); if (P.getProperty('PC_DIRSWEEP_1')) return 0; let n = 0;
   try { (typeof dbGetLog_ === 'function' ? dbGetLog_() : []).filter(r => r.action === 'Projekt törölve').forEach(r => { const d = (/Dátum: (\d{4}-\d{2}-\d{2})/.exec(String(r.details || '')) || [])[1]; if (!d) return; try { n += pcProjDirDelete_(r.subject, d, '') || 0; } catch (e) { Logger.log('pcProjDirSweep: ' + e); } }); P.setProperty('PC_DIRSWEEP_1', String(Date.now())); } catch (e) { Logger.log('pcProjDirSweep: ' + e); }
   return n; }
+
+/* ===== A projekt-mappa teljessé tétele kiküldés előtt (Ervin, 2026-12-07 – „a link csak az 1. videót mutatja”) =====
+   A jóváhagyott videók pCloud-fájljai közül, amelyek nincsenek a projekt mappájában (pl. máshonnan bemásolt link), egy másolat
+   a projekt mappájába kerül: <projekt>/<videó neve>/. A meglévő linkek nem változnak. Nem pCloud-linkkel (YouTube, Drive) nincs teendő. */
+function pcloudProjCollect_(u, a) { return pcPerfRun_('collect', () => pcloudProjCollect0_(u, a)); }
+function pcloudProjCollect0_(u, a) {
+  pcLinkMgr_(u); const pid = str_(a && a.projectId, 64), p = readAll_('projects').find(x => x.id === pid); if (!p) throw new Error('A projekt nem található.');
+  if (!pcTok_()) return { copied: 0, missing: [] };
+  const dir = pcProjDir_(p), root = pcFolder_(dir), have = {};
+  const walk = (m) => (m.contents || []).forEach(c => { if (c.isfolder) walk(c); else have[Number(c.fileid)] = 1; });
+  try { walk(pcApi_('listfolder', { folderid: root, recursive: 1 }).metadata || {}); } catch (e) { }
+  let copied = 0; const missing = [];
+  parseVideos_(p.videos).filter(v => v.st === 'jovahagyva').forEach(v => {
+    const m = /[?&]code=([A-Za-z0-9]+)/.exec(String(v.link || ''));
+    if (!m || !/pcloud\.(link|com)/i.test(String(v.link))) { if (v.link) missing.push(v.name); return; }
+    try { const pub = pcApi_('showpublink', { code: m[1] }).metadata || {};
+      if (pub.isfolder) return;   // mappa-link: nem másolunk
+      const fid = Number(pub.fileid) || 0; if (!fid || have[fid]) return;
+      const to = pcFolder_(dir + '/' + pcSlug_(v.name));
+      const ex = (pcApi_('listfolder', { folderid: to }).metadata.contents || []).some(c => !c.isfolder && String(c.name) === String(pub.name) && Number(c.size) === Number(pub.size));
+      if (!ex) { pcApi_('copyfile', { fileid: fid, tofolderid: to }); copied++; }
+    } catch (e) { Logger.log('pcloudProjCollect: ' + v.name + ': ' + e); missing.push(v.name); } });
+  if (copied) try { logEvent_(u, 'pCloud', p.name, copied + ' videó bemásolva a projekt mappájába (kiküldés előtt)'); } catch (e) { }
+  return { copied: copied, missing: missing };
+}
