@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "5b16489ba5",
+"at": "2026-12-07T16:47:30+01:00",
+"msg": "NAV-sztornó: ha a NAV nem adja meg az eredeti számot, az ellentett összegű korábbi számla a pár; a lekérdezés visszajelzi a sztornó miatt törölt párosításokat"
+},
+{
 "id": "c7fc003e8f",
 "at": "2026-12-07T16:34:21+01:00",
 "msg": "Kifizetések: a Díjcsökkentések sor számai a többivel azonos méretűek"
@@ -120,11 +125,6 @@ const ITEMS = [
 "id": "a9c7a55f62",
 "at": "2026-12-07T14:17:38+01:00",
 "msg": "Videók kiküldése: {link} helyén a közös megtekintő oldal (mind a videó); ha egy projekt minden videója jóváhagyva, a korábbi verziók törlődnek (azonnal, betöltéskor és éjjel is)"
-},
-{
-"id": "91932db198",
-"at": "2026-12-07T14:15:31+01:00",
-"msg": "Videóablak: a videók lapozója elöl, sötét, hangsúlyos; a verziók visszafogottabbak"
 }
 ];
 const allowed = require('./_auth.js');
