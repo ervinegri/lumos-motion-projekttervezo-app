@@ -5210,3 +5210,6 @@ html body #mform .mhead h3.vv-h .vv-proj.vv-proj-btn{margin-left:4px!important}
   html body #modalRoot .mbox .mfoot .left{display:contents!important}
   html body #modalRoot .mbox:has(input:focus,textarea:focus,[contenteditable]:focus)>.mfoot{position:static!important}
 }
+
+/* videók kiküldése: aláírás előnézet (2026-12-07) */
+html body .dl-sig{margin-top:10px;padding:10px 12px;border:1px dashed #d5dae0;border-radius:10px;background:#fafbfc;font-size:13px}
