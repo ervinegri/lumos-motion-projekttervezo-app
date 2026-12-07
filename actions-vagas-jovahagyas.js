@@ -287,19 +287,24 @@ function deliverModal(pid){const p=projById(pid);if(!p)return;const V=(p.videos|
     <div class="field full"><label for="m-dlText">A levél</label><div class="vv-cm-new dl-ed"><textarea class="inp" id="m-dlText" name="text" rows="7" maxlength="6000" data-no-keep>${esc(dlText(p,V,CC,pre))}</textarea></div>
       <div class="dl-nolink" id="dl-nolink" hidden></div>
       <div class="dl-sig" id="dl-sig"></div></div>`,
-    {submitLabel:'📧 Kiküldés',noDraft:true,fresh:true,submit:async fd=>{try{const t=$('m-dlText');if(t&&t._rte&&t._rte.sync)t._rte.sync();}catch(_){}const to=[...fd.getAll('toPick'),String(fd.get('to')||'').trim()].filter(Boolean).join(', ');
+    {submitLabel:'📧 Kiküldés',noDraft:true,fresh:true,submit:async fd=>{try{const t=$('m-dlText');if(t&&t._rte&&t._rte.sync)t._rte.sync();}catch(_){}if(String(fd.get('text')||'').includes('{link}')){toast('Várd meg, amíg a pCloud-link elkészül.',true);return;}const to=[...fd.getAll('toPick'),String(fd.get('to')||'').trim()].filter(Boolean).join(', ');
       if(!to||!to.split(/\s*,\s*/).every(x=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x))){toast('Válassz címzettet, vagy adj meg érvényes e-mail címet.',true);return;}
       try{const r=await call('videoDeliver',{projectId:pid,to,text:String(fd.get('text')||'').trim()});vfApply(r);try{txtMarkSent([$('m-dlText')]);}catch(_){}closeModal();render(true);toast(r&&r.test?'TESZT: a levél csak neked ment ki':'📧 Elküldve: '+to);}catch(e){handleErr(e);}}});
-  /* a {link} helyére a projekt pCloud-mappájának megosztott linkje (benne mind a videó) – ha van jelszó, az is bekerül */
-  {const ta=$('m-dlText');let att=false;const attach=()=>{if(att||!ta||!document.body.contains(ta))return;att=true;if(typeof rteAttach==='function')try{rteAttach(ta,{});}catch(e){}};
-    if(ta)ta.style.visibility='hidden';const show=()=>{if(ta)ta.style.visibility='';attach();};setTimeout(show,4000);   /* a szerkesztő a link beírása után áll fel (különben a régi szöveget mutatná) */
-    let made=false;call('pcloudProjCollect',{projectId:pid}).catch(()=>null).then(c=>{if(c&&c.missing&&c.missing.length){const w=$('dl-nolink');if(w){w.hidden=false;w.innerHTML='⚠️ Ezek nem a pCloudon vannak, így a mappa-linkben nem lesznek benne: <b>'+c.missing.map(esc).join(', ')+'</b>.';}}return call('pcloudProjLink',{projectId:pid});}).then(r=>r&&r.link?r:call('pcloudProjLinkSet',{projectId:pid,dl:1}).then(x=>{made=true;return x;})).then(r=>{if(!ta||!document.body.contains(ta))return;const lk=r&&r.link;   /* nincs még megosztó link: most készül (jelszó és lejárat nélkül) */
-      if(lk&&made){const w=$('dl-nolink');if(w){w.hidden=false;w.innerHTML='☁️ A projekt pCloud-mappájához most készült megosztó link (jelszó és lejárat nélkül). Ha kell, a <button type="button" class="linkbtn" data-action="dl-mklink" data-pid="'+esc(pid)+'">pCloud-mappa beállításainál</button> módosíthatod.';}}
-      if(lk){const rep=lk+(r.hasPass&&r.pw?'\n'+(typeof clEn==='function'&&clEn(p)?'Password: ':'Jelszó: ')+r.pw:'');
-        if(!att)ta.value=ta.value.split('{link}').join(rep);
-        else{const ed=ta.parentElement&&ta.parentElement.querySelector('[contenteditable]');if(ed){const W=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT);let n;while((n=W.nextNode()))if(n.nodeValue.includes('{link}'))n.nodeValue=n.nodeValue.split('{link}').join(rep);ed.dispatchEvent(new Event('input',{bubbles:true}));}}}
-      else{const w=$('dl-nolink');if(w){w.hidden=false;w.innerHTML='☁️ Ennek a projektnek még nincs megosztott pCloud-linkje. <button type="button" class="linkbtn" data-action="dl-mklink" data-pid="'+esc(pid)+'">Link létrehozása</button> – addig a {link} helyén a jóváhagyó oldal gombja lesz.';}}
-      show();}).catch(show);}
+  /* a {link} helyére a projekt pCloud-mappájának megosztott linkje (benne mind a videó). A szerkesztő csak a link megérkezése után jelenik meg –
+     a {link} jelölő soha nem látszik (Ervin, 2026-12-07); hibánál jól látható üzenet és „Újra” gomb, a küldés addig nem indul. */
+  {const ta=$('m-dlText'),wrap=ta&&ta.closest('.dl-ed'),st=document.createElement('div');st.className='dl-load';if(wrap){wrap.hidden=true;wrap.before(st);}
+    const sub=document.querySelector('#mform .mfoot .btn.primary');if(sub)sub.disabled=true;
+    const ban=(h)=>{const w=$('dl-nolink');if(w){w.hidden=!h;w.innerHTML=h||'';}};
+    const run=()=>{st.className='dl-load';st.innerHTML='<span class="spin"></span> A pCloud-link előkészítése… <span class="muted">(a videók a projekt mappájába kerülnek – pár másodperc)</span>';let made=false,miss=[];
+      call('pcloudProjCollect',{projectId:pid}).catch(()=>null).then(c=>{miss=(c&&c.missing)||[];return call('pcloudProjLink',{projectId:pid});})
+        .then(r=>r&&r.link?r:call('pcloudProjLinkSet',{projectId:pid,dl:1}).then(x=>{made=true;return x;}))
+        .then(r=>{if(!ta||!document.body.contains(ta))return;const lk=r&&r.link;if(!lk)throw new Error('a pCloud nem adott linket');
+          ta.value=ta.value.split('{link}').join(lk+(r.hasPass&&r.pw?'\n'+(typeof clEn==='function'&&clEn(p)?'Password: ':'Jelszó: ')+r.pw:''));
+          st.remove();if(wrap)wrap.hidden=false;if(typeof rteAttach==='function')try{rteAttach(ta,{});}catch(e){}if(sub)sub.disabled=false;
+          const msgs=[];if(made)msgs.push('☁️ A projekt pCloud-mappájához most készült megosztó link (jelszó és lejárat nélkül) – a <button type="button" class="linkbtn" data-action="dl-mklink" data-pid="'+esc(pid)+'">pCloud-mappa beállításainál</button> módosíthatod.');
+          if(miss.length)msgs.push('⚠️ Ezek nem a pCloudon vannak, így a mappa-linkben nem lesznek benne: <b>'+miss.map(esc).join(', ')+'</b>.');ban(msgs.join('<br>'));})
+        .catch(e=>{if(!document.body.contains(st))return;st.className='dl-load bad';st.innerHTML='⚠️ A pCloud-linket most nem sikerült előkészíteni: '+esc(errText(e))+' <button type="button" class="btn outline small" data-dl-retry>Újra</button>';const b=st.querySelector('[data-dl-retry]');if(b)b.onclick=run;});};
+    run();}
   {const EN=typeof clEn==='function'&&clEn(p),box=$('dl-sig');(EN?call('mySignature',{lang:'en'}):(S._mySig!=null?Promise.resolve({html:S._mySig}):call('mySignature'))).then(r=>{const h=(r&&r.html)||'';if(!EN)S._mySig=h;if(box)box.innerHTML=h;}).catch(()=>{if(box)box.innerHTML='';});}}
 /* a kiküldő levél alapszövege: innen nézhető meg és tölthető le az összes videó */
 function dlText(p,V,CC,pre){const EN=typeof clEn==='function'&&clEn(p),c=CC.find(x=>pre.includes(String(x.email).toLowerCase()))||CC[0]||{},nm=String(c.name||p.contactName||'').replace(/\([^)]*\)/g,'').trim(),first=EN?nm.split(/\s+/)[0]:(typeof huFirst==='function'?huFirst(nm):nm.split(/\s+/).pop()),lk='{link}',many=V.length>1;

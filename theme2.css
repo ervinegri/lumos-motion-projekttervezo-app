@@ -5233,3 +5233,6 @@ html body #mform .vv-cm .vv-vers .vv-ver.on,html body #mform .vv-cm .vv-vers .vv
 
 html body .dl-nolink{margin-top:8px;padding:8px 10px;border-radius:8px;background:#fff7e0;border:1px solid #ecd9a0;font-size:13px}
 html body .dl-sig:empty{display:none}
+
+html body .dl-load{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px;border:1px dashed #cfd6dd;border-radius:10px;background:#f8fafc;font-size:14px;min-height:120px}
+html body .dl-load.bad{background:#fdecea;border-color:#f1b5ae;color:#8a1f12;min-height:0}
