@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "4a6fa75119",
+"at": "2026-12-07T14:13:26+01:00",
+"msg": "Videók kiküldése: a nyers szövegmező rejtve, az aláírás nem lóg ki"
+},
+{
 "id": "47e3078133",
 "at": "2026-12-07T14:10:29+01:00",
 "msg": "Videók kiküldése: előre megírt, formázható levél („innen megnézheted és letöltheted az összes videót”), alatta az aláírás"
@@ -127,14 +132,9 @@ const ITEMS = [
 "msg": "Szakember: a Beosztásaim fölül kikerült a „Mikor vagyok foglalt” sáv; lejárt leadási határidő élénkpiros jelzéssel"
 },
 {
-"id": "bb5bf3802b",
-"at": "2026-12-05T22:59:04+01:00",
-"msg": "Egyes videók az ügyfél saját tárhelyére: videónként kapcsolható (📦 a videóablakban), a kártyán jelzés, leadáskor csak jelezni kell"
-},
-{
-"id": "b302c2d3ad",
-"at": "2026-12-05T22:54:29+01:00",
-"msg": "Automatikus terepi beosztás: csak nyitott projektnél és mentetlen módosítás nélkül fut, és rögtön el is menti (nem jön „Mentetlen módosítások”)"
+"id": "d5e5d57848",
+"at": "2026-12-05T21:59:14Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
