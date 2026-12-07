@@ -351,6 +351,13 @@ var PC_PRUNE_ = [];
 function pcPruneQueue_(pid, vid) {
   if (typeof dbOn_ === 'function' && dbOn_()) { try { neonSql_([{ query: JOBS_DDL_ }, { query: 'INSERT INTO lpm_jobs (fn, args) VALUES ($1, $2::jsonb)', params: ['pcPruneOld_', JSON.stringify([pid, vid])] }]); return; } catch (e) { Logger.log('Régi verziók – sorba tétel: ' + e); } }
   pcPruneOld_(pid, vid); }
+/* jóváhagyott videó fájlja: verziószám nélküli, tiszta név (pl. margo_1_v5.mp4 → short_video_1.mp4) – Ervin, 2026-12-07. A link nem változik. */
+function pcCleanName_(fileid, vname) {
+  try { const st = pcApi_('stat', { fileid: Number(fileid) }).metadata || {}; const ext = (String(st.name || '').match(/\.([a-z0-9]+)$/i) || [, 'mp4'])[1].toLowerCase(), want = pcVidSlug_(vname) + '.' + ext;
+    if (String(st.name) === want) return false;
+    const sib = (pcApi_('listfolder', { folderid: Number(st.parentfolderid) }).metadata.contents || []).some(c => !c.isfolder && String(c.name) === want && Number(c.fileid) !== Number(fileid));
+    if (sib) return false;   // ilyen nevű másik fájl van ott: nem írjuk felül
+    pcApi_('renamefile', { fileid: Number(fileid), toname: want }); return true; } catch (e) { Logger.log('pcCleanName_: ' + e); return false; } }
 function pcPruneOld_(pid, vid) {
   if (!pcTok_()) return 0;
   const p = readAll_('projects').find(x => x.id === pid); if (!p) return 0;
@@ -361,6 +368,7 @@ function pcPruneOld_(pid, vid) {
   const fo = pcApi_('listfolder', { folderid: dir }).metadata || {};
   if (!pcVidSlugOk_(fo.name, v.name)) return 0;   // biztonság: csak a videó saját mappájában törlünk
   const del = (fo.contents || []).filter(c => !c.isfolder && Number(c.fileid) !== keepId);
+  pcCleanName_(keepId, v.name);
   del.forEach(c => { try { pcApi_('deletefile', { fileid: c.fileid }); } catch (e) { Logger.log('Régi verzió törlése: ' + e); } });
   if (del.length) try { logEvent_({ name: 'Automatikus', role: 'admin' }, 'pCloud', String(p.name || ''), String(v.name || '') + ': ' + del.length + ' korábbi verzió törölve (a pCloud kukájából visszaállítható) – megmaradt: ' + String(st.name || '')); } catch (e) { }
   return del.length; }
@@ -478,11 +486,11 @@ function pcloudProjCollect0_(u, a) {
     if (!m || !/pcloud\.(link|com)/i.test(String(v.link))) { if (v.link) missing.push(v.name); return; }
     try { const pub = pcApi_('showpublink', { code: m[1] }).metadata || {};
       if (pub.isfolder) return;   // mappa-link: nem másolunk
-      const fid = Number(pub.fileid) || 0; if (!fid || have[fid]) return;
+      const fid = Number(pub.fileid) || 0; if (!fid) return; if (have[fid]) { pcCleanName_(fid, v.name); return; }
       const to = pcVidDir_(p, v.name);
       /* az eredeti fájlt helyezzük át (a meglévő link ugyanúgy működik, nincs dupla példány); a korábban ide tett másolat törlődik (Ervin, 2026-12-07) */
       (pcApi_('listfolder', { folderid: to }).metadata.contents || []).filter(c => !c.isfolder && Number(c.fileid) !== fid && String(c.name) === String(pub.name) && Number(c.size) === Number(pub.size)).forEach(c => { try { pcApi_('deletefile', { fileid: c.fileid }); } catch (e) { } });
-      pcApi_('renamefile', { fileid: fid, tofolderid: to }); copied++;
+      pcApi_('renamefile', { fileid: fid, tofolderid: to }); pcCleanName_(fid, v.name); copied++;
     } catch (e) { Logger.log('pcloudProjCollect: ' + v.name + ': ' + e); missing.push(v.name); } });
   if (copied) try { logEvent_(u, 'pCloud', p.name, copied + ' videó áthelyezve a projekt mappájába (kiküldés előtt)'); } catch (e) { }
   return { copied: copied, missing: missing };
