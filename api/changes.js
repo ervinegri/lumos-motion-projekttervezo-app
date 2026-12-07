@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "09223f07dd",
+"at": "2026-12-07T14:21:29+01:00",
+"msg": "Projekt törlésekor a pCloud-mappája is törlődik (a pCloud kukájába); a korábban törölt projektek megmaradt mappái egyszer, éjjel pótlólag"
+},
+{
 "id": "a9c7a55f62",
 "at": "2026-12-07T14:17:38+01:00",
 "msg": "Videók kiküldése: {link} helyén a közös megtekintő oldal (mind a videó); ha egy projekt minden videója jóváhagyva, a korábbi verziók törlődnek (azonnal, betöltéskor és éjjel is)"
@@ -127,14 +132,9 @@ const ITEMS = [
 "msg": "„Az ügyfél módosítást kér” ablak: a formázó eszköztár rendesen jelenik meg (eddig szétesett, és a nyers mező is látszott)"
 },
 {
-"id": "25654c6726",
-"at": "2026-12-06T08:17:45+01:00",
-"msg": "Videótábla: az oszlopfejlécek ▶ és ☑ ikonjai kikerültek"
-},
-{
-"id": "233788acb8",
-"at": "2026-12-05T23:45:14+01:00",
-"msg": "Betöltéskor a gyorsítótárból nem a régi figyelmeztetések látszanak: „frissítés…”, amíg a friss adat meg nem jön"
+"id": "ba9b275cf0",
+"at": "2026-12-06T07:17:56Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
