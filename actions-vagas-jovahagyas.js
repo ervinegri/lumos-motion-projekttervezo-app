@@ -275,6 +275,7 @@ function extModal(pid,vids){const p=projById(pid);if(!p)return;const VS=vids.map
       try{txtMarkSent([$('m-extNote')]);}catch(_){}closeModal();render(true);toast('📦 Leadva – '+nm+(r&&r.done?' · a projekt kész':''));}catch(e){handleErr(e);}}});}
 /* Az összes jóváhagyott videó kiküldése az ügyfélnek egy levélben (Ervin, 2026-12-07) */
 ACT['deliver-all']=b=>deliverModal(b.dataset.pid);
+ACT['dl-mklink']=b=>{const pid=b.dataset.pid;closeModal();pcLinkModal(pid);};
 function deliverModal(pid){const p=projById(pid);if(!p)return;const V=(p.videos||[]).filter(v=>v.st==='jovahagyva'&&v.link);if(!V.length){toast('Nincs jóváhagyott, linkkel rendelkező videó.',true);return;}
   const CC=clientContacts(p);
   /* előre bepipálva: akinek a videókat korábban elküldtük (a hozzászólásokból), különben a projekt kapcsolattartója (Ervin, 2026-12-07) */
@@ -284,13 +285,19 @@ function deliverModal(pid){const p=projById(pid);if(!p)return;const V=(p.videos|
     <div class="field full"><label>Kinek küldjük? <span class="muted">(több is választható)</span></label><div class="cl-pick">${CC.map((c,i)=>`<label class="cl-opt"><input type="checkbox" name="toPick" value="${esc(c.email)}"${(pre.length?pre.includes(c.email.toLowerCase()):i===0)?' checked':''}> <span><b>${esc(c.name||c.email)}</b> <span class="muted">${esc(c.email)}${c.tag?' · '+esc(c.tag):''}</span></span></label>`).join('')}</div>
       <input class="inp" name="to" type="email" placeholder="Másik e-mail cím (nem kötelező)" style="margin-top:8px"></div>
     <div class="field full"><label for="m-dlText">A levél</label><div class="vv-cm-new dl-ed"><textarea class="inp" id="m-dlText" name="text" rows="7" maxlength="6000" data-no-keep>${esc(dlText(p,V,CC,pre))}</textarea></div>
-      <div class="dl-sig" id="dl-sig"><span class="muted">Aláírás betöltése…</span></div></div>
-    <p class="hint" style="margin:4px 0 0">A {link} helyén a levélben egy „Videók megtekintése” gomb lesz – az mind a ${V.length} videót mutatja; alá a videók saját, továbbküldhető linkjei is bekerülnek. A videók állapota nem változik.</p>`,
+      <div class="dl-nolink" id="dl-nolink" hidden></div>
+      <div class="dl-sig" id="dl-sig"></div></div>`,
     {submitLabel:'📧 Kiküldés',noDraft:true,fresh:true,submit:async fd=>{try{const t=$('m-dlText');if(t&&t._rte&&t._rte.sync)t._rte.sync();}catch(_){}const to=[...fd.getAll('toPick'),String(fd.get('to')||'').trim()].filter(Boolean).join(', ');
       if(!to||!to.split(/\s*,\s*/).every(x=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x))){toast('Válassz címzettet, vagy adj meg érvényes e-mail címet.',true);return;}
       try{const r=await call('videoDeliver',{projectId:pid,to,text:String(fd.get('text')||'').trim()});vfApply(r);try{txtMarkSent([$('m-dlText')]);}catch(_){}closeModal();render(true);toast(r&&r.test?'TESZT: a levél csak neked ment ki':'📧 Elküldve: '+to);}catch(e){handleErr(e);}}});
-  {const ta=$('m-dlText');if(ta&&typeof rteAttach==='function')try{rteAttach(ta,{});}catch(e){}}
-  {const EN=typeof clEn==='function'&&clEn(p),box=$('dl-sig');(EN?call('mySignature',{lang:'en'}):(S._mySig!=null?Promise.resolve({html:S._mySig}):call('mySignature'))).then(r=>{const h=(r&&r.html)||'';if(!EN)S._mySig=h;if(box)box.innerHTML=h?'<div class="muted" style="font-size:12px;margin:0 0 4px">Aláírás (automatikusan a levél végére kerül):</div>'+h:'';}).catch(()=>{if(box)box.innerHTML='';});}}
+  /* a {link} helyére a projekt pCloud-mappájának megosztott linkje (benne mind a videó) – ha van jelszó, az is bekerül */
+  {const ta=$('m-dlText');let att=false;const attach=()=>{if(att||!ta||!document.body.contains(ta))return;att=true;if(typeof rteAttach==='function')try{rteAttach(ta,{});}catch(e){}};
+    if(ta)ta.style.visibility='hidden';const show=()=>{if(ta)ta.style.visibility='';attach();};setTimeout(show,2500);   /* a szerkesztő a link beírása után áll fel (különben a régi szöveget mutatná) */
+    call('pcloudProjLink',{projectId:pid}).then(r=>{if(!ta||!document.body.contains(ta)||att)return;const lk=r&&r.link;
+      if(lk)ta.value=ta.value.split('{link}').join(lk+(r.hasPass&&r.pw?'\n'+(typeof clEn==='function'&&clEn(p)?'Password: ':'Jelszó: ')+r.pw:''));
+      else{const w=$('dl-nolink');if(w){w.hidden=false;w.innerHTML='☁️ Ennek a projektnek még nincs megosztott pCloud-linkje. <button type="button" class="linkbtn" data-action="dl-mklink" data-pid="'+esc(pid)+'">Link létrehozása</button> – addig a {link} helyén a jóváhagyó oldal gombja lesz.';}}
+      show();}).catch(show);}
+  {const EN=typeof clEn==='function'&&clEn(p),box=$('dl-sig');(EN?call('mySignature',{lang:'en'}):(S._mySig!=null?Promise.resolve({html:S._mySig}):call('mySignature'))).then(r=>{const h=(r&&r.html)||'';if(!EN)S._mySig=h;if(box)box.innerHTML=h;}).catch(()=>{if(box)box.innerHTML='';});}}
 /* a kiküldő levél alapszövege: innen nézhető meg és tölthető le az összes videó */
 function dlText(p,V,CC,pre){const EN=typeof clEn==='function'&&clEn(p),c=CC.find(x=>pre.includes(String(x.email).toLowerCase()))||CC[0]||{},nm=String(c.name||p.contactName||'').replace(/\([^)]*\)/g,'').trim(),first=EN?nm.split(/\s+/)[0]:(typeof huFirst==='function'?huFirst(nm):nm.split(/\s+/).pop()),lk='{link}',many=V.length>1;
   return EN?`Dear ${first||'Sir/Madam'},\n\n${many?'All the videos are':'The video is'} ready. You can watch and download ${many?'all of them':'it'} here:\n\n${lk}\n\nThank you for working with us!`

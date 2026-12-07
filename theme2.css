@@ -5230,3 +5230,6 @@ html body #mform .vv-cm .vv-cm-top1 .vv-nav.vv-nav-cm .vv-dots i.on{opacity:1}
 html body #mform .vv-cm .vv-vers{opacity:.72;transform:scale(.92);transform-origin:left center}
 html body #mform .vv-cm .vv-vers .vv-ver{font-size:12px!important;font-weight:500!important;padding:3px 8px!important}
 html body #mform .vv-cm .vv-vers .vv-ver.on,html body #mform .vv-cm .vv-vers .vv-ver[aria-pressed=true]{background:#e9edf1!important;color:#1f2933!important;font-weight:700!important}
+
+html body .dl-nolink{margin-top:8px;padding:8px 10px;border-radius:8px;background:#fff7e0;border:1px solid #ecd9a0;font-size:13px}
+html body .dl-sig:empty{display:none}
