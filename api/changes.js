@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "06dfe75c50",
+"at": "2026-12-07T16:32:38+01:00",
+"msg": "Kifizetések: a NAV-ra vár cellában a 🔄 a cellán belül"
+},
+{
 "id": "1a12072616",
 "at": "2026-12-07T16:31:17+01:00",
 "msg": "Kifizetések: „NAV-ra vár” homokóra nélkül (a 🔄 jel mellette), a súgóból kikerült a belső megjegyzés"
@@ -117,9 +122,9 @@ const ITEMS = [
 "msg": "Videók kiküldése: a nyers szövegmező rejtve, az aláírás nem lóg ki"
 },
 {
-"id": "47e3078133",
-"at": "2026-12-07T14:10:29+01:00",
-"msg": "Videók kiküldése: előre megírt, formázható levél („innen megnézheted és letöltheted az összes videót”), alatta az aláírás"
+"id": "595c056a75",
+"at": "2026-12-07T13:10:41Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
