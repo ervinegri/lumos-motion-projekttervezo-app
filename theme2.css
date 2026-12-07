@@ -5251,3 +5251,6 @@ html body .pay-sheet td.pay-st small,html body .pay-sheet td.pay-st .pst-no{disp
 html body .pay-sheet td.pay-st:has(.pst-card.part){background:#2f62a3!important;color:#fff!important}
 html body .pay-sheet td.pay-st:has(.pst-card.part) .pst-card{background:transparent!important;border-color:transparent!important;color:#fff!important;box-shadow:none!important}
 html body .pay-sheet td.pay-st:has(.pst-card.part) .pst-card *{color:#fff!important}
+/* Díjcsökkentések sor: a számok mérete azonos a többi sorral (2026-12-07) */
+html body .pay-sheet tr.pay-left td,html body .pay-sheet tr.pay-left td .bad-txt,html body .pay-sheet tr.pay-left td b{font-size:inherit!important}
+html body .pay-sheet tr.pay-left td.r{font-size:14px!important}
