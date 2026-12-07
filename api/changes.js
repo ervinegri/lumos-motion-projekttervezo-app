@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a9c7a55f62",
+"at": "2026-12-07T14:17:38+01:00",
+"msg": "Videók kiküldése: {link} helyén a közös megtekintő oldal (mind a videó); ha egy projekt minden videója jóváhagyva, a korábbi verziók törlődnek (azonnal, betöltéskor és éjjel is)"
+},
+{
 "id": "91932db198",
 "at": "2026-12-07T14:15:31+01:00",
 "msg": "Videóablak: a videók lapozója elöl, sötét, hangsúlyos; a verziók visszafogottabbak"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "233788acb8",
 "at": "2026-12-05T23:45:14+01:00",
 "msg": "Betöltéskor a gyorsítótárból nem a régi figyelmeztetések látszanak: „frissítés…”, amíg a friss adat meg nem jön"
-},
-{
-"id": "c8ac4de453",
-"at": "2026-12-05T23:14:11+01:00",
-"msg": "Szakember: a lejárt leadási határidő a Beosztásaim fölött, a Figyelmeztetések dobozban (mint a vezetőnél) – a címke színe a régi"
 }
 ];
 const allowed = require('./_auth.js');
