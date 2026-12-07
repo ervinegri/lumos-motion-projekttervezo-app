@@ -5246,3 +5246,8 @@ html body .pay-sheet td.pay-st .pst-line:has(>.pst-auto)>.nav-one:hover{opacity:
 html body .pay-sheet td.pay-st{white-space:nowrap!important;max-width:110px;overflow:hidden}
 html body .pay-sheet td.pay-st .pst-sent,html body .pay-sheet td.pay-st .pst-line{max-width:100%;overflow:hidden}
 html body .pay-sheet td.pay-st small,html body .pay-sheet td.pay-st .pst-no{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* részszámla: a teljes cella kék (mint a zöld „kész” cellák), nem csak egy címke (Ervin, 2026-12-07) */
+html body .pay-sheet td.pay-st:has(.pst-card.part){background:#2f62a3!important;color:#fff!important}
+html body .pay-sheet td.pay-st:has(.pst-card.part) .pst-card{background:transparent!important;border-color:transparent!important;color:#fff!important;box-shadow:none!important}
+html body .pay-sheet td.pay-st:has(.pst-card.part) .pst-card *{color:#fff!important}
