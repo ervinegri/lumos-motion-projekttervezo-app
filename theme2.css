@@ -5213,3 +5213,8 @@ html body #mform .mhead h3.vv-h .vv-proj.vv-proj-btn{margin-left:4px!important}
 
 /* videók kiküldése: aláírás előnézet (2026-12-07) */
 html body .dl-sig{margin-top:10px;padding:10px 12px;border:1px dashed #d5dae0;border-radius:10px;background:#fafbfc;font-size:13px}
+/* videók kiküldése: csak a formázott szerkesztő látszik (a nyers mező rejtve); az aláírás nem lóg ki */
+.rte-host>textarea#m-dlText,html body .dl-ed>textarea{display:none!important}
+html body .dl-sig{overflow:hidden;max-width:100%}
+html body .dl-sig table{max-width:100%!important;width:auto!important}
+html body .dl-sig img{max-width:100%;height:auto}
