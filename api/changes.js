@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ca6da5035a",
+"at": "2026-12-07T14:29:59+01:00",
+"msg": "Teljesítésigazolás: a videó linkje magától kitöltődik (átadási link / egyetlen jóváhagyott videó / a projekt pCloud-mappájának linkje)"
+},
+{
 "id": "680b1dff9c",
 "at": "2026-12-07T14:27:28+01:00",
 "msg": "Videók kiküldése: a {link} helyén a projekt pCloud-mappájának linkje (jelszóval, ha van); a magyarázó sor és az aláírás-felirat kikerült"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "Videóablak: az „Ügyfél tárhelyére” gomb helyett ⚙️ a fejlécben, benne a beállítás"
 },
 {
-"id": "56163a128b",
-"at": "2026-12-06T08:31:08+01:00",
-"msg": "Videó hozzászólás: @-os megjelölés – „@” után lista (vezetők, projektvezető; vezetőnél a stáb is), a megjelölt e-mailt kap"
-},
-{
-"id": "a49d2438f6",
-"at": "2026-12-06T07:22:50Z",
+"id": "67519f603b",
+"at": "2026-12-06T07:31:18Z",
 "msg": "Változásnapló frissítése"
 }
 ];
