@@ -382,7 +382,9 @@ function videoAuto_(u, a) {
   const fresh = parseVideos_((readAll_('projects').find(x => x.id === pid) || {}).videos), vs2 = ids.map(id => fresh.find(x => x.id === id)).filter(Boolean), lk = vs2[0].link;
   const m = vidAutoText_(p0, vs2, fin, fl.to, lk);
   let r; VC_FINAL_ = fin; VC_QUIET_ = !mgr;
-  try { r = videoClient_(sender, Object.assign({ projectId: pid, id: ids[0], to: fl.to, link: lk, text: m.text, subject: m.subject, note: '' }, ids.length > 1 ? { ids: ids } : {})); }
+  /* a vezető átírhatja a levelet (Ervin, 2026-12-08); a {link} helyére a megtekintő gomb kerül */
+  const tx = mgr && str_(a.text, 6000).trim() ? str_(a.text, 6000).trim().split('{link}').join(lk) : m.text, sj = mgr && str_(a.subject, 200).trim() ? str_(a.subject, 200).trim() : m.subject;
+  try { r = videoClient_(sender, Object.assign({ projectId: pid, id: ids[0], to: fl.to, link: lk, text: tx, subject: sj, note: '' }, ids.length > 1 ? { ids: ids } : {})); }
   finally { VC_FINAL_ = false; VC_QUIET_ = false; }
   /* belső értesítés, ha a vágó maga küldte ki (Ervin, 2026-12-06 – „nem kaptam értesítést, hogy a vágó javította”):
      a projekt felelőse és aki a javítást kérte / rögzítette (ha vezető) – a vágó és a levél nevében küldő nem duplán */
@@ -750,6 +752,8 @@ function clientPreview_(u, a) {
 }
 /* Az ügyfél megjelenő neve: csak a keresztneve (a kapcsolattartó nevéből, ha az e-mail egyezik; különben az e-mail cím elejéből) – e-mail cím nem látszik */
 function clientFirst_(p, em) { em = String(em || '').trim().toLowerCase(); const cn = String(p && p.contactName || '').trim();
+  const deac = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), lp0 = deac(em.split('@')[0].split(/[._-]/)[0]);
+  if (cn && lp0) { const hit = cn.replace(/\([^)]*\)/g, ' ').split(/\s+/).find(w => w.length > 1 && deac(w) === lp0); if (hit) return hit; }   // anna@… + „Zabezsinszkij Anna” / „Anna Zabezsinszkij” → Anna (2026-12-08)
   if (cn && (!em || String(p.contactEmail || '').trim().toLowerCase() === em)) return huFirst_(cn);
   const lp = em.split('@')[0].split(/[._-]/)[0]; return lp ? lp.charAt(0).toUpperCase() + lp.slice(1) : 'Ügyfél'; }
 let PAID_Q_ = false, PAID_N_ = 0;
@@ -1062,7 +1066,8 @@ function vidAutoPreview_(u, a) {
   const btn = '<span style="display:inline-block;background:#f6efe1;border:1px solid #e3d3b0;border-radius:10px;padding:8px 18px;font-weight:600;color:#1d2a38">' + (clientEn_(p) ? (vs.length > 1 ? 'Watch the videos' : 'Watch the video') : (vs.length > 1 ? 'Videók megtekintése' : vs[0].k === 'foto' ? 'Fotók megtekintése' : 'Videó megtekintése')) + ' ▶</span>';
   const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + String(m.text).split(/\n/).map(l => l.trim() === link ? btn : escapeHtml_(l)).join('<br>') + '</div>' + (sig ? '<br>' + sig.html : '');
   const tos = String(fl.to || '').split(/\s*,\s*/).filter(Boolean);
-  return { fin: fin, to: mgr ? tos.join(', ') : '', toTxt: mgr ? '' : (tos.length > 1 ? 'az ügyfél (' + tos.length + ' címzett)' : 'az ügyfél'), from: nick_(su.name, su.email) + (mgr ? ' <' + String(su.email || '') + '>' : ''), subject: m.subject, html: html, test: !clientMailLive_() };
+  const subjD = m.subject || (vs.length > 1 ? 'Elkészültek: ' + vs.length + ' db videó – ' + p.name : 'Elkészült: ' + vs[0].name + ' – ' + p.name);
+  return { text: mgr ? String(m.text).split(link).join('{link}') : '', subject: subjD, sig: sig ? sig.html : '', fin: fin, to: mgr ? tos.join(', ') : '', toTxt: mgr ? '' : (tos.length > 1 ? 'az ügyfél (' + tos.length + ' címzett)' : 'az ügyfél'), from: nick_(su.name, su.email) + (mgr ? ' <' + String(su.email || '') + '>' : ''), html: html, test: !clientMailLive_() };
 }
 function videoRemove_(u, a) {
   if (!(u.role === 'admin' || u.role === 'editor')) throw new Error('FORBIDDEN: Kártyát csak az ügyvezető vagy a termelési vezető törölhet.');
