@@ -5241,3 +5241,8 @@ html body .dl-load.bad{background:#fdecea;border-color:#f1b5ae;color:#8a1f12;min
 html body .pay-sheet td.pay-st .pst-line:has(>.pst-auto){display:inline-flex!important;align-items:center;justify-content:flex-end;gap:5px;width:100%}
 html body .pay-sheet td.pay-st .pst-line:has(>.pst-auto)>.nav-one{position:static!important;transform:none!important;opacity:.85!important;pointer-events:auto!important;margin:0!important;box-shadow:none!important;background:none!important;padding:0 2px!important;line-height:1}
 html body .pay-sheet td.pay-st .pst-line:has(>.pst-auto)>.nav-one:hover{opacity:1!important}
+
+/* Kifizetések státuszsorai: a cella nem nyílik szét (hosszú számlaszám / frissítés közben) – egy sor dátum, alatta egy sor számlaszám, levágva (2026-12-07) */
+html body .pay-sheet td.pay-st{white-space:nowrap!important;max-width:110px;overflow:hidden}
+html body .pay-sheet td.pay-st .pst-sent,html body .pay-sheet td.pay-st .pst-line{max-width:100%;overflow:hidden}
+html body .pay-sheet td.pay-st small,html body .pay-sheet td.pay-st .pst-no{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
