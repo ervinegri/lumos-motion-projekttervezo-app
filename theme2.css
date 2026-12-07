@@ -5254,3 +5254,8 @@ html body .pay-sheet td.pay-st:has(.pst-card.part) .pst-card *{color:#fff!import
 /* Díjcsökkentések sor: a számok mérete azonos a többi sorral (2026-12-07) */
 html body .pay-sheet tr.pay-left td,html body .pay-sheet tr.pay-left td .bad-txt,html body .pay-sheet tr.pay-left td b{font-size:inherit!important}
 html body .pay-sheet tr.pay-left td.r{font-size:14px!important}
+/* „NAV-ra vár” cella: elfér, olvasható (2026-12-07) */
+html body .pay-sheet td.pay-st:has(.pst-auto){padding-left:4px!important;padding-right:4px!important}
+html body .pay-sheet td.pay-st .pst-line:has(>.pst-auto){justify-content:center!important;gap:3px!important;overflow:visible!important}
+html body .pay-sheet td.pay-st .pst-line>.pst-auto{font-size:11.5px!important;white-space:nowrap;overflow:visible!important;color:#55616b!important}
+html body .pay-sheet td.pay-st .pst-line:has(>.pst-auto)>.nav-one{font-size:12px!important;flex:none}
