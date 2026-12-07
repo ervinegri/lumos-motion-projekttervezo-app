@@ -276,7 +276,10 @@ function extModal(pid,vids){const p=projById(pid);if(!p)return;const VS=vids.map
 /* Az összes jóváhagyott videó kiküldése az ügyfélnek egy levélben (Ervin, 2026-12-07) */
 ACT['deliver-all']=b=>deliverModal(b.dataset.pid);
 function deliverModal(pid){const p=projById(pid);if(!p)return;const V=(p.videos||[]).filter(v=>v.st==='jovahagyva'&&v.link);if(!V.length){toast('Nincs jóváhagyott, linkkel rendelkező videó.',true);return;}
-  const CC=clientContacts(p),pre=String(vfOf(p).to||'').toLowerCase().split(',').map(x=>x.trim()).filter(Boolean);
+  const CC=clientContacts(p);
+  /* előre bepipálva: akinek a videókat korábban elküldtük (a hozzászólásokból), különben a projekt kapcsolattartója (Ervin, 2026-12-07) */
+  let pre=[];V.forEach(v=>(v.cm||[]).forEach(c=>{const m=/^(?:Ügyfélnek elküldve|Végleges anyagok elküldve) \(([^)]*)\)/.exec(String(c.t||''));if(m)pre=m[1].toLowerCase().split(/\s*,\s*/).filter(Boolean);}));
+  pre=pre.filter(e=>CC.some(c=>String(c.email).toLowerCase()===e));if(!pre.length&&CC[0])pre=[String(CC[0].email).toLowerCase()];
   openModal('📧 Videók kiküldése az ügyfélnek',`<p class="hint" style="margin:0 0 12px"><b>${V.length} jóváhagyott ${V.length>1?'videó':'videó'}</b> egy levélben – ${esc(p.name||'')}<br>${V.map(v=>esc(v.k==='foto'?'Fotók':v.name)).join(' · ')}</p>
     <div class="field full"><label>Kinek küldjük? <span class="muted">(több is választható)</span></label><div class="cl-pick">${CC.map((c,i)=>`<label class="cl-opt"><input type="checkbox" name="toPick" value="${esc(c.email)}"${(pre.length?pre.includes(c.email.toLowerCase()):i===0)?' checked':''}> <span><b>${esc(c.name||c.email)}</b> <span class="muted">${esc(c.email)}${c.tag?' · '+esc(c.tag):''}</span></span></label>`).join('')}</div>
       <input class="inp" name="to" type="email" placeholder="Másik e-mail cím (nem kötelező)" style="margin-top:8px"></div>
