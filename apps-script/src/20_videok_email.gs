@@ -1029,10 +1029,22 @@ function videoDeliver_(u, a) {
   const L = parseVideos_(p.videos).filter(v => v.st === 'jovahagyva' && /^https?:\/\/\S+$/i.test(String(v.link || '').trim()));
   if (!L.length) throw new Error('Nincs jóváhagyott, linkkel rendelkező videó.');
   const m = vidAutoText_(p, L, true, str_(a.to, 600), L[0].link);
+  a = Object.assign({}, a, { text: String(a.text || '').split('{link}').join(L[0].link) });   // a szerkesztőben {link} áll: a levélben a közös megtekintő oldal gombja lesz (mind a videó)
   VC_FINAL_ = true; VC_DELIVER_ = true;
   try { return videoClient_(u, Object.assign({ projectId: pid, id: L[0].id, to: a.to, link: L[0].link, text: str_(a.text, 6000).trim() || m.text, subject: str_(a.subject, 200).trim() || m.subject, note: '' }, L.length > 1 ? { ids: L.map(v => v.id) } : {})); }
   finally { VC_FINAL_ = false; VC_DELIVER_ = false; }
 }
+/* Ha a projekt minden videója jóvá van hagyva, a korábbi verziók kikerülnek – csak a végleges marad (Ervin, 2026-12-07).
+   A hozzászólások megmaradnak; csak a verzióváltó (Belső 1…, v1 ügyfél…) korábbi elemei tűnnek el. */
+function vidPruneNeeded_(p) { const L = parseVideos_(p.videos); return L.length > 0 && L.every(v => v.st === 'jovahagyva') && L.some(v => (v.vers || []).length); }
+function vidPruneProj_(pid) {
+  const p0 = readAll_('projects').find(x => x.id === pid); if (!p0 || !vidPruneNeeded_(p0)) return false; let ok = false;
+  withLock_(() => { const sh = sheetFor_('projects'), row = findRow_(sh, pid); if (!row) return; const p = readRow_('projects', sh, row); if (!vidPruneNeeded_(p)) return;
+    const L = parseVideos_(p.videos); L.forEach(v => { v.vers = []; }); p.videos = JSON.stringify(L); putRow_('projects', sh, p, row); dataBump_(); dbFlush_(); ok = true; });
+  if (ok) try { logEvent_({ name: 'Rendszer', role: 'admin' }, 'Korábbi videóverziók törölve (minden videó jóváhagyva)', p0.name, ''); } catch (e) { }
+  return ok;
+}
+function vidPruneAll_() { let n = 0; readAll_('projects').filter(vidPruneNeeded_).forEach(p => { if (vidPruneProj_(p.id)) n++; }); return n; }
 function videoRemove_(u, a) {
   if (!(u.role === 'admin' || u.role === 'editor')) throw new Error('FORBIDDEN: Kártyát csak az ügyvezető vagy a termelési vezető törölhet.');
   a = a || {}; const pid = str_(a.projectId, 64), vid = str_(a.id, 40); let p, nm = '';

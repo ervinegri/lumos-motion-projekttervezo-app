@@ -563,7 +563,7 @@ function rpcInner_(token, name, arg) {
     case 'rawMailGet': canEdit(); return rawMailGet_(u,arg);
     case 'rawMark': canEdit(); return rawMark_(u, arg);
     case 'crewDeliver': return crewDeliver_(u, arg);
-    case 'videoSet': return videoSet_(u, arg);
+    case 'videoSet': { const r = videoSet_(u, arg); try { if (arg && vidPruneProj_(str_(arg.projectId, 64))) { const pz = readAll_('projects').find(x => x.id === str_(arg.projectId, 64)); if (pz && r && r.project) r.project = projectView_(fullProject_(pz), u); } } catch (e) { Logger.log('vidPrune: ' + e); } return r; }
     case 'videoRemove': return videoRemove_(u, arg);
     case 'videoVerDelete': return videoVerDelete_(u, arg);   // próbából bent maradt korábbi verzió törlése
     case 'videoReview': return videoReview_(u, arg);
