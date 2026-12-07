@@ -402,9 +402,12 @@ function pcloudProjLinkSet0_(u, a) {
   let cur = pcLinkGet_(pid);
   if (a.remove) { if (cur && cur.linkid) { try { pcApi_('deletepublink', { linkid: cur.linkid }); } catch (e) { } } pcLinkPut_(pid, null); logEvent_(u, 'pCloud-megosztás', p.name, 'megszüntetve'); return pcloudProjLink_(u, { projectId: pid }); }
   const pass = String(a.password || ''); if (pass && pass.length < 6) throw new Error('A jelszó legalább 6 karakter legyen.');
-  const exp = /^\d{4}-\d{2}-\d{2}$/.test(String(a.expire || '')) ? String(a.expire) : '', maxdl = Math.max(0, Math.min(100000, Number(a.maxdl) || 0));
-  if (exp && exp < today_()) throw new Error('A lejárat napja nem lehet a múltban.');
-  const expTs = exp ? exp + ' 23:59:59' : '';
+  /* lejárat: nap + óra:perc (Ervin, 2026-12-07); csak nap esetén a nap vége. A pCloudnak Unix-időbélyegként adjuk át (budapesti idő szerint). */
+  const em = /^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}):(\d{2}))?$/.exec(String(a.expire || '').trim()), maxdl = Math.max(0, Math.min(100000, Number(a.maxdl) || 0));
+  const exp = em ? em[1] + (em[2] ? ' ' + em[2] + ':' + em[3] : '') : '';
+  const expD = em ? Utilities.parseDate(em[1] + ' ' + (em[2] ? em[2] + ':' + em[3] + ':00' : '23:59:59'), SHEET_TZ, 'yyyy-MM-dd HH:mm:ss') : null;
+  if (expD && expD.getTime() < Date.now()) throw new Error('A lejárat nem lehet a múltban.');
+  const expTs = expD ? Math.floor(expD.getTime() / 1000) : '';
   if (cur && cur.linkid && a.clearPass) { try { pcApi_('deletepublink', { linkid: cur.linkid }); } catch (e) { } cur = null; }   // jelszó eltávolítása: csak új linkkel lehet (a pCloud nem tudja levenni)
   if (!cur || !cur.linkid) {
     const fid = pcFolder_(pcProjDir_(p)), prm = { folderid: fid }; if (pass) prm.linkpassword = pass; if (expTs) prm.expire = expTs; if (maxdl) prm.maxdownloads = maxdl;
