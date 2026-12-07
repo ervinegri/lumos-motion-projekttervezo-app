@@ -5218,3 +5218,15 @@ html body .dl-sig{margin-top:10px;padding:10px 12px;border:1px dashed #d5dae0;bo
 html body .dl-sig{overflow:hidden;max-width:100%}
 html body .dl-sig table{max-width:100%!important;width:auto!important}
 html body .dl-sig img{max-width:100%;height:auto}
+
+/* videóablak: a videók lapozása elöl, hangsúlyosan; a verziók visszafogottan (Ervin, 2026-12-07) */
+html body #mform .vv-cm .vv-cm-top1:has(.vv-nav){display:flex!important;flex-wrap:wrap;align-items:center;gap:10px!important}
+html body #mform .vv-cm .vv-cm-top1 .vv-nav.vv-nav-cm{order:-1!important;margin:0!important;background:#1f2933!important;border-color:#1f2933!important;color:#fff!important;padding:3px 6px!important;border-radius:999px!important}
+html body #mform .vv-cm .vv-cm-top1 .vv-nav.vv-nav-cm .vv-nb{color:#fff!important;font-size:18px!important;width:30px;height:30px}
+html body #mform .vv-cm .vv-cm-top1 .vv-nav.vv-nav-cm .vv-nc>b{color:#fff!important;font-size:15px!important}
+html body #mform .vv-cm .vv-cm-top1 .vv-nav.vv-nav-cm .vv-nc>b small{color:#c9d1d9!important}
+html body #mform .vv-cm .vv-cm-top1 .vv-nav.vv-nav-cm .vv-dots i{background:#fff!important;opacity:.45}
+html body #mform .vv-cm .vv-cm-top1 .vv-nav.vv-nav-cm .vv-dots i.on{opacity:1}
+html body #mform .vv-cm .vv-vers{opacity:.72;transform:scale(.92);transform-origin:left center}
+html body #mform .vv-cm .vv-vers .vv-ver{font-size:12px!important;font-weight:500!important;padding:3px 8px!important}
+html body #mform .vv-cm .vv-vers .vv-ver.on,html body #mform .vv-cm .vv-vers .vv-ver[aria-pressed=true]{background:#e9edf1!important;color:#1f2933!important;font-weight:700!important}
