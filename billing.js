@@ -268,11 +268,15 @@ function viewBilling(){
 }
 /* ===== Teljesítésigazolások: kiküldve → jóváhagyva → számla a TIG alapján (közös számla az összes tételre) ===== */
 const TIG_ST={kiallitva:['Elküldésre vár','p-warn'],kikuldve:['Jóváhagyásra vár','p-warn'],jovahagyva:['Jóváhagyva','p-info'],szamlazva:['Számlázva','p-ok']};
+/* TIG-számla teljesítési dátuma = a benne lévő munkák utolsó (rendezvény)napja, nem a hónap vége (Ervin, 2026-12-08: Kulcsár Akadémia, dec. 1–3. → dec. 31. lett).
+   Csak a TIG hónapjába eső napok számítanak (hónap nélkül: bármely nap, üres eredmény = nincs dátum); ha egyik projektnek sincs dátuma, a hónap utolsó napja a tartalék. */
+function tigFulfill(t,ps,rows){const mo=String(t.month||''),ids=new Set(ps);(rows||[]).forEach(r=>{if(r&&r.pid)ids.add(r.pid);});
+  let best='';ids.forEach(id=>{const r=pr(projById(id));if(!r)return;const d=!mo||r.end.slice(0,7)===mo?r.end:r.start.slice(0,7)===mo?r.start:'';if(d>best)best=d;});
+  if(best||!mo)return best;const [y,m]=mo.split('-').map(Number);return y&&m?new Date(Date.UTC(y,m,0)).toISOString().slice(0,10):todayISO();}
 function tigInvoice(id){const t=tigList().find(x=>x.id===id);if(!t)return;let rows=[];try{rows=JSON.parse(t.rows||'[]');}catch(e){}
   let ps=tigPids(t).filter(projById);if(!ps.length)ps=tigProjects(t.client,t.month).map(p=>p.id);
   if(!ps.length){toast('A TIG-hez nem tartozik projekt az appban – a számlát a projektnél vagy a számlázz.hu-ban állítsd ki, majd rendeld hozzá.',true);return;}
-  const [y,m]=t.month.split('-').map(Number),last=new Date(Date.UTC(y,m,0)).toISOString().slice(0,10);
-  szInvoiceModal('project',ps[0],{type:'szamla',tigId:t.id,projectIds:ps.slice(1),fulfill:last,
+  szInvoiceModal('project',ps[0],{type:'szamla',tigId:t.id,projectIds:ps.slice(1),fulfill:tigFulfill(t,ps,rows),
     items:rows.map(r=>({name:(String(r.task||'').replace(/\s+/g,' ').trim()+(r.period?' – '+r.period:'')).slice(0,300),qty:1,price:num(r.amount),pid:r.pid||''}))});}
 async function tigAct(b,action){if(b)b.disabled=true;try{const d=await call('tigSave',{id:b.dataset.id,action});finApply(d);toast(action==='approve'?'TIG jóváhagyva – kiállíthatod a számlát.':action==='send'?'TIG elküldve – jóváhagyásra vár.':action==='unsend'?'TIG: elküldés visszavonva.':action==='delete'?'TIG törölve a listából.':'Jóváhagyás visszavonva.');}catch(e){handleErr(e);if(b)b.disabled=false;}}
 /* TIG küldése e-mailben: címzett a megrendelő képviselője (és a kapcsolattartó), szöveg szerkeszthető, a PDF csatolva */

@@ -950,7 +950,8 @@ ACT['sz-storno']=b=>{const x=((S.fin&&S.fin.invoices)||[]).find(i=>i.id===b.data
     {submitLabel:'Sztornózás',submit:async fd=>{const mode=fd.get('stm');const btn=document.querySelector('#mform button[type=submit]');if(btn){btn.disabled=true;btn.textContent='Sztornózás…';}
       try{const d=await call('szStorno',{id:x.id,email:fd.get('stMail')?String(fd.get('stTo')||''):''});closeModal();finApply(d);toast(`Sztornózva: ${x.no} → sztornó számla: ${d.stornoNo}`);
         if(mode==='new'&&x.projectId){let items=[];try{items=JSON.parse(x.items||'[]');}catch(e){}const ids=invPids(x);
-          szInvoiceModal('project',x.projectId,{type:x.kind==='vegszamla'?'vegszamla':x.kind==='eloleg'?'eloleg':'szamla',projectIds:ids.filter(id=>id!==x.projectId),tigId:x.tigId||'',items:items.map(it=>({name:it.name,qty:it.qty,unit:it.unit,price:it.price,vat:it.vat}))});}
+          const ful=tigFulfill({month:''},[x.projectId].concat(ids),[]);   /* újrakiállításnál is az összes érintett projekt utolsó napja a teljesítés */
+          szInvoiceModal('project',x.projectId,{type:x.kind==='vegszamla'?'vegszamla':x.kind==='eloleg'?'eloleg':'szamla',projectIds:ids.filter(id=>id!==x.projectId),tigId:x.tigId||'',...(ful?{fulfill:ful}:{}),items:items.map(it=>({name:it.name,qty:it.qty,unit:it.unit,price:it.price,vat:it.vat}))});}
         else if(mode==='new')toast('Az új számlát a bevételi sornál állítsd ki.',true);}
       catch(e){handleErr(e);if(btn){btn.disabled=false;btn.textContent='Sztornózás';}}}});};
 
