@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e794a145c3",
+"at": "2026-12-08T07:38:07Z",
+"msg": "Számlázás: a közös kártya címe magyarosabb (N projekt közös teendői)"
+},
+{
 "id": "bb392a0a39",
 "at": "2026-12-08T07:36:35Z",
 "msg": "Számlázás: csukott Közös kártyánál a teljesen közös projektsorok rejtve, lenyitva látszanak"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "9794a1ce3b",
 "at": "2026-12-07T15:28:22+01:00",
 "msg": "pCloud-mappa: a „Korlátlan letöltés” a Letöltés alatt, csak ha a letöltés engedélyezett; magyarázat, hogy a megnézést nem korlátozza"
-},
-{
-"id": "5e0df854a5",
-"at": "2026-12-07T14:24:15Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
