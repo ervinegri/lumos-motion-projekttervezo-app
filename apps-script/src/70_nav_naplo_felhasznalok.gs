@@ -234,7 +234,7 @@ function saveClient_(u, a) {
       const ex = readAll_('clients').find(x => String(x.name || '').trim().toLowerCase() === c.name.toLowerCase());
       if (ex) { c.id = ex.id; row = findRow_(sh, ex.id); }
     }
-    if (row) { old = readRow_('clients', sh, row); c.createdAt = old.createdAt; if (a.tigMail === undefined) c.tigMail = old.tigMail || ''; if (a.billEmail === undefined) c.billEmail = old.billEmail || ''; if (a.finName === undefined) c.finName = old.finName || ''; if (a.finPhone === undefined) c.finPhone = old.finPhone || ''; if (a.finTitle === undefined) c.finTitle = old.finTitle || ''; if (a.country === undefined) { c.country = old.country || ''; if (c.country) c.tax = String(a.tax == null ? old.tax || '' : a.tax).toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 20); } } else c.createdAt = now_();
+    if (row) { old = readRow_('clients', sh, row); c.createdAt = old.createdAt; if (a.tigMail === undefined) c.tigMail = old.tigMail || ''; c.vidMail = a.vidMail === undefined ? old.vidMail || '' : str_(a.vidMail, 6000); c.remindMail = old.remindMail || '';   /* a videó- és az emlékeztető-sablon külön mentődik: az ügyféladatok mentése nem törölheti */ if (a.billEmail === undefined) c.billEmail = old.billEmail || ''; if (a.finName === undefined) c.finName = old.finName || ''; if (a.finPhone === undefined) c.finPhone = old.finPhone || ''; if (a.finTitle === undefined) c.finTitle = old.finTitle || ''; if (a.country === undefined) { c.country = old.country || ''; if (c.country) c.tax = String(a.tax == null ? old.tax || '' : a.tax).toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 20); } } else c.createdAt = now_();
     c.updatedAt = now_();
     putRow_('clients', sh, c, row);
     let renamed = 0;

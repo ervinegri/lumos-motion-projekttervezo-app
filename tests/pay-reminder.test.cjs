@@ -38,3 +38,10 @@ assert.match(fn,/__keepFrom: 1/);assert.match(fn,/remindAt = at/);assert.doesNot
 assert.match(gs,/case 'szRemindSend': adminOnly\(\);/);
 assert.match(R('api/fast.js'),/szRemindSend/);assert.match(R('core.js'),/FAST_DENY=.*szRemindSend/);
 console.log('pay-reminder: OK');
+
+/* ügyfélenkénti sablon (Ervin, 2026-12-08): a mentett sablon és címzett érvényes, és az ügyféladatok mentése nem törli */
+S.clients[0].remindMail=JSON.stringify({to:'konyveles@lurdy.hu',cc:'',subject:'Emlékeztető – {szamlaszam}',text:'Szia {nev}! {szamlaszam}'});
+const m2=h.remMailCtx(inv);assert.equal(m2.to,'konyveles@lurdy.hu');assert.equal(m2.cc,'');assert.equal(h.remTpl(m2.tpl.text,m2.v),'Szia Péter! E-LUMOS-2026-15');
+assert.doesNotMatch(src.slice(src.indexOf("function remMailModal("),src.indexOf("ACT['sz-remind']")),/saveDef/);
+assert.match(gs,/c\.remindMail = old\.remindMail/);assert.match(gs,/\['remindMail', 'Fizetési emlékeztető e-mail sablon \(JSON\)'\]\] \}/);
+console.log('pay-reminder (ügyfélsablon): OK');

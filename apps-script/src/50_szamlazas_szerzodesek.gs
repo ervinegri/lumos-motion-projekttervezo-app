@@ -613,8 +613,19 @@ function szRemindSend_(u, a) {
     log.push({ at: at, to: to.concat(cc).join(', ').slice(0, 300), by: String((u && u.name) || '').slice(0, 80) });
     r.remindAt = at; r.remindLog = JSON.stringify(log.slice(-20)); putRow_('finInvoice', sh, r, row); dataBump_(); dbFlush_();
   });
+  let saved = null;
+  if (a.saveCl && typeof a.saveCl === 'object') {   // sablon mentése ehhez az ügyfélhez (címzettek, másolat, tárgy, szöveg – helyőrzőkkel)
+    try { withLock_(() => {
+      const csh = sheetFor_('clients'), cid = str_(a.saveCl.clientId, 64), cn = str_(a.saveCl.client, 160).trim().toLowerCase();
+      const c = readAll_('clients').find(x => (cid && x.id === cid) || (cn && String(x.name || '').trim().toLowerCase() === cn)); if (!c) return;
+      const crow = findRow_(csh, c.id); if (!crow) return;
+      const cr = readRow_('clients', csh, crow);
+      cr.remindMail = JSON.stringify({ to: str_(a.saveCl.to, 300), cc: str_(a.saveCl.cc, 300), subject: str_(a.saveCl.subject, 200), text: str_(a.saveCl.text, 5000) });
+      cr.updatedAt = now_(); putRow_('clients', csh, cr, crow); dataBump_(); dbFlush_(); saved = cr;
+    }); } catch (e) { Logger.log('Emlékeztető-sablon mentése: ' + e); }
+  }
   logEvent_(u, 'Fizetési emlékeztető', r0.buyer || '', r0.no + ' → ' + to.join(', '));
-  return finPart_(['invoices']);
+  return Object.assign(finPart_(['invoices']), saved ? { client: saved } : {});
 }
 /** A számlázz.hu IPN-értesítése (a beállításokban megadott URL: …/exec?ipn=<titkos kulcs>).
     Az értesítésben kapott összeget a számlázz.hu-tól lekérdezve ellenőrizzük; mindig 200-zal válaszolunk. */
