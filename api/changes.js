@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "6b3e9981b6",
+"at": "2026-12-08T09:39:20Z",
+"msg": "Ajánlat kiküldve szakaszban legalább 30% esély (kézi, húzás, árajánlat-küldés, meglévő lehetőségek)"
+},
+{
 "id": "44279bdd93",
 "at": "2026-12-08T09:36:39Z",
 "msg": "Árajánlat: rövidebb érvényességi sor, kompaktabb elrendezés"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Kifizetések: a Díjcsökkentések sor számai a többivel azonos méretűek"
 },
 {
-"id": "6cb235662e",
-"at": "2026-12-07T16:34:04+01:00",
-"msg": "Kifizetések: a részszámla cellája teljes egészében kék"
-},
-{
-"id": "c7605ea634",
-"at": "2026-12-07T15:33:30Z",
+"id": "cfa4d49e99",
+"at": "2026-12-07T15:34:15Z",
 "msg": "Változásnapló frissítése"
 }
 ];
