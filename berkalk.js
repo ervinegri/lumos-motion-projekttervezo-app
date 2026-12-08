@@ -1,7 +1,7 @@
 /* Bérkalkulátor (Pénzügyek → Bérkalkulátor, csak az ügyvezetőnek)
-   A projekt nettó összegéből kiszámolja a 30 / 35 / 40 %-os és egy saját arányú alkalmazotti bért,
+   A projekt nettó összegéből kiszámolja a csúszkával / beírással megadott százalékú alkalmazotti bért,
    valamint a bér levonása után megmaradó részt. Az utolsó értékek a böngészőben megmaradnak. */
-const BK_KEY='lpm-berkalk-v1',BK_PKEY='lpm-berkalk-presets',BK_RATES=[30,35,40],BK_PRESETS_DEF=[120000,150000,180000,200000,300000,400000],BK_PMAX=8;
+const BK_KEY='lpm-berkalk-v1',BK_PKEY='lpm-berkalk-presets',BK_PRESETS_DEF=[120000,150000,180000,200000,300000,400000],BK_PMAX=8;
 /* A gyorsgombok az ügyvezető pénzügyi beállításaiban vannak (minden eszközén ugyanazok); a böngészőben is megmarad egy másolat, hogy azonnal látszódjanak */
 function bkPresets(){const sv=S.fin&&S.fin.settings&&Array.isArray(S.fin.settings.bkPresets)?S.fin.settings.bkPresets:null;
   if(sv){try{localStorage.setItem(BK_PKEY,JSON.stringify(sv));}catch(e){}return sv;}
@@ -15,9 +15,6 @@ const bkShort=n=>n>=1e6&&n%1e4===0?String(n/1e6).replace('.',',')+' M':n%1000===
 function bkState(){let s=null;try{s=JSON.parse(localStorage.getItem(BK_KEY)||'null');}catch(e){}
   return {a:s&&+s.a>0?+s.a:1000000,c:s&&+s.c>0?Math.min(100,+s.c):45};}
 function bkSave(a,c){try{localStorage.setItem(BK_KEY,JSON.stringify({a,c}));}catch(e){}}
-function bkRow(r,a){const w=a*r/100;return `<div class="bk-res" data-bk-row="${r}"><div class="bk-t"><span class="bk-p">${r}%</span><b class="bk-v">${huf(w)}</b></div>
-  <div class="bk-tr"><div class="bk-fl" style="width:${r}%"></div></div>
-  <div class="bk-k"><span>Bér</span><span>Egyéb: <span class="bk-o">${huf(a-w)}</span></span></div></div>`;}
 function viewBerkalk(){
   if(!isAdmin())return `<div class="panel">${empty('Ehhez nincs jogosultságod.')}</div>`;
   if(typeof finOn==='function'&&finOn()&&!S.fin&&!S._bkFinLoad){S._bkFinLoad=true;setTimeout(()=>{Promise.resolve(finLoad()).then(()=>{if(S.tab==='berkalk')render(true);}).catch(()=>{});},0);}   /* a gyorsgombok a pénzügyi beállításokból jönnek */
@@ -31,24 +28,22 @@ function viewBerkalk(){
       <div class="bk-chips">${pr.map(p=>`<button class="bk-chip" type="button" data-bk-preset="${p}">${bkShort(p)}</button>`).join('')}<button class="bk-chip bk-chip-ed" type="button" data-bk-edit="1" title="Gyorsgombok módosítása" aria-label="Gyorsgombok módosítása">✏️</button></div>
     </div>
     <h3 class="bk-h">Alkalmazotti bér (nettó)</h3>
-    <div id="bk-out">${BK_RATES.map(r=>bkRow(r,a)).join('')}</div>
     <div class="bk-res bk-custom">
       <div class="bk-t"><span class="bk-p"><input id="bk-cp" data-bk="pct" inputmode="decimal" autocomplete="off" maxlength="5" value="${esc(String(c).replace('.',','))}" aria-label="Saját százalék"> %</span><b class="bk-v" id="bk-cv">${huf(cw)}</b></div>
       <input class="bk-rng" id="bk-cr" type="range" data-bk="crng" min="0" max="100" step="1" value="${c}" aria-label="Saját százalék csúszkával">
-      <div class="bk-k"><span>Saját arány</span><span id="bk-ck">Egyéb: ${huf(a-cw)}</span></div>
+      <div class="bk-k"><span></span><span id="bk-ck">Egyéb: ${huf(a-cw)}</span></div>
     </div>
     <button class="btn primary w bk-copy" type="button" data-bk-copy="1">Eredmény másolása</button>
     <p class="bk-note">A bér a projekt összegének megadott százaléka; az „Egyéb” a projekt összegéből a bér levonása után megmaradó rész.</p>
   </div>`;}
 function bkUpdate(){const ai=document.getElementById('bk-amt'),ci=document.getElementById('bk-cp');if(!ai||!ci)return;
-  const a=bkNum(ai.value),c=bkPct(ci.value),cw=a*c/100,out=document.getElementById('bk-out');
-  if(out)out.innerHTML=BK_RATES.map(r=>bkRow(r,a)).join('');
+  const a=bkNum(ai.value),c=bkPct(ci.value),cw=a*c/100;
   const cv=document.getElementById('bk-cv'),ck=document.getElementById('bk-ck'),rg=document.getElementById('bk-rng'),cr=document.getElementById('bk-cr');
   if(cv)cv.textContent=huf(cw);if(ck)ck.textContent='Egyéb: '+huf(a-cw);
   if(rg&&document.activeElement!==rg)rg.value=String(Math.min(a,+rg.max));if(cr&&document.activeElement!==cr)cr.value=String(c);
   bkSave(a,c);}
 function bkText(){const ai=document.getElementById('bk-amt'),ci=document.getElementById('bk-cp');const a=bkNum(ai&&ai.value),c=bkPct(ci&&ci.value);
-  return [`Projekt (nettó): ${huf(a)}`].concat(BK_RATES.map(r=>`${r}%: ${huf(a*r/100)}`)).concat([`${String(c).replace('.',',')}%: ${huf(a*c/100)}`]).join('\n');}
+  return [`Projekt (nettó): ${huf(a)}`].concat([`${String(c).replace('.',',')}%: ${huf(a*c/100)}`]).join('\n');}
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.bk)return;
   if(t.dataset.bk==='amt'){   /* ezres tagolás gépelés közben, a kurzor a helyén marad */
     const pos=t.value.length-(t.selectionStart==null?t.value.length:t.selectionStart);
