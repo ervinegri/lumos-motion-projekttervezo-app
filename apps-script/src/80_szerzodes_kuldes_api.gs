@@ -363,7 +363,11 @@ function saveUser_(arg, actor) {
         throw new Error('Legalább egy aktív ügyvezetőnek maradnia kell.');
       const roleChanged = u.role !== role, emailChanged = String(u.email || '').toLowerCase() !== email;
       u.name = name; u.role = role; u.crewId = crewId; u.disabled = willDisable; u.email = email;
-      if (comp) Object.assign(u, comp); else { delete u.salary; delete u.commLow; delete u.commHigh; delete u.commLimit; }
+      if (comp) {   // a fix fizetés változása hónaptól érvényes: a korábbi hónapok összege nem íródik át (alapból az aktuális hónaptól)
+        const from = /^\d{4}-(0[1-9]|1[0-2])$/.test(String(a.salaryFrom || '')) ? String(a.salaryFrom) : Utilities.formatDate(new Date(), SHEET_TZ, 'yyyy-MM');
+        const sal = comp.salary; delete comp.salary; Object.assign(u, comp);
+        if (!roleChanged && (a.salaryFrom || sal !== (Number(u.salary) || 0))) salHistSet_(u, from, sal); else if (roleChanged || u.salary == null) { u.salary = sal; delete u.salHist; }
+      } else { delete u.salary; delete u.commLow; delete u.commHigh; delete u.commLimit; delete u.salHist; }
       if (willDisable || roleChanged || emailChanged) revokeSessionsOf_(u.id);
     }
     saveUsers_(users);

@@ -519,7 +519,19 @@ function salesComp_(a) {
   if (String(a.salary == null ? '' : a.salary).trim() === '') throw new Error('Értékesítőnél add meg a fix havi fizetést (ha nincs, írj 0-t).');
   return { salary: Math.min(sal, FEE_MAX), commLow: lo, commHigh: hi, commLimit: Math.max(1, Math.min(lim, VALUE_MAX)) };
 }
-function salesCompOf_(u) { return { salary: Number(u.salary) || 0, commLow: Number(u.commLow) || 0, commHigh: u.commHigh == null ? Number(u.commLow) || 0 : Number(u.commHigh) || 0, commLimit: Number(u.commLimit) || 1000000 }; }
+function salesCompOf_(u) { return { salary: Number(u.salary) || 0, commLow: Number(u.commLow) || 0, commHigh: u.commHigh == null ? Number(u.commLow) || 0 : Number(u.commHigh) || 0, commLimit: Number(u.commLimit) || 1000000, salHist: salHistOf_(u) }; }
+/* A fix fizetés hónaptól érvényes változásai (Ervin, 2026-12-08): [{ from: 'ÉÉÉÉ-HH' (üres = kezdettől), salary }], időrendben.
+   Egy hónapra a legutolsó, addig már érvényes bejegyzés számít, így a fizetés megszüntetése / változása a múlt hónapokat nem írja át. */
+function salHistOf_(u) {
+  const h = (Array.isArray(u && u.salHist) ? u.salHist : []).filter(x => x && (x.from === '' || /^\d{4}-\d{2}$/.test(String(x.from)))).map(x => ({ from: String(x.from), salary: Math.max(0, Math.round(Number(x.salary) || 0)) }));
+  return h.length ? h.sort((a, b) => a.from.localeCompare(b.from)) : [{ from: '', salary: Number(u && u.salary) || 0 }];
+}
+/** A fix fizetés új összege a megadott hónaptól: az onnantól kezdődő korábbi bejegyzések helyére lép, a korábbi hónapok változatlanok. */
+function salHistSet_(u, from, salary) {
+  const h = salHistOf_(u).filter(x => x.from < from); h.push({ from: from, salary: salary });
+  const out = h.filter((x, i) => !i || x.salary !== h[i - 1].salary);   // az egymás után ismétlődő összeg felesleges
+  u.salHist = out; u.salary = out[out.length - 1].salary;
+}
 /** Az értékesítők díjazása a Kifizetésekhez: ügyvezetőnek mindenkié, értékesítőnek a sajátja (más szerepkör nem kapja meg). */
 function salesPeople_(u) {
   const list = loadUsers_().filter(x => x.role === 'sales' && x.crewId && !x.disabled && (u.role === 'admin' || x.id === u.id));

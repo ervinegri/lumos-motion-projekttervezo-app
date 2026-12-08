@@ -418,9 +418,13 @@ const dealCrewId=d=>{const o=String(d.ownerId||'');if(o.indexOf('crew:')===0)ret
   if((S.salesPeople||[]).some(x=>x.userId===o))return '';const nk=x=>fold(String(x||'')).replace(/\s+/g,' ').trim(),c=d.ownerName?(S.crew||[]).filter(x=>nk(x.name)===nk(d.ownerName)):[];return c.length===1?c[0].id:'';};   /* fiókhoz nem kötött munkatárs: név szerint */
 const crewSalesComm=()=>(S.deals||[]).filter(d=>d.stage==='nyert'&&dealCrewId(d)).map(d=>{const p=projById(d.projectId);if(!p||p.status==='lemondva'||!pr(p))return null;const e=salesCommEst(p,d);return e&&e.amt?{p,cid:dealCrewId(d),amt:e.amt}:null;}).filter(Boolean);
 function salesPayOf(month,cid){const sp=(S.salesPeople||[]).find(x=>x.crewId===cid&&String(x.userId||'').indexOf('crew:')!==0);if(!sp)return null;
-  const salary=month>=PAY_START&&(!sp.since||month>=sp.since)?num(sp.salary):0;
+  const salary=month>=PAY_START&&(!sp.since||month>=sp.since)?salAt(sp,month):0;
   const m=(sp.comm||{})[month]||{base:0,amount:0,items:[]},items=m.items||[],comm=num(m.amount);   // havi, sávos jutalék a kifizetett nettó bevételből (szerver számolja)
   return salary||comm?{salary,comm,base:num(m.base),items,sp,total:salary+comm}:null;}
+/* A fix fizetés egy adott hónapban: a hónaptól érvényes változások közül a legutolsó, addig már érvényes (a múlt hónapok nem íródnak át) */
+function salAt(sp,month){const h=(sp&&sp.salHist||[]).filter(x=>String(x.from||'')<=month);return h.length?num(h[h.length-1].salary):num(sp&&sp.salary);}
+const salHistTxt=sp=>{const h=(sp&&sp.salHist||[]).filter(x=>x.from);if(!h.length)return '';const ym=m=>F_YM.format(toDate(m+'-01'));
+  return (sp.salHist||[]).map((x,i,a)=>x.from?`${ym(x.from)}-tól ${num(x.salary)?ftFmt(num(x.salary)):'nincs'}`:`${a[1]?ym(a[1].from)+' előtt':''} ${num(x.salary)?ftFmt(num(x.salary)):'nincs'}`.trim()).join(' · ');};
 const commTierTxt=s=>`${num(s.commLow)}% ${ftFmt(num(s.commLimit))}-ig, felette ${num(s.commHigh)}%`;
 /* Mikorra számít a szakember díja: mindig a projekt (első) napjára – a vágó díja sem válik le külön vágási határidőre */
 /* Kifizetés hónapja: forgatásos projektnél a forgatás (első) napja; csak vágásos projektnél (Videóvágás) az a nap, amikor az első videó átment a belső
