@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "60ec88d903",
+"at": "2026-12-08T08:13:24Z",
+"msg": "Extrák és kedvezmények: saját kártya a Szerződés és a Termelés között, a sorokkal együtt"
+},
+{
 "id": "4eab233f11",
 "at": "2026-12-08T08:12:46Z",
 "msg": "Értékesítő fix fizetése hónaptól érvényes (megszüntetés nem írja át a múltat)"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Kifizetések: a „számla kiállítása” nem jelölhető kézzel – a NAV-ból magától pipálódik"
 },
 {
-"id": "d3389f281c",
-"at": "2026-12-07T16:22:00+01:00",
-"msg": "Videó-hozzászólás: gépelés közben nem frissül újra a hozzászólás-oszlop (eddig elvitte a fókuszt és leütéseket); dupla kattintásra az időkód nem esik szét"
-},
-{
-"id": "47e20b294f",
-"at": "2026-12-07T14:55:40Z",
+"id": "61783ed7cb",
+"at": "2026-12-07T15:22:16Z",
 "msg": "Változásnapló frissítése"
 }
 ];
