@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "7bc78a4839",
+"at": "2026-12-08T17:03:33Z",
+"msg": "Fizetési emlékeztető: a címzett mindig az ügyfél mostani adataiból jön, a sablon csak tárgyat és szöveget őriz"
+},
+{
 "id": "08e63e24b1",
 "at": "2026-12-08T16:41:38Z",
 "msg": "Videóablak fejléc: telefonon a cím teljes szélességben, szóhatáron tördel; a jelvények alá kerülnek"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "95376b0690",
 "at": "2026-12-08T06:36:44Z",
 "msg": "Kiküldés (átírható levél): a formázás (félkövér, lista…) a levélben is megjelenik; ha az ablakban új link kerül a mezőbe, a szövegben is kicserélődik (nem a régi link megy ki)"
-},
-{
-"id": "f573351aec",
-"at": "2026-12-07T23:41:17Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
