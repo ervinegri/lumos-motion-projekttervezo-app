@@ -53,6 +53,16 @@ async function test() {
   run('S.q.opts[0].discOn=true; S.q.opts[0].disc="10"');
   assert.match(run('qPageHtml()'), /Amount payable in HUF<\/td><td class="r">HUF 482,791/);
   assert.equal(run('qQuoteTotals(S.q).total'), 482791);
+  // tételenkénti kedvezmény: a tételnél áthúzott eredeti ár, az összesítésben százalék nélküli „Discount” sor
+  run('S.q.opts[0].discMode="items"; S.q.opts[0].items[0].dp="10"');
+  assert.match(run('qPageHtml()'), /<small class="qp-was"><s>EUR 1,451\.00<\/s> −10%<\/small><b>EUR 1,305\.90<\/b>/);
+  assert.match(run('qPageHtml()'), /<td colspan="3">Discount<\/td><td class="r">−EUR 145\.10/);
+  assert.equal(run('qQuoteTotals(S.q).total'), 482791);
+  run('S.q.opts[0].items[0].dp="35"');
+  assert.equal(run('qQuoteTotals(S.q).eurCents'), 116080);   // legfeljebb 20%
+  run('S.q.opts[0].items[0].dp=""');
+  assert.doesNotMatch(run('qPageHtml()'), /qp-was|qp-disc/);
+  run('delete S.q.opts[0].discMode; delete S.q.opts[0].items[0].dp');
   run('S.q.opts[0].discOn=false; S.q.opts[0].noTot=true');
   assert.match(run('qPageHtml()'), /EUR 725\.50<small class="qp-desc">HUF 268,217/);
   assert.doesNotMatch(run('qPageHtml()'), /qp-huf-payable/);

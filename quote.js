@@ -84,7 +84,7 @@ function qAuto(d,ev,nm,val,lang){const T=nm!=null?nm:d.title,V=Math.max(1,parseI
   body:`Guten Tag ${String(d.contactName||'').trim().split(/\s+/)[0]||''},\n\nvielen Dank für Ihre Anfrage! Im Anhang finden Sie unser Angebot${ev&&T?' für die Veranstaltung „'+T+'“':''}. Das Angebot ist ${V} Tage gültig. Bei Fragen helfe ich Ihnen gerne weiter.`.replace('Guten Tag ,','Guten Tag,')};if((lang||(S.q&&S.q.lang))==='en')return {subject:ev&&T?'Quotation – '+T:'Quotation – Lumos Motion',
   body:`Dear ${String(d.contactName||'').trim().split(/\s+/)[0]||'Sir or Madam'},\n\nThank you for your enquiry! Please find attached our quotation${ev&&T?' for the “'+T+'” event':''}. The quotation is valid for ${V} days. If you have any questions, I am happy to help.`};return {subject:ev&&T?'Árajánlat – '+T:'Árajánlat – Lumos Motion',
   body:`Kedves ${qFirst(d.contactName)||'Ügyfelünk'}!\n\nKöszönöm az érdeklődést! Csatolva küldöm az árajánlatunkat${ev&&T?' '+huArt(T)+' „'+T+'” rendezvényhez':''}. Az ajánlat ${V} napig érvényes. Ha bármi kérdés felmerül, szívesen segítek.`};}
-function qRead(fd,changedPrice){const q=S.q;if(!q.rc)q.rc={name:'',person:'',addr:'',email:''};['name','person','addr','email'].forEach(k=>{if(fd.has('qrc_'+k))q.rc[k]=String(fd.get('qrc_'+k)||'').trim();});if(fd.has('q_ev'))q.ev=fd.get('q_ev')==='1';if(fd.has('q_evname'))q.evName=String(fd.get('q_evname')||'').trim();if($('q-discOn'))qO().discOn=fd.has('q_discOn');if($('q-totOn'))qO().noTot=!fd.has('q_totOn');if(fd.has('q_cc'))q.cc=fd.getAll('q_cc').map(x=>String(x||'').trim()).filter(Boolean).join(', ');['to','subject','valid','note','body'].forEach(k=>{if(fd.has('q_'+k))q[k]=String(fd.get('q_'+k)||'').trim();});['disc','discLbl'].forEach(k=>{if(fd.has('q_'+k))qO()[k]=String(fd.get('q_'+k)||'').trim();});
+function qRead(fd,changedPrice){const q=S.q;if(!q.rc)q.rc={name:'',person:'',addr:'',email:''};['name','person','addr','email'].forEach(k=>{if(fd.has('qrc_'+k))q.rc[k]=String(fd.get('qrc_'+k)||'').trim();});if(fd.has('q_ev'))q.ev=fd.get('q_ev')==='1';if(fd.has('q_evname'))q.evName=String(fd.get('q_evname')||'').trim();if($('q-discOn'))qO().discOn=fd.has('q_discOn');if(fd.has('q_dmode')){if(fd.get('q_dmode')==='items')qO().discMode='items';else delete qO().discMode;}if($('q-totOn'))qO().noTot=!fd.has('q_totOn');if(fd.has('q_cc'))q.cc=fd.getAll('q_cc').map(x=>String(x||'').trim()).filter(Boolean).join(', ');['to','subject','valid','note','body'].forEach(k=>{if(fd.has('q_'+k))q[k]=String(fd.get('q_'+k)||'').trim();});['disc','discLbl'].forEach(k=>{if(fd.has('q_'+k))qO()[k]=String(fd.get('q_'+k)||'').trim();});
   (q.opts||[]).forEach(o=>{if(o.discLbl==='Mennyiségi '+'kedvezmény')o.discLbl='Csomagkedvezmény';});   // a régi alapfelirat helyett
   if(fd.has('q_otitle'))q.opts[q.oi].title=String(fd.get('q_otitle')||'').trim();
   if(fd.has('qi_name_0')){
@@ -93,6 +93,7 @@ function qRead(fd,changedPrice){const q=S.q;if(!q.rc)q.rc={name:'',person:'',add
       const prev=old[i]||{},it={...prev,
         name:String(fd.get('qi_name_'+i)||'').trim(),qty:String(fd.get('qi_qty_'+i)||'').trim(),
         desc:String(fd.get('qi_desc_'+i)||'').trim()};
+      if(fd.has('qi_dp_'+i)){const v=String(fd.get('qi_dp_'+i)||'').trim();if(v)it.dp=v;else delete it.dp;}
       const eurField='qi_eurprice_'+i;
       if(fd.has(eurField)){
         const value=String(fd.get(eurField)||'').trim();
@@ -114,12 +115,15 @@ function qAmounts(q){
   };
   const row=it=>{const price=unit(it);if(price===null)return null;const n=qNum(it.qty||1)*price;return eur?round(n):n;};
   const vat=n=>round(n*Q_VAT/100);
+  /* tételenkénti kedvezmény: a tétel nettójából vonjuk le (kerekítve), az opció kedvezménye ezek összege */
+  const rowDisc=(o,it)=>{const n=row(it),p=qItemDiscPct(o,it);if(n===null||!p)return {n,p:0,d:0,net:n};const d=round(n*p/100);return {n,p,d,net:n-d};};
   const option=o=>{
-    const full=o.items.reduce((sum,it)=>sum+(row(it)??0),0),pct=qDiscPct(o);
-    const discount=round(full*pct/100),total=full-discount;
-    return {full,pct,discount,total};
+    const full=o.items.reduce((sum,it)=>sum+(row(it)??0),0);
+    if(qDiscByItem(o)){const discount=o.items.reduce((sum,it)=>sum+rowDisc(o,it).d,0);return {full,pct:0,discount,total:full-discount,on:discount>0,byItem:true};}
+    const pct=qDiscPct(o),discount=round(full*pct/100),total=full-discount;
+    return {full,pct,discount,total,on:pct>0,byItem:false};
   };
-  return {eur,rate,unit,row,vat,option};
+  return {eur,rate,unit,row,vat,option,rowDisc};
 }
 function qEurPriceInput(it,a){
   const price=a.unit(it);
@@ -166,7 +170,15 @@ ACT['q-rate-retry']=()=>{
   qMnbRequests.delete(q);status.innerHTML=qMnbHtml(q);qLoadMnb(q);
 };
 const Q_DISC_MAX=20;
-const qDiscPct=o=>o.discOn?Math.min(Q_DISC_MAX,Math.max(0,qNum(o.disc))):0;
+const qClampDisc=v=>Math.min(Q_DISC_MAX,Math.max(0,qNum(v)));
+const qDiscByItem=o=>!!(o&&o.discOn&&o.discMode==='items');
+const qDiscPct=o=>o.discOn&&!qDiscByItem(o)?qClampDisc(o.disc):0;
+const qItemDiscPct=(o,it)=>qDiscByItem(o)?qClampDisc(it.dp):0;
+/* a kedvezmény alapfelirata: egész opcióra „Csomagkedvezmény”, tételenként „Kedvezmény” (átírható) */
+const qDiscDef=o=>qDiscByItem(o)?'Kedvezmény':'Csomagkedvezmény';
+const qDiscLbl=o=>o.discLbl||qDiscDef(o);
+/* a tétel nettó összege a szerkesztőben: kedvezménynél az eredeti áthúzva, alatta a kedvezményes */
+function qSumCell(a,o,it,currency){const r=a.rowDisc(o,it);return r.d?`<small class="q-was"><s>${qEditorMoney(r.n,currency)}</s> −${String(r.p).replace('.',',')}%</small>${qEditorMoney(r.net,currency)}`:qEditorMoney(r.n,currency);}
 function qQuoteTotals(q){
   if(q.opts.length>1)return {total:0,eurCents:0};
   const amounts=qAmounts(q),total=amounts.option(q.opts[0]).total;
@@ -208,7 +220,8 @@ window.addEventListener('message',e=>{if(e.origin!=='https://kalkulator.lumosmot
   const q=S.q,real=it=>it.src!=='init'&&(String(it.name||'').trim()||qNum(it.price)||it.eurPrice);let k=q.opts.findIndex(o=>o.src===pg);
   if(k<0){k=q.opts.findIndex(o=>!o.src&&!o.items.some(real));if(k<0){q.opts.push({title:'',items:[]});k=q.opts.length-1;}else if(q.opts.length>1||q.opts.some(o=>o.src))setTimeout(()=>toast('Új opció: '+(Q_SRC[pg]||pg)),300);}
   else if(q.opts.length>1)setTimeout(()=>toast((Q_SRC[pg]||pg)+' – frissítve'),300);
-  const o=q.opts[k],all=o.items.filter(it=>it.src!==pg&&real(it)).concat(items);o.items=all;o.src=pg;{const at=pg==='rendezvenyvideok'?(items.some(it=>/fot[oó]/i.test(it.name))?'Kreatív videózás és fotózás':'Kreatív videózás'):(Q_SRC[pg]||'');if(!o.title||o.title===Q_SRC[pg]||o.title==='Kreatív videózás')o.title=at;}qSetOpt(k);if(rooms>1)S.q.note=(S.q.note?S.q.note+'\n':'')+'A tételek termenként értendők ('+rooms+' terem).';qEdit();});
+  const o=q.opts[k];{const dp={};o.items.forEach(it=>{if(it.src===pg&&it.dp)dp[it.name]=it.dp;});items.forEach(it=>{if(dp[it.name])it.dp=dp[it.name];});}   /* a frissített tételek tételenkénti kedvezménye megmarad */
+  const all=o.items.filter(it=>it.src!==pg&&real(it)).concat(items);o.items=all;o.src=pg;{const at=pg==='rendezvenyvideok'?(items.some(it=>/fot[oó]/i.test(it.name))?'Kreatív videózás és fotózás':'Kreatív videózás'):(Q_SRC[pg]||'');if(!o.title||o.title===Q_SRC[pg]||o.title==='Kreatív videózás')o.title=at;}qSetOpt(k);if(rooms>1)S.q.note=(S.q.note?S.q.note+'\n':'')+'A tételek termenként értendők ('+rooms+' terem).';qEdit();});
 /* újrarajzoláskor (tétel hozzáadása / törlése / áthelyezése) az ablak ne ugorjon a tetejére */
 function qScrollKeep(){const els=[...document.querySelectorAll('#mform .mbody,#mform,#modalRoot .modal')];return els.map(e=>[e.className+'|'+(e.id||''),e.scrollTop]);}
 function qScrollBack(S0){if(!S0)return;const els=[...document.querySelectorAll('#mform .mbody,#mform,#modalRoot .modal')];S0.forEach(([k,t])=>{const e=els.find(x=>(x.className+'|'+(x.id||''))===k);if(e)e.scrollTop=t;});}
@@ -218,7 +231,7 @@ function qDnd(){const box=document.querySelector('#mform .q-rows')||document.que
     h.addEventListener('dragend',()=>{box.querySelectorAll('.q-row').forEach(x=>x.classList.remove('q-dragging','q-over-top','q-over-bot'));from=-1;});});
   box.querySelectorAll('.q-row[data-qi]').forEach(r=>{r.addEventListener('dragover',e=>{if(from<0)return;e.preventDefault();const rc=r.getBoundingClientRect(),top=e.clientY<rc.top+rc.height/2;box.querySelectorAll('.q-row').forEach(x=>x.classList.remove('q-over-top','q-over-bot'));r.classList.add(top?'q-over-top':'q-over-bot');});
     r.addEventListener('drop',e=>{if(from<0)return;e.preventDefault();const rc=r.getBoundingClientRect(),top=e.clientY<rc.top+rc.height/2;let to=+r.dataset.qi+(top?0:1);const f=$('mform');if(f)qRead(new FormData(f));const it=S.q.items.splice(from,1)[0];if(to>from)to--;S.q.items.splice(to,0,it);from=-1;qEdit(true);});});}
-function qEdit(keep){if(S.q){qMnbApply(S.q);qMnbPrefetch();}const SK=keep?qScrollKeep():null;const q=S.q,d=(S.deals||[]).find(x=>x.id===q.dealId)||{},currency=qCurrency(q),eur=currency!=='HUF',amounts=qAmounts(q),intl=qQuoteIntl(q,d),showGross=!intl,huHide=!q.lcOpen&&qLang(q)==='hu'&&!eur&&qHuClient(q,d);
+function qEdit(keep){if(S.q){qMnbApply(S.q);qMnbPrefetch();}const SK=keep?qScrollKeep():null;const q=S.q,d=(S.deals||[]).find(x=>x.id===q.dealId)||{},currency=qCurrency(q),eur=currency!=='HUF',amounts=qAmounts(q),intl=qQuoteIntl(q,d),showGross=!intl,huHide=!q.lcOpen&&qLang(q)==='hu'&&!eur&&qHuClient(q,d),byItem=qDiscByItem(qO());
   openModal('📄 Árajánlat – '+(d.title||''),`<div class="fields">
     ${huHide?'':`<div class="field"><label>Az ajánlat nyelve</label><div class="q-seg" role="radiogroup" aria-label="Az ajánlat nyelve">${[['hu','🇭🇺 Magyar'],['en','🇬🇧 Angol'],['de','🇩🇪 Német']].map(([v,l])=>`<label class="${qLang(q)===v?'on':''}"><input type="radio" name="q_lang" value="${v}"${qLang(q)===v?' checked':''}> ${l}</label>`).join('')}</div></div>
     <div class="field"><label>Deviza</label><div class="q-seg" role="radiogroup" aria-label="Az ajánlat devizája">${[['HUF','Forint','Ft'],['EUR','Euró','€'],['USD','Dollár','$'],['GBP','Font','£']].map(([v,l,sy])=>`<label class="${currency===v?'on':''}" title="${v}"><input type="radio" name="q_cur" value="${v}"${currency===v?' checked':''}> <span class="q-sym">${sy}</span> ${l}</label>`).join('')}</div></div>`}
@@ -232,10 +245,10 @@ function qEdit(keep){if(S.q){qMnbApply(S.q);qMnbPrefetch();}const SK=keep?qScrol
     <div class="field full"><div class="q-opts"><span class="q-opts-l">Opciók:</span>${q.opts.length>1?`<button type="button" class="q-nav" data-action="q-opt" data-i="${q.oi-1}"${q.oi?'':' disabled'} aria-label="Előző opció" title="Előző opció">‹</button>`:''}${q.opts.map((o,i)=>`<button type="button" class="chip${i===q.oi?' on':''}" data-action="q-opt" data-i="${i}">${o.title?esc(o.title):(i+1)+'. opció'}<small data-q-opt-total="${i}">${qEditorMoney(amounts.option(o).total,currency)}</small></button>`).join('')}${q.opts.length>1?`<button type="button" class="q-nav" data-action="q-opt" data-i="${q.oi+1}"${q.oi<q.opts.length-1?'':' disabled'} aria-label="Következő opció" title="Következő opció">›</button>`:''}<button type="button" class="chip q-opt-add" data-action="q-opt-add" title="Az aktív opció másolata – pl. más darabszámmal">⧉ Opció másolása</button><span class="q-cat"><button type="button" class="chip q-opt-add" data-action="q-cat-menu" aria-haspopup="true">＋ Új kategória ▾</button><span class="q-cat-menu" hidden>${Object.keys(Q_SRC).map(k=>`<button type="button" data-action="q-cat-add" data-p="${k}"${q.opts.some(o=>o.src===k)?' disabled title="Már van ilyen opció"':''}>${esc(Q_SRC[k])} <small>– kalkulátorból</small></button>`).join('')}<button type="button" data-action="q-cat-add" data-p="">Üres opció <small>– kézi tételek</small></button></span></span>${q.opts.length>1?`<button type="button" class="linkbtn q-opt-del" data-action="q-opt-del">Opció törlése</button>`:''}</div>
       ${q.opts.length>1?`<div class="q-otitle"><label for="q-otitle">Az opció neve <small class="muted">(kötelező · a PDF-ben is látszik)</small></label><input class="inp" id="q-otitle" name="q_otitle" required value="${esc(q.opts[q.oi].title)}" maxlength="80"></div>`:''}
       <label for="q-nolbl">Tételek (nettó)${q.opts.length>1?' – '+(q.opts[q.oi].title?esc(q.opts[q.oi].title):(q.oi+1)+'. opció'):''} <span aria-hidden="true">🧮</span> <button type="button" class="linkbtn" data-action="q-calc">Árkalkulátorból</button></label><div class="q-items q-pdfl${showGross?'':' q-netonly'}"><div class="q-row q-hd"><span>#</span><span>Megnevezés</span><span>Menny.</span><span class="q-unit-h">Egységár (nettó) · ${currency}</span><span class="q-net-h">Nettó</span>${showGross?`<span class="q-bh">Bruttó <span class="nw">(${Q_VAT}%&nbsp;ÁFA)</span></span>`:''}<span></span></div>
-      ${q.items.map((it,i)=>`<div class="q-row" data-qi="${i}"><span class="q-no" draggable="true" title="Fogd meg és húzd a sorrend módosításához" aria-label="${i+1}. tétel – húzással áthelyezhető"><i class="q-grip" aria-hidden="true">⠿</i><b>${i+1}.</b></span><span class="q-namew"><input class="inp" name="qi_name_${i}" value="${esc(it.name)}"><input class="inp q-desc" name="qi_desc_${i}" value="${esc(it.desc||'')}" placeholder="Leírás (nem kötelező) – pl. 1 db, 90–120 másodperces videó" maxlength="160"></span><input class="inp" name="qi_qty_${i}" value="${esc(it.qty)}" inputmode="decimal"><input class="inp q-price" name="qi_${eur?'eurprice':'price'}_${i}" value="${esc(eur?qEurPriceInput(it,amounts):(it.price?qFt(it.price):''))}" inputmode="${eur?'decimal':'numeric'}" aria-label="${i+1}. tétel nettó egységára (${currency})"><span class="q-sum">${qEditorMoney(amounts.row(it),currency)}</span>${showGross?`<span class="q-sumb">${qEditorMoney(qGrossWithVat(amounts.row(it),amounts),currency)}</span>`:''}${q.items.length>1?`<button type="button" class="mini" data-action="q-del" data-i="${i}" aria-label="Tétel törlése" title="Tétel törlése">✕</button>`:'<span></span>'}</div>`).join('')}
+      ${q.items.map((it,i)=>`<div class="q-row" data-qi="${i}"><span class="q-no" draggable="true" title="Fogd meg és húzd a sorrend módosításához" aria-label="${i+1}. tétel – húzással áthelyezhető"><i class="q-grip" aria-hidden="true">⠿</i><b>${i+1}.</b></span><span class="q-namew"><input class="inp" name="qi_name_${i}" value="${esc(it.name)}"><input class="inp q-desc" name="qi_desc_${i}" value="${esc(it.desc||'')}" placeholder="Leírás (nem kötelező) – pl. 1 db, 90–120 másodperces videó" maxlength="160"></span><input class="inp" name="qi_qty_${i}" value="${esc(it.qty)}" inputmode="decimal">${byItem?'<span class="q-pricew">':''}<input class="inp q-price" name="qi_${eur?'eurprice':'price'}_${i}" value="${esc(eur?qEurPriceInput(it,amounts):(it.price?qFt(it.price):''))}" inputmode="${eur?'decimal':'numeric'}" aria-label="${i+1}. tétel nettó egységára (${currency})">${byItem?`<span class="q-idisc"><input class="inp" name="qi_dp_${i}" value="${esc(it.dp||'')}" inputmode="decimal" maxlength="5" aria-label="${i+1}. tétel kedvezménye százalékban (legfeljebb ${Q_DISC_MAX}%)" title="Kedvezmény erre a tételre (legfeljebb ${Q_DISC_MAX}%)"><em>% kedv.</em></span></span>`:''}<span class="q-sum">${qSumCell(amounts,qO(),it,currency)}</span>${showGross?`<span class="q-sumb">${qEditorMoney(qGrossWithVat(amounts.rowDisc(qO(),it).net,amounts),currency)}</span>`:''}${q.items.length>1?`<button type="button" class="mini" data-action="q-del" data-i="${i}" aria-label="Tétel törlése" title="Tétel törlése">✕</button>`:'<span></span>'}</div>`).join('')}
       <div class="q-foot"><button type="button" class="linkbtn" data-action="q-add">+ Tétel</button></div><div class="q-sumg" id="q-sumg">${qSumRows(showGross)}</div></div></div>
     <div class="field full"><div class="q-disc-on"><input type="checkbox" id="q-totOn" name="q_totOn"${qO().noTot?'':' checked'}><span aria-hidden="true">🧮</span><label for="q-totOn">Összesen sor az ajánlatban</label></div><div class="muted q-tot-h" style="font-size:12.5px;margin-top:4px"${qO().noTot?'':' hidden'}>Az ajánlatban csak a tételek és az egységárak látszanak (pl. napidíj, ha még nem tudni, hány nap lesz).</div></div>
-    <div class="field full"><div class="q-disc-on"><input type="checkbox" id="q-discOn" name="q_discOn"${qO().discOn?' checked':''}><span aria-hidden="true">💸</span><label for="q-discOn">${q.opts.length>1?'Kedvezmény erre az opcióra':'Kedvezmény az ajánlatban'}</label></div><div class="q-disc"${qO().discOn?'':' hidden'}><input class="inp" id="q-discLbl" name="q_discLbl" value="${esc(qO().discLbl||'Csomagkedvezmény')}" maxlength="60" aria-label="A kedvezmény megnevezése"><span class="q-disc-p"><input class="inp" id="q-disc" name="q_disc" value="${esc(qO().disc||'')}" inputmode="decimal" aria-label="Kedvezmény százalékban (legfeljebb 20%)" title="Legfeljebb 20%"><em>%</em></span>${[5,10,15,20].map(x=>`<button type="button" class="chip" data-action="q-discset" data-v="${x}">${x}%</button>`).join('')}</div><span class="hint q-disc-h"${qO().discOn?'':' hidden'}>A tételek összegéből vonjuk le (legfeljebb 20%); az ajánlaton külön sorban látszik.</span></div>
+    <div class="field full"><div class="q-disc-on"><input type="checkbox" id="q-discOn" name="q_discOn"${qO().discOn?' checked':''}><span aria-hidden="true">💸</span><label for="q-discOn">${q.opts.length>1?'Kedvezmény erre az opcióra':'Kedvezmény az ajánlatban'}</label></div><div class="q-disc"${qO().discOn?'':' hidden'}><div class="q-seg q-dmode" role="radiogroup" aria-label="Mire vonatkozik a kedvezmény">${[['',q.opts.length>1?'Az egész opcióra':'Az egész ajánlatra'],['items','Tételenként']].map(([v,l])=>`<label class="${(byItem?'items':'')===v?'on':''}"><input type="radio" name="q_dmode" value="${v}"${(byItem?'items':'')===v?' checked':''}> ${l}</label>`).join('')}</div><input class="inp" id="q-discLbl" name="q_discLbl" value="${esc(qDiscLbl(qO()))}" maxlength="60" aria-label="A kedvezmény megnevezése">${byItem?'':`<span class="q-disc-p"><input class="inp" id="q-disc" name="q_disc" value="${esc(qO().disc||'')}" inputmode="decimal" aria-label="Kedvezmény százalékban (legfeljebb 20%)" title="Legfeljebb 20%"><em>%</em></span>${[5,10,15,20].map(x=>`<button type="button" class="chip" data-action="q-discset" data-v="${x}">${x}%</button>`).join('')}`}</div><span class="hint q-disc-h"${qO().discOn?'':' hidden'}>${byItem?'A tételek egységára mellett add meg a százalékot (legfeljebb 20%); az üresen hagyott tételre nem vonatkozik. Az ajánlaton a tételnél és az összesítésben is látszik.':'A tételek összegéből vonjuk le (legfeljebb 20%); az ajánlaton külön sorban látszik.'}</span></div>
     <div class="field full"><label for="q-note">Megjegyzés az ajánlatban (nem kötelező)</label><textarea class="inp" maxlength="2000" id="q-note" name="q_note" rows="2" data-tk="pl. Az ár tartalmazza a stáb utazását Budapesten belül.">${esc(q.note)}</textarea></div>
     </div>`,
     {submitLabel:'Előnézet →',noDraft:true,left:`<button type="button" class="btn ghost" data-action="q-back">← Vissza az árkalkulátorhoz</button><button type="button" class="btn outline" data-action="q-save">💾 Mentés</button>`,submit:async fd=>{
@@ -278,9 +291,9 @@ function qEurPriceIssue(q){
 const qEditorMoney=(n,currency)=>n===null?'–':qMoney(n,currency);
 const qGrossWithVat=(n,a)=>n===null?null:a.eur?n+a.vat(n):Math.round(n*(1+Q_VAT/100));
 function qSumRows(showGross){
-  const q=S.q,currency=qCurrency(q),a=qAmounts(q),{full,pct,discount,total}=a.option(qO());
+  const q=S.q,currency=qCurrency(q),a=qAmounts(q),{full,pct,discount,total,on}=a.option(qO());
   const r=(c,label,n,gross=qGrossWithVat(n,a))=>`<div class="q-row q-srow ${c}"><span></span><span>${label}</span><span></span><span></span><span class="q-sum">${qEditorMoney(n,currency)}</span>${showGross?`<span class="q-sumb">${qEditorMoney(gross,currency)}</span>`:''}<span></span></div>`;
-  return pct?r('q-s-full','Teljes ár',full)+r('q-s-disc',esc(qO().discLbl||'Csomagkedvezmény')+' ('+String(pct).replace('.',',')+'%)',-discount)+r('q-s-fin','Kedvezményes ár',total,total+a.vat(total)):r('q-s-full','Összesen',total,total+a.vat(total));
+  return on?r('q-s-full','Teljes ár',full)+r('q-s-disc',esc(qDiscLbl(qO()))+(pct?' ('+String(pct).replace('.',',')+'%)':''),-discount)+r('q-s-fin','Kedvezményes ár',total,total+a.vat(total)):r('q-s-full','Összesen',total,total+a.vat(total));
 }
 function qTotUi(){
   const q=S.q,currency=qCurrency(q),a=qAmounts(q),el=$('q-sumg');
@@ -290,8 +303,8 @@ function qTotUi(){
 function qRefreshRows(form,refreshPrices=false){
   const q=S.q,currency=qCurrency(q),a=qAmounts(q);
   form.querySelectorAll('.q-row[data-qi]').forEach(row=>{
-    const it=q.items[+row.dataset.qi],n=a.row(it),gross=row.querySelector('.q-sumb');
-    row.querySelector('.q-sum').textContent=qEditorMoney(n,currency);
+    const it=q.items[+row.dataset.qi],n=a.rowDisc(qO(),it).net,gross=row.querySelector('.q-sumb');
+    row.querySelector('.q-sum').innerHTML=qSumCell(a,qO(),it,currency);
     if(gross)gross.textContent=qEditorMoney(qGrossWithVat(n,a),currency);
     if(refreshPrices&&it.eurPrice==null)row.querySelector('.q-price').value=qEurPriceInput(it,a);
   });
@@ -299,7 +312,7 @@ function qRefreshRows(form,refreshPrices=false){
 }
 document.addEventListener('input',e=>{
   const t=e.target;
-  if(!t||!S.q||!t.name||!/^(qi_(qty|price|eurprice)_|q_disc$)/.test(t.name))return;
+  if(!t||!S.q||!t.name||!/^(qi_(qty|price|eurprice|dp)_|q_disc$)/.test(t.name))return;
   const f=$('mform');if(!f)return;
   qRead(new FormData(f),t.name);qRefreshRows(f);
 });
@@ -307,7 +320,10 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||(t.name!=='q_ev'&
   if(q.subject===old.subject)q.subject=nw.subject;if(q.body===old.body)q.body=nw.body;q.ev=ev;   // csak a saját (nem átírt) alapszöveget cseréljük
   const sj=$('q-subject'),bd=$('q-body');if(sj)sj.value=q.subject;if(bd)bd.value=q.body;document.querySelectorAll('.q-evsel label').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked));const en=document.querySelector('.q-evname');if(en)en.hidden=!q.ev;const ad=document.querySelector('#mform [name=qrc_addr]');if(ad)ad.hidden=!q.ev;});   /* általános ajánlatnál cím sincs */
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='q-totOn'&&S.q){qO().noTot=!t.checked;document.querySelectorAll('.q-tot-h').forEach(x=>x.hidden=t.checked);}});
-document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='q-discOn'&&S.q){const o=qO();o.discOn=t.checked;document.querySelectorAll('.q-disc,.q-disc-h').forEach(x=>x.hidden=!t.checked);if(t.checked&&!qNum(o.disc)){o.disc='10';const i=$('q-disc');if(i)i.value='10';}qTotUi();if(t.checked){const i=$('q-disc');if(i)i.focus();}return;}if(t&&t.name==='q_disc'&&S.q&&qNum(t.value)>Q_DISC_MAX){t.value=String(Q_DISC_MAX);S.q.disc=t.value;qTotUi();toast('A kedvezmény legfeljebb '+Q_DISC_MAX+'% lehet.');}});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.name==='q_dmode'&&S.q){const f=$('mform'),o=qO(),def=qDiscDef(o);if(f)qRead(new FormData(f));if(!o.discLbl||o.discLbl===def)o.discLbl=qDiscDef(o);qEdit(true);if(qDiscByItem(o))setTimeout(()=>{const i=document.querySelector('#mform [name="qi_dp_0"]');if(i)i.focus({preventScroll:true});},40);return;}
+  if(t&&t.name&&t.name.startsWith('qi_dp_')&&S.q&&qNum(t.value)>Q_DISC_MAX){t.value=String(Q_DISC_MAX);const f=$('mform');if(f){qRead(new FormData(f));qRefreshRows(f);}toast('A kedvezmény legfeljebb '+Q_DISC_MAX+'% lehet.');return;}
+  if(t&&t.id==='q-discOn'&&S.q&&qO().discMode==='items'){const f=$('mform');if(f)qRead(new FormData(f));qEdit(true);return;}
+  if(t&&t.id==='q-discOn'&&S.q){const o=qO();o.discOn=t.checked;document.querySelectorAll('.q-disc,.q-disc-h').forEach(x=>x.hidden=!t.checked);if(t.checked&&!qNum(o.disc)){o.disc='10';const i=$('q-disc');if(i)i.value='10';}qTotUi();if(t.checked){const i=$('q-disc');if(i)i.focus();}return;}if(t&&t.name==='q_disc'&&S.q&&qNum(t.value)>Q_DISC_MAX){t.value=String(Q_DISC_MAX);qO().disc=t.value;qTotUi();toast('A kedvezmény legfeljebb '+Q_DISC_MAX+'% lehet.');}});
 document.addEventListener('change',e=>{
   const t=e.target;if(!t?.classList?.contains('q-price')||!S.q)return;
   if(t.name.startsWith('qi_eurprice_')){
@@ -329,7 +345,7 @@ Object.assign(ACT,{
   'q-back':()=>{const f=$('mform');if(f&&$('q-to'))qRead(new FormData(f));ACT['ark-open']({dataset:{q:S.q.dealId}});},   // az ajánlat megmarad: a kalkulátorból további tételek vehetők át
   'q-edit':()=>qEdit(),
   'q-opt':b=>{const f=$('mform');if(f)qRead(new FormData(f));qSetOpt(Number(b.dataset.i));qEdit();},
-  'q-opt-add':()=>{const f=$('mform');if(f)qRead(new FormData(f));const q=S.q;{const c=qO();q.opts.push({title:'',items:q.items.map(it=>Object.assign({},it)),discOn:!!c.discOn,noTot:!!c.noTot,disc:c.disc||'',discLbl:c.discLbl||''});}qSetOpt(q.opts.length-1);qEdit();toast('Új opció: az előző másolata – írd át a darabszámot / tételeket.');},
+  'q-opt-add':()=>{const f=$('mform');if(f)qRead(new FormData(f));const q=S.q;{const c=qO();q.opts.push({title:'',items:q.items.map(it=>Object.assign({},it)),discOn:!!c.discOn,noTot:!!c.noTot,disc:c.disc||'',discLbl:c.discLbl||'',...(c.discMode?{discMode:c.discMode}:{})});}qSetOpt(q.opts.length-1);qEdit();toast('Új opció: az előző másolata – írd át a darabszámot / tételeket.');},
   'q-opt-del':()=>{const f=$('mform');if(f)qRead(new FormData(f));const q=S.q;if(q.opts.length<2)return;if(!confirm((q.oi+1)+'. opció törlése?'))return;q.opts.splice(q.oi,1);qSetOpt(Math.min(q.oi,q.opts.length-1));qEdit();},
   'q-calc':()=>{const f=$('mform');if(f)qRead(new FormData(f));ACT['ark-open']({dataset:{q:S.q.dealId}});},   // a kalkulátor tételei az aktív opcióba kerülnek
   'q-discset':b=>{const i=$('q-disc');if(!i)return;i.value=b.dataset.v;qO().disc=b.dataset.v;qTotUi();},
@@ -368,20 +384,22 @@ function qPageHtml(){
     notes.push(`<span class="qp-payment-terms"><b>${lead}</b> ${terms}${rateNote}</span>`);
   }
   if(q.note)notes.push(esc(q.note).replace(/\n/g,'<br>'));
-  const row=(it,i,showHuf)=>{
-    const price=n=>M(n)+(showHuf?`<small class="qp-desc">${H(n)}</small>`:'');
-    return `<tr><td>${i+1}.</td><td>${esc(qDash(it.name))}${it.desc?`<small class="qp-desc">${esc(qDash(it.desc))}</small>`:''}</td><td class="r">${esc(DE?qQtyDe(it.qty||'1'):EN?qQtyEn(it.qty||'1'):(it.qty||'1'))}</td><td class="r">${price(a.unit(it))}</td><td class="r"><b>${M(a.row(it))}</b>${showHuf?`<small class="qp-desc">${H(a.row(it))}</small>`:''}</td>${BR?`<td class="r qp-br">${price(qGrossWithVat(a.row(it),a))}</td>`:''}</tr>`;
+  const P=p=>EN&&!DE?String(p):String(p).replace('.',',');
+  const discName=o=>{const l=qDiscLbl(o);return EN&&l==='Csomagkedvezmény'?T('','Package discount','Paketrabatt'):EN&&l==='Kedvezmény'?T('','Discount','Rabatt'):l;};
+  const row=(it,i,showHuf,o)=>{
+    const price=n=>M(n)+(showHuf?`<small class="qp-desc">${H(n)}</small>`:''),r=a.rowDisc(o,it);
+    return `<tr><td>${i+1}.</td><td>${esc(qDash(it.name))}${it.desc?`<small class="qp-desc">${esc(qDash(it.desc))}</small>`:''}</td><td class="r">${esc(DE?qQtyDe(it.qty||'1'):EN?qQtyEn(it.qty||'1'):(it.qty||'1'))}</td><td class="r">${price(a.unit(it))}</td><td class="r">${r.d?`<small class="qp-was"><s>${M(r.n)}</s> −${P(r.p)}%</small>`:''}<b>${M(r.net)}</b>${showHuf?`<small class="qp-desc">${H(r.net)}</small>`:''}</td>${BR?`<td class="r qp-br">${price(qGrossWithVat(r.net,a))}</td>`:''}</tr>`;
   };
   return `<div class="qp"><div class="qp-head"><img src="mail/lumos-motion-stacked.png?v=2" alt="Lumos Motion" class="qp-logo"><div class="qp-meta"><b>${T('ÁRAJÁNLAT','QUOTATION','ANGEBOT')}</b><span>${esc(q.no)}</span><span class="qp-dates"><i>${T('Kelt:','Date:','Datum:')}</i><i>${EN?DT(now):qDate(now)}</i></span></div></div>
     <div class="qp-parties">${(()=>{const rc=q.rc||{name:d.client||d.contactName||'',person:d.client&&d.contactName?d.contactName:''},em=q.to;return `<div><small>${T('Ajánlatot kapja','Prepared for','Angebot für')}</small><b>${esc(rc.name||'')}</b>${rc.person?`<span>${esc(rc.person)}</span>`:''}${rc.addr&&q.ev?`<span>${esc(rc.addr)}</span>`:''}${em?`<span>${esc(em)}</span>`:''}</div>`;})()}
       <div><small>${T('Ajánlatot adja','Prepared by','Angebot von')}</small><b>Lumos Motion Kft.</b>${s.name?`<span>${esc(EN?qNameEn(s.name):s.name)}</span>`:''}${s.email?`<span>${esc(s.email)}</span>`:''}</div></div>
     ${q.ev&&((q.evName!=null?q.evName:d.title)||d.eventDate||d.venue)?`<div class="qp-ev"><small>${T('Rendezvény','Event','Veranstaltung')}</small><b>${esc(q.evName!=null?q.evName:(d.title||''))}</b><span>${[d.eventDate?esc(DE?qEvRangeDe(d):EN?qEvRangeEn(d):qEvRange(d,true)):'',d.venue?esc(d.venue):''].filter(Boolean).join(' · ')}</span>${qDaysQ(d)>1?`<em class="qp-days">🗓️ ${DE?qDaysQ(d)+'-tägige Veranstaltung · Vor-Ort-Leistungen zum Tagessatz':EN?qDaysQ(d)+'-day event · on-site items charged at a daily rate':qDaysQ(d)+' napos rendezvény · a helyszíni tételek napidíjjal számolva'}</em>`:''}</div>`:''}
     ${q.opts.map((o,oi)=>{
-      const {full:g,pct:dp,discount:dc,total:t}=a.option(o),v=a.vat(t),multi=q.opts.length>1;
+      const {full:g,pct:dp,discount:dc,total:t,on:don}=a.option(o),v=a.vat(t),multi=q.opts.length>1;
       const hufTotal=a.rate
         ?`<tr class="qp-net qp-huf-payable"><td></td><td colspan="${BR?4:3}">${T('Fizetendő forintban','Amount payable in HUF','Zu zahlender Betrag in HUF')}</td><td class="r">${H(BR?t+v:t)}</td></tr>`
         :'';
-      return `<div class="${multi?'qp-opt':''}">${multi?`<div class="qp-opt-h"><b>${o.title?esc(o.title):(EN?'Option '+(oi+1):(oi+1)+'. opció')}</b></div>`:''}<table class="qp-tbl${BR?'':' qp-nobr'}"><thead><tr><th>#</th><th>${T('Megnevezés','Description','Beschreibung')}</th><th class="r">${T('Menny.','Qty','Menge')}</th><th class="r">${T('Egységár (nettó)','Unit price (net)','Einzelpreis (netto)')}</th><th class="r">${T('Nettó','Net','Netto')}</th>${BR?`<th class="r">${T('Bruttó','Gross','Brutto')} <span class="nw">(${Q_VAT}%&nbsp;${T('ÁFA','VAT','USt')})</span></th>`:''}</tr></thead><tbody>${o.items.filter(it=>it.name).map((it,i)=>row(it,i,a.rate&&o.noTot)).join('')}</tbody>${o.noTot?'':`<tfoot>${dp?`<tr class="qp-fullbig"><td></td><td colspan="3">${T('Teljes ár','Full price','Gesamtpreis')}</td><td class="r">${M(g)}</td>${BR?`<td class="r">${M(qGrossWithVat(g,a))}</td>`:''}</tr><tr class="qp-disc"><td></td><td colspan="3">${esc(EN&&(!o.discLbl||o.discLbl==='Csomagkedvezmény')?T('','Package discount','Paketrabatt'):(o.discLbl||'Csomagkedvezmény'))} (${EN&&!DE?String(dp):String(dp).replace('.',',')}%)</td><td class="r">−${M(dc)}</td>${BR?`<td class="r">−${M(qGrossWithVat(dc,a))}</td>`:''}</tr>`:''}<tr class="${dp?'qp-final':'qp-net'}"><td></td><td colspan="3">${dp?T('Kedvezményes ár','Discounted price','Rabattierter Preis'):T('Összesen','Total','Gesamt')}</td><td class="r">${M(t)}</td>${BR?`<td class="r">${M(t+v)}</td>`:''}</tr>${hufTotal}</tfoot>`}</table>
+      return `<div class="${multi?'qp-opt':''}">${multi?`<div class="qp-opt-h"><b>${o.title?esc(o.title):(EN?'Option '+(oi+1):(oi+1)+'. opció')}</b></div>`:''}<table class="qp-tbl${BR?'':' qp-nobr'}"><thead><tr><th>#</th><th>${T('Megnevezés','Description','Beschreibung')}</th><th class="r">${T('Menny.','Qty','Menge')}</th><th class="r">${T('Egységár (nettó)','Unit price (net)','Einzelpreis (netto)')}</th><th class="r">${T('Nettó','Net','Netto')}</th>${BR?`<th class="r">${T('Bruttó','Gross','Brutto')} <span class="nw">(${Q_VAT}%&nbsp;${T('ÁFA','VAT','USt')})</span></th>`:''}</tr></thead><tbody>${o.items.filter(it=>it.name).map((it,i)=>row(it,i,a.rate&&o.noTot,o)).join('')}</tbody>${o.noTot?'':`<tfoot>${don?`<tr class="qp-fullbig"><td></td><td colspan="3">${T('Teljes ár','Full price','Gesamtpreis')}</td><td class="r">${M(g)}</td>${BR?`<td class="r">${M(qGrossWithVat(g,a))}</td>`:''}</tr><tr class="qp-disc"><td></td><td colspan="3">${esc(discName(o))}${dp?` (${P(dp)}%)`:''}</td><td class="r">−${M(dc)}</td>${BR?`<td class="r">−${M(qGrossWithVat(dc,a))}</td>`:''}</tr>`:''}<tr class="${don?'qp-final':'qp-net'}"><td></td><td colspan="3">${don?T('Kedvezményes ár','Discounted price','Rabattierter Preis'):T('Összesen','Total','Gesamt')}</td><td class="r">${M(t)}</td>${BR?`<td class="r">${M(t+v)}</td>`:''}</tr>${hufTotal}</tfoot>`}</table>
     <div></div></div>`;}).join('')}
     ${notes.length?`<div class="qp-note">${notes.join('<br><br>')}</div>`:''}
     <div class="qp-foot">${DE?`Dieses Angebot ist gültig bis ${qDateDe(until)}.`:EN?`This quotation is valid until ${qDateEn(until)}.`:`Az ajánlat ${qDate(until).replace(/\.$/,'')}-ig érvényes.`}</div></div>`;}
