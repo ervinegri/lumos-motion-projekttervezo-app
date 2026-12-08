@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "76a823896c",
+"at": "2026-12-08T17:31:33Z",
+"msg": "Lehetőség ablaka: az „Új árajánlat” gomb is fekete"
+},
+{
 "id": "96d2ada084",
 "at": "2026-12-08T17:31:09Z",
 "msg": "Bérkalkulátor: gyorsgombok kivéve, nagyobb csúszkagomb kitöltött sávval"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "60ec88d903",
 "at": "2026-12-08T08:13:24Z",
 "msg": "Extrák és kedvezmények: saját kártya a Szerződés és a Termelés között, a sorokkal együtt"
-},
-{
-"id": "4eab233f11",
-"at": "2026-12-08T08:12:46Z",
-"msg": "Értékesítő fix fizetése hónaptól érvényes (megszüntetés nem írja át a múltat)"
 }
 ];
 const allowed = require('./_auth.js');
