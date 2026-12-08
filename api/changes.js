@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "58e1ac8680",
+"at": "2026-12-08T17:20:48Z",
+"msg": "Árajánlat: magyar ügyfélnél rejtett nyelv- és devizaválasztó (magyar, forint); „Más nyelv / deviza” linkkel előhozható"
+},
+{
 "id": "c8a3697a92",
 "at": "2026-12-08T17:16:56Z",
 "msg": "Egymásra nyílt ablakok: mentéskor az alsó ablak ne maradjon félig átlátszón egyedül"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "994673dbd0",
 "at": "2026-12-08T07:51:58Z",
 "msg": "Fizetési emlékeztető: sablon mentése ügyfélenként (címzettek, másolat, tárgy, szöveg)"
-},
-{
-"id": "c355327b5c",
-"at": "2026-12-08T07:45:37Z",
-"msg": "Számlakártya: a fizetési emlékeztető az Opciók menübe került, az Opciók gomb fogaskerék"
 }
 ];
 const allowed = require('./_auth.js');
