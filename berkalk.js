@@ -10,7 +10,7 @@ function bkState(){let s=null;try{s=JSON.parse(localStorage.getItem(BK_KEY)||'nu
   return {a:s&&+s.a>0?+s.a:200000,c:s&&+s.c>0?Math.min(100,+s.c):45};}
 const bkFill=el=>{if(!el)return;const mn=+el.min,mx=+el.max;el.style.setProperty('--p',((+el.value-mn)/(mx-mn)*100)+'%');};   /* a csúszka bal oldala kitöltve */
 const bkPctTxt=c=>String(Math.round(c*10)/10).replace('.',',');   /* legfeljebb egy tizedes */
-const bkWMin=a=>Math.round(a*BK_PMIN/100/1000)*1000,bkWMax=a=>Math.round(a*BK_PMAXP/100/1000)*1000;   /* a bér csúszkája a 20–50 %-nak megfelelő sáv, 1 000 Ft-os lépésekkel */
+const bkWMin=a=>Math.ceil(a*BK_PMIN/100/5000)*5000,bkWMax=a=>Math.max(bkWMin(a),Math.floor(a*BK_PMAXP/100/5000)*5000);   /* a bér csúszkája a 20–50 %-nak megfelelő sáv, 5 000 Ft-os lépésekkel (kerek összegek) */
 const bkFmtInt=t=>{const pos=t.value.length-(t.selectionStart==null?t.value.length:t.selectionStart);   /* ezres tagolás gépelés közben, a kurzor a helyén marad */
   const raw=bkClean(t.value).replace(/[^\d.]/g,''),[i,d]=raw.split('.');t.value=i?nf.format(+i)+(d!==undefined?','+d.slice(0,2):''):'';
   const p=Math.max(0,t.value.length-pos);try{t.setSelectionRange(p,p);}catch(_){}};
@@ -32,7 +32,7 @@ function viewBerkalk(){
     <div class="bk-res bk-custom">
       <label class="bk-lbl" for="bk-cv">Alkalmazotti bér (nettó)</label>
       <div class="bk-box bk-wbox"><input id="bk-cv" data-bk="wage" inputmode="decimal" autocomplete="off" maxlength="16" value="${esc(nf.format(Math.round(cw)))}"><span>Ft</span></div>
-      <input class="bk-rng" id="bk-wr" type="range" data-bk="wrng" aria-label="Nettó bér csúszkával" min="${wmn}" max="${wmx}" step="1000" value="${wv}" style="--p:${wmx>wmn?(wv-wmn)/(wmx-wmn)*100:0}%">
+      <input class="bk-rng" id="bk-wr" type="range" data-bk="wrng" aria-label="Nettó bér csúszkával" min="${wmn}" max="${wmx}" step="5000" value="${wv}" style="--p:${wmx>wmn?(wv-wmn)/(wmx-wmn)*100:0}%">
       <div class="bk-k"><span></span><span id="bk-ck">Egyéb: ${huf(a-cw)}</span></div>
     </div>
     <button class="btn primary w bk-copy" type="button" data-bk-copy="1">Eredmény másolása</button>
