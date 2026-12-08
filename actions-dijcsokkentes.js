@@ -360,7 +360,7 @@ document.addEventListener('change',e=>{if(e.target.id==='m-role'){const sc=$('m-
 const GK_C={};
 const GK_BAD=k=>k==='other'||k==='nomail'||k==='nouser'||k==='bad';
 async function gkCheck(em){em=String(em||'').trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em))return em?'bad':'';const d=em.split('@')[1];if(d==='gmail.com'||d==='googlemail.com')return 'gmail';if(GK_C[em])return GK_C[em];
-  for(let i=0;i<2;i++){try{const r=await call('emailCheck',{email:em});const k=r&&r.kind||'';if(k)GK_C[em]=k;return k;}catch(e){}}return '';}   /* a „nem eldönthető” eredményt nem jegyezzük meg – a következő próbálkozás újra kérdez */
+  for(let i=0;i<2;i++){try{const r=await Promise.race([call('emailCheck',{email:em}),new Promise((_,rj)=>setTimeout(()=>rj(new Error('időtúllépés')),9000))]);   /* lassú háttérnél nem pörög a végtelenségig: kétszer 9 mp, utána „nem eldönthető” */const k=r&&r.kind||'';if(k)GK_C[em]=k;return k;}catch(e){}}return '';}   /* a „nem eldönthető” eredményt nem jegyezzük meg – a következő próbálkozás újra kérdez */
 /* a mentés gomb(ok) tiltása, amíg a cím hibás vagy épp ellenőrzés alatt áll – rá sem lehet kattintani */
 function gkGate(state){const f=$('mform');if(!f)return;f.dataset.gk=state||'';f.querySelectorAll('.mfoot button[type=submit],.mfoot .btn.primary').forEach(b=>{if(state){b.dataset.gkOff='1';b.setAttribute('aria-disabled','true');b.title=state==='wait'?'Ellenőrzöm az e-mail-címet…':'Javítsd az e-mail-címet – így nem menthető.';}else if(b.dataset.gkOff){delete b.dataset.gkOff;b.removeAttribute('aria-disabled');b.title='';}});}
 async function gkRun(em){const b=$('m-gk');if(!b)return;em=String(em||'').trim();if(!em){b.hidden=true;gkGate('');return;}
@@ -389,13 +389,15 @@ function userModal(u){
     ${isAdmin()?ms('role','Szerepkör',Object.entries(USER_ROLES).filter(([k])=>isAdmin()||k==='crew').filter(([k])=>k!=='admin'||v.role==='admin'||!(S.users||[]).some(x=>x.role==='admin'&&x.id!==v.id)),defRole):'<input type="hidden" name="role" value="crew">'}
     ${mf('email','Google-fiók e-mail-címe (ezzel lép be)',{type:'email',v:v.email,ph:'pl. kollega@lumosmotion.com',full:!isAdmin()})}
     <div class="field full gk-box" id="m-gk" hidden></div>
-    ${isAdmin()?`<div class="field full sales-comp" id="m-salesComp"${defRole==='sales'?'':' hidden'}><span class="lbl">💼 Értékesítő díjazása</span><div class="sc-grid">
+    ${isAdmin()?`<div class="field full sales-comp" id="m-salesComp"${defRole==='sales'?'':' hidden'}><span class="lbl">💼 Értékesítő díjazása</span>
+      <div class="sc-grid sc-2">
       ${moneyField('salary','Fix fizetés (nettó / hó)',v.salary==null?'':v.salary,{steps:false})}
-      ${u&&u.role==='sales'?`<div class="field" id="m-salFromF" hidden><label for="m-salaryFrom">Az új fix fizetés ettől a hónaptól érvényes</label><input class="inp" id="m-salaryFrom" name="salaryFrom" type="month" min="${PAY_START}" value="${new Date().toISOString().slice(0,7)}"><p class="hint" style="margin:4px 0 0">A korábbi hónapok összege nem változik.</p></div>`:''}
-      ${moneyField('commLimit','Jutaléksáv határa (havi alap)',v.commLimit==null?1000000:v.commLimit,{steps:false})}
-      <div class="field"><label for="m-commLow">Jutalék a határ alatt (%)</label><input class="inp" id="m-commLow" name="commLow" type="number" min="0" max="100" step="0.5" value="${v.commLow==null?'':esc(v.commLow)}"></div>
-      <div class="field"><label for="m-commHigh">Jutalék a határ felett (%)</label><input class="inp" id="m-commHigh" name="commHigh" type="number" min="0" max="100" step="0.5" value="${v.commHigh==null?'':esc(v.commHigh)}"></div><p class="hint" style="margin:6px 0 0">A jutalék havonta, a <b>ténylegesen kifizetett nettó ügyfélbevétel</b> után jár, sávosan: a havi alap határig terjedő része az alsó, a feletti része a felső %-kal. A továbbszámlázott költségek (projekt → „+ Továbbszámlázott költség”) nem számítanak bele.</p></div>
-      <p class="hint" style="margin:4px 0 0">A jutalék szerződésenként jár a szerződött nettó érték után (a határ is nettó szerződési érték), a szerződés hónapjában. A fix fizetés minden hónapban hozzáadódik a Kifizetésekhez; ha módosítod (vagy 0-ra állítod), megadhatod, melyik hónaptól érvényes.</p>${u&&salHistTxt(v)?`<p class="hint" style="margin:4px 0 0">📅 Fix fizetés (nettó): ${esc(salHistTxt(v))}</p>`:''}</div>`:''}
+      ${u&&u.role==='sales'?`<div class="field" id="m-salFromF" hidden><label for="m-salaryFrom">Érvényes ettől a hónaptól</label><input class="inp" id="m-salaryFrom" name="salaryFrom" type="month" min="${PAY_START}" value="${new Date().toISOString().slice(0,7)}"></div>`:''}</div>
+      <div class="sc-grid sc-3">
+      ${moneyField('commLimit','Jutaléksáv határa (nettó / hó)',v.commLimit==null?1000000:v.commLimit,{steps:false})}
+      <div class="field"><label for="m-commLow">Jutalék a határig (%)</label><input class="inp" id="m-commLow" name="commLow" type="number" min="0" max="100" step="0.5" value="${v.commLow==null?'':esc(v.commLow)}"></div>
+      <div class="field"><label for="m-commHigh">Jutalék a határ felett (%)</label><input class="inp" id="m-commHigh" name="commHigh" type="number" min="0" max="100" step="0.5" value="${v.commHigh==null?'':esc(v.commHigh)}"></div></div>
+      <p class="hint sc-note">A fix fizetés minden hónapban jár; ha módosítod (vagy 0-ra állítod), a megadott hónaptól érvényes, a korábbi hónapok nem változnak. A jutalék havonta a <b>ténylegesen kifizetett nettó ügyfélbevétel</b> után jár, sávosan (a továbbszámlázott költségek nélkül).</p>${u&&salHistTxt(v)?`<p class="hint sc-note">📅 Fix fizetés (nettó): ${esc(salHistTxt(v))}</p>`:''}</div>`:''}
     ${u&&(u.role==='admin'||u.role==='editor')&&(S.sigs||{})[u.id]&&(isAdmin()||u.id===S.me.id)?`<div class="field full"><span class="lbl">✍️ E-mail aláírás <span class="muted" style="font-weight:500">– másold ki a szignó-dokumentumból, és illeszd be ide (Cmd+V)</span></span>
       <div class="sig-ed" id="m-sigEd" contenteditable="true" spellcheck="false" aria-label="E-mail aláírás"></div>
       <div class="sig-ed-foot"><span class="hint" id="m-sigMsg" style="margin:0">${(S.sigs[u.id]||{}).custom?'Beillesztett aláírás':'Alap aláírás (a Hozzáférések → Szerkesztés mezőiből)'}</span><button class="linkbtn" type="button" id="m-sigReset">↺ Vissza az alap aláírásra</button></div></div>`:''}
@@ -426,7 +428,7 @@ function userModal(u){
   }});
   comboSelect($('m-crewId'),'Kezdj el gépelni: név…',crewSub);
   sigEdInit(u);
-  {const em=($('m-email')||{}).value;if(em)gkRun(em);}
+  {const em=($('m-email')||{}).value;if(u&&v.gk&&v.email)GK_C[String(v.email).trim().toLowerCase()]=v.gk;if(em)gkRun(em);}   // a mentett címet a háttér már ellenőrizte a listázáskor: nem kell újra várni rá
   if(u){const sb=document.querySelector('#mform .mfoot button[type=submit]');if(sb){const rb=document.createElement('button');rb.type='button';rb.className='btn primary';rb.textContent='Mentés és meghívó újraküldése';
     rb.addEventListener('click',()=>{const h=$('m-resend');if(h)h.value='1';$('mform').requestSubmit();setTimeout(()=>{if(h)h.value='';},0);});sb.before(rb);}}   // pl. javított e-mail-cím után
 }
