@@ -5291,3 +5291,22 @@ html body .qp .qp-tbl small.qp-desc{margin-top:1px!important;line-height:1.35!im
 html body .qp .qp-note{margin-top:12px;padding:9px 12px}
 html body .qp .qp-cont{padding-top:36px}
 html body .rv-st5{color:#f5a623!important;letter-spacing:1px}
+
+/* videóablak fejléc keskeny ablakban: a cím kapja a teljes szélességet és csak szóhatáron tördel (nem „javítá / s”),
+   a prioritás, az állapot és a javítási kör a cím alá törik; telefonon a ⚙️ a bezárás mellé kerül (Ervin, 2026-12-08) */
+html body #mform .mhead h3.vv-h{flex-wrap:wrap!important;row-gap:6px!important;overflow-wrap:break-word!important;word-break:normal!important}
+html body #mform .mhead h3.vv-h>.vv-tw{flex:0 1 auto;min-width:0;max-width:100%;overflow-wrap:break-word;word-break:normal}
+html body #mform .mhead h3.vv-h>.vv-tw .vv-title{display:inline}
+html body #mform .mhead h3.vv-h>.vv-tw .vv-name-edit{margin-left:6px;vertical-align:baseline;white-space:nowrap}
+html body #mform .mhead h3.vv-h>.vv-meta{flex:0 1 auto!important;flex-wrap:wrap!important;row-gap:4px!important;min-width:0;white-space:normal!important}
+html body #mform .mhead h3.vv-h>.vv-meta>*{white-space:nowrap}
+/* a „·” elválasztó szöveg törésnél a sor elejére/végére lógna – a jelvények közti rés elég elválasztásnak */
+html body #mform .mhead h3.vv-h>.vv-meta{font-size:0!important}
+html body #mform .mhead h3.vv-h>.vv-meta>:where(*){font-size:12px}
+html body #mform .mhead h3.vv-h .vv-prio{margin-left:0}
+@media (max-width:700px){
+  html body #mform .mhead:has(>h3.vv-h){flex-wrap:nowrap!important;align-items:flex-start!important}
+  html body #mform .mhead>h3.vv-h{flex:1 1 0!important;min-width:0!important}
+  html body #mform .mhead>.vv-gear{order:2;flex:none;margin:2px 0 0!important}
+  html body #mform .mhead>.x{order:3;flex:none}
+}
