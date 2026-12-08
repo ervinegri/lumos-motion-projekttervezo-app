@@ -232,7 +232,7 @@ function videoCmDone_(u, a) {
   return { project: projectView_(fullProject_(p), u) };
 }
 /** Küldés az ügyfélnek jóváhagyásra: a videó „Ügyfél jóváhagyására vár” állapotba kerül, a kapcsolattartó e-mailt kap a linkkel (és a megjegyzéssel). a: {projectId, id, to, link, note, text} */
-let VC_FINAL_ = false, VC_QUIET_ = false, VC_DELIVER_ = false;   // VC_DELIVER_: a már jóváhagyott videók végleges kiküldése (nem állít át, a jóváhagyást nem írja felül)   // videoAuto_ állítja: véglegesként (jóváhagyás nélkül) megy; a vágó saját kiküldésénél nincs „jóváhagyták” levél neki
+let VC_FINAL_ = false, VC_QUIET_ = false, VC_DELIVER_ = false, VC_MD_ = false;   // VC_MD_: a vezető átírta (formázta) a levelet a kiküldő ablakban   // VC_DELIVER_: a már jóváhagyott videók végleges kiküldése (nem állít át, a jóváhagyást nem írja felül)   // videoAuto_ állítja: véglegesként (jóváhagyás nélkül) megy; a vágó saját kiküldésénél nincs „jóváhagyták” levél neki
 function videoClient_(u, a) {
   a = a || {}; const fin = VC_FINAL_;
   { const lk = str_(a.link, 500).trim(), tl = str_(a.to, 600).trim().toLowerCase(), rep = vidRepeat_(str_(a.projectId, 64), str_(a.id, 40), v => v.st === (fin ? 'jovahagyva' : 'leadva') && v.link === lk && (v.cm || []).some(c => c && c.by === u.name && /^(Ügyfélnek elküldve|TESZT: az ügyfélnek)/.test(String(c.t || '')) && String(c.t || '').toLowerCase().indexOf(tl) >= 0 && sentAgo_(c.at) < 180000));
@@ -252,6 +252,7 @@ function videoClient_(u, a) {
   if (!sendTo) throw new Error('Tesztüzemben a levél neked menne, de nincs e-mail címed.');
   const pageUrl = FRONTEND_URL + '/' + clientShort_(clientToken_(Object.assign({ p: pid, v: vid, s: String(u.email || ''), c: to }, ids.length > 1 ? { vs: ids } : {}, fin ? { f: 1 } : {})));   // rövid link: /v/<kód> → jóváhagyó oldal   // egyetlen link: a jóváhagyó oldal (ott nézi meg a videót, és ott dönt)
   text = text.split(link).join(pageUrl); if (text.indexOf(pageUrl) < 0 && !(VC_DELIVER_ && /https?:\/\/\S+/i.test(text))) text = text + '\n\n' + pageUrl;
+  const mdN = VC_DELIVER_ ? 1e9 : VC_MD_ ? text.split('\n').length : 0;   // ennyi sor formázott (a vezető szerkesztette); az utána fűzött továbbküldő linkek sima szövegek
   /* véglegesként (ügyfél-jóváhagyás nélkül): a videó saját linkje is a levélbe kerül, hogy az ügyfél csak kimásolja és továbbküldje (Ervin, 2026-12-04 – Szilvi kérése) */
   if (fin && !VC_DELIVER_) { const F = fwd.filter(x => /^https?:\/\/\S+$/i.test(x.l)).filter((x, i, l) => l.findIndex(y => y.l === x.l) === i);
     if (F.length) text = text + '\n\n' + (clientEn_(p) ? (F.length > 1 ? 'To share – anyone can open these links, just copy and forward them:' : 'To share – anyone can open this link, just copy and forward it:') : (F.length > 1 ? 'Továbbküldéshez – ezeket a linkeket bárki megnyithatja, csak másold ki és küldd tovább:' : 'Továbbküldéshez – ezt a linket bárki megnyithatja, csak másold ki és küldd tovább:')) + '\n' + (F.length > 1 ? F.map(x => vShort_(x.n) + ': ' + x.l).join('\n') : F[0].l); }
@@ -261,7 +262,7 @@ function videoClient_(u, a) {
     + '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="display:inline-table;border-collapse:collapse;vertical-align:middle"><tr><td style="vertical-align:middle;font-size:15px;font-weight:600;color:#1d2a38;line-height:26px;white-space:nowrap">' + (clientEn_(p) ? (ids.length > 1 ? 'Watch the videos' : v && v.k === 'foto' ? 'View the photos' : 'Watch the video') : (ids.length > 1 ? 'Videók' : v && v.k === 'foto' ? 'Fotók' : 'Videó') + ' megtekintése') + '</td>'
     + '<td style="vertical-align:middle;padding-left:12px;line-height:0;font-size:0"><span style="display:inline-block;padding:7px 7px 7px 10px;border-radius:50%;background:#1d2a38;line-height:0;font-size:0"><span style="display:block;width:0;height:0;border-style:solid;border-width:6px 0 6px 10px;border-color:transparent transparent transparent #ffffff"></span></span></td></tr></table></span></a>';   // CSS-sel rajzolt lejátszás gomb (a ▶ jelet a Gmail sárga emojivá alakítja)   // Lumos postabélyegzős „levél” gomb (a pecsét kép: /mail/stamp.png)
   const btnCss = '<style>.lmbtn:hover{background:#efe3c6!important;border-color:#d4b97c!important;box-shadow:0 4px 12px rgba(29,42,56,.16)}.lmbtn:active{background:#e6d4ab!important;box-shadow:inset 0 2px 5px rgba(29,42,56,.18)}.lmbtn .lmstamp{transition:transform .2s}.lmbtn:hover .lmstamp{transform:rotate(-8deg) scale(1.06)}.lmbtn:active .lmstamp{transform:rotate(-8deg) scale(.96)}</style>';
-  const sig0 = signatureFor_(u), sig = sig0 && clientEn_(p) ? sigEn_(sig0, u.name) : sig0, html = text.split(/\n/).map(l => l.trim() === pageUrl ? btn : VC_DELIVER_ ? mdMail_(l).replace(/(^|[\s>(])(https?:\/\/[^\s<]+)/g, '$1<a href="$2">$2</a>') : escapeHtml_(l).replace(/(https?:\/\/\S+)/g, '<a href="$1">$1</a>')).join('<br>');   /* a kiküldő ablak formázott szövege (félkövér, lista…) */
+  const sig0 = signatureFor_(u), sig = sig0 && clientEn_(p) ? sigEn_(sig0, u.name) : sig0, html = text.split(/\n/).map((l, i) => l.trim() === pageUrl ? btn : i < mdN ? mdMailUrl_(l) : escapeHtml_(l).replace(/(https?:\/\/\S+)/g, '<a href="$1">$1</a>')).join('<br>');   /* a kiküldő ablak formázott szövege (félkövér, lista…) */
   const subj = (live ? '' : '[TESZT – valójában neki: ' + to + '] ') + (str_(a.subject, 200).trim() || (ids.length > 1 ? 'Elkészültek: ' + ids.length + ' db videó – ' + p.name : 'Elkészült: ' + (v ? v.name : 'videó') + ' – ' + p.name));
   let mail = false; try { mail = gmailSend_(sendTo, subj, text + (sig ? '\n\n' + sig.text : ''), Object.assign(mailOptsFor_(u, btnCss + '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + html + '</div>' + (sig ? '<br>' + sig.html : '')), { name: u.name || 'Lumos Motion', __keepFrom: 1 })); } catch (e) { Logger.log('Ügyfél e-mail hiba: ' + e); }   /* ügyfélnek: a küldő saját címéről (álnév / domainszintű megbízás), nem az info@-ról és nem a telepítő címéről más nevével (Ervin, 2026-12-01) */
   const tpl = ids.length > 1 ? '' : str_(a.tpl, 4000).trim();   // a kiküldött levél sablonként megmarad az ügyfélnél ({video}, {projekt}, {link} helyőrzőkkel)
@@ -383,9 +384,12 @@ function videoAuto_(u, a) {
   const m = vidAutoText_(p0, vs2, fin, fl.to, lk);
   let r; VC_FINAL_ = fin; VC_QUIET_ = !mgr;
   /* a vezető átírhatja a levelet (Ervin, 2026-12-08); a {link} helyére a megtekintő gomb kerül */
-  const tx = mgr && str_(a.text, 6000).trim() ? str_(a.text, 6000).trim().split('{link}').join(lk) : m.text, sj = mgr && str_(a.subject, 200).trim() ? str_(a.subject, 200).trim() : m.subject;
+  /* prevLink: az ablak megnyitásakor a szövegbe került link; ha közben új link került a mezőbe, a régi (vagy a „https://…” jelölő) helyére az új kerül (2026-12-08) */
+  const pl = str_(a.prevLink, 500).trim(), ed = mgr && !!str_(a.text, 6000).trim();
+  const tx = ed ? str_(a.text, 6000).trim().split('{link}').join(lk).split(pl && pl !== lk ? pl : '\u0000').join(lk) : m.text, sj = mgr && str_(a.subject, 200).trim() ? str_(a.subject, 200).trim() : m.subject;
+  VC_MD_ = ed;
   try { r = videoClient_(sender, Object.assign({ projectId: pid, id: ids[0], to: fl.to, link: lk, text: tx, subject: sj, note: '' }, ids.length > 1 ? { ids: ids } : {})); }
-  finally { VC_FINAL_ = false; VC_QUIET_ = false; }
+  finally { VC_FINAL_ = false; VC_QUIET_ = false; VC_MD_ = false; }
   /* belső értesítés, ha a vágó maga küldte ki (Ervin, 2026-12-06 – „nem kaptam értesítést, hogy a vágó javította”):
      a projekt felelőse és aki a javítást kérte / rögzítette (ha vezető) – a vágó és a levél nevében küldő nem duplán */
   if (!mgr) try { const me = String(u.email || '').toLowerCase(), act = users.filter(x => x && !x.disabled && String(x.email || '').trim()), to = [];
@@ -1067,7 +1071,7 @@ function vidAutoPreview_(u, a) {
   const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + String(m.text).split(/\n/).map(l => l.trim() === link ? btn : escapeHtml_(l)).join('<br>') + '</div>' + (sig ? '<br>' + sig.html : '');
   const tos = String(fl.to || '').split(/\s*,\s*/).filter(Boolean);
   const subjD = m.subject || (vs.length > 1 ? 'Elkészültek: ' + vs.length + ' db videó – ' + p.name : 'Elkészült: ' + vs[0].name + ' – ' + p.name);
-  return { text: mgr ? String(m.text) : '', subject: subjD, sig: sig ? sig.html : '', fin: fin, to: mgr ? tos.join(', ') : '', toTxt: mgr ? '' : (tos.length > 1 ? 'az ügyfél (' + tos.length + ' címzett)' : 'az ügyfél'), from: nick_(su.name, su.email) + (mgr ? ' <' + String(su.email || '') + '>' : ''), html: html, test: !clientMailLive_() };
+  return { text: mgr ? String(m.text) : '', link: mgr ? link : '', subject: subjD, sig: sig ? sig.html : '', fin: fin, to: mgr ? tos.join(', ') : '', toTxt: mgr ? '' : (tos.length > 1 ? 'az ügyfél (' + tos.length + ' címzett)' : 'az ügyfél'), from: nick_(su.name, su.email) + (mgr ? ' <' + String(su.email || '') + '>' : ''), html: html, test: !clientMailLive_() };
 }
 function videoRemove_(u, a) {
   if (!(u.role === 'admin' || u.role === 'editor')) throw new Error('FORBIDDEN: Kártyát csak az ügyvezető vagy a termelési vezető törölhet.');
@@ -2168,3 +2172,6 @@ function bbLine(L){L=String(L);let al='',ind=0,m;while((m=/^\[(center|right|just
 function bbStrip(t){return String(t||'').replace(/\[(\/?(u|s|color|font|size)(=[^\]]*)?|center|right|justify|indent=\d)\]/g,'');}
 function mdMail_(t) { return String(t || '').split('\n').map(L => { const fm = /^\[file\](https:\/\/\S+?)\|([^|]*)\|(.*)$/.exec(L); if (fm) return '📎 <a href="' + escapeHtml_(fm[1]) + '"><b>' + escapeHtml_(fm[2]) + '</b></a> <span style="color:#667788">(' + escapeHtml_(fm[3]) + ')</span>'; const q = bbLine(L); let h = bbInl(escapeHtml_(q.t).replace(/\*\*(?=\S)(.+?)\*\*/g, '<b>$1</b>').replace(/_(?=\S)([^_]*?\S)_/g, '<i>$1</i>'));
   const b = /^\s*[-•*]\s+(.*)$/.exec(h); h = b ? '&nbsp;&nbsp;•&nbsp;' + b[1] : h; return q.st ? '<span style="display:block;' + q.st + '">' + h + '</span>' : h; }).join('<br>'); }
+/* formázott sor linkekkel: a linkeket a jelölések (pl. _ a címben) nem bontják szét, kattinthatók maradnak (2026-12-08) */
+function mdMailUrl_(l) { const U = []; const h = mdMail_(String(l || '').replace(/https?:\/\/[^\s<>"]+/g, x => { U.push(x); return '\u0001' + (U.length - 1) + '\u0001'; }));
+  return h.replace(/\u0001(\d+)\u0001/g, (m, k) => { const x = escapeHtml_(U[+k]); return '<a href="' + x + '">' + x + '</a>'; }); }
