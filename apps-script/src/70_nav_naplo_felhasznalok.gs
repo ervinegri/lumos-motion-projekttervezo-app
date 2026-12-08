@@ -864,6 +864,7 @@ function dealQuoteSend_(u, a) {
     { const old = qGet_('QS_' + d.id); if (old && old.fileId) { const H = qGet_('QSH_' + d.id); const L = (H && H.list) || []; L.unshift(old); qPut_('QSH_' + d.id, { at: now_(), list: L.slice(0, 20) }); } }   // a korábbi kiküldött ajánlat megmarad (előzmények)
     qPut_('QS_' + d.id, meta);
   } catch (e) { Logger.log('Kiküldött ajánlat mentése: ' + e); }
+  try { qDel_('QD_' + d.id); } catch (e) { }   // elküldve: a piszkozat már a visszaadott listában se látsszon „Mentett ajánlat”-ként
   try { deals = dealsFor_(u); } catch (e) { }
   return { ok: true, test: !live, deals: deals };
 }

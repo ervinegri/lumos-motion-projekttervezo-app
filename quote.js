@@ -473,7 +473,7 @@ function qPreview(){const q=S.q;if(qCurrency(q)!=='HUF'&&(!qMnbRate(q)||qEurPric
          const d=(S.deals||[]).find(x=>x.id===q.dealId)||{};
          modalStashDrop();
          const r=await call('dealQuoteSend',{lang:qLang(q),dealId:q.dealId,to:q.to,cc:q.cc,subject:q.subject,body:q.body,pdf,fileName:qFileName(),...qQuoteTotals(q),currency,netOnly:!!qQuoteIntl(q,d)||qEv(q),opts:q.opts.length,q:state});
-         if(r&&r.deals)S.deals=r.deals;delete QS_C[q.dealId];closeModal();S.q=null;render(true);toast(r&&r.test?'TESZT: az ajánlat csak neked ment ki':'Árajánlat elküldve: '+q.to);}
+         if(r&&r.deals)S.deals=r.deals;{const dd=(S.deals||[]).find(x=>x.id===q.dealId);if(dd)dd.qDraft='';}delete QS_C[q.dealId];closeModal();S.q=null;render(true);toast(r&&r.test?'TESZT: az ajánlat csak neked ment ki':'Árajánlat elküldve: '+q.to);}
        catch(e){if(btn){btn.disabled=false;btn.textContent='📨 Küldés';}handleErr(e);}}});
   const mb=document.querySelector('#modalRoot .mbox');if(mb)mb.classList.add('mbox-wide','mbox-scroll','mbox-q');
   {const sb=document.querySelector('#mform .mfoot button[type=submit]');if(sb)sb.insertAdjacentHTML('beforebegin','<button type="button" class="btn outline" data-action="q-save" title="Az ajánlat a levél szövegével együtt mentődik – a lehetőségnél később folytathatod">💾 Mentés</button><button type="button" class="btn outline" data-action="q-edit">← Vissza</button>');}   // Mégse · Mentés · Vissza · Küldés
