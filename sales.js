@@ -619,23 +619,44 @@ try{new MutationObserver(()=>{const b=document.getElementById('rec-list');if(b&&
 
 /* indítás: forrás + hozzájárulás */
 ACT['rec-start']=b=>{const did=b.dataset.id;if(REC){toast('Már fut egy felvétel – előbb fejezd be.',true);return;}
-  if(!navigator.mediaDevices||!window.MediaRecorder){toast('Ez a böngésző nem tud hangot rögzíteni (használj Chrome-ot vagy Safarit).',true);return;}
   const deal=(S.deals||[]).find(x=>x.id===did)||{};
   confirmLayer('🎙️ Beszélgetés rögzítése',`<div style="margin:0 16px"><p class="hint" style="margin:0 0 10px"><b>${esc(deal.title||'')}</b></p>
     <div class="rec-kinds">${REC_KINDS.map((k,i)=>`<label class="rec-kind"><input type="radio" name="recKind" value="${k[0]}"${i===0?' checked':''}> <b>${k[1]}</b><small>${k[2]}</small></label>`).join('')}</div>
     <label class="rec-mic"><span class="hint" style="display:block;margin:10px 0 4px">Mikrofon</span><select id="rec-mic" data-cmb="Alapértelmezett mikrofon"><option value="" data-keep="1">Alapértelmezett mikrofon</option></select></label>
+    <div class="cdoc-drop rec-drop" data-rec-drop role="button" tabindex="0" hidden><span style="font-size:26px" aria-hidden="true">📁</span><b class="cdoc-drop-t">Húzd ide a felvételt</b><small class="muted">vagy kattints ide a fájl kiválasztásához · hang- vagy videófájl, legfeljebb 120 MB</small></div>
     <p class="hint rec-onl" style="margin:8px 0 0" hidden>A következő ablakban válaszd ki a megbeszélés <b>böngészőfülét</b>, és kapcsold be a <b>„Fül hangjának megosztása”</b> lehetőséget (Chrome). A partner hangja így tisztán rögzül.</p>
     <label class="rec-consent"><input type="checkbox" id="rec-ok" checked> <span>A beszélgetőpartner(ek) <b>hozzájárult(ak) a rögzítéshez</b>. <small class="muted">Kérdezd meg a beszélgetés elején: „Rögzíthetem a beszélgetést, hogy ne maradjon ki semmi?” – a hozzájárulás ténye a lehetőség jegyzetébe is bekerül.</small></span></label>
-    <p class="hint" style="margin:8px 0 0">Felvétel közben az app használható (alul egy sáv mutatja). Telefonon a böngésző a hívás hangját nem éri el – hívásnál kihangosíts, és a gépen indítsd a rögzítést.</p></div>`,'● Rögzítés indítása',async(btn,lay)=>{
+    <p class="hint rec-live" style="margin:8px 0 0">Felvétel közben az app használható (alul egy sáv mutatja). Telefonon a böngésző a hívás hangját nem éri el – hívásnál kihangosíts, és a gépen indítsd a rögzítést.</p></div>`,'● Rögzítés indítása',async(btn,lay)=>{
     const ok=document.getElementById('rec-ok');if(!ok||!ok.checked){toast('A rögzítéshez a partner hozzájárulása kell – pipáld be, ha megkérdezted.',true);return;}
-    if(((lay.querySelector('input[name=recKind]:checked')||{}).value)==='file'){lay.remove();recFilePick(did);return;}   /* kész felvétel feltöltése (Ervin, 2026-12-07) */
+    if(((lay.querySelector('input[name=recKind]:checked')||{}).value)==='file'){recFilePick(did,lay);return;}   /* kész felvétel feltöltése (Ervin, 2026-12-07) */
+    if(!navigator.mediaDevices||!window.MediaRecorder){toast('Ez a böngésző nem tud hangot rögzíteni (használj Chrome-ot vagy Safarit) – kész felvételt a „Felvétel feltöltése” lehetőséggel tölthetsz fel.',true);return;}
     const kind=(lay.querySelector('input[name=recKind]:checked')||{}).value||'mic',ms=document.getElementById('rec-mic'),dev=ms?ms.value:'';try{localStorage.setItem('lpm_rec_mic',dev);}catch(e){}lay.remove();let actx=null;try{actx=new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume();}catch(e){}recBegin(did,kind,deal.title||'',dev,actx);});   /* a hangkörnyezet a kattintáskor indul (iPhone-on csak így él – különben a hullámforma áll) */
   setTimeout(recMicFill,0);
-  setTimeout(()=>{const L=document.querySelector('.cf-layer');if(!L)return;L.querySelectorAll('input[name=recKind]').forEach(x=>x.addEventListener('change',()=>{const o=L.querySelector('.rec-onl');if(o)o.hidden=x.value!=='online'||!x.checked;const f=x.checked&&x.value==='file',mw=L.querySelector('.rec-mic'),bt=L.querySelector('[data-cf=ok]');if(mw)mw.style.display=f?'none':'';if(bt)bt.textContent=f?'📁 Fájl kiválasztása…':'● Rögzítés indítása';}));},0);};
+  setTimeout(()=>{const L=document.querySelector('.cf-layer');if(!L)return;L.querySelectorAll('input[name=recKind]').forEach(x=>x.addEventListener('change',()=>{const o=L.querySelector('.rec-onl');if(o)o.hidden=x.value!=='online'||!x.checked;const f=x.checked&&x.value==='file',mw=L.querySelector('.rec-mic'),bt=L.querySelector('[data-cf=ok]'),dz=L.querySelector('[data-rec-drop]'),lv=L.querySelector('.rec-live');if(mw)mw.style.display=f?'none':'';if(dz)dz.hidden=!f;if(lv)lv.hidden=f;if(bt)bt.textContent=f?'📁 Fájl kiválasztása…':'● Rögzítés indítása';}));
+    recDropWire(L,did);},0);};
+
+/* Behúzás (Ervin, 2026-12-08): a „Felvétel feltöltése” lehetőségnél a fájlt egyszerűen az ablakba lehet húzni – a feltöltés azonnal indul.
+   Ha más lehetőség volt kiválasztva, a behúzás átvált a feltöltésre. A hozzájárulás itt is kell; csak hang- és videófájl fogadható el. */
+const recHasFiles=e=>!!(e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('Files'));
+const recFileOk=f=>!!f&&(/^(audio|video)\//.test(f.type||'')||/\.(m4a|mp3|wav|ogg|oga|opus|aac|flac|amr|webm|mp4|m4v|mov|3gp)$/i.test(f.name||''));
+function recFileGo(did,lay,f){if(!recFileOk(f)){toast('Ez nem hang- vagy videófájl ('+(f&&f.name||'ismeretlen')+') – a beszélgetés felvételét töltsd fel (pl. .m4a, .mp3, .wav, .mp4, .mov).',true);return;}
+  const ok=lay&&lay.querySelector('#rec-ok');if(ok&&!ok.checked){toast('A feltöltéshez a partner hozzájárulása kell – pipáld be, ha megkérdezted.',true);return;}
+  if(lay)lay.remove();recFileUpload(did,f);}
+function recDropWire(L,did){const dz=L.querySelector('[data-rec-drop]');let depth=0;
+  const toFile=()=>{const r=L.querySelector('input[name=recKind][value=file]');if(r&&!r.checked){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}));}};
+  const hi=on=>{if(dz)dz.classList.toggle('over',on);};
+  L.addEventListener('dragenter',e=>{if(!recHasFiles(e))return;e.preventDefault();depth++;toFile();hi(true);});
+  L.addEventListener('dragover',e=>{if(!recHasFiles(e))return;e.preventDefault();try{e.dataTransfer.dropEffect='copy';}catch(_){}});
+  L.addEventListener('dragleave',e=>{if(!recHasFiles(e))return;depth=Math.max(0,depth-1);if(!depth)hi(false);});
+  L.addEventListener('drop',e=>{if(!recHasFiles(e))return;e.preventDefault();e.stopPropagation();depth=0;hi(false);const fs=[...(e.dataTransfer.files||[])];if(!fs.length)return;
+    if(fs.length>1){const a=fs.filter(recFileOk);if(a.length!==1){toast('Egyszerre egy felvételt húzz be.',true);return;}recFileGo(did,L,a[0]);return;}recFileGo(did,L,fs[0]);});
+  if(dz){dz.addEventListener('click',()=>recFilePick(did,L));dz.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();recFilePick(did,L);}});}
+}
 
 /* Kész felvétel feltöltése (más eszközzel rögzítve): ugyanaz az út, mint a saját felvételnél – Drive-ba, majd átirat és összefoglaló */
-function recFilePick(did){const inp=document.createElement('input');inp.type='file';inp.accept='audio/*,video/mp4,video/quicktime,video/webm,.m4a,.mp3,.wav,.ogg,.aac';
-  inp.onchange=()=>{const f=inp.files&&inp.files[0];if(f)recFileUpload(did,f);};inp.click();}
+function recFilePick(did,lay){const ok=lay&&lay.querySelector('#rec-ok');if(ok&&!ok.checked){toast('A feltöltéshez a partner hozzájárulása kell – pipáld be, ha megkérdezted.',true);return;}
+  const inp=document.createElement('input');inp.type='file';inp.accept='audio/*,video/*,.m4a,.mp3,.wav,.ogg,.oga,.opus,.aac,.flac,.amr,.webm,.mp4,.m4v,.mov,.3gp';
+  inp.onchange=()=>{const f=inp.files&&inp.files[0];if(f)recFileGo(did,lay&&lay.isConnected?lay:null,f);};inp.click();}
 async function recFileUpload(did,file){if(file.size>120*1024*1024){toast('A fájl túl nagy (legfeljebb 120 MB).',true);return;}
   const mime=file.type||(/\.m4a$/i.test(file.name)?'audio/mp4':/\.mp3$/i.test(file.name)?'audio/mpeg':/\.wav$/i.test(file.name)?'audio/wav':'audio/webm');
   const dur=await new Promise(ok=>{try{const a=document.createElement('audio');a.preload='metadata';a.onloadedmetadata=()=>{const d=a.duration;URL.revokeObjectURL(a.src);ok(isFinite(d)?d:0);};a.onerror=()=>ok(0);a.src=URL.createObjectURL(file);setTimeout(()=>ok(0),5000);}catch(e){ok(0);}});
