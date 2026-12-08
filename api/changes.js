@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "c2b028b0fc",
+"at": "2026-12-08T10:09:14Z",
+"msg": "Felvétel feltöltése: valós százalék (közvetlen Drive-feltöltés), tartalék út becsült haladással"
+},
+{
 "id": "e54c357659",
 "at": "2026-12-08T09:49:42Z",
 "msg": "Hangfelvétel: a hangszintmérő iPaden/iPhone-on is mutatja a beszédet"
@@ -127,9 +132,9 @@ const ITEMS = [
 "msg": "Kifizetések: a NAV-ra vár felirat elfér a cellában"
 },
 {
-"id": "a0747c5230",
-"at": "2026-12-07T16:50:07+01:00",
-"msg": "Kifizetések: az oszlopok az összeg szerint csökkenő sorrendben, az értékesítők is"
+"id": "bf6b19b13c",
+"at": "2026-12-07T15:50:18Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
