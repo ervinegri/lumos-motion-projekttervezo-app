@@ -113,13 +113,25 @@ function quoteChanceOnce_() {
   withLock_(() => { const sh = sheetFor_('deals'); readAll_('deals').forEach(d => { if (d.stage !== 'ajanlat' || d.chance === '' || d.chance == null || Number(d.chance) >= DEAL_CHANCE_.ajanlat) return; const r = findRow_(sh, d.id); if (!r) return; const x = readRow_('deals', sh, r); x.chance = DEAL_CHANCE_.ajanlat; putRow_('deals', sh, x, r); n++; }); dbFlush_(); });
   P.setProperty('AJANLAT_ESELY_30', now_() + ' · ' + n); if (n) dataBump_();
 }
+/** Egyszeri (2026-12-08): elírt ügyfélcím javítása (Ervin kérése) – a Lurdy kapcsolattartójának címe „laszloklucsk@” helyett „laszloklucsik@”.
+    Az ügyfelek, projektek és lehetőségek minden mezőjében (a mentett levélsablonokban is) cseréli. */
+function mailTypoFixOnce_() {
+  const P = PropertiesService.getScriptProperties(); if (P.getProperty('MAILFIX_LURDY_1')) return;
+  const bad = /laszloklucsk@lurdykonferencia\.hu/gi, good = 'laszloklucsik@lurdykonferencia.hu'; let n = 0;
+  withLock_(() => { ['clients', 'projects', 'deals'].forEach(t => { if (!TABLES[t]) return; const sh = sheetFor_(t);
+    readAll_(t).forEach(r0 => { if (!bad.test(JSON.stringify(r0))) return; bad.lastIndex = 0; const row = findRow_(sh, r0.id); if (!row) return; const x = readRow_(t, sh, row); let ch = false;
+      Object.keys(x).forEach(k => { if (typeof x[k] === 'string' && bad.test(x[k])) { bad.lastIndex = 0; x[k] = x[k].replace(bad, good); ch = true; } bad.lastIndex = 0; });
+      if (ch) { putRow_(t, sh, x, row); n++; } }); });
+    if (n) { dbFlush_(); dataBump_(); } });
+  P.setProperty('MAILFIX_LURDY_1', now_() + ' · ' + n);
+}
 function bootstrap_(u, light) {   // light: nézetváltáskor a karbantartó lépések kimaradnak (gyorsabb) – a következő normál betöltés elvégzi
   if (u.role === 'sales') return viewAsPick_(salesBootstrap_(u), u);   // az értékesítő csak a saját lehetőségeit és az ügyfeleket kapja meg – projektet, díjat, stábot nem
   if (!light && u.role === 'admin') { try { vidPruneAll_(); } catch (e) { Logger.log('vidPruneAll: ' + e); } }   // jóváhagyott projektek korábbi videóverziói (2026-12-07)
   if (!light) {
     // (a Jégvarázs egyszeri visszaállítása kikapcsolva – Ervin: „maradjon így, hadd dolgozzanak rajta”, 2026-11-25)
     try { migrateEmployeesOnce_(); } catch (e) {}
-    try { if (u.role === 'admin') dealNotesCleanupOnce_(); } catch (e) {} try { if (u.role === 'admin') crewMergeOnce_(); } catch (e) {} try { if (u.role === 'admin') erVideosOnce_(); } catch (e) {} try { if (u.role === 'admin') quoteChanceOnce_(); } catch (e) {} try { if (u.role === 'admin') noNegotiationOnce_(); } catch (e) {} try { if (u.role === 'admin') quoteStoreMigrateOnce_(); } catch (e) {} try { if (u.role === 'admin') loanDupMergeOnce_(); } catch (e) {} try { if (u.role === 'admin') loanFixOnce_(); } catch (e) {} try { if (u.role === 'admin') loanFixOnce2_(); } catch (e) {} try { if (u.role === 'admin') szDocCrewRetryOnce_(); } catch (e) {} try { if (u.role === 'admin') szDocExpDupOnce_(); } catch (e) {} try { if (u.role === 'admin') calAdminGuestCleanOnce_(); } catch (e) {} try { if (u.role === 'admin') quoteValueOnce_(); } catch (e) {} try { if (u.role === 'admin') orgFeeFixOnce_(); } catch (e) {} try { if (u.role === 'admin') doneBackfillOnce_(); } catch (e) {} try { if (u.role === 'admin') crewRoleFixOnce_(); } catch (e) {} try { if (u.role === 'admin') finFixSep2026Once_(); } catch (e) {} try { if (u.role === 'admin') fixQueensRefOnce_(); } catch (e) {} try { if (u.role === 'admin') hsDealImportOnce_(); } catch (e) { try { PropertiesService.getScriptProperties().setProperty('HS_SYNC_ERR', now_() + ' · HubSpot-deal áthozatal: ' + String(e && e.message || e).slice(0, 200)); } catch (x) {} }
+    try { if (u.role === 'admin') dealNotesCleanupOnce_(); } catch (e) {} try { if (u.role === 'admin') crewMergeOnce_(); } catch (e) {} try { if (u.role === 'admin') erVideosOnce_(); } catch (e) {} try { if (u.role === 'admin') mailTypoFixOnce_(); } catch (e) {} try { if (u.role === 'admin') quoteChanceOnce_(); } catch (e) {} try { if (u.role === 'admin') noNegotiationOnce_(); } catch (e) {} try { if (u.role === 'admin') quoteStoreMigrateOnce_(); } catch (e) {} try { if (u.role === 'admin') loanDupMergeOnce_(); } catch (e) {} try { if (u.role === 'admin') loanFixOnce_(); } catch (e) {} try { if (u.role === 'admin') loanFixOnce2_(); } catch (e) {} try { if (u.role === 'admin') szDocCrewRetryOnce_(); } catch (e) {} try { if (u.role === 'admin') szDocExpDupOnce_(); } catch (e) {} try { if (u.role === 'admin') calAdminGuestCleanOnce_(); } catch (e) {} try { if (u.role === 'admin') quoteValueOnce_(); } catch (e) {} try { if (u.role === 'admin') orgFeeFixOnce_(); } catch (e) {} try { if (u.role === 'admin') doneBackfillOnce_(); } catch (e) {} try { if (u.role === 'admin') crewRoleFixOnce_(); } catch (e) {} try { if (u.role === 'admin') finFixSep2026Once_(); } catch (e) {} try { if (u.role === 'admin') fixQueensRefOnce_(); } catch (e) {} try { if (u.role === 'admin') hsDealImportOnce_(); } catch (e) { try { PropertiesService.getScriptProperties().setProperty('HS_SYNC_ERR', now_() + ' · HubSpot-deal áthozatal: ' + String(e && e.message || e).slice(0, 200)); } catch (x) {} }
     try { migrateFinalizedOnce_(); } catch (e) {}
     try { migrateEditOnlyOnce_(); } catch (e) {}
     try { calNoClientOnce_(); } catch (e) {}
