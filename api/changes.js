@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "95da03fcce",
+"at": "2026-12-08T17:54:44Z",
+"msg": "Bérkalkulátor: alapértelmezett 35%"
+},
+{
 "id": "58082f279a",
 "at": "2026-12-08T17:54:29Z",
 "msg": "Árajánlat: nagyobb, látványosabb tételkedvezmény (áthúzott ár és felirat)"
@@ -142,13 +147,8 @@ const ITEMS = [
 "msg": "Videó-ellenőrzés: a gomb felirata „✅ Jóváhagyom”"
 },
 {
-"id": "c2b028b0fc",
-"at": "2026-12-08T10:09:14Z",
-"msg": "Felvétel feltöltése: valós százalék (közvetlen Drive-feltöltés), tartalék út becsült haladással"
-},
-{
-"id": "3fae538d2b",
-"at": "2026-12-08T09:49:53Z",
+"id": "e97f46654c",
+"at": "2026-12-08T10:09:24Z",
 "msg": "Változásnapló frissítése"
 }
 ];
