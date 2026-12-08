@@ -331,19 +331,19 @@ function remMailCtx(x){const n=s=>String(s||'').trim().toLowerCase(),p=projById(
   if(x.remindAt&&/^Fizetési emlékeztető/.test(tpl.subject||''))tpl.subject='Ismételt f'+tpl.subject.slice(1);   // második emlékeztetőnél
   const fin=String(szFinEmail(c)||'').split(/[,;\s]+/).filter(e=>e.includes('@')),rep=String(szRepEmail(c,p)||'').trim();
   const to=(fin.length?fin:[rep]).filter(Boolean).filter((e,i,l)=>l.indexOf(e)===i),cc=fin.length&&rep&&!fin.map(n).includes(n(rep))?[rep]:[];
-  return {c,own,v,tpl,to:own&&own.to?own.to:to.join(', '),cc:own?own.cc||'':cc.join(', ')};}
+  return {c,own,v,tpl,to:to.join(', '),cc:cc.join(', ')};}   // a címzett mindig az ügyfél mostani adataiból jön (a sablon csak a tárgyat és a szöveget őrzi), így a javított cím azonnal érvényes
 const remMailBack=(s,v)=>{let o=String(s);[['projekt',v.projekt],['osszeg',v.osszeg],['hatarido',v.hatarido],['kelt',v.kelt],['szamlaszam',v.szamlaszam],['ugyfel',v.ugyfel],['nev',v.nev],['bizonylat',v.bizonylat]].forEach(([k,val])=>{if(val&&String(val).length>2)o=o.split(val).join('{'+k+'}');});return o.replace(/\b(az|a) \{szamlaszam\}/g,'{az} {szamlaszam}').replace(/^Ismételt f/,'F');};
 function remMailModal(id){const x=((S.fin&&S.fin.invoices)||[]).find(i=>i.id===id);if(!x){toast('A számla még nem töltődött be – frissíts.',true);return;}
   if(invPaidOk(x)){toast('Ez a számla már ki van fizetve.',true);return;}
   const m=remMailCtx(x),n=remLog(x).length;
   openModal('Fizetési emlékeztető – '+x.no,`<div class="fields">${n?`<p class="hint field full" style="margin:0">Eddig ${n} emlékeztető ment ki, utoljára ${esc(String(x.remindAt||'').slice(0,16).replace(/-/g,'.'))}.</p>`:''}${mf('mto','Címzett',{v:m.to,max:300})}${mf('mcc','Másolat (nem kötelező)',{v:m.cc,max:300})}${mf('msubj','Tárgy',{full:true,v:remTpl(m.tpl.subject,m.v),max:200})}
     <div class="field full"><div class="q-mail sz-mail"><div class="q-mb"><textarea class="sz-mtext tig-mtext" id="m-mtext" name="mtext" rows="8" maxlength="5000" aria-label="Üzenet">${esc(remTpl(m.tpl.text,m.v))}</textarea><div class="sz-sig tig-sig">${S._mySig||''}</div></div></div></div>
-    <div class="field full tm-save"><label><input type="checkbox" name="pdf" value="1" checked><span>📎 A ${esc(m.v.bizonylat)} PDF-jének csatolása (<b>${esc(x.no)}.pdf</b>)</span></label>${m.c.id?`<label><input type="checkbox" name="saveCl"><span>Mentés sablonként <b class="tm-cl">${esc(m.v.ugyfel)}</b> ügyfélhez (címzettek, másolat, tárgy, szöveg)</span></label>`:''}
-      <small class="hint" style="margin:2px 0 0">${m.own?'✓ Ennek az ügyfélnek saját emlékeztető-sablonja van. ':''}A sablonban a konkrét adatok helyett helyőrzők kerülnek mentésre: {nev}, {szamlaszam}, {bizonylat}, {projekt}, {hatarido}, {osszeg}.</small></div></div>`,
+    <div class="field full tm-save"><label><input type="checkbox" name="pdf" value="1" checked><span>📎 A ${esc(m.v.bizonylat)} PDF-jének csatolása (<b>${esc(x.no)}.pdf</b>)</span></label>${m.c.id?`<label><input type="checkbox" name="saveCl"><span>Mentés sablonként <b class="tm-cl">${esc(m.v.ugyfel)}</b> ügyfélhez (tárgy, szöveg)</span></label>`:''}
+      <small class="hint" style="margin:2px 0 0">${m.own?'✓ Ennek az ügyfélnek saját emlékeztető-sablonja van. ':''}A sablonban a konkrét adatok helyett helyőrzők kerülnek mentésre: {nev}, {szamlaszam}, {bizonylat}, {projekt}, {hatarido}, {osszeg}. A címzett mindig az ügyfél adatlapjáról jön.</small></div></div>`,
     {submitLabel:'✉️ Emlékeztető küldése',submit:async fd=>{const a={id,to:String(fd.get('mto')||'').trim(),cc:String(fd.get('mcc')||'').trim(),subject:String(fd.get('msubj')||'').trim(),text:String(fd.get('mtext')||''),pdf:!!fd.get('pdf')};
       if(!a.to){toast('Add meg a címzettet.',true);$('m-mto')&&$('m-mto').focus();return;}if(!a.subject){toast('Add meg a levél tárgyát.',true);return;}
       const btn=document.querySelector('#mform button[type=submit]');if(btn){btn.disabled=true;btn.textContent='Küldés…';}
-      if(fd.get('saveCl')&&m.c.id)a.saveCl={clientId:m.c.id,client:m.c.name,to:a.to,cc:a.cc,subject:remMailBack(a.subject,m.v),text:remMailBack(a.text,m.v)};
+      if(fd.get('saveCl')&&m.c.id)a.saveCl={clientId:m.c.id,client:m.c.name,subject:remMailBack(a.subject,m.v),text:remMailBack(a.text,m.v)};
       try{const d=await call('szRemindSend',a);closeModal();if(d&&d.client){S.clients=(S.clients||[]).filter(c=>c.id!==d.client.id).concat([d.client]);}finApply(d);toast('✉️ Emlékeztető elküldve: '+a.to+(d&&d.client?' · sablon mentve: '+m.v.ugyfel:''));}
       catch(e){handleErr(e);if(btn){btn.disabled=false;btn.textContent='✉️ Emlékeztető küldése';}}}});tigSigLoad();}
 ACT['sz-remind']=b=>remMailModal(b.dataset.id);

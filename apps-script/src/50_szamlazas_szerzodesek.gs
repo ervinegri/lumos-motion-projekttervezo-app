@@ -615,13 +615,13 @@ function szRemindSend_(u, a) {
     r.remindAt = at; r.remindLog = JSON.stringify(log); putRow_('finInvoice', sh, r, row); dataBump_(); dbFlush_();
   });
   let saved = null;
-  if (a.saveCl && typeof a.saveCl === 'object') {   // sablon mentése ehhez az ügyfélhez (címzettek, másolat, tárgy, szöveg – helyőrzőkkel)
+  if (a.saveCl && typeof a.saveCl === 'object') {   // sablon mentése ehhez az ügyfélhez (tárgy, szöveg – helyőrzőkkel; a címzett mindig az ügyfél adatlapjáról jön)
     try { withLock_(() => {
       const csh = sheetFor_('clients'), cid = str_(a.saveCl.clientId, 64), cn = str_(a.saveCl.client, 160).trim().toLowerCase();
       const c = readAll_('clients').find(x => (cid && x.id === cid) || (cn && String(x.name || '').trim().toLowerCase() === cn)); if (!c) return;
       const crow = findRow_(csh, c.id); if (!crow) return;
       const cr = readRow_('clients', csh, crow);
-      cr.remindMail = JSON.stringify({ to: str_(a.saveCl.to, 300), cc: str_(a.saveCl.cc, 300), subject: str_(a.saveCl.subject, 200), text: str_(a.saveCl.text, 5000) });
+      cr.remindMail = JSON.stringify({ subject: str_(a.saveCl.subject, 200), text: str_(a.saveCl.text, 5000) });
       cr.updatedAt = now_(); putRow_('clients', csh, cr, crow); dataBump_(); dbFlush_(); saved = cr;
     }); } catch (e) { Logger.log('Emlékeztető-sablon mentése: ' + e); }
   }
