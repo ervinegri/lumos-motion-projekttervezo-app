@@ -692,11 +692,11 @@ async function recBegin(did,kind,title,dev,actx){let mic=null,disp=null,ctx=null
   const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'].find(m=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))||'';
   let mr;try{mr=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:32000}:{audioBitsPerSecond:32000});}catch(e){try{mr=new MediaRecorder(stream);}catch(e2){toast('A felvétel nem indítható: '+(e2.message||e2),true);acStop();return;}}
   const sid='r'+Date.now().toString(36);recHbStart(sid);REC={sid,did,kind,title,mr,mic,disp,ctx,chunks:[],i:0,t0:Date.now(),acc:0,paused:false,mime:(mr.mimeType||mime||'audio/webm')};
-  try{const ac=ctx||actx||new (window.AudioContext||window.webkitAudioContext)();if(!ctx)REC.ctx=ac;const an=ac.createAnalyser();an.fftSize=1024;an.smoothingTimeConstant=0.6;ac.createMediaStreamSource(stream).connect(an);try{const g=ac.createGain();g.gain.value=0;an.connect(g);g.connect(ac.destination);}catch(e){}REC.an=an;if(ac.state==='suspended')ac.resume();}catch(e){}   /* élő hullámforma a sávon */
+  if(actx&&actx!==ctx){if(recMobile()||actx.state==='closed'){try{actx.close();}catch(e){}}else REC.mctx=actx;}recMeter(stream);   /* élő hullámforma a sávon */
   await recDbDo('m','readwrite',st=>st.put({sid,did,kind,title,mime:REC.mime,start:REC.t0}));
   mr.ondataavailable=e=>{if(!e.data||!e.data.size||!REC)return;REC.chunks.push(e.data);const i=REC.i++;recDbDo('c','readwrite',st=>st.add({sid,i,b:e.data}));if(i%10===9)recDbDo('m','readwrite',st=>st.put({sid,did,kind,title,mime:REC.mime,start:REC.t0,last:Date.now(),dur:Math.round(recElapsed())}));};   /* a meta időnként frissül: frissítés után látszik, mikor rögzített utoljára és meddig */
   mr.onstop=()=>recFinish();mr.start(1000);recBar();window.addEventListener('beforeunload',recUnload);
-  REC.tick=setInterval(recBar,1000);recGuard();{const rs=()=>{try{if(REC&&REC.ctx&&REC.ctx.state!=='running'&&REC.ctx.state!=='closed')REC.ctx.resume();}catch(e){}};document.addEventListener('touchend',rs,{passive:true});document.addEventListener('click',rs);}document.body.classList.add('rec-on');let mn='';try{mn=(mic.getAudioTracks()[0]||{}).label||'';}catch(e){}toast('● Rögzítés elindult'+(mn?' – mikrofon: '+mn:''));}
+  REC.tick=setInterval(recBar,1000);recGuard();{const rs=()=>{if(!REC)return;[REC.ctx,REC.mctx].forEach(c=>{try{if(c&&c.state!=='running'&&c.state!=='closed')c.resume();}catch(e){}});};document.addEventListener('touchend',rs,{passive:true});document.addEventListener('click',rs);}document.body.classList.add('rec-on');let mn='';try{mn=(mic.getAudioTracks()[0]||{}).label||'';}catch(e){}toast('● Rögzítés elindult'+(mn?' – mikrofon: '+mn:''));}
 const recUnload=e=>{if(REC){e.preventDefault();e.returnValue='Fut a beszélgetés rögzítése.';}};
 const recElapsed=()=>!REC?0:(REC.acc+(REC.paused?0:Date.now()-REC.t0))/1000;
 function recBar(){let bar=document.getElementById('rec-bar');if(!REC){if(bar)bar.remove();document.body.classList.remove('rec-on');return;}document.body.classList.add('rec-on');
@@ -708,10 +708,23 @@ function recBar(){let bar=document.getElementById('rec-bar');if(!REC){if(bar)bar
 function recStatus(t){if(REC)return;let bar=document.getElementById('rec-bar');if(!t){if(bar&&bar.dataset.m==='st')bar.remove();document.body.classList.remove('rec-on');return;}
   if(!bar){bar=document.createElement('div');bar.id='rec-bar';bar.className='rec-bar';document.body.appendChild(bar);}document.body.classList.add('rec-on');
   if(bar.dataset.m!=='st'){bar.dataset.m='st';bar.innerHTML=`<span class="rec-spin" aria-hidden="true"></span><span class="rec-t"></span>`;}bar.querySelector('.rec-t').textContent=t;}
+/* Hangszintmérő a hullámformához – saját hangkörnyezetben, külön a felvételtől (a felvételt sosem zavarja).
+   iPad / iPhone Safari: a mikrofon megnyitása előtt létrehozott AudioContext csendet kaphat (a rendszer közben átvált felvételi módba),
+   ezért a környezet a mikrofon után készül; ha „suspended” / „interrupted”, folyamatosan próbáljuk folytatni, és a következő érintés is elindítja. */
+function recMeter(stream,rebuild){if(!REC||!stream)return;REC.mstream=stream;REC.flat=0;
+  try{const old=REC.mctx;if(old&&(rebuild||old.state==='closed')){REC.mctx=null;if(old!==REC.ctx){try{old.close();}catch(e){}}}
+    let ac=REC.mctx;if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();REC.mctx=ac;}
+    const src=ac.createMediaStreamSource(stream),an=ac.createAnalyser();an.fftSize=1024;an.smoothingTimeConstant=0.6;src.connect(an);
+    try{const g=ac.createGain();g.gain.value=0;an.connect(g);g.connect(ac.destination);}catch(e){}
+    if(REC.msrc){try{REC.msrc.disconnect();}catch(e){}}REC.msrc=src;REC.an=an;
+    const wake=()=>{try{if(REC&&REC.mctx===ac&&ac.state!=='running'&&ac.state!=='closed')ac.resume().catch(()=>{});}catch(e){}};
+    ac.onstatechange=wake;wake();setTimeout(wake,300);setTimeout(wake,1200);
+    if(!document.querySelector('#rec-bar .rec-wave')&&document.getElementById('rec-bar'))recBar();}catch(e){}}
 /* élő hullámforma: a mikrofon (és a megosztott hang) hangereje oszlopokban, jobbról balra gördülve */
-function recWave(){const cv=document.querySelector('#rec-bar .rec-wave');if(!cv||!REC||!REC.an||REC.up)return;const g=cv.getContext('2d'),an=REC.an,buf=new Uint8Array(an.fftSize),hist=REC.wave=REC.wave||[];
+function recWave(){const cv=document.querySelector('#rec-bar .rec-wave');if(!cv||!REC||!REC.an||REC.up)return;const g=cv.getContext('2d');let buf=new Uint8Array(REC.an.fftSize);const hist=REC.wave=REC.wave||[];
   const W=cv.width,H=cv.height,bw=6,gap=3,n=Math.floor(W/(bw+gap));
-  (function f(){if(!REC||!cv.isConnected||REC.up)return;an.getByteTimeDomainData(buf);let pk=0;for(let i=0;i<buf.length;i++){const v=Math.abs(buf[i]-128);if(v>pk)pk=v;}
+  (function f(){if(!REC||!cv.isConnected||REC.up)return;const an=REC.an;if(!an)return setTimeout(()=>requestAnimationFrame(f),200);if(buf.length!==an.fftSize)buf=new Uint8Array(an.fftSize);an.getByteTimeDomainData(buf);let pk=0;for(let i=0;i<buf.length;i++){const v=Math.abs(buf[i]-128);if(v>pk)pk=v;}
+    if(!REC.paused&&pk<=1){if(++REC.flat>=35&&(REC.mtry||0)<3){REC.flat=0;REC.mtry=(REC.mtry||0)+1;recMeter(REC.mstream,true);}}else REC.flat=0;   /* néma jel ~2,5 mp-ig: iPaden / iPhone-on a hangkörnyezet „megakadhat” – újraépítjük (legfeljebb 3×) */
     const lv=REC.paused?0:Math.min(1,Math.pow(pk/90,0.7));hist.push(lv);while(hist.length>n)hist.shift();g.clearRect(0,0,W,H);
     for(let i=0;i<hist.length;i++){const h=Math.max(3,hist[i]*(H-4)),x=W-(hist.length-i)*(bw+gap);g.fillStyle=REC.paused?'rgba(255,255,255,.3)':'rgba(255,110,110,'+(0.45+hist[i]*0.55)+')';const y=(H-h)/2;if(g.roundRect){g.beginPath();g.roundRect(x,y,bw,h,3);g.fill();}else g.fillRect(x,y,bw,h);}
     setTimeout(()=>requestAnimationFrame(f),60);})();}
@@ -739,7 +752,7 @@ function recBroken(why,away,canGo){if(!REC||REC.done||REC.brk)return;REC.brk=1;i
     if(canGo){const go=document.createElement('button');go.type='button';go.className='btn';go.textContent='▶ Folytatás';go.onclick=()=>{lay.remove();if(REC){REC.brk=0;if(REC.paused&&REC.mr&&REC.mr.state==='paused'){REC.mr.resume();REC.t0=Date.now();REC.paused=false;}recBar();}};(c&&c.parentNode||lay.querySelector('.btns')||lay).insertBefore(go,c||null);if(c)c.hidden=true;}
     if(c&&!canGo){c.onclick=()=>{lay.remove();if(REC)REC.brk=0;};}},0);}
 function recStop(){if(!REC||!REC.mr||REC.mr.state==='inactive')return;if(!REC.paused)REC.acc+=Date.now()-REC.t0;REC.paused=true;REC.dur=REC.acc/1000;try{REC.mr.stop();}catch(e){recFinish();}}
-async function recFinish(){if(!REC||REC.done)return;REC.done=1;clearInterval(REC.tick);recWakeOff();if(REC.onVis)document.removeEventListener('visibilitychange',REC.onVis);[REC.mic,REC.disp].forEach(s=>{if(s)s.getTracks().forEach(t=>t.stop());});try{if(REC.ctx)REC.ctx.close();}catch(e){}
+async function recFinish(){if(!REC||REC.done)return;REC.done=1;clearInterval(REC.tick);recWakeOff();if(REC.onVis)document.removeEventListener('visibilitychange',REC.onVis);[REC.mic,REC.disp].forEach(s=>{if(s)s.getTracks().forEach(t=>t.stop());});try{if(REC.ctx)REC.ctx.close();}catch(e){}try{if(REC.mctx&&REC.mctx!==REC.ctx)REC.mctx.close();}catch(e){}
   const blob=new Blob(REC.chunks,{type:REC.mime.split(';')[0]});REC.up='Feltöltés…';recBar();
   await recUpload({sid:REC.sid,did:REC.did,kind:REC.kind,title:REC.title,mime:REC.mime,dur:REC.dur||recElapsed()},blob);}
 /* darab feltöltése valódi százalékkal (XHR – a fetch nem jelzi a feltöltés haladását); hálózati hibánál a szokásos úton próbálja */
