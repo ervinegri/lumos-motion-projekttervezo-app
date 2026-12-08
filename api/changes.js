@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "41983fe167",
+"at": "2026-12-08T17:30:35Z",
+"msg": "Lehetőség ablaka: az árajánlat mentése után visszatérve a „Mentett ajánlat folytatása” gomb azonnal látszik (és a kártya is frissül)"
+},
+{
 "id": "a993af3f73",
 "at": "2026-12-08T17:26:28Z",
 "msg": "Bérkalkulátor: csúszkák 80–500 e Ft és 20–50 %, asztali gépen is telefonos (számológép) nézet"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "c6ddeb4029",
 "at": "2026-12-08T08:08:22Z",
 "msg": "Extrák/kedvezmények sora: rövidebb megnevezés-mező, összeg ezres tagolással gépelés közben, helyőrző nélkül"
-},
-{
-"id": "ced2b05649",
-"at": "2026-12-08T08:03:04Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
