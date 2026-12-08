@@ -37,7 +37,6 @@ function viewBerkalk(){
       <input class="bk-rng" id="bk-wr" type="range" data-bk="wrng" aria-label="Nettó bér csúszkával" min="${wmn}" max="${wmx}" step="5000" value="${wv}" style="--p:${wmx>wmn?(wv-wmn)/(wmx-wmn)*100:0}%">
     </div>
     <button class="btn primary w bk-copy" type="button" data-bk-copy="1">Eredmény másolása</button>
-    <p class="bk-note">A bért és a százalékot is állíthatod, a másik ehhez igazodik.</p>
   </div>`;}
 function bkUpdate(src){const ai=document.getElementById('bk-amt'),ci=document.getElementById('bk-cp'),wi=document.getElementById('bk-cv');if(!ai||!ci)return;
   const a=bkNum(ai.value);let c=bkPct(ci.value);
