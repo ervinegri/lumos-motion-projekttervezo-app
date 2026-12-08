@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "7b7b7cfabb",
+"at": "2026-12-08T09:41:48Z",
+"msg": "Beszélgetés rögzítése: a felvétel behúzható az ablakba (Felvétel feltöltése)"
+},
+{
 "id": "6b3e9981b6",
 "at": "2026-12-08T09:39:20Z",
 "msg": "Ajánlat kiküldve szakaszban legalább 30% esély (kézi, húzás, árajánlat-küldés, meglévő lehetőségek)"
@@ -125,16 +130,6 @@ const ITEMS = [
 "id": "5b16489ba5",
 "at": "2026-12-07T16:47:30+01:00",
 "msg": "NAV-sztornó: ha a NAV nem adja meg az eredeti számot, az ellentett összegű korábbi számla a pár; a lekérdezés visszajelzi a sztornó miatt törölt párosításokat"
-},
-{
-"id": "c7fc003e8f",
-"at": "2026-12-07T16:34:21+01:00",
-"msg": "Kifizetések: a Díjcsökkentések sor számai a többivel azonos méretűek"
-},
-{
-"id": "cfa4d49e99",
-"at": "2026-12-07T15:34:15Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
