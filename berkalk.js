@@ -1,0 +1,54 @@
+/* Bérkalkulátor (Pénzügyek → Bérkalkulátor, csak az ügyvezetőnek)
+   A projekt nettó összegéből kiszámolja a 30 / 35 / 40 %-os és egy saját arányú alkalmazotti bért,
+   valamint a bér levonása után megmaradó részt. Az utolsó értékek a böngészőben megmaradnak. */
+const BK_KEY='lpm-berkalk-v1',BK_RATES=[30,35,40],BK_PRESETS=[250000,500000,1000000,2000000,5000000];
+const bkClean=s=>String(s==null?'':s).replace(/[\s  ]/g,'').replace(',','.');
+const bkNum=s=>{const v=parseFloat(bkClean(s));return isFinite(v)&&v>0?v:0;};
+const bkPct=s=>Math.min(100,bkNum(s));
+const bkShort=n=>n>=1e6?String(n/1e6).replace('.',',')+' M':nf.format(n/1000)+' e';
+function bkState(){let s=null;try{s=JSON.parse(localStorage.getItem(BK_KEY)||'null');}catch(e){}
+  return {a:s&&+s.a>0?+s.a:1000000,c:s&&+s.c>0?Math.min(100,+s.c):45};}
+function bkSave(a,c){try{localStorage.setItem(BK_KEY,JSON.stringify({a,c}));}catch(e){}}
+function bkRow(r,a){const w=a*r/100;return `<div class="bk-res" data-bk-row="${r}"><div class="bk-t"><span class="bk-p">${r}%</span><b class="bk-v">${huf(w)}</b></div>
+  <div class="bk-tr"><div class="bk-fl" style="width:${r}%"></div></div>
+  <div class="bk-k"><span>Bér</span><span>Egyéb: <span class="bk-o">${huf(a-w)}</span></span></div></div>`;}
+function viewBerkalk(){
+  if(!isAdmin())return `<div class="panel">${empty('Ehhez nincs jogosultságod.')}</div>`;
+  const st=bkState(),a=st.a,c=st.c,cw=a*c/100;
+  return `<div class="page-head"><div class="grow"><div class="ph-ttl"><h2>Bérkalkulátor</h2></div></div></div>
+  <div class="bk-wrap">
+    <div class="bk-hero">
+      <label for="bk-amt">Projekt összege (nettó)</label>
+      <div class="bk-box"><input id="bk-amt" data-bk="amt" inputmode="decimal" autocomplete="off" maxlength="16" value="${esc(nf.format(a))}"><span>Ft</span></div>
+      <div class="bk-chips">${BK_PRESETS.map(p=>`<button class="bk-chip" type="button" data-bk-preset="${p}">${bkShort(p)}</button>`).join('')}</div>
+    </div>
+    <h3 class="bk-h">Alkalmazotti bér (nettó)</h3>
+    <div id="bk-out">${BK_RATES.map(r=>bkRow(r,a)).join('')}</div>
+    <div class="bk-res bk-custom">
+      <div class="bk-t"><span class="bk-p"><input id="bk-cp" data-bk="pct" inputmode="decimal" autocomplete="off" maxlength="5" value="${esc(String(c).replace('.',','))}" aria-label="Saját százalék"> %</span><b class="bk-v" id="bk-cv">${huf(cw)}</b></div>
+      <div class="bk-tr"><div class="bk-fl" id="bk-cf" style="width:${c}%"></div></div>
+      <div class="bk-k"><span>Saját arány</span><span id="bk-ck">Egyéb: ${huf(a-cw)}</span></div>
+    </div>
+    <button class="btn primary w bk-copy" type="button" data-bk-copy="1">Eredmény másolása</button>
+    <p class="bk-note">A bér a projekt összegének megadott százaléka; az „Egyéb” a projekt összegéből a bér levonása után megmaradó rész.</p>
+  </div>`;}
+function bkUpdate(){const ai=document.getElementById('bk-amt'),ci=document.getElementById('bk-cp');if(!ai||!ci)return;
+  const a=bkNum(ai.value),c=bkPct(ci.value),cw=a*c/100,out=document.getElementById('bk-out');
+  if(out)out.innerHTML=BK_RATES.map(r=>bkRow(r,a)).join('');
+  const cv=document.getElementById('bk-cv'),ck=document.getElementById('bk-ck'),cf=document.getElementById('bk-cf');
+  if(cv)cv.textContent=huf(cw);if(ck)ck.textContent='Egyéb: '+huf(a-cw);if(cf)cf.style.width=c+'%';
+  bkSave(a,c);}
+function bkText(){const ai=document.getElementById('bk-amt'),ci=document.getElementById('bk-cp');const a=bkNum(ai&&ai.value),c=bkPct(ci&&ci.value);
+  return [`Projekt (nettó): ${huf(a)}`].concat(BK_RATES.map(r=>`${r}%: ${huf(a*r/100)}`)).concat([`${String(c).replace('.',',')}%: ${huf(a*c/100)}`]).join('\n');}
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.bk)return;
+  if(t.dataset.bk==='amt'){   /* ezres tagolás gépelés közben, a kurzor a helyén marad */
+    const pos=t.value.length-(t.selectionStart==null?t.value.length:t.selectionStart);
+    const raw=bkClean(t.value).replace(/[^\d.]/g,''),[i,d]=raw.split('.');
+    t.value=i?nf.format(+i)+(d!==undefined?','+d.slice(0,2):''):'';
+    const p=Math.max(0,t.value.length-pos);try{t.setSelectionRange(p,p);}catch(_){}}
+  else if(bkNum(t.value)>100){t.value='100';toast('A százalék legfeljebb 100 lehet.');}
+  bkUpdate();});
+document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.bk==='amt')setTimeout(()=>{try{t.select();}catch(_){}},0);});
+document.addEventListener('click',async e=>{const t=e.target&&e.target.closest?e.target:null;if(!t)return;
+  const pb=t.closest('[data-bk-preset]');if(pb){const ai=document.getElementById('bk-amt');if(ai){ai.value=nf.format(+pb.dataset.bkPreset);bkUpdate();}return;}
+  if(t.closest('[data-bk-copy]')){try{await navigator.clipboard.writeText(bkText());toast('✓ Kimásolva');}catch(_){toast('A másolás itt nem sikerült.',true);}}});

@@ -5310,3 +5310,26 @@ html body #mform .mhead h3.vv-h .vv-prio{margin-left:0}
   html body #mform .mhead>.vv-gear{order:2;flex:none;margin:2px 0 0!important}
   html body #mform .mhead>.x{order:3;flex:none}
 }
+/* Bérkalkulátor */
+.bk-wrap{max-width:520px}
+.bk-hero{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px 18px}
+.bk-hero label{display:block;font-weight:600;font-size:14px;color:var(--fg-3);margin-bottom:8px}
+.bk-box{display:flex;align-items:baseline;gap:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:4px 16px}
+.bk-box:focus-within{border-color:var(--fg)}
+.bk-box input{flex:1;width:100%;min-width:0;border:0;background:transparent;color:var(--fg);font-family:inherit;font-weight:700;font-size:clamp(28px,7vw,40px);line-height:1.2;text-align:right;padding:8px 0;outline:none;font-variant-numeric:tabular-nums}
+.bk-box span{font-weight:600;font-size:18px;color:var(--fg-3)}
+.bk-chips{display:flex;gap:8px;overflow-x:auto;margin-top:12px;scrollbar-width:none}
+.bk-chip{flex:none;font:inherit;font-size:14px;font-weight:600;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--fg);cursor:pointer}
+.bk-chip:hover{background:var(--surface-2)}
+.bk-h{font-size:14px;font-weight:600;color:var(--fg-3);margin:18px 4px 10px}
+.bk-res{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.bk-t{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bk-p{font-weight:700;font-size:20px;white-space:nowrap}
+.bk-v{font-size:clamp(22px,6vw,30px);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bk-tr{height:8px;border-radius:4px;background:var(--line);margin-top:12px;overflow:hidden}
+.bk-fl{height:100%;background:var(--fg);border-radius:4px;transition:width .3s}
+.bk-k{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--fg-3);margin-top:8px;font-variant-numeric:tabular-nums}
+.bk-custom .bk-p input{width:72px;font:inherit;font-weight:700;font-size:20px;color:var(--fg);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:4px 8px;text-align:right;min-height:42px}
+.bk-copy{margin-top:6px}
+.bk-note{font-size:13px;color:var(--fg-3);margin:12px 4px 0}
+@media (prefers-reduced-motion:reduce){.bk-fl{transition:none}}
