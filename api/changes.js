@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "0a39ef8aa9",
+"at": "2026-12-08T18:06:59Z",
+"msg": "Számlakártya: a „Számla elküldve” felirat helyett csak a küldés napja (nagyobban) és a számlaszám"
+},
+{
 "id": "dbb87992ac",
 "at": "2026-12-08T18:05:40Z",
 "msg": "Bérkalkulátor: a százalék és a bér egy kártyán, egy csúszkával"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "b43e782758",
 "at": "2026-12-08T17:06:54Z",
 "msg": "Háttérkód telepítési állapota: rendben"
-},
-{
-"id": "21f04867c8",
-"at": "2026-12-08T17:05:22Z",
-"msg": "Bérkalkulátor az ügyvezetőnek (Pénzügyek → Bérkalkulátor): projekt nettó összegéből 30/35/40% és saját arányú bér, maradék, másolás"
 }
 ];
 const allowed = require('./_auth.js');
