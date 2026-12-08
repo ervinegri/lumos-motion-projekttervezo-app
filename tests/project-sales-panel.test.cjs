@@ -16,16 +16,17 @@ const fields=new Function('projDeal','isAdmin','isFree','ro','projLocked','sales
  ()=>[{userId:'seller1',name:'Egri Ervin'},{userId:'seller2',name:'Farkas Péter Ervin'}],
  ()=>({amt:2900,pct:10}),p=>p.projectValue,x=>String(x),esc,x=>String(x));
 const panel=new Function('isAdmin','prodBase','budgetFt','moneyFmt','isFree','orgOf','extrasRaw','ro','projLocked',
- 'extrasMenu','salesCommFields','orgOption','tovFields','finNet','extrasHtml','esc','num','D','pctInFmt',
+ 'extrasMenu','extrasRows','salesCommFields','orgOption','tovFields','finNet','extrasHtml','esc','num','D','pctInFmt',
  panelCode+'\nreturn finPanelBody;')(
  ()=>true,p=>p.projectValue,p=>p.budgetVal,x=>String(x),()=>false,
  p=>p.extras.find(x=>x.kind==='org'),p=>p.extras,()=>false,()=>false,
- ()=>'<select>Extrák</select>',fields,()=>'<aside>org</aside>',()=>'<aside>tov</aside>',
+ ()=>'<select>Extrák</select>',()=>'',fields,()=>'<aside>org</aside>',()=>'<aside>tov</aside>',
  ()=>'<aside>nettó</aside>',()=>'',esc,x=>Number(x)||0,()=>'',x=>(Math.round(x*10)/10).toFixed(1).replace('.',',') );
 const html=panel(pp);
 assert.match(html,/💼 Ki értékesítette\?/,'renamed blue section');
 assert(html.indexOf('grp-val')<html.indexOf('grp-sales')&&html.indexOf('grp-sales')<html.indexOf('grp-prod'),'order: contract value card, sales, then production (Ervin, 2026-11-15)');
 assert.equal((html.match(/id="sales-sel"/g)||[]).length,1,'single salesperson selector');
+assert(html.indexOf('grp-val')<html.indexOf('grp-ex')&&html.indexOf('grp-ex')<html.indexOf('grp-prod'),'Extrák és kedvezmények card between the contract and production cards (Ervin, 2026-12-08)');
 assert.match(html,/<option value="seller1" selected>Egri Ervin<\/option>/,'existing salesperson retained');
 assert.match(html,/id="f-salesPct"[^>]*value="10"/,'commission percentage remains editable');
 assert.match(html,/id="f-salesFt"[^>]*value="2900"/,'commission amount remains editable');
