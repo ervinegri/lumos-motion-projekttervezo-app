@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "95376b0690",
+"at": "2026-12-08T06:36:44Z",
+"msg": "Kiküldés (átírható levél): a formázás (félkövér, lista…) a levélben is megjelenik; ha az ablakban új link kerül a mezőbe, a szövegben is kicserélődik (nem a régi link megy ki)"
+},
+{
 "id": "05a5d81713",
 "at": "2026-12-08T00:41:01+01:00",
 "msg": "Kiküldés: a szerkeszthető levélben a valódi link látszik, {link} jelölő nélkül"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "Kiküldés jóváhagyás nélkül: a kimenő levél előnézete feladóval, címzettel, tárggyal és aláírással"
 },
 {
-"id": "ca6da5035a",
-"at": "2026-12-07T14:29:59+01:00",
-"msg": "Teljesítésigazolás: a videó linkje magától kitöltődik (átadási link / egyetlen jóváhagyott videó / a projekt pCloud-mappájának linkje)"
-},
-{
-"id": "b3cb5305a1",
-"at": "2026-12-07T13:27:39Z",
+"id": "66769e0342",
+"at": "2026-12-07T13:30:10Z",
 "msg": "Változásnapló frissítése"
 }
 ];
