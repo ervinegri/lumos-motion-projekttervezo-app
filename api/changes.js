@@ -2,6 +2,16 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "21f04867c8",
+"at": "2026-12-08T17:05:22Z",
+"msg": "Bérkalkulátor az ügyvezetőnek (Pénzügyek → Bérkalkulátor): projekt nettó összegéből 30/35/40% és saját arányú bér, maradék, másolás"
+},
+{
+"id": "7a33fd0197",
+"at": "2026-12-08T17:05:15Z",
+"msg": "Háttérkód telepítési állapota: HIBA"
+},
+{
 "id": "1a7c88d0d7",
 "at": "2026-12-08T17:04:57Z",
 "msg": "Egyszeri adatjavítás: a Lurdy kapcsolattartójának elírt e-mail-címe (laszloklucsk@ → laszloklucsik@)"
@@ -130,11 +140,6 @@ const ITEMS = [
 "id": "bb392a0a39",
 "at": "2026-12-08T07:36:35Z",
 "msg": "Számlázás: csukott Közös kártyánál a teljesen közös projektsorok rejtve, lenyitva látszanak"
-},
-{
-"id": "07f9731d5a",
-"at": "2026-12-08T06:38:10Z",
-"msg": "TIG-számla teljesítési dátuma: a munkák utolsó napja a hónap vége helyett"
 }
 ];
 const allowed = require('./_auth.js');
