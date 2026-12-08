@@ -921,10 +921,10 @@ ACT['fin-mkt-proj']=async btn=>{const pid=btn.dataset.id,on=!!btn.dataset.on;if(
   const prev=b.mktProject;b.mktProject=on?'1':'0';render(true);
   try{const d=await call('billSave',{projectId:pid,mktProject:on?'1':'0'});if(d&&d.billing)S.fin.billing=d.billing;render(true);toast(on?'Áthelyezve a marketing költségek közé':'Visszakerült a bevételek közé');}catch(e){b.mktProject=prev;render(true);handleErr(e);}};
 
-/* Számla sztornózása: csak sztornó, vagy sztornó + új számla az előző adataival */
+/* Számla ⚙️ menüje: fizetési emlékeztető, jelölés fizetettnek, sztornó (csak sztornó, vagy sztornó + új számla az előző adataival) */
 ACT['bs-opts']=b=>{const old=document.querySelector('.bs-menu');if(old){const same=old.dataset.for===b.dataset.id;old.remove();if(same)return;}
   const m=document.createElement('div');m.className='bs-menu';m.dataset.for=b.dataset.id;const id=esc(b.dataset.id);
-  m.innerHTML=(b.dataset.pay?`<button type="button" data-action="sz-mpaid" data-id="${id}" data-paid="1">✓ Jelölés fizetettnek</button>`:'')+(b.dataset.sto?`<button type="button" class="bad" data-action="${b.dataset.sto==='dbk'?'sz-dbk-del':b.dataset.sto==='man'?'sz-man-storno':'sz-storno'}" data-id="${id}">↩️ Sztornó</button>`:'');
+  m.innerHTML=(b.dataset.rem?`<button type="button" data-action="sz-remind" data-id="${id}">✉️ Fizetési emlékeztető${b.dataset.rem==='2'?' újra':''}</button>`:'')+(b.dataset.pay?`<button type="button" data-action="sz-mpaid" data-id="${id}" data-paid="1">✓ Jelölés fizetettnek</button>`:'')+(b.dataset.sto?`<button type="button" class="bad" data-action="${b.dataset.sto==='dbk'?'sz-dbk-del':b.dataset.sto==='man'?'sz-man-storno':'sz-storno'}" data-id="${id}">↩️ Sztornó</button>`:'');
   document.body.appendChild(m);const r=b.getBoundingClientRect();m.style.top=(r.bottom+window.scrollY+4)+'px';m.style.left=Math.max(8,Math.min(r.left+window.scrollX,window.innerWidth-m.offsetWidth-8))+'px';};
 document.addEventListener('click',e=>{const m=document.querySelector('.bs-menu');if(!m||e.target.closest('[data-action="bs-opts"]'))return;setTimeout(()=>m.remove(),0);},true);
 window.addEventListener('scroll',()=>{const m=document.querySelector('.bs-menu');if(m)m.remove();},true);

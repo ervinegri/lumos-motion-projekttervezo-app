@@ -158,17 +158,16 @@ const bsPaidStep=x=>{const ok=invPaidOk(x),st=invState(x),d=x.paidAt||x.date;
   if(!ok)return bsStep(false,`${st==='part'?`Részben kifizetve <span class="bs-in">${ftFmt(num(x.invPaid))}</span>`:`Nincs kifizetve${x.due?` <span class="bs-in${st==='late'?' late':''}">· ${st==='late'?'lejárt':'határidő'} ${fmtMD(x.due)}</span>`:''}`}`)+bsRemind(x);
   const pf=x.issuer==='ev'?(x.payProof?` <a class="bs-in linkbtn" href="${esc(x.payProof)}" target="_blank" rel="noopener" title="Banki igazolás (Egri Ervin E.V.)">🏦 igazolás</a>`:` <button class="bs-in linkbtn bad-txt" type="button" data-action="sz-proof" data-id="${esc(x.id)}" title="Egri Ervin E.V. számla – a könyveléshez kell a banki igazolás">🏦 igazolás hiányzik</button>`):'';
   return bsStep(ok,ok?`Kifizetve${d?` <span class="bs-in">${fmtMD(d)}</span>`:''}${pf}`:st==='part'?`Részben kifizetve <span class="bs-in">${ftFmt(num(x.invPaid))}</span>`:`Nincs kifizetve${x.due?` <span class="bs-in${st==='late'?' late':''}">· ${st==='late'?'lejárt':'határidő'} ${fmtMD(x.due)}</span>`:''}`);};
-/* Fizetési emlékeztető (Ervin, 2026-12-08): lejárt, kifizetetlen bizonylaton egy sor – a küldés gombja, vagy (küldés után) az utolsó emlékeztető napja és az újraküldés */
+/* Fizetési emlékeztető (Ervin, 2026-12-08): a lejárt, kifizetetlen bizonylat ⚙️ menüjében; küldés után a kártyán az utolsó emlékeztető napja */
 const remLog=x=>{try{const l=JSON.parse(x.remindLog||'[]');return Array.isArray(l)?l:[];}catch(e){return [];}};
-function bsRemind(x){if(!x||!isAdmin()||invPaidOk(x)||!x.due||x.due>=todayISO()||(x.kind==='eloleg'&&x.manual))return '';
-  const n=remLog(x).length,at=String(x.remindAt||'').slice(0,10);
-  if(!at)return `<div class="bs-remind"><button class="linkbtn" type="button" data-action="sz-remind" data-id="${esc(x.id)}" title="Levél az ügyfélnek a lejárt ${x.kind==='dijbekero'?'díjbekérőről':'számláról'} – küldés előtt átnézheted">✉️ Fizetési emlékeztető</button></div>`;
-  const tip=remLog(x).map(r=>String(r.at||'').slice(0,16)+' → '+(r.to||'')+(r.by?' ('+r.by+')':'')).join('\n');
-  return `<div class="bs-remind"><span class="bs-x" data-tip="${esc(tip)}">✉️ ${n>1?n+'. emlékeztető':'Emlékeztető'} elküldve ${fmtMD(at)}</span> <button class="linkbtn" type="button" data-action="sz-remind" data-id="${esc(x.id)}">újra</button></div>`;}
-/* Opciók gomb (⋯): jelölés fizetettnek, sztornó – a kártyán nincs véletlenül kattintható művelet */
+const remOk=x=>!!x&&isAdmin()&&!invPaidOk(x)&&!!x.due&&x.due<todayISO()&&!(x.kind==='eloleg'&&x.manual);   // a ⚙️ menüben: „Fizetési emlékeztető”
+function bsRemind(x){if(!remOk(x)||!x.remindAt)return '';const L=remLog(x),n=L.length,at=String(x.remindAt).slice(0,10);   // a kártyán csak a küldés ténye; küldeni / újraküldeni a ⚙️ menüből
+  const tip=L.map(r=>String(r.at||'').slice(0,16)+' → '+(r.to||'')+(r.by?' ('+r.by+')':'')).join('\n');
+  return `<div class="bs-remind"><span class="bs-x" data-tip="${esc(tip)}">✉️ ${n>1?n+'. emlékeztető':'Emlékeztető'} elküldve ${fmtMD(at)}</span></div>`;}
+/* Opciók gomb (⚙️): fizetési emlékeztető, jelölés fizetettnek, sztornó – a kártyán nincs véletlenül kattintható művelet */
 function bsOpts(x,all){if(!x)return '';const paid=num(x.invPaid)>0||invPaidOk(x),dbk=x.kind==='dijbekero',ref=dbk&&(all||[]).some(y=>y.ref===x.no);
-  const pay=!invPaidOk(x),sto=!paid&&(dbk?!ref&&isAdmin():isAdmin());if(!pay&&!sto)return '';
-  return `<button class="linkbtn bs-optbtn" type="button" data-action="bs-opts" data-id="${esc(x.id)}" data-pay="${pay?1:''}" data-sto="${sto?(dbk?'dbk':x.manual?'man':'inv'):''}">⋯ Opciók</button>`;}
+  const pay=!invPaidOk(x),sto=!paid&&(dbk?!ref&&isAdmin():isAdmin()),rem=remOk(x);if(!pay&&!sto&&!rem)return '';
+  return `<button class="bs-optbtn" type="button" data-action="bs-opts" data-id="${esc(x.id)}" data-pay="${pay?1:''}" data-sto="${sto?(dbk?'dbk':x.manual?'man':'inv'):''}" data-rem="${rem?(x.remindAt?'2':'1'):''}" aria-label="Opciók" aria-haspopup="menu" data-tip="Opciók">⚙️</button>`;}
 function billCells(p,i,o){i=i||billInfo(p);o=o||{};if(o.finAllG){const seen={},u=[];o.finAllG.forEach(y=>(y.finAll||[]).forEach(x=>{if(!seen[x.id]){seen[x.id]=1;u.push(x);}}));u.sort((a,c)=>String(a.date||'').localeCompare(String(c.date||'')));i=Object.assign({},i,{finAll:u,fin:u[u.length-1]||i.fin});}   // összevont kártya: a csoport összes számlája
   const b=i.b,pid=esc(p.id),val=num(p.projectValue),tot=projTotal(p),ex=extrasSum(p);
   const monthOver=!!pr(p)&&pr(p).start.slice(0,7)<todayISO().slice(0,7);   // a projekt hónapja letelt

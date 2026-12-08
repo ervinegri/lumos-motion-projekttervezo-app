@@ -5262,3 +5262,7 @@ html body .pay-sheet td.pay-st .pst-line:has(>.pst-auto)>.nav-one{font-size:12px
 
 html body .af-subj{display:inline-block;width:calc(100% - 70px);height:32px;padding:4px 8px!important;font-size:14px}
 .rte-host>textarea#m-afText{display:none!important}
+html.th2 .bs-box .bs-optbtn,html:where(.ax-stone).th2 .bs-box .bs-optbtn{width:28px;height:28px;padding:0;display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1;border:0;background:transparent;border-radius:7px;opacity:.75;top:5px;right:6px}
+html.th2 .bs-box:has(.pb-tick) .bs-optbtn{right:38px}html.th2 .bs-box:has(.bs-optbtn) .pb-t{padding-right:40px}
+html.th2 .bs-box .bs-optbtn:hover,html:where(.ax-stone).th2 .bs-box .bs-optbtn:hover{opacity:1;background:rgba(0,0,0,.06)}
+html.th2 .bs-box:has(.pb-tick):has(.bs-optbtn) .pb-t{padding-right:72px}
