@@ -14,7 +14,13 @@ function finSettings_() {
   return { profitPct: pct(s.profitPct, 30), ceoPct: pct(s.ceoPct, 5), marketingPct: pct(s.marketingPct, 5),
     openMonth: ym(s.openMonth), openRezsi: money(s.openRezsi), openMarketing: money(s.openMarketing),
     appFromMonth: ym(s.appFromMonth), importedAt: str_(s.importedAt, 30), importedFrom: str_(s.importedFrom, 300),
-    carries: s.carries && typeof s.carries === 'object' ? s.carries : {}, tigMail: s.tigMail && typeof s.tigMail === 'object' ? s.tigMail : null, remindMail: s.remindMail && typeof s.remindMail === 'object' ? s.remindMail : null };   // a régi táblázat havi áthozatai (hónap → [rezsi, marketing]) – a régi hónapokban ezek a hitelesek
+    carries: s.carries && typeof s.carries === 'object' ? s.carries : {}, tigMail: s.tigMail && typeof s.tigMail === 'object' ? s.tigMail : null, remindMail: s.remindMail && typeof s.remindMail === 'object' ? s.remindMail : null, bkPresets: finBkPresets_(s.bkPresets) };   // a régi táblázat havi áthozatai (hónap → [rezsi, marketing]) – a régi hónapokban ezek a hitelesek
+}
+/* Bérkalkulátor gyorsgombjai (Ft): legfeljebb 8 pozitív egész; ha nincs beállítva, az alapértékek */
+const FIN_BK_PRESETS_DEFAULT = [120000, 150000, 180000, 200000, 300000, 400000];
+function finBkPresets_(v) {
+  if (!Array.isArray(v)) return FIN_BK_PRESETS_DEFAULT.slice();
+  return v.map(x => Math.round(Number(x))).filter(n => isFinite(n) && n > 0 && n < 1e12).slice(0, 8);
 }
 function finSaveSettings_(u, a) {
   const cur = finSettings_(), next = Object.assign({}, cur);
@@ -24,6 +30,12 @@ function finSaveSettings_(u, a) {
   ['openRezsi', 'openMarketing'].forEach(k => { if (a && a[k] !== undefined) { const n = Math.round(Number(a[k])); if (!isFinite(n)) throw new Error('Hibás összeg.'); next[k] = n; } });
   if (a && a.tigMail !== undefined) next.tigMail = a.tigMail ? { subject: str_(a.tigMail.subject, 200), text: str_(a.tigMail.text, 5000) } : null;   // TIG e-mail alapsablon
   if (a && a.remindMail !== undefined) next.remindMail = a.remindMail ? { subject: str_(a.remindMail.subject, 200), text: str_(a.remindMail.text, 5000) } : null;   // fizetési emlékeztető alapsablon
+  if (a && a.bkPresets !== undefined) {   // Bérkalkulátor gyorsgombjai
+    if (a.bkPresets !== null && !Array.isArray(a.bkPresets)) throw new Error('Hibás gyorsgomb-lista.');
+    const l = a.bkPresets === null ? null : a.bkPresets.map(x => Math.round(Number(x)));
+    if (l && (l.length > 8 || l.some(n => !isFinite(n) || n <= 0 || n >= 1e12))) throw new Error('A gyorsgombok összege pozitív szám legyen (legfeljebb 8 gomb).');
+    next.bkPresets = l;   // null: vissza az alapértékekre
+  }
   PropertiesService.getScriptProperties().setProperty(FIN_SETTINGS_PROPERTY, JSON.stringify(next));
   logEvent_(u, 'Pénzügyi beállítások', '', 'módosítva');
   return finPart_(['settings']);
