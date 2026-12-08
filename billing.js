@@ -106,7 +106,7 @@ function billRow(i,o){o=o||{};const p=i.p,b=i.b,r=pr(p),val=projTotal(p),G=(o.ro
   if(o.shared){const C=billCells(p,i,o),ks=Object.keys(o.shared),key='g:'+p.id,open=BL2_OPEN.has(key);
     const names=(o.rows||[]).map(x=>x.i.p.name).filter(Boolean);
     return `<div class="bl2-item bl2-shared${open?' open':''}"><div class="bl2-row" data-action="bl2-tog" data-id="${esc(key)}" role="button" tabindex="0" aria-expanded="${open}">
-      <span class="bl2-sh-ic" aria-hidden="true">🔗</span><div class="bl2-main"><div class="bl2-title"><b>Közös a(z) ${G} projektre</b></div><div class="bl2-sub" title="${esc(names.join(', '))}">${esc(names.join(' · '))}</div></div>
+      <span class="bl2-sh-ic" aria-hidden="true">🔗</span><div class="bl2-main"><div class="bl2-title"><b>${G} projekt közös teendői</b></div><div class="bl2-sub" title="${esc(names.join(', '))}">${esc(names.join(' · '))}</div></div>
       <div class="bl2-chips">${bl2Chips(p,i,{c:!o.shared.c,a:!o.shared.a,t:!o.shared.t,f:!o.shared.f})}</div><span class="bl2-car" aria-hidden="true">${open?'▾':'▸'}</span></div>
       ${open?`<div class="bl2-det pb-grid">${ks.map(k=>k==='f'?`<div class="pb-stack">${C.fin}</div>`:C[keys[k]]).join('')}</div>`:''}</div>`;}
   const C=billCells(p,i,o),cell=k=>SK[k]?'':k==='f'?`<div class="pb-stack">${C.fin}</div>`:C[keys[k]];
