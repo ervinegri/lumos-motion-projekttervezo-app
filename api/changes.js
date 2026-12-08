@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "2d1abc2e87",
+"at": "2026-12-08T17:47:46Z",
+"msg": "Árajánlat: Egri Ervin E.V.-nél a Lumos-logó helyén szöveges névjel"
+},
+{
 "id": "120eaf5f19",
 "at": "2026-12-08T17:45:31Z",
 "msg": "Bérkalkulátor: a bér csúszkája 5 000 Ft-os lépésekkel"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "6b3e9981b6",
 "at": "2026-12-08T09:39:20Z",
 "msg": "Ajánlat kiküldve szakaszban legalább 30% esély (kézi, húzás, árajánlat-küldés, meglévő lehetőségek)"
-},
-{
-"id": "44279bdd93",
-"at": "2026-12-08T09:36:39Z",
-"msg": "Árajánlat: rövidebb érvényességi sor, kompaktabb elrendezés"
 }
 ];
 const allowed = require('./_auth.js');
