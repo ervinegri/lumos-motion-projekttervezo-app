@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "08e63e24b1",
+"at": "2026-12-08T16:41:38Z",
+"msg": "Videóablak fejléc: telefonon a cím teljes szélességben, szóhatáron tördel; a jelvények alá kerülnek"
+},
+{
 "id": "069039fa17",
 "at": "2026-12-08T16:06:56Z",
 "msg": "Értékelés kártya: 5 csillagos Google-értékelésnél sárga csillagok"
@@ -127,9 +132,9 @@ const ITEMS = [
 "msg": "Kiküldés (átírható levél): a formázás (félkövér, lista…) a levélben is megjelenik; ha az ablakban új link kerül a mezőbe, a szövegben is kicserélődik (nem a régi link megy ki)"
 },
 {
-"id": "05a5d81713",
-"at": "2026-12-08T00:41:01+01:00",
-"msg": "Kiküldés: a szerkeszthető levélben a valódi link látszik, {link} jelölő nélkül"
+"id": "f573351aec",
+"at": "2026-12-07T23:41:17Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
