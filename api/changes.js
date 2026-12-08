@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "f8ce8aa4a3",
+"at": "2026-12-08T17:59:19Z",
+"msg": "Árajánlat: más értékesítő nem örökli az E.V. kiállítót (teszt javítva)"
+},
+{
 "id": "a28fe66e08",
 "at": "2026-12-08T17:58:23Z",
 "msg": "Bérkalkulátor: magyarázó szöveg kivéve"
@@ -145,11 +150,6 @@ const ITEMS = [
 "id": "08e63e24b1",
 "at": "2026-12-08T16:41:38Z",
 "msg": "Videóablak fejléc: telefonon a cím teljes szélességben, szóhatáron tördel; a jelvények alá kerülnek"
-},
-{
-"id": "069039fa17",
-"at": "2026-12-08T16:06:56Z",
-"msg": "Értékelés kártya: 5 csillagos Google-értékelésnél sárga csillagok"
 }
 ];
 const allowed = require('./_auth.js');
