@@ -610,8 +610,9 @@ function szRemindSend_(u, a) {
   withLock_(() => {
     const sh = sheetFor_('finInvoice'), row = findRow_(sh, r0.id); if (!row) return;
     const r = readRow_('finInvoice', sh, row); let log = []; try { log = JSON.parse(r.remindLog || '[]'); } catch (e) { log = []; } if (!Array.isArray(log)) log = [];
-    log.push({ at: at, to: to.concat(cc).join(', ').slice(0, 300), by: String((u && u.name) || '').slice(0, 80) });
-    r.remindAt = at; r.remindLog = JSON.stringify(log.slice(-20)); putRow_('finInvoice', sh, r, row); dataBump_(); dbFlush_();
+    log.push({ at: at, to: to.join(', ').slice(0, 300), cc: cc.join(', ').slice(0, 300), by: String((u && u.name) || '').slice(0, 80), from: String((u && u.email) || '').slice(0, 120), subject: subject, text: text, pdf: atts.length ? 1 : 0 });
+    log = log.slice(-10).map((x, k, l) => k < l.length - 5 ? Object.assign({}, x, { text: '' }) : x);   // a levél szövege az utolsó 5 emlékeztetőnél marad meg (cellaméret)
+    r.remindAt = at; r.remindLog = JSON.stringify(log); putRow_('finInvoice', sh, r, row); dataBump_(); dbFlush_();
   });
   let saved = null;
   if (a.saveCl && typeof a.saveCl === 'object') {   // sablon mentése ehhez az ügyfélhez (címzettek, másolat, tárgy, szöveg – helyőrzőkkel)
@@ -626,6 +627,19 @@ function szRemindSend_(u, a) {
   }
   logEvent_(u, 'Fizetési emlékeztető', r0.buyer || '', r0.no + ' → ' + to.join(', '));
   return Object.assign(finPart_(['invoices']), saved ? { client: saved } : {});
+}
+/** Az elküldött fizetési emlékeztetők (a kártyán a „Emlékeztető elküldve” sorra kattintva). A régebbi, szöveg nélkül naplózott levelet
+    a küldő Elküldött mappájában keressük (ha a szkript az ő fiókjával fut). a: {id} */
+function szRemindView_(u, a) {
+  const r = readAll_('finInvoice').find(x => x.id === str_(a && a.id, 64)); if (!r) throw new Error('A számla nem található.');
+  let log = []; try { log = JSON.parse(r.remindLog || '[]'); } catch (e) { log = []; } if (!Array.isArray(log)) log = [];
+  if (log.some(x => !x.text)) {
+    let msgs = []; try { GmailApp.search('in:sent "' + r.no + '" emlékeztető', 0, 10).forEach(t => t.getMessages().forEach(m => msgs.push(m))); } catch (e) { Logger.log('Emlékeztető keresése: ' + e); }
+    log.forEach(x => { if (x.text) return; let t0 = 0; try { t0 = Utilities.parseDate(String(x.at).slice(0, 19), SHEET_TZ, 'yyyy-MM-dd HH:mm:ss').getTime(); } catch (e) { return; }
+      const m = msgs.filter(m => Math.abs(m.getDate().getTime() - t0) < 15 * 60000).sort((p, q) => Math.abs(p.getDate().getTime() - t0) - Math.abs(q.getDate().getTime() - t0))[0];
+      if (m) { x.subject = x.subject || m.getSubject(); x.text = String(m.getPlainBody() || '').slice(0, 8000); x.pdf = m.getAttachments().length ? 1 : 0; x.found = 1; } });
+  }
+  return { no: r.no, log: log.reverse() };
 }
 /** A számlázz.hu IPN-értesítése (a beállításokban megadott URL: …/exec?ipn=<titkos kulcs>).
     Az értesítésben kapott összeget a számlázz.hu-tól lekérdezve ellenőrizzük; mindig 200-zal válaszolunk. */

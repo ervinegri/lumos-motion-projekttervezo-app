@@ -23,7 +23,7 @@ assert.equal(h.remOk(Object.assign({},inv,{invPaid:177800})),false,'kifizetett s
 admin=false;assert.equal(h.remOk(inv),false,'csak az ügyvezető látja');admin=true;
 assert.match(src,/data-rem="\$\{rem\?/);assert.match(R('finance.js'),/data-action="sz-remind"/);
 const sent=Object.assign({},inv,{remindAt:'2026-12-08 09:00:00',remindLog:JSON.stringify([{at:'2026-12-07 09:00:00',to:'a@b.hu'},{at:'2026-12-08 09:00:00',to:'a@b.hu'}])});
-const hs=h.bsRemind(sent);assert.match(hs,/2\. emlékeztető elküldve 12\.08\./);assert.doesNotMatch(hs,/<button/);
+const hs=h.bsRemind(sent);assert.match(hs,/2\. emlékeztető elküldve 12\.08\./);assert.match(hs,/sz-remind-view/);
 const m=h.remMailCtx(inv);
 assert.equal(m.to,'penzugy@lurdy.hu');assert.equal(m.cc,'anna@lurdy.hu');
 const txt=h.remTpl(m.tpl.text,m.v);
@@ -36,7 +36,7 @@ const gs=fs.readdirSync(path.resolve(__dirname,'../apps-script/src')).map(f=>R('
 const fn=gs.slice(gs.indexOf('function szRemindSend_('),gs.indexOf('/** A számlázz.hu IPN-értesítése'));
 assert.match(fn,/__keepFrom: 1/);assert.match(fn,/remindAt = at/);assert.doesNotMatch(fn,/MAIL_INTERNAL|__info/);
 assert.match(gs,/case 'szRemindSend': adminOnly\(\);/);
-assert.match(R('api/fast.js'),/szRemindSend/);assert.match(R('core.js'),/FAST_DENY=.*szRemindSend/);
+assert.match(R('api/fast.js'),/szRemind\\w*/);assert.match(R('core.js'),/FAST_DENY=.*szRemind\\w*/);
 console.log('pay-reminder: OK');
 
 /* ügyfélenkénti sablon (Ervin, 2026-12-08): a mentett sablon és címzett érvényes, és az ügyféladatok mentése nem törli */
@@ -45,3 +45,7 @@ const m2=h.remMailCtx(inv);assert.equal(m2.to,'konyveles@lurdy.hu');assert.equal
 assert.doesNotMatch(src.slice(src.indexOf("function remMailModal("),src.indexOf("ACT['sz-remind']")),/saveDef/);
 assert.match(gs,/c\.remindMail = old\.remindMail/);assert.match(gs,/\['remindMail', 'Fizetési emlékeztető e-mail sablon \(JSON\)'\]\] \}/);
 console.log('pay-reminder (ügyfélsablon): OK');
+/* a küldés ténye kattintható (nem a számla nyílik, hanem az elküldött levél), és a napló a levél szövegét is őrzi */
+assert.match(h.bsRemind(sent),/<button[^>]*data-action="sz-remind-view"/);
+assert.match(fn,/subject: subject, text: text/);assert.match(gs,/case 'szRemindView': adminOnly\(\);/);
+console.log('pay-reminder (megtekintés): OK');

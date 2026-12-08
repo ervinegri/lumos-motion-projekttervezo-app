@@ -163,7 +163,7 @@ const remLog=x=>{try{const l=JSON.parse(x.remindLog||'[]');return Array.isArray(
 const remOk=x=>!!x&&isAdmin()&&!invPaidOk(x)&&!!x.due&&x.due<todayISO()&&!(x.kind==='eloleg'&&x.manual);   // a ⚙️ menüben: „Fizetési emlékeztető”
 function bsRemind(x){if(!remOk(x)||!x.remindAt)return '';const L=remLog(x),n=L.length,at=String(x.remindAt).slice(0,10);   // a kártyán csak a küldés ténye; küldeni / újraküldeni a ⚙️ menüből
   const tip=L.map(r=>String(r.at||'').slice(0,16)+' → '+(r.to||'')+(r.by?' ('+r.by+')':'')).join('\n');
-  return `<div class="bs-remind"><span class="bs-x" data-tip="${esc(tip)}">✉️ ${n>1?n+'. emlékeztető':'Emlékeztető'} elküldve ${fmtMD(at)}</span></div>`;}
+  return `<div class="bs-remind"><button type="button" class="linkbtn bs-x" data-action="sz-remind-view" data-id="${esc(x.id)}" data-tip="${esc(tip)}">✉️ ${n>1?n+'. emlékeztető':'Emlékeztető'} elküldve ${fmtMD(at)}</button></div>`;}
 /* Opciók gomb (⚙️): fizetési emlékeztető, jelölés fizetettnek, sztornó – a kártyán nincs véletlenül kattintható művelet */
 function bsOpts(x,all){if(!x)return '';const paid=num(x.invPaid)>0||invPaidOk(x),dbk=x.kind==='dijbekero',ref=dbk&&(all||[]).some(y=>y.ref===x.no);
   const pay=!invPaidOk(x),sto=!paid&&(dbk?!ref&&isAdmin():isAdmin()),rem=remOk(x);if(!pay&&!sto&&!rem)return '';
@@ -347,6 +347,14 @@ function remMailModal(id){const x=((S.fin&&S.fin.invoices)||[]).find(i=>i.id===i
       try{const d=await call('szRemindSend',a);closeModal();if(d&&d.client){S.clients=(S.clients||[]).filter(c=>c.id!==d.client.id).concat([d.client]);}finApply(d);toast('✉️ Emlékeztető elküldve: '+a.to+(d&&d.client?' · sablon mentve: '+m.v.ugyfel:''));}
       catch(e){handleErr(e);if(btn){btn.disabled=false;btn.textContent='✉️ Emlékeztető küldése';}}}});tigSigLoad();}
 ACT['sz-remind']=b=>remMailModal(b.dataset.id);
+/* az elküldött emlékeztető levél(ek) megtekintése – a legutóbbi felül */
+ACT['sz-remind-view']=async b=>{const x=((S.fin&&S.fin.invoices)||[]).find(i=>i.id===b.dataset.id);if(!x)return;
+  const show=L=>{const one=(r,k)=>`<div class="rmv${k?' rmv-old':''}"><div class="rmv-h"><b>${esc(String(r.at||'').slice(0,16).replace(/-/g,'.'))}</b>${r.by?` · ${esc(r.by)}`:''}</div>
+      <div class="rmv-m"><span class="muted">Címzett:</span> ${esc(r.to||'')}${r.cc?` · <span class="muted">Másolat:</span> ${esc(r.cc)}`:''}</div>${r.subject?`<div class="rmv-m"><span class="muted">Tárgy:</span> ${esc(r.subject)}</div>`:''}
+      ${r.text?`<div class="rmv-t">${esc(r.text)}</div>${r.pdf?`<div class="rmv-m">📎 ${esc(x.no)}.pdf</div>`:''}`:'<div class="rmv-m muted">A levél szövege ennél a küldésnél nem érhető el.</div>'}</div>`;
+    openModal('Elküldött emlékeztető'+(L.length>1?'k':'')+' – '+x.no,`<div class="rmv-list">${L.map(one).join('')}</div>`,{left:`<button type="button" class="btn outline" data-action="sz-remind" data-id="${esc(x.id)}">✉️ Újabb emlékeztető</button>`,cancelLabel:'Bezárás'});};
+  const loc=remLog(x).slice().reverse();if(loc.length&&loc.every(r=>r.text)){show(loc);return;}
+  b.disabled=true;try{const d=await call('szRemindView',{id:x.id});show((d&&d.log)||loc);}catch(e){handleErr(e);if(loc.length)show(loc);}finally{b.disabled=false;}};
 Object.assign(ACT,{'tig-mail':b=>tigMailModal(b.dataset.id),'tig-send':b=>tigAct(b,b.dataset.st),'tig-approve':b=>tigAct(b,'approve'),'tig-unapprove':b=>tigAct(b,'unapprove'),'tig-invoice':b=>tigInvoice(b.dataset.id),
   'tig-del':b=>openModal('TIG törlése a listából?','<p style="margin:0">A PDF a Drive-ban megmarad, csak a nyilvántartásból kerül ki.</p>',{submitLabel:'Törlés',submit:async()=>{closeModal();await tigAct(b,'delete');}})});
 
