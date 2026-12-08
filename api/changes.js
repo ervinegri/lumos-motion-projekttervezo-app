@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "f014b64019",
+"at": "2026-12-08T17:43:29Z",
+"msg": "Bérkalkulátor: a nettó bér is módosítható (mezővel és csúszkával), a százalék ehhez igazodik"
+},
+{
 "id": "d39000e86a",
 "at": "2026-12-08T17:41:22Z",
 "msg": "Árajánlat: Egri Ervin E.V. kiállító csak az ügyvezetőnek (felület + háttér-ellenőrzés)"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "b492f1d24d",
 "at": "2026-12-08T09:33:14Z",
 "msg": "Árajánlat: a Lumos Motion Kft. adószáma nem jelenik meg az »Ajánlatot adja« résznél"
-},
-{
-"id": "0ee693e2ff",
-"at": "2026-12-08T08:35:32Z",
-"msg": "Fix fizetés előzménye: helyes magyar rag (decembertől)"
 }
 ];
 const allowed = require('./_auth.js');
