@@ -488,11 +488,12 @@ function fieldValue(t){
   if(t.type==='number'){if(t.value==='')return k==='hours'?8:null;const n=Math.round(num(t.value));return k==='hours'?Math.min(16,Math.max(1,n)):Math.max(0,n);}
   return t.value;
 }
+function moneyBigFmt(t){const pos=t.value.length-t.selectionStart;const d=String(t.value).replace(/\D/g,'');t.value=d===''?'':moneyFmt(Math.min(9999999999,Number(d)));try{const p=Math.max(0,t.value.length-pos);t.setSelectionRange(p,p);}catch(e){}}   // nagy összeg: ezres tagolás, a kurzor a helyén marad
 document.addEventListener('input',e=>{
   const t=e.target;
   if(t.dataset.crewNote!==undefined&&S.draft&&!ro()){histTyping('note|'+t.dataset.crewNote);const n=Object.assign({},S.draft.crewNotes||{});if(t.value.trim())n[t.dataset.crewNote]=t.value;else delete n[t.dataset.crewNote];S.draft.crewNotes=n;if(!S.dirty){S.dirty=true;renderChrome();}return;}
   if((t.dataset.extraName!==undefined||t.dataset.extraAmt!==undefined)&&S.draft&&isAdmin()){const l=S.draft.extras=(S.draft.extras||[]).map(x=>Object.assign({},x)),k=Number(t.dataset.extraName??t.dataset.extraAmt);if(l[k]){if(t.dataset.extraName!==undefined)l[k].name=t.value;else l[k].amount=moneyVal(t.value)||0;}
-    if(!S.dirty){S.dirty=true;renderChrome();}const et=$('ex-total');if(et)et.innerHTML=exTotTxt(S.draft);refreshFinSums(S.draft);return;}
+    if(!S.dirty){S.dirty=true;renderChrome();}const et=$('ex-total');if(et)et.innerHTML=exTotTxt(S.draft);refreshFinSums(S.draft);if(t.dataset.extraAmt!==undefined&&t.dataset.money==='big')moneyBigFmt(t);return;}   // az összeg gépelés közben is ezres tagolással (20 000)
   if(S.draft&&!ro()&&(t.dataset.field!==undefined||t.dataset.feeI!==undefined||t.dataset.fin))histTyping((t.dataset.field||'')+'|'+(t.dataset.feeI||'')+'|'+(t.dataset.feeK||'')+'|'+(t.dataset.fin||''));
   if(t.dataset.field!==undefined&&S.draft&&!ro()&&t.tagName!=='SELECT'){S.draft[t.dataset.field]=t.type==='number'?(t.value===''?null:num(t.value)):t.value;if(!S.dirty){S.dirty=true;renderChrome();}return;}
   if((t.dataset.feeI!==undefined||t.dataset.fin)&&S.draft&&!ro()){
@@ -512,7 +513,7 @@ document.addEventListener('input',e=>{
     if(!S.dirty){S.dirty=true;renderChrome();}
     refreshFinSums(S.draft);   // egységes, azonnali frissítés minden részösszesítőnél
   }
-  if(t.dataset.money==='big'){const pos=t.value.length-t.selectionStart;const d=String(t.value).replace(/\D/g,'');t.value=d===''?'':moneyFmt(Math.min(9999999999,Number(d)));try{const p=Math.max(0,t.value.length-pos);t.setSelectionRange(p,p);}catch(e){}return;}
+  if(t.dataset.money==='big'){moneyBigFmt(t);return;}
   if(t.dataset.money){const pos=t.value.length-t.selectionStart;const v=moneyVal(t.value),neg=t.name==='it_price'&&/^\s*[-−]/.test(t.value);t.value=(neg?'-':'')+(neg&&v===''?'':moneyFmt(v));try{const p=Math.max(0,t.value.length-pos);t.setSelectionRange(p,p);}catch(e){}return;}
   if(t.id==='q-projects'){S.pf.q=t.value;render(true);}
   else if(t.id==='q-crew'){S.cf.q=t.value;render(true);}
