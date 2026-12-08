@@ -9,7 +9,7 @@ async function test() {
   let editor = '', rateRequests = 0;
   const ctx = vm.createContext({
     AbortSignal, S, ACT: {}, PH_CC: [['BE', '🇧🇪', '+32']], EU_CC: ['BE'],
-    num: v => Number(v) || 0, esc: v => String(v ?? ''), $: () => null,
+    isAdmin: () => true, num: v => Number(v) || 0, esc: v => String(v ?? ''), $: () => null,
     window: { addEventListener() {} },
     document: { addEventListener() {}, getElementById() {}, querySelector() {} },
     openModal: (_, html) => { editor = html; },
@@ -78,6 +78,23 @@ async function test() {
   assert.doesNotMatch(run('qPageHtml()'), /qp-payment-terms/);
   run('S.q.currency="EUR"');
   assert.match(run('qPageHtml()'), /Amount payable in HUF<\/td><td class="r">HUF 681,272/);
+
+  /* Egri Ervin E.V. (alanyi adómentes): nincs bruttó oszlop, a nettó a végösszeg, a kiállító és a fájlnév az E.V.-é */
+  run('S.q.currency="HUF"; S.q.lang="hu"; S.q.issuer="ev"; S.q.opts[0].discOn=true; S.q.opts[0].disc="10"; qEdit()');
+  assert.doesNotMatch(editor, /class="q-bh"|class="q-sumb"/);
+  assert.match(editor, /name="q_issuer" value="ev" checked/);
+  const evPage = run('qPageHtml()');
+  assert.doesNotMatch(evPage, /qp-br|Bruttó|27%/);
+  assert.match(evPage, /Ajánlatot adja<\/small><b>Egri Ervin E\.V\.<\/b>/);
+  assert.match(evPage, /alanyi adómentes: az árakat ÁFA nem terheli/);
+  assert.match(evPage, /Kedvezményes ár<\/td><td class="r">450 000 Ft<\/td><\/tr>/);
+  assert.match(run('qFileName()'), /_Egri_Ervin_EV\.pdf$/);
+  run('S.q.lang="en"');
+  assert.match(run('qPageHtml()'), /Prepared by<\/small><b>Egri Ervin E\.V\.<\/b>.*VAT-exempt/s);
+  run('S.q.lang="de"; S.q.currency="EUR"');
+  assert.match(run('qPageHtml()'), /Kleinunternehmerregelung.*Bankkonto von Egri Ervin E\.V\./s);
+  run('delete S.q.issuer; S.q.currency="HUF"; S.q.lang="hu"');
+  assert.match(run('qPageHtml()'), /Lumos Motion Kft\..*Bruttó/s);
 
   global.fetch = async () => new Response(`
     <table><caption class="ttl">Napi árfolyamok: 2026. november 27., péntek</caption>

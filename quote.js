@@ -1,6 +1,10 @@
 /* 📄 Árajánlat a lehetőségből (Értékesítés): tételek → előnézet (levél + PDF) → küldés az értékesítő nevével, címével és aláírásával, PDF melléklettel.
    A PDF a böngészőben készül (html2pdf, vendor), a levelet az Apps Script küldi (dealQuoteSend). */
 const Q_VAT=27;
+/* kiállító (Ervin, 2026-12-08): Lumos Motion Kft. (27% ÁFA) vagy Egri Ervin E.V. – alanyi adómentes, ÁFA nélkül; csak az ügyvezető választhatja */
+const qEv=q=>!!q&&q.issuer==='ev';
+const qCeo=()=>typeof isAdmin==='function'&&isAdmin();
+const qIssuerName=q=>qEv(q)?'Egri Ervin E.V.':'Lumos Motion Kft.';
 /* a kalkulátorból átvett tételek rövid, ügyfélnek szóló leírása */
 function qDescOf(r,n){let name=String(r.name||'').trim();const det=String(r.detail||''),hrs=+r.hours||+((/(\d+)\s*óra/.exec(det)||[])[1])||0,ops=+r.ops||+((/^(\d+)\s*fő/.exec(String(r.qty||''))||[])[1])||0;let d='';
   const db=n+' db';
@@ -231,11 +235,12 @@ function qDnd(){const box=document.querySelector('#mform .q-rows')||document.que
     h.addEventListener('dragend',()=>{box.querySelectorAll('.q-row').forEach(x=>x.classList.remove('q-dragging','q-over-top','q-over-bot'));from=-1;});});
   box.querySelectorAll('.q-row[data-qi]').forEach(r=>{r.addEventListener('dragover',e=>{if(from<0)return;e.preventDefault();const rc=r.getBoundingClientRect(),top=e.clientY<rc.top+rc.height/2;box.querySelectorAll('.q-row').forEach(x=>x.classList.remove('q-over-top','q-over-bot'));r.classList.add(top?'q-over-top':'q-over-bot');});
     r.addEventListener('drop',e=>{if(from<0)return;e.preventDefault();const rc=r.getBoundingClientRect(),top=e.clientY<rc.top+rc.height/2;let to=+r.dataset.qi+(top?0:1);const f=$('mform');if(f)qRead(new FormData(f));const it=S.q.items.splice(from,1)[0];if(to>from)to--;S.q.items.splice(to,0,it);from=-1;qEdit(true);});});}
-function qEdit(keep){if(S.q){qMnbApply(S.q);qMnbPrefetch();}const SK=keep?qScrollKeep():null;const q=S.q,d=(S.deals||[]).find(x=>x.id===q.dealId)||{},currency=qCurrency(q),eur=currency!=='HUF',amounts=qAmounts(q),intl=qQuoteIntl(q,d),showGross=!intl,huHide=!q.lcOpen&&qLang(q)==='hu'&&!eur&&qHuClient(q,d),byItem=qDiscByItem(qO());
+function qEdit(keep){if(S.q){qMnbApply(S.q);qMnbPrefetch();}const SK=keep?qScrollKeep():null;const q=S.q,d=(S.deals||[]).find(x=>x.id===q.dealId)||{},currency=qCurrency(q),eur=currency!=='HUF',amounts=qAmounts(q),intl=qQuoteIntl(q,d),ev=qEv(q),showGross=!intl&&!ev,huHide=!q.lcOpen&&qLang(q)==='hu'&&!eur&&qHuClient(q,d),byItem=qDiscByItem(qO());
   openModal('📄 Árajánlat – '+(d.title||''),`<div class="fields">
     ${huHide?'':`<div class="field"><label>Az ajánlat nyelve</label><div class="q-seg" role="radiogroup" aria-label="Az ajánlat nyelve">${[['hu','🇭🇺 Magyar'],['en','🇬🇧 Angol'],['de','🇩🇪 Német']].map(([v,l])=>`<label class="${qLang(q)===v?'on':''}"><input type="radio" name="q_lang" value="${v}"${qLang(q)===v?' checked':''}> ${l}</label>`).join('')}</div></div>
     <div class="field"><label>Deviza</label><div class="q-seg" role="radiogroup" aria-label="Az ajánlat devizája">${[['HUF','Forint','Ft'],['EUR','Euró','€'],['USD','Dollár','$'],['GBP','Font','£']].map(([v,l,sy])=>`<label class="${currency===v?'on':''}" title="${v}"><input type="radio" name="q_cur" value="${v}"${currency===v?' checked':''}> <span class="q-sym">${sy}</span> ${l}</label>`).join('')}</div></div>`}
-    ${intl||qLang(q)!=='hu'||eur?`<div class="field full q-lc-hints">${intl?`<span class="hint">${intl.flag||'🌍'} Külföldi ügyfél · nettó árak${intl.eu?' · fordított adózás':''}</span>`:''}${qLang(q)!=='hu'?`<span class="hint">A PDF és a levél ${qLang(q)==='de'?'német':'angol'}. A kalkulátorból átvett tételek lefordítva jelennek meg; a kézzel írt tételeket és a megjegyzést ${qLang(q)==='de'?'németül':'angolul'} írd be.</span>`:''}${eur?`<span class="hint" id="q-rate-status" role="status">${qMnbHtml(q)}</span>`:''}</div>`:''}
+    ${(intl&&!ev)||qLang(q)!=='hu'||eur?`<div class="field full q-lc-hints">${intl&&!ev?`<span class="hint">${intl.flag||'🌍'} Külföldi ügyfél · nettó árak${intl.eu?' · fordított adózás':''}</span>`:''}${qLang(q)!=='hu'?`<span class="hint">A PDF és a levél ${qLang(q)==='de'?'német':'angol'}. A kalkulátorból átvett tételek lefordítva jelennek meg; a kézzel írt tételeket és a megjegyzést ${qLang(q)==='de'?'németül':'angolul'} írd be.</span>`:''}${eur?`<span class="hint" id="q-rate-status" role="status">${qMnbHtml(q)}</span>`:''}</div>`:''}
+    ${qCeo()||ev?`<div class="field full"><label>Ajánlatot adja</label><div class="q-seg" role="radiogroup" aria-label="Ajánlatot adja">${[['kft','Lumos Motion Kft.',''],['ev','Egri Ervin E.V.',' <small class="muted">alanyi adómentes, ÁFA nélkül</small>']].map(([v,l,x])=>`<label class="${(ev?'ev':'kft')===v?'on':''}"><input type="radio" name="q_issuer" value="${v}"${(ev?'ev':'kft')===v?' checked':''}${qCeo()?'':' disabled'}> ${l}${x}</label>`).join('')}</div></div>`:''}
     <div class="field"><label for="q-to">Címzett</label><input class="inp" id="q-to" name="q_to" type="email" value="${esc(q.to)}"></div>
     <div class="field"><label for="q-cc" class="q-cclbl">Másolat (nem kötelező)<button type="button" class="linkbtn q-ccadd" data-action="q-cc-add">＋ Újabb másolat</button></label>${(()=>{const L=String(q.cc||'').split(',').map(x=>x.trim()).filter(Boolean);while(L.length<Math.max(1,q.ccN||0))L.push('');return L.map((v,i)=>`<span class="q-ccw"><input class="inp q-ccin"${i?'':' id="q-cc"'} name="q_cc" type="email" value="${esc(v)}" aria-label="Másolat ${i+1}">${L.length>1?`<button type="button" class="q-ccdel" data-action="q-cc-del" data-i="${i}" aria-label="Másolat törlése" title="Eltávolítás">✕</button>`:''}</span>`).join('');})()}</div>
     ${d.title?`<div class="field full"><label>Az ajánlat tárgya</label><div class="q-evsel" role="radiogroup"><label class="${q.ev?'on':''}"><input type="radio" name="q_ev" value="1"${q.ev?' checked':''}> 🎉 Erre a rendezvényre <small>${d.eventDate?esc(qEvRange(d)):''}</small></label><label class="${q.ev?'':'on'}"><input type="radio" name="q_ev" value="0"${q.ev?'':' checked'}> 📄 Általános ajánlat <small>rendezvény megnevezése nélkül</small></label></div>${`<input class="inp q-evname"${q.ev?'':' hidden'} name="q_evname" value="${esc(q.evName!=null?q.evName:d.title)}" placeholder="A rendezvény neve" aria-label="A rendezvény neve (így szerepel az ajánlaton)" style="margin-top:8px">`}</div>`:''}
@@ -355,22 +360,23 @@ Object.assign(ACT,{
     b.disabled=true;const t=b.textContent;b.textContent='PDF készül…';try{const b64=await qPdfCached();const w=window.open(toUrl(b64),'_blank');if(!w)toast('A böngésző letiltotta az új lapot – kattints újra.',true);}catch(e){handleErr(e);}finally{b.disabled=false;b.textContent=t;}}
 });
 const qFileName=()=>{const d=(S.deals||[]).find(x=>x.id===S.q.dealId)||{},evn=S.q.evName!=null?S.q.evName:d.title,who=S.q.ev&&evn?evn:((S.q.rc&&S.q.rc.name)||d.client||'');   // rendezvényre szóló: a rendezvény neve; általános: a cég neve
-  return (S.q.lang==='de'?'Angebot_':S.q.lang==='en'?'Quotation_':'Arajanlat_')+(who?String(who).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'_').replace(/^_|_$/g,'').slice(0,50)+'_':'')+'Lumos_Motion.pdf';};
+  return (S.q.lang==='de'?'Angebot_':S.q.lang==='en'?'Quotation_':'Arajanlat_')+(who?String(who).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'_').replace(/^_|_$/g,'').slice(0,50)+'_':'')+(qEv(S.q)?'Egri_Ervin_EV.pdf':'Lumos_Motion.pdf');};
 /* az ajánlat A4-es oldala (a PDF és az előnézet ugyanez) */
 function qPageHtml(){
   const q=S.q,d=(S.deals||[]).find(x=>x.id===q.dealId)||{},LG=qLang(q),EN=LG!=='hu',DE=LG==='de',T=(h,e,g)=>DE&&g!=null?g:EN?e:h,DT=x=>DE?qDateDe(x):qDateEn(x);
-  const currency=qCurrency(q),a=qAmounts(q),IX=qQuoteIntl(q,d),BR=!IX,s=q.sig||{};
+  const currency=qCurrency(q),a=qAmounts(q),IX=qEv(q)?null:qQuoteIntl(q,d),EV=qEv(q),BR=!IX&&!EV,s=q.sig||{};
   const now=new Date(),until=new Date(Date.now()+Math.max(1,qNum(q.valid)||20)*864e5);
   const M=n=>qMoney(n,currency,DE?'de':EN);
   const H=n=>qMoney(qHufFromEur(n,a.rate),'HUF',DE?'de':EN);
   const notes=[];
   if(IX)notes.push(`<b>${esc(DE?(IX.eu?'Alle Preise sind Nettopreise. Umsatzsteuer: Reverse-Charge – die Steuer schuldet der Leistungsempfänger (Art. 196 der Richtlinie 2006/112/EG).':'Alle Preise sind Nettopreise; es wird keine ungarische Umsatzsteuer berechnet, da der Leistungsort außerhalb Ungarns liegt.'):EN?(IX.eu?'All prices are net. VAT: reverse charge – VAT is to be accounted for by the client (Article 196, Council Directive 2006/112/EC).':'All prices are net; no Hungarian VAT is charged, as the place of supply is outside Hungary.'):(IX.eu?'Az árak nettó árak; fordított adózás – az áfát a megrendelő fizeti (2006/112/EK irányelv 196. cikk).':'Az árak nettó árak; magyar áfa nélkül (a teljesítés helye külföld).'))}</b>`);
-  if(a.eur||IX){
+  if(EV)notes.push(`<b>${esc(T('Egri Ervin E.V. alanyi adómentes: az árakat ÁFA nem terheli, a feltüntetett összegek a fizetendő végösszegek.','Egri Ervin E.V. is VAT-exempt under the Hungarian small business scheme: no VAT is charged, the amounts shown are the final amounts payable.','Egri Ervin E.V. ist nach der ungarischen Kleinunternehmerregelung von der Umsatzsteuer befreit: Es wird keine Umsatzsteuer berechnet, die angegebenen Beträge sind Endbeträge.'))}</b>`);
+  if(a.eur||qQuoteIntl(q,d)){
     const lead=T('A fizetés magyar forintban (HUF) esedékes.','Payment must be made in Hungarian forints (HUF).','Die Zahlung erfolgt in ungarischen Forint (HUF).');
     const terms=T(
-      'Az átváltási és banki utalási díjakat a megrendelő viseli. Az ajánlatban megadott teljes forintösszegnek jóvá kell íródnia a Lumos Motion Kft. bankszámláján.',
-      'The client is responsible for all currency conversion and bank transfer fees. The full HUF amount specified in this quotation must be credited to Lumos Motion Kft.’s bank account.',
-      'Sämtliche Umrechnungs- und Überweisungsgebühren trägt der Auftraggeber. Der im Angebot angegebene volle HUF-Betrag muss dem Bankkonto der Lumos Motion Kft. gutgeschrieben werden.'
+      'Az átváltási és banki utalási díjakat a megrendelő viseli. Az ajánlatban megadott teljes forintösszegnek jóvá kell íródnia '+(EV?'az ':'a ')+qIssuerName(q)+' bankszámláján.',
+      'The client is responsible for all currency conversion and bank transfer fees. The full HUF amount specified in this quotation must be credited to '+qIssuerName(q)+'’s bank account.',
+      'Sämtliche Umrechnungs- und Überweisungsgebühren trägt der Auftraggeber. Der im Angebot angegebene volle HUF-Betrag muss dem Bankkonto '+(EV?'von ':'der ')+qIssuerName(q)+' gutgeschrieben werden.'
     );
     let rateNote='';
     if(a.rate){
@@ -392,7 +398,7 @@ function qPageHtml(){
   };
   return `<div class="qp"><div class="qp-head"><img src="mail/lumos-motion-stacked.png?v=2" alt="Lumos Motion" class="qp-logo"><div class="qp-meta"><b>${T('ÁRAJÁNLAT','QUOTATION','ANGEBOT')}</b><span>${esc(q.no)}</span><span class="qp-dates"><i>${T('Kelt:','Date:','Datum:')}</i><i>${EN?DT(now):qDate(now)}</i></span></div></div>
     <div class="qp-parties">${(()=>{const rc=q.rc||{name:d.client||d.contactName||'',person:d.client&&d.contactName?d.contactName:''},em=q.to;return `<div><small>${T('Ajánlatot kapja','Prepared for','Angebot für')}</small><b>${esc(rc.name||'')}</b>${rc.person?`<span>${esc(rc.person)}</span>`:''}${rc.addr&&q.ev?`<span>${esc(rc.addr)}</span>`:''}${em?`<span>${esc(em)}</span>`:''}</div>`;})()}
-      <div><small>${T('Ajánlatot adja','Prepared by','Angebot von')}</small><b>Lumos Motion Kft.</b>${s.name?`<span>${esc(EN?qNameEn(s.name):s.name)}</span>`:''}${s.email?`<span>${esc(s.email)}</span>`:''}</div></div>
+      <div><small>${T('Ajánlatot adja','Prepared by','Angebot von')}</small><b>${esc(qIssuerName(q))}</b>${s.name?`<span>${esc(EN?qNameEn(s.name):s.name)}</span>`:''}${s.email?`<span>${esc(s.email)}</span>`:''}</div></div>
     ${q.ev&&((q.evName!=null?q.evName:d.title)||d.eventDate||d.venue)?`<div class="qp-ev"><small>${T('Rendezvény','Event','Veranstaltung')}</small><b>${esc(q.evName!=null?q.evName:(d.title||''))}</b><span>${[d.eventDate?esc(DE?qEvRangeDe(d):EN?qEvRangeEn(d):qEvRange(d,true)):'',d.venue?esc(d.venue):''].filter(Boolean).join(' · ')}</span>${qDaysQ(d)>1?`<em class="qp-days">🗓️ ${DE?qDaysQ(d)+'-tägige Veranstaltung · Vor-Ort-Leistungen zum Tagessatz':EN?qDaysQ(d)+'-day event · on-site items charged at a daily rate':qDaysQ(d)+' napos rendezvény · a helyszíni tételek napidíjjal számolva'}</em>`:''}</div>`:''}
     ${q.opts.map((o,oi)=>{
       const {full:g,pct:dp,discount:dc,total:t,on:don}=a.option(o),v=a.vat(t),multi=q.opts.length>1;
@@ -458,7 +464,7 @@ function qPreview(){const q=S.q;if(qCurrency(q)!=='HUF'&&(!qMnbRate(q)||qEurPric
          if(!qMnbRate(q)){delete state.eurRate;delete state.eurRateDate;}
          const d=(S.deals||[]).find(x=>x.id===q.dealId)||{};
          modalStashDrop();
-         const r=await call('dealQuoteSend',{lang:qLang(q),dealId:q.dealId,to:q.to,cc:q.cc,subject:q.subject,body:q.body,pdf,fileName:qFileName(),...qQuoteTotals(q),currency,netOnly:!!qQuoteIntl(q,d),opts:q.opts.length,q:state});
+         const r=await call('dealQuoteSend',{lang:qLang(q),dealId:q.dealId,to:q.to,cc:q.cc,subject:q.subject,body:q.body,pdf,fileName:qFileName(),...qQuoteTotals(q),currency,netOnly:!!qQuoteIntl(q,d)||qEv(q),opts:q.opts.length,q:state});
          if(r&&r.deals)S.deals=r.deals;delete QS_C[q.dealId];closeModal();S.q=null;render(true);toast(r&&r.test?'TESZT: az ajánlat csak neked ment ki':'Árajánlat elküldve: '+q.to);}
        catch(e){if(btn){btn.disabled=false;btn.textContent='📨 Küldés';}handleErr(e);}}});
   const mb=document.querySelector('#modalRoot .mbox');if(mb)mb.classList.add('mbox-wide','mbox-scroll','mbox-q');
@@ -609,6 +615,7 @@ function qLangSwitch(to){const q=S.q,d=(S.deals||[]).find(x=>x.id===q.dealId)||{
   const old=qAuto(d,q.ev,q.evName,q.valid,from),nw=qAuto(d,q.ev,q.evName,q.valid,to);if(q.subject===old.subject)q.subject=nw.subject;if(q.body===old.body)q.body=nw.body;
   q.lang=to;(q.opts||[]).forEach(o=>(o.items||[]).forEach(it=>qItemTr(it,to)));}
 /* két választó (Ervin, 2026-11-28): nyelv (magyar / angol / német) és deviza (forint / euró / dollár / font) */
+document.addEventListener('change',e=>{const t=e.target;if(t&&S.q&&t.name==='q_issuer'&&qCeo()){const f=$('mform');if(f)qRead(new FormData(f));if(t.value==='ev')S.q.issuer='ev';else delete S.q.issuer;S.q._pdf=null;qEdit(true);}});
 document.addEventListener('change',e=>{const t=e.target;if(!t||!S.q||(t.name!=='q_lang'&&t.name!=='q_cur'))return;const f=$('mform');if(f)qRead(new FormData(f));
   if(t.name==='q_lang')qLangSwitch(['en','de'].includes(t.value)?t.value:'hu');
   else{const to=Q_FX.includes(t.value)?t.value:'HUF',from=qCurrency(S.q);if(to!==from){(S.q.opts||[]).forEach(o=>(o.items||[]).forEach(it=>{it.fx=it.fx||{};if(from!=='HUF'){if(it.eurPrice!=null){it.fx[from]=it.eurPrice;const rt=qMnbRate(S.q),c=qEurCents(it.eurPrice);if(!String(it.price??'').trim()&&rt&&c!=null)it.price=String(Math.round(c*rt/100));}else delete it.fx[from];}delete it.eurPrice;if(to!=='HUF'&&it.fx[to]!=null)it.eurPrice=it.fx[to];}));S.q.currency=to;}}   // devizánként megmarad a kézzel beírt ár: visszaváltáskor visszajön; másik devizánál a forintárból számol
