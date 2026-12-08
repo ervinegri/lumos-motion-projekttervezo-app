@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "120eaf5f19",
+"at": "2026-12-08T17:45:31Z",
+"msg": "Bérkalkulátor: a bér csúszkája 5 000 Ft-os lépésekkel"
+},
+{
 "id": "f014b64019",
 "at": "2026-12-08T17:43:29Z",
 "msg": "Bérkalkulátor: a nettó bér is módosítható (mezővel és csúszkával), a százalék ehhez igazodik"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "44279bdd93",
 "at": "2026-12-08T09:36:39Z",
 "msg": "Árajánlat: rövidebb érvényességi sor, kompaktabb elrendezés"
-},
-{
-"id": "b492f1d24d",
-"at": "2026-12-08T09:33:14Z",
-"msg": "Árajánlat: a Lumos Motion Kft. adószáma nem jelenik meg az »Ajánlatot adja« résznél"
 }
 ];
 const allowed = require('./_auth.js');
