@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "07f9731d5a",
+"at": "2026-12-08T06:38:10Z",
+"msg": "TIG-számla teljesítési dátuma: a munkák utolsó napja a hónap vége helyett"
+},
+{
 "id": "95376b0690",
 "at": "2026-12-08T06:36:44Z",
 "msg": "Kiküldés (átírható levél): a formázás (félkövér, lista…) a levélben is megjelenik; ha az ablakban új link kerül a mezőbe, a szövegben is kicserélődik (nem a régi link megy ki)"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "pCloud-link lejárata: nap mellett óra:perc is (budapesti idő), a levélben is"
 },
 {
-"id": "b2f8db945c",
-"at": "2026-12-07T15:21:28+01:00",
-"msg": "Kiküldés jóváhagyás nélkül: a kimenő levél előnézete feladóval, címzettel, tárggyal és aláírással"
-},
-{
-"id": "66769e0342",
-"at": "2026-12-07T13:30:10Z",
+"id": "6b9870e805",
+"at": "2026-12-07T14:21:40Z",
 "msg": "Változásnapló frissítése"
 }
 ];
