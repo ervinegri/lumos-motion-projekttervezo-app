@@ -819,9 +819,9 @@ function quoteDraft_(u, a) {
   const d = readAll_('deals').find(x => x.id === str_(a && a.dealId, 64)); if (!d) throw new Error('A lehetőség nem található.');
   if (u.role !== 'admin' && d.ownerId !== u.id) throw new Error('FORBIDDEN: Csak a saját lehetőséged ajánlatát mentheted.');
   const P = PropertiesService.getScriptProperties(), k = 'QD_' + d.id;
-  if (a.op === 'get') return qGet_(k);
+  if (a.op === 'get') { const g = qGet_(k); if (g && g.q && u.role !== 'admin') delete g.q.issuer; return g; }   // Egri Ervin E.V. kiállító: csak az ügyvezetőé
   if (a.op === 'del') { qDel_(k); try { dataBump_(); } catch (e) {} return { ok: true }; }
-  const q = a.q || {}; ['_pdf', '_pdfP', 'sig'].forEach(x => { delete q[x]; });
+  const q = a.q || {}; ['_pdf', '_pdfP', 'sig'].forEach(x => { delete q[x]; }); if (u.role !== 'admin') delete q.issuer;
   const json = JSON.stringify({ q: q, at: now_(), by: u.name });
   qPut_(k, JSON.parse(json)); try { dataBump_(); } catch (e) {} return { ok: true, at: now_() };
 }
@@ -832,6 +832,7 @@ function dealQuoteSend_(u, a) {
   const subj = str_(a.subject, 200).trim() || ('Árajánlat – ' + d.title), body = str_(a.body, 6000);
   const currency = ['EUR', 'USD', 'GBP'].indexOf(a.currency) >= 0 ? a.currency : 'HUF', multiple = Number(a.opts) > 1, netOnly = a.netOnly === true;
   const q = a.q && typeof a.q === 'object' ? a.q : null;
+  if (q && q.issuer === 'ev' && u.role !== 'admin') throw new Error('FORBIDDEN: Egri Ervin E.V. nevében csak az ügyvezető küldhet ajánlatot.');
   let total = Number(a.total) || 0, eurCents = 0;
   if (currency !== 'HUF') {
     const rateText = String(q && q.eurRate || '').trim(), rate = Number(rateText.replace(',', '.'));

@@ -93,6 +93,12 @@ async function test() {
   assert.match(run('qPageHtml()'), /Prepared by<\/small><b>Egri Ervin E\.V\.<\/b>.*VAT-exempt/s);
   run('S.q.lang="de"; S.q.currency="EUR"');
   assert.match(run('qPageHtml()'), /Kleinunternehmerregelung.*Bankkonto von Egri Ervin E\.V\./s);
+  /* más értékesítő: nem látja a választót, és az E.V. beállítás sem érvényesül */
+  run('isAdmin=()=>false; S.q.currency="HUF"; S.q.lang="hu"; qEdit()');
+  assert.doesNotMatch(editor, /q_issuer|Egri Ervin E\.V\./);
+  assert.equal(run('S.q.issuer'), undefined);
+  assert.doesNotMatch(run('qPageHtml()'), /Egri Ervin E\.V\./);
+  run('isAdmin=()=>true');
   run('delete S.q.issuer; S.q.currency="HUF"; S.q.lang="hu"');
   assert.match(run('qPageHtml()'), /Lumos Motion Kft\..*Bruttó/s);
 
