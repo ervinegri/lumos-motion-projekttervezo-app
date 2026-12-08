@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "79b1d9edbe",
+"at": "2026-12-08T17:49:40Z",
+"msg": "Árajánlat: Egri Ervin E.V.-nél nincs logó a fejlécben"
+},
+{
 "id": "f8640bb210",
 "at": "2026-12-08T17:48:09Z",
 "msg": "Bérkalkulátor: nagy százalékmező, az „Egyéb” sor kivéve"
@@ -142,9 +147,9 @@ const ITEMS = [
 "msg": "Hangfelvétel: a hangszintmérő iPaden/iPhone-on is mutatja a beszédet"
 },
 {
-"id": "7b7b7cfabb",
-"at": "2026-12-08T09:41:48Z",
-"msg": "Beszélgetés rögzítése: a felvétel behúzható az ablakba (Felvétel feltöltése)"
+"id": "b732589ca4",
+"at": "2026-12-08T09:42:01Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
