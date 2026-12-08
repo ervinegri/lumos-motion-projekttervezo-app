@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b492f1d24d",
+"at": "2026-12-08T09:33:14Z",
+"msg": "Árajánlat: a Lumos Motion Kft. adószáma nem jelenik meg az »Ajánlatot adja« résznél"
+},
+{
 "id": "0ee693e2ff",
 "at": "2026-12-08T08:35:32Z",
 "msg": "Fix fizetés előzménye: helyes magyar rag (decembertől)"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Kifizetések: a státuszcellák nem nyílnak szét (egy sor, hosszú számlaszám levágva)"
 },
 {
-"id": "06dfe75c50",
-"at": "2026-12-07T16:32:38+01:00",
-"msg": "Kifizetések: a NAV-ra vár cellában a 🔄 a cellán belül"
-},
-{
-"id": "48d9c70085",
-"at": "2026-12-07T15:31:27Z",
+"id": "634bbc3aef",
+"at": "2026-12-07T15:32:49Z",
 "msg": "Változásnapló frissítése"
 }
 ];
