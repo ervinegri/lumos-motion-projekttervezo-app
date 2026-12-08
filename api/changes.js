@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "fb60f008e8",
+"at": "2026-12-08T08:02:54Z",
+"msg": "Fizetési emlékeztető: a kártyán az „Emlékeztető elküldve” sorra kattintva az elküldött levél jön be (nem a számla)"
+},
+{
 "id": "283f0f42c9",
 "at": "2026-12-08T07:55:43Z",
 "msg": "Emlékeztető ablak: jelölőnégyzetek tördelése javítva, az üzenetmező fölötti felirat törölve"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "ec01ca3d9a",
 "at": "2026-12-07T15:52:29+01:00",
 "msg": "Jóváhagyás után a videófájl tiszta, verziószám nélküli nevet kap (short_video_1.mp4); a töltésjelzés szövege egyszerűbb"
-},
-{
-"id": "34549f3d92",
-"at": "2026-12-07T15:49:42+01:00",
-"msg": "Kiküldés előtt a videók eredeti pCloud-fájlja kerül át a projekt mappájába (másolat helyett; a korábbi másolat törlődik, a linkek változatlanok)"
 }
 ];
 const allowed = require('./_auth.js');
