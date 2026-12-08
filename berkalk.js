@@ -10,10 +10,10 @@ function bkPresets(){const sv=S.fin&&S.fin.settings&&Array.isArray(S.fin.setting
 const bkClean=s=>String(s==null?'':s).replace(/[\s  ]/g,'').replace(',','.');
 const bkNum=s=>{const v=parseFloat(bkClean(s));return isFinite(v)&&v>0?v:0;};
 const bkPct=s=>Math.min(100,bkNum(s));
-const bkMax=pr=>Math.max(1000000,Math.ceil(Math.max.apply(null,(pr||[]).concat([0]))*1.5/100000)*100000);   /* a csúszka felső határa: legalább 1 M, a legnagyobb gyorsgomb másfélszerese */
+const BK_AMIN=80000,BK_AMAX=500000,BK_PMIN=20,BK_PMAXP=50;   /* csúszkák: 80 e – 500 e Ft (10 000-esével), 20–50 % */
 const bkShort=n=>n>=1e6&&n%1e4===0?String(n/1e6).replace('.',',')+' M':n%1000===0?nf.format(n/1000)+' e':nf.format(n);
 function bkState(){let s=null;try{s=JSON.parse(localStorage.getItem(BK_KEY)||'null');}catch(e){}
-  return {a:s&&+s.a>0?+s.a:1000000,c:s&&+s.c>0?Math.min(100,+s.c):45};}
+  return {a:s&&+s.a>0?+s.a:200000,c:s&&+s.c>0?Math.min(100,+s.c):45};}
 function bkSave(a,c){try{localStorage.setItem(BK_KEY,JSON.stringify({a,c}));}catch(e){}}
 function viewBerkalk(){
   if(!isAdmin())return `<div class="panel">${empty('Ehhez nincs jogosultságod.')}</div>`;
@@ -24,13 +24,13 @@ function viewBerkalk(){
     <div class="bk-hero">
       <label for="bk-amt">Projekt összege (nettó)</label>
       <div class="bk-box"><input id="bk-amt" data-bk="amt" inputmode="decimal" autocomplete="off" maxlength="16" value="${esc(nf.format(a))}"><span>Ft</span></div>
-      <input class="bk-rng" id="bk-rng" type="range" data-bk="rng" min="0" max="${bkMax(pr)}" step="10000" value="${Math.min(a,bkMax(pr))}" aria-label="Projekt összege csúszkával">
+      <input class="bk-rng" id="bk-rng" type="range" data-bk="rng" min="${BK_AMIN}" max="${BK_AMAX}" step="10000" value="${Math.max(BK_AMIN,Math.min(a,BK_AMAX))}" aria-label="Projekt összege csúszkával">
       <div class="bk-chips">${pr.map(p=>`<button class="bk-chip" type="button" data-bk-preset="${p}">${bkShort(p)}</button>`).join('')}<button class="bk-chip bk-chip-ed" type="button" data-bk-edit="1" title="Gyorsgombok módosítása" aria-label="Gyorsgombok módosítása">✏️</button></div>
     </div>
     <h3 class="bk-h">Alkalmazotti bér (nettó)</h3>
     <div class="bk-res bk-custom">
       <div class="bk-t"><span class="bk-p"><input id="bk-cp" data-bk="pct" inputmode="decimal" autocomplete="off" maxlength="5" value="${esc(String(c).replace('.',','))}" aria-label="Saját százalék"> %</span><b class="bk-v" id="bk-cv">${huf(cw)}</b></div>
-      <input class="bk-rng" id="bk-cr" type="range" data-bk="crng" min="0" max="100" step="1" value="${c}" aria-label="Saját százalék csúszkával">
+      <input class="bk-rng" id="bk-cr" type="range" data-bk="crng" min="${BK_PMIN}" max="${BK_PMAXP}" step="1" value="${Math.max(BK_PMIN,Math.min(c,BK_PMAXP))}" aria-label="Saját százalék csúszkával">
       <div class="bk-k"><span></span><span id="bk-ck">Egyéb: ${huf(a-cw)}</span></div>
     </div>
     <button class="btn primary w bk-copy" type="button" data-bk-copy="1">Eredmény másolása</button>
@@ -40,7 +40,7 @@ function bkUpdate(){const ai=document.getElementById('bk-amt'),ci=document.getEl
   const a=bkNum(ai.value),c=bkPct(ci.value),cw=a*c/100;
   const cv=document.getElementById('bk-cv'),ck=document.getElementById('bk-ck'),rg=document.getElementById('bk-rng'),cr=document.getElementById('bk-cr');
   if(cv)cv.textContent=huf(cw);if(ck)ck.textContent='Egyéb: '+huf(a-cw);
-  if(rg&&document.activeElement!==rg)rg.value=String(Math.min(a,+rg.max));if(cr&&document.activeElement!==cr)cr.value=String(c);
+  if(rg&&document.activeElement!==rg)rg.value=String(Math.max(BK_AMIN,Math.min(a,BK_AMAX)));if(cr&&document.activeElement!==cr)cr.value=String(Math.max(BK_PMIN,Math.min(c,BK_PMAXP)));
   bkSave(a,c);}
 function bkText(){const ai=document.getElementById('bk-amt'),ci=document.getElementById('bk-cp');const a=bkNum(ai&&ai.value),c=bkPct(ci&&ci.value);
   return [`Projekt (nettó): ${huf(a)}`].concat([`${String(c).replace('.',',')}%: ${huf(a*c/100)}`]).join('\n');}

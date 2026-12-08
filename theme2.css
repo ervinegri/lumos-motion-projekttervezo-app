@@ -5348,3 +5348,7 @@ html body #mform .mhead h3.vv-h .vv-prio{margin-left:0}
 .q-sum .q-was,.qp-tbl .qp-was{display:block;text-transform:none;letter-spacing:normal;font-size:11px;font-weight:400;color:#b45309;white-space:nowrap;line-height:1.3}
 .q-sum .q-was s,.qp-tbl .qp-was s{font-weight:400;color:#7b8794}
 .qp .qp-tbl small.qp-was{text-transform:none!important;letter-spacing:0!important;font-weight:400!important;font-size:11px!important;color:#b45309!important;margin:0 0 1px!important}
+/* Bérkalkulátor: asztali gépen is telefonos, számológépszerű nézet középen */
+html body .bk-wrap{max-width:420px!important;width:100%;margin-left:auto!important;margin-right:auto!important}
+html body .bk-copy{width:100%}
+.bk-chips{flex-wrap:wrap;overflow:visible}
