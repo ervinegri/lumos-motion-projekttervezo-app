@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "c355327b5c",
+"at": "2026-12-08T07:45:37Z",
+"msg": "Számlakártya: a fizetési emlékeztető az Opciók menübe került, az Opciók gomb fogaskerék"
+},
+{
 "id": "b732726772",
 "at": "2026-12-08T07:39:31Z",
 "msg": "Fizetési emlékeztető lejárt, kifizetetlen számlára / díjbekérőre"
@@ -122,14 +127,9 @@ const ITEMS = [
 "msg": "Jóváhagyó oldal: a letöltés gombja zöld"
 },
 {
-"id": "a47683f109",
-"at": "2026-12-07T15:32:44+01:00",
-"msg": "Videók kiküldése előtt a jóváhagyott videók pCloud-fájljai a projekt mappájába kerülnek (másolat), így a mappa-link mindet mutatja"
-},
-{
-"id": "12bad47545",
-"at": "2026-12-07T15:30:34+01:00",
-"msg": "Videók kiküldése: ha nincs még pCloud-megosztó link, magától elkészül, és a levélben a konkrét link látszik (később érkezve is beíródik)"
+"id": "507ebaadda",
+"at": "2026-12-07T14:32:54Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
