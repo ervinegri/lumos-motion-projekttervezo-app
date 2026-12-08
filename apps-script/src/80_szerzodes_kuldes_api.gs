@@ -500,6 +500,7 @@ function rpcInner_(token, name, arg) {
     case 'szSync': adminOnly(); return szSync_(u, arg);
     case 'szPdf': adminOnly(); return szPdf_(u, arg);
     case 'szPdfNo': adminOnly(); return szPdfNo_(u, arg);
+    case 'szRemindSend': adminOnly(); return szRemindSend_(u, arg);
     case 'companyIndex': canEdit(); return companyIndex_();
     case 'videoVerFix': return videoVerFix_(u, arg);
     case 'videoVerAdd': return videoVerAdd_(u, arg);

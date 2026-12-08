@@ -577,6 +577,45 @@ function szPdf_(u, a) {
   throw new Error('A számlázz.hu nem adta vissza a PDF-et.');
 }
 
+/** Fizetési emlékeztető egy lejárt, kifizetetlen számlára / díjbekérőre (Ervin, 2026-12-08).
+    Az ügyfélnek a kattintó kolléga saját címéről megy (álnév / domainszintű megbízás – soha nem az info@-ról), az aláírásával,
+    kérésre a számla PDF-jével. A küldés idejét és címzettjét a számla sora megőrzi (remindAt, remindLog).
+    a: {id, to, cc, subject, text, pdf} */
+function szRemindSend_(u, a) {
+  a = a || {};
+  const r0 = readAll_('finInvoice').find(x => x.id === str_(a.id, 64)); if (!r0) throw new Error('A számla nem található.');
+  const g = Number(r0.invGross) || 0, paid = Number(r0.invPaid) || 0;
+  if (g && paid >= g - 1) throw new Error('Ez a számla már ki van fizetve – nem kell emlékeztető.');
+  const okMail = s => String(s || '').split(/[,;]\s*/).map(x => x.trim()).filter(Boolean);
+  const to = okMail(a.to), cc = okMail(a.cc);
+  if (!to.length) throw new Error('Add meg a címzettet.');
+  if (!to.concat(cc).every(e => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))) throw new Error('Hibás e-mail-cím.');
+  const subject = str_(a.subject, 200), text = str_(a.text, 5000).replace(/\s+$/, '');
+  if (!subject) throw new Error('Add meg a levél tárgyát.');
+  if (!text.trim()) throw new Error('Üres a levél szövege.');
+  const atts = [];
+  if (a.pdf) {
+    let pdf = null, why = '';
+    try { const p = szPdf_(u, { id: r0.id }); if (p && p.b64) pdf = Utilities.newBlob(Utilities.base64Decode(p.b64), 'application/pdf', p.name || (r0.no + '.pdf')); } catch (e) { why = String(e && e.message || e); }
+    if (!pdf && r0.fileUrl) { try { const fid = (/[-\w]{25,}/.exec(String(r0.fileUrl)) || [])[0]; if (fid) pdf = DriveApp.getFileById(fid).getBlob(); } catch (e) { why = why || String(e && e.message || e); } }   // máshol kiállított, kézzel rögzített számla: a feltöltött fájl
+    if (!pdf) throw new Error('A számla PDF-je most nem érhető el' + (why ? ' (' + why.slice(0, 120) + ')' : '') + '. Próbáld újra később, vagy vedd ki a pipát a „PDF csatolása” elől, és küldd el melléklet nélkül.');
+    atts.push(pdf);
+  }
+  const sig = signatureFor_(u), esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const html = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#111;line-height:1.5">' + esc(text).replace(/\n/g, '<br>') + '</div>' + (sig ? '<br>' + sig.html : '');
+  const opts = Object.assign(mailOptsFor_(u, html), { name: (u && u.name) || 'Lumos Motion', __keepFrom: 1 });   // ügyfélnek: a küldő saját címéről, nem az info@-ról
+  if (atts.length) opts.attachments = atts; if (cc.length) opts.cc = cc.join(',');
+  if (!gmailSend_(to.join(','), subject, text + (sig ? '\n\n' + sig.text : ''), opts)) throw new Error('Az e-mail nem ment ki (az e-mailek szünetelnek?).');
+  const at = now_();
+  withLock_(() => {
+    const sh = sheetFor_('finInvoice'), row = findRow_(sh, r0.id); if (!row) return;
+    const r = readRow_('finInvoice', sh, row); let log = []; try { log = JSON.parse(r.remindLog || '[]'); } catch (e) { log = []; } if (!Array.isArray(log)) log = [];
+    log.push({ at: at, to: to.concat(cc).join(', ').slice(0, 300), by: String((u && u.name) || '').slice(0, 80) });
+    r.remindAt = at; r.remindLog = JSON.stringify(log.slice(-20)); putRow_('finInvoice', sh, r, row); dataBump_(); dbFlush_();
+  });
+  logEvent_(u, 'Fizetési emlékeztető', r0.buyer || '', r0.no + ' → ' + to.join(', '));
+  return finPart_(['invoices']);
+}
 /** A számlázz.hu IPN-értesítése (a beállításokban megadott URL: …/exec?ipn=<titkos kulcs>).
     Az értesítésben kapott összeget a számlázz.hu-tól lekérdezve ellenőrizzük; mindig 200-zal válaszolunk. */
 function szIpn_(e) {

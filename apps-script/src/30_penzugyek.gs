@@ -14,7 +14,7 @@ function finSettings_() {
   return { profitPct: pct(s.profitPct, 30), ceoPct: pct(s.ceoPct, 5), marketingPct: pct(s.marketingPct, 5),
     openMonth: ym(s.openMonth), openRezsi: money(s.openRezsi), openMarketing: money(s.openMarketing),
     appFromMonth: ym(s.appFromMonth), importedAt: str_(s.importedAt, 30), importedFrom: str_(s.importedFrom, 300),
-    carries: s.carries && typeof s.carries === 'object' ? s.carries : {}, tigMail: s.tigMail && typeof s.tigMail === 'object' ? s.tigMail : null };   // a régi táblázat havi áthozatai (hónap → [rezsi, marketing]) – a régi hónapokban ezek a hitelesek
+    carries: s.carries && typeof s.carries === 'object' ? s.carries : {}, tigMail: s.tigMail && typeof s.tigMail === 'object' ? s.tigMail : null, remindMail: s.remindMail && typeof s.remindMail === 'object' ? s.remindMail : null };   // a régi táblázat havi áthozatai (hónap → [rezsi, marketing]) – a régi hónapokban ezek a hitelesek
 }
 function finSaveSettings_(u, a) {
   const cur = finSettings_(), next = Object.assign({}, cur);
@@ -23,6 +23,7 @@ function finSaveSettings_(u, a) {
   ['openMonth', 'appFromMonth'].forEach(k => { if (a && a[k] !== undefined) { if (a[k] && !/^\d{4}-\d{2}$/.test(String(a[k]))) throw new Error('Hibás hónap.'); next[k] = String(a[k] || ''); } });
   ['openRezsi', 'openMarketing'].forEach(k => { if (a && a[k] !== undefined) { const n = Math.round(Number(a[k])); if (!isFinite(n)) throw new Error('Hibás összeg.'); next[k] = n; } });
   if (a && a.tigMail !== undefined) next.tigMail = a.tigMail ? { subject: str_(a.tigMail.subject, 200), text: str_(a.tigMail.text, 5000) } : null;   // TIG e-mail alapsablon
+  if (a && a.remindMail !== undefined) next.remindMail = a.remindMail ? { subject: str_(a.remindMail.subject, 200), text: str_(a.remindMail.text, 5000) } : null;   // fizetési emlékeztető alapsablon
   PropertiesService.getScriptProperties().setProperty(FIN_SETTINGS_PROPERTY, JSON.stringify(next));
   logEvent_(u, 'Pénzügyi beállítások', '', 'módosítva');
   return finPart_(['settings']);

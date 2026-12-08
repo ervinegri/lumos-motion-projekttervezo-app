@@ -155,9 +155,16 @@ function billMonthRows(arr){const n=s=>String(s||'').trim().toLowerCase(),by={},
 const bsStep=(on,label,extra,act)=>`<div class="bs-step${on?' on':''}">${act?`<button type="button" class="bs-dot" ${act} aria-pressed="${on}" title="${on?'Visszavonás':'Megtörtént'}">${on?'✓':''}</button>`:`<span class="bs-dot">${on?'✓':''}</span>`}<span class="bs-l${/^\d{2}\.\d{2}\.$/.test(String(extra||''))?' inl':''}"><span>${label}</span>${extra?`<span class="bs-x">${extra}</span>`:''}</span></div>`;
 const bsSent=(label,x)=>bsStep(true,label+' elküldve',`${x.date?fmtMD(x.date)+' · ':''}<button class="bl-no" type="button" data-action="sz-inv" data-id="${esc(x.id)}" title="Számla megnyitása (PDF)">${esc(x.no)}</button>`);
 const bsPaidStep=x=>{const ok=invPaidOk(x),st=invState(x),d=x.paidAt||x.date;
-  if(!ok)return bsStep(false,`${st==='part'?`Részben kifizetve <span class="bs-in">${ftFmt(num(x.invPaid))}</span>`:`Nincs kifizetve${x.due?` <span class="bs-in${st==='late'?' late':''}">· ${st==='late'?'lejárt':'határidő'} ${fmtMD(x.due)}</span>`:''}`}`);
+  if(!ok)return bsStep(false,`${st==='part'?`Részben kifizetve <span class="bs-in">${ftFmt(num(x.invPaid))}</span>`:`Nincs kifizetve${x.due?` <span class="bs-in${st==='late'?' late':''}">· ${st==='late'?'lejárt':'határidő'} ${fmtMD(x.due)}</span>`:''}`}`)+bsRemind(x);
   const pf=x.issuer==='ev'?(x.payProof?` <a class="bs-in linkbtn" href="${esc(x.payProof)}" target="_blank" rel="noopener" title="Banki igazolás (Egri Ervin E.V.)">🏦 igazolás</a>`:` <button class="bs-in linkbtn bad-txt" type="button" data-action="sz-proof" data-id="${esc(x.id)}" title="Egri Ervin E.V. számla – a könyveléshez kell a banki igazolás">🏦 igazolás hiányzik</button>`):'';
   return bsStep(ok,ok?`Kifizetve${d?` <span class="bs-in">${fmtMD(d)}</span>`:''}${pf}`:st==='part'?`Részben kifizetve <span class="bs-in">${ftFmt(num(x.invPaid))}</span>`:`Nincs kifizetve${x.due?` <span class="bs-in${st==='late'?' late':''}">· ${st==='late'?'lejárt':'határidő'} ${fmtMD(x.due)}</span>`:''}`);};
+/* Fizetési emlékeztető (Ervin, 2026-12-08): lejárt, kifizetetlen bizonylaton egy sor – a küldés gombja, vagy (küldés után) az utolsó emlékeztető napja és az újraküldés */
+const remLog=x=>{try{const l=JSON.parse(x.remindLog||'[]');return Array.isArray(l)?l:[];}catch(e){return [];}};
+function bsRemind(x){if(!x||!isAdmin()||invPaidOk(x)||!x.due||x.due>=todayISO()||(x.kind==='eloleg'&&x.manual))return '';
+  const n=remLog(x).length,at=String(x.remindAt||'').slice(0,10);
+  if(!at)return `<div class="bs-remind"><button class="linkbtn" type="button" data-action="sz-remind" data-id="${esc(x.id)}" title="Levél az ügyfélnek a lejárt ${x.kind==='dijbekero'?'díjbekérőről':'számláról'} – küldés előtt átnézheted">✉️ Fizetési emlékeztető</button></div>`;
+  const tip=remLog(x).map(r=>String(r.at||'').slice(0,16)+' → '+(r.to||'')+(r.by?' ('+r.by+')':'')).join('\n');
+  return `<div class="bs-remind"><span class="bs-x" data-tip="${esc(tip)}">✉️ ${n>1?n+'. emlékeztető':'Emlékeztető'} elküldve ${fmtMD(at)}</span> <button class="linkbtn" type="button" data-action="sz-remind" data-id="${esc(x.id)}">újra</button></div>`;}
 /* Opciók gomb (⋯): jelölés fizetettnek, sztornó – a kártyán nincs véletlenül kattintható művelet */
 function bsOpts(x,all){if(!x)return '';const paid=num(x.invPaid)>0||invPaidOk(x),dbk=x.kind==='dijbekero',ref=dbk&&(all||[]).some(y=>y.ref===x.no);
   const pay=!invPaidOk(x),sto=!paid&&(dbk?!ref&&isAdmin():isAdmin());if(!pay&&!sto)return '';
@@ -312,6 +319,34 @@ function tigMailModal(id){const t=tigList().find(x=>x.id===id);if(!t){toast('A T
       if(!a.to){toast('Add meg a címzettet.',true);return;}
       try{const d=await call('tigSend',a);closeModal();finApply(d);toast('TIG elküldve: '+a.to);tigMailSave(fd,x,a);}
       catch(e){handleErr(e);}}});tigSigLoad();}
+/* Fizetési emlékeztető levél: a TIG-levélhez hasonlóan szerkeszthető, a küldő saját címéről és aláírásával, a számla PDF-jével */
+const REM_MAIL_DEF={subject:'Fizetési emlékeztető – {szamlaszam}',text:'Kedves {nev}!\n\nSzeretném jelezni, hogy {az} {szamlaszam} számú {bizonylat} ({projekt}) fizetési határideje {hatarido} volt, és nálunk még nem látjuk a {osszeg} beérkezését. Kérlek, nézzétek meg, és ha még nem történt meg, intézzétek az átutalást. A {bizonylat} PDF-jét mellékelten újra küldöm.\n\nHa közben már elutaltátok, köszönöm, és tekintsétek tárgytalannak ezt a levelet.'};
+const remTpl=(s,v)=>String(s||'').replace(/\{(nev|ugyfel|szamlaszam|az|bizonylat|projekt|hatarido|kelt|osszeg)\}/g,(m,k)=>v[k]??m);
+const huLong=d=>{if(!/^\d{4}-\d{2}-\d{2}/.test(String(d||'')))return '';const MN=['január','február','március','április','május','június','július','augusztus','szeptember','október','november','december'];return d.slice(0,4)+'. '+MN[Number(d.slice(5,7))-1]+' '+Number(d.slice(8,10))+'.';};
+function remMailCtx(x){const n=s=>String(s||'').trim().toLowerCase(),p=projById(x.projectId),cn=(p&&p.client)||x.buyer||'',c=(S.clients||[]).find(y=>n(y.name)===n(cn))||(S.clients||[]).find(y=>n(y.name)===n(x.buyer))||{};
+  const pn=invPids(x).map(id=>(projById(id)||{}).name).filter(Boolean).join(', ');
+  const open=Math.max(0,num(x.invGross)-num(x.invPaid)),no=String(x.no||'');
+  const v={nev:huFirst(c.finName||c.rep||c.contactName||'')||'Partnerünk',ugyfel:c.name||cn,szamlaszam:no,az:/^[aeiouáéíóöőúüű15]/i.test(no)?'az':'a',bizonylat:x.kind==='dijbekero'?'díjbekérő':'számla',projekt:pn||cn,hatarido:huLong(x.due),kelt:huLong(x.date),osszeg:'bruttó '+ftFmt(open)};
+  const def=(S.fin&&S.fin.settings&&S.fin.settings.remindMail)||REM_MAIL_DEF,tpl=Object.assign({},def);
+  if(x.remindAt&&/^Fizetési emlékeztető/.test(tpl.subject||''))tpl.subject='Ismételt f'+tpl.subject.slice(1);   // második emlékeztetőnél
+  const fin=String(szFinEmail(c)||'').split(/[,;\s]+/).filter(e=>e.includes('@')),rep=String(szRepEmail(c,p)||'').trim();
+  const to=(fin.length?fin:[rep]).filter(Boolean).filter((e,i,l)=>l.indexOf(e)===i),cc=fin.length&&rep&&!fin.map(n).includes(n(rep))?[rep]:[];
+  return {c,v,tpl,to:to.join(', '),cc:cc.join(', ')};}
+const remMailBack=(s,v)=>{let o=String(s);[['projekt',v.projekt],['osszeg',v.osszeg],['hatarido',v.hatarido],['kelt',v.kelt],['szamlaszam',v.szamlaszam],['ugyfel',v.ugyfel],['nev',v.nev],['bizonylat',v.bizonylat]].forEach(([k,val])=>{if(val&&String(val).length>2)o=o.split(val).join('{'+k+'}');});return o.replace(/\b(az|a) \{szamlaszam\}/g,'{az} {szamlaszam}').replace(/^Ismételt f/,'F');};
+function remMailModal(id){const x=((S.fin&&S.fin.invoices)||[]).find(i=>i.id===id);if(!x){toast('A számla még nem töltődött be – frissíts.',true);return;}
+  if(invPaidOk(x)){toast('Ez a számla már ki van fizetve.',true);return;}
+  const m=remMailCtx(x),n=remLog(x).length;
+  openModal('Fizetési emlékeztető – '+x.no,`<div class="fields">${n?`<p class="hint field full" style="margin:0">Eddig ${n} emlékeztető ment ki, utoljára ${esc(String(x.remindAt||'').slice(0,16).replace(/-/g,'.'))}.</p>`:''}${mf('mto','Címzett',{v:m.to,max:300})}${mf('mcc','Másolat (nem kötelező)',{v:m.cc,max:300})}${mf('msubj','Tárgy',{full:true,v:remTpl(m.tpl.subject,m.v),max:200})}
+    <div class="field full"><label for="m-mtext">Üzenet <span class="muted">– így megy ki, a saját címedről és az aláírásoddal (kattints bele és írd át)</span></label><div class="q-mail sz-mail"><div class="q-mb"><textarea class="sz-mtext tig-mtext" id="m-mtext" name="mtext" rows="8" maxlength="5000">${esc(remTpl(m.tpl.text,m.v))}</textarea><div class="sz-sig tig-sig">${S._mySig||''}</div></div></div></div>
+    <div class="field full tm-save"><label><input type="checkbox" name="pdf" value="1" checked> 📎 A ${esc(m.v.bizonylat)} PDF-jének csatolása (<b>${esc(x.no)}.pdf</b>)</label><label><input type="checkbox" name="saveDef"> Mentés alapsablonként (tárgy és szöveg, minden ügyfélhez)</label>
+      <small class="hint" style="margin:2px 0 0">A sablonban a konkrét adatok helyett helyőrzők kerülnek mentésre: {nev}, {szamlaszam}, {bizonylat}, {projekt}, {hatarido}, {osszeg}.</small></div></div>`,
+    {submitLabel:'✉️ Emlékeztető küldése',submit:async fd=>{const a={id,to:String(fd.get('mto')||'').trim(),cc:String(fd.get('mcc')||'').trim(),subject:String(fd.get('msubj')||'').trim(),text:String(fd.get('mtext')||''),pdf:!!fd.get('pdf')};
+      if(!a.to){toast('Add meg a címzettet.',true);$('m-mto')&&$('m-mto').focus();return;}if(!a.subject){toast('Add meg a levél tárgyát.',true);return;}
+      const btn=document.querySelector('#mform button[type=submit]');if(btn){btn.disabled=true;btn.textContent='Küldés…';}
+      try{const d=await call('szRemindSend',a);closeModal();finApply(d);toast('✉️ Emlékeztető elküldve: '+a.to);
+        if(fd.get('saveDef'))call('finSettings',{remindMail:{subject:remMailBack(a.subject,m.v),text:remMailBack(a.text,m.v)}}).then(r=>{finApply(r);toast('Emlékeztető-alapsablon mentve');}).catch(handleErr);}
+      catch(e){handleErr(e);if(btn){btn.disabled=false;btn.textContent='✉️ Emlékeztető küldése';}}}});tigSigLoad();}
+ACT['sz-remind']=b=>remMailModal(b.dataset.id);
 Object.assign(ACT,{'tig-mail':b=>tigMailModal(b.dataset.id),'tig-send':b=>tigAct(b,b.dataset.st),'tig-approve':b=>tigAct(b,'approve'),'tig-unapprove':b=>tigAct(b,'unapprove'),'tig-invoice':b=>tigInvoice(b.dataset.id),
   'tig-del':b=>openModal('TIG törlése a listából?','<p style="margin:0">A PDF a Drive-ban megmarad, csak a nyilvántartásból kerül ki.</p>',{submitLabel:'Törlés',submit:async()=>{closeModal();await tigAct(b,'delete');}})});
 
