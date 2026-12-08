@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "58082f279a",
+"at": "2026-12-08T17:54:29Z",
+"msg": "Árajánlat: nagyobb, látványosabb tételkedvezmény (áthúzott ár és felirat)"
+},
+{
 "id": "79b1d9edbe",
 "at": "2026-12-08T17:49:40Z",
 "msg": "Árajánlat: Egri Ervin E.V.-nél nincs logó a fejlécben"
@@ -142,13 +147,8 @@ const ITEMS = [
 "msg": "Felvétel feltöltése: valós százalék (közvetlen Drive-feltöltés), tartalék út becsült haladással"
 },
 {
-"id": "e54c357659",
-"at": "2026-12-08T09:49:42Z",
-"msg": "Hangfelvétel: a hangszintmérő iPaden/iPhone-on is mutatja a beszédet"
-},
-{
-"id": "b732589ca4",
-"at": "2026-12-08T09:42:01Z",
+"id": "3fae538d2b",
+"at": "2026-12-08T09:49:53Z",
 "msg": "Változásnapló frissítése"
 }
 ];
