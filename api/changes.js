@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e63e1f65cb",
+"at": "2026-12-08T08:14:20Z",
+"msg": "Extrák kártya: tömörebb sor"
+},
+{
 "id": "60ec88d903",
 "at": "2026-12-08T08:13:24Z",
 "msg": "Extrák és kedvezmények: saját kártya a Szerződés és a Termelés között, a sorokkal együtt"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "NAV: sztornózott szakember-számla – a párosítás törlődik (ha még nincs kifizetve), és a helyettesítő számla párosul; kifizetett számla sztornójánál naplóbejegyzés"
 },
 {
-"id": "00b9d37b49",
-"at": "2026-12-07T16:24:43+01:00",
-"msg": "Kifizetések: a „számla kiállítása” nem jelölhető kézzel – a NAV-ból magától pipálódik"
-},
-{
-"id": "61783ed7cb",
-"at": "2026-12-07T15:22:16Z",
+"id": "ef0a2270f7",
+"at": "2026-12-07T15:25:01Z",
 "msg": "Változásnapló frissítése"
 }
 ];
