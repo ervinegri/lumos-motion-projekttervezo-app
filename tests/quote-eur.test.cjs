@@ -84,7 +84,8 @@ async function test() {
   assert.doesNotMatch(editor, /class="q-bh"|class="q-sumb"/);
   assert.match(editor, /name="q_issuer" value="ev" checked/);
   const evPage = run('qPageHtml()');
-  assert.doesNotMatch(evPage, /qp-br|Bruttó|27%/);
+  assert.doesNotMatch(evPage, /qp-br|Bruttó|27%|lumos-motion-stacked/);
+  assert.match(evPage, /class="qp-wm"/);
   assert.match(evPage, /Ajánlatot adja<\/small><b>Egri Ervin E\.V\.<\/b>/);
   assert.match(evPage, /alanyi adómentes: az árakat ÁFA nem terheli/);
   assert.match(evPage, /Kedvezményes ár<\/td><td class="r">450 000 Ft<\/td><\/tr>/);
