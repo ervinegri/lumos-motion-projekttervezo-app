@@ -168,8 +168,9 @@ $('modalRoot').addEventListener('submit',async e=>{
   const k=MD_KEY,root=$('modalRoot');
   /* Háttérmentés (2026-11-26): ha a mentés a szerverre vár (negyed másodpercnél tovább), az ablak eltűnik és dolgozhatsz tovább – a „Mentés folyamatban” jelző mutatja.
      Hiba esetén az ablak a beírt adatokkal együtt visszajön, és szól. Ha közben kérdés / új tartalom jelenik meg az ablakban, azonnal előkerül. */
+  /* Egymásra nyílt ablakoknál (alatta félretett ablak) nincs háttérmentés: a felső ablak látható marad a forgó gombbal, különben az alsó halványan, „félig átlátszón” maradna egyedül (Ervin, 2026-12-08) */
   let hid=false,mo=null;const unhide=()=>{if(!hid)return;hid=false;root.classList.remove('md-bg');document.documentElement.classList.remove('md-bg-on');S.saving=Math.max(0,(S.saving||0)-1);if(mo)mo.disconnect();try{renderChrome();}catch(_){}};
-  const ht=setTimeout(()=>{if(!form.isConnected||form.dataset.noBg==='1'||root.querySelector('.cf-layer')||!((S._mutLive||0)>0))return;
+  const ht=setTimeout(()=>{if(!form.isConnected||form.dataset.noBg==='1'||MD_STASH||root.querySelector('.cf-layer')||!((S._mutLive||0)>0))return;
     hid=true;root.classList.add('md-bg');document.documentElement.classList.add('md-bg-on');S.saving=(S.saving||0)+1;try{renderChrome();}catch(_){}
     mo=new MutationObserver(()=>{if(root.querySelector('.cf-layer')||!form.isConnected)unhide();});mo.observe(root,{childList:true,subtree:true});},250);
   const ks=form._keep&&!MD_STASH?{form,close:false,ids:mdIds()}:null;MD_SAVE=ks;let saved=false;   /* „Mentés” után nyitva marad: a kezelő bezárását csak megjegyezzük (closeModal) */
