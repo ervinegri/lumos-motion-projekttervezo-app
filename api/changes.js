@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d7baf6e0f6",
+"at": "2026-12-08T17:22:16Z",
+"msg": "Bérkalkulátor: a csúszka 10 000 Ft-os lépésekkel"
+},
+{
 "id": "e7eb5be1d0",
 "at": "2026-12-08T17:21:03Z",
 "msg": "Bérkalkulátor: csúszka a projekt összegéhez és a saját százalékhoz"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "63e8711d71",
 "at": "2026-12-08T07:54:18Z",
 "msg": "Számlakártya fejléce: összeg + ÁFA"
-},
-{
-"id": "81fbe3f8b0",
-"at": "2026-12-08T07:52:20Z",
-"msg": "Emlékeztető szövege: „rendezzétek az utalást”"
 }
 ];
 const allowed = require('./_auth.js');
