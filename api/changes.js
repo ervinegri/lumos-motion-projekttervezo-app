@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b232e6ce5d",
+"at": "2026-12-08T18:01:49Z",
+"msg": "Árajánlat kiküldése után a „Mentett ajánlat” jelzés azonnal eltűnik (a visszaadott lista már a piszkozat nélkül)"
+},
+{
 "id": "f8ce8aa4a3",
 "at": "2026-12-08T17:59:19Z",
 "msg": "Árajánlat: más értékesítő nem örökli az E.V. kiállítót (teszt javítva)"
@@ -145,11 +150,6 @@ const ITEMS = [
 "id": "7bc78a4839",
 "at": "2026-12-08T17:03:33Z",
 "msg": "Fizetési emlékeztető: a címzett mindig az ügyfél mostani adataiból jön, a sablon csak tárgyat és szöveget őriz"
-},
-{
-"id": "08e63e24b1",
-"at": "2026-12-08T16:41:38Z",
-"msg": "Videóablak fejléc: telefonon a cím teljes szélességben, szóhatáron tördel; a jelvények alá kerülnek"
 }
 ];
 const allowed = require('./_auth.js');
