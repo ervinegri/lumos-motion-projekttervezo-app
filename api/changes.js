@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b9cd3a94b3",
+"at": "2026-12-08T17:23:28Z",
+"msg": "Bérkalkulátor: a fix 30/35/40%-os sorok helyett csak a csúszkás százalék"
+},
+{
 "id": "d7baf6e0f6",
 "at": "2026-12-08T17:22:16Z",
 "msg": "Bérkalkulátor: a csúszka 10 000 Ft-os lépésekkel"
@@ -137,9 +142,9 @@ const ITEMS = [
 "msg": "Emlékeztető ablak: jelölőnégyzetek tördelése javítva, az üzenetmező fölötti felirat törölve"
 },
 {
-"id": "63e8711d71",
-"at": "2026-12-08T07:54:18Z",
-"msg": "Számlakártya fejléce: összeg + ÁFA"
+"id": "85865d714a",
+"at": "2026-12-08T07:54:29Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
