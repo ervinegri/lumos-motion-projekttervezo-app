@@ -661,9 +661,8 @@ async function recFileUpload(did,file){if(file.size>120*1024*1024){toast('A fáj
   const mime=file.type||(/\.m4a$/i.test(file.name)?'audio/mp4':/\.mp3$/i.test(file.name)?'audio/mpeg':/\.wav$/i.test(file.name)?'audio/wav':'audio/webm');
   const dur=await new Promise(ok=>{try{const a=document.createElement('audio');a.preload='metadata';a.onloadedmetadata=()=>{const d=a.duration;URL.revokeObjectURL(a.src);ok(isFinite(d)?d:0);};a.onerror=()=>ok(0);a.src=URL.createObjectURL(file);setTimeout(()=>ok(0),5000);}catch(e){ok(0);}});
   const tst=t=>toast(t);tst('📁 Feltöltés indul: '+file.name);
-  try{const st=await call('recUpStart',{dealId:did,size:file.size,mime,kind:'file',dur:Math.round(dur||0),consent:true});let off=0,res=null,lastPc=-1;
-    while(off<file.size){const part=file.slice(off,off+st.chunk),b64=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]||'');fr.onerror=()=>no(fr.error);fr.readAsDataURL(part);});
-      res=await recXhr('recUpChunk',{upId:st.upId,offset:off,b64});off=res&&res.next!=null?res.next:off+part.size;const pc=Math.round(off/file.size*100);if(pc>=lastPc+25||pc>=100){lastPc=pc;tst('📁 Feltöltés… '+pc+'%');}}
+  try{const st=await call('recUpStart',{dealId:did,size:file.size,mime,kind:'file',dur:Math.round(dur||0),consent:true,origin:location.origin});let lastPc=-1;
+    const res=await recSend(st,file,(pc,t)=>{if(pc>=lastPc+25||pc>=100){lastPc=pc;tst('📁 '+t);}});
     if(res&&res.deals)S.deals=res.deals;recLoadIf(did);if(res&&res.ai&&res.rec){recStatus('✓ Feltöltve · átirat készül…');recRun(did,res.rec.id);}else toast('✓ A felvétel feltöltve');}
   catch(e){toast('A feltöltés nem sikerült: '+errText(e),true);}}
 
@@ -753,20 +752,38 @@ function recBroken(why,away,canGo){if(!REC||REC.done||REC.brk)return;REC.brk=1;i
     if(c&&!canGo){c.onclick=()=>{lay.remove();if(REC)REC.brk=0;};}},0);}
 function recStop(){if(!REC||!REC.mr||REC.mr.state==='inactive')return;if(!REC.paused)REC.acc+=Date.now()-REC.t0;REC.paused=true;REC.dur=REC.acc/1000;try{REC.mr.stop();}catch(e){recFinish();}}
 async function recFinish(){if(!REC||REC.done)return;REC.done=1;clearInterval(REC.tick);recWakeOff();if(REC.onVis)document.removeEventListener('visibilitychange',REC.onVis);[REC.mic,REC.disp].forEach(s=>{if(s)s.getTracks().forEach(t=>t.stop());});try{if(REC.ctx)REC.ctx.close();}catch(e){}try{if(REC.mctx&&REC.mctx!==REC.ctx)REC.mctx.close();}catch(e){}
-  const blob=new Blob(REC.chunks,{type:REC.mime.split(';')[0]});REC.up='Feltöltés…';recBar();
+  const blob=new Blob(REC.chunks,{type:REC.mime.split(';')[0]});REC.up='Feltöltés előkészítése…';recBar();
   await recUpload({sid:REC.sid,did:REC.did,kind:REC.kind,title:REC.title,mime:REC.mime,dur:REC.dur||recElapsed()},blob);}
-/* darab feltöltése valódi százalékkal (XHR – a fetch nem jelzi a feltöltés haladását); hálózati hibánál a szokásos úton próbálja */
-function recXhr(name,arg,onProg){return new Promise((ok,no)=>{let x;try{x=new XMLHttpRequest();x.open('POST',API_URL);x.setRequestHeader('Content-Type','text/plain;charset=utf-8');}catch(e){call(name,arg).then(ok,no);return;}
-  x.timeout=240000;x.upload.onprogress=e=>{if(e.lengthComputable&&onProg)onProg(e.loaded/e.total);};
-  x.onload=()=>{let j=null;try{j=JSON.parse(x.responseText);}catch(e){}if(!j){call(name,arg).then(ok,no);return;}if(!j.ok){no(new Error(j.error||'Ismeretlen hiba.'));return;}ok(j.data);};
-  x.onerror=()=>{call(name,arg).then(ok,no);};x.ontimeout=()=>no(new Error('A feltöltés túl sokáig tartott – próbáld újra.'));
-  x.send(JSON.stringify({fn:'rpc',args:[TOKEN,name,arg]}));});}
+/* darab feltöltése XHR-rel; hálózati hibánál a szokásos úton próbálja.
+   FIGYELEM: x.upload.onprogress-t NEM szabad beállítani – a feltöltés-figyelő a böngészőben (spec szerint, iPad/iPhone Safariban is) CORS-előkérést (OPTIONS) kényszerít,
+   amit az Apps Script nem szolgál ki: a kérés elbukott, a tartalék út ment, a sáv pedig végig 0%-on állt (2026-12-08). A haladást ezért a darabok és
+   a darabon belül a mért sebesség alapján becsült érték mutatja (legfeljebb a darab 95%-áig, a valódi befejezésig). */
+const recBps=()=>Math.max(60000,Math.min(5e6,Number(S._recBps)||250000));   /* utoljára mért feltöltési sebesség (bájt/mp) */
+function recXhr(name,arg,onProg){return new Promise((ok,no)=>{let x,tm=null;const body=JSON.stringify({fn:'rpc',args:[TOKEN,name,arg]}),t0=Date.now(),done=()=>{if(tm){clearInterval(tm);tm=null;}};
+  try{x=new XMLHttpRequest();x.open('POST',API_URL);x.setRequestHeader('Content-Type','text/plain;charset=utf-8');}catch(e){call(name,arg).then(ok,no);return;}
+  if(onProg){const est=1500+body.length/recBps()*1000;tm=setInterval(()=>onProg(Math.min(0.95,1-Math.exp(-(Date.now()-t0)/est))),250);}
+  x.timeout=240000;
+  x.onload=()=>{done();if(body.length>200000){const sec=(Date.now()-t0)/1000;if(sec>0.5)S._recBps=Math.round(body.length/Math.max(0.5,sec-1));}let j=null;try{j=JSON.parse(x.responseText);}catch(e){}if(!j){call(name,arg).then(ok,no);return;}if(!j.ok){no(new Error(j.error||'Ismeretlen hiba.'));return;}ok(j.data);};
+  x.onerror=()=>{done();call(name,arg).then(ok,no);};x.ontimeout=()=>{done();no(new Error('A feltöltés túl sokáig tartott – próbáld újra.'));};
+  x.send(body);});}
+/* A felvétel feltöltése. Elsődleges út: közvetlenül a böngészőből a Google Drive-ba, a böngésző valós feltöltési százalékával (mint a videók mellékleteinél);
+   ha ez nem indul vagy elbukik (hálózat / CORS), a darabolós út az appon át (2 MB-os darabok, a darabon belül becsült haladással). onPct(százalék, felirat). */
+const recMB=n=>n>=1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' KB';
+async function recSend(st,blob,onPct){const tot=blob.size,lab=(f,x)=>{const pc=Math.min(100,Math.round(f*100));onPct(pc,'Feltöltés… '+pc+'% · '+recMB(tot*Math.min(1,f))+' / '+recMB(tot)+(x||''));};
+  if(st.direct&&typeof window.driveDirectPut==='function'){try{lab(0);const j=await window.driveDirectPut(st.direct,blob,f=>lab(Math.min(0.99,f)));
+      onPct(100,'Feltöltés… 100% · mentés');return await call('recUpDone',{upId:st.upId,fileId:j.id});}
+    catch(e){if(!e||!e.nd)throw e;console.warn('Közvetlen feltöltés nem sikerült, darabolós út –',e.message);}}
+  else if(st.dErr)console.warn('Közvetlen feltöltés nem indult –',st.dErr);
+  let off=0,res=null;lab(0);
+  while(off<tot){const part=blob.slice(off,off+st.chunk),b64=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]||'');fr.onerror=()=>no(fr.error);fr.readAsDataURL(part);});
+    const o0=off,pz=part.size,last=o0+pz>=tot;res=await recXhr('recUpChunk',{upId:st.upId,offset:off,b64},f=>lab(Math.min(0.99,(o0+f*pz)/tot)));
+    off=res&&res.next!=null?res.next:off+pz;if(res&&res.done)break;lab(off/tot);if(last&&!(res&&res.done))break;}
+  onPct(100,'Feltöltés… 100%');return res;}
 async function recUpload(m,blob,bg){
   const setUp=t=>{if(!bg&&REC){REC.up=t;recBar();}};
   try{if(!blob.size)throw new Error('A felvétel üres.');
-    const st=await call('recUpStart',{dealId:m.did,size:blob.size,mime:m.mime,kind:m.kind,dur:Math.round(m.dur||0),consent:true});
-    let off=0,res=null;while(off<blob.size){const part=blob.slice(off,off+st.chunk),b64=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]||'');fr.onerror=()=>no(fr.error);fr.readAsDataURL(part);});
-      const o0=off,pz=part.size;setUp('Feltöltés… '+Math.round(o0/blob.size*100)+'%');res=await recXhr('recUpChunk',{upId:st.upId,offset:off,b64},f=>{const pc=Math.min(99,Math.round((o0+f*pz)/blob.size*100));setUp(f>=1&&o0+pz>=blob.size?'Feltöltés… 100% · mentés':'Feltöltés… '+pc+'%');});off=res&&res.next!=null?res.next:off+part.size;if(res&&res.done)break;}
+    const st=await call('recUpStart',{dealId:m.did,size:blob.size,mime:m.mime,kind:m.kind,dur:Math.round(m.dur||0),consent:true,origin:location.origin});
+    setUp('Feltöltés… 0%');const res=await recSend(st,blob,(pc,t)=>setUp(t));
     await recDbClear(m.sid);recHbStop(m.sid);if(!bg)window.removeEventListener('beforeunload',recUnload);
     if(res&&res.deals)S.deals=res.deals;if(bg)toast('✓ Az előző rész feltöltve');else{REC=null;recBar();if(res&&res.ai&&res.rec)recStatus('✓ Feltöltve · átirat készül…');else toast('✓ A felvétel feltöltve');}
     recLoadIf(m.did);if(res&&res.ai&&res.rec)recRun(m.did,res.rec.id);}
@@ -796,7 +813,7 @@ function recHbStart(sid){recHbStop(sid);recHb(sid);REC_HB[sid]=setInterval(()=>r
 window.addEventListener('pagehide',()=>{Object.keys(REC_HB).forEach(k=>{try{localStorage.removeItem('lpm_rec_hb_'+k);}catch(e){}});});   /* frissítéskor / bezáráskor a jelzés azonnal megszűnik – az új lap rögtön felajánlhatja */
 function recHbStop(sid){if(!sid||!REC_HB[sid])return;clearInterval(REC_HB[sid]);delete REC_HB[sid];try{localStorage.removeItem('lpm_rec_hb_'+sid);}catch(e){}}
 async function recRetry(sid){if(recHbLive(sid)&&!REC_HB[sid]){toast('Ezt a felvételt egy másik böngészőfül még rögzíti / tölti fel.',true);return;}const m=await recDbDo('m','readonly',st=>st.get(sid));if(!m){toast('A felvétel már nincs meg a böngészőben.',true);return;}const parts=await recDbChunks(sid);if(!parts.length){await recDbClear(sid);toast('A felvétel üres volt.',true);return;}
-  REC={sid,did:m.did,kind:m.kind,title:m.title,up:'Feltöltés…',done:1};recHbStart(sid);recBar();await recUpload({sid,did:m.did,kind:m.kind,title:m.title,mime:m.mime,dur:m.dur||Math.round(parts.length)},new Blob(parts,{type:String(m.mime||'audio/webm').split(';')[0]}));}
+  REC={sid,did:m.did,kind:m.kind,title:m.title,up:'Feltöltés előkészítése…',done:1};recHbStart(sid);recBar();await recUpload({sid,did:m.did,kind:m.kind,title:m.title,mime:m.mime,dur:m.dur||Math.round(parts.length)},new Blob(parts,{type:String(m.mime||'audio/webm').split(';')[0]}));}
 async function recOrphanCheck(again){try{if(!S.me||!(isAdmin()||isSales()))return;const L=await recDbDo('m','readonly',st=>st.getAll());if(!again&&(L||[]).some(x=>(!REC||x.sid!==REC.sid)&&recHbLive(x.sid)))setTimeout(()=>recOrphanCheck(true),11000);   /* ha egy másik fül jelzése még friss: 11 mp múlva újra megnézzük */
   if(document.querySelector('.cf-layer'))return;(L||[]).filter(x=>(!REC||x.sid!==REC.sid)&&!recHbLive(x.sid)).slice(0,1).forEach(m=>{
   const fresh=Date.now()-Number(m.last||m.start||0)<10*60000;   /* néhány perce még rögzített: valószínűleg frissítés / bezárás szakította meg */

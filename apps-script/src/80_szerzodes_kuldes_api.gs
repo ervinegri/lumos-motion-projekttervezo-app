@@ -589,6 +589,7 @@ function rpcInner_(token, name, arg) {
     case 'recList': return recList_(u, arg);   // beszélgetésrögzítés (Értékesítés) – a jogosultságot a lehetőség (dealCan_) dönti el
     case 'recUpStart': return recUpStart_(u, arg);
     case 'recUpChunk': return recUpChunk_(u, arg);
+    case 'recUpDone': return recUpDone_(u, arg);
     case 'recProcess': return recProcess_(u, arg);
     case 'recApplyNext': return recApplyNext_(u, arg);
     case 'recDel': return recDel_(u, arg);

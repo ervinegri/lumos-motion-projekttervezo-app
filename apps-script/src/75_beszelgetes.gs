@@ -4,7 +4,7 @@
    API-kulcsot, a felvételből szó szerinti átirat (beszélőkkel, időbélyeggel) és összefoglaló készül, lépésenként (minden lépés külön kérés,
    így hosszú felvételnél sem fut ki az Apps Script időkorlátja). Az adatok a lehetőséghez kötve: qPut_('REC_' + dealId).
    Hozzájárulás nélkül nem indulhat felvétel (GDPR) – a tény a lehetőség jegyzetébe is bekerül. */
-const REC_MAX = 120 * 1024 * 1024, REC_CHUNK = 8 * 1024 * 1024, REC_SEG = 8 * 60, GEMINI_PROP = 'GEMINI_API_KEY', GEMINI_MODEL_PROP = 'GEMINI_MODEL';
+const REC_MAX = 120 * 1024 * 1024, REC_CHUNK = 2 * 1024 * 1024, REC_SEG = 8 * 60, GEMINI_PROP = 'GEMINI_API_KEY', GEMINI_MODEL_PROP = 'GEMINI_MODEL';
 const REC_KIND = { mic: 'Személyes megbeszélés', phone: 'Telefonhívás (kihangosítva)', online: 'Online megbeszélés', file: 'Feltöltött felvétel (más eszközzel rögzítve)' };
 function recFolder_() {
   const P = PropertiesService.getScriptProperties(); let f = null; try { const id = P.getProperty('REC_FOLDER'); f = id ? DriveApp.getFolderById(id) : null; } catch (e) { f = null; }
@@ -39,12 +39,12 @@ function recUpStart_(u, a) {
   if (mime === 'audio/x-m4a') mime = 'audio/mp4';
   const ext = /mp4|m4a|aac/.test(mime) ? 'm4a' : /ogg/.test(mime) ? 'ogg' : /mpeg|mp3/.test(mime) ? 'mp3' : /wav/.test(mime) ? 'wav' : 'webm';
   const fname = Utilities.formatDate(new Date(), SHEET_TZ, 'yyyy-MM-dd HH.mm') + ' – ' + String(d.title || 'Lehetőség').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-').slice(0, 90) + ' – ' + (REC_KIND[kind] || '') + '.' + ext;
-  const res = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true', { method: 'post', contentType: 'application/json; charset=UTF-8', muteHttpExceptions: true,
-    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'X-Upload-Content-Type': mime, 'X-Upload-Content-Length': String(size) },
-    payload: JSON.stringify({ name: fname, parents: [recFolder_().getId()], mimeType: mime, description: u.name + ' rögzítette · ' + (d.title || '') + ' · a partner hozzájárult' }) });
-  const loc = res.getHeaders()['Location'] || res.getHeaders()['location']; if (res.getResponseCode() >= 300 || !loc) throw new Error('A feltöltés most nem indítható (' + res.getResponseCode() + '). Próbáld újra – a felvétel addig megmarad.');
-  const id = Utilities.getUuid(); CacheService.getScriptCache().put('rec_' + id, JSON.stringify({ loc: loc, did: did, size: size, uid: u.id, mime: mime, kind: kind, dur: Math.round(Number(a.dur) || 0), name: fname }), 21600);
-  return { upId: id, chunk: REC_CHUNK };
+  const meta = { name: fname, parents: [recFolder_().getId()], mimeType: mime, description: u.name + ' rögzítette · ' + (d.title || '') + ' · a partner hozzájárult' };
+  /* közvetlen feltöltés a böngészőből a Drive-ba, valós százalékkal (mint a videók mellékleteinél); ha a munkamenet nem nyílik meg, a darabolós út marad (2026-12-08) */
+  const og = upOrigin_(a.origin); let dErr = og ? '' : 'origin: ' + String(a.origin || '').slice(0, 80);
+  const dloc = og ? (() => { try { return upSession_(meta, mime, size, og); } catch (e) { dErr = String(e.message || e).slice(0, 200); return ''; } })() : '', loc = dloc ? '' : upSession_(meta, mime, size, '');
+  const id = Utilities.getUuid(); CacheService.getScriptCache().put('rec_' + id, JSON.stringify({ loc: loc, meta: meta, did: did, size: size, uid: u.id, mime: mime, kind: kind, dur: Math.round(Number(a.dur) || 0), name: fname }), 21600);
+  return { upId: id, chunk: REC_CHUNK, direct: dloc, dErr: dErr };
 }
 /** Darab feltöltése: a: {upId, offset, b64}. Az utolsó darab után a felvétel bekerül a lehetőséghez. */
 function recUpChunk_(u, a) {
@@ -54,11 +54,22 @@ function recUpChunk_(u, a) {
   const r = JSON.parse(raw); if (r.uid !== u.id) throw new Error('Hibás feltöltés.');
   const bytes = Utilities.base64Decode(String(a.b64 || '')), off = Math.round(Number(a.offset) || 0), end = off + bytes.length - 1;
   if (!bytes.length || end >= r.size || (bytes.length !== REC_CHUNK && end !== r.size - 1)) throw new Error('Hibás feltöltési darab.');
-  const res = UrlFetchApp.fetch(r.loc, { method: 'put', contentType: 'application/octet-stream', payload: bytes, muteHttpExceptions: true, headers: { 'Content-Range': 'bytes ' + off + '-' + end + '/' + r.size } });
+  const res = UrlFetchApp.fetch(upLoc_(r, 'rec_' + upId), { method: 'put', contentType: 'application/octet-stream', payload: bytes, muteHttpExceptions: true, headers: { 'Content-Range': 'bytes ' + off + '-' + end + '/' + r.size } });
   const code = res.getResponseCode();
   if (code === 308) { const rg = String(res.getHeaders()['Range'] || res.getHeaders()['range'] || ''), m = /-(\d+)$/.exec(rg); return { next: m ? Number(m[1]) + 1 : end + 1 }; }
   if (code !== 200 && code !== 201) throw new Error('A feltöltés megszakadt (' + code + ') – próbáld újra.');
-  const f = JSON.parse(res.getContentText() || '{}'); C.remove('rec_' + upId);
+  const f = JSON.parse(res.getContentText() || '{}'); return recUpFinish_(u, r, f.id, upId);
+}
+/** A böngészőből közvetlenül a Drive-ba feltöltött felvétel lezárása: a: {upId, fileId}. Ugyanaz a név és méret kell, mint amire a munkamenet szólt. */
+function recUpDone_(u, a) {
+  a = a || {}; const C = CacheService.getScriptCache(), upId = str_(a.upId, 64), raw = C.get('rec_' + upId);
+  if (!raw) { const dn = C.get('recdone_' + upId); if (dn) { const x = JSON.parse(dn); let deals = null; try { deals = dealsFor_(u); } catch (e) {} return { done: true, rec: x.rec, ai: x.ai, deals: deals }; }
+    throw new Error('A feltöltés lejárt – kezdd újra (a felvétel a böngészőben megmaradt).'); }
+  const r = JSON.parse(raw); if (r.uid !== u.id) throw new Error('Hibás feltöltés.');
+  return recUpFinish_(u, r, upVerify_(r, a.fileId), upId);
+}
+function recUpFinish_(u, r, fileId, upId) {
+  const C = CacheService.getScriptCache(), f = { id: fileId }; C.remove('rec_' + upId);
   const rec = { id: Utilities.getUuid(), at: now_(), by: u.name, uid: u.id, kind: r.kind, dur: r.dur, size: r.size, mime: r.mime, fileId: f.id, st: 'felvéve', consent: true };
   withLock_(() => { const o = qGet_('REC_' + r.did) || { list: [] }; o.list = [rec].concat(o.list || []).slice(0, 200); qPut_('REC_' + r.did, o); });
   try { recNote_(u, r.did, '🎙️ ' + (REC_KIND[r.kind] || 'Beszélgetés') + ' rögzítve (' + recDurTxt_(r.dur) + ')'); } catch (e) { Logger.log('recNote: ' + e); }
