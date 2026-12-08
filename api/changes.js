@@ -2,6 +2,16 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "830bdc20e0",
+"at": "2026-12-08T17:10:53Z",
+"msg": "Bérkalkulátor: módosítható gyorsgombok (alap: 120–400 e Ft), a pénzügyi beállításokban tárolva"
+},
+{
+"id": "b43e782758",
+"at": "2026-12-08T17:06:54Z",
+"msg": "Háttérkód telepítési állapota: rendben"
+},
+{
 "id": "21f04867c8",
 "at": "2026-12-08T17:05:22Z",
 "msg": "Bérkalkulátor az ügyvezetőnek (Pénzügyek → Bérkalkulátor): projekt nettó összegéből 30/35/40% és saját arányú bér, maradék, másolás"
@@ -130,16 +140,6 @@ const ITEMS = [
 "id": "b732726772",
 "at": "2026-12-08T07:39:31Z",
 "msg": "Fizetési emlékeztető lejárt, kifizetetlen számlára / díjbekérőre"
-},
-{
-"id": "e794a145c3",
-"at": "2026-12-08T07:38:07Z",
-"msg": "Számlázás: a közös kártya címe magyarosabb (N projekt közös teendői)"
-},
-{
-"id": "bb392a0a39",
-"at": "2026-12-08T07:36:35Z",
-"msg": "Számlázás: csukott Közös kártyánál a teljesen közös projektsorok rejtve, lenyitva látszanak"
 }
 ];
 const allowed = require('./_auth.js');
