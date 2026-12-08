@@ -18,7 +18,7 @@ const bkFmtInt=t=>{const pos=t.value.length-(t.selectionStart==null?t.value.leng
 function bkSave(a,c){try{localStorage.setItem(BK_KEY,JSON.stringify({a,c}));}catch(e){}}
 function viewBerkalk(){
   if(!isAdmin())return `<div class="panel">${empty('Ehhez nincs jogosultságod.')}</div>`;
-  const st=bkState(),a=st.a,c=st.c,cw=a*c/100,pv=Math.max(BK_PMIN,Math.min(c,BK_PMAXP)),wmn=bkWMin(a),wmx=bkWMax(a),wv=Math.max(wmn,Math.min(Math.round(cw),wmx));
+  const st=bkState(),a=st.a,c=st.c,cw=a*c/100,wmn=bkWMin(a),wmx=bkWMax(a),wv=Math.max(wmn,Math.min(Math.round(cw),wmx));
   return `<div class="page-head"><div class="grow"><div class="ph-ttl"><h2>Bérkalkulátor</h2></div></div></div>
   <div class="bk-wrap">
     <div class="bk-hero">
@@ -27,13 +27,9 @@ function viewBerkalk(){
       <input class="bk-rng" id="bk-rng" type="range" data-bk="rng" min="${BK_AMIN}" max="${BK_AMAX}" step="10000" value="${Math.max(BK_AMIN,Math.min(a,BK_AMAX))}" style="--p:${(Math.max(BK_AMIN,Math.min(a,BK_AMAX))-BK_AMIN)/(BK_AMAX-BK_AMIN)*100}%" aria-label="Projekt összege csúszkával">
     </div>
     <div class="bk-res bk-custom">
-      <label class="bk-lbl" for="bk-cp">Százalék</label>
-      <div class="bk-box bk-pbox"><input id="bk-cp" data-bk="pct" inputmode="decimal" autocomplete="off" maxlength="5" value="${esc(bkPctTxt(c))}"><span>%</span></div>
-      <input class="bk-rng" id="bk-cr" type="range" data-bk="crng" min="${BK_PMIN}" max="${BK_PMAXP}" step="1" value="${pv}" style="--p:${(pv-BK_PMIN)/(BK_PMAXP-BK_PMIN)*100}%" aria-label="Százalék csúszkával">
-    </div>
-    <div class="bk-res bk-custom">
       <label class="bk-lbl" for="bk-cv">Alkalmazotti bér (nettó)</label>
-      <div class="bk-box bk-wbox"><input id="bk-cv" data-bk="wage" inputmode="decimal" autocomplete="off" maxlength="16" value="${esc(nf.format(Math.round(cw)))}"><span>Ft</span></div>
+      <div class="bk-pair"><div class="bk-box bk-pbox"><input id="bk-cp" data-bk="pct" inputmode="decimal" autocomplete="off" maxlength="5" value="${esc(bkPctTxt(c))}" aria-label="Százalék"><span>%</span></div>
+      <div class="bk-box bk-wbox"><input id="bk-cv" data-bk="wage" inputmode="decimal" autocomplete="off" maxlength="16" value="${esc(nf.format(Math.round(cw)))}"><span>Ft</span></div></div>
       <input class="bk-rng" id="bk-wr" type="range" data-bk="wrng" aria-label="Nettó bér csúszkával" min="${wmn}" max="${wmx}" step="5000" value="${wv}" style="--p:${wmx>wmn?(wv-wmn)/(wmx-wmn)*100:0}%">
     </div>
     <button class="btn primary w bk-copy" type="button" data-bk-copy="1">Eredmény másolása</button>

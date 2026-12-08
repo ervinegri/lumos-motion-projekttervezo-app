@@ -5361,3 +5361,6 @@ html body .bk-copy{width:100%}
 .qp .qp-tbl small.qp-was{font-size:inherit!important;font-weight:600!important;color:#8a94a0!important;margin:0 0 2px!important;line-height:1.3!important}.qp .qp-tbl small.qp-was s{color:#8a94a0;text-decoration-thickness:1.5px}
 .qp .qp-tbl small.qp-dtag{font-size:13.5px!important;font-weight:700!important;margin-top:4px!important}
 .q-sum .q-was{font-size:inherit;font-weight:600}
+.bk-pair{display:flex;gap:10px}
+.bk-pair .bk-pbox{flex:0 0 112px;padding:4px 12px}
+.bk-pair .bk-wbox{flex:1}
