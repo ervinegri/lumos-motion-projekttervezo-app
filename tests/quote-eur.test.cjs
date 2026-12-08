@@ -5,7 +5,7 @@ const path = require('node:path');
 const mnbEur = require('../api/mnb-eur.js');
 
 async function test() {
-  const S = { deals: [{ id: 'demo', client: 'Example SA', contactPhone: '+32 2 555 0100' }] };
+  const S = { me: { role: 'admin' }, deals: [{ id: 'demo', client: 'Example SA', contactPhone: '+32 2 555 0100' }] };
   let editor = '', rateRequests = 0;
   const ctx = vm.createContext({
     AbortSignal, S, ACT: {}, PH_CC: [['BE', '🇧🇪', '+32']], EU_CC: ['BE'],
