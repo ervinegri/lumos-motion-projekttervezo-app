@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "0ee693e2ff",
+"at": "2026-12-08T08:35:32Z",
+"msg": "Fix fizetés előzménye: helyes magyar rag (decembertől)"
+},
+{
 "id": "3f5e2cf794",
 "at": "2026-12-08T08:35:02Z",
 "msg": "Értékesítő díjazása: rendezett elrendezés; e-mail-ellenőrzés nem ragad be; mentés után nyitva maradó ablakban „Vissza”"
@@ -127,9 +132,9 @@ const ITEMS = [
 "msg": "Kifizetések: a NAV-ra vár cellában a 🔄 a cellán belül"
 },
 {
-"id": "1a12072616",
-"at": "2026-12-07T16:31:17+01:00",
-"msg": "Kifizetések: „NAV-ra vár” homokóra nélkül (a 🔄 jel mellette), a súgóból kikerült a belső megjegyzés"
+"id": "48d9c70085",
+"at": "2026-12-07T15:31:27Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
