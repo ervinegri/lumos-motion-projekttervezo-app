@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "bb392a0a39",
+"at": "2026-12-08T07:36:35Z",
+"msg": "Számlázás: csukott Közös kártyánál a teljesen közös projektsorok rejtve, lenyitva látszanak"
+},
+{
 "id": "07f9731d5a",
 "at": "2026-12-08T06:38:10Z",
 "msg": "TIG-számla teljesítési dátuma: a munkák utolsó napja a hónap vége helyett"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "pCloud-mappa: a „Korlátlan letöltés” a Letöltés alatt, csak ha a letöltés engedélyezett; magyarázat, hogy a megnézést nem korlátozza"
 },
 {
-"id": "a935ce700d",
-"at": "2026-12-07T15:24:04+01:00",
-"msg": "pCloud-link lejárata: nap mellett óra:perc is (budapesti idő), a levélben is"
-},
-{
-"id": "6b9870e805",
-"at": "2026-12-07T14:21:40Z",
+"id": "5e0df854a5",
+"at": "2026-12-07T14:24:15Z",
 "msg": "Változásnapló frissítése"
 }
 ];
