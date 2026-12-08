@@ -10,6 +10,7 @@ function bkPresets(){const sv=S.fin&&S.fin.settings&&Array.isArray(S.fin.setting
 const bkClean=s=>String(s==null?'':s).replace(/[\s  ]/g,'').replace(',','.');
 const bkNum=s=>{const v=parseFloat(bkClean(s));return isFinite(v)&&v>0?v:0;};
 const bkPct=s=>Math.min(100,bkNum(s));
+const bkMax=pr=>Math.max(1000000,Math.ceil(Math.max.apply(null,(pr||[]).concat([0]))*1.5/100000)*100000);   /* a csúszka felső határa: legalább 1 M, a legnagyobb gyorsgomb másfélszerese */
 const bkShort=n=>n>=1e6&&n%1e4===0?String(n/1e6).replace('.',',')+' M':n%1000===0?nf.format(n/1000)+' e':nf.format(n);
 function bkState(){let s=null;try{s=JSON.parse(localStorage.getItem(BK_KEY)||'null');}catch(e){}
   return {a:s&&+s.a>0?+s.a:1000000,c:s&&+s.c>0?Math.min(100,+s.c):45};}
@@ -26,13 +27,14 @@ function viewBerkalk(){
     <div class="bk-hero">
       <label for="bk-amt">Projekt összege (nettó)</label>
       <div class="bk-box"><input id="bk-amt" data-bk="amt" inputmode="decimal" autocomplete="off" maxlength="16" value="${esc(nf.format(a))}"><span>Ft</span></div>
+      <input class="bk-rng" id="bk-rng" type="range" data-bk="rng" min="0" max="${bkMax(pr)}" step="5000" value="${Math.min(a,bkMax(pr))}" aria-label="Projekt összege csúszkával">
       <div class="bk-chips">${pr.map(p=>`<button class="bk-chip" type="button" data-bk-preset="${p}">${bkShort(p)}</button>`).join('')}<button class="bk-chip bk-chip-ed" type="button" data-bk-edit="1" title="Gyorsgombok módosítása" aria-label="Gyorsgombok módosítása">✏️</button></div>
     </div>
     <h3 class="bk-h">Alkalmazotti bér (nettó)</h3>
     <div id="bk-out">${BK_RATES.map(r=>bkRow(r,a)).join('')}</div>
     <div class="bk-res bk-custom">
       <div class="bk-t"><span class="bk-p"><input id="bk-cp" data-bk="pct" inputmode="decimal" autocomplete="off" maxlength="5" value="${esc(String(c).replace('.',','))}" aria-label="Saját százalék"> %</span><b class="bk-v" id="bk-cv">${huf(cw)}</b></div>
-      <div class="bk-tr"><div class="bk-fl" id="bk-cf" style="width:${c}%"></div></div>
+      <input class="bk-rng" id="bk-cr" type="range" data-bk="crng" min="0" max="100" step="1" value="${c}" aria-label="Saját százalék csúszkával">
       <div class="bk-k"><span>Saját arány</span><span id="bk-ck">Egyéb: ${huf(a-cw)}</span></div>
     </div>
     <button class="btn primary w bk-copy" type="button" data-bk-copy="1">Eredmény másolása</button>
@@ -41,8 +43,9 @@ function viewBerkalk(){
 function bkUpdate(){const ai=document.getElementById('bk-amt'),ci=document.getElementById('bk-cp');if(!ai||!ci)return;
   const a=bkNum(ai.value),c=bkPct(ci.value),cw=a*c/100,out=document.getElementById('bk-out');
   if(out)out.innerHTML=BK_RATES.map(r=>bkRow(r,a)).join('');
-  const cv=document.getElementById('bk-cv'),ck=document.getElementById('bk-ck'),cf=document.getElementById('bk-cf');
-  if(cv)cv.textContent=huf(cw);if(ck)ck.textContent='Egyéb: '+huf(a-cw);if(cf)cf.style.width=c+'%';
+  const cv=document.getElementById('bk-cv'),ck=document.getElementById('bk-ck'),rg=document.getElementById('bk-rng'),cr=document.getElementById('bk-cr');
+  if(cv)cv.textContent=huf(cw);if(ck)ck.textContent='Egyéb: '+huf(a-cw);
+  if(rg&&document.activeElement!==rg)rg.value=String(Math.min(a,+rg.max));if(cr&&document.activeElement!==cr)cr.value=String(c);
   bkSave(a,c);}
 function bkText(){const ai=document.getElementById('bk-amt'),ci=document.getElementById('bk-cp');const a=bkNum(ai&&ai.value),c=bkPct(ci&&ci.value);
   return [`Projekt (nettó): ${huf(a)}`].concat(BK_RATES.map(r=>`${r}%: ${huf(a*r/100)}`)).concat([`${String(c).replace('.',',')}%: ${huf(a*c/100)}`]).join('\n');}
@@ -52,6 +55,8 @@ document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||!t.dat
     const raw=bkClean(t.value).replace(/[^\d.]/g,''),[i,d]=raw.split('.');
     t.value=i?nf.format(+i)+(d!==undefined?','+d.slice(0,2):''):'';
     const p=Math.max(0,t.value.length-pos);try{t.setSelectionRange(p,p);}catch(_){}}
+  else if(t.dataset.bk==='rng'){const ai=document.getElementById('bk-amt');if(ai)ai.value=nf.format(+t.value);}
+  else if(t.dataset.bk==='crng'){const ci=document.getElementById('bk-cp');if(ci)ci.value=String(+t.value);}
   else if(bkNum(t.value)>100){t.value='100';toast('A százalék legfeljebb 100 lehet.');}
   bkUpdate();});
 document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.bk==='amt')setTimeout(()=>{try{t.select();}catch(_){}},0);});

@@ -5336,3 +5336,6 @@ html body #mform .mhead h3.vv-h .vv-prio{margin-left:0}
 .bk-note{font-size:13px;color:var(--fg-3);margin:12px 4px 0}
 @media (prefers-reduced-motion:reduce){.bk-fl{transition:none}}
 .bk-chip-ed{padding:0 12px;color:var(--fg-3)}
+.bk-rng{display:block;width:100%;margin:14px 0 2px;accent-color:var(--fg);height:28px;cursor:pointer}
+.bk-custom .bk-rng{margin:10px 0 0}
+.bk-rng:focus-visible{outline:2px solid var(--fg);outline-offset:3px;border-radius:6px}
