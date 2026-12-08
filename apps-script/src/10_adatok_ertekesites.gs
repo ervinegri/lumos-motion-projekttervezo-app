@@ -4,7 +4,21 @@ let MIG_NOTE_ = '';
    Minden módosító művelet után új verziószámot kap, így a változás azonnal látszik. (Ha valaki közvetlenül a táblázatban
    szerkeszt, az legkésőbb 10 perc múlva vagy a következő app-beli mentés után jelenik meg.) */
 const DATA_CACHE_TTL = 600;
-function dataVer_() { const c = CacheService.getScriptCache(); let v = c.get('pm_data_ver'); if (!v) { v = String(Date.now()); c.put('pm_data_ver', v, 21600); } return v; }
+/* Az adatcsomag-gyorsítótár (pm_base_, pm_fin7_) kulcsa. A gyors út (Vercel) írásai az Apps Script CacheService-ét nem érik el, csak a Neont
+   (lpm_sheet.ver, lpm_kv 'dv') – ezért Neon-módban a kulcsba az adatbázis változatszáma is bekerül. Enélkül a gyors úton mentett módosítás után
+   az Apps Script akár 10 percig a régi pénzügyi adatot adta (pl. a „Nem kell szerződés” kikapcsolás visszaugrott, majd újra kikapcsolt – Ervin, 2026-12-08). */
+let DATA_VER_DB_ = null;   // egy kérésen belül egyszer kérdezzük le (a saját írás után a pm_data_ver úgyis új)
+function dataVerDb_() {
+  if (DATA_VER_DB_ !== null) return DATA_VER_DB_;
+  try {
+    if (!dbOn_()) return (DATA_VER_DB_ = '');
+    const r = neonSql_([{ query: "SELECT coalesce(sum(ver), 0)::text, coalesce((SELECT v FROM lpm_kv WHERE k = 'dv'), '') FROM lpm_sheet" }])[0], x = (r.rows && r.rows[0]) || ['0', ''];
+    DATA_VER_DB_ = 'n' + x[0] + '.' + x[1];
+  } catch (e) { DATA_VER_DB_ = 'x' + Date.now(); }   // nem tudjuk a változatot: inkább friss olvasás, mint régi adat
+  return DATA_VER_DB_;
+}
+function dataVer_() { const c = CacheService.getScriptCache(); let v = c.get('pm_data_ver'); if (!v) { v = String(Date.now()); c.put('pm_data_ver', v, 21600); return v; }   // új kulcs: úgyis friss olvasás (a gyors úton mindig ez)
+  const d = dataVerDb_(); return d ? v + '.' + d : v; }
 function dataBump_() { try { CacheService.getScriptCache().put('pm_data_ver', Date.now() + '_' + Math.floor(Math.random() * 1e6), 21600); } catch (e) {} try { if (DB_ && !DB_.kvBumped) DB_.kvBump = true; } catch (e) {} }   // a Neon-beli változásjelző a kérés végén (a következő írással együtt) frissül
 function cacheGetJSON_(key) {
   try {
