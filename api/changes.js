@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "1fa7e3715b",
+"at": "2026-12-08T18:05:08Z",
+"msg": "Számlakártya: a fizetési határidő nagyobb, jobban látható"
+},
+{
 "id": "b232e6ce5d",
 "at": "2026-12-08T18:01:49Z",
 "msg": "Árajánlat kiküldése után a „Mentett ajánlat” jelzés azonnal eltűnik (a visszaadott lista már a piszkozat nélkül)"
@@ -142,14 +147,9 @@ const ITEMS = [
 "msg": "Háttérkód telepítési állapota: HIBA"
 },
 {
-"id": "1a7c88d0d7",
-"at": "2026-12-08T17:04:57Z",
-"msg": "Egyszeri adatjavítás: a Lurdy kapcsolattartójának elírt e-mail-címe (laszloklucsk@ → laszloklucsik@)"
-},
-{
-"id": "7bc78a4839",
-"at": "2026-12-08T17:03:33Z",
-"msg": "Fizetési emlékeztető: a címzett mindig az ügyfél mostani adataiból jön, a sablon csak tárgyat és szöveget őriz"
+"id": "bc37a144c5",
+"at": "2026-12-08T17:05:07Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
