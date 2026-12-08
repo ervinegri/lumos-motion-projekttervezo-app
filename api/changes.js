@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a993af3f73",
+"at": "2026-12-08T17:26:28Z",
+"msg": "Bérkalkulátor: csúszkák 80–500 e Ft és 20–50 %, asztali gépen is telefonos (számológép) nézet"
+},
+{
 "id": "745e40fc8d",
 "at": "2026-12-08T17:25:20Z",
 "msg": "Árajánlat: a kedvezmény tételenként is megadható (előnézet/PDF 3 nyelven)"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Extrák/kedvezmények sora: rövidebb megnevezés-mező, összeg ezres tagolással gépelés közben, helyőrző nélkül"
 },
 {
-"id": "fb60f008e8",
-"at": "2026-12-08T08:02:54Z",
-"msg": "Fizetési emlékeztető: a kártyán az „Emlékeztető elküldve” sorra kattintva az elküldött levél jön be (nem a számla)"
-},
-{
-"id": "c67e1dd537",
-"at": "2026-12-08T07:55:59Z",
+"id": "ced2b05649",
+"at": "2026-12-08T08:03:04Z",
 "msg": "Változásnapló frissítése"
 }
 ];
