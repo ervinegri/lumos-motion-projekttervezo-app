@@ -5353,3 +5353,4 @@ html body .bk-copy{width:100%}
 .bk-rng::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--fg);border:4px solid var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.3)}
 .bk-rng:focus-visible{outline:2px solid var(--fg);outline-offset:3px;border-radius:6px}
 .bk-rng:focus:not(:focus-visible){outline:none}
+.qp .qp-tbl small.qp-dtag{display:block;text-transform:none!important;letter-spacing:0!important;font-weight:600!important;font-size:11.5px!important;color:#b45309!important;margin-top:2px!important}
