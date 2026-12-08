@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "f8640bb210",
+"at": "2026-12-08T17:48:09Z",
+"msg": "Bérkalkulátor: nagy százalékmező, az „Egyéb” sor kivéve"
+},
+{
 "id": "2d1abc2e87",
 "at": "2026-12-08T17:47:46Z",
 "msg": "Árajánlat: Egri Ervin E.V.-nél a Lumos-logó helyén szöveges névjel"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "7b7b7cfabb",
 "at": "2026-12-08T09:41:48Z",
 "msg": "Beszélgetés rögzítése: a felvétel behúzható az ablakba (Felvétel feltöltése)"
-},
-{
-"id": "6b3e9981b6",
-"at": "2026-12-08T09:39:20Z",
-"msg": "Ajánlat kiküldve szakaszban legalább 30% esély (kézi, húzás, árajánlat-küldés, meglévő lehetőségek)"
 }
 ];
 const allowed = require('./_auth.js');
