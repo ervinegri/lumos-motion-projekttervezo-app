@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "81fbe3f8b0",
+"at": "2026-12-08T07:52:20Z",
+"msg": "Emlékeztető szövege: „rendezzétek az utalást”"
+},
+{
 "id": "994673dbd0",
 "at": "2026-12-08T07:51:58Z",
 "msg": "Fizetési emlékeztető: sablon mentése ügyfélenként (címzettek, másolat, tárgy, szöveg)"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "a078fbd8e5",
 "at": "2026-12-07T15:46:43+01:00",
 "msg": "Videók kiküldése: a levél csak a pCloud-link megérkezése után jelenik meg ({link} soha nem látszik); töltés közben jelzés, hibánál üzenet és Újra; addig nem küldhető"
-},
-{
-"id": "4cf465ec88",
-"at": "2026-12-07T15:44:42+01:00",
-"msg": "Jóváhagyó oldal: a letöltés gombja zöld"
 }
 ];
 const allowed = require('./_auth.js');
