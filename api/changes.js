@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ac32ccf463",
+"at": "2026-12-08T18:08:03Z",
+"msg": "Pénzügyek: a „Nem kell” kapcsoló nem ugrik vissza – az Apps Script gyorsítótár-kulcsa a Neon változatát is tartalmazza; a betöltés nem léptet vissza újabb számlázási sort"
+},
+{
 "id": "0a39ef8aa9",
 "at": "2026-12-08T18:06:59Z",
 "msg": "Számlakártya: a „Számla elküldve” felirat helyett csak a küldés napja (nagyobban) és a számlaszám"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "830bdc20e0",
 "at": "2026-12-08T17:10:53Z",
 "msg": "Bérkalkulátor: módosítható gyorsgombok (alap: 120–400 e Ft), a pénzügyi beállításokban tárolva"
-},
-{
-"id": "b43e782758",
-"at": "2026-12-08T17:06:54Z",
-"msg": "Háttérkód telepítési állapota: rendben"
 }
 ];
 const allowed = require('./_auth.js');
