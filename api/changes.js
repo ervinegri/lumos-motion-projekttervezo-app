@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "2f2a4e51d2",
+"at": "2026-12-08T17:57:19Z",
+"msg": "Árajánlat: a kiállító (Lumos / E.V.) a lehetőséghez megmarad és visszatöltődik; Mentés az előnézetben is (a levél szövegével)"
+},
+{
 "id": "95da03fcce",
 "at": "2026-12-08T17:54:44Z",
 "msg": "Bérkalkulátor: alapértelmezett 35%"
@@ -145,11 +150,6 @@ const ITEMS = [
 "id": "11b2c6313c",
 "at": "2026-12-08T11:19:45+01:00",
 "msg": "Videó-ellenőrzés: a gomb felirata „✅ Jóváhagyom”"
-},
-{
-"id": "e97f46654c",
-"at": "2026-12-08T10:09:24Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
