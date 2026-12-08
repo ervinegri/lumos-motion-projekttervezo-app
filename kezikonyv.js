@@ -90,7 +90,7 @@ ${KK_ALAP}
 A lehetőségek oszlopokban sorakoznak: **💡 Új érdeklődő → 📨 Ajánlat kiküldve → ✅ Szerződve → 💰 Díjbekérő fizetve**, mellette **✕ Sikertelen**. A „Díjbekérő fizetve” és a „Sikertelen” oszlop összecsukható.
 
 1. **＋ Új érdeklődő felvétele:** ügyfél, tárgy, esély (%), jegyzetek.
-2. **Ajánlat:** az árajánlat kiküldésével a lehetőség magától az „Ajánlat kiküldve” oszlopba kerül.
+2. **Ajánlat:** az árajánlat kiküldésével a lehetőség magától az „Ajánlat kiküldve” oszlopba kerül, és az esélye legalább 30%-ra nő (a magasabbat meghagyja).
 3. **Szerződés:** ha az ügyfél igent mond, a lehetőségből projekt lesz, és a termelés átveszi.
 4. **Fizetés:** amikor a díjbekérőt kifizetik, a lehetőség magától a „Díjbekérő fizetve” oszlopba kerül, és erről értesítést kapsz.
 5. **Sikertelen:** ha nem jött össze, add meg röviden, miért nem.

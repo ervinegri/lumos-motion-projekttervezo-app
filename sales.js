@@ -30,6 +30,8 @@ const dealVal=d=>{
   const live=p&&typeof projTotal==='function'?Math.round(projTotal(p)):0;
   return Math.max(0,live>0?live:Math.round(Number(d&&d.value)||0));
 };
+/* szakaszváltáskor az esély: legalább az új szakasz alapértéke (pl. „Ajánlat kiküldve” → 30%); a magasabb kézi értéket nem csökkentjük; visszalépésnél csak az előző szakasz alapértéke cserélődik */
+const dealChanceFor=(from,to,cur)=>{if(to==='elveszett')return 0;const def=DEAL_CHANCE[to];if(def==null||from===to)return cur;if(cur===''||cur==null)return def;cur=+cur;return cur<def||cur===DEAL_CHANCE[from]?def:cur;};
 const dealChance=d=>d.chance==null||d.chance===''?(DEAL_CHANCE[d.stage]??0):+d.chance;
 
 /* A projekt szerződött jutaléka és a pénz beérkezése alapján elszámolt jutalék külön mutató. */
@@ -343,7 +345,7 @@ async function dealMove(id,stage){const d=dealById(id);if(!d||d.stage===stage)re
       try{const r=await call('saveDeal',nd);S.deals=r.deals||S.deals;render(true);toast('Sikertelen: '+d.title);}catch(e){S.deals=prev;render(true);handleErr(e);}}});
     setTimeout(()=>{const x=$('m-lostOnly');if(x)x.focus();},60);return;}
   if(DEAL_OPEN.includes(stage)&&(!d.nextStep||!d.nextDate)){toast('Előbb add meg a következő lépést és a dátumát.',true);dealModal(d);return;}   // a következő lépés és a dátuma kötelező
-  const nd=Object.assign({},d,{stage});if(d.chance==null||d.chance===''||+d.chance===DEAL_CHANCE[d.stage])nd.chance=DEAL_CHANCE[stage];
+  const nd=Object.assign({},d,{stage,chance:dealChanceFor(d.stage,stage,d.chance)});
   const prev=S.deals;S.deals=S.deals.map(x=>x.id===id?nd:x);render(true);
   try{const r=await call('saveDeal',nd);S.deals=r.deals||S.deals;render(true);toast(d.title+' → '+dealLbl(stage));}catch(e){S.deals=prev;render(true);handleErr(e);}}   // áthelyezés: melyik oszlopba került (nem „új érdeklődő” felvétel)
 
@@ -361,7 +363,7 @@ Object.assign(ACT,{
 });
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='q-sales'){S.salesF.q=e.target.value;const pos=e.target.selectionStart;render(true);const i=$('q-sales');if(i){i.focus();try{i.setSelectionRange(pos,pos);}catch(x){}}}});
 document.addEventListener('change',e=>{const t=e.target;if(!t)return;
-  if(t.id==='m-dStage'){const lf=$('dl-lostf');if(lf)lf.hidden=t.value!=='elveszett';const ch=$('m-dChance');if(ch&&DEAL_CHANCE[t.value]!=null)ch.value=DEAL_CHANCE[t.value];if(t.value==='elveszett'&&ch)ch.value=0;}
+  if(t.id==='m-dStage'){const lf=$('dl-lostf');if(lf)lf.hidden=t.value!=='elveszett';const ch=$('m-dChance');if(ch){const from=t.dataset.prev||([...t.options].find(o=>o.defaultSelected)||{}).value||'';ch.value=dealChanceFor(from,t.value,ch.value);}t.dataset.prev=t.value;}
   if(t.id==='m-dClient'){const c=knownClients('').find(x=>fold(x.company)===fold(t.value.trim()));if(c){[['m-dCName',c.name],['m-dCEmail',c.email]].forEach(([id,v])=>{const el=$(id);if(el&&!el.value&&v)el.value=v;});{const ph=$('m-dCPhone');if(ph&&!ph.value&&c.phone)mPhoneSet('m-dCPhone',c.phone);}}}});
 /* Húzd és ejtsd: a kártya a másik oszlopba kerül (Szerződve: projekt létrehozása, Elveszett: ok megadása) */
 /* Telefon / tablet: hosszan nyomva a kártya „felemelhető”, és ujjal áthúzható egy másik oszlopba (a böngésző saját húzása érintőn megbízhatatlan, és szövegkijelölést indít) */

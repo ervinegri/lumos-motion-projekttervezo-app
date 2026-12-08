@@ -107,13 +107,19 @@ function noNegotiationOnce_() {
   withLock_(() => { const sh = sheetFor_('deals'); readAll_('deals').forEach(d => { if (d.stage !== 'targyalas') return; const r = findRow_(sh, d.id); if (!r) return; const x = readRow_('deals', sh, r); x.stage = 'ajanlat'; putRow_('deals', sh, x, r); n++; }); dbFlush_(); });
   P.setProperty('NO_TARGYALAS_1', now_() + ' · ' + n); if (n) dataBump_();
 }
+/** Egyszeri (2026-12-08): az „Ajánlat kiküldve” szakaszban legalább 30% az esély – a korábban ott maradt alacsonyabb esélyűek 30%-ra nőnek. */
+function quoteChanceOnce_() {
+  const P = PropertiesService.getScriptProperties(); if (P.getProperty('AJANLAT_ESELY_30')) return; let n = 0;
+  withLock_(() => { const sh = sheetFor_('deals'); readAll_('deals').forEach(d => { if (d.stage !== 'ajanlat' || d.chance === '' || d.chance == null || Number(d.chance) >= DEAL_CHANCE_.ajanlat) return; const r = findRow_(sh, d.id); if (!r) return; const x = readRow_('deals', sh, r); x.chance = DEAL_CHANCE_.ajanlat; putRow_('deals', sh, x, r); n++; }); dbFlush_(); });
+  P.setProperty('AJANLAT_ESELY_30', now_() + ' · ' + n); if (n) dataBump_();
+}
 function bootstrap_(u, light) {   // light: nézetváltáskor a karbantartó lépések kimaradnak (gyorsabb) – a következő normál betöltés elvégzi
   if (u.role === 'sales') return viewAsPick_(salesBootstrap_(u), u);   // az értékesítő csak a saját lehetőségeit és az ügyfeleket kapja meg – projektet, díjat, stábot nem
   if (!light && u.role === 'admin') { try { vidPruneAll_(); } catch (e) { Logger.log('vidPruneAll: ' + e); } }   // jóváhagyott projektek korábbi videóverziói (2026-12-07)
   if (!light) {
     // (a Jégvarázs egyszeri visszaállítása kikapcsolva – Ervin: „maradjon így, hadd dolgozzanak rajta”, 2026-11-25)
     try { migrateEmployeesOnce_(); } catch (e) {}
-    try { if (u.role === 'admin') dealNotesCleanupOnce_(); } catch (e) {} try { if (u.role === 'admin') crewMergeOnce_(); } catch (e) {} try { if (u.role === 'admin') erVideosOnce_(); } catch (e) {} try { if (u.role === 'admin') noNegotiationOnce_(); } catch (e) {} try { if (u.role === 'admin') quoteStoreMigrateOnce_(); } catch (e) {} try { if (u.role === 'admin') loanDupMergeOnce_(); } catch (e) {} try { if (u.role === 'admin') loanFixOnce_(); } catch (e) {} try { if (u.role === 'admin') loanFixOnce2_(); } catch (e) {} try { if (u.role === 'admin') szDocCrewRetryOnce_(); } catch (e) {} try { if (u.role === 'admin') szDocExpDupOnce_(); } catch (e) {} try { if (u.role === 'admin') calAdminGuestCleanOnce_(); } catch (e) {} try { if (u.role === 'admin') quoteValueOnce_(); } catch (e) {} try { if (u.role === 'admin') orgFeeFixOnce_(); } catch (e) {} try { if (u.role === 'admin') doneBackfillOnce_(); } catch (e) {} try { if (u.role === 'admin') crewRoleFixOnce_(); } catch (e) {} try { if (u.role === 'admin') finFixSep2026Once_(); } catch (e) {} try { if (u.role === 'admin') fixQueensRefOnce_(); } catch (e) {} try { if (u.role === 'admin') hsDealImportOnce_(); } catch (e) { try { PropertiesService.getScriptProperties().setProperty('HS_SYNC_ERR', now_() + ' · HubSpot-deal áthozatal: ' + String(e && e.message || e).slice(0, 200)); } catch (x) {} }
+    try { if (u.role === 'admin') dealNotesCleanupOnce_(); } catch (e) {} try { if (u.role === 'admin') crewMergeOnce_(); } catch (e) {} try { if (u.role === 'admin') erVideosOnce_(); } catch (e) {} try { if (u.role === 'admin') quoteChanceOnce_(); } catch (e) {} try { if (u.role === 'admin') noNegotiationOnce_(); } catch (e) {} try { if (u.role === 'admin') quoteStoreMigrateOnce_(); } catch (e) {} try { if (u.role === 'admin') loanDupMergeOnce_(); } catch (e) {} try { if (u.role === 'admin') loanFixOnce_(); } catch (e) {} try { if (u.role === 'admin') loanFixOnce2_(); } catch (e) {} try { if (u.role === 'admin') szDocCrewRetryOnce_(); } catch (e) {} try { if (u.role === 'admin') szDocExpDupOnce_(); } catch (e) {} try { if (u.role === 'admin') calAdminGuestCleanOnce_(); } catch (e) {} try { if (u.role === 'admin') quoteValueOnce_(); } catch (e) {} try { if (u.role === 'admin') orgFeeFixOnce_(); } catch (e) {} try { if (u.role === 'admin') doneBackfillOnce_(); } catch (e) {} try { if (u.role === 'admin') crewRoleFixOnce_(); } catch (e) {} try { if (u.role === 'admin') finFixSep2026Once_(); } catch (e) {} try { if (u.role === 'admin') fixQueensRefOnce_(); } catch (e) {} try { if (u.role === 'admin') hsDealImportOnce_(); } catch (e) { try { PropertiesService.getScriptProperties().setProperty('HS_SYNC_ERR', now_() + ' · HubSpot-deal áthozatal: ' + String(e && e.message || e).slice(0, 200)); } catch (x) {} }
     try { migrateFinalizedOnce_(); } catch (e) {}
     try { migrateEditOnlyOnce_(); } catch (e) {}
     try { calNoClientOnce_(); } catch (e) {}
@@ -209,6 +215,9 @@ function viewAsPick_(out, u) {
    Az ügyvezető mindet látja, az értékesítő csak a sajátjait. Szerződéskor az app projektet hoz létre (Tervezés),
    az értékesítő ezután csak azt látja, hogy szerződve lett – a projekt részleteit, díjait nem. */
 const DEAL_STAGES = ['uj', 'ajanlat', 'targyalas', 'nyert', 'elveszett'];
+const DEAL_CHANCE_ = { uj: 10, ajanlat: 30, targyalas: 60 };   // a szakasz legkisebb esélye (%) – a felületen DEAL_CHANCE ugyanez
+/** Szakaszba lépéskor az esély legalább a szakasz alapértéke (pl. „Ajánlat kiküldve” → 30%); a magasabb kézi értéket nem csökkentjük. */
+const dealChanceIn_ = (from, to, ch) => from === to || DEAL_CHANCE_[to] == null || ch === '' || ch == null ? ch : Math.max(Number(ch) || 0, DEAL_CHANCE_[to]);
 const DEAL_SOURCES = ['Ajánlás', 'Visszatérő ügyfél', 'Weboldal', 'E-mail / telefon', 'Közösségi média', 'Rendezvényen', 'Hideg megkeresés', 'Egyéb'];
 /** A szerződött lehetőség a projektjével együtt törlődik (ha a projektet kitörölték, a lehetőség is eltűnik). */
 function dealOrphansClean_() {
@@ -302,6 +311,7 @@ function saveDeal_(u, a) {
       closedAt: stage === 'elveszett' ? (old && old.stage === 'elveszett' ? old.closedAt : today_()) : (old && old.stage === 'nyert' ? old.closedAt : ''),
       createdAt: old ? old.createdAt : now_(), createdBy: old ? old.createdBy : u.name, updatedAt: now_(), updatedBy: u.name };
     if (old && old.stage === 'nyert') d.stage = 'nyert';
+    d.chance = dealChanceIn_(old ? old.stage : '', d.stage, d.chance);   // pl. „Ajánlat kiküldve” szakaszba lépve legalább 30%
     if (d.title.length < 2) throw new Error('Add meg a lehetőség nevét.');
     if (['uj', 'ajanlat', 'targyalas'].indexOf(d.stage) >= 0 && (!d.nextStep || !d.nextDate)) throw new Error(!d.nextStep ? 'Add meg a következő lépést.' : 'Add meg a következő lépés dátumát.');   // nyitott lehetőségnél a következő lépés és a dátuma kötelező
     if (d.contactEmail2 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.contactEmail2)) throw new Error('A másodlagos e-mail-cím érvénytelen.');
