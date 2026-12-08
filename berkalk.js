@@ -27,7 +27,7 @@ function viewBerkalk(){
     <div class="bk-hero">
       <label for="bk-amt">Projekt összege (nettó)</label>
       <div class="bk-box"><input id="bk-amt" data-bk="amt" inputmode="decimal" autocomplete="off" maxlength="16" value="${esc(nf.format(a))}"><span>Ft</span></div>
-      <input class="bk-rng" id="bk-rng" type="range" data-bk="rng" min="0" max="${bkMax(pr)}" step="5000" value="${Math.min(a,bkMax(pr))}" aria-label="Projekt összege csúszkával">
+      <input class="bk-rng" id="bk-rng" type="range" data-bk="rng" min="0" max="${bkMax(pr)}" step="10000" value="${Math.min(a,bkMax(pr))}" aria-label="Projekt összege csúszkával">
       <div class="bk-chips">${pr.map(p=>`<button class="bk-chip" type="button" data-bk-preset="${p}">${bkShort(p)}</button>`).join('')}<button class="bk-chip bk-chip-ed" type="button" data-bk-edit="1" title="Gyorsgombok módosítása" aria-label="Gyorsgombok módosítása">✏️</button></div>
     </div>
     <h3 class="bk-h">Alkalmazotti bér (nettó)</h3>
