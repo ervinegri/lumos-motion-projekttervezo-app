@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "745e40fc8d",
+"at": "2026-12-08T17:25:20Z",
+"msg": "Árajánlat: a kedvezmény tételenként is megadható (előnézet/PDF 3 nyelven)"
+},
+{
 "id": "b9cd3a94b3",
 "at": "2026-12-08T17:23:28Z",
 "msg": "Bérkalkulátor: a fix 30/35/40%-os sorok helyett csak a csúszkás százalék"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Fizetési emlékeztető: a kártyán az „Emlékeztető elküldve” sorra kattintva az elküldött levél jön be (nem a számla)"
 },
 {
-"id": "283f0f42c9",
-"at": "2026-12-08T07:55:43Z",
-"msg": "Emlékeztető ablak: jelölőnégyzetek tördelése javítva, az üzenetmező fölötti felirat törölve"
-},
-{
-"id": "85865d714a",
-"at": "2026-12-08T07:54:29Z",
+"id": "c67e1dd537",
+"at": "2026-12-08T07:55:59Z",
 "msg": "Változásnapló frissítése"
 }
 ];
