@@ -5,6 +5,13 @@ const Q_VAT=27;
    Csak az ügyvezető látja és küldheti így; a többi értékesítőnek a választó sem jelenik meg (a háttér is elutasítja). */
 const qCeo=()=>typeof isAdmin==='function'&&isAdmin();
 const qEv=q=>!!q&&q.issuer==='ev'&&qCeo();
+/* a lehetőséghez utoljára választott kiállító megmarad: új ajánlatnál is ez töltődik be (ezen a gépen azonnal, másikon a kiküldött / mentett ajánlatból) */
+const Q_ISS='lpm_q_issuer';
+function qIssKeep(q){if(!q||!q.dealId||!qCeo())return;try{const m=JSON.parse(localStorage.getItem(Q_ISS)||'{}');if(qEv(q))m[q.dealId]='ev';else delete m[q.dealId];localStorage.setItem(Q_ISS,JSON.stringify(m));}catch(e){}}
+function qIssInit(q){if(!q||!qCeo())return;let v='';try{v=(JSON.parse(localStorage.getItem(Q_ISS)||'{}')||{})[q.dealId]||'';}catch(e){}
+  if(v==='ev'){q.issuer='ev';return;}
+  if(typeof qsGet==='function')qsGet(q.dealId).then(r=>{if(r&&r.q&&r.q.issuer==='ev'&&S.q===q&&!q._issTouched){q.issuer='ev';qIssKeep(q);if($('q-to'))qEdit(true);}}).catch(()=>{});
+  call('quoteDraft',{dealId:q.dealId,op:'get'}).then(dr=>{if(dr&&dr.q&&dr.q.issuer==='ev'&&S.q===q&&!q._issTouched){q.issuer='ev';if($('q-to'))qEdit(true);}}).catch(()=>{});}
 const qIssuerName=q=>qEv(q)?'Egri Ervin E.V.':'Lumos Motion Kft.';
 /* a kalkulátorból átvett tételek rövid, ügyfélnek szóló leírása */
 function qDescOf(r,n){let name=String(r.name||'').trim();const det=String(r.detail||''),hrs=+r.hours||+((/(\d+)\s*óra/.exec(det)||[])[1])||0,ops=+r.ops||+((/^(\d+)\s*fő/.exec(String(r.qty||''))||[])[1])||0;let d='';
@@ -78,7 +85,7 @@ const qDash=t=>String(t||'').replace(/ - /g,' – ');
 function qInit(d){const sv=String(d.services||'').split(',').map(x=>x.trim()).filter(Boolean),v=num(d.value);
   const items=sv.length?sv.map((x,i)=>({name:x,qty:'1',price:sv.length===1&&v?String(v):'',src:'init'})):[{name:d.title||'Videós szolgáltatás',qty:'1',price:v?String(v):'',src:'init'}];
   const no='A-'+todayISO().replace(/-/g,'')+'-'+String(d.id||'').replace(/[^a-z0-9]/gi,'').slice(0,4).toUpperCase();
-  const ev=!!d.title&&d.eventType!=='Általános ajánlat',lang=qIntlOf(d.client,d.contactPhone)?'en':'hu',a=qAuto(d,ev,null,null,lang);   /* általános ajánlatnál (árlista) nincs rendezvény a levélben / PDF-en */S.q={lang,evName:d.title||'',dealId:d.id,to:d.contactEmail||'',cc:d.contactEmail2||'',subject:a.subject,items,opts:[{title:'',items}],oi:0,rc:{name:d.client||d.contactName||'',person:d.client&&d.contactName?d.contactName:'',addr:'',email:''},valid:'20',note:'',no,ev,body:a.body,sig:null};if(lang!=='hu')items.forEach(it=>qItemTr(it,lang));}
+  const ev=!!d.title&&d.eventType!=='Általános ajánlat',lang=qIntlOf(d.client,d.contactPhone)?'en':'hu',a=qAuto(d,ev,null,null,lang);   /* általános ajánlatnál (árlista) nincs rendezvény a levélben / PDF-en */S.q={lang,evName:d.title||'',dealId:d.id,to:d.contactEmail||'',cc:d.contactEmail2||'',subject:a.subject,items,opts:[{title:'',items}],oi:0,rc:{name:d.client||d.contactName||'',person:d.client&&d.contactName?d.contactName:'',addr:'',email:''},valid:'20',note:'',no,ev,body:a.body,sig:null};if(lang!=='hu')items.forEach(it=>qItemTr(it,lang));qIssInit(S.q);}
 /* több opció (pl. 1 / 3 / 5 short): S.q.opts = [{title, items}], az aktív opció tételei = S.q.items */
 /* a kedvezmény opciónként külön (régi mentésnél az ajánlat-szintű beállítás minden opcióra átkerül) */
 function qMig(q){if(q&&('discOn' in q||'disc' in q||'discLbl' in q)){(q.opts||[]).forEach(o=>{if(!('discOn' in o)){o.discOn=!!q.discOn;o.disc=q.disc||'';o.discLbl=q.discLbl||'';}});delete q.discOn;delete q.disc;delete q.discLbl;}return q;}
@@ -204,7 +211,7 @@ ACT['q-draft-cont']=async b=>{const d=(S.deals||[]).find(x=>x.id===b.dataset.id)
   closeModal();if(dr&&dr.q){S.q=dr.q;delete S.q.sig;qSig(d.id);qEdit();}else{d.qDraft='';qInit(d);qSig(d.id);ACT['ark-open']({dataset:{q:d.id}});}};
 ACT['q-draft-new']=b=>{const d=(S.deals||[]).find(x=>x.id===b.dataset.id);closeModal();if(!d)return;d.qDraft='';call('quoteDraft',{dealId:d.id,op:'del'}).catch(()=>{});qInit(d);qSig(d.id);ACT['ark-open']({dataset:{q:d.id}});};
 ACT['q-save']=async b=>{const f=$('mform');if(!S.q||!f)return;try{qRead(new FormData(f));}catch(e){}b.disabled=true;
-  try{const st=Object.assign({},S.q);delete st._pdf;delete st._pdfP;delete st.sig;const r=await call('quoteDraft',{dealId:S.q.dealId,q:st});{const dd=(S.deals||[]).find(x=>x.id===S.q.dealId);if(dd)dd.qDraft=(r&&r.at)||'1';}try{if(typeof dealHeadRefresh==='function')dealHeadRefresh($('modalStashBox'));if(S.tab==='ertekesites')render();}catch(e){}toast('Ajánlat mentve – a lehetőségnél később folytathatod');}catch(e){handleErr(e);}finally{b.disabled=false;}};
+  try{const st=Object.assign({},S.q);delete st._pdf;delete st._pdfP;delete st.sig;delete st._issTouched;if(!qCeo())delete st.issuer;qIssKeep(S.q);const r=await call('quoteDraft',{dealId:S.q.dealId,q:st});{const dd=(S.deals||[]).find(x=>x.id===S.q.dealId);if(dd)dd.qDraft=(r&&r.at)||'1';}try{if(typeof dealHeadRefresh==='function')dealHeadRefresh($('modalStashBox'));if(S.tab==='ertekesites')render();}catch(e){}toast('Ajánlat mentve – a lehetőségnél később folytathatod');}catch(e){handleErr(e);}finally{b.disabled=false;}};
 async function qSig(id){if(S.q&&S.q.sig&&S.q.sig.name)return;try{const s=await call('dealQuoteSig',{dealId:id});if(S.q&&S.q.dealId===id){S.q.sig=s;const h=document.querySelector('#q-body+.hint');if(h)h.textContent='Alá automatikusan bekerül '+s.name+' aláírása, a PDF pedig mellékletként megy.';}}catch(e){handleErr(e);}}
 ACT['q-lc-open']=()=>{const f=$('mform');if(!S.q||!f)return;try{qRead(new FormData(f));}catch(e){}S.q.lcOpen=1;qEdit(true);};
 ACT['q-skip']=b=>{window._arkQuoteDeal='';qEdit();};
@@ -236,7 +243,7 @@ function qDnd(){const box=document.querySelector('#mform .q-rows')||document.que
     h.addEventListener('dragend',()=>{box.querySelectorAll('.q-row').forEach(x=>x.classList.remove('q-dragging','q-over-top','q-over-bot'));from=-1;});});
   box.querySelectorAll('.q-row[data-qi]').forEach(r=>{r.addEventListener('dragover',e=>{if(from<0)return;e.preventDefault();const rc=r.getBoundingClientRect(),top=e.clientY<rc.top+rc.height/2;box.querySelectorAll('.q-row').forEach(x=>x.classList.remove('q-over-top','q-over-bot'));r.classList.add(top?'q-over-top':'q-over-bot');});
     r.addEventListener('drop',e=>{if(from<0)return;e.preventDefault();const rc=r.getBoundingClientRect(),top=e.clientY<rc.top+rc.height/2;let to=+r.dataset.qi+(top?0:1);const f=$('mform');if(f)qRead(new FormData(f));const it=S.q.items.splice(from,1)[0];if(to>from)to--;S.q.items.splice(to,0,it);from=-1;qEdit(true);});});}
-function qEdit(keep){if(S.q&&S.q.issuer&&!qCeo())delete S.q.issuer;if(S.q){qMnbApply(S.q);qMnbPrefetch();}const SK=keep?qScrollKeep():null;const q=S.q,d=(S.deals||[]).find(x=>x.id===q.dealId)||{},currency=qCurrency(q),eur=currency!=='HUF',amounts=qAmounts(q),intl=qQuoteIntl(q,d),ev=qEv(q),showGross=!intl&&!ev,huHide=!q.lcOpen&&qLang(q)==='hu'&&!eur&&qHuClient(q,d),byItem=qDiscByItem(qO());
+function qEdit(keep){if(S.q){qMnbApply(S.q);qMnbPrefetch();}const SK=keep?qScrollKeep():null;const q=S.q,d=(S.deals||[]).find(x=>x.id===q.dealId)||{},currency=qCurrency(q),eur=currency!=='HUF',amounts=qAmounts(q),intl=qQuoteIntl(q,d),ev=qEv(q),showGross=!intl&&!ev,huHide=!q.lcOpen&&qLang(q)==='hu'&&!eur&&qHuClient(q,d),byItem=qDiscByItem(qO());
   openModal('📄 Árajánlat – '+(d.title||''),`<div class="fields">
     ${huHide?'':`<div class="field"><label>Az ajánlat nyelve</label><div class="q-seg" role="radiogroup" aria-label="Az ajánlat nyelve">${[['hu','🇭🇺 Magyar'],['en','🇬🇧 Angol'],['de','🇩🇪 Német']].map(([v,l])=>`<label class="${qLang(q)===v?'on':''}"><input type="radio" name="q_lang" value="${v}"${qLang(q)===v?' checked':''}> ${l}</label>`).join('')}</div></div>
     <div class="field"><label>Deviza</label><div class="q-seg" role="radiogroup" aria-label="Az ajánlat devizája">${[['HUF','Forint','Ft'],['EUR','Euró','€'],['USD','Dollár','$'],['GBP','Font','£']].map(([v,l,sy])=>`<label class="${currency===v?'on':''}" title="${v}"><input type="radio" name="q_cur" value="${v}"${currency===v?' checked':''}> <span class="q-sym">${sy}</span> ${l}</label>`).join('')}</div></div>`}
@@ -462,14 +469,14 @@ function qPreview(){const q=S.q;if(qCurrency(q)!=='HUF'&&(!qMnbRate(q)||qEurPric
        try{
          const currency=qCurrency(q),pdf=await qPdfCached();
          const {_pdf,_pdfP,sig,...state}=q;
-         if(!qMnbRate(q)){delete state.eurRate;delete state.eurRateDate;}
+         if(!qMnbRate(q)){delete state.eurRate;delete state.eurRateDate;}delete state._issTouched;if(!qCeo())delete state.issuer;qIssKeep(q);
          const d=(S.deals||[]).find(x=>x.id===q.dealId)||{};
          modalStashDrop();
          const r=await call('dealQuoteSend',{lang:qLang(q),dealId:q.dealId,to:q.to,cc:q.cc,subject:q.subject,body:q.body,pdf,fileName:qFileName(),...qQuoteTotals(q),currency,netOnly:!!qQuoteIntl(q,d)||qEv(q),opts:q.opts.length,q:state});
          if(r&&r.deals)S.deals=r.deals;delete QS_C[q.dealId];closeModal();S.q=null;render(true);toast(r&&r.test?'TESZT: az ajánlat csak neked ment ki':'Árajánlat elküldve: '+q.to);}
        catch(e){if(btn){btn.disabled=false;btn.textContent='📨 Küldés';}handleErr(e);}}});
   const mb=document.querySelector('#modalRoot .mbox');if(mb)mb.classList.add('mbox-wide','mbox-scroll','mbox-q');
-  {const sb=document.querySelector('#mform .mfoot button[type=submit]');if(sb)sb.insertAdjacentHTML('beforebegin','<button type="button" class="btn outline" data-action="q-edit">← Vissza</button>');}   // Mégse · Vissza · Küldés
+  {const sb=document.querySelector('#mform .mfoot button[type=submit]');if(sb)sb.insertAdjacentHTML('beforebegin','<button type="button" class="btn outline" data-action="q-save" title="Az ajánlat a levél szövegével együtt mentődik – a lehetőségnél később folytathatod">💾 Mentés</button><button type="button" class="btn outline" data-action="q-edit">← Vissza</button>');}   // Mégse · Mentés · Vissza · Küldés
   const fit=()=>{const w=document.querySelector('.q-pdf-page');if(!w)return;const z=String(Math.min(1,(w.clientWidth-24)/794));w.querySelectorAll('.qp').forEach(pg=>{pg.style.zoom=z;});};requestAnimationFrame(fit);setTimeout(fit,300);setTimeout(()=>{if(S.q===q&&document.querySelector('#mform .q-prev'))qPdfCached().catch(()=>{});},400);}   /* a PDF-oldal kicsinyítve, teljes szélességben látszik */
 /* az előnézetben a levél szövege és tárgya is szerkeszthető – így megy ki */
 document.addEventListener('input',e=>{const t=e.target;if(!S.q||!t)return;
@@ -616,7 +623,7 @@ function qLangSwitch(to){const q=S.q,d=(S.deals||[]).find(x=>x.id===q.dealId)||{
   const old=qAuto(d,q.ev,q.evName,q.valid,from),nw=qAuto(d,q.ev,q.evName,q.valid,to);if(q.subject===old.subject)q.subject=nw.subject;if(q.body===old.body)q.body=nw.body;
   q.lang=to;(q.opts||[]).forEach(o=>(o.items||[]).forEach(it=>qItemTr(it,to)));}
 /* két választó (Ervin, 2026-11-28): nyelv (magyar / angol / német) és deviza (forint / euró / dollár / font) */
-document.addEventListener('change',e=>{const t=e.target;if(t&&S.q&&t.name==='q_issuer'&&qCeo()){const f=$('mform');if(f)qRead(new FormData(f));if(t.value==='ev')S.q.issuer='ev';else delete S.q.issuer;S.q._pdf=null;qEdit(true);}});
+document.addEventListener('change',e=>{const t=e.target;if(t&&S.q&&t.name==='q_issuer'&&qCeo()){const f=$('mform');if(f)qRead(new FormData(f));if(t.value==='ev')S.q.issuer='ev';else delete S.q.issuer;S.q._issTouched=1;qIssKeep(S.q);S.q._pdf=null;qEdit(true);}});
 document.addEventListener('change',e=>{const t=e.target;if(!t||!S.q||(t.name!=='q_lang'&&t.name!=='q_cur'))return;const f=$('mform');if(f)qRead(new FormData(f));
   if(t.name==='q_lang')qLangSwitch(['en','de'].includes(t.value)?t.value:'hu');
   else{const to=Q_FX.includes(t.value)?t.value:'HUF',from=qCurrency(S.q);if(to!==from){(S.q.opts||[]).forEach(o=>(o.items||[]).forEach(it=>{it.fx=it.fx||{};if(from!=='HUF'){if(it.eurPrice!=null){it.fx[from]=it.eurPrice;const rt=qMnbRate(S.q),c=qEurCents(it.eurPrice);if(!String(it.price??'').trim()&&rt&&c!=null)it.price=String(Math.round(c*rt/100));}else delete it.fx[from];}delete it.eurPrice;if(to!=='HUF'&&it.fx[to]!=null)it.eurPrice=it.fx[to];}));S.q.currency=to;}}   // devizánként megmarad a kézzel beírt ár: visszaváltáskor visszajön; másik devizánál a forintárból számol
