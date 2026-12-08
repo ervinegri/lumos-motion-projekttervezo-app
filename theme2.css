@@ -5359,5 +5359,5 @@ html body .bk-copy{width:100%}
 .bk-lbl{display:block;font-weight:600;font-size:14px;color:var(--fg-3);margin-bottom:8px}
 .bk-row{display:flex;align-items:center;gap:14px}
 .bk-row .bk-rng{flex:1;margin:0}
-.bk-wbox input{font-size:clamp(24px,6vw,32px)!important}
+.bk-wbox input,.bk-pbox input{font-size:clamp(24px,6vw,32px)!important}
 .bk-hero{margin-bottom:10px}

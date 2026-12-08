@@ -27,30 +27,30 @@ function viewBerkalk(){
     </div>
     <div class="bk-res bk-custom">
       <label class="bk-lbl" for="bk-cp">Százalék</label>
-      <div class="bk-row"><input class="bk-rng" id="bk-cr" type="range" data-bk="crng" min="${BK_PMIN}" max="${BK_PMAXP}" step="1" value="${pv}" style="--p:${(pv-BK_PMIN)/(BK_PMAXP-BK_PMIN)*100}%" aria-label="Százalék csúszkával"><span class="bk-p"><input id="bk-cp" data-bk="pct" inputmode="decimal" autocomplete="off" maxlength="5" value="${esc(bkPctTxt(c))}"> %</span></div>
+      <div class="bk-box bk-pbox"><input id="bk-cp" data-bk="pct" inputmode="decimal" autocomplete="off" maxlength="5" value="${esc(bkPctTxt(c))}"><span>%</span></div>
+      <input class="bk-rng" id="bk-cr" type="range" data-bk="crng" min="${BK_PMIN}" max="${BK_PMAXP}" step="1" value="${pv}" style="--p:${(pv-BK_PMIN)/(BK_PMAXP-BK_PMIN)*100}%" aria-label="Százalék csúszkával">
     </div>
     <div class="bk-res bk-custom">
       <label class="bk-lbl" for="bk-cv">Alkalmazotti bér (nettó)</label>
       <div class="bk-box bk-wbox"><input id="bk-cv" data-bk="wage" inputmode="decimal" autocomplete="off" maxlength="16" value="${esc(nf.format(Math.round(cw)))}"><span>Ft</span></div>
       <input class="bk-rng" id="bk-wr" type="range" data-bk="wrng" aria-label="Nettó bér csúszkával" min="${wmn}" max="${wmx}" step="5000" value="${wv}" style="--p:${wmx>wmn?(wv-wmn)/(wmx-wmn)*100:0}%">
-      <div class="bk-k"><span></span><span id="bk-ck">Egyéb: ${huf(a-cw)}</span></div>
     </div>
     <button class="btn primary w bk-copy" type="button" data-bk-copy="1">Eredmény másolása</button>
-    <p class="bk-note">A bért és a százalékot is állíthatod, a másik ehhez igazodik. Az „Egyéb” a projekt összegéből a bér levonása után megmaradó rész.</p>
+    <p class="bk-note">A bért és a százalékot is állíthatod, a másik ehhez igazodik.</p>
   </div>`;}
 function bkUpdate(src){const ai=document.getElementById('bk-amt'),ci=document.getElementById('bk-cp'),wi=document.getElementById('bk-cv');if(!ai||!ci)return;
   const a=bkNum(ai.value);let c=bkPct(ci.value);
   if(src==='wage'&&wi){const w=bkNum(wi.value);c=a?Math.min(100,w/a*100):0;ci.value=bkPctTxt(c);}   /* a bért módosítva a százalék számolódik */
   const cw=src==='wage'&&wi?Math.min(bkNum(wi.value),a):a*c/100;
-  const ck=document.getElementById('bk-ck'),rg=document.getElementById('bk-rng'),cr=document.getElementById('bk-cr'),wr=document.getElementById('bk-wr');
-  if(wi&&src!=='wage')wi.value=nf.format(Math.round(cw));if(ck)ck.textContent='Egyéb: '+huf(a-cw);
+  const rg=document.getElementById('bk-rng'),cr=document.getElementById('bk-cr'),wr=document.getElementById('bk-wr');
+  if(wi&&src!=='wage')wi.value=nf.format(Math.round(cw));
   if(rg&&document.activeElement!==rg)rg.value=String(Math.max(BK_AMIN,Math.min(a,BK_AMAX)));
   if(cr&&document.activeElement!==cr)cr.value=String(Math.max(BK_PMIN,Math.min(c,BK_PMAXP)));
   if(wr){wr.min=String(bkWMin(a));wr.max=String(bkWMax(a));if(document.activeElement!==wr)wr.value=String(Math.max(bkWMin(a),Math.min(Math.round(cw),bkWMax(a))));}
   bkFill(rg);bkFill(cr);bkFill(wr);
   bkSave(a,c);}
 function bkText(){const ai=document.getElementById('bk-amt'),ci=document.getElementById('bk-cp');const wi=document.getElementById('bk-cv'),a=bkNum(ai&&ai.value),c=bkPct(ci&&ci.value),w=wi?bkNum(wi.value):a*c/100;
-  return [`Projekt (nettó): ${huf(a)}`,`Nettó bér (${bkPctTxt(c)}%): ${huf(w)}`,`Egyéb: ${huf(a-w)}`].join('\n');}
+  return [`Projekt (nettó): ${huf(a)}`,`Nettó bér (${bkPctTxt(c)}%): ${huf(w)}`].join('\n');}
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.bk)return;const k=t.dataset.bk;let src='';
   if(k==='amt')bkFmtInt(t);
   else if(k==='wage'){bkFmtInt(t);src='wage';}
