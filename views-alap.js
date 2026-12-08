@@ -424,7 +424,8 @@ function salesPayOf(month,cid){const sp=(S.salesPeople||[]).find(x=>x.crewId===c
 /* A fix fizetés egy adott hónapban: a hónaptól érvényes változások közül a legutolsó, addig már érvényes (a múlt hónapok nem íródnak át) */
 function salAt(sp,month){const h=(sp&&sp.salHist||[]).filter(x=>String(x.from||'')<=month);return h.length?num(h[h.length-1].salary):num(sp&&sp.salary);}
 const salHistTxt=sp=>{const h=(sp&&sp.salHist||[]).filter(x=>x.from);if(!h.length)return '';const ym=m=>F_YM.format(toDate(m+'-01'));
-  return (sp.salHist||[]).map((x,i,a)=>x.from?`${ym(x.from)}-tól ${num(x.salary)?ftFmt(num(x.salary)):'nincs'}`:`${a[1]?ym(a[1].from)+' előtt':''} ${num(x.salary)?ftFmt(num(x.salary)):'nincs'}`.trim()).join(' · ');};
+  const tol=m=>ym(m)+(+m.slice(5,7)>=9?'től':'tól'),amt=x=>num(x.salary)?ftFmt(num(x.salary)):'nincs';   // szeptembertől, de januártól
+  return (sp.salHist||[]).map((x,i,a)=>x.from?`${tol(x.from)}: ${amt(x)}`:(a[1]?`${ym(a[1].from)} előtt: `:'')+amt(x)).join(' · ');};
 const commTierTxt=s=>`${num(s.commLow)}% ${ftFmt(num(s.commLimit))}-ig, felette ${num(s.commHigh)}%`;
 /* Mikorra számít a szakember díja: mindig a projekt (első) napjára – a vágó díja sem válik le külön vágási határidőre */
 /* Kifizetés hónapja: forgatásos projektnél a forgatás (első) napja; csak vágásos projektnél (Videóvágás) az a nap, amikor az első videó átment a belső
