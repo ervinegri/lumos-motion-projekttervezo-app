@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "3ecb06155b",
+"at": "2026-12-09T18:15:35Z",
+"msg": "Jóváhagyott videó kivétele a Jóváhagyva oszlopból (⚙️ menü a kártyán)"
+},
+{
 "id": "e7428179ec",
 "at": "2026-12-09T13:02:19Z",
 "msg": "Lépéskártyák vékonyabbak; Rendben / Elakadás helyett ikon, Videók / Fotók helyett ▶️ / 📷 (felirat a súgóban)"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Árajánlat kiküldése után a „Mentett ajánlat” jelzés azonnal eltűnik (a visszaadott lista már a piszkozat nélkül)"
 },
 {
-"id": "f8ce8aa4a3",
-"at": "2026-12-08T17:59:19Z",
-"msg": "Árajánlat: más értékesítő nem örökli az E.V. kiállítót (teszt javítva)"
-},
-{
-"id": "40eaadc159",
-"at": "2026-12-08T17:58:34Z",
+"id": "abee12c454",
+"at": "2026-12-08T17:59:36Z",
 "msg": "Változásnapló frissítése"
 }
 ];
