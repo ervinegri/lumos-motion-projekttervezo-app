@@ -648,7 +648,8 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||!S.q||(t.name!=='
 function qsStashDeal(){if(document.querySelector('#modalRoot #mform #m-dTitle')&&typeof modalStash==='function')modalStash();}
 
 /* Tétel-leírás: többsoros mező, ami a szöveghez nő (Ervin, 2026-12-09: „ha hosszabb a szöveg, legyen nagyobb a textbox”); Enter nem tör sort */
-function qDescFit(t){if(!t||t.tagName!=='TEXTAREA'||!t.isConnected)return;t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px';
+const Q_FS=typeof CSS!=='undefined'&&CSS.supports&&CSS.supports('field-sizing','content');   /* a böngésző maga méretezi (Chrome) – nincs mérés */
+function qDescFit(t){if(!t||t.tagName!=='TEXTAREA'||!t.isConnected||Q_FS)return;t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px';
   if(!t._qro&&typeof ResizeObserver!=='undefined'){t._qw=t.clientWidth;t._qro=new ResizeObserver(()=>{if(!t.isConnected){t._qro.disconnect();return;}if(t.clientWidth!==t._qw){t._qw=t.clientWidth;qDescFit(t);}});t._qro.observe(t);}}   /* a magasság a tényleges szélességhez igazodik (megnyitáskor még keskeny lehet) */
 document.addEventListener('input',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('q-desc'))qDescFit(e.target);});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.classList&&e.target.classList.contains('q-desc')&&e.target.tagName==='TEXTAREA'){e.preventDefault();}});

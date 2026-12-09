@@ -5532,3 +5532,8 @@ html body .qp .qp-ev em.qp-days{font-size:14.5px;padding:6px 11px;margin-top:10p
 
 /* ajánlat: tételnevek vastagon, feketén (2026-12-09) */
 html body .qp .qp-tbl b.qp-iname{font-weight:700;color:#000}
+
+html body .q-pdfl .q-row textarea.inp.q-desc{field-sizing:content;min-height:0;max-height:none;box-sizing:border-box}
+html body .q-pdfl .q-row{align-items:center}html body .q-pdfl .q-row .q-namew{align-self:center}
+/* ajánlat: a sor forintösszege is fekete (2026-12-09) */
+html body .qp .qp-tbl td.r small.qp-desc{color:#000}
