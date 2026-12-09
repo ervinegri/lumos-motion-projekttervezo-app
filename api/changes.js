@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "6b318af24f",
+"at": "2026-12-09T18:28:18Z",
+"msg": "Jóváhagyó oldal angolul külföldi ügyfélnek (clientInfo en jelzés + jovahagyas-en.js fordítóréteg, teszt)"
+},
+{
 "id": "8855868e59",
 "at": "2026-12-09T18:22:15Z",
 "msg": "Verziófülek: a v1 után csak az ügyfélnek elküldött verzió kap Revision-számot, a belső javítások Belső N-ek"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Számlakártya: a „Számla elküldve” felirat helyett csak a küldés napja (nagyobban) és a számlaszám"
 },
 {
-"id": "dbb87992ac",
-"at": "2026-12-08T18:05:40Z",
-"msg": "Bérkalkulátor: a százalék és a bér egy kártyán, egy csúszkával"
-},
-{
-"id": "241d31669f",
-"at": "2026-12-08T18:05:19Z",
+"id": "3f77504a67",
+"at": "2026-12-08T18:05:50Z",
 "msg": "Változásnapló frissítése"
 }
 ];
