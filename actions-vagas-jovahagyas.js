@@ -639,6 +639,32 @@ function vidUseTrack(vd){if(vd._useT)return;vd._useT=1;const pl=vd.closest('.vv-
   ['pointerdown','touchstart'].forEach(ev=>pl.addEventListener(ev,mark,{capture:true,passive:true}));
   vd.addEventListener('play',()=>{const ua=navigator.userActivation;if((ua&&ua.isActive)||vd._fs||(vd._userAt&&Date.now()-vd._userAt<5000))vd._used=1;});   /* az átnézésnél magától induló lejátszás nem számít – csak amit a felhasználó indított */['webkitbeginfullscreen','fullscreenchange'].forEach(ev=>vd.addEventListener(ev,()=>{vd._fs=1;}));
   vd.addEventListener('seeking',()=>{if(vd._fs||document.fullscreenElement||(vd._userAt&&Date.now()-vd._userAt<5000))vd._used=1;});}
+/* Telefonon tekerés (Ervin, 2026-12-09): a hálózatról (pCloud) szóló videónál a beépített lejátszó csúszkáját húzva a kép nem
+   követte az ujjat – minden ugrás új letöltést indít, és mire megjönne, már a következő ugrás jön. Ezért érintőképernyőn a videó
+   a háttérben teljesen letöltődik a memóriába, és utána onnan szól (ugyanott, ugyanúgy megállítva / lejátszva): a tekerés azonnali.
+   Addig a hálózatról megy; a sarokban látszik, hol tart. Túl nagy fájlnál (> 250 MB) vagy hibánál marad a hálózati lejátszás. */
+const VID_LOC_MAX=250*1024*1024;let VID_LOC=null;   /* {src,url}: egyszerre egy letöltött videó van a memóriában */
+function vidLocal(vd){if(!matchMedia('(hover: none)').matches)return;if(!vd._locL){vd._locL=1;vd.addEventListener('loadstart',()=>setTimeout(()=>vidLocal(vd),0));}   /* másik változatra váltáskor az új fájl is letöltődik */
+  const src=vd.getAttribute('src')||'';if(!/^https?:/i.test(src)||vd._loc===src)return;vd._loc=src;const pl=vd.closest('.vv-player');
+  if(VID_LOC&&VID_LOC.src===src){vidLocSwap(vd,src,VID_LOC.url);return;}
+  let tag=null;const show=(txt,cls)=>{if(!pl)return;if(!tag||!tag.isConnected){tag=document.createElement('div');tag.className='vv-loc';pl.appendChild(tag);}tag.textContent=txt;tag.className='vv-loc'+(cls?' '+cls:'');},hide=ms=>setTimeout(()=>{if(tag)tag.remove();},ms||0);
+  const ac=new AbortController(),gone=()=>!vd.isConnected||vd.getAttribute('src')!==src&&vd._locUrl!==vd.getAttribute('src');
+  (async()=>{try{const r=await fetch(src,{referrerPolicy:'no-referrer',signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status);
+      const tot=Number(r.headers.get('content-length'))||0;if(tot>VID_LOC_MAX){ac.abort();return;}
+      const typ=(r.headers.get('content-type')||'').split(';')[0]||'video/mp4',rd=r.body&&r.body.getReader?r.body.getReader():null;let blob;
+      if(rd){const parts=[];let got=0,lastP=-1;for(;;){const {done,value}=await rd.read();if(done)break;if(gone()){ac.abort();hide();return;}parts.push(value);got+=value.length;if(got>VID_LOC_MAX){ac.abort();hide();return;}
+          const p=tot?Math.floor(got/tot*100):-1;if(p!==lastP){lastP=p;show('⏳ Tekerés előkészítése'+(p>=0?' · '+p+'%':'…'));}}
+        blob=new Blob(parts,{type:/^video\//.test(typ)?typ:'video/mp4'});}
+      else{show('⏳ Tekerés előkészítése…');const b=await r.blob();blob=b.type&&/^video\//.test(b.type)?b:new Blob([b],{type:'video/mp4'});}
+      if(gone()){hide();return;}const url=URL.createObjectURL(blob);if(VID_LOC)try{URL.revokeObjectURL(VID_LOC.url);}catch(e){}VID_LOC={src,url};
+      vidLocSwap(vd,src,url);show('⚡ Gyors tekerés kész','ok');hide(1800);}
+    catch(e){hide();if(!(e&&e.name==='AbortError'))console.warn('Videó helyi betöltése nem sikerült – marad a hálózati lejátszás',e);}})();}
+/* forráscsere a letöltött példányra: ugyanaz a pozíció és állapot. Teljes képernyős lejátszás közben nem cserélünk (kilépne / megakadna):
+   ilyenkor megállításkor vagy a teljes képernyőből kilépve. A programból visszaállított pozíció nem számít „használatnak”. */
+function vidLocSwap(vd,src,url){const go=()=>{if(!vd.isConnected||vd.getAttribute('src')!==src)return;
+    if(!vd.paused&&(vd.webkitDisplayingFullscreen||document.fullscreenElement)){vd.addEventListener('pause',go,{once:true});vd.addEventListener('webkitendfullscreen',go,{once:true});return;}
+    const t=vd.currentTime||0,play=!vd.paused,mu=vd.muted,used=vd._used;vd._locUrl=url;vd.setAttribute('src',url);vd.load();vd.muted=mu;
+    const back=()=>{if(t>0.05){vvSeekTo(vd,t,play);vd._used=used;}if(play)vd.play().catch(()=>{});};if(vd.readyState>=1)back();else vd.addEventListener('loadedmetadata',back,{once:true});};go();}
 document.addEventListener('keydown',e=>{const a=document.activeElement;if(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))return;const v=document.querySelector('.vv-player video');if(v)v._userAt=Date.now();},true);   /* billentyűs léptetés / tekerés is használatnak számít */
 const vidUsed=vd=>!!(vd&&(vd._used||(vd.played&&vd.played.length&&vd.played.end(vd.played.length-1)>0.05)));
 const vidSnap=(vd,t)=>{const f=vd._fps;return f?(Math.round(t*f)+0.001)/f:t;};
@@ -666,7 +692,7 @@ const pl=vd.closest('.vv-player');if(!pl)return;let st=null,moved=false;vidFps(v
       const sp=window._vvSp={was:v.paused,fast:false};sp.t=setTimeout(()=>{sp.fast=true;v.playbackRate=2;v.play().catch(()=>{});const pl=v.closest('.vv-player');if(pl)pl.classList.add('ff');},300);return;}   /* rövid szóköz: indít/megállít (felengedéskor); hosszan nyomva: 2× sebesség, amíg nyomod */v.pause();const f=v._fps||25,step=(e.key==='ArrowRight'?1:-1)*(e.shiftKey?10:1)/f;
     v.currentTime=vidSnap(v,Math.max(0,Math.min((v.duration||1e9)-0.01,v.currentTime+step)));},true);}}
 function vidTsTick(){const bt=document.querySelector('.vv-tc-ins');if(!bt)return;const vd=document.querySelector('.vv-player video');if(!vd){setTimeout(()=>{if(document.querySelector('.vv-player video'))vidTsTick();},1500);return;}
-  vidAspect(vd);vidUseTrack(vd);vidScrub(vd);vidPins(vd);taHl();if(window._vvList&&window._vvList.items&&window._vvList.items.length>1&&!vd._ap){vd._ap=1;vd.play().catch(()=>{vd.muted=true;vd.play().catch(()=>{});});}   /* átnézés (több videó egymás után): rögtön indul */{const noTa=!$('m-vvCm');bt.hidden=noTa;const pb=document.querySelector('.vv-pin-btn');if(pb)pb.hidden=noTa;}   /* javítás alatt nincs új hozzászólás mező: időkód-beszúrás / jelölés sem kell */const upd=mt=>{const x=tcFmt(typeof mt==='number'?mt:vd.currentTime),l=$('m-vvTsL'),c=$('m-vvTc'),ta=$('m-vvCm');if(l)l.textContent=x;if(c)c.textContent=x;const g=document.querySelector('.vv-hl .vv-ghost');if(g)g.textContent='['+x+']';};   /* üres mezőben már látszik az aktuális időkód */
+  vidAspect(vd);vidUseTrack(vd);vidScrub(vd);vidLocal(vd);vidPins(vd);taHl();if(window._vvList&&window._vvList.items&&window._vvList.items.length>1&&!vd._ap){vd._ap=1;vd.play().catch(()=>{vd.muted=true;vd.play().catch(()=>{});});}   /* átnézés (több videó egymás után): rögtön indul */{const noTa=!$('m-vvCm');bt.hidden=noTa;const pb=document.querySelector('.vv-pin-btn');if(pb)pb.hidden=noTa;}   /* javítás alatt nincs új hozzászólás mező: időkód-beszúrás / jelölés sem kell */const upd=mt=>{const x=tcFmt(typeof mt==='number'?mt:vd.currentTime),l=$('m-vvTsL'),c=$('m-vvTc'),ta=$('m-vvCm');if(l)l.textContent=x;if(c)c.textContent=x;const g=document.querySelector('.vv-hl .vv-ghost');if(g)g.textContent='['+x+']';};   /* üres mezőben már látszik az aktuális időkód */
   if(vd.requestVideoFrameCallback){const loop=(n,m)=>{if(!vd.isConnected)return;upd(m.mediaTime);pinsShow(vd,m.mediaTime);vd.requestVideoFrameCallback(loop);};vd.requestVideoFrameCallback(loop);}   /* a ténylegesen megjelenített képkocka ideje */
   (vd.requestVideoFrameCallback?['loadedmetadata']:['timeupdate','seeked','loadedmetadata']).forEach(e=>vd.addEventListener(e,upd));   /* egyetlen forrás: a megjelenített képkocka (különben a két érték váltogatna) */upd();}
 /* Tűs jelölés (gomb vagy Ctrl + kattintás): a megállított kép egy pontjához kötött észrevétel. A tű a hozzászólásban [p:mp:kk @x,y] alakban él (x,y: a kép %-ában),
