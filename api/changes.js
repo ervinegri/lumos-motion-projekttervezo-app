@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "cf74833da8",
+"at": "2026-12-09T05:51:30Z",
+"msg": "Prioritásgomb: telefonon koppintás után nem marad bekapcsoltnak látszó (beragadt hover)"
+},
+{
 "id": "6f12b6c10f",
 "at": "2026-12-09T05:51:04Z",
 "msg": "Videótábla-ablak: a fogaskerék a cím után egy sorban; telefonon a kanban tábla az ablak széléig ér"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "f014b64019",
 "at": "2026-12-08T17:43:29Z",
 "msg": "Bérkalkulátor: a nettó bér is módosítható (mezővel és csúszkával), a százalék ehhez igazodik"
-},
-{
-"id": "d39000e86a",
-"at": "2026-12-08T17:41:22Z",
-"msg": "Árajánlat: Egri Ervin E.V. kiállító csak az ügyvezetőnek (felület + háttér-ellenőrzés)"
 }
 ];
 const allowed = require('./_auth.js');
