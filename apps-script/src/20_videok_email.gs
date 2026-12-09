@@ -724,7 +724,8 @@ function gbpPushInfo_(u) { const P = gbpProps_(); let cur = null; try { cur = gb
 function gbpReviewed_() { const o = {}; try { readAll_('gReviews').forEach(x => { if (x.client) o[String(x.client).trim().toLowerCase()] = 1; }); } catch (e) {} return o; }
 function clientInfo_(t, seen, vid) { CI_ON_ = true; CI_PROJ_ = null; try { return clientInfoRun_(t, seen, vid); } finally { CI_ON_ = false; CI_PROJ_ = null; } }
 function clientInfoRun_(t, seen, vid) { const r = clientInfoCore_(t, seen, vid);
-  try { if (r && !r.preview && clientTokenRead_(t).f) r.fin = true; } catch (e) {}   // jóváhagyás nélkül, véglegesként küldött videó: az oldal „Elkészült” szöveget mutat
+  try { if (r && !r.preview && clientTokenRead_(t).f) r.fin = true; } catch (e) {}
+  try { if (r) { const o = clientTokenRead_(t), p = ciProjects_().find(x => x.id === o.p); if (p && clientEn_(p)) r.en = true; } } catch (e) { Logger.log('clientInfo en: ' + e); }   // külföldi ügyfél: a jóváhagyó oldal angolul (Ervin, 2026-12-09)   // jóváhagyás nélkül, véglegesként küldött videó: az oldal „Elkészült” szöveget mutat
   try { if (r && !r.preview) { const o = clientTokenRead_(t), p = ciProjects_().find(x => x.id === o.p), on = {}; (o.vs && o.vs.length ? o.vs : [o.v]).concat([r.cur || o.v]).forEach(id => { on[id] = 1; });
     r.projRest = p ? parseVideos_(p.videos).filter(v => !on[v.id] && v.st !== 'jovahagyva').length : 0; } } catch (e) { Logger.log('projRest: ' + e); }
   /* értékelés-doboz: nem jelenik meg, ha az ügyfél már írt értékelést (párosítva), vagy bármelyik projektjénél rákattintott már az értékelés gombra */
