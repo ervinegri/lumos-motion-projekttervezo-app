@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "0adc16f8e6",
+"at": "2026-12-09T06:34:40Z",
+"msg": "Napló becsukható, kis gombok keret nélkül; táblázat nem látszik át; videótábla: egy fogaskerék; Fizetések: csak a nap"
+},
+{
 "id": "41db51c431",
 "at": "2026-12-09T06:20:26Z",
 "msg": "Letisztult felület a „kevesebb vonal” elv szerint; Beállítások mobilon rendbe téve"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "f8640bb210",
 "at": "2026-12-08T17:48:09Z",
 "msg": "Bérkalkulátor: nagy százalékmező, az „Egyéb” sor kivéve"
-},
-{
-"id": "2d1abc2e87",
-"at": "2026-12-08T17:47:46Z",
-"msg": "Árajánlat: Egri Ervin E.V.-nél a Lumos-logó helyén szöveges névjel"
 }
 ];
 const allowed = require('./_auth.js');
