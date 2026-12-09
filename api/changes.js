@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "0f6bc5543d",
+"at": "2026-12-09T23:23:48+01:00",
+"msg": "Ajánlat: a tétel-leírás a szöveghez nő (200 karakter); mentett ajánlat nem tűnhet el – a lehetőség ablaka és az Árajánlat készítése mindig rákérdez a mentettre"
+},
+{
 "id": "6077f9c324",
 "at": "2026-12-09T23:19:58+01:00",
 "msg": "Devizás ajánlat: csak a tételsor nettó összege (a Qty oszlop választható); a többnapos jelzésből kikerült a félrevezető „napidíj” mondat"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Napló becsukható, kis gombok keret nélkül; táblázat nem látszik át; videótábla: egy fogaskerék; Fizetések: csak a nap"
 },
 {
-"id": "41db51c431",
-"at": "2026-12-09T06:20:26Z",
-"msg": "Letisztult felület a „kevesebb vonal” elv szerint; Beállítások mobilon rendbe téve"
-},
-{
-"id": "69150ce00c",
-"at": "2026-12-09T05:52:23Z",
+"id": "d7199157f7",
+"at": "2026-12-09T06:20:39Z",
 "msg": "Változásnapló frissítése"
 }
 ];
