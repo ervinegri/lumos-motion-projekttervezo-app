@@ -5366,7 +5366,7 @@ html body .bk-copy{width:100%}
 html.kb-typing body #modalRoot .mfoot{display:none!important}
 
 /* videóablak: „📦 Ügyfél tárhelyére” kapcsoló a prioritás mellett, a fogaskerék helyett (Ervin, 2026-12-09) */
-html body .vv-ext-chip{display:inline-flex;align-items:center;height:22px;margin-left:8px;padding:0 8px;border:1px dashed #c3cad4;border-radius:6px;background:transparent;color:#5b6670;font:600 12px/1 inherit;cursor:pointer;vertical-align:2px;white-space:nowrap}
+html body .vv-ext-chip{display:inline-flex;align-items:center;height:22px;margin-left:8px;padding:0 8px;border:1px dashed #c3cad4;border-radius:6px;background:transparent;color:#5b6670;font-family:inherit!important;font-size:12px!important;font-weight:600!important;line-height:1!important;letter-spacing:0!important;cursor:pointer;vertical-align:2px;white-space:nowrap;box-sizing:border-box}
 html body .vv-ext-chip:hover{border-color:#8a96a3;color:#374151}
 html body .vv-ext-chip.on{border:1px solid #b7791f;background:#fdf3e1;color:#7a4a0c}
 html body #mform:has(.vv-oldv) .vv-ext-chip{display:none!important}
