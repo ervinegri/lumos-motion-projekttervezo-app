@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "7bfbae2c06",
+"at": "2026-12-09T23:35:27+01:00",
+"msg": "Ajánlat-szerkesztő: a leírás magasságát a böngésző méretezi (field-sizing), nincs üres sáv; az ajánlaton a sor forintösszege fekete"
+},
+{
 "id": "3b7edc5a33",
 "at": "2026-12-09T23:33:20+01:00",
 "msg": "Ajánlat: tételnevek vastagon, feketén"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "59d6ae9d45",
 "at": "2026-12-09T12:08:04Z",
 "msg": "Figyelmeztetések: a belső ellenőrzésre váró videó kártyájának címe maga az értesítés (videó · állapot · vágó), alatta kisebben a projekt"
-},
-{
-"id": "e0150476c5",
-"at": "2026-12-09T08:03:37Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
