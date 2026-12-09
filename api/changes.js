@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "8c8225858e",
+"at": "2026-12-09T05:45:43Z",
+"msg": "Telefon: a szövegmező és a kurzor sora mindig a billentyűzet fölött marad (visualViewport), az ablak a látható részre szűkül"
+},
+{
 "id": "14e954486f",
 "at": "2026-12-09T05:41:49Z",
 "msg": "Videóablak: magától induló lejátszás és piszkozat nem ír időkódot, időkód-címke mobilon is törölhető, Fájl csatolása az időkód-gombok sorában"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "96d2ada084",
 "at": "2026-12-08T17:31:09Z",
 "msg": "Bérkalkulátor: gyorsgombok kivéve, nagyobb csúszkagomb kitöltött sávval"
-},
-{
-"id": "41983fe167",
-"at": "2026-12-08T17:30:35Z",
-"msg": "Lehetőség ablaka: az árajánlat mentése után visszatérve a „Mentett ajánlat folytatása” gomb azonnal látszik (és a kártya is frissül)"
 }
 ];
 const allowed = require('./_auth.js');
