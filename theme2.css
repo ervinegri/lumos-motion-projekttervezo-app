@@ -2044,7 +2044,7 @@ html body .crew-board-scroll{max-width:100%;overflow-x:auto;padding-bottom:5px}
 html body .crew-board-scroll .bl{min-width:880px}
 /* telefon (álló): videóablak – az álló videó nem tölti ki az egész képernyőt (alatta látszik a hozzászólás), a gombsor két tömör sorban */
 @media (max-width:760px) and (orientation:portrait){
-html body #mform.m-video .vv-player.vert{width:min(100%,calc(68.6svh * 9 / 16))!important}
+html body #mform.m-video .vv-player.vert{width:min(100%,calc(82.3svh * 9 / 16))!important}   /* +20% (Ervin, 2026-12-09) */
 html body #mform.m-video .mfoot{display:flex!important;flex-wrap:wrap!important;gap:8px!important;padding-top:10px!important}
 html body #mform.m-video .mfoot .vv-tcw{flex:1 1 100%!important;display:flex!important;gap:8px!important;width:auto!important}
 html body #mform.m-video .mfoot .vv-tcw>*{flex:1 1 auto;min-height:40px;padding:8px 10px!important;font-size:14px!important}
@@ -5175,15 +5175,10 @@ html body .cf-layer .mbox:has(.cli-fb-ed){width:min(780px,calc(100vw - 24px))!im
 .ment-pop .ment-it.on,.ment-pop .ment-it:hover{background:#eef3fb}
 .ment-pop .ment-ld{padding:8px 10px;font-size:13px;color:#5b6670}
 
-/* videóablak ⚙️ (2026-12-06) */
-html body .mhead .vv-gear{margin-left:auto;margin-right:6px;border:0;background:none;font-size:18px;cursor:pointer;opacity:.75;padding:4px 6px;border-radius:8px}
-html body .mhead .vv-gear:hover{opacity:1;background:#f1f3f5}
-html body .vv-gear-pop{background:#fff;border:1px solid #d5dae0;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.16);padding:6px}
-html body .vv-gear-pop .cg-it{display:flex;gap:8px;align-items:center;padding:8px 10px;font-size:14px;cursor:pointer}
 
-/* videóablak ⚙️: a × mellé, jobbra (2026-12-06) */
+
+
 html body .mhead{position:relative}
-html body .mhead .vv-gear{position:absolute;right:44px;top:50%;transform:translateY(-50%);margin:0}
 
 /* csatolt fájlok: a gomb mellett, balra igazítva, egy sorban (Ervin, 2026-12-06) */
 html body .vv-cm .vv-att{flex-direction:row!important;align-items:center!important;flex-wrap:wrap!important;gap:8px!important;justify-content:flex-start!important}
@@ -5192,11 +5187,8 @@ html body .vv-cm .vv-att-row{margin:0!important}
 
 /* videóablak: „Projekt megnyitása” gomb a projektnév-link helyett; a ⚙️ ne takarja (Ervin, 2026-12-06) */
 html body .vv-proj.vv-proj-btn{display:inline-flex;align-items:center;height:28px;padding:0 10px;font-size:13px;font-weight:600;border-radius:8px;text-decoration:none!important;margin-left:6px}
-html body .mhead:has(.vv-gear){padding-right:84px!important}
 
-/* videóablak fejléc: a ⚙️ a „Projekt megnyitása” gomb mellett, egy sorban (2026-12-06) */
-html body .mhead:has(.vv-gear){padding-right:revert!important}
-html body .mhead .vv-gear,html body .vv-meta .vv-gear{position:static!important;transform:none!important;margin:0 0 0 4px!important;vertical-align:middle;font-size:17px;line-height:1;padding:3px 5px}
+
 html body .vv-proj.vv-proj-btn{height:26px!important;padding:0 10px!important;font-size:12.5px!important;white-space:nowrap;vertical-align:middle;margin-left:8px!important}
 
 /* videóablak fejléc: minden egy sorban – név · verziók · állapot · Projekt megnyitása · ⚙️ (Ervin, 2026-12-06) */
@@ -5309,7 +5301,6 @@ html body #mform .mhead h3.vv-h .vv-prio{margin-left:0}
 @media (max-width:700px){
   html body #mform .mhead:has(>h3.vv-h){flex-wrap:nowrap!important;align-items:flex-start!important}
   html body #mform .mhead>h3.vv-h{flex:1 1 0!important;min-width:0!important}
-  html body #mform .mhead>.vv-gear{order:2;flex:none;margin:2px 0 0!important}
   html body #mform .mhead>.x{order:3;flex:none}
 }
 /* Bérkalkulátor */
@@ -5373,3 +5364,9 @@ html body .bk-copy{width:100%}
 }
 /* Mobilon gépelés közben az ablak alsó gombsora eltűnik (actions-ablakok.js, html.kb-typing) */
 html.kb-typing body #modalRoot .mfoot{display:none!important}
+
+/* videóablak: „📦 Ügyfél tárhelyére” kapcsoló a prioritás mellett, a fogaskerék helyett (Ervin, 2026-12-09) */
+html body .vv-ext-chip{display:inline-flex;align-items:center;height:22px;margin-left:8px;padding:0 8px;border:1px dashed #c3cad4;border-radius:6px;background:transparent;color:#5b6670;font:600 12px/1 inherit;cursor:pointer;vertical-align:2px;white-space:nowrap}
+html body .vv-ext-chip:hover{border-color:#8a96a3;color:#374151}
+html body .vv-ext-chip.on{border:1px solid #b7791f;background:#fdf3e1;color:#7a4a0c}
+html body #mform:has(.vv-oldv) .vv-ext-chip{display:none!important}
