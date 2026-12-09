@@ -74,13 +74,13 @@
   /* a megosztás képeinek listája (mappák bejárásával); a hibát érthető mondatként adja vissza */
   function list(link){const p=parse(link);if(!p)return Promise.resolve(null);if(CACHE[p.code])return CACHE[p.code];
     return CACHE[p.code]=(async()=>{let why='';for(const h of p.hosts){try{const sj=await (await tmo(`https://${h}.pcloud.com/showpublink?code=${encodeURIComponent(p.code)}`)).json();
-        if(!sj||sj.result!==0){why=why||(sj&&sj.error)||'';continue;}const m=sj.metadata||{},L=[];
+        if(!sj||sj.result!==0){if(sj&&(sj.result===7002||/deleted/i.test(sj.error||'')))why='deleted';why=why||(sj&&sj.error)||'';continue;}const m=sj.metadata||{},L=[];
         const isImg=x=>/^image\//.test(x.contenttype||'')||IMG.test(x.name||'');
         if(!m.isfolder){if(isImg(m))L.push({id:m.fileid,name:m.name,folder:'',single:true,w:+m.width||0,h:+m.height||0});}
         else (function w(c,path){(c||[]).slice().sort((a,b)=>(a.isfolder-b.isfolder)||String(a.name).localeCompare(String(b.name),'hu',{numeric:true})).forEach(x=>{if(x.isfolder)w(x.contents,path?path+' / '+x.name:x.name);else if(isImg(x))L.push({id:x.fileid,name:x.name,folder:path,w:+x.width||0,h:+x.height||0});});})(m.contents,'');
         if(!L.length)return {err:'A megosztásban nem találtunk fotót.'};return {h,code:p.code,items:L,title:m.name||''};}
       catch(e){why=why||(e&&e.name==='AbortError'?'A pCloud nem válaszolt időben.':'A pCloud most nem érhető el.');}}
-      delete CACHE[p.code];return {err:/traffic|limit/i.test(why)?'A pCloud megosztás forgalmi kerete elfogyott.':/időben|nem érhető el/.test(why)?why:'A galériát nem sikerült betölteni (lehet, hogy a megosztást törölték).'};})();}
+      delete CACHE[p.code];if(why==='deleted')return {err:'A pCloud-megosztást a tulajdonosa törölte, ezért a fotók ezen a linken már nem érhetők el.',deleted:true};   /* 7002: biztosan törölték (Ervin, 2026-12-09) */return {err:/traffic|limit/i.test(why)?'A pCloud megosztás forgalmi kerete elfogyott.':/időben|nem érhető el/.test(why)?why:'A galériát nem sikerült betölteni (lehet, hogy a megosztást törölték).'};})();}
   const thumb=(g,it,size,crop)=>`https://${g.h}.pcloud.com/getpubthumb?code=${encodeURIComponent(g.code)}${it.single?'':'&fileid='+encodeURIComponent(it.id)}&size=${size}&crop=${crop?1:0}`;
   function wmHtml(wm,n){const t=['LUMOS MOTION','JÓVÁHAGYÁSRA – NEM VÉGLEGES'].concat(typeof wm==='string'&&wm?[wm]:[]);return '<div class="pcg-wm" aria-hidden="true">'+Array.from({length:n},(_,k)=>'<span>'+esc(t[k%t.length])+'</span>').join('')+'</div>';}
   const norm=s=>String(s||'').trim().toLowerCase();
@@ -89,7 +89,7 @@
     const ctl={g:null,open:()=>{},el};el.classList.add('pcg');el.innerHTML='<div class="pcg-load"><span class="pcg-spin"></span>Fotók betöltése…</div>';
     const ext=opts.wm?'':`<a href="${esc(link)}" target="_blank" rel="noopener">Megnyitás a pCloudban ↗</a>`;
     list(link).then(g=>{if(!el.isConnected)return;
-      if(!g||g.err){el.innerHTML=`<div class="pcg-err">${esc(g&&g.err||'A galériát nem sikerült betölteni.')}${opts.wm?'':`<a href="${esc(link)}" target="_blank" rel="noopener">📷 Fotók megnyitása</a>`}</div>`;if(opts.onFail)try{opts.onFail(g&&g.err);}catch(e){}return;}
+      if(!g||g.err){el.innerHTML=`<div class="pcg-err">${esc(g&&g.err||'A galériát nem sikerült betölteni.')}${opts.wm&&g&&g.deleted?'<small>Kérjük, jelezze nekünk, és küldünk új linket.</small>':''}${opts.wm||(g&&g.deleted)?'':`<a href="${esc(link)}" target="_blank" rel="noopener">📷 Fotók megnyitása</a>`}</div>`;if(opts.onFail)try{opts.onFail(g&&g.err,g||{});}catch(e){}return;}
       ctl.g=g;const multi=new Set(g.items.map(x=>x.folder)).size>1,NC=opts.cols||(innerWidth<700?3:4);let h='';
       /* hasábos elrendezés (Ervin, 2026-11-28): 3 oszlop, a képek eredeti arányban; mindig a legrövidebb oszlop kapja a következőt (így az olvasási sorrend is soronként halad) */
       const tile=(it,i)=>{const ar=it.w&&it.h?it.w/it.h:0;return `<button type="button" class="pcg-t" data-i="${i}" title="${esc(it.name)}"${ar?` style="aspect-ratio:${ar.toFixed(4)}"`:''}><img loading="lazy" decoding="async" alt="${esc(it.name)}" referrerpolicy="no-referrer" draggable="false" src="${esc(thumb(g,it,'640x640',0))}">${opts.wm?wmHtml(opts.wm,6):''}<span class="pcg-nm">${esc(it.name)}</span></button>`;};
