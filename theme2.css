@@ -5529,3 +5529,6 @@ html body .q-pdfl .q-row textarea.inp.q-desc{min-height:26px;padding-top:2px;pad
 
 /* „2-day event” jelzés nagyobban (2026-12-09) */
 html body .qp .qp-ev em.qp-days{font-size:14.5px;padding:6px 11px;margin-top:10px;border-radius:7px}
+
+/* ajánlat: tételnevek vastagon, feketén (2026-12-09) */
+html body .qp .qp-tbl b.qp-iname{font-weight:700;color:#000}
