@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "6bf8acb374",
+"at": "2026-12-09T20:08:45Z",
+"msg": "Fotógaléria: jelszóval védett pCloud-megosztás pontos jelzése (2258)"
+},
+{
 "id": "470347b1c0",
 "at": "2026-12-09T20:06:32Z",
 "msg": "Fotógaléria: belső nézetben a pCloud válasza és a link vége látszik a hibánál; fotókártyán „A fotók linkje” felirat"
@@ -132,14 +137,9 @@ const ITEMS = [
 "msg": "Telefon: a szövegmező és a kurzor sora mindig a billentyűzet fölött marad (visualViewport), az ablak a látható részre szűkül"
 },
 {
-"id": "14e954486f",
-"at": "2026-12-09T05:41:49Z",
-"msg": "Videóablak: magától induló lejátszás és piszkozat nem ír időkódot, időkód-címke mobilon is törölhető, Fájl csatolása az időkód-gombok sorában"
-},
-{
-"id": "b5f9b30c13",
-"at": "2026-12-09T05:36:02Z",
-"msg": "Videóablak: a kapcsoló mellől kikerült a véletlenül látszó kódkomment; a kapcsoló a prioritásgombok méretében"
+"id": "c60c235975",
+"at": "2026-12-09T05:42:09Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
