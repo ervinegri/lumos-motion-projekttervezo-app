@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "3b7edc5a33",
+"at": "2026-12-09T23:33:20+01:00",
+"msg": "Ajánlat: tételnevek vastagon, feketén"
+},
+{
 "id": "8938630755",
 "at": "2026-12-09T23:32:05+01:00",
 "msg": "Ajánlat: helyszín angolul/németül (szótár + kézzel átírható), több nap tömören (2–3 March 2027), nagyobb többnapos jelzés"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Figyelmeztetések: a belső ellenőrzésre váró videó kártyájának címe maga az értesítés (videó · állapot · vágó), alatta kisebben a projekt"
 },
 {
-"id": "6ff15b4639",
-"at": "2026-12-09T08:03:23Z",
-"msg": "Hozzászólás-értesítés: név, majd rögtön az üzenet (válaszjelölő, megszólítás és teljes videónév nélkül)"
-},
-{
-"id": "4bd5e45d13",
-"at": "2026-12-09T07:42:32Z",
+"id": "e0150476c5",
+"at": "2026-12-09T08:03:37Z",
 "msg": "Változásnapló frissítése"
 }
 ];
