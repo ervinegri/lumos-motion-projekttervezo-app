@@ -733,6 +733,27 @@ function clientInfoRun_(t, seen, vid) { const r = clientInfoCore_(t, seen, vid);
       if (k && (gbpReviewed_()[k] || all.some(x => String(x.client || '').trim().toLowerCase() === k && x.reviewClick))) show = false; } catch (e) {}
     if (show && false) r.review = REVIEW_URL_; }   // a jóváhagyó oldalon nem kérünk értékelést
   return r; }
+/** Külföldi ügyfél jóváhagyó oldala: a fotógaléria (pCloud) mappacímei angolul (Ervin, 2026-12-09).
+ *  Nyilvános (aláírt kulccsal), csak angol ügyfélnél fordít; a fordítás tartósan megmarad (TRF_ tulajdonság), így egy nevet csak egyszer kérünk az OpenAI-tól.
+ *  Kulcs nélkül / hibánál az eredeti nevek jönnek vissza (az oldal magyar mappacímmel működik tovább). */
+function clientTrFolders_(t, names) {
+  const o = clientTokenRead_(t), p = ciProjects_().find(x => x.id === o.p); if (!p || !clientEn_(p)) return {};
+  const L = (Array.isArray(names) ? names : []).map(x => String(x || '').replace(/\s+/g, ' ').trim().slice(0, 140)).filter(Boolean).slice(0, 80);
+  const P = PropertiesService.getScriptProperties(), all = P.getProperties();
+  const key = n => 'TRF_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, n, Utilities.Charset.UTF_8)).slice(0, 22);   // egy név = egy tulajdonság (a 9 KB-os értékhatár miatt)
+  const out = {}, need = [];
+  L.forEach(n => { if (!/[a-záéíóöőúüű]/i.test(n)) return; const v = all[key(n)]; if (v) out[n] = v; else if (need.indexOf(n) < 0) need.push(n); });
+  if (need.length && openaiKey_()) {
+    const lock = LockService.getScriptLock(); let locked = false; try { locked = lock.tryLock(20000); } catch (e) {}
+    try {
+      const props = {}; need.slice(0, 40).forEach((n, i) => { props['n' + i] = 'English translation of the folder name: ' + JSON.stringify(n); });
+      const r = oaiJson_('Translate these Hungarian photo-gallery folder names (event photography: e.g. award ceremony, guests, speakers, venue) into short, natural British English titles. Keep proper names, brand names and numbers unchanged; do not add quotes or explanations. Use Title Case only if the original is capitalised like a title.', props);
+      const put = {}; need.slice(0, 40).forEach((n, i) => { const v = String((r && r['n' + i]) || '').replace(/^["“„']+|["”']+$/g, '').trim().slice(0, 140); if (v) { put[key(n)] = v; out[n] = v; } });
+      if (Object.keys(put).length) P.setProperties(put, false);
+    } catch (e) { Logger.log('clientTrFolders: ' + e); } finally { if (locked) try { lock.releaseLock(); } catch (e) {} }
+  }
+  return out;
+}
 function clientInfoCore_(t, seen, vid) { const o = clientTokenRead_(t); if (seen && !o.pv) clientSeen_(o);
   const stOf = st => st === 'jovahagyva' ? 'ok' : st === 'leadva' ? 'wait' : 'mod';
   if (o.vs && o.vs.length > 1) {   // több videó egy linken: a kiválasztott (vagy az első még döntésre váró) videó + a lista

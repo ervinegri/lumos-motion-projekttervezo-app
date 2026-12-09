@@ -54,7 +54,7 @@
   /* fotógaléria: a szövegek fotókra szólnak */
   /* fotók a jóváhagyó oldalon (Ervin, 2026-11-27): bélyegképek, nagyítás, lapozás; a nagyított képből „[fájlnév.jpg]” kerül az üzenetbe */
   function fotoGal(i){const el=document.querySelector('#player .pcg-host');if(!el)return;
-    PCG.mount(el,i.link,{noHead:true,onCount:n=>{const sub=document.querySelector('#ttl .sub');if(!sub)return;let sp=document.getElementById('fcount');if(!sp){sp=document.createElement('span');sp.id='fcount';const pj=document.getElementById('project');if(pj&&pj.parentNode===sub)pj.after(sp);else sub.appendChild(sp);}sp.textContent=' · '+n+' fotó';},   /* a darabszám a cím alatti sorban (projekt · link másolása · N fotó) */
+    PCG.mount(el,i.link,{noHead:true,trFold:i.en&&!DEMO?names=>api('clientTrFolders',[t,names]):null,   /* angol ügyfél: mappacímek angolul */onCount:n=>{const sub=document.querySelector('#ttl .sub');if(!sub)return;let sp=document.getElementById('fcount');if(!sp){sp=document.createElement('span');sp.id='fcount';const pj=document.getElementById('project');if(pj&&pj.parentNode===sub)pj.after(sp);else sub.appendChild(sp);}sp.textContent=' · '+n+' fotó';},   /* a darabszám a cím alatti sorban (projekt · link másolása · N fotó) */
       wm:i.wm?(i.wmName||true):false,onNote:i.state==='wait'?nm=>{const om=$('okMsg'),ta=om&&!om.hidden?$('okNote'):$('fb');if(!ta)return;
         if(ta.id==='fb'&&!$('modBox').classList.contains('open'))$('bSend').click();   // a módosítás-doboz kinyílik
         const pre=ta.value.replace(/\s+$/,''),ins=(pre?pre+'\n':'')+'['+nm+'] ';ta.value=ins;ta.dispatchEvent(new Event('input',{bubbles:true}));setTimeout(()=>{ta.focus();try{ta.setSelectionRange(ins.length,ins.length);}catch(e){}},60);}:null,

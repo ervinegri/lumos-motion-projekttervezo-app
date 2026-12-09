@@ -98,6 +98,8 @@
       groups.forEach(G=>{h+=(multi?(()=>{const f=String(G.f||'Fő mappa'),m=/^(\d{1,3})[_\s.-]+(.+)$/.exec(f),t=(m?m[2]:f).replace(/_/g,' ');return `<div class="pcg-fold">${m?`<span class="pcg-fn">${esc(m[1])}</span>`:''}<span>${esc(t)}</span><small>· ${G.l.length} fotó</small></div>`;})():'')+group(G.l);});
       if(opts.onCount)try{opts.onCount(g.items.length,opts.wm?'':link);}catch(e){}
       el.innerHTML=(opts.noHead?'':`<div class="pcg-head"><b>📷 ${g.items.length} fotó</b>${ext}</div>`)+h;
+      if(multi&&opts.trFold){const sp=[...el.querySelectorAll('.pcg-fold>span:not(.pcg-fn)')],nm=[...new Set(sp.map(x=>(x.dataset.o=x.textContent)))];   /* angol ügyfél: a mappacímek fordítása (a háttér adja, megjegyzi) */
+        Promise.resolve().then(()=>opts.trFold(nm)).then(m=>{if(!m)return;sp.forEach(x=>{const v=m[x.dataset.o];if(v)x.textContent=v;});}).catch(()=>{});}
       el.querySelectorAll('.pcg-t img').forEach(im=>im.addEventListener('load',()=>{const b=im.closest('.pcg-t');if(b&&!b.style.aspectRatio&&im.naturalWidth)b.style.aspectRatio=(im.naturalWidth/im.naturalHeight).toFixed(4);},{once:true}));
       el.querySelectorAll('.pcg-t img').forEach(im=>im.addEventListener('error',()=>{const b=im.closest('.pcg-t');if(b)b.classList.add('noimg');im.remove();},{once:true}));
       if(opts.wm)el.addEventListener('contextmenu',e=>{if(e.target.closest('.pcg-t'))e.preventDefault();});

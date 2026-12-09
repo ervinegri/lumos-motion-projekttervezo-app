@@ -139,6 +139,7 @@
   /* számot / nevet tartalmazó mondatok */
   const R=[
     [/^(\d+)\. videó a (\d+)-b[óő]l$/,'Video $1 of $2'],
+    [/^(·|📷)? ?1 fotó$/,(m,a)=>(a?a+' ':'')+'1 photo'],
     [/^· (\d+) fotó$/,'· $1 photos'],
     [/^📷 (\d+) fotó$/,'📷 $1 photos'],
     [/^(\d+) fotó$/,'$1 photos'],
@@ -163,7 +164,7 @@
     [/^nem sikerült: (.*)$/,'failed: $1']
   ];
   const tr=s=>{const t=String(s).replace(/\s+/g,' ').trim();if(!t)return null;if(Object.prototype.hasOwnProperty.call(D,t))return D[t];for(const [re,to] of R)if(re.test(t))return t.replace(re,to);return null;};
-  const SKIP='script,style,textarea,[contenteditable],.dm-req>div,#pvBan,#project,.pcg-nm,.pcg-lb-cap,.pcg-fold>span,.vn-dots';
+  const SKIP='script,style,textarea,[contenteditable],.dm-req>div,#pvBan,#project,.pcg-nm,.pcg-lb-cap,.vn-dots';
   const NAME={'Fotók':'Photos','Fotó':'Photos','fotók':'Photos'};   /* a videó / galéria neve (kolléga írta): csak az alapértelmezett „Fotók” fordul */
   function node(n){const p=n.parentElement;if(!p||p.closest(SKIP))return;if(p.closest('#video,.vn-mid span,.vtab')){const k=n.nodeValue.trim();if(NAME[k])n.nodeValue=n.nodeValue.replace(k,NAME[k]);return;}const v=n.nodeValue,e=tr(v);if(e==null||e===v.trim())return;const lead=/^\s*/.exec(v)[0],tail=/\s*$/.exec(v)[0];n.nodeValue=lead+e+tail;}
   function attrs(el){if(!el.getAttribute||el.closest(SKIP+',.vn-b[title]'))return;for(const a of ['title','aria-label','placeholder','alt']){const v=el.getAttribute(a);if(!v)continue;const e=tr(v);if(e!=null&&e!==v)el.setAttribute(a,e);}}
