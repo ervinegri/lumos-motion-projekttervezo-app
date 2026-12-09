@@ -5506,3 +5506,11 @@ html body table.fin-sheet thead th{background:#fafbfc!important;border-bottom:1p
 html body table.fin-sheet tfoot td,html body table.fin-sheet tfoot th{border-top:1px solid #e6e9ed!important}
 /* a sárga projekt-lakat nem látszik: a cím melletti egyetlen lakat kezeli a lezárt projekt feloldását is (Ervin, 2026-12-09) */
 html body .dhead .dtitle h2 .proj-lock,html body .ptbar .proj-lock{display:none!important}
+
+/* Lehetőség ablaka: az ügyfél korábbi ajánlatai becsukva (2026-12-09) */
+html body .dl-qother{margin-top:6px}html body .dl-qother[hidden]{display:none}
+html body .dl-qother>summary{cursor:pointer;font-size:13px;color:var(--muted,#6b7280);list-style:none;padding:2px 0;user-select:none}
+html body .dl-qother>summary::-webkit-details-marker{display:none}
+html body .dl-qother>summary::after{content:' ▸';font-size:11px}html body .dl-qother[open]>summary::after{content:' ▾'}
+html body .dl-qother>summary:hover{color:var(--ink,#111)}
+html body .dl-qbox-min{padding:6px 12px}html body .dl-qbox-min .dl-qother{margin-top:0}
