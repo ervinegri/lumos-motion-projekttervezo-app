@@ -5520,3 +5520,9 @@ html body textarea.inp.q-desc{resize:none;overflow:hidden;line-height:1.35;white
 
 /* ajánlat táblázata: oszlopszélesség osztály szerint (egységár nélkül, választható mennyiséggel – 2026-12-09) */
 html body .qp-tbl th.qp-c-no{width:28px}html body .qp-tbl th.qp-c-d{width:auto}html body .qp-tbl th.qp-c-q{width:52px}html body .qp-tbl th.qp-c-u,html body .qp-tbl th.qp-c-n,html body .qp-tbl th.qp-c-b{width:128px}
+
+/* szerkesztő: mennyiség oszlop csak bepipálva (az érték megmarad és elmentődik) – 2026-12-09 */
+html body .q-pdfl.q-noqty .q-row>input[name^=qi_qty],html body .q-pdfl.q-noqty .q-row.q-hd>span:nth-child(3){visibility:hidden;width:0;min-width:0;padding:0;border:0;overflow:hidden}
+@media (min-width:601px){html body .q-pdfl.q-noqty .q-row{grid-template-columns:26px 2.3fr 0 1.1fr .95fr .95fr 26px;gap:0 8px}html body .q-pdfl.q-noqty.q-netonly .q-row{grid-template-columns:26px 2.3fr 0 1.1fr .95fr 26px}}
+@media (max-width:600px){html body .q-pdfl.q-noqty .q-row{grid-template-columns:20px minmax(0,1fr) 0 minmax(0,1fr) 26px}}
+html body .q-pdfl .q-row textarea.inp.q-desc{min-height:26px;padding-top:2px;padding-bottom:2px}
