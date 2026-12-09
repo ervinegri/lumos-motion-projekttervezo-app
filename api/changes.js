@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "8855868e59",
+"at": "2026-12-09T18:22:15Z",
+"msg": "Verziófülek: a v1 után csak az ügyfélnek elküldött verzió kap Revision-számot, a belső javítások Belső N-ek"
+},
+{
 "id": "b281a8b9ad",
 "at": "2026-12-09T18:19:32Z",
 "msg": "Fotógaléria: törölt pCloud-megosztás pontos jelzése + új link beillesztése; linkből nyitott videó/fotó ablakban „Vissza a projekttervezőbe” gomb"
@@ -132,9 +137,9 @@ const ITEMS = [
 "msg": "Bérkalkulátor: a százalék és a bér egy kártyán, egy csúszkával"
 },
 {
-"id": "1fa7e3715b",
-"at": "2026-12-08T18:05:08Z",
-"msg": "Számlakártya: a fizetési határidő nagyobb, jobban látható"
+"id": "241d31669f",
+"at": "2026-12-08T18:05:19Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
