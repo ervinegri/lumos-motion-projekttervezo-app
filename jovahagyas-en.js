@@ -169,7 +169,8 @@
   function attrs(el){if(!el.getAttribute||el.closest(SKIP+',.vn-b[title]'))return;for(const a of ['title','aria-label','placeholder','alt']){const v=el.getAttribute(a);if(!v)continue;const e=tr(v);if(e!=null&&e!==v)el.setAttribute(a,e);}}
   function walk(root){if(!root)return;if(root.nodeType===3){node(root);return;}if(root.nodeType!==1)return;attrs(root);const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n;while((n=w.nextNode())){if(n.nodeType===3)node(n);else attrs(n);}}
   let on=false;
-  function enable(){if(on)return;on=true;document.documentElement.lang='en';const t=tr(document.title);if(t)document.title=t;walk(document.body);
+  function enable(){if(on)return;on=true;document.documentElement.lang='en';
+    document.querySelectorAll('img[src*="logo-jovahagyas.png"]').forEach(im=>{im.src=im.getAttribute('src').replace('logo-jovahagyas.png','logo-jovahagyas-en.png');});   /* angol logó: LUMOS MOTION APPROVAL */const t=tr(document.title);if(t)document.title=t;walk(document.body);
     new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')node(m.target);else if(m.type==='attributes')attrs(m.target);else m.addedNodes.forEach(walk);}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','aria-label','placeholder','alt']});
     const C=window.confirm,A=window.alert;window.confirm=m=>C.call(window,tr(m)||m);window.alert=m=>A.call(window,tr(m)||m);}
   window.LM_EN={enable,tr,get on(){return on;}};
