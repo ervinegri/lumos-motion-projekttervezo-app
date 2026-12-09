@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d511c1ab1e",
+"at": "2026-12-09T07:42:14Z",
+"msg": "Csengő: az értesítésre kattintva a projekt és a videó nyílik meg (ugyanaz az út, mint a telefonos értesítésnél)"
+},
+{
 "id": "99848dbc38",
 "at": "2026-12-09T07:22:33Z",
 "msg": "Lehúzással frissítés a táblázatokon is (pl. Fizetések) – csak egyértelműen függőleges húzásra"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "58082f279a",
 "at": "2026-12-08T17:54:29Z",
 "msg": "Árajánlat: nagyobb, látványosabb tételkedvezmény (áthúzott ár és felirat)"
-},
-{
-"id": "79b1d9edbe",
-"at": "2026-12-08T17:49:40Z",
-"msg": "Árajánlat: Egri Ervin E.V.-nél nincs logó a fejlécben"
 }
 ];
 const allowed = require('./_auth.js');
