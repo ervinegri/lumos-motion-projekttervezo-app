@@ -200,7 +200,11 @@ function api_(raw) {
     else if (fn === 'arkPrices') return arkPrices_();   // nyilvános: az árkalkulátorok (kalkulator.lumosmotion.hu) árai
     else throw new Error('Ismeretlen művelet.');
     };
-    try { data = run(); if (DB_) dbFlush_();
+    try { data = run();
+      if (DB_) { try { dbFlush_(); }
+        catch (fe) { /* betöltés / olvasó kérés: a karbantartó lépések (pl. lejárt meghívó, egyszeri átalakítás) ütköző írása nem buktatja el a kérést – a következő betöltés újra elvégzi */
+          if (!(/^CONFLICT_DB/.test(String(fe && fe.message)) && fn === 'rpc' && (String(args[1]) === 'bootstrap' || READ_ONLY_RPC_[String(args[1])]))) throw fe;
+          Logger.log('Betöltéskori karbantartó írás elhalasztva (ütközés): ' + String(args[1])); Object.keys(DB_.sheets).forEach(k => { DB_.sheets[k].dirty = false; }); try { dbFlush_(); } catch (e3) { } } }
       if (fn === 'googleLogin' || (fn === 'rpc' && (!READ_ONLY_RPC_[String(args[1])] || /^(bootstrap|setViewAs|logout)$/.test(String(args[1]))))) kvMirror_();   // nézetváltás / kilépés: a munkamenet a gyors úton is azonnal az új
       else if ((fn === 'rpc' || fn === 'jobsRun') && typeof GAS_BUILD_ !== 'undefined') { try { if (CacheService.getScriptCache().get('kv_mirror_b') !== String(GAS_BUILD_)) kvMirror_(); } catch (e) { } } }   // új telepítés után az első kérés frissíti a tükröt (a gyors út csak egyező kóddal dolgozik)   // a gyors út a belépéseket, nézetváltásokat, beállításokat a Neon-tükörből látja
     catch (e1) { if (!DB_ || !neonDown_(e1)) throw e1; neonFailed_(e1); throw new Error('Az adatbázis most nem érhető el – várj egy percet, és próbáld újra.'); }   /* a kérést nem futtatjuk újra (egy számla vagy levél már kimehetett); tartós kiesésnél vált a táblázatra */
@@ -455,11 +459,46 @@ function dbFlush_() {
   if (dirty.length || kvB) { if (!kvOk_()) Q.unshift({ query: KV_DDL_ }); Q.push({ query: "INSERT INTO lpm_kv (k, v) VALUES ('dv', $1) ON CONFLICT (k) DO UPDATE SET v = EXCLUDED.v, at = now()", params: [String(Date.now()) + Math.random().toString(36).slice(2, 6)] }); DB_.kvBumped = true; }   // változásjelző a gyors úthoz is (a nyitott lapok ebből frissülnek)
   let res;
   try { res = neonSql_(Q); }
-  catch (e) { if (/division by zero/i.test(String(e && e.message))) { DB_.pendingLog = logs.concat(DB_.pendingLog || []); DB_.kvBumped = false; throw new Error('CONFLICT_DB: Közben valaki más is mentett ugyanide – frissítsd az oldalt, és próbáld újra.'); } throw e; }
+  catch (e) { if (/division by zero/i.test(String(e && e.message))) { DB_.pendingLog = logs.concat(DB_.pendingLog || []); DB_.kvBumped = false;
+      /* 2026-12-09: ütközés = közben más írt ugyanabba a LAPBA (pl. egy másik projektet). Zárolás nélküli írásnál (és a zárolt kör utolsó próbájánál)
+         soronként egyesítünk: ha a két mentés más-más sort érintett, mindkettő megmarad; csak ugyanannak a sornak eltérő módosítása valódi ütközés. */
+      if ((!DB_.inLock || DB_.mergeOk) && (DB_.mergeDepth || 0) < 4) { let ok = false; try { ok = dbMerge_(dirty); } catch (me) { Logger.log('Soregyesítés: ' + me); }
+        if (ok) { DB_.mergeDepth = (DB_.mergeDepth || 0) + 1; try { return dbFlush_(); } finally { DB_.mergeDepth--; } } }
+      throw new Error('CONFLICT_DB: Ugyanezt a tételt közben máshol is módosították – frissítettem az adatokat, nézd meg, és ha kell, próbáld újra.'); } throw e; }
   res.forEach(r => { try { const x = r && r.rows && r.rows[0]; if (!x || !x[1]) return; const s = DB_.sheets[x[0]]; if (s && s._json) { s.ver = String(x[1]); tabCachePut_(x[0], x[1], s._json); } } catch (e) { } });   // a most írt tábla rögtön a gyorsítótárba (a következő olvasás nem tölti le)
   if (kvB || dirty.length) kvOkSet_();
   dirty.forEach(s => { s.dirty = false; s.isNew = false; }); Object.keys(DB_.sheets).forEach(k => { DB_.sheets[k]._base = null; });
   if (dirty.length) dataBump_();   // bármilyen írás (a betöltés karbantartó lépései is): a többi nyitott lap frissül
+}
+/* Soronkénti egyesítés ütközéskor (2026-12-09): base = a lap a betöltéskor, mine = a mi változatunk, theirs = az adatbázis friss állapota.
+   Kulcs: az első oszlop (azonosító); a beosztás-lapoknál (Stábbeosztás, Eszközbeosztás) maga a teljes sor (halmaz).
+   null: nem egyesíthető (ugyanazt a sort mindkét fél másképp módosította, eltérő fejléc, ismeretlen lap, ismétlődő vagy üres kulcs). */
+function rowMerge3_(base, mine, theirs, setMode) {
+  const nz = r => { const a = (r || []).map(x => x === undefined || x === null ? '' : x); while (a.length && a[a.length - 1] === '') a.pop(); return JSON.stringify(a); };
+  if (!base.length || !mine.length || !theirs.length || nz(base[0]) !== nz(mine[0]) || nz(base[0]) !== nz(theirs[0])) return null;
+  const idx = rows => { const m = new Map(), order = []; for (let i = 1; i < rows.length; i++) { const s = nz(rows[i]); if (s === '[]') continue; const k = setMode ? s : String(rows[i][0] == null ? '' : rows[i][0]).trim();
+    if (!k || m.has(k)) return null; m.set(k, { s: s, r: rows[i] }); order.push(k); } return { m: m, order: order }; };
+  const B = idx(base), M = idx(mine), T = idx(theirs); if (!B || !M || !T) return null;
+  const sOf = (X, k) => X.m.has(k) ? X.m.get(k).s : undefined, mineCh = new Set();
+  for (const k of new Set(B.order.concat(M.order))) { const b = sOf(B, k), m = sOf(M, k); if (b === m) continue;
+    const t = sOf(T, k); if (t !== b && t !== m) return null; mineCh.add(k); }
+  const out = [theirs[0]];
+  T.order.forEach(k => { if (!mineCh.has(k)) out.push(T.m.get(k).r); else if (M.m.has(k)) out.push(M.m.get(k).r); });
+  M.order.forEach(k => { if (mineCh.has(k) && !T.m.has(k)) out.push(M.m.get(k).r); });
+  return out;
+}
+function dbMerge_(dirty) {
+  const cand = dirty.filter(s => s.ver != null && !s.isNew); if (!cand.length) return false;
+  const cur = {}; (neonSql_([{ query: 'SELECT tab, ver::text, rows::text FROM lpm_sheet WHERE tab = ANY(string_to_array($1, chr(31)))', params: [cand.map(s => s.tab).join(String.fromCharCode(31))] }])[0].rows || []).forEach(x => { cur[x[0]] = x; });
+  const plan = []; let any = false;
+  for (const s of cand) { const x = cur[s.tab]; if (!x) return false; if (String(x[1]) === String(s.ver)) continue;
+    const def = Object.keys(TABLES).map(k => TABLES[k]).find(t => t.tab === s.tab); if (!def || s._base == null) return false;
+    const theirs = JSON.parse(x[2] || '[]'), m = rowMerge3_(JSON.parse(s._base), JSON.parse(s._ser()), theirs, !!def.assign); if (!m) return false;
+    plan.push({ s: s, x: x, theirs: theirs, m: m }); any = true; }
+  plan.forEach(o => { const s = o.s; s.v = o.theirs; s.cols = o.theirs.reduce((a, r) => Math.max(a, r.length), 0); s._base = s._ser();
+    s.v = o.m; s.cols = Math.max(s.cols, o.m.reduce((a, r) => Math.max(a, (r || []).length), 0)); s.ver = String(o.x[1]); s.dirty = true; tabCachePut_(o.x[0], o.x[1], o.x[2] || '[]');
+    Logger.log('Soregyesítés: ' + s.tab + ' (v' + o.x[1] + ')'); });
+  return any;
 }
 /* Napló az adatbázisban (csak hozzáfűzés; a lista az utolsó 300 bejegyzés) */
 function dbLog_(row) { (DB_.pendingLog = DB_.pendingLog || []).push(row.map(x => String(x == null ? '' : x))); }   // a napló a következő mentéssel együtt megy (a kérés végén mindenképp kiírjuk)
@@ -724,11 +763,12 @@ function withLock_(fn) {
       if (dbOn_() && DB_.loaded && !DB_.inLock) { dbFlush_(); dbLoad_(true); }   // zárolás alatt mindig friss adatból dolgozunk
       const outer = dbOn_() && !DB_.inLock; if (outer) DB_.inLock = true;
       const logs0 = outer ? (DB_.pendingLog || []).slice() : null;
+      if (outer) DB_.mergeOk = att >= 2;   // az utolsó próbánál ütközéskor soronként egyesít (előtte friss adattal újrafuttat)
       try { const r = fn(); dbFlush_(); return r; }
       catch (e) { if (dbOn_()) Object.keys(DB_.sheets).forEach(k => { DB_.sheets[k].dirty = false; DB_.loaded = false; });
         if (outer && att < 2 && /^CONFLICT_DB/.test(String(e && e.message))) { DB_.pendingLog = logs0; continue; }   // közben más (pl. a gyors út) írt ugyanabba a lapba: friss adattal újra
         throw e; }
-      finally { if (outer) DB_.inLock = false; }
+      finally { if (outer) { DB_.inLock = false; DB_.mergeOk = false; } }
     }
   } finally { SC_.lock = Math.max(0, SC_.lock - 1); if (!dbOn_()) scBump_(); if (!SC_.lock) lock.releaseLock();
     if (!SC_.lock && WM_PAID_.length) try { wmPaidMailFlush_(); } catch (e) { Logger.log('Vízjel-levél: ' + e); } }   // a zár után: vízjel-levél (ha kifizetés miatt lekerült)

@@ -602,7 +602,8 @@ function handleErr(e){
   const m=errRaw(e);
   if(m.indexOf('AUTH_REQUIRED')>=0){try{localStorage.removeItem('lpm_boot_v1');}catch(err){}showLogin('Lépj be újra.');return true;}
   if(m.indexOf('FORBIDDEN')===0){forbiddenHeal();const why=m.replace(/^FORBIDDEN:?\s*/,'').replace(/^ehhez nincs jogosultságod\.?$/i,'').trim();toast(why?'Ehhez nincs jogosultságod: '+why:'Ehhez nincs jogosultságod – frissítettem az adataidat, próbáld újra.',true);try{console.warn('FORBIDDEN',window._lastAct&&window._lastAct.a,m);}catch(_){}return true;}
-  toast(m.replace(/^CONFLICT:\s*/,'')||'Hiba történt. Próbáld újra.',true);return false;
+  if(/^CONFLICT_DB/.test(m)){setTimeout(()=>{try{load(true);if(S.fin&&typeof finLoad==='function')finLoad(true);}catch(_){}},150);}   /* valódi (ugyanazon soron) ütközés: az adatokat magától frissíti, nem kell az oldalt újratölteni */
+  toast(m.replace(/^CONFLICT(_DB)?:\s*/,'')||'Hiba történt. Próbáld újra.',true);return false;
 }
 /* Jogosultsági hiba: többnyire elavult munkamenet / nézet (pl. közben megváltozott a szerepkör) – csendben újratöltjük az adatokat (legfeljebb percenként egyszer) */
 let FORB_T=0;function forbiddenHeal(){if(Date.now()-FORB_T<60000)return;FORB_T=Date.now();try{if(typeof load==='function')load(true);}catch(e){}}
