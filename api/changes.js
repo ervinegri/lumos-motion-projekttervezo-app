@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "caaa311606",
+"at": "2026-12-09T23:28:10+01:00",
+"msg": "Ajánlat-szerkesztő: mennyiség oszlop csak bepipálva; a leírás magassága a tényleges szélességhez igazodik (nem csúszik szét)"
+},
+{
 "id": "75d1dd3fa4",
 "at": "2026-12-09T23:25:22+01:00",
 "msg": "Ajánlat: nincs egységár-oszlop; a mennyiség oszlop minden ajánlatnál választható; oszlopszélességek osztály szerint (nincs egymásra csúszás)"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Csengő: az értesítésre kattintva a projekt és a videó nyílik meg (ugyanaz az út, mint a telefonos értesítésnél)"
 },
 {
-"id": "99848dbc38",
-"at": "2026-12-09T07:22:33Z",
-"msg": "Lehúzással frissítés a táblázatokon is (pl. Fizetések) – csak egyértelműen függőleges húzásra"
-},
-{
-"id": "7dcbfe4464",
-"at": "2026-12-09T06:34:52Z",
+"id": "631479c5ec",
+"at": "2026-12-09T07:22:46Z",
 "msg": "Változásnapló frissítése"
 }
 ];
