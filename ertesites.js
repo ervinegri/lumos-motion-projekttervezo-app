@@ -130,8 +130,6 @@ setTimeout(()=>{if(S&&S.me)ntfLoad();},3500);
 const NTF_IC={assign:'👥',eqlist:'🎒',crewResp:'🙋',cliDec:'⭐',quote:'💰',vidMod:'✎',vidCm:'💬',vidIns:'📝',penalty:'➖',dealNext:'📅'};
 function bellFeed(){if(!S.me||S.me.viewAs)return [];return (S.ntfFeed||[]).filter(x=>ntfA(x.k)).map(x=>({f:x,at:String(x.at||''),key:'nf|'+x.id}));}
 function bellFeedHtml(x){const f=x.f;return `<button type="button" class="bell-it" data-action="bell-feed" data-u="${esc(f.u||'')}"><span class="bell-k">${NTF_IC[f.k]||'🔔'} ${esc((NTF_ROWS.find(r=>r.k===f.k)||{l:''}).l.replace(/^\S+\s/,''))}</span><b>${esc(f.t)}</b>${f.b?`<small>${esc(f.b.slice(0,140))}</small>`:''}<small>${esc(String(f.at).slice(5,16).replace('-','.').replace('T',' '))}</small></button>`;}
-ACT['bell-feed']=b=>{const pop=$('bellPop');if(pop)pop.hidden=true;try{const u=new URL(b.dataset.u||'/',location.href);if(u.origin!==location.origin)return;const h=u.hash||'';
-  const pm=HASH_P.exec(h),vm=/[#&]v=([^&]+)/.exec(h),pp=pm&&projFromHash(pm[1]);if(pp&&vm&&ACT['vid-view']){ACT['vid-view']({dataset:{pid:pp.id,vid:decodeURIComponent(vm[1])}});return;}
-  if(h&&h!==location.hash){history.pushState(null,'',location.pathname+location.search+h);dispatchEvent(new PopStateEvent('popstate'));}}catch(e){}};
+ACT['bell-feed']=b=>{const pop=$('bellPop');if(pop)pop.hidden=true;try{pushGo(b.dataset.u||'/');}catch(e){}};   /* ugyanaz az út, mint a telefonos értesítésnél: projekt + videó (a „#p=…&v=…” címet a régi HASH_P nem ismerte fel – Ervin, 2026-12-09) */
 async function ntfFeedPoll(){if(!S||!S.me||S.me.viewAs||document.hidden)return;try{const r=await call('ntfMine',{});S.myNtf=r.prefs||S.myNtf;S.ntfFeed=r.feed||[];bellRender();}catch(e){}}
 setInterval(ntfFeedPoll,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ntfFeedPoll();});
