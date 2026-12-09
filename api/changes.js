@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "9ea8f07dd2",
+"at": "2026-12-09T20:03:50Z",
+"msg": "Utómunka ⚙️ menü: a pipák azonnal váltanak (optimista mentés, sorba állított kérések, hibánál visszaállás)"
+},
+{
 "id": "5c99b1400b",
 "at": "2026-12-09T20:03:08Z",
 "msg": "Videóablak: „📦 Ügyfél tárhelyére” kapcsoló eltávolítva a fejlécből"
@@ -132,9 +137,9 @@ const ITEMS = [
 "msg": "Videóablak: érintésre csak akkor kerül be időkód, ha a lejátszót már használták"
 },
 {
-"id": "790e0c359e",
-"at": "2026-12-09T05:31:47Z",
-"msg": "Mobilon gépelés közben eltűnik az ablak alsó gombsora; ügyféllevél tárgya: „Javítás elkészült”"
+"id": "b1c53bece7",
+"at": "2026-12-09T05:32:01Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
