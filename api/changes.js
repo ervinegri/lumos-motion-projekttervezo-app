@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "175536beb8",
+"at": "2026-12-09T19:32:50Z",
+"msg": "Jóváhagyó oldal: lejátszási sebesség (1× / 1,5× / 2×)"
+},
+{
 "id": "bdb6067600",
 "at": "2026-12-09T18:38:34Z",
 "msg": "Angol ügyfélnél a fotógaléria mappacímei angolul (clientTrFolders, OpenAI-fordítás, megjegyezve)"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "e72bc2bb48",
 "at": "2026-12-09T05:28:08Z",
 "msg": "Ügyfél-döntés értesítés: a cím elején a videó neve, az állapot és az ügyfél (pl. „Interjú ✓ Jóváhagyva · Andi”), alatta a projekt"
-},
-{
-"id": "489470c2d5",
-"at": "2026-12-08T20:32:55Z",
-"msg": "Projekt Utómunka tábla: asztali gépen minden oszlop elfér, nincs oldalra görgetés"
 }
 ];
 const allowed = require('./_auth.js');
