@@ -875,6 +875,7 @@ function viewProject(p){
   const pgMenu=ro()?'':[pgIt('data-action="proj-rename"','✏️ Név módosítása'),
     p.folderId?`<a class="cg-it" href="${esc(driveUrl(p.folderId))}" target="_blank" rel="noopener">📁 Projektmappa megnyitása ↗</a>`:pgIt('data-action="make-folder"','📁 Projektmappa létrehozása'),
     pgIt(`data-action="proj-history" data-id="${esc(p.id)}"`,'ℹ️ Részletek'),
+    typeof rawAdd==='function'&&(isAdmin()||(S.me&&S.me.role==='editor'))&&p.status!=='lemondva'&&projById(p.id)?pgIt(`data-action="raw-add" data-pid="${esc(p.id)}" data-tip="Külön kártya az Utómunka részben: link beillesztése, küldés az ügyfélnek, megnyitás követése"`,'📦 Nyersanyag átadása'):'',
     p.calEventId?pgIt(`data-action="tab" data-tab="naptar" data-focus="${esc(r?r.start:'')}" data-tip="A „Terepi Munkák” Google Naptárban"`,'📅 Megnyitás a naptárban'):'',
     '<hr>',pgIt('data-action="cancel-toggle"',p.status==='lemondva'?'↩️ Visszaállítás':'🚫 Projekt lemondása'),
     pgIt('data-action="del-project"','🗑️ Projekt törlése','bad')].join('');
@@ -930,7 +931,7 @@ function projBoardPanel(p){if(ro()||!projById(p.id)||typeof laneModalBody!=='fun
   const hasV=(Array.isArray(p.videos)&&p.videos.length)||(S.dirty&&vidPreview(projById(p.id),p).length),lkP=svcLockOf(p,'post'),dis=projLocked();
   const r=pr(p),dd=dueDate(p),own=validISO(p.dueAt),due=needsDelivery(p)?`<div class="due-row"><label for="f-dueAt">📅 Leadási határidő</label><input class="inp" id="f-dueAt" data-field="dueAt" type="date" value="${esc(dd||'')}"${r?` min="${esc(r.end)}"`:''}${dis?' disabled':''}><span class="hint">${own?'egyedi határidő':noDefDue(p)?'nincs megadva – add meg a vágási határidőt':'alapértelmezett: a rendezvény utáni nap'}</span></div>`:'';
   /* egy helyen: a megrendelt utómunka (kártyák: típus, név, ki végzi, + hozzáadás) és alatta a videók táblája (Ervin, 2026-12-04) */
-  return `<details class="panel fold proj-board" data-fold="board"${FOLD.board===true||!hasV?' open':''}><summary><h3>🎬 Utómunka${typeof vfBar==='function'&&hasV?vfBar(projById(p.id)):''}</h3></summary>${svcLockBoth(p,[['post',lkP]])}${due}${(()=>{const h=postCards(p,dis,lkP,{top:hasV});return /pc-card/.test(h)||!hasV?`<div class="pb-cards">${h}</div>`:'';})()}${hasV&&typeof pnBox==='function'?pnBox(p.id):''}${typeof pnBox==='function'&&!editOnly(p)?pnBox('shoot:'+p.id):''}${hasV?`<div class="bd-proj" data-pid="${esc(p.id)}">${laneModalBody(p.id)}</div>`:''}</details>`;}
+  return `<details class="panel fold proj-board" data-fold="board"${FOLD.board===true||!hasV?' open':''}><summary><h3>🎬 Utómunka${typeof vfBar==='function'&&hasV?vfBar(projById(p.id)):''}</h3></summary>${svcLockBoth(p,[['post',lkP]])}${typeof rawCards==='function'?rawCards(p):''}${due}${(()=>{const h=postCards(p,dis,lkP,{top:hasV});return /pc-card/.test(h)||!hasV?`<div class="pb-cards">${h}</div>`:'';})()}${hasV&&typeof pnBox==='function'?pnBox(p.id):''}${typeof pnBox==='function'&&!editOnly(p)?pnBox('shoot:'+p.id):''}${hasV?`<div class="bd-proj" data-pid="${esc(p.id)}">${laneModalBody(p.id)}</div>`:''}</details>`;}
 
 /* Utómunka-prioritás (Ervin, 2026-11-28): 1 = legsürgősebb, 2, 3; üres = nincs megadva. A kártyán színes jelvény; a vezető rákattintva állítja (1 → 2 → 3 → nincs). */
 const PR_RANK=v=>[1,2,3].includes(+v.pr)?+v.pr:9;

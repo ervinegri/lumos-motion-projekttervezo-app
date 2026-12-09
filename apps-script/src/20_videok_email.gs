@@ -723,7 +723,8 @@ function gbpPushInfo_(u) { const P = gbpProps_(); let cur = null; try { cur = gb
 /** Ügyfelek, akik már írtak értékelést (kisbetűs cégnév) – nekik nem megy emlékeztető. */
 function gbpReviewed_() { const o = {}; try { readAll_('gReviews').forEach(x => { if (x.client) o[String(x.client).trim().toLowerCase()] = 1; }); } catch (e) {} return o; }
 function clientInfo_(t, seen, vid) { CI_ON_ = true; CI_PROJ_ = null; try { return clientInfoRun_(t, seen, vid); } finally { CI_ON_ = false; CI_PROJ_ = null; } }
-function clientInfoRun_(t, seen, vid) { const r = clientInfoCore_(t, seen, vid);
+function clientInfoRun_(t, seen, vid) { { const o0 = clientTokenRead_(t); if (o0.r) return rawClientInfo_(o0, seen); }   // nyersanyag-link: megnyitás feljegyzése, az oldal továbbvisz a mappába
+  const r = clientInfoCore_(t, seen, vid);
   try { if (r && !r.preview && clientTokenRead_(t).f) r.fin = true; } catch (e) {}
   try { if (r) { const o = clientTokenRead_(t), p = ciProjects_().find(x => x.id === o.p); if (p && clientEn_(p)) r.en = true; } } catch (e) { Logger.log('clientInfo en: ' + e); }   // külföldi ügyfél: a jóváhagyó oldal angolul (Ervin, 2026-12-09)   // jóváhagyás nélkül, véglegesként küldött videó: az oldal „Elkészült” szöveget mutat
   try { if (r && !r.preview) { const o = clientTokenRead_(t), p = ciProjects_().find(x => x.id === o.p), on = {}; (o.vs && o.vs.length ? o.vs : [o.v]).concat([r.cur || o.v]).forEach(id => { on[id] = 1; });
@@ -1266,6 +1267,7 @@ function projectView_(p, u) {
   { let ef = null; try { ef = q.eqFinal ? JSON.parse(q.eqFinal) : null; } catch (e) {} q.eqFinal = role === 'admin' || role === 'editor' ? ef : null; }
   if (role === 'crew') { delete q.client; delete q.clientTax; delete q.clientAddress; }   // a szakember nem látja az ügyfelet
   { const fl = vidFlowOf_(p); q.vidFlow = role === 'admin' || role === 'editor' ? fl : Object.assign({ ni: fl.ni, nc: fl.nc }, fl.ext ? { ext: true } : {}, fl.rv ? { rv: fl.rv } : {}); }   // a projektfelelős neve a vágónak is látszik (neki küldi)   // jóváhagyás nélküli átadás: a szakember csak a kapcsolókat kapja (címzett nélkül)
+  if (role === 'admin' || role === 'editor') q.rawHand = rawOf_(p); else delete q.rawHand;   // nyersanyag átadása: csak a vezetők (ügyfélcím, jelszó)
   if (role !== 'admin') delete q.payStatus;   // a fizetési állapotot csak az ügyvezető látja
   const request = parseBudgetRequest_(q.budgetRequest);
   if (role === 'admin' || role === 'editor') q.budgetRequest = request;
@@ -2211,3 +2213,63 @@ function mdMail_(t) { return String(t || '').split('\n').map(L => { const fm = /
 /* formázott sor linkekkel: a linkeket a jelölések (pl. _ a címben) nem bontják szét, kattinthatók maradnak (2026-12-08) */
 function mdMailUrl_(l) { const U = []; const h = mdMail_(String(l || '').replace(/https?:\/\/[^\s<>"]+/g, x => { U.push(x); return '\u0001' + (U.length - 1) + '\u0001'; }));
   return h.replace(/\u0001(\d+)\u0001/g, (m, k) => { const x = escapeHtml_(U[+k]); return '<a href="' + x + '">' + x + '</a>'; }); }
+/* ===== Nyersanyag átadása az ügyfélnek (Ervin, 2026-12-09 – Business Bash: az ügyfél a nyersanyagot kérte) =====
+   A projekt ⚙️ menüjéből „Nyersanyag átadása” kártya jön létre (projects.rawHand, JSON lista). A vezető beilleszti a pCloud-linket, és az app
+   a saját postafiókjából (soha nem az info@-ról) elküldi az ügyfélnek – külföldi ügyfélnek angolul. Jóváhagyás nincs; a kártyán látszik,
+   mikor küldtük, és mikor nyitotta meg az ügyfél (a levél gombja a mi rövid linkünkön át visz a pCloud-mappába, így a megnyitás mérhető).
+   Csak az ügyvezető és a termelési vezető látja és kezeli (projectView_ a többieknek törli). */
+function rawOf_(p) { let L = []; try { const r = p && p.rawHand; L = Array.isArray(r) ? r : JSON.parse(String(r || '') || '[]'); } catch (e) { L = []; } if (!Array.isArray(L)) L = [];
+  return L.filter(x => x && x.id).slice(0, 20).map(x => ({ id: String(x.id).slice(0, 40), at: String(x.at || ''), by: String(x.by || ''), link: String(x.link || ''), pw: String(x.pw || ''), to: String(x.to || ''),
+    sentAt: String(x.sentAt || ''), sentBy: String(x.sentBy || ''), sentN: Number(x.sentN) || 0, seenAt: String(x.seenAt || ''), seenLast: String(x.seenLast || ''), seenN: Number(x.seenN) || 0 })); }
+function rawMgr_(u) { if (!u || (u.role !== 'admin' && u.role !== 'editor')) throw new Error('FORBIDDEN: A nyersanyag átadását a termelési vezető vagy az ügyvezető intézi.'); }
+function rawEdit_(u, pid, fn) { let p, out;
+  withLock_(() => { const sh = sheetFor_('projects'), row = findRow_(sh, pid); if (!row) throw new Error('A projekt nem található.');
+    p = readRow_('projects', sh, row); const L = rawOf_(p); out = fn(L, p); p.rawHand = L.length ? JSON.stringify(L) : '';
+    p.updatedAt = now_(); p.updatedBy = u.name; putRow_('projects', sh, p, row); dataBump_(); dbFlush_(); });
+  return { p: p, out: out }; }
+/** a: {projectId} → új, még el nem küldött nyersanyag-kártya */
+function rawHandAdd_(u, a) {
+  rawMgr_(u); a = a || {}; const pid = str_(a.projectId, 64), id = 'raw-' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+  const r = rawEdit_(u, pid, (L, p) => { if (p.status === 'lemondva') throw new Error('A projekt le van mondva.'); if (L.length >= 20) throw new Error('Ennél a projektnél már 20 nyersanyag-átadás van.'); L.push({ id: id, at: now_(), by: String(u.name || '') }); });
+  logEvent_(u, 'Nyersanyag-átadás kártya létrehozva', r.p.name, '');
+  return { project: projectView_(fullProject_(r.p), u), id: id };
+}
+/** a: {projectId, id} – a kártya törlése (a már elküldött link az ügyfélnél ezután nem nyílik meg) */
+function rawHandDel_(u, a) {
+  rawMgr_(u); a = a || {}; const pid = str_(a.projectId, 64), id = str_(a.id, 40);
+  const r = rawEdit_(u, pid, L => { const i = L.findIndex(x => x.id === id); if (i < 0) throw new Error('A kártya már nem létezik – frissítsd az oldalt.'); L.splice(i, 1); });
+  logEvent_(u, 'Nyersanyag-átadás kártya törölve', r.p.name, '');
+  return { project: projectView_(fullProject_(r.p), u) };
+}
+/** a: {projectId, id, link, pw?, to, text, subject?} – kiküldés az ügyfélnek a küldő saját címéről */
+function rawHandSend_(u, a) {
+  rawMgr_(u); a = a || {}; const pid = str_(a.projectId, 64), id = str_(a.id, 40);
+  const link = str_(a.link, 500).trim(); if (!/^https:\/\/\S+$/i.test(link)) throw new Error('Illeszd be a nyersanyag mappájának linkjét (https://…).');
+  const pw = str_(a.pw, 100).trim(), text = str_(a.text, 6000).trim(); if (!text) throw new Error('Írd meg a levelet.');
+  const tos = str_(a.to, 600).split(/\s*[,;]\s*/).map(x => x.trim()).filter(Boolean).filter((x, i, l) => l.indexOf(x) === i).slice(0, 8), to = tos.join(', ');
+  if (!tos.length || !tos.every(x => MAIL_RE_.test(x))) throw new Error('Adj meg érvényes e-mail-címet.');
+  const p0 = readAll_('projects').find(x => x.id === pid); if (!p0) throw new Error('A projekt nem található.'); if (!rawOf_(p0).some(x => x.id === id)) throw new Error('A kártya már nem létezik – frissítsd az oldalt.');
+  const en = clientEn_(p0), live = clientMailLive_(), sendTo = live ? to : String(u.email || ''); if (!sendTo) throw new Error('Tesztüzemben a levél neked menne, de nincs e-mail címed.');
+  const pageUrl = FRONTEND_URL + '/' + clientShort_(clientToken_({ p: pid, v: 'raw', r: id, s: String(u.email || ''), c: to }));
+  const btn = '<a class="lmbtn" href="' + escapeHtml_(pageUrl) + '" style="display:inline-block;background:#f6efe1;border:1px solid #e3d3b0;border-radius:10px;padding:6px 22px 6px 10px;text-decoration:none;color:#1d2a38;font-family:Montserrat,Arial,sans-serif;line-height:1.2">'
+    + '<img src="' + FRONTEND_URL + '/mail/stamp.png" width="48" height="48" alt="Lumos Motion" style="vertical-align:middle;border:0;display:inline-block">'
+    + '<span style="display:inline-block;vertical-align:middle;border-left:1px solid #e3d3b0;padding-left:14px;margin-left:12px;font-size:15px;font-weight:600;color:#1d2a38;line-height:26px;white-space:nowrap">' + (en ? 'Open the raw footage' : 'Nyersanyag megnyitása') + '</span></a>';
+  const pwL = pw ? (en ? 'Password: ' : 'Jelszó: ') + pw : '';
+  const sig0 = signatureFor_(u), sig = sig0 && en ? sigEn_(sig0, u.name) : sig0;
+  const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + text.split('\n').map(l => mdMailUrl_(l)).join('<br>') + '<br><br>' + btn + (pwL ? '<br><br>' + escapeHtml_(pwL) : '') + '</div>' + (sig ? '<br>' + sig.html : '');
+  const plain = text + '\n\n' + pageUrl + (pwL ? '\n' + pwL : '') + (sig ? '\n\n' + sig.text : '');
+  const subj = (live ? '' : '[TESZT – valójában neki: ' + to + '] ') + (str_(a.subject, 200).trim() || (en ? 'Raw footage – ' : 'Nyersanyag – ') + sval_(p0.name));
+  let mail = false; try { mail = gmailSend_(sendTo, subj, plain, Object.assign(mailOptsFor_(u, html), { name: u.name || 'Lumos Motion', __keepFrom: 1 })); } catch (e) { Logger.log('Nyersanyag e-mail hiba: ' + e); }   // ügyfélnek: a küldő saját címéről (Ervin, 2026-12-01)
+  if (!mail) throw new Error('A levél nem ment ki – próbáld újra pár perc múlva.');
+  const r = rawEdit_(u, pid, L => { const x = L.find(y => y.id === id); if (!x) return; x.link = link; x.pw = pw; x.to = to; x.sentAt = now_(); x.sentBy = String(u.name || ''); x.sentN = (x.sentN || 0) + 1; x.seenAt = ''; x.seenLast = ''; x.seenN = 0; });   // újraküldésnél a megnyitás újra számít
+  logEvent_(u, live ? 'Nyersanyag elküldve az ügyfélnek' : 'Nyersanyag-levél (TESZT, csak a küldőnek)', r.p.name, to);
+  return { project: projectView_(fullProject_(r.p), u), mail: true, test: !live };
+}
+/** Az ügyfél a levél gombjára kattintott: feljegyezzük a megnyitást, és az oldal továbbviszi a pCloud-mappába. */
+function rawClientInfo_(o, seen) {
+  const p = ciProjects_().find(x => x.id === o.p), x = p && rawOf_(p).find(y => y.id === o.r);
+  if (!x || !x.link) throw new Error('Ez a link már nem érvényes – kérj újat attól, aki küldte.');
+  if (seen) try { withLock_(() => { const sh = sheetFor_('projects'), row = findRow_(sh, o.p); if (!row) return; const q = readRow_('projects', sh, row), L = rawOf_(q), y = L.find(z => z.id === o.r); if (!y) return;
+    const t = now_(); y.seenAt = y.seenAt || t; y.seenLast = t; y.seenN = (y.seenN || 0) + 1; q.rawHand = JSON.stringify(L); putRow_('projects', sh, q, row); dataBump_(); dbFlush_(); }); } catch (e) { Logger.log('rawClientInfo_: ' + e); }
+  return { raw: true, link: x.link, project: String(p.name || ''), en: clientEn_(p) };
+}

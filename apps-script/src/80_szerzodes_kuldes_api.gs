@@ -580,6 +580,9 @@ function rpcInner_(token, name, arg) {
     case 'videoAuto': return videoAuto_(u, arg);   // jóváhagyás nélküli projekt: a kész videó automatikusan az ügyfélhez
     case 'vidFlowSet': return vidFlowSet_(u, arg);
     case 'vidExtSet': return vidExtSet_(u, arg);
+    case 'rawHandAdd': return rawHandAdd_(u, arg);   // nyersanyag átadása az ügyfélnek (Ervin, 2026-12-09)
+    case 'rawHandSend': return rawHandSend_(u, arg);
+    case 'rawHandDel': return rawHandDel_(u, arg);
     case 'videoExtDone': return videoExtDone_(u, arg);
     case 'videoExtFlag': return videoExtFlag_(u, arg);
     case 'mentionList': return mentionList_(u, arg);

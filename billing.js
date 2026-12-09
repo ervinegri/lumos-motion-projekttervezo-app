@@ -798,7 +798,7 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='bill-month'){
   /* a többi felhasználónak (szakember, termelési vezető, értékesítő): a hirek.json válogatott újdonságai – pénzügyi és értékesítési tételek nélkül */
   async function news(){try{const r=await fetch('hirek.json',{cache:'no-store'});if(!r.ok)return;const items=((await r.json())||{}).items||[];if(!items.length)return;
     const KN='lpm_seen_news',lim=new Date(Date.now()-21*864e5).toISOString().slice(0,10);let seen=[];try{seen=JSON.parse(localStorage.getItem(KN)||'[]');}catch(e){}
-    const fresh=items.filter(x=>x&&x.id&&!seen.includes(x.id)&&String(x.at||'')>=lim).slice(0,8);try{localStorage.setItem(KN,JSON.stringify(items.map(x=>x.id)));}catch(e){return;}if(!fresh.length)return;
+    const myRole=(typeof S!=='undefined'&&S.me&&S.me.role)||'',fresh=items.filter(x=>x&&x.id&&!seen.includes(x.id)&&String(x.at||'')>=lim&&(!Array.isArray(x.roles)||x.roles.includes(myRole))).slice(0,8);try{localStorage.setItem(KN,JSON.stringify(items.map(x=>x.id)));}catch(e){return;}if(!fresh.length)return;
     const d=document.createElement('div');d.className='upd-done';d.setAttribute('role','status');
     d.innerHTML=`<div class="ud-h"><b>✨ Újdonságok az appban</b><button type="button" class="x" aria-label="Bezárás">✕</button></div><ul>${fresh.map(x=>`<li>${esc(x.msg)}</li>`).join('')}</ul>`;
     d.querySelector('.x').onclick=()=>d.remove();document.body.appendChild(d);}catch(e){}}

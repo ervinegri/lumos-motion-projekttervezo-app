@@ -157,6 +157,7 @@ A **Naptár** fülön az összes projekt idővonalon látszik, soronként egy sz
 3. **Két díjmentes javítási kör** van. A másodiknál az ügyfél látja, hogy ez az utolsó díjmentes kör; az ezutániakra árajánlat megy, és annak elfogadása után készül a javítás.
 4. A videókártyán látszik, hányadik javításnál tart a videó.
 5. **Jóváhagyás nélküli átadás:** az Utómunka címsorában lévő ⚙️ gombbal projektenként bekapcsolható a **Belső jóváhagyás nélkül** (a vágó kész videója rögtön az ügyfélhez megy) és az **Ügyfél-jóváhagyás nélkül** (az ügyfél véglegesként kapja meg e-mailben, a videó jóváhagyott lesz, az utolsó után a projekt Kész). Az első bekapcsoláskor megadod a címzettet; a levél a te nevedben megy. Kiküldés előtt az app mindig rákérdez, hogy a végleges változat megy-e.
+6. **Nyersanyag átadása:** ha az ügyfél a nyersanyagot kéri, a projekt ⚙️ menüjében válaszd a **📦 Nyersanyag átadása** pontot. Az Utómunka részben külön kártya jön létre: beilleszted a mappa (pl. pCloud) linkjét, és ha kell, a jelszavát, kiválasztod a címzettet, és az app a te nevedben, a saját címedről elküldi (külföldi ügyfélnek angolul). Jóváhagyás nincs; a kártyán látod, mikor küldted, és mikor nyitotta meg az ügyfél.
 
 ## Gyakori kérdések
 
