@@ -5395,3 +5395,73 @@ html body #mform .mhead h3.bl-h3>.bl-gear:hover{opacity:1;background:rgba(0,0,0,
 
 /* prioritas: telefonon a koppintas utan beragadt :hover ne tartsa bekapcsolva a gombot (2026-12-09) */
 @media (hover:hover){html body .vv-prio .bd-pr:hover{opacity:1}}
+
+/* ===== Letisztult felület (2026-12-09): kevesebb vonal, térköz és háttér a keretek helyett =====
+   Elvek: 1) a szakaszokat térköz választja el, nem vonal; 2) a csoportot háttér jelzi, nem keret; 3) szintenként egy elválasztó;
+   4) a megmaradó vonalak halványak (~6–8%); 5) táblázatban csak vízszintes vonal; 6) keret csak állapotot jelez (kijelölt, aktív);
+   7) a beviteli mezők kitöltött háttere / kerete marad (felismerhetők maradnak). A sötét mód a theme2.js átalakítójával magától követi. */
+html.th2{--line-soft:#e9eef2}
+html:where(.ax-stone).th2{--line-soft:#ececf1}
+
+/* panelek: árnyék marad, keret nem; a színes szakaszpanelek (Szolgáltatások, Stáb, Pénzügyek…) a hátterükkel különülnek el */
+html.th2 body .panel,html.th2 body details.panel{border-color:transparent!important}
+html.th2 body .subtabs{border-color:transparent}
+
+/* doboz a dobozban: a panelen belüli kártyák keret nélkül, saját háttérrel */
+html.th2 body .pcrew:not(.pos-empty),html.th2 body .pcrew:not(.pcrew-common):not(.pos-empty),html.th2:not(.x1):not(.x2) body .pcrew.pos-card:not(.pos-empty){border-color:transparent!important;box-shadow:none!important;background:var(--surface,#fff)}
+/* a „Még nincs meghívva” jelzés már a kártyán van: a szürke keret ugyanezt mondaná (nincs ismétlés) */
+html.th2 body .pcrew-eq{border-top:1px solid var(--line-soft)}
+html.th2 body .tcard:not(.has-sel),html.th2 body .room-blk,html.th2 body .pn-box,html.th2 body .money{border-color:transparent!important}
+html.th2 body .tile:not(.on){border-color:transparent}
+html.th2 body .pcard{border-color:transparent}
+html.th2 body .stage:not(.cur){border-color:transparent}
+html.th2 body .issue,html.th2 body .issue.bad{border-color:transparent}
+html.th2 body .statuspill,html.th2 body .inv-st,html.th2 body .pos-h{border-color:transparent!important}
+html.th2 body .chip:not(.on):not([aria-pressed="true"]){border-color:transparent;background:var(--accent-soft)}
+/* térköz vonal helyett */
+html.th2 body .tech-sec{border-top:0}
+html.th2 body .content-col+.content-col,html.th2 body .basics .b-col+.b-col{border-left-color:transparent!important;border-top-color:transparent!important}
+
+/* táblázatok: csak halvány vízszintes vonal, nincs oszlopvonal, nincs csíkozás, nincs keret a tábla körül */
+html.th2 body .sheet-wrap,html.th2 body .tbl-wrap,html.th2 body .pay-wrap{border:0!important;box-shadow:none!important}
+html.th2 body #view table th,html.th2 body #view table td,html.th2 body #mform table th,html.th2 body #mform table td{border-left:0!important;border-right:0!important}
+html.th2 body #view table td,html.th2 body #mform table td{border-bottom-color:var(--line-soft)!important;border-top-width:1px!important;border-top-color:var(--line)!important}
+html.th2 body #view table tbody tr:nth-child(even):not(.sep-row):not(.pt-month):not(.pt-group):not(.grp):not(.bill-month)>td{background:transparent}
+html.th2 body #view table tbody tr.zb:not(:hover)>td,html.th2 body #view .cl-wrap table tbody tr.cl-row:nth-child(even):not(:hover){background:transparent!important}
+/* fejléc: kis, nagybetűs, szürke címke; a sorok felett marad látható háttérrel (ragadós fejlécnél) */
+html.th2 body #view table thead th,html.th2 body #mform table thead th,html.th2 body .sheet th{background:var(--surface,#fff)!important;color:var(--fg-3)!important;font-size:11px!important;font-weight:650!important;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--line)!important;box-shadow:none!important}
+html.th2 body #view table thead th *,html.th2 body #mform table thead th *{color:inherit}
+
+/* alcímek a panelekben: kis, nagybetűs, szürke szakaszcímke */
+html.th2 body .sub-h{font-size:11.5px;font-weight:650;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-3)}
+html.th2 body .sub-h .aside,html.th2 body .sub-h a,html.th2 body .sub-h button{text-transform:none;letter-spacing:0}
+
+
+/* Beállítások – „Küldés a kollégák saját címéről” (2026-12-09): adatok címke–érték sorokban, gombok külön sorban, mobilon rendezetten */
+html body .dwd-panel .dwd-kv{margin:6px 0 12px;padding:2px 14px;background:var(--surface-2,#f6f8fa);border-radius:10px}
+html body .dwd-panel .dwd-kv>div{display:flex;justify-content:space-between;align-items:baseline;gap:6px 16px;padding:9px 0;flex-wrap:wrap}
+html body .dwd-panel .dwd-kv>div+div{border-top:1px solid var(--line-soft,#e9eef2)}
+html body .dwd-panel .dwd-kv dt{font-size:13px;color:var(--fg-3);flex:0 0 auto}
+html body .dwd-panel .dwd-kv dd{margin:0;min-width:0;text-align:right;flex:1 1 220px}
+html body .dwd-panel .dwd-kv code{background:none!important;padding:0!important;font-size:12px!important;overflow-wrap:anywhere;word-break:normal!important}
+html body .dwd-panel .dwd-int{margin:0 0 14px}
+html body .dwd-panel .dwd-lbl{display:block;margin:2px 0 6px}
+html body .dwd-panel .dwd-test{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+html body .dwd-panel .dwd-test>.cp-wrap{flex:1 1 260px;max-width:340px;width:auto}
+@media (max-width:640px){
+  html body .dwd-panel .dwd-kv dd{text-align:left;flex-basis:100%}
+  html body .dwd-panel .dwd-test>.cp-wrap{flex-basis:100%;max-width:none}
+  html body .dwd-panel .dwd-test>.btn{flex:1 1 auto}
+}
+
+/* Beállítások mobilon (2026-12-09): az értesítési táblázat kapcsolói is beférnek (nincs vízszintes görgetés), a Sebesség címe és leírása egymás alatt */
+html body .ntf-tbl{table-layout:fixed;min-width:0!important}
+html body .ntf-tbl td.ntf-l,html body .ntf-tbl td.ntf-l *{white-space:normal!important;overflow-wrap:anywhere}
+@media (max-width:640px){
+  html body .ntf-panel .tbl-wrap{overflow-x:visible!important;margin-left:0!important;margin-right:0!important;width:100%!important}
+  html body .ntf-tbl thead th{width:50px}
+  html body .ntf-tbl th,html body .ntf-tbl td{padding-left:3px;padding-right:3px}
+  html body .ntf-tbl td.ntf-l{padding-left:0;padding-right:8px}
+  html body .perf-panel>summary{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+  html body .perf-panel>summary .hint{margin:0}
+}
