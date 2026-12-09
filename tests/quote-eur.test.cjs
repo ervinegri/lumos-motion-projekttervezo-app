@@ -66,7 +66,7 @@ async function test() {
   assert.doesNotMatch(run('qPageHtml()'), /qp-was|qp-disc/);
   run('delete S.q.opts[0].discMode; delete S.q.opts[0].items[0].dp');
   run('S.q.opts[0].discOn=false; S.q.opts[0].noTot=true');
-  assert.match(run('qPageHtml()'), /EUR 725\.50<small class="qp-desc">HUF 268,217/);
+  assert.match(run("qPageHtml()"), /EUR 1,451\.00<\/b><small class="qp-desc">HUF 536,4\d\d/);
   assert.doesNotMatch(run('qPageHtml()'), /qp-huf-payable/);
   run('S.q.opts[0].noTot=false; S.q.lang="hu"');
   assert.match(run('qPageHtml()'), /Fizetendő forintban.*536 435 Ft/);

@@ -5517,3 +5517,6 @@ html body .dl-qbox-min{padding:6px 12px}html body .dl-qbox-min .dl-qother{margin
 
 /* tétel-leírás: a szöveghez nő (2026-12-09) */
 html body textarea.inp.q-desc{resize:none;overflow:hidden;line-height:1.35;white-space:pre-wrap;display:block;width:100%;font-family:inherit}
+
+/* ajánlat táblázata: oszlopszélesség osztály szerint (egységár nélkül, választható mennyiséggel – 2026-12-09) */
+html body .qp-tbl th.qp-c-no{width:28px}html body .qp-tbl th.qp-c-d{width:auto}html body .qp-tbl th.qp-c-q{width:52px}html body .qp-tbl th.qp-c-u,html body .qp-tbl th.qp-c-n,html body .qp-tbl th.qp-c-b{width:128px}
