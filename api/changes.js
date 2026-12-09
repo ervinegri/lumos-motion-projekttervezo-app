@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b5f9b30c13",
+"at": "2026-12-09T05:36:02Z",
+"msg": "Videóablak: a kapcsoló mellől kikerült a véletlenül látszó kódkomment; a kapcsoló a prioritásgombok méretében"
+},
+{
 "id": "108656834a",
 "at": "2026-12-09T05:34:53Z",
 "msg": "Videóablak: fogaskerék helyett „📦 Ügyfél tárhelyére” kapcsoló a prioritás mellett; telefonon az álló videó 20%-kal nagyobb"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "a993af3f73",
 "at": "2026-12-08T17:26:28Z",
 "msg": "Bérkalkulátor: csúszkák 80–500 e Ft és 20–50 %, asztali gépen is telefonos (számológép) nézet"
-},
-{
-"id": "745e40fc8d",
-"at": "2026-12-08T17:25:20Z",
-"msg": "Árajánlat: a kedvezmény tételenként is megadható (előnézet/PDF 3 nyelven)"
 }
 ];
 const allowed = require('./_auth.js');
