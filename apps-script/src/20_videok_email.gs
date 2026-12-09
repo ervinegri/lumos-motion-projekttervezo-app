@@ -1117,8 +1117,11 @@ function videoSet_(u, a) {
   withLock_(() => {
     const sh = sheetFor_('projects'), row = findRow_(sh, pid); if (!row) throw new Error('A projekt nem található.');
     p = readRow_('projects', sh, row);
-    if (p.status === 'atadva' || p.status === 'lemondva') throw new Error('A projekt már le van zárva.');
-    const vids = parseVideos_(p.videos), v = vids.find(x => x.id === vid); if (!v) throw new Error('A videó nem található.');
+    const vids = parseVideos_(p.videos), v = vids.find(x => x.id === vid);
+    /* a Kész projektben az ügyvezető kiveheti a videót a Jóváhagyva oszlopból (⚙️ – Ervin, 2026-12-09): a projekt ilyenkor újra megnyílik */
+    const reopen = p.status === 'atadva' && u.role === 'admin' && !!v && v.st === 'jovahagyva' && a.st !== undefined && a.st !== 'jovahagyva';
+    if ((p.status === 'atadva' && !reopen) || p.status === 'lemondva') throw new Error('A projekt már le van zárva.');
+    if (!v) throw new Error('A videó nem található.');
     // A fotógaléria a fotók utómunkájához rendelt fotósé, a régebbi videószerkesztő-adatot is felülírja.
     const et = parseEditTasks_(p.editTasks), photoOwner = v.k === 'foto' && isPhotographer && (et[u.crewId] || []).includes('foto_db') ? u.crewId : '';
     if (!mgr && (v.k === 'foto' ? !photoOwner : !isCutter)) throw new Error('FORBIDDEN: A kártyát a kijelölt utómunka-felelős kezelheti.');
@@ -1144,6 +1147,9 @@ function videoSet_(u, a) {
       if (VIDEO_STATES_.indexOf(a.st) < 0) throw new Error('Ismeretlen állapot.');
       if ((v.pq === 'wait' || v.pq === 'sent') && a.st !== v.st && u.id !== 'client' && !QUOTE_SYS_) throw new Error('Ez a fizetős javítás árajánlatra vár – csak az árajánlat elfogadása után indulhat (az ügyvezető jelzi).');   /* 3. körtől: árajánlat nélkül senki nem mozdíthatja */
       if (v.st === 'jovahagyva' && a.st !== 'jovahagyva' && u.role !== 'admin') throw new Error('A jóváhagyott videót csak az ügyvezető veheti vissza.');
+      if (v.st === 'jovahagyva' && a.st !== 'jovahagyva') { v.okAt = ''; v.okBy = '';   /* kivétel a Jóváhagyva oszlopból: a beszélgetésben is látszik */
+        const lbl = { leadva: 'Jóváhagyásra vár', vagas: 'Utómunka alatt', modositas: 'Módosítást kér', ellen: 'Belső ellenőrzés', vagasra: 'Utómunkára vár' }[a.st] || a.st;
+        v.cm = (v.cm || []).concat([{ by: u.name, at: now_(), t: '↩ Kivéve a Jóváhagyva oszlopból → ' + lbl, ts: '' }]).slice(-100); }
       { const PRE = ['vagasra', 'vagas', 'ellen', 'modositas'];   /* az első oszlopok között csak a videóhoz rendelt vágó mozgat; a vezető a belső ellenőrzésből visszaküldheti (javítandó) */
         /* az ügyvezető és a termelési vezető bárki kártyáját mozgathatja az utómunka oszlopai között (Ervin, 2026-12-04) */ }
       if (a.st === 'jovahagyva' && !v.link && !EXT_OK_ && !(a.link && /^https?:\/\/\S+$/i.test(String(a.link).trim()))) throw new Error('Jóváhagyottnak csak linkkel jelölhető a videó.');
@@ -1162,6 +1168,8 @@ function videoSet_(u, a) {
       v.st = a.st; if (a.st === 'leadva') v.at = today_(); if (!v.editor && !mgr && v.k !== 'foto') v.editor = u.crewId; changed += (changed ? ', ' : '') + v.name + ': ' + a.st;
     }
     p.videos = JSON.stringify(vids);
+    if (reopen && p.status === 'atadva') { p.prevStatus = 'atadva'; p.status = 'utomunka'; p.deliveredAt = '';   /* a Kész projekt újra megnyílik (lent: ha minden leadva, Jóváhagyásra vár lesz) */
+      p.stepsDone = String(p.stepsDone || '').split(',').filter(x => x && ['leadva', 'jovahagyas', 'atadva'].indexOf(x) < 0).join(','); changed += (changed ? ', ' : '') + 'a projekt újra megnyílt'; }
     /* a helyszíni munka már lezajlott, és egy tétel már munkában / ellenőrzésen van (pl. a fotós leadta a fotókat): a projekt magától az Utómunka lépésbe kerül (Ervin, 2026-12-04) */
     if ((p.status === 'tervezes' || p.status === 'helyszin') && vids.some(x => ['vagas', 'ellen', 'leadva', 'jovahagyva'].indexOf(x.st) >= 0) && (function () { try { return projFieldOver_(p); } catch (e) { return false; } })()) {
       p.prevStatus = p.status; p.status = 'utomunka'; const sd0 = String(p.stepsDone || '').split(',').filter(String); ['tervezes', 'helyszin'].forEach(x => { if (sd0.indexOf(x) < 0) sd0.push(x); }); p.stepsDone = sd0.join(','); }

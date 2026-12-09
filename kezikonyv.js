@@ -170,6 +170,10 @@ Az ügyvezető mindent lát, amit a termelési vezető, és ezen felül a pénz�
 
 ${KK_ALAP}
 
+## Kivétel a Jóváhagyva oszlopból
+
+A jóváhagyott videókártya ⚙️ gombjával a videót kiveheted a **Jóváhagyva** oszlopból: visszateheted **Jóváhagyásra vár** állapotba (az ügyfél nem kap új levelet), vagy visszaküldheted a vágónak módosításra (amit leírsz, azt e-mailben megkapja). Ha a projekt már Kész volt, újra megnyílik.
+
 ## Értékesítés és Értékesítők
 
 - **Értékesítés:** az összes lehetőség egy táblán, értékesítőnként szűrhetően; az árajánlat ugyanúgy készül, mint az értékesítőknél.
