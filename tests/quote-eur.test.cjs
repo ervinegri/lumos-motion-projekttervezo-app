@@ -41,7 +41,9 @@ async function test() {
   `);
   assert.equal(run('qQuoteTotals(S.q).eurCents'), 145100);
   assert.equal(run('S.q.items[0].price'), '250000');
-  assert.match(run('qPageHtml()'), /EUR 725\.50.*EUR 1,451\.00/);
+  assert.match(run('qPageHtml()'), /EUR 1,451\.00/);
+  assert.doesNotMatch(run('qPageHtml()'), /EUR 725\.50|Unit price|>Qty</);   // devizás: csak a sor összege
+  run('S.q.qtyCol=true');assert.match(run('qPageHtml()'), />Qty<.*<td colspan="2">Total/);run('S.q.qtyCol=false');
   assert.doesNotMatch(run('qPageHtml()'), /class="r qp-br"/);
   assert.match(run('qPageHtml()'), /Amount payable in HUF<\/td><td class="r">HUF 536,435/);
   assert.equal(run('qQuoteTotals(S.q).total'), 536435);
@@ -56,7 +58,7 @@ async function test() {
   // tételenkénti kedvezmény: a tételnél áthúzott eredeti ár, az összesítésben százalék nélküli „Discount” sor
   run('S.q.opts[0].discMode="items"; S.q.opts[0].items[0].dp="10"');
   assert.match(run('qPageHtml()'), /<small class="qp-dtag">Discount −10%<\/small><\/td>.*<small class="qp-was"><s>EUR 1,451\.00<\/s><\/small><b>EUR 1,305\.90<\/b>/);
-  assert.match(run('qPageHtml()'), /<td colspan="3">Discount<\/td><td class="r">−EUR 145\.10/);
+  assert.match(run('qPageHtml()'), /<td colspan="1">Discount<\/td><td class="r">−EUR 145\.10/);
   assert.equal(run('qQuoteTotals(S.q).total'), 482791);
   run('S.q.opts[0].items[0].dp="35"');
   assert.equal(run('qQuoteTotals(S.q).eurCents'), 116080);   // legfeljebb 20%
