@@ -5385,3 +5385,10 @@ html.kb-typing body #saveBar{display:none!important}
   html body .savebar-in .btn{flex:none;white-space:nowrap;padding-left:14px;padding-right:14px}
   html body .savebar-in .kbd{display:none}
 }
+
+/* projekt videotabla-ablaka: a fogaskerek a cim utan, egy sorban, halvanyan (2026-12-09) */
+html body #mform .mhead h3.bl-h3 .bl-name{flex:0 1 auto;min-width:0}
+html body #mform .mhead h3.bl-h3>.bl-gear{flex:none;align-self:center;margin:0 0 0 -2px;padding:3px 4px;font-size:15px;line-height:1;opacity:.55;background:none;border:0;border-radius:6px;cursor:pointer}
+html body #mform .mhead h3.bl-h3>.bl-gear:hover{opacity:1;background:rgba(0,0,0,.05)}
+/* telefonon a kanban tabla az ablak szeleig er (2026-12-09) */
+@media (max-width:760px){html body #mform.bd-lane-m .bd-modal{margin-inline:-22px}html body #mform.bd-lane-m .bd-modal>.bl{padding-inline:6px}}
