@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "4c152c9277",
+"at": "2026-12-09T22:15:37+01:00",
+"msg": "Jelszavas pCloud-fotómegosztás a belső nézetben kézi megosztásnál is (a vezető egyszer megadja, az app ellenőrzi és menti); a tábla ⚙️ menüje átadott projektnél is látszik"
+},
+{
 "id": "738464378c",
 "at": "2026-12-09T22:11:43+01:00",
 "msg": "pCloud: külföldi ügyfélnél a projekt almappáinak neve egy kattintással angolra (sorszám marad, linkek nem változnak)"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "6f12b6c10f",
 "at": "2026-12-09T05:51:04Z",
 "msg": "Videótábla-ablak: a fogaskerék a cím után egy sorban; telefonon a kanban tábla az ablak széléig ér"
-},
-{
-"id": "fdaa8f319f",
-"at": "2026-12-09T05:48:50Z",
-"msg": "Telefonon azonnali tekerés: a videó a háttérben letöltődik, és onnan szól"
 }
 ];
 const allowed = require('./_auth.js');
