@@ -5526,3 +5526,6 @@ html body .q-pdfl.q-noqty .q-row>input[name^=qi_qty],html body .q-pdfl.q-noqty .
 @media (min-width:601px){html body .q-pdfl.q-noqty .q-row{grid-template-columns:26px 2.3fr 0 1.1fr .95fr .95fr 26px;gap:0 8px}html body .q-pdfl.q-noqty.q-netonly .q-row{grid-template-columns:26px 2.3fr 0 1.1fr .95fr 26px}}
 @media (max-width:600px){html body .q-pdfl.q-noqty .q-row{grid-template-columns:20px minmax(0,1fr) 0 minmax(0,1fr) 26px}}
 html body .q-pdfl .q-row textarea.inp.q-desc{min-height:26px;padding-top:2px;padding-bottom:2px}
+
+/* „2-day event” jelzés nagyobban (2026-12-09) */
+html body .qp .qp-ev em.qp-days{font-size:14.5px;padding:6px 11px;margin-top:10px;border-radius:7px}
