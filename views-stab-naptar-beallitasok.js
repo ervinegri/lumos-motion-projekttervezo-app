@@ -488,8 +488,8 @@ function viewSettings(){
       <div class="panel"><h3>👤 Hozzáférések – ki léphet be <span class="aside"><button class="btn primary small" type="button" data-action="new-user">+ Kolléga felvétele</button></span></h3>
         <p class="hint" style="margin:0 0 10px">Csak az itt felvett, aktív e-mail-címekkel lehet belépni (Google-fiókkal). Letiltáskor a kolléga minden eszközön azonnal kilép. Ügyvezető: mindent lát és kezel, a Beállításokat is. Termelési vezető: projekteket, stábot és leltárt szerkeszt, eszközlistát küld. Szakember: csak a saját beosztásait látja (helyszín, időpont, stáb, eszközök), szerkeszteni nem tud.</p>
         ${userTabs}<div class="alist">${users||empty('Nincs felhasználó.')}</div></div>
-      <div class="panel"><h3>🧾 Napló <span class="aside"><button class="btn ghost small" type="button" data-action="reload-log">↻</button></span></h3>
-        ${logFilter}<div class="log-scroll">${log||empty('Még nincs bejegyzés.')}</div></div>
+      <details class="panel fold log-panel"${logOpen()?' open':''}><summary><h3>🧾 Napló</h3></summary>
+        <div class="log-bar">${logFilter}<button class="btn ghost small" type="button" data-action="reload-log" aria-label="Napló frissítése" title="Napló frissítése">↻</button></div><div class="log-scroll">${log||empty('Még nincs bejegyzés.')}</div></details>
     </div>`;
 }
 async function loadSettings(){   // egy kérés; a már betöltött adatot azonnal mutatjuk, a háttérben frissítjük
@@ -546,6 +546,10 @@ function gbpBtn(){if(!gbpCan())return '';if(!S.gbp)gbpLoad(false);const g=S.gbp|
 function gbpPoll(){if(!isAdmin()||S._gbpL||document.visibilityState!=='visible'||(typeof userActive==='function'&&!userActive())||(S._gbpAt&&Date.now()-S._gbpAt<600000))return;S._gbpAt=Date.now();call('gbpList',{}).then(r=>{const was=!!S.gbp;S.gbp=r;if(!was){const ae=document.activeElement;if(!(ae&&ae.matches&&ae.matches('input,textarea,select,[contenteditable]'))&&!$('mform'))render(true);}const b=$('gbp-modal');if(b){b.innerHTML=gbpBody();if(typeof cmbAuto==='function')cmbAuto();}}).catch(()=>{});}
 function gbpRefresh(){const b=$('gbp-modal');if(b){b.innerHTML=gbpBody();if(typeof cmbAuto==='function')cmbAuto();}else if(S.tab==='ugyfelek'&&!$('modalRoot').innerHTML)render(true);}
 
+/* A Napló becsukható (2026-12-09, Ervin): alapból csukva, az állapotot az eszköz megjegyzi */
+const LOG_OPEN_KEY='lpm_log_open';
+function logOpen(){try{return localStorage.getItem(LOG_OPEN_KEY)==='1';}catch(e){return false;}}
+document.addEventListener('toggle',e=>{const d=e.target;if(!d||!d.classList||!d.classList.contains('log-panel'))return;try{localStorage.setItem(LOG_OPEN_KEY,d.open?'1':'0');}catch(_){}},true);
 document.addEventListener('toggle',e=>{const d=e.target;if(!d||!d.classList||!d.classList.contains('perf-panel'))return;S.perfOpen=d.open;if(d.open&&!S.perfSrv&&ACT['perf-load'])ACT['perf-load']();},true);   /* a Sebesség panel megnyitásakor tölti be a háttér mérését */
 
 /* idővonal: a vágási sávon a projekt legsürgősebb, még le nem adott videójának prioritása (1–3) */

@@ -5426,8 +5426,9 @@ html.th2 body .content-col+.content-col,html.th2 body .basics .b-col+.b-col{bord
 html.th2 body .sheet-wrap,html.th2 body .tbl-wrap,html.th2 body .pay-wrap{border:0!important;box-shadow:none!important}
 html.th2 body #view table th,html.th2 body #view table td,html.th2 body #mform table th,html.th2 body #mform table td{border-left:0!important;border-right:0!important}
 html.th2 body #view table td,html.th2 body #mform table td{border-bottom-color:var(--line-soft)!important;border-top-width:1px!important;border-top-color:var(--line)!important}
-html.th2 body #view table tbody tr:nth-child(even):not(.sep-row):not(.pt-month):not(.pt-group):not(.grp):not(.bill-month)>td{background:transparent}
-html.th2 body #view table tbody tr.zb:not(:hover)>td,html.th2 body #view .cl-wrap table tbody tr.cl-row:nth-child(even):not(:hover){background:transparent!important}
+html.th2 body #view table tbody tr:nth-child(even):not(.sep-row):not(.pt-month):not(.pt-group):not(.grp):not(.bill-month)>td{background:var(--surface,#fff)}
+/* a csíkozás helyett a páros sor is a felület színét kapja (nem átlátszó): a ragadós első oszlop alatt így nem látszik át a görgetett tartalom */
+html.th2 body #view table tbody tr.zb:not(:hover)>td,html.th2 body #view .cl-wrap table tbody tr.cl-row:nth-child(even):not(:hover){background:var(--surface,#fff)!important}
 /* fejléc: kis, nagybetűs, szürke címke; a sorok felett marad látható háttérrel (ragadós fejlécnél) */
 html.th2 body #view table thead th,html.th2 body #mform table thead th,html.th2 body .sheet th{background:var(--surface,#fff)!important;color:var(--fg-3)!important;font-size:11px!important;font-weight:650!important;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--line)!important;box-shadow:none!important}
 html.th2 body #view table thead th *,html.th2 body #mform table thead th *{color:inherit}
@@ -5465,3 +5466,10 @@ html body .ntf-tbl td.ntf-l,html body .ntf-tbl td.ntf-l *{white-space:normal!imp
   html body .perf-panel>summary{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
   html body .perf-panel>summary .hint{margin:0}
 }
+
+/* Beállítások (2026-12-09): a Napló becsukható; a kis gombok (.mini, pl. Letiltás / Szerkesztés) keret nélkül, csak kitöltéssel */
+html body .log-panel .log-bar{display:flex;align-items:center;gap:8px;margin:14px 0 4px}
+html body .log-panel .log-bar>.log-tabs{flex:1 1 auto;min-width:0;margin:0}
+html body .log-panel .log-bar>.btn{flex:none}
+html.th2 body .mini,html.th2 body .mini.warn{border-color:transparent}
+@media (max-width:760px){html body #view details.panel.fold.log-panel{margin-left:0!important;margin-right:0!important;border-radius:16px!important}}
