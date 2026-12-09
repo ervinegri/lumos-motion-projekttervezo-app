@@ -218,7 +218,7 @@ document.addEventListener('dragstart',e=>{const t=e.target;if(t&&t.closest&&t.cl
   setInterval(tick,800);document.addEventListener('click',()=>setTimeout(tick,50),true);})();
 /* Szakasz-lakatok (Ervin, 2026-12-04): a szakaszokban nem látszanak; helyettük egy lakat a projekt címe mellett. Kattintásra lista: melyik szakasz zárt / nyitott, onnan oldható fel vagy zárható vissza. */
 (function(){const NM=b=>{const d=b.closest('details');const h=d&&d.querySelector(':scope>summary h3');let t=h?h.cloneNode(true):null;if(t){t.querySelectorAll('.aside,button,.vf-mini').forEach(x=>x.remove());t=t.textContent.replace(/\s+/g,' ').trim();}return t||'Szakasz';};
-  const locks=()=>[...document.querySelectorAll('main .sec-lock')];
+  const locks=()=>[...document.querySelectorAll('.dhead .dtitle h2 .proj-lock')].concat([...document.querySelectorAll('main .sec-lock')]);   /* a lezárt projekt lakatja is ide tartozik – egyetlen lakat (2026-12-09) */
   const sync=()=>{const h=document.querySelector('.dhead .dtitle h2');if(!h)return;const L=locks();let m=h.querySelector('.sec-master');
     if(!L.length){if(m)m.remove();return;}const shut=L.some(b=>!b.classList.contains('open'));
     if(!m){m=document.createElement('button');m.type='button';m.className='lock-badge sec-master';m.dataset.action='sec-master';const pl=h.querySelector('.proj-lock');(pl||h.querySelector('.pname')).after(m);}

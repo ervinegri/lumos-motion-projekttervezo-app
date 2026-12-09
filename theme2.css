@@ -5496,3 +5496,13 @@ html body .bd-card.raw-card.raw-seen{border-left-color:#3f9b63}
 .raw-prev{margin:8px 0 4px;font-size:13px}
 .raw-prev .raw-btn{display:inline-block;background:#f6efe1;border-radius:10px;padding:7px 16px;font-weight:600;color:#1d2a38}
 .raw-prev .raw-pwl{margin-top:8px;color:var(--muted,#6b7785)}
+
+/* Pénzügyek táblái: diszkrét, elegáns rácsvonalak (Ervin, 2026-12-09) */
+html body table.fin-sheet{border-collapse:separate!important;border-spacing:0!important;border:1px solid #e6e9ed!important;border-radius:10px;overflow:hidden}
+html body table.fin-sheet th,html body table.fin-sheet td{border:0!important;border-bottom:1px solid #eef0f3!important;border-right:1px solid #f1f3f5!important}
+html body table.fin-sheet tr>*:last-child{border-right:0!important}
+html body table.fin-sheet tbody tr:last-child>*,html body table.fin-sheet tfoot tr:last-child>*{border-bottom:0!important}
+html body table.fin-sheet thead th{background:#fafbfc!important;border-bottom:1px solid #e6e9ed!important}
+html body table.fin-sheet tfoot td,html body table.fin-sheet tfoot th{border-top:1px solid #e6e9ed!important}
+/* a sárga projekt-lakat nem látszik: a cím melletti egyetlen lakat kezeli a lezárt projekt feloldását is (Ervin, 2026-12-09) */
+html body .dhead .dtitle h2 .proj-lock,html body .ptbar .proj-lock{display:none!important}
