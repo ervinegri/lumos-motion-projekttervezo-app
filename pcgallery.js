@@ -63,6 +63,7 @@
 .pcg-lb-zm button:hover{background:rgba(255,255,255,.18)}
 .pcg-lb-zm span{min-width:46px;text-align:center;font-size:12px;opacity:.9;cursor:pointer}
 @media(max-width:700px){.pcg-lb-zm span{display:none}.pcg-lb-zm button{width:36px;height:36px}}
+.pcg-pw{display:flex;flex-direction:column;align-items:center;gap:10px;padding:28px 16px;text-align:center;font-size:15px}.pcg-pw input{width:min(280px,90%);padding:10px 12px;border:1px solid #cfd6dd;border-radius:10px;font-size:15px}.pcg-pw button{padding:10px 18px;border:0;border-radius:10px;background:#2e7d4f;color:#fff;font-weight:600;font-size:15px;cursor:pointer}.pcg-pw-bad{color:#b3261e;font-weight:600}
 .pcg-lb-fail{font-size:14px;opacity:.8;text-align:center;line-height:1.5;padding:0 20px}
 @media(hover:none){.pcg-t:hover img{transform:none}.pcg-t:hover .pcg-nm{opacity:0}.pcg-t.noimg .pcg-nm{opacity:1}}
 @media(max-width:700px){.pcg-head{flex-wrap:nowrap;margin:0 0 8px}.pcg-head span{display:none}.pcg-head a{white-space:nowrap}}
@@ -73,23 +74,29 @@
   function parse(link){const m=RE.exec(String(link||''));return m?{code:m[2],hosts:m[1]?['eapi','api']:['api','eapi']}:null;}
   function tmo(u){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),10000);return fetch(u,{referrerPolicy:'no-referrer',signal:ac.signal}).finally(()=>clearTimeout(t));}
   /* a megosztás képeinek listája (mappák bejárásával); a hibát érthető mondatként adja vissza */
-  function list(link){const p=parse(link);if(!p)return Promise.resolve(null);if(CACHE[p.code])return CACHE[p.code];
-    return CACHE[p.code]=(async()=>{let why='';const raw=[];for(const h of p.hosts){try{const sj=await (await tmo(`https://${h}.pcloud.com/showpublink?code=${encodeURIComponent(p.code)}`)).json();
+  /* jelszóval védett megosztás (Ervin, 2026-12-09): az ügyfél beírja a jelszót, belső nézetben az app a mentett jelszóval nyitja meg */
+  const pwq=pw=>pw?'&linkpassword='+encodeURIComponent(pw):'';
+  function list(link,pw){const p=parse(link);if(!p)return Promise.resolve(null);const K=p.code+'|'+(pw||'');if(CACHE[K])return CACHE[K];
+    return CACHE[K]=(async()=>{let why='';const raw=[];for(const h of p.hosts){try{const sj=await (await tmo(`https://${h}.pcloud.com/showpublink?code=${encodeURIComponent(p.code)}${pwq(pw)}`)).json();
         if(!sj||sj.result!==0){raw.push(h+': '+(sj?sj.result+' '+(sj.error||''):'üres válasz'));if(sj&&(sj.result===2258||/password/i.test(sj.error||'')))why='pass';else if(sj&&(sj.result===7002||/deleted/i.test(sj.error||''))&&why!=='pass')why='deleted';why=why||(sj&&sj.error)||'';continue;}const m=sj.metadata||{},L=[];
         const isImg=x=>/^image\//.test(x.contenttype||'')||IMG.test(x.name||'');
         if(!m.isfolder){if(isImg(m))L.push({id:m.fileid,name:m.name,folder:'',single:true,w:+m.width||0,h:+m.height||0});}
         else (function w(c,path){(c||[]).slice().sort((a,b)=>(a.isfolder-b.isfolder)||String(a.name).localeCompare(String(b.name),'hu',{numeric:true})).forEach(x=>{if(x.isfolder)w(x.contents,path?path+' / '+x.name:x.name);else if(isImg(x))L.push({id:x.fileid,name:x.name,folder:path,w:+x.width||0,h:+x.height||0});});})(m.contents,'');
-        if(!L.length)return {err:'A megosztásban nem találtunk fotót.'};return {h,code:p.code,items:L,title:m.name||''};}
+        if(!L.length)return {err:'A megosztásban nem találtunk fotót.'};return {h,code:p.code,pw:pw||'',items:L,title:m.name||''};}
       catch(e){why=why||(e&&e.name==='AbortError'?'A pCloud nem válaszolt időben.':'A pCloud most nem érhető el.');}}
-      delete CACHE[p.code];const diag='kód: …'+p.code.slice(-6)+(raw.length?' · '+raw.join(' · '):'');   /* belső nézetben: melyik linket próbáltuk és mit mondott a pCloud (hibakereséshez) */if(why==='pass')return {err:'Ez a pCloud-megosztás jelszóval védett, ezért a fotók itt nem tölthetők be.',deleted:true,diag:diag+' · a pCloudban a megosztás beállításainál kapcsold ki a jelszót'};   /* 2258 (Ervin, 2026-12-09) */if(why==='deleted')return {err:'A pCloud-megosztást a tulajdonosa törölte, ezért a fotók ezen a linken már nem érhetők el.',deleted:true,diag};   /* 7002: biztosan törölték (Ervin, 2026-12-09) */return {err:/traffic|limit/i.test(why)?'A pCloud megosztás forgalmi kerete elfogyott.':/időben|nem érhető el/.test(why)?why:'A galériát nem sikerült betölteni (lehet, hogy a megosztást törölték).',diag};})();}
-  const thumb=(g,it,size,crop)=>`https://${g.h}.pcloud.com/getpubthumb?code=${encodeURIComponent(g.code)}${it.single?'':'&fileid='+encodeURIComponent(it.id)}&size=${size}&crop=${crop?1:0}`;
+      delete CACHE[K];const diag='kód: …'+p.code.slice(-6)+(raw.length?' · '+raw.join(' · '):'');   /* belső nézetben: melyik linket próbáltuk és mit mondott a pCloud (hibakereséshez) */if(why==='pass')return {err:pw?'A jelszó nem megfelelő.':'Ez a pCloud-megosztás jelszóval védett, ezért a fotók itt nem tölthetők be.',pass:true,deleted:true,diag:diag+' · a pCloudban a megosztás beállításainál kapcsold ki a jelszót'};   /* 2258 (Ervin, 2026-12-09) */if(why==='deleted')return {err:'A pCloud-megosztást a tulajdonosa törölte, ezért a fotók ezen a linken már nem érhetők el.',deleted:true,diag};   /* 7002: biztosan törölték (Ervin, 2026-12-09) */return {err:/traffic|limit/i.test(why)?'A pCloud megosztás forgalmi kerete elfogyott.':/időben|nem érhető el/.test(why)?why:'A galériát nem sikerült betölteni (lehet, hogy a megosztást törölték).',diag};})();}
+  const thumb=(g,it,size,crop)=>`https://${g.h}.pcloud.com/getpubthumb?code=${encodeURIComponent(g.code)}${it.single?'':'&fileid='+encodeURIComponent(it.id)}&size=${size}&crop=${crop?1:0}${pwq(g.pw)}`;
   function wmHtml(wm,n){const t=['LUMOS MOTION','JÓVÁHAGYÁSRA – NEM VÉGLEGES'].concat(typeof wm==='string'&&wm?[wm]:[]);return '<div class="pcg-wm" aria-hidden="true">'+Array.from({length:n},(_,k)=>'<span>'+esc(t[k%t.length])+'</span>').join('')+'</div>';}
   const norm=s=>String(s||'').trim().toLowerCase();
 
   function mount(el,link,opts){opts=Object.assign({},opts||{});if(!el||!parse(link))return null;css();opts._el=el;
     const ctl={g:null,open:()=>{},el};el.classList.add('pcg');el.innerHTML='<div class="pcg-load"><span class="pcg-spin"></span>Fotók betöltése…</div>';
     const ext=opts.wm?'':`<a href="${esc(link)}" target="_blank" rel="noopener">Megnyitás a pCloudban ↗</a>`;
-    list(link).then(g=>{if(!el.isConnected)return;
+    list(link,opts.pw).then(async g=>{if(!el.isConnected)return;
+      if(g&&g.pass&&!opts.pw&&opts.pwGet){let pw='';try{pw=await opts.pwGet();}catch(e){}if(pw&&el.isConnected){el._pcg=null;return mount(el,link,Object.assign({},opts,{pw,pwGet:null}));}}   /* belső nézet: a mentett jelszóval */
+      if(g&&g.pass&&(opts.client||opts.wm)){   /* ügyfél: jelszó bekérése */
+        el.innerHTML=`<form class="pcg-pw"><div>🔒 ${opts.en?'These photos are password-protected. Please enter the password you received.':'A fotók jelszóval védettek. Kérjük, írja be a kapott jelszót.'}</div>${opts.pw?`<div class="pcg-pw-bad">${opts.en?'Incorrect password.':'Hibás jelszó.'}</div>`:''}<input type="password" autocomplete="off" placeholder="${opts.en?'Password':'Jelszó'}" required><button type="submit">${opts.en?'Show photos':'Fotók megnyitása'}</button></form>`;
+        const f=el.querySelector('form');f.onsubmit=e=>{e.preventDefault();const v=f.querySelector('input').value.trim();if(v){const c2=mount(el,link,Object.assign({},opts,{pw:v}));if(c2&&opts.onCtl)try{opts.onCtl(c2);}catch(_){}}};setTimeout(()=>{try{f.querySelector('input').focus();}catch(_){}},50);return;}
       if(!g||g.err){el.innerHTML=`<div class="pcg-err">${esc(g&&g.err||'A galériát nem sikerült betölteni.')}${opts.wm&&g&&g.deleted?'<small>Kérjük, jelezze nekünk, és küldünk új linket.</small>':''}${!opts.wm&&g&&g.diag?`<small class="pcg-diag">${esc(g.diag)}</small>`:''}${opts.wm||(g&&g.deleted)?'':`<a href="${esc(link)}" target="_blank" rel="noopener">📷 Fotók megnyitása</a>`}</div>`;if(opts.onFail)try{opts.onFail(g&&g.err,g||{});}catch(e){}return;}
       ctl.g=g;const multi=new Set(g.items.map(x=>x.folder)).size>1,NC=opts.cols||(innerWidth<700?3:4);let h='';
       /* hasábos elrendezés (Ervin, 2026-11-28): 3 oszlop, a képek eredeti arányban; mindig a legrövidebb oszlop kapja a következőt (így az olvasási sorrend is soronként halad) */
@@ -146,7 +153,7 @@
     const zoomAt=(nz,cx,cy,anim)=>{nz=Math.max(1,Math.min(8,nz));const r=lb.getBoundingClientRect(),px=cx-(r.left+r.width/2),py=cy-(r.top+r.height/2);tx=px-(px-tx)*(nz/z);ty=py-(py-ty)*(nz/z);z=nz;apply(anim);};
     const zc=k=>{const r=lb.getBoundingClientRect();zoomAt(z*k,r.left+r.width/2,r.top+r.height/2,true);};
     const orig=()=>{const it=g.items[i],fr=frE();if(opts.wm||!fr||fr._orig||!/\.(jpe?g|png|webp|gif|avif)$/i.test(it.name))return;fr._orig=1;
-      fetch(`https://${g.h}.pcloud.com/getpublinkdownload?code=${encodeURIComponent(g.code)}${it.single?'':'&fileid='+encodeURIComponent(it.id)}&forcedownload=0`,{referrerPolicy:'no-referrer'}).then(r=>r.json()).then(j=>{if(!j||j.result!==0||!j.hosts||!j.hosts.length)return;
+      fetch(`https://${g.h}.pcloud.com/getpublinkdownload?code=${encodeURIComponent(g.code)}${it.single?'':'&fileid='+encodeURIComponent(it.id)}&forcedownload=0${pwq(g.pw)}`,{referrerPolicy:'no-referrer'}).then(r=>r.json()).then(j=>{if(!j||j.result!==0||!j.hosts||!j.hosts.length)return;
         const o=new Image();o.referrerPolicy='no-referrer';o.onload=()=>{if(g.items[i]!==it||!fr.isConnected)return;const im=fr.querySelector('img');if(im)im.src=o.src;};o.src='https://'+j.hosts[0]+j.path;}).catch(()=>{});};
     const top=lb.querySelector('.pcg-lb-top'),zw=document.createElement('div');zw.className='pcg-lb-zm';zw.innerHTML='<button type="button" data-z="-" aria-label="Kicsinyítés">−</button><span></span><button type="button" data-z="+" aria-label="Nagyítás">+</button>';top.insertBefore(zw,top.querySelector('.pcg-lb-note')||top.querySelector('.pcg-lb-x'));const zl=zw.querySelector('span');zl.textContent='100%';
     zw.addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b)return;e.stopPropagation();if(b.dataset.z==='+')zc(1.6);else zc(1/1.6);});
