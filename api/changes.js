@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "59d6ae9d45",
+"at": "2026-12-09T12:08:04Z",
+"msg": "Figyelmeztetések: a belső ellenőrzésre váró videó kártyájának címe maga az értesítés (videó · állapot · vágó), alatta kisebben a projekt"
+},
+{
 "id": "6ff15b4639",
 "at": "2026-12-09T08:03:23Z",
 "msg": "Hozzászólás-értesítés: név, majd rögtön az üzenet (válaszjelölő, megszólítás és teljes videónév nélkül)"
@@ -132,14 +137,9 @@ const ITEMS = [
 "msg": "Bérkalkulátor: magyarázó szöveg kivéve"
 },
 {
-"id": "2f2a4e51d2",
-"at": "2026-12-08T17:57:19Z",
-"msg": "Árajánlat: a kiállító (Lumos / E.V.) a lehetőséghez megmarad és visszatöltődik; Mentés az előnézetben is (a levél szövegével)"
-},
-{
-"id": "95da03fcce",
-"at": "2026-12-08T17:54:44Z",
-"msg": "Bérkalkulátor: alapértelmezett 35%"
+"id": "9a7e87a0d9",
+"at": "2026-12-08T17:57:29Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
