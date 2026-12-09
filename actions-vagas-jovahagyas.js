@@ -747,7 +747,6 @@ function vvRte(ta){if(ta._rte)return ta._rte;const ed=rteAttach(ta,{cls:'vv-rte'
   ta.addEventListener('input',()=>{const v=document.querySelector('.vv-player video');if(v)try{pinsShow(v,v.currentTime);}catch(e){}});
   ed.addEventListener('focus',()=>{if(ta.value.trim()||ta.dataset.reply)return;const vd=document.querySelector('.vv-player video');if(!vd||!vd.isConnected||!vd.readyState||!vidUsed(vd))return;
     vd.pause();ta.value='['+tcFmt(vd.currentTime)+'] ';setTimeout(()=>{ta.setSelectionRange(ta.value.length,ta.value.length);ta.focus();},0);});   /* üres mezőbe kattintva az aktuális időkód már ott van */
-  ed.addEventListener('focus',()=>{if(innerWidth<760)setTimeout(()=>{try{ed.scrollIntoView({block:'center',behavior:'smooth'});}catch(_){}},150);});
   return ed;}
 /* A formázás a szövegdobozban is látszik (Ervin, 2026-11-29): a jelölések (**, _, [u]…) a helyükön maradnak, halványan; a köztük lévő szöveg
    a mögöttes rétegben félkövér / dőlt / aláhúzott / áthúzott / színes. A félkövér árnyékkal készül, a dőlt döntéssel – egyik sem változtatja

@@ -69,10 +69,23 @@ ACT['view-other']=b=>{if(b.dataset.r==='sales')viewAsSalesModal();else viewAsCre
   const fit=()=>{q=false;const ws=v.querySelectorAll('.pay-wrap');ws.forEach(w=>{if(!mq.matches){w.style.removeProperty('max-height');w.style.removeProperty('height');w.classList.remove('vfit');return;}
     const top=w.getBoundingClientRect().top+scrollY,vh=(window.visualViewport&&visualViewport.height)||innerHeight;const h=Math.max(220,Math.round(vh-top-6));w.style.setProperty('max-height',h+'px','important');w.style.removeProperty('height');w.classList.remove('vfit');});};
   const sch=()=>{if(!q){q=true;requestAnimationFrame(fit);}};new MutationObserver(sch).observe(v,{childList:true,subtree:true});const later=()=>{[60,250,600,1200].forEach(t=>setTimeout(fit,t));};addEventListener('resize',later);addEventListener('orientationchange',later);if(window.visualViewport)visualViewport.addEventListener('resize',later);mq.addEventListener&&mq.addEventListener('change',later);matchMedia('(orientation:portrait)').addEventListener&&matchMedia('(orientation:portrait)').addEventListener('change',later);setTimeout(fit,500);})();
-/* telefon: a véleménymezőre koppintva a mező a billentyűzet fölé gördül */
-(()=>{if(!window.matchMedia||!matchMedia('(pointer:coarse)').matches)return;
-  document.addEventListener('focusin',e=>{const t=e.target;if(!t||t.id!=='m-vvCm')return;const go=()=>{try{t.scrollIntoView({block:'center',behavior:'smooth'});}catch(_){t.scrollIntoView();}};setTimeout(go,120);setTimeout(go,450);});
-  if(window.visualViewport)visualViewport.addEventListener('resize',()=>{const a=document.activeElement;if(a&&a.id==='m-vvCm')setTimeout(()=>a.scrollIntoView({block:'center'}),50);});})();
+/* telefon: a szövegmezőbe koppintva a mező – gépelés közben pedig a kurzor sora – mindig a billentyűzet fölött, a látható részben van
+   (Ervin, 2026-12-09). iPhone-on a billentyűzet nem kicsinyíti az oldalt, csak a látható részt (visualViewport): ehhez mérünk, és a mezőt
+   tartalmazó görgethető keretet gördítjük. Minden szövegmezőre érvényes (sima mező, szövegdoboz, formázott szerkesztő). */
+(()=>{if(!window.matchMedia||!matchMedia('(pointer:coarse)').matches)return;const vv=window.visualViewport,NOKB=/^(checkbox|radio|file|range|color|button|submit|reset|image|hidden|date|time|datetime-local|month|week)$/,MG=14;
+  const edit=a=>!!(a&&!a.readOnly&&!a.disabled&&(a.isContentEditable||a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&!NOKB.test(a.type||''))));
+  const scroller=el=>{for(let n=el.parentElement;n&&n!==document.body&&n!==document.documentElement;n=n.parentElement){const st=getComputedStyle(n);if(/(auto|scroll)/.test(st.overflowY)&&n.scrollHeight>n.clientHeight+1)return n;}return null;};
+  const caret=a=>{if(!a.isContentEditable)return null;const g=getSelection();if(!g.rangeCount||!g.focusNode||!a.contains(g.focusNode)||g.focusNode===a)return null;
+    const r=g.getRangeAt(0).cloneRange();r.collapse(false);let rc=r.getClientRects()[0];if(!rc||!rc.height){const n=g.focusNode.nodeType===1?g.focusNode:g.focusNode.parentElement;rc=n&&n!==a&&n.getBoundingClientRect();}return rc&&rc.height&&rc.height<200?rc:null;};
+  const ensure=()=>{const a=document.activeElement;if(!edit(a)||!a.isConnected)return;const top=vv?vv.offsetTop:0,h=vv?vv.height:innerHeight,bot=top+h,er=a.getBoundingClientRect();if(!er.height)return;
+    const cr=caret(a),lt=cr?cr.top:er.top,lb=cr?cr.bottom:er.top+Math.min(er.height,h-2*MG);
+    let d=0;if(lb>bot-MG)d=lb-(bot-MG);if(lt-d<top+MG)d=lt-(top+MG);if(Math.abs(d)<2)return;
+    for(let sc=scroller(a);sc&&Math.abs(d)>=2;sc=scroller(sc)){const b4=sc.scrollTop;sc.scrollTop=b4+d;d-=sc.scrollTop-b4;}   /* ha a belső keret már a végén van, a külsőt gördítjük tovább */if(Math.abs(d)>=2&&!a.closest('#modalRoot'))try{scrollBy(0,d);}catch(_){}};
+  let q=0;const soon=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;ensure();});};
+  document.addEventListener('focusin',e=>{if(!edit(e.target))return;[60,320,650,1000].forEach(t=>setTimeout(ensure,t));});   /* a billentyűzet beúszása kb. 300–600 ms */
+  document.addEventListener('input',e=>{if(edit(e.target))soon();},true);
+  document.addEventListener('selectionchange',()=>{const a=document.activeElement;if(a&&a.isContentEditable)soon();});
+  if(vv)vv.addEventListener('resize',()=>{setTimeout(ensure,60);setTimeout(ensure,300);});})();
 
 /* idővonal: a forgatási nap sávjában lévő projektnév a mellette lévő vágási sáv végéig érhet */
 (()=>{const v=document.getElementById('view');if(!v||!window.MutationObserver)return;let q=false;

@@ -331,8 +331,8 @@ function txtOwnBtn(t){const f=t.closest('#mform');for(let c=t.parentElement,i=0;
    nem a képernyő tetejétől indult, hanem feljebb csúszott, és alatta kilátszott az oldal – az ablakot mindig a látható területhez igazítjuk */
 (function(){const vv=window.visualViewport;if(!vv||!(window.matchMedia&&matchMedia('(pointer:coarse)').matches))return;
   const pin=()=>{const m=document.querySelector('#modalRoot>.modal');if(!m)return;const off=Math.round(vv.offsetTop);
-    if(off>0){m.style.top=off+'px';m.style.bottom='auto';m.style.height=Math.round(vv.height)+'px';}else{m.style.top='';m.style.bottom='';m.style.height='';}};
-  vv.addEventListener('resize',pin);vv.addEventListener('scroll',pin);
+    if(off>0||vv.height<innerHeight-100){m.style.top=off+'px';m.style.bottom='auto';m.style.height=Math.round(vv.height)+'px';}else{m.style.top='';m.style.bottom='';m.style.height='';}};
+  vv.addEventListener('resize',pin);vv.addEventListener('scroll',pin);   /* nyitott billentyűzetnél (iPhone) az ablak a látható részre szűkül, így a görgetés a billentyűzet fölött marad */
   const mr=document.getElementById('modalRoot');if(mr&&window.MutationObserver)new MutationObserver(()=>{pin();requestAnimationFrame(pin);setTimeout(pin,300);}).observe(mr,{childList:true});})();
 /* Beillesztés szövegdobozba: Wordből / Google Docsból / levélből másolt szövegnél a felsorolás (•, 1.), a bekezdések és az üres sorok megmaradnak (a szövegdoboz csak sima szöveget tud). */
 function htmlPasteText(h){try{const d=new DOMParser().parseFromString(h,'text/html');const B=/^(P|DIV|H[1-6]|LI|TR|BLOCKQUOTE|PRE|UL|OL|TABLE|SECTION|ARTICLE|HEADER|FOOTER)$/;let out='';const nl=()=>{if(out&&!out.endsWith('\n'))out+='\n';};
