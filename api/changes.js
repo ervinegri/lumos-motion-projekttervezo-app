@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "470347b1c0",
+"at": "2026-12-09T20:06:32Z",
+"msg": "Fotógaléria: belső nézetben a pCloud válasza és a link vége látszik a hibánál; fotókártyán „A fotók linkje” felirat"
+},
+{
 "id": "875a3263c5",
 "at": "2026-12-09T20:05:59Z",
 "msg": "Vissza a vágóhoz ablak: egyetlen szerkesztő, rövidebb szöveg"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "b5f9b30c13",
 "at": "2026-12-09T05:36:02Z",
 "msg": "Videóablak: a kapcsoló mellől kikerült a véletlenül látszó kódkomment; a kapcsoló a prioritásgombok méretében"
-},
-{
-"id": "108656834a",
-"at": "2026-12-09T05:34:53Z",
-"msg": "Videóablak: fogaskerék helyett „📦 Ügyfél tárhelyére” kapcsoló a prioritás mellett; telefonon az álló videó 20%-kal nagyobb"
 }
 ];
 const allowed = require('./_auth.js');
