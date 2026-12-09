@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "8895013820",
+"at": "2026-12-09T05:34:09Z",
+"msg": "Videóablak: érintésre csak akkor kerül be időkód, ha a lejátszót már használták"
+},
+{
 "id": "790e0c359e",
 "at": "2026-12-09T05:31:47Z",
 "msg": "Mobilon gépelés közben eltűnik az ablak alsó gombsora; ügyféllevél tárgya: „Javítás elkészült”"
@@ -135,16 +140,6 @@ const ITEMS = [
 "id": "b9cd3a94b3",
 "at": "2026-12-08T17:23:28Z",
 "msg": "Bérkalkulátor: a fix 30/35/40%-os sorok helyett csak a csúszkás százalék"
-},
-{
-"id": "d7baf6e0f6",
-"at": "2026-12-08T17:22:16Z",
-"msg": "Bérkalkulátor: a csúszka 10 000 Ft-os lépésekkel"
-},
-{
-"id": "f146e23c02",
-"at": "2026-12-08T17:21:13Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
