@@ -5474,3 +5474,17 @@ html body .log-panel .log-bar>.log-tabs{flex:1 1 auto;min-width:0;margin:0}
 html body .log-panel .log-bar>.btn{flex:none}
 html.th2 body .mini,html.th2 body .mini.warn{border-color:transparent}
 @media (max-width:760px){html body #view details.panel.fold.log-panel{margin-left:0!important;margin-right:0!important;border-radius:16px!important}}
+
+/* Lépéskártyák (2026-12-09, Ervin): vékonyabbak; a „Rendben” helyett csak ✅, a „Videók” / „Fotók” helyett csak ▶️ / 📷 (a felirat a súgóban) */
+html body .stage .stage-site.stage-play{background:var(--accent-soft,#e8eef3)!important;color:inherit;border:0!important;cursor:pointer;font-size:15px!important;line-height:1!important;padding:4px 8px!important;border-radius:8px!important;margin:0!important}
+html body .stage .t-row .stage-site.ok,html body .stage .t-row .stage-site.bad{background:none;padding:0 2px;font-size:14px}
+@media (max-width:760px){
+  html body .stages .stage{padding:6px 9px!important;gap:0!important;border-radius:10px!important;min-height:0!important}
+  html body .stages .stage .n{font-size:9.5px;letter-spacing:.06em}
+  html body .stages .stage .t{font-size:13px;line-height:1.2}
+  html body .stages .stage{position:relative}
+  html body .stages .stage .t{hyphens:manual;-webkit-hyphens:manual}
+  html body .stages .stage .t-row .stage-site{position:absolute;right:6px;top:4px;max-width:none!important;overflow:visible!important}
+  html body .stages .stage.ticked .t-row .stage-site{top:auto;bottom:5px;right:6px}
+  html body .stages .stage .t-row .stage-site.stage-play{font-size:12px!important;padding:2px 6px!important}
+}
