@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "8e017da9ae",
+"at": "2026-12-09T23:12:06Z",
+"msg": "Mentési ütközés (CONFLICT_DB): soronkénti egyesítés – más sort érintő párhuzamos mentés nem buktatja el a sajátot; betöltéskori karbantartó írás nem ad hibát; valódi ütközésnél az app magától frissít"
+},
+{
 "id": "534e95f35f",
 "at": "2026-12-09T23:39:02+01:00",
 "msg": "Ajánlat-PDF: szép fájlnév letöltéskor (Quotation_Vienna_Forum_2027_Lumos_Motion.pdf), külön Letöltés gomb az előnézetben"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "b281a8b9ad",
 "at": "2026-12-09T18:19:32Z",
 "msg": "Fotógaléria: törölt pCloud-megosztás pontos jelzése + új link beillesztése; linkből nyitott videó/fotó ablakban „Vissza a projekttervezőbe” gomb"
-},
-{
-"id": "3ecb06155b",
-"at": "2026-12-09T18:15:35Z",
-"msg": "Jóváhagyott videó kivétele a Jóváhagyva oszlopból (⚙️ menü a kártyán)"
 }
 ];
 const allowed = require('./_auth.js');
