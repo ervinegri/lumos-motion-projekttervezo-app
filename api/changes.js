@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "790e0c359e",
+"at": "2026-12-09T05:31:47Z",
+"msg": "Mobilon gépelés közben eltűnik az ablak alsó gombsora; ügyféllevél tárgya: „Javítás elkészült”"
+},
+{
 "id": "e72bc2bb48",
 "at": "2026-12-09T05:28:08Z",
 "msg": "Ügyfél-döntés értesítés: a cím elején a videó neve, az állapot és az ügyfél (pl. „Interjú ✓ Jóváhagyva · Andi”), alatta a projekt"
@@ -137,14 +142,9 @@ const ITEMS = [
 "msg": "Bérkalkulátor: a csúszka 10 000 Ft-os lépésekkel"
 },
 {
-"id": "e7eb5be1d0",
-"at": "2026-12-08T17:21:03Z",
-"msg": "Bérkalkulátor: csúszka a projekt összegéhez és a saját százalékhoz"
-},
-{
-"id": "58e1ac8680",
-"at": "2026-12-08T17:20:48Z",
-"msg": "Árajánlat: magyar ügyfélnél rejtett nyelv- és devizaválasztó (magyar, forint); „Más nyelv / deviza” linkkel előhozható"
+"id": "f146e23c02",
+"at": "2026-12-08T17:21:13Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
