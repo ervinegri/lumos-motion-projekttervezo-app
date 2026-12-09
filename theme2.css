@@ -5375,3 +5375,13 @@ html body #mform.m-video .vv-tcw.vv-tcw-cm+.vv-att{display:flex!important;flex-d
 html body #mform.m-video .vv-tcw.vv-tcw-cm .vv-att-btn{align-self:auto}
 @media (max-width:600px){html body #mform.m-video .vv-tcw.vv-tcw-cm{flex-wrap:wrap!important;max-width:100%}}
 @media (max-width:440px){html body #mform.m-video .vv-tcw.vv-tcw-cm .vv-lg{display:none}}
+html.kb-typing body #saveBar{display:none!important}
+.savebar-in .sb-short{display:none}
+/* Mobilon a Mentés-sáv egy sorban: rövid felirat (levágva), mellette Elvetés és Mentés; a ⌘S jelzés elmarad */
+@media (max-width:700px),(hover:none) and (pointer:coarse) and (max-width:1024px){
+  html body .savebar-in{flex-wrap:nowrap;gap:8px}
+  html body .savebar-in p{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+  html body .savebar-in .sb-long{display:none}html body .savebar-in .sb-short{display:inline}
+  html body .savebar-in .btn{flex:none;white-space:nowrap;padding-left:14px;padding-right:14px}
+  html body .savebar-in .kbd{display:none}
+}

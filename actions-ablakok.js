@@ -372,7 +372,7 @@ function coPick(btn){const c=(S._coL||[])[Number(btn.dataset.i)];if(!c)return;co
 document.addEventListener('load',e=>{const f=e.target;if(!f||f.tagName!=='IFRAME'||!f.closest||!f.closest('#modalRoot'))return;let d;try{d=f.contentDocument;}catch(_){return;}if(!d||d._cmdEnter)return;d._cmdEnter=1;
   d.addEventListener('keydown',ev=>{if(ev.key!=='Enter'||!(ev.metaKey||ev.ctrlKey)||ev.isComposing)return;ev.preventDefault();const fm=f.closest('form')||$('mform'),b=fm&&fm.querySelector('.mfoot button[type=submit]');if(b&&!b.disabled){try{f.blur();}catch(_){}if(fm.requestSubmit)fm.requestSubmit(b);else b.click();}});},true);
 
-/* Mobilon gépelés közben (billentyűzet nyitva) az ablak ragadós alsó gombsora eltűnik, hogy ne takarja a szöveget; a mezőből kilépve
+/* Mobilon gépelés közben (billentyűzet nyitva) az ablak ragadós alsó gombsora és a projekt Mentés-sávja eltűnik, hogy ne takarja a szöveget; a mezőből kilépve
    (vagy ha a billentyűzetet a mező elhagyása nélkül csukják be) visszajön. Az iframe-es levélszerkesztőkre (contenteditable) is vonatkozik. (Ervin, 2026-12-09) */
 (function(){
   const mq=window.matchMedia&&window.matchMedia('(hover:none) and (pointer:coarse)'),vv=window.visualViewport,NOKB=/^(checkbox|radio|file|range|color|button|submit|reset|image|hidden|date|time|datetime-local|month|week)$/;
@@ -381,7 +381,7 @@ document.addEventListener('load',e=>{const f=e.target;if(!f||f.tagName!=='IFRAME
     if(el.tagName==='IFRAME'){try{const d=el.contentDocument;return d?edEl(d.activeElement,depth+1):null;}catch(_){return null;}}
     if(el.readOnly||el.disabled)return null;
     if(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&!NOKB.test(el.type||''))||el.isContentEditable)return el;return null;}
-  function typing(){const a=document.activeElement;if(!a||!edEl(a,0))return false;if(a.closest&&a.closest('.mfoot'))return false;return !!(a.closest&&a.closest('#modalRoot'));}
+  function typing(){const a=document.activeElement;if(!a||!edEl(a,0))return false;return !(a.closest&&a.closest('.mfoot,#saveBar'));}   /* az ablakok gombsora és a projekt Mentés-sávja is */
   function upd(){const on=!!(mq&&mq.matches)&&typing();let hide=on;
     if(on&&vv){if(vv.height<base-120)small=true;if(small)hide=vv.height<base-120;}   /* a billentyűzet már megjelent: annak csukása is visszahozza a gombokat */
     if(!on&&vv){small=false;base=vv.height;}
