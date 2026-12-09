@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "6f12b6c10f",
+"at": "2026-12-09T05:51:04Z",
+"msg": "Videótábla-ablak: a fogaskerék a cím után egy sorban; telefonon a kanban tábla az ablak széléig ér"
+},
+{
 "id": "fdaa8f319f",
 "at": "2026-12-09T05:48:50Z",
 "msg": "Telefonon azonnali tekerés: a videó a háttérben letöltődik, és onnan szól"
@@ -135,16 +140,6 @@ const ITEMS = [
 "id": "d39000e86a",
 "at": "2026-12-08T17:41:22Z",
 "msg": "Árajánlat: Egri Ervin E.V. kiállító csak az ügyvezetőnek (felület + háttér-ellenőrzés)"
-},
-{
-"id": "b9741f7901",
-"at": "2026-12-08T17:39:49Z",
-"msg": "Árajánlat: kiállító választható – Egri Ervin E.V. alanyi adómentesen, ÁFA nélkül (előnézet, PDF, 3 nyelv, mentés, kedvezmény)"
-},
-{
-"id": "287782d4ce",
-"at": "2026-12-08T17:36:50Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
