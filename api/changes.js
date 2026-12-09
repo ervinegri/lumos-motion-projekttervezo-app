@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "75d1dd3fa4",
+"at": "2026-12-09T23:25:22+01:00",
+"msg": "Ajánlat: nincs egységár-oszlop; a mennyiség oszlop minden ajánlatnál választható; oszlopszélességek osztály szerint (nincs egymásra csúszás)"
+},
+{
 "id": "0f6bc5543d",
 "at": "2026-12-09T23:23:48+01:00",
 "msg": "Ajánlat: a tétel-leírás a szöveghez nő (200 karakter); mentett ajánlat nem tűnhet el – a lehetőség ablaka és az Árajánlat készítése mindig rákérdez a mentettre"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Lehúzással frissítés a táblázatokon is (pl. Fizetések) – csak egyértelműen függőleges húzásra"
 },
 {
-"id": "0adc16f8e6",
-"at": "2026-12-09T06:34:40Z",
-"msg": "Napló becsukható, kis gombok keret nélkül; táblázat nem látszik át; videótábla: egy fogaskerék; Fizetések: csak a nap"
-},
-{
-"id": "d7199157f7",
-"at": "2026-12-09T06:20:39Z",
+"id": "7dcbfe4464",
+"at": "2026-12-09T06:34:52Z",
 "msg": "Változásnapló frissítése"
 }
 ];
