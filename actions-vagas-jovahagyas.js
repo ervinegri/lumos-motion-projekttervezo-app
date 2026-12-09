@@ -1399,7 +1399,7 @@ ACT['vv-orph-add']=()=>{const bx=document.querySelector('.vv-cm');if(!bx)return;
 ACT['vid-prio']=async(b,e)=>{if(e){e.stopPropagation();e.preventDefault();}const pid=b.dataset.pid,vid=b.dataset.vid,p=projById(pid),v=p&&(p.videos||[]).find(x=>x.id===vid);if(!v)return;if(v.st==='jovahagyva'||p.status==='atadva')return;   /* lezárt (jóváhagyott / átadott) munkánál nincs prioritás */
   const cur=[1,2,3].includes(+v.pr)?+v.pr:0,nx=b.dataset.set?(+b.dataset.set===cur?0:+b.dataset.set):(cur>=3?0:cur+1),old=v.pr;v.pr=nx;
   [S.draft,S.draftBase].forEach(d=>{if(d&&d.id===pid){const w=(d.videos||[]).find(x=>x.id===vid);if(w)w.pr=nx;}});
-  document.querySelectorAll(`.vv-prio [data-vid="${vid}"]`).forEach(x=>x.classList.toggle('on',+x.dataset.set===nx));try{bdRefresh();}catch(_){}
+  document.querySelectorAll(`.vv-prio [data-vid="${vid}"]`).forEach(x=>x.classList.toggle('on',+x.dataset.set===nx));try{b.blur&&b.blur();}catch(_){}try{bdRefresh();}catch(_){}
   try{const r=await call('videoSet',{projectId:pid,id:vid,pr:nx});const pr2=r&&r.project;if(pr2){const i=S.projects.findIndex(x=>x.id===pid);if(i>=0)S.projects[i]=normProj(pr2);[S.draft,S.draftBase].forEach(d=>{if(d&&d.id===pid)['videos','updatedAt','updatedBy'].forEach(f=>{d[f]=pr2[f];});});}
     toast(nx?nx+'. prioritás':'Prioritás törölve');try{bdRefresh();}catch(_){}}catch(err){v.pr=old;try{bdRefresh();}catch(_){}handleErr(err);}};
 

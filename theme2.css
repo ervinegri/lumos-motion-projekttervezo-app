@@ -3973,7 +3973,7 @@ html body .vv-cm>.vv-fmt{order:89;margin:10px 0 6px}html body .vv-cm>.vv-fmt+.vv
 button.bd-pr{cursor:pointer}.bd-pr.pr-1{background:#e5484d}.bd-pr.pr-2{background:#f59e0b}.bd-pr.pr-3{background:#64748b}
 .bd-pr.pr-0{background:transparent;color:#9aa4b2;border:1px dashed #c3cad4;opacity:0;transition:opacity .15s}.bd-card:hover .bd-pr.pr-0,.bd-pr.pr-0:focus-visible{opacity:1}
 @media (hover:none){.bd-pr.pr-0{opacity:.7}}
-.vv-prio{display:inline-flex;gap:3px;margin-left:10px;vertical-align:2px}.vv-prio .bd-pr{opacity:.35;margin:0;height:22px;min-width:26px;font-size:12px}.vv-prio .bd-pr.on,.vv-prio .bd-pr:hover{opacity:1}
+.vv-prio{display:inline-flex;gap:3px;margin-left:10px;vertical-align:2px}.vv-prio .bd-pr{opacity:.35;margin:0;height:22px;min-width:26px;font-size:12px}.vv-prio .bd-pr.on{opacity:1}
 html body .bd-pr,html body button.bd-pr{min-width:22px!important;height:18px!important;padding:0 5px!important;border-radius:6px!important;font:800 11px/1 inherit!important;color:#fff!important;border:0!important;box-shadow:none!important}
 html body .bd-pr.pr-1{background:#e5484d!important}html body .bd-pr.pr-2{background:#f59e0b!important}html body .bd-pr.pr-3{background:#64748b!important}
 html body .bd-pr.pr-0{background:transparent!important;color:#9aa4b2!important;border:1px dashed #c3cad4!important;opacity:0}html body .bd-card:hover .bd-pr.pr-0{opacity:1}
@@ -5392,3 +5392,6 @@ html body #mform .mhead h3.bl-h3>.bl-gear{flex:none;align-self:center;margin:0 0
 html body #mform .mhead h3.bl-h3>.bl-gear:hover{opacity:1;background:rgba(0,0,0,.05)}
 /* telefonon a kanban tabla az ablak szeleig er (2026-12-09) */
 @media (max-width:760px){html body #mform.bd-lane-m .bd-modal{margin-inline:-22px}html body #mform.bd-lane-m .bd-modal>.bl{padding-inline:6px}}
+
+/* prioritas: telefonon a koppintas utan beragadt :hover ne tartsa bekapcsolva a gombot (2026-12-09) */
+@media (hover:hover){html body .vv-prio .bd-pr:hover{opacity:1}}
