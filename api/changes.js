@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "534e95f35f",
+"at": "2026-12-09T23:39:02+01:00",
+"msg": "Ajánlat-PDF: szép fájlnév letöltéskor (Quotation_Vienna_Forum_2027_Lumos_Motion.pdf), külön Letöltés gomb az előnézetben"
+},
+{
 "id": "3159866512",
 "at": "2026-12-09T23:38:14+01:00",
 "msg": "Ajánlat-PDF élesebb: 3,5× felbontás (~330 dpi) a 2× helyett"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "3ecb06155b",
 "at": "2026-12-09T18:15:35Z",
 "msg": "Jóváhagyott videó kivétele a Jóváhagyva oszlopból (⚙️ menü a kártyán)"
-},
-{
-"id": "e7428179ec",
-"at": "2026-12-09T13:02:19Z",
-"msg": "Lépéskártyák vékonyabbak; Rendben / Elakadás helyett ikon, Videók / Fotók helyett ▶️ / 📷 (felirat a súgóban)"
 }
 ];
 const allowed = require('./_auth.js');
