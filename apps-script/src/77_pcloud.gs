@@ -513,3 +513,27 @@ function pcloudProjTrFolders_(u, a) { return pcPerfRun_('trfold', () => {
   if (n) try { logEvent_(u, 'pCloud', p.name, n + ' mappa angolra átnevezve: ' + done.join('; ').slice(0, 900)); } catch (e) { }
   return { renamed: n, list: done };
 }); }
+
+/* ===== Jelszavas pCloud-megosztás a belső nézetben (Ervin, 2026-12-09: „most sem látom”) =====
+   A projekt saját megosztásának jelszavát az app tudja; egy kézzel készített (más) megosztásét a vezető egyszer megadja, az app a pCloudnál ellenőrzi
+   és a megosztás kódjához menti – onnantól a projekt vezetői és vágója is látják a fotókat. A jelszót a felület nem mutatja, csak a galéria használja. */
+function pcCodeOf_(link) { const m = /[?&#]code=([A-Za-z0-9]+)/.exec(String(link || '')); return m ? m[1] : ''; }
+function pcLinkPwAuth_(u, a) { const pid = str_(a && a.projectId, 64), p = readAll_('projects').find(x => x.id === pid); if (!p) throw new Error('A projekt nem található.');
+  const code = pcCodeOf_(a && a.link); if (!code) throw new Error('Ez nem pCloud-megosztási link.');
+  const mgr = u && (u.role === 'admin' || u.role === 'editor');
+  if (!mgr && !(u && u.crewId && readAll_('crewAssign').some(r => r.projectId === pid && r.crewId === u.crewId))) throw new Error('FORBIDDEN: Ehhez a projekthez nincs hozzáférésed.');
+  const own = parseVideos_(p.videos).some(v => pcCodeOf_(v.link) === code) || ((pcLinkGet_(pid) || {}).code === code);
+  if (!own) throw new Error('FORBIDDEN: Ez a megosztás nem ehhez a projekthez tartozik.');
+  return { p: p, pid: pid, code: code, mgr: mgr }; }
+function pcLinkPw_(u, a) { const c = pcLinkPwAuth_(u, a), cur = pcLinkGet_(c.pid);
+  if (cur && cur.code === c.code && cur.pw) return { pw: cur.pw };
+  return { pw: PropertiesService.getScriptProperties().getProperty('pcpw:' + c.code) || '', canSet: !!c.mgr }; }
+function pcLinkPwSet_(u, a) { pcLinkMgr_(u); const c = pcLinkPwAuth_(u, a), pw = String(a && a.pw || '');
+  if (!pw) throw new Error('Add meg a jelszót.'); if (pw.length > 200) throw new Error('A jelszó legfeljebb 200 karakter lehet.');
+  let ok = false, why = '';
+  ['eapi', 'api'].some(h => { try { const r = JSON.parse(UrlFetchApp.fetch('https://' + h + '.pcloud.com/showpublink?code=' + encodeURIComponent(c.code) + '&linkpassword=' + encodeURIComponent(pw), { muteHttpExceptions: true }).getContentText() || '{}');
+    if (r.result === 0) { ok = true; return true; } if (r.result !== 7001) why = r.error || ('hiba ' + r.result); } catch (e) { why = String(e); } return false; });
+  if (!ok) throw new Error(why ? 'A pCloud nem fogadta el a jelszót: ' + why : 'A megosztás nem található.');
+  PropertiesService.getScriptProperties().setProperty('pcpw:' + c.code, pw);
+  try { logEvent_(u, 'pCloud', c.p.name, 'megosztás jelszava elmentve (belső nézethez)'); } catch (e) { }
+  return { pw: pw }; }
