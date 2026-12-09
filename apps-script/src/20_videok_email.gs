@@ -739,6 +739,10 @@ function clientInfoRun_(t, seen, vid) { { const o0 = clientTokenRead_(t); if (o0
  *  Kulcs nélkül / hibánál az eredeti nevek jönnek vissza (az oldal magyar mappacímmel működik tovább). */
 function clientTrFolders_(t, names) {
   const o = clientTokenRead_(t), p = ciProjects_().find(x => x.id === o.p); if (!p || !clientEn_(p)) return {};
+  return trFolderNames_(names);
+}
+/** magyar mappanevek angolul (OpenAI, gyorsítótárazva) – a jóváhagyó oldal és a pCloud-átnevezés közös fordítója */
+function trFolderNames_(names) {
   const L = (Array.isArray(names) ? names : []).map(x => String(x || '').replace(/\s+/g, ' ').trim().slice(0, 140)).filter(Boolean).slice(0, 80);
   const P = PropertiesService.getScriptProperties(), all = P.getProperties();
   const key = n => 'TRF_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, n, Utilities.Charset.UTF_8)).slice(0, 22);   // egy név = egy tulajdonság (a 9 KB-os értékhatár miatt)

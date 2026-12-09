@@ -495,3 +495,21 @@ function pcloudProjCollect0_(u, a) {
   if (copied) try { logEvent_(u, 'pCloud', p.name, copied + ' videó áthelyezve a projekt mappájába (kiküldés előtt)'); } catch (e) { }
   return { copied: copied, missing: missing };
 }
+
+/* ===== A projekt pCloud-mappájában az almappák angolra fordítása (Ervin, 2026-12-09) =====
+   A „N_Név” előtagot megtartja (sorrend), csak a nevet fordítja; a videók mappáit (short_video_1…) és a már angol neveket nem bántja. A linkek nem változnak. */
+function pcloudProjTrFolders_(u, a) { return pcPerfRun_('trfold', () => {
+  pcLinkMgr_(u); const pid = str_(a && a.projectId, 64), p = readAll_('projects').find(x => x.id === pid); if (!p) throw new Error('A projekt nem található.');
+  if (!pcTok_()) throw new Error('A pCloud nincs összekötve.');
+  const vids = parseVideos_(p.videos).map(v => pcVidSlug_(v.name)).concat(parseVideos_(p.videos).map(v => pcSlug_(v.name)));
+  const walk = (fid, depth, out) => { (pcApi_('listfolder', { folderid: fid, nofiles: 1 }).metadata.contents || []).filter(c => c.isfolder).forEach(c => { if (vids.indexOf(String(c.name)) >= 0) return; out.push(c); if (depth < 2) walk(Number(c.folderid), depth + 1, out); }); return out; };
+  const F = walk(pcFolder_(pcProjDir_(p)), 0, []);
+  const split = n => { const m = /^(\d{1,3}[_\s.-]+)(.+)$/.exec(String(n)); return m ? [m[1], m[2].replace(/_/g, ' ')] : ['', String(n).replace(/_/g, ' ')]; };
+  const names = F.map(c => split(c.name)[1]).filter(n => /[áéíóöőúüű]|[a-z]/i.test(n));
+  const tr = trFolderNames_(names); let n = 0; const done = [];
+  F.forEach(c => { const [pre, nm] = split(c.name), en = tr[nm]; if (!en || en.toLowerCase() === nm.toLowerCase()) return;
+    const to = (pre + en).replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+    try { pcApi_('renamefolder', { folderid: Number(c.folderid), toname: to }); n++; done.push(c.name + ' → ' + to); } catch (e) { Logger.log('trfold: ' + c.name + ': ' + e); } });
+  if (n) try { logEvent_(u, 'pCloud', p.name, n + ' mappa angolra átnevezve: ' + done.join('; ').slice(0, 900)); } catch (e) { }
+  return { renamed: n, list: done };
+}); }
