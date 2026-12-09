@@ -1162,7 +1162,7 @@ function videoSet_(u, a) {
       if (!mgr && !(assignedEditor && assignedEditor === u.crewId)) throw new Error('FORBIDDEN: A linket a vezető vagy a videó vágója cserélheti.');
       if (v.st !== 'vagas' && v.st !== 'ellen' && !mgr) throw new Error('Linket csak „Utómunka alatt” állapotban lehet beilleszteni (vagy belső ellenőrzésre küldéskor).');   // a vezető a hiányzó linket bármikor pótolhatja
       const ln = String(a.link || '').trim(); if (!/^https?:\/\/\S+$/i.test(ln)) throw new Error('Illeszd be a videó linkjét (https://…).');
-      if (v.st === 'leadva' || v.st === 'jovahagyva') { v.link = str_(ln, 500); v.cm = (v.cm || []).concat([{ by: u.name, at: now_(), t: '🔗 A videó linkje cserélve (ugyanaz a változat, új helyen).', ts: '' }]).slice(-100); }   // pl. elfogyott a pCloud forgalmi kerete: nem új verzió, csak új hely
+      if (v.st === 'leadva' || v.st === 'jovahagyva') { v.link = str_(ln, 500); v.cm = (v.cm || []).concat([{ by: u.name, at: now_(), t: v.k === 'foto' ? '🔗 A fotók linkje cserélve (ugyanazok a fotók, új helyen).' : '🔗 A videó linkje cserélve (ugyanaz a változat, új helyen).', ts: '' }]).slice(-100); }   // pl. elfogyott a pCloud forgalmi kerete: nem új verzió, csak új hely
       else vidSetLink_(v, str_(ln, 500)); changed += (changed ? ', ' : '') + 'új link';
       if (v.st === 'ellen') v.cm = (v.cm || []).concat([{ by: u.name, at: now_(), t: '🔗 Új változat feltöltve (a link frissült).', ts: '' }]).slice(-100);   // belső ellenőrzés alatt cserélt link: az ellenőrző lássa a beszélgetésben
     }
