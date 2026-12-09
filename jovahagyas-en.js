@@ -125,6 +125,7 @@
     'A galériát nem sikerült betölteni.':'The gallery could not be loaded.',
     'A galériát nem sikerült betölteni (lehet, hogy a megosztást törölték).':'The gallery could not be loaded (the share may have been deleted).',
     'A pCloud-megosztást a tulajdonosa törölte, ezért a fotók ezen a linken már nem érhetők el.':'This photo share has been removed, so the photos are no longer available at this link.',
+    'Ez a pCloud-megosztás jelszóval védett, ezért a fotók itt nem tölthetők be.':'This photo share is password protected, so the photos cannot be shown here.',
     'Kérjük, jelezze nekünk, és küldünk új linket.':'Please let us know and we will send you a new link.',
     'A megosztásban nem találtunk fotót.':'No photos were found in this share.',
     'A pCloud megosztás forgalmi kerete elfogyott.':'The download limit of this share has been reached.',
