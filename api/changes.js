@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "135608ba83",
+"at": "2026-12-09T05:46:34Z",
+"msg": "Mobilon a Mentés-sáv egy sorban, rövid felirattal, ⌘S nélkül; gépelés közben elrejtve"
+},
+{
 "id": "8c8225858e",
 "at": "2026-12-09T05:45:43Z",
 "msg": "Telefon: a szövegmező és a kurzor sora mindig a billentyűzet fölött marad (visualViewport), az ablak a látható részre szűkül"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "76a823896c",
 "at": "2026-12-08T17:31:33Z",
 "msg": "Lehetőség ablaka: az „Új árajánlat” gomb is fekete"
-},
-{
-"id": "96d2ada084",
-"at": "2026-12-08T17:31:09Z",
-"msg": "Bérkalkulátor: gyorsgombok kivéve, nagyobb csúszkagomb kitöltött sávval"
 }
 ];
 const allowed = require('./_auth.js');
