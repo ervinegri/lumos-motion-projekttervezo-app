@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "0c3efabe11",
+"at": "2026-12-09T18:36:28Z",
+"msg": "Angol jóváhagyó logó (LUMOS MOTION APPROVAL) külföldi ügyfélnek"
+},
+{
 "id": "6b318af24f",
 "at": "2026-12-09T18:28:18Z",
 "msg": "Jóváhagyó oldal angolul külföldi ügyfélnek (clientInfo en jelzés + jovahagyas-en.js fordítóréteg, teszt)"
@@ -130,16 +135,6 @@ const ITEMS = [
 "id": "ac32ccf463",
 "at": "2026-12-08T18:08:03Z",
 "msg": "Pénzügyek: a „Nem kell” kapcsoló nem ugrik vissza – az Apps Script gyorsítótár-kulcsa a Neon változatát is tartalmazza; a betöltés nem léptet vissza újabb számlázási sort"
-},
-{
-"id": "0a39ef8aa9",
-"at": "2026-12-08T18:06:59Z",
-"msg": "Számlakártya: a „Számla elküldve” felirat helyett csak a küldés napja (nagyobban) és a számlaszám"
-},
-{
-"id": "3f77504a67",
-"at": "2026-12-08T18:05:50Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
