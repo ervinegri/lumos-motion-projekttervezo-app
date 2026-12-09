@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "6ff15b4639",
+"at": "2026-12-09T08:03:23Z",
+"msg": "Hozzászólás-értesítés: név, majd rögtön az üzenet (válaszjelölő, megszólítás és teljes videónév nélkül)"
+},
+{
 "id": "d511c1ab1e",
 "at": "2026-12-09T07:42:14Z",
 "msg": "Csengő: az értesítésre kattintva a projekt és a videó nyílik meg (ugyanaz az út, mint a telefonos értesítésnél)"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "95da03fcce",
 "at": "2026-12-08T17:54:44Z",
 "msg": "Bérkalkulátor: alapértelmezett 35%"
-},
-{
-"id": "58082f279a",
-"at": "2026-12-08T17:54:29Z",
-"msg": "Árajánlat: nagyobb, látványosabb tételkedvezmény (áthúzott ár és felirat)"
 }
 ];
 const allowed = require('./_auth.js');
