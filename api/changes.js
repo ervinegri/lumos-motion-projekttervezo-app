@@ -2,6 +2,16 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "4203d9e1ee",
+"at": "2026-12-09T22:10:18+01:00",
+"msg": "Számla megnyitása telefonon: a böngésző saját PDF-nézője (a beágyazott nézet iPhone-on üres volt)"
+},
+{
+"id": "8dc84f45f4",
+"at": "2026-12-09T22:10:18+01:00",
+"msg": "Egy lakat a projekt címe mellett (a lezárt projekt feloldása is ezzel); Pénzügyek táblái diszkrét rácsvonalakkal"
+},
+{
 "id": "f65828172a",
 "at": "2026-12-09T22:08:34+01:00",
 "msg": "Fotógaléria jelszavas pCloud-megosztással: az ügyfél beírja a jelszót, belső nézetben a mentett jelszóval nyílik"
@@ -130,16 +140,6 @@ const ITEMS = [
 "id": "4ff6a3e98a",
 "at": "2026-12-09T05:47:56Z",
 "msg": "Ügyféllevél tárgya: a videó neve terjedelem nélkül (pl. Short videó 3)"
-},
-{
-"id": "135608ba83",
-"at": "2026-12-09T05:46:34Z",
-"msg": "Mobilon a Mentés-sáv egy sorban, rövid felirattal, ⌘S nélkül; gépelés közben elrejtve"
-},
-{
-"id": "abdfd12c63",
-"at": "2026-12-09T05:45:57Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
