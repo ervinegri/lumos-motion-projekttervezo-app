@@ -5514,3 +5514,6 @@ html body .dl-qother>summary::-webkit-details-marker{display:none}
 html body .dl-qother>summary::after{content:' ▸';font-size:11px}html body .dl-qother[open]>summary::after{content:' ▾'}
 html body .dl-qother>summary:hover{color:var(--ink,#111)}
 html body .dl-qbox-min{padding:6px 12px}html body .dl-qbox-min .dl-qother{margin-top:0}
+
+/* tétel-leírás: a szöveghez nő (2026-12-09) */
+html body textarea.inp.q-desc{resize:none;overflow:hidden;line-height:1.35;white-space:pre-wrap;display:block;width:100%;font-family:inherit}
