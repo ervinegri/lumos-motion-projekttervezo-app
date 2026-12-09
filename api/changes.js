@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e7428179ec",
+"at": "2026-12-09T13:02:19Z",
+"msg": "Lépéskártyák vékonyabbak; Rendben / Elakadás helyett ikon, Videók / Fotók helyett ▶️ / 📷 (felirat a súgóban)"
+},
+{
 "id": "59d6ae9d45",
 "at": "2026-12-09T12:08:04Z",
 "msg": "Figyelmeztetések: a belső ellenőrzésre váró videó kártyájának címe maga az értesítés (videó · állapot · vágó), alatta kisebben a projekt"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Árajánlat: más értékesítő nem örökli az E.V. kiállítót (teszt javítva)"
 },
 {
-"id": "a28fe66e08",
-"at": "2026-12-08T17:58:23Z",
-"msg": "Bérkalkulátor: magyarázó szöveg kivéve"
-},
-{
-"id": "9a7e87a0d9",
-"at": "2026-12-08T17:57:29Z",
+"id": "40eaadc159",
+"at": "2026-12-08T17:58:34Z",
 "msg": "Változásnapló frissítése"
 }
 ];
