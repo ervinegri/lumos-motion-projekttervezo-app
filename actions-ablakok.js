@@ -292,10 +292,12 @@ function txtKey(el){const ctx=[],seen=new Set();for(let n=el;n&&n!==document.bod
   const f=el.closest('#mform'),t=f?f.getAttribute('aria-label')||'':'';
   return TXT_PFX+[t,(S&&S.projectId)||'',ctx.join(','),el.id||'',el.name||'',el.dataset.tk||el.getAttribute('placeholder')||''].join('|');}
 function txtGet(k){try{const o=JSON.parse(localStorage.getItem(k)||'null');if(!o)return '';if(Date.now()-o.t>TXT_TTL){localStorage.removeItem(k);return '';}return o.v||'';}catch(e){return '';}}
-function txtPut(k,v){try{if(String(v).trim())localStorage.setItem(k,JSON.stringify({v,t:Date.now()}));else localStorage.removeItem(k);}catch(e){}}
+/* csak időkód(ok)ból álló, szöveg nélküli tartalom (pl. „[0:00:01] ”) nem félbehagyott szöveg: nem mentjük, nem töltjük vissza */
+const tcOnly=v=>{const x=String(v||'');return /\[\d{1,3}:\d{2}/.test(x)&&!x.replace(/\[\d{1,3}:\d{2}(?::\d{2})?(?:[.,]\d{1,3})?\]/g,'').replace(/[\s\u200b]+/g,'');};
+function txtPut(k,v){try{if(String(v).trim()&&!tcOnly(v))localStorage.setItem(k,JSON.stringify({v,t:Date.now()}));else localStorage.removeItem(k);}catch(e){}}
 function txtRestore(root){(root.querySelectorAll?root.querySelectorAll('textarea'):[]).forEach(el=>{if(txtSkip(el)||el.value)return;const k=txtKey(el);
   const v=txtGet(k),sn=TXT_SENT[k];
-  if(sn&&(Date.now()-sn.t<20000||(v&&v.trim()===sn.v&&Date.now()-sn.t<6*3600e3))){delete TXT_SENT[k];txtPut(k,'');return;}   /* elküldve: a kiürült mezőbe nem töltjük vissza (később, egy frissítéskor sem) */if(v){el.value=v;el.classList.add('txt-restored');el.title='Visszaállítva a félbehagyott szöveg';}});}
+  if(v&&tcOnly(v)){txtPut(k,'');return;}if(sn&&(Date.now()-sn.t<20000||(v&&v.trim()===sn.v&&Date.now()-sn.t<6*3600e3))){delete TXT_SENT[k];txtPut(k,'');return;}   /* elküldve: a kiürült mezőbe nem töltjük vissza (később, egy frissítéskor sem) */if(v){el.value=v;el.classList.add('txt-restored');el.title='Visszaállítva a félbehagyott szöveg';}});}
 document.addEventListener('input',e=>{const el=e.target;if(txtSkip(el))return;const k=txtKey(el);delete TXT_SENT[k];txtPut(k,el.value);el.classList.remove('txt-restored');},true);
 const txtMarkSent=els=>els.forEach(el=>{if(txtSkip(el))return;const k=txtKey(el),v=String(el.value||'').trim();TXT_SENT[k]={t:Date.now(),v};
   /* a küldés után a program üríti a mezőt (input esemény nélkül): ha kiürült vagy eltűnt, a mentett példány is törlődik – különben egy későbbi frissítés visszatöltené, és újra elküldhetnék */

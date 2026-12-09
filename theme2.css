@@ -5370,3 +5370,8 @@ html body .vv-ext-chip{display:inline-flex;align-items:center;height:22px;margin
 html body .vv-ext-chip:hover{border-color:#8a96a3;color:#374151}
 html body .vv-ext-chip.on{border:1px solid #b7791f;background:#fdf3e1;color:#7a4a0c}
 html body #mform:has(.vv-oldv) .vv-ext-chip{display:none!important}
+/* videóablak: a „Fájl csatolása” az „Időkód beszúrása” / „Jelölés” sorában (Ervin, 2026-12-09); a feltöltések listája alatta */
+html body #mform.m-video .vv-tcw.vv-tcw-cm+.vv-att{display:flex!important;flex-direction:column;margin:0!important}
+html body #mform.m-video .vv-tcw.vv-tcw-cm .vv-att-btn{align-self:auto}
+@media (max-width:600px){html body #mform.m-video .vv-tcw.vv-tcw-cm{flex-wrap:wrap!important;max-width:100%}}
+@media (max-width:440px){html body #mform.m-video .vv-tcw.vv-tcw-cm .vv-lg{display:none}}

@@ -100,6 +100,19 @@ window.rteAttach=function(ta,o){if(ta._rte)return ta._rte;o=o||{};const max=o.ma
   ed.addEventListener('blur',()=>{try{rechip();sync();}catch(_){}});   /* ha egy időkód mégis szöveggé vált, elhagyáskor újra időkód lesz */
   const tooLong=add=>{if(ser(ed).length+add<=max)return false;try{toast('A szöveg legfeljebb '+max+' karakter lehet – kérlek, rövidítsd.',true);}catch(e){}return true;};
   ed.addEventListener('beforeinput',e=>{if(/^insert/.test(e.inputType)&&e.inputType!=='insertFromPaste'&&tooLong(1))e.preventDefault();});
+  /* időkód-címke törlése (Ervin, 2026-12-09): telefonon (iOS) a böngésző a nem szerkeszthető címkét Backspace-szel nem törli – ezért
+     ha a kurzor közvetlenül a címke mögött (Backspace) / előtt (Delete) áll, mi töröljük egyben, a mögötte lévő szóközzel együtt. */
+  const ZW=/^[\u200b]*$/;
+  const isChip=x=>!!(x&&x.nodeType===1&&x.classList.contains('tcc')),skipZ=(x,back)=>{while(x&&x.nodeType===3&&ZW.test(x.nodeValue))x=back?x.previousSibling:x.nextSibling;return x;};
+  const chipNear=(r,back)=>{const n=r.startContainer,o=r.startOffset;let cand=null;
+    if(n.nodeType===3){const t=n.nodeValue;if(!ZW.test(back?t.slice(0,o):t.slice(o)))return null;
+      for(let x=n;x&&x!==ed;){const sb=skipZ(back?x.previousSibling:x.nextSibling,back);if(sb){cand=sb;break;}x=x.parentNode;if(x&&x!==ed&&/^(DIV|P|LI)$/.test(x.tagName))return null;}}
+    else cand=skipZ(back?n.childNodes[o-1]:n.childNodes[o],back);
+    return isChip(cand)?cand:null;};
+  ed.addEventListener('beforeinput',e=>{if(!/^delete(Content|Word|SoftLine|HardLine)(Backward|Forward)$/.test(e.inputType))return;const g=getSelection();if(!g.rangeCount||!g.isCollapsed||!inEd())return;
+    const back=/Backward$/.test(e.inputType),c=chipNear(g.getRangeAt(0),back);if(!c||!ed.contains(c))return;e.preventDefault();
+    const nx=c.nextSibling;if(nx&&nx.nodeType===3){const m=/^[\u200b]*[ \u00a0]?/.exec(nx.nodeValue);if(m&&m[0])nx.nodeValue=nx.nodeValue.slice(m[0].length);}
+    const r=document.createRange();r.setStartBefore(c);r.collapse(true);c.remove();try{setR(r);}catch(_){}sync();keepR();});
   ed.addEventListener('paste',e=>{const cd=e.clipboardData;if(!cd)return;const fs=[...(cd.files||[])];if(fs.length&&o.onPasteFiles){e.preventDefault();o.onPasteFiles(fs);return;}
     e.preventDefault();let txt=cd.getData('text/plain')||'';const h=cd.getData('text/html');if(h&&typeof htmlPasteText==='function'){const t2=htmlPasteText(h);if(t2)txt=t2;}
     if(tooLong(txt.length))return;document.execCommand('insertHTML',false,rteHtml(txt.replace(/\r/g,'')).replace(/^<div>([\s\S]*?)<\/div>/,'$1'));});
