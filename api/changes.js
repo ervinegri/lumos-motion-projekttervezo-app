@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "fdaa8f319f",
+"at": "2026-12-09T05:48:50Z",
+"msg": "Telefonon azonnali tekerés: a videó a háttérben letöltődik, és onnan szól"
+},
+{
 "id": "4ff6a3e98a",
 "at": "2026-12-09T05:47:56Z",
 "msg": "Ügyféllevél tárgya: a videó neve terjedelem nélkül (pl. Short videó 3)"
@@ -137,9 +142,9 @@ const ITEMS = [
 "msg": "Árajánlat: kiállító választható – Egri Ervin E.V. alanyi adómentesen, ÁFA nélkül (előnézet, PDF, 3 nyelv, mentés, kedvezmény)"
 },
 {
-"id": "d8fe2e089a",
-"at": "2026-12-08T17:36:37Z",
-"msg": "Árajánlat: a tételenkénti kedvezmény neve a tételnél is látszik"
+"id": "287782d4ce",
+"at": "2026-12-08T17:36:50Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
