@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "8938630755",
+"at": "2026-12-09T23:32:05+01:00",
+"msg": "Ajánlat: helyszín angolul/németül (szótár + kézzel átírható), több nap tömören (2–3 March 2027), nagyobb többnapos jelzés"
+},
+{
 "id": "caaa311606",
 "at": "2026-12-09T23:28:10+01:00",
 "msg": "Ajánlat-szerkesztő: mennyiség oszlop csak bepipálva; a leírás magassága a tényleges szélességhez igazodik (nem csúszik szét)"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Hozzászólás-értesítés: név, majd rögtön az üzenet (válaszjelölő, megszólítás és teljes videónév nélkül)"
 },
 {
-"id": "d511c1ab1e",
-"at": "2026-12-09T07:42:14Z",
-"msg": "Csengő: az értesítésre kattintva a projekt és a videó nyílik meg (ugyanaz az út, mint a telefonos értesítésnél)"
-},
-{
-"id": "631479c5ec",
-"at": "2026-12-09T07:22:46Z",
+"id": "4bd5e45d13",
+"at": "2026-12-09T07:42:32Z",
 "msg": "Változásnapló frissítése"
 }
 ];
