@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "f65828172a",
+"at": "2026-12-09T22:08:34+01:00",
+"msg": "Fotógaléria jelszavas pCloud-megosztással: az ügyfél beírja a jelszót, belső nézetben a mentett jelszóval nyílik"
+},
+{
 "id": "6bf8acb374",
 "at": "2026-12-09T20:08:45Z",
 "msg": "Fotógaléria: jelszóval védett pCloud-megosztás pontos jelzése (2258)"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Mobilon a Mentés-sáv egy sorban, rövid felirattal, ⌘S nélkül; gépelés közben elrejtve"
 },
 {
-"id": "8c8225858e",
-"at": "2026-12-09T05:45:43Z",
-"msg": "Telefon: a szövegmező és a kurzor sora mindig a billentyűzet fölött marad (visualViewport), az ablak a látható részre szűkül"
-},
-{
-"id": "c60c235975",
-"at": "2026-12-09T05:42:09Z",
+"id": "abdfd12c63",
+"at": "2026-12-09T05:45:57Z",
 "msg": "Változásnapló frissítése"
 }
 ];
