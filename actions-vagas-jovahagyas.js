@@ -1173,8 +1173,11 @@ function vvBounds(v){const VS=vvVers(v).map(x=>x.at).filter(Boolean);if(VS.lengt
 const vvT=c=>cmTk(c&&c.at)+((c&&(c.k==='note'||/ellenőrzés/.test(String(c.tag||''))))?120000:0);
 /* verziók elnevezése: az első leadás v1, utána a javítások Revision 1, Revision 2 … */
 /* az ügyfél szemszögéből (Ervin, 2026-11-28): az első, ügyfélnek elküldött verzió a v1, az utána jövők Revision 1, 2 …; az előtte lévő belső verziók „Belső 1, 2 …”.
-   Amíg semmi nem ment ki az ügyfélnek: v1, Revision 1 … (mint eddig) */
-const vvLbl=(k,v)=>{let f=0;if(v){const E=[...vvExt(v)].sort((a,b)=>a-b);f=E[0]||0;}if(!f)return k<=1?'v1':'Revision '+(k-1);return k<f?'Belső '+k:k===f?'v1':'Revision '+(k-f);};
+   Amíg semmi nem ment ki az ügyfélnek: v1, Revision 1 … (mint eddig)
+   A v1 után csak az ügyfélnek is elküldött verzió kap Revision-számot; a közbülső belső javítások „Belső N” maradnak (a számozás folytatódik),
+   így a felirat azt mutatja, amit az ügyfél látott (2026-12-09 – addig a belső körök is Revision-számot kaptak, pl. az ügyfél 2. verziója „Revision 5” lett) */
+const vvLbl=(k,v)=>{const E=v?vvExt(v):new Set(),f=[...E].sort((a,b)=>a-b)[0]||0;if(!f)return k<=1?'v1':'Revision '+(k-1);if(k===f)return 'v1';
+  let r=0,b=0;for(let i=1;i<=k;i++){if(i===f)continue;if(i>f&&E.has(i))r++;else b++;}return (k>f&&E.has(k))?'Revision '+r:'Belső '+b;};
 function vvExt(v){const VS=vvBounds(v).VS,st=[-Infinity].concat(VS.map(cmTk)),out=new Set();
   (v.cm||[]).forEach(c=>{if(!/^(Ügyfélnek elküldve|Továbbküldve jóváhagyásra|Továbbküldve az ügyfélnek)/.test(String(c.t||'')))return;const t=cmTk(c.at)+60000;let k=1;for(let i=0;i<st.length;i++)if(st[i]<=t)k=i+1;out.add(k);});
   if(!VS.length&&['leadva','jovahagyva'].includes(v.st))out.add(1);return out;}
