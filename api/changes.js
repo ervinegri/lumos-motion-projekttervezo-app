@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "6077f9c324",
+"at": "2026-12-09T23:19:58+01:00",
+"msg": "Devizás ajánlat: csak a tételsor nettó összege (a Qty oszlop választható); a többnapos jelzésből kikerült a félrevezető „napidíj” mondat"
+},
+{
 "id": "7e8598df3a",
 "at": "2026-12-09T23:03:05+01:00",
 "msg": "Lehetőség ablaka: kint csak ennek a lehetőségnek az ajánlatai, az ügyfél korábbi ajánlatai becsukott sorban"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Letisztult felület a „kevesebb vonal” elv szerint; Beállítások mobilon rendbe téve"
 },
 {
-"id": "9563be8357",
-"at": "2026-12-09T05:52:11Z",
-"msg": "Videóablak és küldőablakok címe: a videó neve terjedelem nélkül"
-},
-{
-"id": "56dd54c1b6",
-"at": "2026-12-09T05:51:40Z",
+"id": "69150ce00c",
+"at": "2026-12-09T05:52:23Z",
 "msg": "Változásnapló frissítése"
 }
 ];
