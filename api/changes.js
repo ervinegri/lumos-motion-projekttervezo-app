@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "bdb6067600",
+"at": "2026-12-09T18:38:34Z",
+"msg": "Angol ügyfélnél a fotógaléria mappacímei angolul (clientTrFolders, OpenAI-fordítás, megjegyezve)"
+},
+{
 "id": "0c3efabe11",
 "at": "2026-12-09T18:36:28Z",
 "msg": "Angol jóváhagyó logó (LUMOS MOTION APPROVAL) külföldi ügyfélnek"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "489470c2d5",
 "at": "2026-12-08T20:32:55Z",
 "msg": "Projekt Utómunka tábla: asztali gépen minden oszlop elfér, nincs oldalra görgetés"
-},
-{
-"id": "ac32ccf463",
-"at": "2026-12-08T18:08:03Z",
-"msg": "Pénzügyek: a „Nem kell” kapcsoló nem ugrik vissza – az Apps Script gyorsítótár-kulcsa a Neon változatát is tartalmazza; a betöltés nem léptet vissza újabb számlázási sort"
 }
 ];
 const allowed = require('./_auth.js');
