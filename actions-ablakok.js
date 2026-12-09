@@ -369,3 +369,27 @@ function coPick(btn){const c=(S._coL||[])[Number(btn.dataset.i)];if(!c)return;co
 /* ⌘/Ctrl+Enter a levél-előnézetben (szerkeszthető iframe) is elküldi / menti az ablakot – az iframe billentyűi nem jutnak ki maguktól (Ervin, 2026-12-04) */
 document.addEventListener('load',e=>{const f=e.target;if(!f||f.tagName!=='IFRAME'||!f.closest||!f.closest('#modalRoot'))return;let d;try{d=f.contentDocument;}catch(_){return;}if(!d||d._cmdEnter)return;d._cmdEnter=1;
   d.addEventListener('keydown',ev=>{if(ev.key!=='Enter'||!(ev.metaKey||ev.ctrlKey)||ev.isComposing)return;ev.preventDefault();const fm=f.closest('form')||$('mform'),b=fm&&fm.querySelector('.mfoot button[type=submit]');if(b&&!b.disabled){try{f.blur();}catch(_){}if(fm.requestSubmit)fm.requestSubmit(b);else b.click();}});},true);
+
+/* Mobilon gépelés közben (billentyűzet nyitva) az ablak ragadós alsó gombsora eltűnik, hogy ne takarja a szöveget; a mezőből kilépve
+   (vagy ha a billentyűzetet a mező elhagyása nélkül csukják be) visszajön. Az iframe-es levélszerkesztőkre (contenteditable) is vonatkozik. (Ervin, 2026-12-09) */
+(function(){
+  const mq=window.matchMedia&&window.matchMedia('(hover:none) and (pointer:coarse)'),vv=window.visualViewport,NOKB=/^(checkbox|radio|file|range|color|button|submit|reset|image|hidden|date|time|datetime-local|month|week)$/;
+  let base=vv?vv.height:0,small=false;
+  function edEl(el,depth){if(!el||depth>2)return null;
+    if(el.tagName==='IFRAME'){try{const d=el.contentDocument;return d?edEl(d.activeElement,depth+1):null;}catch(_){return null;}}
+    if(el.readOnly||el.disabled)return null;
+    if(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&!NOKB.test(el.type||''))||el.isContentEditable)return el;return null;}
+  function typing(){const a=document.activeElement;if(!a||!edEl(a,0))return false;if(a.closest&&a.closest('.mfoot'))return false;return !!(a.closest&&a.closest('#modalRoot'));}
+  function upd(){const on=!!(mq&&mq.matches)&&typing();let hide=on;
+    if(on&&vv){if(vv.height<base-120)small=true;if(small)hide=vv.height<base-120;}   /* a billentyűzet már megjelent: annak csukása is visszahozza a gombokat */
+    if(!on&&vv){small=false;base=vv.height;}
+    document.documentElement.classList.toggle('kb-typing',hide);}
+  function hook(f){try{const d=f.contentDocument;if(!d||d._kbHook)return;d._kbHook=1;d.addEventListener('focusin',()=>setTimeout(upd,0));d.addEventListener('focusout',()=>setTimeout(upd,60));}catch(_){}}
+  document.addEventListener('focusin',e=>{if(e.target&&e.target.tagName==='IFRAME')hook(e.target);small=false;setTimeout(upd,0);});
+  document.addEventListener('focusout',()=>setTimeout(upd,60));   /* mezőről mezőre lépve ne villanjon fel */
+  window.addEventListener('blur',()=>setTimeout(()=>{const a=document.activeElement;if(a&&a.tagName==='IFRAME'){hook(a);small=false;}upd();},0));   /* az iframe-be lépés a szülőben csak ablak-blurként látszik */
+  window.addEventListener('focus',()=>setTimeout(upd,0));
+  if(vv)vv.addEventListener('resize',upd);
+  window.addEventListener('orientationchange',()=>{base=0;small=false;setTimeout(()=>{if(vv)base=vv.height;upd();},400);});
+  if(mq&&mq.addEventListener)mq.addEventListener('change',upd);
+})();

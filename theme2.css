@@ -5371,3 +5371,5 @@ html body .bk-copy{width:100%}
   html body .proj-board .bd-proj .bl-single .bl-cell,html body .proj-board .bd-proj .bl-single .bd-card{min-width:0}
   html body .proj-board .bd-proj .bl-single .bd-t{overflow-wrap:anywhere}
 }
+/* Mobilon gépelés közben az ablak alsó gombsora eltűnik (actions-ablakok.js, html.kb-typing) */
+html.kb-typing body #modalRoot .mfoot{display:none!important}
