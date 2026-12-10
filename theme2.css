@@ -5740,3 +5740,10 @@ html body .cl-wrap table.crew-tbl th.cl-g,html body .cl-wrap table.crew-tbl td.c
 html body .cl-wrap table.crew-tbl td.cl-main .ser,html body .cl-wrap table.crew-tbl td.cl-main .nm{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
 html body .cl-wrap table.crew-tbl td.cl-ct .crw-l1{white-space:normal!important}
 html body .cl-wrap table.crew-tbl td.cl-em .copy{white-space:normal!important;overflow-wrap:anywhere;text-align:left}
+/* Ügyfelek (tablet / asztal): a sor háttere nem átlátszó, ráállva ugyanúgy kiemelődik, mint a Források soraié (2026-12-10) */
+@media (min-width:701px){
+ html body #view .cl-wrap table.crew-tbl tbody tr.cl-row{background:transparent!important}
+ html body #view .cl-wrap table.crew-tbl tbody tr.cl-row>td{background:#ffffff!important}
+ html body #view .cl-wrap table.crew-tbl tbody tr.cl-row:nth-child(even)>td{background:#eaeff4!important}
+ html body #view .cl-wrap table.crew-tbl tbody tr.cl-row:hover>td{background:#e2e9f0!important}
+}
