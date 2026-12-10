@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "2df6c883cf",
+"at": "2026-12-10T07:33:40+01:00",
+"msg": "Keretszerződés-sablonok: a revíziós pontok a 7.1-re hivatkoznak (8.1 helyett) – beépített sablon és egyszeri Drive-javítás"
+},
+{
 "id": "e9a4b93259",
 "at": "2026-12-10T06:08:52Z",
 "msg": "Értesítésre koppintás: tartalék út, ha iOS-en a koppintás eseménye nem fut le (Mai teendők → Értékesítés)"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "6b318af24f",
 "at": "2026-12-09T18:28:18Z",
 "msg": "Jóváhagyó oldal angolul külföldi ügyfélnek (clientInfo en jelzés + jovahagyas-en.js fordítóréteg, teszt)"
-},
-{
-"id": "8855868e59",
-"at": "2026-12-09T18:22:15Z",
-"msg": "Verziófülek: a v1 után csak az ügyfélnek elküldött verzió kap Revision-számot, a belső javítások Belső N-ek"
 }
 ];
 const allowed = require('./_auth.js');
