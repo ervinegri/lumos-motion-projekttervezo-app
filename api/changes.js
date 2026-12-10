@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e849110538",
+"at": "2026-12-10T23:19:31+01:00",
+"msg": "Leltár fekvő nézetben: tételenként egy sor"
+},
+{
 "id": "2206d43bde",
 "at": "2026-12-10T23:19:20+01:00",
 "msg": "Források fekvő nézetben: minden munkatárs egy sorban (név · cég, szerepek · részletek)"
@@ -145,11 +150,6 @@ const ITEMS = [
 "id": "74f0e0e018",
 "at": "2026-12-10T22:35:04+01:00",
 "msg": "Ügyfelek és Források: tableten / telefonon a táblázatok a képernyő széléig érnek (oldalankénti body[data-tab])"
-},
-{
-"id": "df0cb46d04",
-"at": "2026-12-10T21:32:09Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
