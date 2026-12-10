@@ -5724,3 +5724,10 @@ html.dark body .cl-wrap .crew-tbl td.cl-main .nm{color:#fff!important}
  html body[data-tab="ugyfelek"] main#view.content .page-head.cl-head>.cl-q{flex:1 1 200px!important;min-width:160px!important;width:auto!important;max-width:none!important}
  html body[data-tab="ugyfelek"] main#view.content .page-head.cl-head>.btn{flex:0 0 auto!important;white-space:nowrap}
 }
+/* Ügyfelek fejléce egy sorban: cím · rövidebb kereső közvetlenül mellette · értékelések · Új szerződés · + Új ügyfél (Ervin, 2026-12-10) */
+html body main#view.content .page-head.cl-head{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:10px!important}
+html body main#view.content .page-head.cl-head>.cl-ttl{flex:0 0 auto}html body main#view.content .page-head.cl-head>.cl-ttl h2{margin:0;white-space:nowrap}
+html body main#view.content .page-head.cl-head>.cl-q{flex:0 1 260px!important;min-width:120px!important;width:auto!important;max-width:260px!important;margin:0 auto 0 4px!important}
+html body main#view.content .page-head.cl-head>.btn,html body main#view.content .page-head.cl-head>button{flex:0 0 auto!important;white-space:nowrap}
+@media (max-width:1366px){html body[data-tab="ugyfelek"] main#view.content .page-head.cl-head{flex-wrap:nowrap!important}html body[data-tab="ugyfelek"] main#view.content .page-head.cl-head>.cl-q{flex:0 1 220px!important;max-width:220px!important}}
+@media (max-width:700px){html body main#view.content .page-head.cl-head{flex-wrap:wrap!important}html body main#view.content .page-head.cl-head>.cl-q{flex:1 1 100%!important;max-width:none!important;order:9}}

@@ -388,7 +388,7 @@ function viewClients(){
       <td>${c.email?`<button class="copy mail" style="text-align:left" type="button" data-action="copy" data-text="${esc(c.email)}" title="${esc(c.email)}">${esc(c.email).replace('@','<wbr>@')}</button>`:'<span class="muted">—</span>'}</td>
       ${gAdm?`<td class="cl-g">${clReview(c,ps)}</td>`:''}</tr>`;}).join('');
   const all=knownClients('').length;
-  return `<div class="page-head cl-head"><div class="grow"><h2>Ügyfelek</h2><p class="sub">${all} ügyfél</p></div><input class="inp search cl-q" id="q-cl" type="search" placeholder="Keresés: cég, adószám, kapcsolattartó…" autocomplete="off" name="cl-kereso" enterkeyhint="search" value="${esc(S.clf.q)}" aria-label="Ügyfelek keresése">${ro()?'':undoBar()}
+  return `<div class="page-head cl-head"><div class="cl-ttl"><h2>Ügyfelek</h2></div><input class="inp search cl-q" id="q-cl" type="search" placeholder="Keresés: cég, adószám, kapcsolattartó…" autocomplete="off" name="cl-kereso" enterkeyhint="search" value="${esc(S.clf.q)}" aria-label="Ügyfelek keresése">${ro()?'':undoBar()}
       ${gbpBtn()}${isAdmin()?'<button class="btn outline w" type="button" data-action="new-contract">📝 <span class="mlg">Új szerződés</span><span class="msm">Szerződés</span></button>':''}<button class="btn primary w" type="button" data-action="new-client">+ Új<span class="mlg"> ügyfél</span></button></div>
     ${rows?`<div class="tbl-wrap cl-wrap"><table class="crew-tbl"><thead><tr><th>Ügyfél</th><th>Kapcsolattartó</th><th>Telefon</th><th>E-mail</th>${gAdm?'<th class="cl-g">Google</th>':''}</tr></thead><tbody>${rows}</tbody></table></div>`:`<div class="panel">${empty(all?'Nincs a keresésnek megfelelő ügyfél.':'Még nincs ügyfél. Vegyél fel egyet, vagy adj meg ügyfelet egy projektnél.')}</div>`}`;
 }
