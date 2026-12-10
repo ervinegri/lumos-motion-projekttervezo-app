@@ -5651,3 +5651,8 @@ html body .rp-t{flex:none;font-variant-numeric:tabular-nums;font-size:13px;min-w
 html body .rp-sl{flex:1;min-width:60px;-webkit-appearance:none;appearance:none;height:10px;border-radius:999px;background:linear-gradient(90deg,#3f9b63 var(--p,0%),rgba(128,128,128,.35) var(--p,0%));outline:none;margin:0}
 html body .rp-sl::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid #3f9b63;box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer}
 html body .rp-sl::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #3f9b63;cursor:pointer}
+/* tablet: az ablakok teljes képernyőn nyílnak (Ervin, 2026-12-10) – a kis megerősítő kérdések (cf-layer) kivételével */
+@media (pointer:coarse) and (min-width:701px) and (max-width:1366px){
+ html body #modalRoot .modal:not(.cf-layer){padding:0!important;align-items:stretch!important;justify-content:stretch!important}
+ html body #modalRoot .modal:not(.cf-layer)>.mbox{width:100vw!important;max-width:100vw!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;margin:0!important;border-radius:0!important;border:0!important;box-shadow:none!important;padding-top:max(14px,env(safe-area-inset-top))!important;padding-bottom:calc(12px + env(safe-area-inset-bottom))!important;padding-left:max(20px,env(safe-area-inset-left))!important;padding-right:max(20px,env(safe-area-inset-right))!important}
+}
