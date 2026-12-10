@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "7954879fdd",
+"at": "2026-12-10T23:12:02+01:00",
+"msg": "Források / Ügyfelek fejléce álló tableten: a gombok új sorba törnek, nem vágódnak le"
+},
+{
 "id": "56140d3e9f",
 "at": "2026-12-10T23:11:38+01:00",
 "msg": "Érintőképernyő: lehúzáskor nem tűnik el a felső sáv (a böngésző rugós túlhúzása kikapcsolva, a saját frissítés marad)"
@@ -137,9 +142,9 @@ const ITEMS = [
 "msg": "Tablet: vékonyabb menüsáv (a gombok mérete marad)"
 },
 {
-"id": "9645a09aa1",
-"at": "2026-12-10T22:04:45+01:00",
-"msg": "Nyersanyag-kártya: feltöltés egyenesen a kártyába (fájlok / egész mappa → pCloud raw_footage, eredeti néven, automatikus megosztó link); elküldött levél a küldő aláírásával; minden kiküldött levél formázható (közös formázó sáv, a háttér HTML-lé alakítja)"
+"id": "11a70d3c64",
+"at": "2026-12-10T21:05:04Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
