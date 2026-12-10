@@ -1297,8 +1297,9 @@ function szInvoiceMail_(u, o) {
   if (/átutal/i.test(String(o.payMethod || '')) && body.indexOf(String(o.no)) >= 0 && !/közlemény/i.test(body)) body = body.replace(/(Fizetési mód:[^\n]*)/, '$1\nKözleménybe kérlek, írd be: ' + o.no);   /* a korábban szerkesztett levélbe is bekerül */
   let sig = signatureFor_(u);
   if (sig && o.lang === 'en') sig = sigEn_(sig, u.name);   /* angol levél: teljes angol aláírás (Best regards, Managing Director, Phone:, angol névsorrend) – Ervin, 2026-12-10 */
-  const text = body + (sig ? '\n\n' + sig.text : '');
-  const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + body.split('\n').map(l => escapeHtml_(l)).join('<br>') + '</div>' + (sig ? '<br>' + sig.html : '');
+  /* a kiküldő ablakban formázott levél (félkövér, dőlt, szín, lista… – ugyanaz a szerkesztő, mint a többi levélnél; Ervin, 2026-12-10) */
+  const text = bbStrip(body).replace(/\*\*(?=\S)(.+?)\*\*/g, '$1') + (sig ? '\n\n' + sig.text : '');
+  const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + mdMailUrl_(body) + '</div>' + (sig ? '<br>' + sig.html : '');
   const subj = o.subject ? fillNo(o.subject) : label + ' – ' + o.no + (pn ? ' – ' + pn : '') + ' – Lumos Motion';
   const ok = gmailSend_(o.buyer.email.split(/[;]\s*/).join(','), subj, text, { htmlBody: html, attachments: [blob], name: (u && u.name ? u.name + ' · ' : '') + 'Lumos Motion', replyTo: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(u && u.email || '')) ? u.email : undefined }, 'invoice');
   if (!ok) throw new Error('Az e-mail-küldés szünetel – a levél nem ment ki.');

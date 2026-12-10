@@ -5579,3 +5579,14 @@ html body #view .fin table.fin-sheet td>.cell-ro{padding-left:10px;padding-right
 html body .tig-row.tig-disc>.tig-lw:has(.tig-link){display:none}
 html body .tig-row.tig-disc .tig-open{display:none}
 @media (max-width:700px){html body .tig-row.tig-disc{grid-template-areas:"on per amt" ". task task"}}
+
+/* Kiküldendő levél előnézete sötét módban is „papír” (Ervin, 2026-12-10): a címzett a levelet világos háttéren látja, az aláírás (saját háttérrel) így nem lóg ki fehér foltként */
+html.dark body .q-mail{background:#fff!important;color:#202124!important;border-color:#3a3f4a!important}
+html.dark body .q-mail .q-mh{background:#f5f7fa!important;color:#202124!important}
+html.dark body .q-mail .q-mh span{color:#6b7680!important}
+html.dark body .q-mail .q-mh b,html.dark body .q-mail .q-mb,html.dark body .q-mail .q-mbody{color:#202124!important}
+html.dark body .q-mail .sz-subj,html.dark body .q-mail .sz-mtext,html.dark body .q-mail .rte{background:#fff!important;color:#202124!important;border-color:#d6dbe1!important}
+html.dark body .q-mail .rte:focus{background:#fffdf6!important}
+html.dark body .q-mail .rte-bar{background:#f5f7fa!important;border-color:#e2e6eb!important}
+html.dark body .q-mail .rte-bar button{color:#202124!important;background:transparent!important}
+html.dark body .q-mail .rte-bar button:hover{background:#e8ecf1!important}
