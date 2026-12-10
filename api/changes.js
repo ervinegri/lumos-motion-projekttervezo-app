@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "2206d43bde",
+"at": "2026-12-10T23:19:20+01:00",
+"msg": "Források fekvő nézetben: minden munkatárs egy sorban (név · cég, szerepek · részletek)"
+},
+{
 "id": "b19c51fe68",
 "at": "2026-12-10T23:19:05+01:00",
 "msg": "Források fekvő nézetben: szélesebb Szerepek, keskenyebb E-mail oszlop"
@@ -142,13 +147,8 @@ const ITEMS = [
 "msg": "Ügyfelek és Források: tableten / telefonon a táblázatok a képernyő széléig érnek (oldalankénti body[data-tab])"
 },
 {
-"id": "c228ad0032",
-"at": "2026-12-10T22:31:58+01:00",
-"msg": "Beszélgetés: nincs külön „rögzítve” jegyzet, ha összefoglaló készül"
-},
-{
-"id": "b34af2e6f5",
-"at": "2026-12-10T21:31:52Z",
+"id": "df0cb46d04",
+"at": "2026-12-10T21:32:09Z",
 "msg": "Változásnapló frissítése"
 }
 ];
