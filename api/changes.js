@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "9645a09aa1",
+"at": "2026-12-10T22:04:45+01:00",
+"msg": "Nyersanyag-kártya: feltöltés egyenesen a kártyába (fájlok / egész mappa → pCloud raw_footage, eredeti néven, automatikus megosztó link); elküldött levél a küldő aláírásával; minden kiküldött levél formázható (közös formázó sáv, a háttér HTML-lé alakítja)"
+},
+{
 "id": "87e3ddcbb7",
 "at": "2026-12-10T21:26:57+02:00",
 "msg": "Számla: a saját fordított adózás sor kikerült (a számlázz.hu maga írja rá); előnézetben a számlázz.hu szövegei"
@@ -110,16 +115,6 @@ const ITEMS = [
 "id": "e9a4b93259",
 "at": "2026-12-10T06:08:52Z",
 "msg": "Értesítésre koppintás: tartalék út, ha iOS-en a koppintás eseménye nem fut le (Mai teendők → Értékesítés)"
-},
-{
-"id": "8e017da9ae",
-"at": "2026-12-09T23:12:06Z",
-"msg": "Mentési ütközés (CONFLICT_DB): soronkénti egyesítés – más sort érintő párhuzamos mentés nem buktatja el a sajátot; betöltéskori karbantartó írás nem ad hibát; valódi ütközésnél az app magától frissít"
-},
-{
-"id": "3d2778c859",
-"at": "2026-12-09T22:39:13Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
