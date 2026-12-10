@@ -141,6 +141,7 @@ function mailTypoFixOnce_() {
 }
 function bootstrap_(u, light) {   // light: nézetváltáskor a karbantartó lépések kimaradnak (gyorsabb) – a következő normál betöltés elvégzi
   if (u.role === 'sales') return viewAsPick_(salesBootstrap_(u), u);   // az értékesítő csak a saját lehetőségeit és az ügyfeleket kapja meg – projektet, díjat, stábot nem
+  if (!light && u.role === 'admin') { try { ctTplFix71_(); } catch (e) { Logger.log('ctTplFix71: ' + e); } }   // egyszeri (2026-12-10)
   if (!light && u.role === 'admin') { try { vidPruneAll_(); } catch (e) { Logger.log('vidPruneAll: ' + e); } }   // jóváhagyott projektek korábbi videóverziói (2026-12-07)
   if (!light) {
     // (a Jégvarázs egyszeri visszaállítása kikapcsolva – Ervin: „maradjon így, hadd dolgozzanak rajta”, 2026-11-25)

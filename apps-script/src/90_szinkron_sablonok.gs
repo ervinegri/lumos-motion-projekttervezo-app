@@ -499,3 +499,25 @@ function hsDealQueueRun() {
   if (lock.tryLock(10000)) { try { const P = PropertiesService.getScriptProperties(); try { q = JSON.parse(P.getProperty(HSQ_KEY) || '[]'); } catch (e) { q = []; } P.deleteProperty(HSQ_KEY); } finally { lock.releaseLock(); } }
   (q || []).forEach(d => { try { hsDealSync_(d); } catch (e) { Logger.log('HubSpot-sor hiba (' + (d && d.title) + '): ' + e); } });
 }
+
+/* ===== Egyszeri javítás (Ervin, 2026-12-10): a keretszerződésekben a revíziós pontok a 7.1-re hivatkoznak, nem a 8.1-re =====
+   A Drive-on lévő .docx sablonban (Word-sorok közé tördelve) a „8” → „7” cserét végzi a „.1. pont szerinti határi…” előtt; a Drive a régi változatot megőrzi. */
+function ctTplFix71_() {
+  const P = PropertiesService.getScriptProperties(); if (P.getProperty('CT_FIX_71')) return;
+  const re = /<w:t>8<\/w:t>(<\/w:r><w:r[^>]*><w:rPr>(?:(?!<\/w:rPr>)[\s\S])*<\/w:rPr><w:t>\.1\. pont szerinti határi)/g;
+  const out = [];
+  ['lumos_keret', 'egri_keret'].forEach(k => { try {
+    const f = ctTplFile_(k); if (!f) { out.push(k + ': nincs Drive-példány'); return; }
+    if (f.getMimeType() !== DOCX_MIME_) { out.push(k + ': nem .docx (' + f.getMimeType() + '), kézzel javítandó'); return; }
+    const parts = Utilities.unzip(f.getBlob().setContentType('application/zip')); let n = 0;
+    const fixed = parts.map(b => { if (b.getName() !== 'word/document.xml') return b; const x = b.getDataAsString('UTF-8'), y = x.replace(re, (m, g) => { n++; return '<w:t>7</w:t>' + g; }); return Utilities.newBlob('', 'application/xml', b.getName()).setDataFromString(y, 'UTF-8'); });
+    if (!n) { out.push(k + ': nincs mit javítani'); return; }
+    const z = Utilities.zip(fixed, f.getName());
+    const r = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files/' + f.getId() + '?uploadType=media', { method: 'patch', contentType: DOCX_MIME_, payload: z.getBytes(), headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
+    if (r.getResponseCode() >= 300) throw new Error('Drive ' + r.getResponseCode() + ': ' + r.getContentText().slice(0, 200));
+    out.push(k + ': ' + n + ' hivatkozás 8.1 → 7.1');
+  } catch (e) { out.push(k + ': HIBA ' + e); } });
+  Logger.log('ctTplFix71: ' + out.join(' | '));
+  if (!out.some(x => /HIBA/.test(x))) P.setProperty('CT_FIX_71', new Date().toISOString() + ' ' + out.join(' | '));
+  try { logEvent_({ name: 'Rendszer', role: 'admin' }, 'Szerződéssablon', 'keretszerződések', out.join(' | ')); } catch (e) { }
+}
