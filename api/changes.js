@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "9395cbf160",
+"at": "2026-12-10T23:03:05+01:00",
+"msg": "Zárolt adatlap (munkatárs, eszköz, ügyfél): a Törlés gomb csak a szerkesztés feloldása után jelenik meg"
+},
+{
 "id": "b7238fbb0b",
 "at": "2026-12-10T23:02:16+01:00",
 "msg": "Álló tablet: a naptár felső eszközsora egy sorban"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "Angol számlalevél: teljes angol aláírás (Managing Director, Phone:, angol névsorrend) a levélben és az előnézetben"
 },
 {
-"id": "0a4674002d",
-"at": "2026-12-10T21:04:52+02:00",
-"msg": "Számla: a Tovább gomb is szétbontja az egy sorba írt vevőcímet"
-},
-{
-"id": "781f7f8058",
-"at": "2026-12-10T19:04:45Z",
+"id": "8ae1505a6e",
+"at": "2026-12-10T19:05:04Z",
 "msg": "Változásnapló frissítése"
 }
 ];
