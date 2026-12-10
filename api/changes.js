@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "6de6ac3401",
+"at": "2026-12-10T23:16:22+01:00",
+"msg": "Leltár fejléce: a gombok a fülek sorában (a darabszám / érték felirat nélkül; a javításra váró jelzés marad)"
+},
+{
 "id": "dc8f124f15",
 "at": "2026-12-10T23:15:59+01:00",
 "msg": "Források fejléce: a létszám nélkül, a gombok a fülek sorában (két sor helyett három nem kell); keskenyebb kijelzőn a Gmail-gomb csak ikon"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "ca0218b79f",
 "at": "2026-12-10T22:26:23+01:00",
 "msg": "Beszélgetés: „Következő lépésnek” a nyitott lehetőség mezőit is frissíti (és a hosszú javaslatot a mező hosszára rövidíti); visszahallgatás az appban"
-},
-{
-"id": "4cbe3ab12c",
-"at": "2026-12-10T22:24:11+01:00",
-"msg": "Beszélgetés: az átirat állapota százalékkal; iPaden a hangszintmérő a mikrofonsáv másolatát figyeli (a sáv mozog)"
 }
 ];
 const allowed = require('./_auth.js');
