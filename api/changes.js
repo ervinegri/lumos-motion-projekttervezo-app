@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "724537e7fe",
+"at": "2026-12-10T23:01:27+01:00",
+"msg": "Tablet: kevesebb üres hely az oldal és az ablakok alján"
+},
+{
 "id": "dff81a7517",
 "at": "2026-12-10T22:59:33+01:00",
 "msg": "Ügyfelek / Források: a szél nélküli táblázat valóban érvényesül (a #view szabálya erősebb volt)"
@@ -120,11 +125,6 @@ const ITEMS = [
 "id": "66acbbdb23",
 "at": "2026-12-10T21:04:33+02:00",
 "msg": "Számla: egy sorba írt (külföldi) vevőcím automatikusan irányítószámra, településre és címre bontva (felület és háttér)"
-},
-{
-"id": "5cb4619387",
-"at": "2026-12-10T21:01:46+02:00",
-"msg": "Videóablak: „🔗 Jóváhagyó link” – friss, 60 napig érvényes ügyféllink másolásra; számla-előnézet minden adatváltozásra frissül"
 }
 ];
 const allowed = require('./_auth.js');
