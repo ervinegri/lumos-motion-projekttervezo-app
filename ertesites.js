@@ -52,7 +52,7 @@ Object.assign(ACT,{
 /* 2026-12-01 (Ervin: „nem hozza be a szóban forgó projektet”): a videós értesítés címe #p=projekt&v=videó – ezt a futó app útválasztója
    (csak #p= / #t=) nem ismerte, ezért a projektlistára esett. Most szétbontjuk: a projekt a címbe kerül, a videó a meglévő függő-videó úton nyílik meg;
    nyitott felugró ablakot előbb bezárunk (a beírt szöveg nem vész el – akkor maradunk), és ha az elem még nincs az adatokban, frissítünk. */
-const PUSH_DIAG=(ev,d)=>{try{fetch('/api/push?op=diag',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({src:'app',js:'2026-12-01c',ev,href:location.href,loaded:!!((typeof S!=="undefined")&&S.loaded),me:!!((typeof S!=="undefined")&&S.me),pid:(typeof S!=="undefined")&&S.projectId||'',modal:!!document.querySelector('#modalRoot .mbox'),sa:!!navigator.standalone,vis:document.visibilityState},d||{}))}).catch(()=>{});}catch(_){}};   /* ideiglenes hibakeresés (iPhone-értesítés, 2026-12-01) */
+const PUSH_DIAG=(ev,d)=>{try{fetch('/api/push?op=diag',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({src:'app',js:'2026-12-10a',ev,href:location.href,loaded:!!((typeof S!=="undefined")&&S.loaded),me:!!((typeof S!=="undefined")&&S.me),pid:(typeof S!=="undefined")&&S.projectId||'',modal:!!document.querySelector('#modalRoot .mbox'),sa:!!navigator.standalone,vis:document.visibilityState},d||{}))}).catch(()=>{});}catch(_){}};   /* ideiglenes hibakeresés (iPhone-értesítés, 2026-12-01) */
 function pushTarget(url){try{const u=new URL(url,location.href);if(u.origin!==location.origin)return null;const h=u.hash||'';
   let m=/^#p=([A-Za-z0-9-]{8,120})(?:&v=([^&#]{1,120}))?$/.exec(h);if(m){let v=m[2]||'';try{v=decodeURIComponent(v);}catch(_){}return {h:'#p='+m[1],pid:m[1],vid:v};}
   m=/^#g=([A-Za-z0-9_%.-]{4,300})$/.exec(h);if(m){let g=m[1];try{g=decodeURIComponent(g);}catch(_){}return {h:'#t=ertekesites',gid:g};}   /* új Google-értékelés: az értékelés (válaszablak) nyílik meg */
@@ -79,8 +79,17 @@ function pushNav(t,tries){
   else if(t.pid&&!p){let n=0;const r=()=>{const q=projFromHash(t.pid);if(q){if(S.projectId!==q.id){try{history.pushState(null,'',location.pathname+location.search+t.h);}catch(_){}dispatchEvent(new PopStateEvent('popstate'));}return;}if(++n<40)setTimeout(r,500);};try{load(true);}catch(_){}setTimeout(r,800);}}   /* új projekt (pl. most kaptál meghívót) */
 if('serviceWorker' in navigator){navigator.serviceWorker.addEventListener('message',e=>{const m=e.data||{};if(m.type!=='push-open'||!m.url)return;PUSH_DIAG('msg',{url:m.url});try{caches.open('lpm-open').then(c=>c.delete('/__open'));}catch(_){}pushGo(m.url);});
   try{navigator.serviceWorker.startMessages();}catch(_){}}   /* addEventListener mellett a böngésző (iOS) e nélkül visszatarthatja a service worker üzeneteit */
-const pushPending=async()=>{try{if(!('caches' in window))return;const c=await caches.open('lpm-open'),r=await c.match('/__open');if(!r)return;await c.delete('/__open');const j=await r.json();PUSH_DIAG('pending',{url:j&&j.url,age:Date.now()-((j&&j.at)||0)});
+const pushPending=async()=>{try{if(!('caches' in window))return;const c=await caches.open('lpm-open'),r=await c.match('/__open');if(!r){await pushLast(c);return;}await c.delete('/__open');try{await c.delete('/__last');}catch(_){}const j=await r.json();PUSH_DIAG('pending',{url:j&&j.url,age:Date.now()-((j&&j.at)||0)});
   if(j&&j.url&&Date.now()-(j.at||0)<120000){pushGo(j.url);}}catch(_){}};
+/* Tartalék (2026-12-10, Ervin: „bejött a mai teendők értesítő, ráérintek, és a projektlistát tölti be”): iOS-en a nem futó appnál a koppintás
+   eseménye néha nem fut le, így a service worker nem adja át a címet. Ilyenkor az értesítés megérkezésekor eltett címet használjuk – de csak ha
+   az app 15 percen belül nyílik meg, és az értesítés már nincs az értesítési központban (rákoppintottak); ha még ott van, az ikonról nyitották, maradunk. */
+async function pushLast(c){const r=await c.match('/__last');if(!r)return;const j=await r.json().catch(()=>null);
+  if(!j||!j.url||Date.now()-(j.at||0)>900000){await c.delete('/__last');return;}
+  let still=false,known=false;try{const reg=await navigator.serviceWorker.getRegistration('/');if(reg&&reg.getNotifications){known=true;still=(await reg.getNotifications()).some(n=>n.tag===j.tag);}}catch(_){}
+  PUSH_DIAG('last',{url:j.url,age:Date.now()-(j.at||0),still,known});
+  if(!known||still)return;
+  await c.delete('/__last');pushGo(j.url);}
 pushPending();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(pushPending,150);});
 /* induláskor: ha már engedélyezve van, a kezelő regisztrálva marad; az állapot kiderül (a csengő ablakához és a felajánláshoz) */
 setTimeout(async()=>{if(pushSupported()&&Notification.permission==='granted'){await pushReg();const sb=await pushSub();if(sb&&S&&S.me&&!S.me.viewAs){try{if(sessionStorage.getItem('lpm_push_sync')!==sb.endpoint){await call('pushSub',{sub:sb.toJSON(),ua:navigator.userAgent,dev:pushDev(),quiet:1});sessionStorage.setItem('lpm_push_sync',sb.endpoint);}}catch(e){}}}pushRefresh();try{if(navigator.clearAppBadge)navigator.clearAppBadge();}catch(e){}},2500);
