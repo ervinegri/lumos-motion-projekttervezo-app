@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "14dc00e0d3",
+"at": "2026-12-10T21:14:50+02:00",
+"msg": "Jóváhagyó link másolása azonnal (a kód a videón marad); számlalevél formázható (közös szerkesztő); levél-előnézet sötét módban is világos"
+},
+{
 "id": "40363dbe62",
 "at": "2026-12-10T21:10:40+02:00",
 "msg": "Angol számlalevél: teljes angol aláírás (Managing Director, Phone:, angol névsorrend) a levélben és az előnézetben"
@@ -120,16 +125,6 @@ const ITEMS = [
 "id": "caaa311606",
 "at": "2026-12-09T23:28:10+01:00",
 "msg": "Ajánlat-szerkesztő: mennyiség oszlop csak bepipálva; a leírás magassága a tényleges szélességhez igazodik (nem csúszik szét)"
-},
-{
-"id": "75d1dd3fa4",
-"at": "2026-12-09T23:25:22+01:00",
-"msg": "Ajánlat: nincs egységár-oszlop; a mennyiség oszlop minden ajánlatnál választható; oszlopszélességek osztály szerint (nincs egymásra csúszás)"
-},
-{
-"id": "0b8668b7c1",
-"at": "2026-12-09T22:23:59Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
