@@ -737,7 +737,12 @@ function payHFit(){const de=document.documentElement,w=document.querySelector('#
   const top=w.getBoundingClientRect().top+window.scrollY,h=Math.max(240,Math.floor(window.innerHeight-top-10)),cur=w.style.getPropertyValue('max-height'),st=w.scrollTop;w.style.setProperty('max-height',h+'px','important');
   const ex=document.documentElement.scrollHeight-window.innerHeight,hh=ex>0?Math.max(240,h-ex):h;w.style.setProperty('max-height',hh+'px','important');
   if(cur&&cur!==hh+'px'&&w.scrollTop!==st)w.scrollTop=st;   /* magasságváltáskor a görgetett helyzet nem ugrik */   /* az alatta lévő margó is beférjen */
-  if(window.scrollY)window.scrollTo(0,0);}
+  if(window.scrollY)window.scrollTo(0,0);
+  /* ha a lap alja alatt még marad hely (pl. a betöltés után összement valami), a tábla lenyúlik a képernyő aljáig (Ervin, 2026-12-10: „hamarabb elvágódik”) */
+  const grow=()=>{if(!w.isConnected)return;const r=w.getBoundingClientRect(),pb=parseFloat(getComputedStyle(document.getElementById('view')).paddingBottom)||0,slack=Math.floor(window.innerHeight-document.documentElement.scrollHeight);
+    const room=Math.floor(window.innerHeight-r.top-pb-4),now=parseFloat(w.style.getPropertyValue('max-height'))||0;
+    if(slack>2&&now)w.style.setProperty('max-height',Math.max(240,Math.min(now+slack,room))+'px','important');};
+  requestAnimationFrame(grow);setTimeout(grow,350);}
 
 /* Telefon (álló és fekvő), Fizetések tábla: a tábla feletti rész (altabok, hónapváltó…) a tábla görgető felületébe kerül, a tábla
    fölé – így lefelé görgetve előbb az gördül ki natívan (lendülettel, akadás nélkül), és utána görget a tábla; a nevek sora fent
