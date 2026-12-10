@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "0d2e9ab3db",
+"at": "2026-12-10T23:23:40+01:00",
+"msg": "Bérkalkulátor: a csúszka legfeljebb 1 millió Ft"
+},
+{
 "id": "cc5ec403dc",
 "at": "2026-12-10T23:22:54+01:00",
 "msg": "Táblázatok: ha keskenyebbek a helyüknél, középre kerülnek"
@@ -150,16 +155,6 @@ const ITEMS = [
 "id": "724537e7fe",
 "at": "2026-12-10T23:01:27+01:00",
 "msg": "Tablet: kevesebb üres hely az oldal és az ablakok alján"
-},
-{
-"id": "dff81a7517",
-"at": "2026-12-10T22:59:33+01:00",
-"msg": "Ügyfelek / Források: a szél nélküli táblázat valóban érvényesül (a #view szabálya erősebb volt)"
-},
-{
-"id": "59c4312ab8",
-"at": "2026-12-10T21:50:45Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
