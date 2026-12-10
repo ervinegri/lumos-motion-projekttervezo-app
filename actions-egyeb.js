@@ -571,16 +571,12 @@ function rqBurst(ov){try{if(window.matchMedia&&matchMedia('(prefers-reduced-moti
 function rvMailBox(pre,o){return `<div class="cl-prev-box rv-mbox"><div class="inv-h pe-head mail-head rv-mhead"><div><span>Feladó:</span> ${esc((S.me&&S.me.name)||'')} · Lumos Motion &lt;${esc((S.me&&S.me.email)||'')}&gt;</div>
   <label class="rv-hf"><span>Címzett:</span><input class="inp" id="${o.toId}" name="to" type="email" maxlength="300" value="${esc(o.to||'')}"></label>
   <label class="rv-hf"><span>Tárgy:</span><input class="inp" id="${o.subjId}" name="subject" maxlength="200" value="${esc(o.subj||'')}"></label></div><div id="${pre}-pb"></div></div>`;}   /* címzett és tárgy a levél fejlécében szerkeszthető – nincs külön mező és ismétlés (Ervin, 2026-12-01) */
+/* a levél szerkesztője: a közös formázó sáv (félkövér, dőlt, szín, lista…) – mint minden kiküldött levélnél (Ervin, 2026-12-10); alatta az aláírásod */
 function rvMailBody(pre,taId){const box=$(pre+'-pb'),ta=$(taId);if(!box||!ta)return;
-  const html=ta.value.split('\n').map(l=>esc(l).replace(/(https?:\/\/[^\s<]+)/g,'<a href="#" onclick="return false">$1</a>')).join('<br>');
-  box.innerHTML='';const f=document.createElement('iframe');f.className='mail-frame';f.title='A levél (szerkeszthető)';
-  f.srcdoc='<!doctype html><html><head><meta charset="utf-8"><style>body{margin:16px;background:#fff;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.55;color:#202124}#ed:focus{outline:none}#ed{min-height:80px}a{color:#1a5fb4}</style></head><body><div id="ed" contenteditable="true" spellcheck="true">'+html+'</div><br><div contenteditable="false">'+(S._mySig||'<span style="color:#888">(az aláírásod)</span>')+'</div></body></html>';
-  const fit=()=>{try{f.style.height=ifrH(f)+'px';}catch(_){}};
-  f.addEventListener('load',()=>{const d=f.contentDocument;if(!d)return;try{noNav(d);}catch(_){}fit();setTimeout(fit,400);const ed=d.getElementById('ed');
-    ed.addEventListener('paste',e=>{const cd=e.clipboardData;if(!cd)return;e.preventDefault();d.execCommand('insertText',false,(cd.getData('text/plain')||'').replace(/\r/g,''));});   /* a levél szövegként megy ki: beillesztéskor a formázás nem keveredik bele */
-    ed.addEventListener('input',()=>{const c=ed.cloneNode(true);c.querySelectorAll('br').forEach(x=>x.replaceWith(d.createTextNode('\n')));c.querySelectorAll('div,p').forEach(x=>{x.prepend(d.createTextNode('\n'));});
-      ta.value=c.textContent.replace(/ /g,' ').replace(/^\n/,'').replace(/\n{3,}/g,'\n\n');fit();});});
-  box.appendChild(f);}
+  if(!ta._rte&&typeof rteAttach==='function'){ta.hidden=false;if(!(ta.parentElement&&ta.parentElement.classList.contains('vv-cm-new'))){const w=document.createElement('div');w.className='vv-cm-new dl-ed';ta.parentNode.insertBefore(w,ta);w.appendChild(ta);}
+    try{rteAttach(ta,{cls:'vv-rte'});}catch(e){console.warn('Formázó:',e);}
+    const host=ta.parentElement;if(host&&box.previousElementSibling!==host&&host.nextElementSibling!==box)box.parentNode.insertBefore(host,box);}
+  box.innerHTML='<div class="dl-sig rv-sig">'+(S._mySig||'<span style="color:#888">(az aláírásod)</span>')+'</div>';}
 function rvMailWire(pre,taId){rvMailBody(pre,taId);
   {const mb=document.querySelector('#modalRoot .mbox');if(mb)mb.classList.add('mbox-wide');}
   if(S._mySig==null)call('mySignature').then(r=>{S._mySig=(r&&r.html)||'';}).catch(()=>{S._mySig='';}).then(()=>rvMailBody(pre,taId));}

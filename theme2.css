@@ -5799,3 +5799,13 @@ html body .tig-more{margin-top:14px;padding-top:10px;border-top:1px dashed var(-
 /* minden ablak bezáró X-e: nagyobb, lekerekített négyzet, enyhe körvonallal már érintés előtt is (Ervin, 2026-12-10) */
 html body #modalRoot .mhead .x,html body .cf-layer .x,html body .gbp-modal .x{box-sizing:border-box!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;padding:0 0 2px 0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;border-radius:10px!important;font-size:24px!important;line-height:1!important;border:1.5px solid rgba(120,130,145,.45)!important;background:rgba(127,127,127,.08)!important;color:inherit!important;opacity:1!important;aspect-ratio:1/1;flex:none}
 html body #modalRoot .mhead .x:hover,html body #modalRoot .mhead .x:active{background:rgba(127,127,127,.18)!important;border-color:rgba(120,130,145,.7)!important}
+/* naptár eszközsora: nem húzható oldalra (Ervin, 2026-12-10: „meg tudom fogni a gombokat és el tudom húzni”) */
+html body .page-head.cal-toolbar{overflow:visible!important;overscroll-behavior:none;touch-action:manipulation}
+html body .page-head.cal-toolbar .cal-mnav{overflow:visible!important}
+/* fejléc tableten / telefonon: a logó a bal szélig, a felhasználó és a harang a jobb szélig (Ervin, 2026-12-10) */
+@media (max-width:1366px){
+ html body .topbar-inner{padding-left:max(6px,env(safe-area-inset-left,0px))!important;padding-right:max(6px,env(safe-area-inset-right,0px))!important;max-width:none!important;margin-left:0!important;margin-right:0!important;width:100%!important;box-sizing:border-box}
+ html body .topbar{padding-left:0!important;padding-right:0!important}
+ html body .topbar-inner>.identity{margin-left:0!important;padding-left:0!important}
+ html body .topbar-inner>.header-tools{margin-left:auto!important;margin-right:0!important;padding-right:0!important}
+}

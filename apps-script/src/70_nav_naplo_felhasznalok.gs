@@ -847,11 +847,11 @@ function dealQuoteSend_(u, a) {
   const hufLog = total ? ' – ' + String(Math.round(total)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + hufSuffix : '';
   const eurLog = eurCents ? ' – ' + Math.floor(eurCents / 100) + '.' + String(eurCents % 100).padStart(2, '0') + ' ' + currency + ' nettó' : '';
   const fname = str_(a.fileName, 120).replace(/[\\/:*?"<>|]+/g, '-') || 'Arajanlat.pdf';
-  const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + escapeHtml_(body).replace(/\n/g, '<br>') + '</div><br>' + r.sig.html;
+  const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + mailTextHtml_(body) + '</div><br>' + r.sig.html;
   const opts = mailOptsFor_(r.owner, html); opts.__keepFrom = 1; opts.attachments = [Utilities.newBlob(Utilities.base64Decode(b64), 'application/pdf', fname)];
   if (a.cc && /@/.test(String(a.cc))) opts.cc = str_(a.cc, 300);
   const live = clientMailLive_(), to = live ? tos.join(', ') : String(u.email || r.owner.email || '');
-  const ok = gmailSend_(to, (live ? '' : '[TESZT – valójában neki: ' + tos.join(', ') + '] ') + subj, body + '\n\n' + r.sig.text, opts);
+  const ok = gmailSend_(to, (live ? '' : '[TESZT – valójában neki: ' + tos.join(', ') + '] ') + subj, mailTextPlain_(body) + '\n\n' + r.sig.text, opts);
   if (!ok) throw new Error('Az e-mail nem ment ki (az e-mailek szünetelnek?).');
   let deals; withLock_(() => { const sh = sheetFor_('deals'), row = findRow_(sh, d.id); if (!row) return; const x = readRow_('deals', sh, row);
     const line = '[' + Utilities.formatDate(new Date(), SHEET_TZ, 'yyyy-MM-dd HH:mm') + ' · ' + (u.name || '') + '] 📄 Árajánlat elküldve (' + tos.join(', ') + ')' + hufLog + eurLog + (multiple ? ' – ' + Number(a.opts) + ' opcióval' : '');

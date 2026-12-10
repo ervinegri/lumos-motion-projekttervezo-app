@@ -256,7 +256,7 @@ function videoClient_(u, a) {
   if (!sendTo) throw new Error('Tesztüzemben a levél neked menne, de nincs e-mail címed.');
   const pageUrl = FRONTEND_URL + '/' + clCode;   // rövid link: /v/<kód> → jóváhagyó oldal   // egyetlen link: a jóváhagyó oldal (ott nézi meg a videót, és ott dönt)
   text = text.split(link).join(pageUrl); if (text.indexOf(pageUrl) < 0 && !(VC_DELIVER_ && /https?:\/\/\S+/i.test(text))) text = text + '\n\n' + pageUrl;
-  const mdN = VC_DELIVER_ ? 1e9 : VC_MD_ ? text.split('\n').length : 0;   // ennyi sor formázott (a vezető szerkesztette); az utána fűzött továbbküldő linkek sima szövegek
+  const mdN = VC_DELIVER_ ? 1e9 : (VC_MD_ || (a && a.md)) ? text.split('\n').length : 0;   // a.md: a kiküldő ablak formázó sávval írt levele (2026-12-10)   // ennyi sor formázott (a vezető szerkesztette); az utána fűzött továbbküldő linkek sima szövegek
   /* véglegesként (ügyfél-jóváhagyás nélkül): a videó saját linkje is a levélbe kerül, hogy az ügyfél csak kimásolja és továbbküldje (Ervin, 2026-12-04 – Szilvi kérése) */
   if (fin && !VC_DELIVER_) { const F = fwd.filter(x => /^https?:\/\/\S+$/i.test(x.l)).filter((x, i, l) => l.findIndex(y => y.l === x.l) === i);
     if (F.length) text = text + '\n\n' + (clientEn_(p) ? (F.length > 1 ? 'To share – anyone can open these links, just copy and forward them:' : 'To share – anyone can open this link, just copy and forward it:') : (F.length > 1 ? 'Továbbküldéshez – ezeket a linkeket bárki megnyithatja, csak másold ki és küldd tovább:' : 'Továbbküldéshez – ezt a linket bárki megnyithatja, csak másold ki és küldd tovább:')) + '\n' + (F.length > 1 ? F.map(x => vShort_(x.n) + ': ' + x.l).join('\n') : F[0].l); }
@@ -553,9 +553,9 @@ function reviewSend_(u, a) {
   const subject = str_(a && a.subject, 200).trim(), text = str_(a && a.text, 6000).trim(); if (!subject || !text) throw new Error('A tárgy és a szöveg nem lehet üres.');
   const p = pid ? readAll_('projects').find(x => x.id === pid) : null; if (pid && !p) throw new Error('A projekt nem található.');   // projekt nélkül is küldhető (Google-értékelések ablak)
   const sig = signatureFor_(u), esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const html = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#111;line-height:1.5">' + esc(text).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1">$1</a>').replace(/\n/g, '<br>') + '</div>' + (sig ? '<br>' + sig.html : '');
+  const html = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#111;line-height:1.5">' + mailTextHtml_(text) + '</div>' + (sig ? '<br>' + sig.html : '');
   const opts = mailOptsFor_(u, html); delete opts.__actor;
-  sendAs_(to.join(','), subj_(subject), text + (sig ? '\n\n' + sig.text : ''), opts);
+  sendAs_(to.join(','), subj_(subject), mailTextPlain_(text) + (sig ? '\n\n' + sig.text : ''), opts);
   if (p) withLock_(() => { const sh = sheetFor_('projects'), row = findRow_(sh, pid); if (!row) return; const q = readRow_('projects', sh, row); if (a && a.reminder) q.reviewRemAt = now_(); else q.reviewAt = now_(); reviewMailPush_(q, { at: now_(), by: u.name, to: to.join(', '), subject: subject, text: text, rem: a && a.reminder ? 1 : 0 }); putRow_('projects', sh, q, row); dataBump_(); dbFlush_(); });
   logEvent_(u, a && a.reminder ? 'Google-értékelés emlékeztető (kézi)' : 'Google-értékelés kérése (kézi)', p ? p.name : 'projekt nélkül', to.join(', '));
   return { ok: true, reviewAt: now_(), reminder: !!(a && a.reminder) };

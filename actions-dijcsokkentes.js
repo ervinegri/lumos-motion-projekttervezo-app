@@ -582,12 +582,7 @@ function rawMailModal(next,project){const d=project||S.draft;if(!d)return;const 
   S._rawNext=next;rawPrev();(S._mySig!=null?Promise.resolve(S._mySig):call('mySignature').then(r=>(S._mySig=(r&&r.html)||'')).catch(()=>(S._mySig=''))).then(()=>rawPrev());}
 /* a nyersanyag-levél előnézete: formázott, szerkeszthető szöveg + aláírás (mint az ügyfél-levélnél); a szerkesztés a rejtett szövegmezőbe kerül vissza */
 function rawPrev(){const box=$('raw-prev'),bd=$('m-rawText');if(!box||!bd)return;const html=bd.value.split('\n').map(l=>esc(l)).join('<br>');
-  box.innerHTML='';const f=document.createElement('iframe');f.className='mail-frame';f.title='A vágónak szóló levél (szerkeszthető)';
-  f.srcdoc='<!doctype html><html><head><meta charset="utf-8"><style>body{margin:16px;background:#fff;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#111}#ed:focus{outline:none}#ed{min-height:80px}</style></head><body><div id="ed" contenteditable="true" spellcheck="true">'+html+'</div><br><div contenteditable="false">'+(S._mySig||'')+'</div></body></html>';
-  const fit=()=>{try{f.style.height=ifrH(f)+'px';}catch(_){}};
-  f.addEventListener('load',()=>{const dd=f.contentDocument;if(!dd)return;try{noNav(dd);}catch(_){}fit();setTimeout(fit,400);const ed=dd.getElementById('ed');
-    ed.addEventListener('input',()=>{const c=ed.cloneNode(true);c.querySelectorAll('br').forEach(x=>x.replaceWith(dd.createTextNode('\n')));c.querySelectorAll('div,p').forEach(x=>{x.prepend(dd.createTextNode('\n'));});bd.value=c.textContent.replace(/\u00a0/g,' ').replace(/^\n/,'').replace(/\n{3,}/g,'\n\n');fit();});});
-  box.appendChild(f);}
+  box.innerHTML='<div class="dl-sig">'+(S._mySig||'<span style="color:#888">(az aláírásod)</span>')+'</div>';   /* a szöveg a formázó sávos mezőben szerkeszthető (2026-12-10) – itt csak az aláírás látszik */}
 
 /* A vágó leadja a videókat: link, megjegyzés, kit értesítsen (ügyvezető / termelési vezető) → „Videók jóváhagyásra várnak” */
 function cutDeliverModal(){const p=projById(S.projectId);if(!p)return;

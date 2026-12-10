@@ -13,11 +13,11 @@ function contractSend_(u, a) {
   const b64 = String(a.pdf || ''); if (!b64 || b64.length > 12 * 1024 * 1024) throw new Error('Hiányzik a szerződés PDF-je.');
   const client = str_(a.client, 160).trim(), subj = str_(a.subject, 200).trim() || ('Szerződés – ' + client), body = str_(a.body, 6000);
   const fname = str_(a.fileName, 120).replace(/[\\/:*?"<>|]+/g, '-') || 'Szerzodes.pdf';
-  const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + escapeHtml_(body).replace(/\n/g, '<br>') + '</div><br>' + r.sig.html;
+  const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + mailTextHtml_(body) + '</div><br>' + r.sig.html;
   const opts = mailOptsFor_(r.owner, html); opts.__keepFrom = 1; opts.attachments = [Utilities.newBlob(Utilities.base64Decode(b64), 'application/pdf', fname)];
   if (a.cc && /@/.test(String(a.cc))) opts.cc = str_(a.cc, 300);
   const live = clientMailLive_(), to = live ? tos.join(', ') : String(u.email || '');
-  const ok = gmailSend_(to, (live ? '' : '[TESZT – valójában neki: ' + tos.join(', ') + '] ') + subj, body + '\n\n' + r.sig.text, opts);
+  const ok = gmailSend_(to, (live ? '' : '[TESZT – valójában neki: ' + tos.join(', ') + '] ') + subj, mailTextPlain_(body) + '\n\n' + r.sig.text, opts);
   if (!ok) throw new Error('Az e-mail nem ment ki (az e-mailek szünetelnek?).');
   logEvent_(u, 'Szerződés elküldve', client, tos.join(', '));
   let status = null; if (live && (a.dealId || a.projectId)) { try { status = ctStatusSet_(u, { dealId: a.dealId, projectId: a.projectId, status: 'kikuldve' }); } catch (e) { Logger.log('Szerződés-állapot: ' + e); } }

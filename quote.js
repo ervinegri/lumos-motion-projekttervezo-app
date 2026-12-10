@@ -467,7 +467,7 @@ function qPdfCached(){
 }
 function qPreview(){const q=S.q;if(qCurrency(q)!=='HUF'&&(!qMnbRate(q)||qEurPriceIssue(q))){qEdit();return;}const s=q.sig||{};q._pdf=null;q._pdfP=null;if(!s.name&&q.dealId){q.sig=null;qSig(q.dealId).then(()=>{if(S.q===q&&q.sig&&q.sig.name&&document.querySelector('.q-prev'))qPreview();});}   /* ha még nincs meg az aláírás (pl. mentett vagy korábbi ajánlatból nyitva), lekérjük, és az előnézet frissül */
   openModal('📄 Árajánlat – előnézet',`<div class="q-prev"><div class="q-mail"><div class="q-mh"><div><span>Feladó:</span> ${esc((s.name||'')+' · Lumos Motion')} &lt;${esc(s.from||s.email||'')}&gt;${s.from&&s.email&&s.from.toLowerCase()!==s.email.toLowerCase()?` <small class="q-from-note">(a válaszok ${esc(s.email)} címre mennek – a saját címéről küldéshez „Küldés másként” álnév kell)</small>`:''}</div><div><span>Címzett:</span> ${esc(q.to)}${q.cc?' · Másolat: '+esc(q.cc):''}</div><div><span>Tárgy:</span> <b>${esc(q.subject)}</b></div><div><span>Melléklet:</span> 📎 ${esc(qFileName())}</div></div>
-      <div class="q-mb"><div id="q-mbody" class="q-mbody" contenteditable="true" spellcheck="true" title="Kattints bele és írd át – így megy ki">${esc(q.body).replace(/\n/g,'<br>')}</div><br>${qLang(q)!=='hu'?qSigL(s.sigHtml||'',s.name,qLang(q)):(s.sigHtml||'')}</div></div>
+      <div class="q-mb"><div class="vv-cm-new dl-ed"><textarea id="q-mtext" data-mail-rte data-no-keep maxlength="6000" aria-label="A levél szövege">${esc(q.body)}</textarea></div><br>${qLang(q)!=='hu'?qSigL(s.sigHtml||'',s.name,qLang(q)):(s.sigHtml||'')}</div></div>
     <div class="q-pdf"><div class="q-pdf-h"><span>📎 A csatolt PDF</span><span><button type="button" class="linkbtn" data-action="q-dl">⬇ Letöltés</button> &nbsp; <button type="button" class="linkbtn" data-action="q-open">↗ Megnyitás új lapon</button></span></div><div class="q-pdf-page">${qPages().join('')}</div></div></div>`,
     {submitLabel:'📨 Küldés',noDraft:true,
      submit:async()=>{const btn=document.querySelector('#mform button[type=submit]');if(btn){btn.disabled=true;btn.textContent='Küldés…';}
@@ -486,12 +486,13 @@ function qPreview(){const q=S.q;if(qCurrency(q)!=='HUF'&&(!qMnbRate(q)||qEurPric
 /* az előnézetben a levél szövege és tárgya is szerkeszthető – így megy ki */
 document.addEventListener('input',e=>{const t=e.target;if(!S.q||!t)return;
   if(t.id==='q-mbody')S.q.body=t.innerText.replace(/ /g,' ').replace(/\n{3,}/g,'\n\n').replace(/\s+$/,'');
+  if(t.id==='q-mtext'&&S.q)S.q.body=String(t.value||'').replace(/\s+$/,'');
   else if(t.id==='q-subj-ed')S.q.subject=t.value;});
 document.addEventListener('paste',e=>{const t=e.target&&e.target.closest&&e.target.closest('#q-mbody');if(!t)return;e.preventDefault();const x=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,x);});
 
 /* Frissítés (pl. Cmd+Shift+R) után a nyitott árajánlat visszajön: kilépéskor elmentjük az állapotát, betöltéskor újranyitjuk */
 const Q_KEY='lpm_q_state';
-window.addEventListener('pagehide',()=>{try{const q=S.q,ed=document.getElementById('q-to'),pv=document.getElementById('q-mbody');if(!q||(!ed&&!pv)){sessionStorage.removeItem(Q_KEY);return;}
+window.addEventListener('pagehide',()=>{try{const q=S.q,ed=document.getElementById('q-to'),pv=document.getElementById('q-mtext')||document.getElementById('q-mbody');if(!q||(!ed&&!pv)){sessionStorage.removeItem(Q_KEY);return;}
   const f=$('mform');if(ed&&f){try{qRead(new FormData(f));}catch(e){}}if(pv){q.body=pv.innerText.replace(/\n{3,}/g,'\n\n').trim();}
   const st=Object.assign({},q);delete st._pdf;delete st._pdfP;sessionStorage.setItem(Q_KEY,JSON.stringify({q:st,stage:pv?'preview':'edit',at:Date.now()}));}catch(e){}});
 function qRestore(){if(S._qRestored)return;S._qRestored=true;let o=null;try{o=JSON.parse(sessionStorage.getItem(Q_KEY)||'null');sessionStorage.removeItem(Q_KEY);}catch(e){}
@@ -657,3 +658,6 @@ document.addEventListener('input',e=>{if(e.target&&e.target.classList&&e.target.
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.classList&&e.target.classList.contains('q-desc')&&e.target.tagName==='TEXTAREA'){e.preventDefault();}});
 if(typeof MutationObserver!=="undefined")new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;if(n.matches&&n.matches('textarea.q-desc'))qDescFit(n);else if(n.querySelector){const L=n.querySelectorAll('textarea.q-desc');if(L.length)requestAnimationFrame(()=>L.forEach(qDescFit));}}}).observe(document.documentElement,{childList:true,subtree:true});
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='q-qtyCol'&&S.q){S.q.qtyCol=t.checked;document.querySelectorAll('.q-items.q-pdfl').forEach(x=>x.classList.toggle('q-noqty',!t.checked));}});   /* a szerkesztőben is azonnal (2026-12-09) */
+
+/* az ajánlatlevél formázó sávval (2026-12-10): a szerkesztő változásait a mező értékéből olvassuk */
+document.addEventListener('input',e=>{const h=e.target&&e.target.closest&&e.target.closest('.rte-host');if(!h)return;const ta=h.querySelector('textarea#q-mtext');if(ta&&S.q)setTimeout(()=>{S.q.body=String(ta.value||'').replace(/\s+$/,'');},0);},true);

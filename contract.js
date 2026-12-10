@@ -181,7 +181,7 @@ async function ctSendPrev(){const c=S.ct,tp=ctTplOf(c.tpl);if(!c)return;
     <div class="field"><label for="ctm-cc">Másolat (nem kötelező)</label><input class="inp" id="ctm-cc" name="ctm_cc" value="${esc(m.cc)}"></div>
     <div class="field full"><label for="ctm-subj">Tárgy</label><input class="inp" id="ctm-subj" name="ctm_subj" value="${esc(m.subject)}"></div></div>
     <div class="q-mail" style="margin-top:6px"><div class="q-mh"><div><span>Feladó:</span> ${esc(sg.name||'')} · Lumos Motion &lt;${esc(sg.from||sg.email||'')}&gt;</div><div><span>Melléklet:</span> 📎 ${esc(fname)}</div></div>
-      <div class="q-mb"><div id="ctm-body" class="q-mbody" contenteditable="true" spellcheck="true" title="Kattints bele és írd át – így megy ki">${esc(m.body).replace(/\n/g,'<br>')}</div><br>${sg.sigHtml||''}</div></div>
+      <div class="q-mb"><div class="vv-cm-new dl-ed"><textarea id="ctm-text" data-mail-rte data-no-keep maxlength="6000" aria-label="A levél szövege">${esc(m.body)}</textarea></div><br>${sg.sigHtml||''}</div></div>
     <label class="q-disc-on" style="margin-top:12px"><input type="checkbox" name="ctm_save"${m.save?' checked':''}> 💾 Mentés az ügyfél mappájába is (PDF + szerkeszthető .docx)</label>`,
     {submitLabel:'📨 Küldés',noDraft:true,left:`<button type="button" class="btn ghost" data-action="ct-send-back">← Vissza a mintához</button>`,
      submit:async fd=>{m.to=String(fd.get('ctm_to')||'').trim();m.cc=String(fd.get('ctm_cc')||'').trim();m.subject=String(fd.get('ctm_subj')||'').trim();m.save=fd.has('ctm_save');
@@ -363,13 +363,7 @@ function alvHead(){const h=$('alv-head');if(!h)return;const v=id=>String(($(id)|
   h.innerHTML=`<div><span>Feladó:</span> ${esc((S.me&&S.me.name)||'')} · Lumos Motion &lt;${esc((S.me&&S.me.email)||'')}&gt;</div><div><span>Címzett:</span> ${esc(v('alv-to')||'(add meg a címzettet)')}</div><div><span>Tárgy:</span> <b>${esc(v('alv-subj'))}</b></div><div><span>Melléklet:</span> 📎 ${esc(window._alvFile||'')}</div>`;}
 function alvMail(){const box=$('alv-mprev'),bd=$('alv-body');if(!box||!bd)return;
   (S._mySig!=null?Promise.resolve(S._mySig):call('mySignature').then(r=>(S._mySig=(r&&r.html)||'')).catch(()=>(S._mySig=''))).then(()=>{if(!$('alv-mprev'))return;
-    const html=esc(bd.value).split('\n').join('<br>');box.innerHTML='';const f=document.createElement('iframe');f.className='mail-frame';f.title='A levél előnézete (szerkeszthető)';
-    f.srcdoc='<!doctype html><html><head><meta charset="utf-8"><style>body{margin:16px;background:#fff;font-family:Arial,sans-serif;font-size:14px;line-height:1.55;color:#202124}#ed:focus{outline:none}#ed{min-height:80px}</style></head><body><div id="ed" contenteditable="true" spellcheck="true">'+html+'</div><br><div contenteditable="false">'+(S._mySig||'')+'</div></body></html>';
-    const fit=()=>{try{f.style.height=ifrH(f)+'px';}catch(_){}};
-    f.addEventListener('load',()=>{const d=f.contentDocument;if(!d)return;if(typeof noNav==='function')noNav(d);fit();setTimeout(fit,400);const ed=d.getElementById('ed');
-      ed.addEventListener('input',()=>{const c=ed.cloneNode(true);c.querySelectorAll('br').forEach(x=>x.replaceWith(d.createTextNode('\n')));c.querySelectorAll('div,p').forEach(x=>x.prepend(d.createTextNode('\n')));
-        bd.value=c.textContent.replace(/\u00a0/g,' ').replace(/^\n/,'').replace(/\n{3,}/g,'\n\n');fit();});});
-    box.appendChild(f);});}
+    const html=esc(bd.value).split('\n').join('<br>');box.innerHTML='<div class="dl-sig">'+(S._mySig||'<span style="color:#888">(az aláírásod)</span>')+'</div>';   /* a szöveg a formázó sávos mezőben szerkeszthető (2026-12-10) – itt csak az aláírás látszik */});}
 
 /* ===== Angol nyelvű szerződés (külföldi ügyfélnek) – csak a Lumos Motion Kft. sablonjaihoz (…_en sablonok) ===== */
 const ctEnOk=tp=>/^lumos_/.test(tp.k);
@@ -404,3 +398,6 @@ function ctShTokensEn(){const c=S.ct,ev=String(c.ev_name||'').trim()||'…',D='@
     p24:c.sh_base?'2.4. The primary condition of the additional filming is that the quality, filming and delivery schedule of the video materials undertaken in the base engagement are fully ensured.':D,
     p31:`3.1. The price charged to exhibitors is HUF ${ctFtEn(price)} + VAT per video ordered, of which the Lumos Motion service fee is HUF ${ctFtEn(Math.max(0,price-comm))} + VAT per video and the commission due to the Client is HUF ${ctFtEn(comm)} + VAT per video.`,
     p33};}
+
+/* szerződéslevél formázó sávval (2026-12-10) */
+document.addEventListener('input',e=>{const t=e.target;const ta=t&&t.id==='ctm-text'?t:(t&&t.closest&&t.closest('.rte-host')&&t.closest('.rte-host').querySelector('textarea#ctm-text'));if(ta&&S.ct&&S.ct.mail)setTimeout(()=>{S.ct.mail.body=String(ta.value||'').replace(/\s+$/,'');},0);},true);
