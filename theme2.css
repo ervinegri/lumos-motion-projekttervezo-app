@@ -5814,3 +5814,4 @@ html body .upd-bar{flex-wrap:wrap}html body .upd-bar .upd-list{flex:1 1 100%;max
 html body #view .pay-wrap.pay-page .pay-sheet thead tr>th:first-child{top:var(--pay-top,0px)!important}
 html body #view .pay-wrap:not(.pay-page) .pay-sheet thead tr>th:first-child{top:0!important}
 html body.pay-dock #view .dock-wrap .pay-sheet thead tr>th:first-child{top:var(--pay-st,0px)!important}
+html body .sz-early{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#fff4e5;border:1px solid #f0c27b;color:#7a4a00;font-size:13.5px;line-height:1.45}
