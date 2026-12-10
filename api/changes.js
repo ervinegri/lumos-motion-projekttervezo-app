@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ee74df8ba6",
+"at": "2026-12-10T23:22:44+01:00",
+"msg": "Fizetések: a tábla a képernyő aljáig ér (a maradék helyet kitölti)"
+},
+{
 "id": "b7b2e79bb2",
 "at": "2026-12-10T23:22:04+01:00",
 "msg": "Fizetések: a rögzített oszlop sávozása a táblázatéval egyezik"
@@ -150,11 +155,6 @@ const ITEMS = [
 "id": "a8fce94e42",
 "at": "2026-12-10T22:50:26+01:00",
 "msg": "Beszélgetés lejátszója: sebesség 1× / 1,5× / 2× (megjegyzi)"
-},
-{
-"id": "886e157fa3",
-"at": "2026-12-10T22:47:06+01:00",
-"msg": "Tablet: az ablakok teljes képernyőn nyílnak"
 }
 ];
 const allowed = require('./_auth.js');
