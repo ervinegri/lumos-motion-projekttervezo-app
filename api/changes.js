@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b726d2d2bb",
+"at": "2026-12-10T22:29:23+01:00",
+"msg": "Beszélgetés visszahallgatása az app saját lejátszójával (a hangfájlt az app adja át darabokban – iPaden a Drive-lejátszó bejelentkezést kért)"
+},
+{
 "id": "ca0218b79f",
 "at": "2026-12-10T22:26:23+01:00",
 "msg": "Beszélgetés: „Következő lépésnek” a nyitott lehetőség mezőit is frissíti (és a hosszú javaslatot a mező hosszára rövidíti); visszahallgatás az appban"
@@ -115,11 +120,6 @@ const ITEMS = [
 "id": "6465f28e65",
 "at": "2026-12-10T19:42:08+02:00",
 "msg": "Források → Stáb: a Jogviszony oszlop kivéve, a táblázat mérete a régi"
-},
-{
-"id": "5ca3a477e0",
-"at": "2026-12-10T15:02:55+02:00",
-"msg": "Források → Stáb tableten: nincs vízszintes görgetés (rögzített oszlopok, hosszú szöveg levágva)"
 }
 ];
 const allowed = require('./_auth.js');
