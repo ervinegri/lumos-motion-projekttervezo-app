@@ -126,6 +126,17 @@ function szExtraProjects_(a, main) {
 }
 /** Rendelésszám: a projekt azonosítója; ha a projekthez már van számla, sorszámmal (a számlázz.hu nem enged ismétlődő rendelésszámot). A díjbekérő a projekt azonosítóját kapja (a foglalószámla ez alapján található meg). */
 /* A számlázz.hu-fiókban felvett bankszámlák (számlánként választható; ha nincs megadva, a számlázz.hu alapértelmezettje) – Ervin, 2026-12-10 */
+/** Egy sorba írt cím szétbontása (Ervin, 2026-12-10): „Avenue Marnix 17, 1000 Brussels, Belgium” → irsz 1000, település Brussels, cím Avenue Marnix 17. Az ország (utolsó, szám nélküli rész) elmarad – a vevő országa külön mező. */
+function addrSplit_(s) {
+  let P = String(s || '').split(',').map(x => x.trim()).filter(Boolean); if (P.length < 2) return null;
+  for (let i = P.length - 1; i >= 1; i--) {
+    let m = /^(?:[A-Z]{1,2}[- ])?(\d{3,6}(?:[- ]?\d{2,4})?)\s+(\D.*)$/.exec(P[i]), zip = '', city = '';
+    if (m) { zip = m[1]; city = m[2]; } else if ((m = /^(\D+?)\s+((?:[A-Z]{1,2}[- ])?\d{3,6})$/.exec(P[i]))) { city = m[1]; zip = m[2]; } else continue;
+    const street = P.slice(0, i).join(', '); if (!street) return null;
+    return { zip: zip.trim(), city: city.trim(), address: street };
+  }
+  const m0 = /^(\d{4})\s+(\D[^,]*)$/.exec(P[0]); return m0 ? { zip: m0[1], city: m0[2].trim(), address: P.slice(1).join(', ') } : null;   // magyar sorrend: „1136 Budapest, Tátra utca 20”
+}
 const SZ_BANKS_ = { binx: { bank: 'BinX', no: '30400001-00000000-48231646' }, otp: { bank: 'OTP Bank Nyrt., SWIFT: OTPVHUHB', no: 'HU10 1171 4006 2601 1093 0000 0000' } };
 function szOrderNo_(tg, kind) {
   const base = tg.projectId || tg.incomeId;
@@ -150,6 +161,7 @@ function szInvoice_(u, a) {
   const buyer = { name: str_(b.name, 200), tax: str_(b.tax, 20), zip: str_(b.zip, 10), city: str_(b.city, 80), address: str_(b.address, 200), email: str_(b.email, 300), country: String(b.country || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2), countryName: str_(b.countryName, 60) };
   const frn = !!buyer.country && buyer.country !== 'HU', frnEU = frn && ['AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'GR', 'ES', 'FI', 'FR', 'HR', 'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK'].indexOf(buyer.country) >= 0;   /* külföldi vevő (Ervin, 2026-11-28) */
   if (buyer.name.length < 2) throw new Error('Add meg a vevő nevét.');
+  if ((!buyer.zip || !buyer.city) && buyer.address) { const sp = addrSplit_(buyer.address); if (sp) { buyer.zip = buyer.zip || sp.zip; buyer.city = buyer.city || sp.city; buyer.address = sp.address; } }   // egy sorba írt (külföldi) cím: „Utca 17, 1000 Brussels, Belgium”
   if (!buyer.zip || !buyer.city || !buyer.address) throw new Error('Add meg a vevő teljes címét (irányítószám, település, cím).');
   if (buyer.email && !buyer.email.split(/[,;]\s*/).every(e => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))) throw new Error('Hibás e-mail-cím a vevőnél.');
   const items = (Array.isArray(a.items) ? a.items : []).slice(0, 30).map(it => {

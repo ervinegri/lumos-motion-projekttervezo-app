@@ -847,7 +847,14 @@ document.addEventListener('change',e=>{const t=e.target;if(t.id!=='m-kind'||!$('
   const ht=document.querySelector('#mform .mhead h3');if(ht)ht.textContent=ht.textContent.replace(/^.*? kiállítása/,(SZ_KIND[t.value]||'Számla')+' kiállítása');if($('sz-prev')&&$('sz-prev').innerHTML)szPreview();});
 /* Előnézet: a bizonylat a beírt adatokkal (a végleges PDF-et a számlázz.hu készíti) */
 const SZ_SELLER={name:'Lumos Motion Kft.',addr:'1136 Budapest, Tátra utca 20/B 3/5',tax:'32701573-2-41',email:'ervin.egri@lumosmotion.com'};
-function szPreview(){const f=$('mform');if(!f||!$('sz-items'))return;const fd=new FormData(f),k=fd.get('kind')||'szamla',its=szReadItems(),tot=szTotals(),h=s=>esc(String(s==null?'':s));
+/* Egy sorba írt (külföldi) cím szétbontása a számla mezőibe (Ervin, 2026-12-10): „Avenue Marnix 17, 1000 Brussels, Belgium” → Irányítószám 1000, Település Brussels, Cím Avenue Marnix 17 (az ország külön mező). A háttér is ugyanígy bontja. */
+function addrSplit(s){const P=String(s||'').split(',').map(x=>x.trim()).filter(Boolean);if(P.length<2)return null;
+  for(let i=P.length-1;i>=1;i--){let m=/^(?:[A-Z]{1,2}[- ])?(\d{3,6}(?:[- ]?\d{2,4})?)\s+(\D.*)$/.exec(P[i]),zip='',city='';if(m){zip=m[1];city=m[2];}else if((m=/^(\D+?)\s+((?:[A-Z]{1,2}[- ])?\d{3,6})$/.exec(P[i]))){city=m[1];zip=m[2];}else continue;
+    const street=P.slice(0,i).join(', ');if(!street)return null;return {zip:zip.trim(),city:city.trim(),address:street};}
+  const m0=/^(\d{4})\s+(\D[^,]*)$/.exec(P[0]);return m0?{zip:m0[1],city:m0[2].trim(),address:P.slice(1).join(', ')}:null;}   /* magyar sorrend: „1136 Budapest, Tátra utca 20” */
+function szAddrFix(){const f=$('mform');if(!f||!$('sz-items'))return;const z=f.querySelector('[name=bZip]'),c=f.querySelector('[name=bCity]'),a=f.querySelector('[name=bAddr]');if(!z||!c||!a||(z.value.trim()&&c.value.trim()))return;const sp=addrSplit(a.value);if(!sp)return;if(!z.value.trim())z.value=sp.zip;if(!c.value.trim())c.value=sp.city;a.value=sp.address;}
+document.addEventListener('change',e=>{if(e.target&&e.target.name==='bAddr'&&$('sz-items'))szAddrFix();});
+function szPreview(){const f=$('mform');if(!f||!$('sz-items'))return;try{szAddrFix();}catch(e){}const fd=new FormData(f),k=fd.get('kind')||'szamla',its=szReadItems(),tot=szTotals(),h=s=>esc(String(s==null?'':s));
   const vr=v=>/^\d+$/.test(v)?Number(v):0,ft=n=>moneyFmt(Math.round(n))+' Ft',d=s=>String(s||'').replace(/-/g,'.');
   const sh=[...document.querySelectorAll('[data-szshare]:checked')].length,EN=!!window._szIntl,L=(hu,en)=>EN?en:hu;   /* külföldi vevő: a számlázz.hu angol számlát állít ki – az előnézet is angol (2026-12-10) */
   /* a számlázz.hu „e-számla” elrendezését követi (logó, eladó + bank fent, kék sáv, vevő + fizetési adatok, tételek, összesen) – Ervin, 2026-12-10 */
