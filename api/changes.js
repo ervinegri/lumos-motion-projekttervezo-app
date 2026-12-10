@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "df56c2ade2",
+"at": "2026-12-10T23:42:52+01:00",
+"msg": "Zárolt adatlap: a lakat feloldás után is a helyén marad (🔓, újra megnyomva visszazár), feloldáskor nem ugrik fel a billentyűzet"
+},
+{
 "id": "0bf7408860",
 "at": "2026-12-10T23:41:38+01:00",
 "msg": "Ügyfél: a pénzügyi kapcsolattartó egy gombbal a kapcsolattartó vagy a cég képviselője lehet"
@@ -145,11 +150,6 @@ const ITEMS = [
 "id": "93afc95545",
 "at": "2026-12-10T23:14:12+01:00",
 "msg": "Ügyfelek: szélesebb ügyfél oszlop, keskenyebb kapcsolattartó, a cím nem vágódik le"
-},
-{
-"id": "432fd27560",
-"at": "2026-12-10T23:13:43+01:00",
-"msg": "Ügyfelek fejléce egy sorban: cím, rövidebb kereső mellette, gombok; az ügyfélszám nem látszik"
 }
 ];
 const allowed = require('./_auth.js');
