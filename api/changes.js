@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "87e3ddcbb7",
+"at": "2026-12-10T21:26:57+02:00",
+"msg": "Számla: a saját fordított adózás sor kikerült (a számlázz.hu maga írja rá); előnézetben a számlázz.hu szövegei"
+},
+{
 "id": "997b187686",
 "at": "2026-12-10T21:24:09+02:00",
 "msg": "Számla: a belső rendelésszám (Order number) nem kerül a számlára – csak a díjbekérőn marad a foglalószámla párosításához"
@@ -112,14 +117,9 @@ const ITEMS = [
 "msg": "Mentési ütközés (CONFLICT_DB): soronkénti egyesítés – más sort érintő párhuzamos mentés nem buktatja el a sajátot; betöltéskori karbantartó írás nem ad hibát; valódi ütközésnél az app magától frissít"
 },
 {
-"id": "534e95f35f",
-"at": "2026-12-09T23:39:02+01:00",
-"msg": "Ajánlat-PDF: szép fájlnév letöltéskor (Quotation_Vienna_Forum_2027_Lumos_Motion.pdf), külön Letöltés gomb az előnézetben"
-},
-{
-"id": "3159866512",
-"at": "2026-12-09T23:38:14+01:00",
-"msg": "Ajánlat-PDF élesebb: 3,5× felbontás (~330 dpi) a 2× helyett"
+"id": "3d2778c859",
+"at": "2026-12-09T22:39:13Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
