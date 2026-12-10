@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b7b2e79bb2",
+"at": "2026-12-10T23:22:04+01:00",
+"msg": "Fizetések: a rögzített oszlop sávozása a táblázatéval egyezik"
+},
+{
 "id": "b8cc866c56",
 "at": "2026-12-10T23:21:50+01:00",
 "msg": "Fizetések: oldalra görgetéskor a fejléc nevei nem csúsznak a projektnév-oszlopra (átlátszatlan, felül lévő rögzített oszlop)"
@@ -150,11 +155,6 @@ const ITEMS = [
 "id": "886e157fa3",
 "at": "2026-12-10T22:47:06+01:00",
 "msg": "Tablet: az ablakok teljes képernyőn nyílnak"
-},
-{
-"id": "e262d68f89",
-"at": "2026-12-10T21:38:15Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
