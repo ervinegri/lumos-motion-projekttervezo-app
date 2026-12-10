@@ -5698,3 +5698,10 @@ html body #modalRoot #mform.m-video .mhead .x{width:44px!important;height:44px!i
 html.dark body #modalRoot #mform.m-video .mhead .x{background:#f2f4f7!important;color:#111!important}
 html body #modalRoot #mform.m-video .mhead .x:hover{background:#fff!important;transform:scale(1.05)}
 @media (min-width:1100px){html body #modalRoot #mform.m-video:has(.vv-cm-up) .mhead .x{width:40px!important;height:40px!important;top:8px!important;right:10px!important}}
+/* projektoldal tableten / telefonon: a részek (Alapadatok, Szolgáltatások, Stáb és eszközök…) faltól falig érnek (Ervin, 2026-12-10) – az előző szabályt a #view margója felülírta */
+@media (max-width:1366px){
+ html body main#view.content:has(>.dhead){padding-left:0!important;padding-right:0!important}
+ html body main#view.content:has(>.dhead)>.dhead{padding-left:12px!important;padding-right:12px!important}
+ html body main#view.content:has(>.dhead) :is(.panel,details.panel,section.panel){border-radius:0!important;border-left-width:0!important;border-right-width:0!important;margin-left:0!important;margin-right:0!important;max-width:none!important;box-shadow:none!important}
+ html body main#view.content:has(>.dhead) :is(.dgrid,.dfull,.crew-wide,.dcols,.dmain,.dside){margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important;max-width:none!important}
+}
