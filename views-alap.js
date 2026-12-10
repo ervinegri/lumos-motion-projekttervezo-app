@@ -270,6 +270,7 @@ function render(force){if(PTR.down&&Date.now()-PTR.down<600){PTR.pend=1;return;}
   renderChrome();
   if(!S.loaded)return;
   const pwK=()=>S.tab+'|'+(S.payMonth||'')+'|'+((S.cal&&S.cal.month)||'')+'|'+((S.cal&&S.cal.mode)||''),pwO=VIEW.querySelector('.dock-wrap')||VIEW.querySelector('.pay-wrap'),pwS=pwO?{t:pwO.scrollTop,l:pwO.scrollLeft,k:pwK()}:null;   /* Fizetések tábla / naptár idővonal: a görgetett helyzet frissítéskor megmarad */   /* Fizetések tábla: a görgetett helyzet frissítéskor megmarad */
+  document.body.classList.toggle('fin-tab',['kifizetesek','penzugy','szerzodes','berkalk'].includes(S.tab));   /* pénzügyes oldalak: a táblázatokban függőleges oszlopvonalak (Ervin, 2026-12-10) */
   viewSet(finSubNav()+(S.tab==='projektek'?viewProjects():S.tab==='naptar'?viewCalendar():S.tab==='vagas'?viewCutBoard():S.tab==='stab'||S.tab==='ertekesitok'||S.tab==='statisztak'?viewCrew():S.tab==='leltar'?viewInventory():S.tab==='ugyfelek'?viewClients():S.tab==='kifizetesek'?viewPayouts():S.tab==='penzugy'?viewFinance():S.tab==='szerzodes'?viewBilling():S.tab==='berkalk'?viewBerkalk():S.tab==='beallitasok'?kkWrap(viewSettings,true):S.tab==='ertesitesek'?kkWrap(viewMyNotify,true):S.tab==='ertekesites'?viewSales():viewProjects()),typing?keep.id:'');
   {const L=window.POST_RENDER||[];window.POST_RENDER=[];L.forEach(f=>{try{f();}catch(e){}});}
   try{ptTodayFab();}catch(e){}   // más fülön / megnyitott projektnél a „Ma” gomb eltűnik

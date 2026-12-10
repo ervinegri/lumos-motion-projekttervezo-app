@@ -101,7 +101,12 @@ function finPanelBody(p){
 }
 /* Oszlopszélességek: a fejléc szélén húzva állíthatók, böngészőnként megjegyezzük. */
 const FIN_COLS_DEF=[52,250,220,170,250,150];
-function finCols(){let w=null;try{w=JSON.parse(localStorage.getItem('lpm_fin_cols5')||'null');}catch(e){}return Array.isArray(w)&&w.length===FIN_COLS_DEF.length?w:FIN_COLS_DEF.slice();}
+/* Az „Eszközbérlés (Ft)” oszlop nem jelenik meg (a bérelt eszközök a stábkártyán) – nem csak CSS-sel rejtjük, hanem ki is vesszük a táblázatból:
+   Safari a rejtett oszlopnak is adott helyet, ezért az Eszköz neve oszlop mellett üres sáv maradt (tablet, 2026-12-10). */
+function finDrop6(html){const t=document.createElement('template');t.innerHTML=html;t.content.querySelectorAll('table.fin-sheet').forEach(tb=>{tb.querySelectorAll('colgroup').forEach(cg=>{if(cg.children[5])cg.children[5].remove();});
+  tb.querySelectorAll('tr').forEach(tr=>{let c=0;for(const td of [...tr.children]){const sp=td.colSpan||1;if(c<=5&&5<c+sp){if(sp>1)td.colSpan=sp-1;else td.remove();break;}c+=sp;}});});return t.innerHTML;}
+function finCols(){let w=null;try{w=JSON.parse(localStorage.getItem('lpm_fin_cols5')||'null');}catch(e){}if(Array.isArray(w)&&w.length===FIN_COLS_DEF.length-1)w=w.concat(FIN_COLS_DEF.slice(-1));   /* húzáskor már csak 5 oszlop van */
+  return Array.isArray(w)&&w.length===FIN_COLS_DEF.length?w:FIN_COLS_DEF.slice();}
 /* A keretmaradék minden összesítőben előjeles: túlköltésnél negatív forintösszeg jelenik meg. */
 const budgetRemainingFmt=left=>left==null?'':(left<0?'−':'')+(moneyFmt(Math.abs(left))||0);
 /* Termelői keret és maradék a táblázat „Összesen” sora alatt, a Díj oszlopban (mint az Excelben). */
@@ -135,7 +140,7 @@ function financePanel(p,inner){
   const commonRow=()=>rentalsOf(p,'').length?`<tr class="fixed-row"><td class="n"></td><td><div class="cell-ro">Senkihez nem rendelt eszközök</div></td><td><div class="cell-ro">${esc(rentalsOf(p,'').map(r=>r.name).join(', '))}</div></td><td><div class="cell-ro"></div></td><td></td><td><div class="cell-ro"><span class="num-ro">${moneyFmt(rentalSum(p,''))}</span></div></td></tr>`:'';
   const nf=fees.filter(x=>x.kind!=='fixed').length,days=projDays(p);
   const head=`<colgroup>${cols.map((w,i)=>i===2||i===4?'<col>':`<col style="width:${w}px">`).join('')}</colgroup><thead><tr>${th('#',0,'n')}${th('Szakember',1)}${th('Termelői feladat',2)}${th('Díj (Ft)',3,'r')}${th('Eszköz neve',4)}${th('Eszközbérlés (Ft)',5,'r')}</tr></thead>`;
-  const tbl=(body,foot,cls,noHead)=>`<div class="sheet-wrap${cls?' '+cls:''}"><table class="sheet fin-sheet" style="width:100%;min-width:${cols.slice(0,5).reduce((x,y)=>x+y,0)}px">${noHead?`<colgroup>${cols.map((w,i)=>i===2||i===4?'<col>':`<col style="width:${w}px">`).join('')}</colgroup>`:head}<tbody>${body}</tbody>${foot||''}</table></div>`;
+  const tbl=(body,foot,cls,noHead)=>finDrop6(`<div class="sheet-wrap${cls?' '+cls:''}"><table class="sheet fin-sheet" style="width:100%;min-width:${cols.slice(0,5).reduce((x,y)=>x+y,0)}px">${noHead?`<colgroup>${cols.map((w,i)=>i===2||i===4?'<col>':`<col style="width:${w}px">`).join('')}</colgroup>`:head}<tbody>${body}</tbody>${foot||''}</table></div>`);
   const sumTbl=()=>`<div class="day-tbl-h">Összesítés</div>`+tbl('',foot,'sum-sheet',true);
   const foot=`<tfoot><tr><td></td><td></td><td class="r tf-lbl">Összesen</td><td class="r fin-amt">${totalCell(p)}</td><td></td><td class="r fin-rent">${moneyFmt(fees.reduce((s,f)=>s+rentOf(p,f),0)+rentalSum(p,''))||0}</td></tr>${keretRows(p)}</tfoot>`;
   const postRows=fees.map((f,i)=>({f,i})).filter(x=>x.f.kind!=='fixed'&&feePost(p,x.f.crewId));
@@ -499,7 +504,9 @@ function boardLanes(cards,opt){opt=opt||{};const mgr=!ro()&&(isAdmin()||(S.me&&S
     return `<div class="bl-row" data-bl-pid="${esc(p.id)}"><div class="bl-lbl${opt.single?' bl-empty':''}">${opt.single?'':lbl}</div>
       ${COLS.map(([k])=>`<div class="bl-cell c-${k}" data-bd-col="${k}" data-bd-lane="${esc(p.id)}">${k==='ertekeles'?rvCard(p):L.filter(c=>c.v.st===k).sort(prCmp).map(card).join('')}${k==='vagasra'&&mgr&&S.draft&&S.draft.id===p.id&&!projLocked()&&!document.querySelector('#modalRoot .bd-modal')?(()=>{try{return postCards(S.draft,false,svcLockOf(S.draft,'post'),{addOnly:true,mini:true});}catch(e){return '';}})():''}</div>`).join('')}</div>`;};
   const body=lanes.map(lane).join('');   /* egyetlen projekt (videótábla ablak): a projekt kártyája a fejléc sorába kerül */
-  return `<div class="bl${opt.single?' bl-single':''}" style="--bl-n:${COLS.length}"><div class="bl-row bl-head"><div class="bl-lbl${opt.headLbl?' bl-hl':''}">${opt.headLbl||''}${opt.head2||''}</div>${COLS.map(([k,l])=>{const n=k==='ertekeles'?lanes.filter(x=>['todo','remind'].includes(rvState(x.p))).length:cards.filter(c=>c.v.st===k).length;return `<div class="bl-h c-${k}"><span class="bl-ht" title="${esc(String(l).replace(/<[^>]+>/g,''))}">${l}</span><span class="bd-n">${n}</span></div>`;}).join('')}</div>${body}</div>`;}
+  /* egy projekt táblája (projektoldal): a kártyát tartalmazó oszlop szélesebb, az üres keskenyebb – tableten is olvasható marad a kártya (Ervin, 2026-12-10) */
+  const tpl=opt.single?COLS.map(([k])=>{const full=k==='ertekeles'?lanes.some(x=>!!rvCard(x.p)):cards.some(c=>c.v.st===k)||(k==='vagasra'&&mgr&&!!S.draft&&lanes.some(x=>x.p.id===S.draft.id)&&!projLocked());return full?'minmax(150px,2.2fr)':'minmax(64px,1fr)';}).join(' '):'';
+  return `<div class="bl${opt.single?' bl-single':''}" style="--bl-n:${COLS.length}${tpl?';--bl-tpl:'+tpl:''}"><div class="bl-row bl-head"><div class="bl-lbl${opt.headLbl?' bl-hl':''}">${opt.headLbl||''}${opt.head2||''}</div>${COLS.map(([k,l])=>{const n=k==='ertekeles'?lanes.filter(x=>['todo','remind'].includes(rvState(x.p))).length:cards.filter(c=>c.v.st===k).length;return `<div class="bl-h c-${k}"><span class="bl-ht" title="${esc(String(l).replace(/<[^>]+>/g,''))}">${l}</span><span class="bd-n">${n}</span></div>`;}).join('')}</div>${body}</div>`;}
 /* ⭐ Értékelés oszlop: csak kézi küldés (2026-11-21). Állapot: '' (nincs minden videó jóváhagyva) · todo · sent · click · reviewed */
 const REVIEW_URL='https://g.page/r/CTVRfe8K1Q20EBM/review';
 const rvFold=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\b(kft|bt|zrt|nyrt|kkt|llc|ltd)\b/g,' ').replace(/\s+/g,' ').trim();

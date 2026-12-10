@@ -4509,7 +4509,7 @@ html body table.fin-sheet>thead>tr>th:nth-child(5) .col-grip{display:none}
 /* díjtáblázat: nincs vízszintes görgetés asztali nézetben */
 @media (min-width:900px){html body .fin .sheet-wrap{overflow-x:hidden!important}html body table.fin-sheet{min-width:0!important;table-layout:fixed}}
 /* rajzolási hiba ellen: a kurzor villogása ne „karcolja” a táblázat betűit (a dobozok külön rajzolódnak) */
-html body .fin .sheet-wrap,html body .fin .fin-grp,html body .fin .money{contain:paint;isolation:isolate}
+html body .fin .sheet-wrap,html body .fin .money{contain:paint;isolation:isolate}   /* a .fin-grp-en NINCS contain:paint és isolation: a benne lévő legördülő (pl. Extrák „＋ Hozzáadás…”) listáját levágta / a táblázat alá tette (tablet, 2026-12-10) */
 html body .fin table.fin-sheet td,html body .fin table.fin-sheet th{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 /* zárolt (csak olvasható) mezők: sima, élsimított szélek – átlátszó keret helyett halvány, a háttérrel egyező keret, a háttér a kereten belül */
 html body .ro-lock .inp,html body .ro-lock input:not([type=checkbox]):not([type=radio]),html body .ro-lock textarea,html body .ro-lock .cmb-inp,html body .ro-lock .cmb-in,html body .ro-lock .ph-cc{border:1px solid rgba(20,30,40,.07)!important;background:#f4f5f7!important;background-clip:padding-box!important}
@@ -5537,3 +5537,32 @@ html body .q-pdfl .q-row textarea.inp.q-desc{field-sizing:content;min-height:0;m
 html body .q-pdfl .q-row{align-items:center}html body .q-pdfl .q-row .q-namew{align-self:center}
 /* ajánlat: a sor forintösszege is fekete (2026-12-09) */
 html body .qp .qp-tbl td.r small.qp-desc{color:#000}
+/* kereshető legördülő: ha a lista a <body>-ba költözött (egy szülő levágta volna), minden fölött jelenjen meg */
+html body>.cmb-box.cmb-port{z-index:10000}
+/* ragadós címsáv (görgetéskor): a projekt neve sosem szűkül össze, a leírás (ügyfél, dátum, helyszín) rövidül … -tal (tablet, 2026-12-10) */
+html body .ptbar .ptbar-in>b{flex:0 0 auto;max-width:72%}
+html body .ptbar .ptbar-in>span:not(.ptbar-lk){flex:1 1 0;min-width:0}
+html body .ptbar .ptbar-in>.ptbar-lk{flex:0 0 auto}
+/* Projekt Utómunka táblája (gép / tablet): a kártyát tartalmazó oszlop szélesebb, az üres keskenyebb (--bl-tpl: views-penzugy-vagas.js boardLanes) – 2026-12-10 */
+@media (min-width:701px){
+  html body .proj-board .bd-proj .bl-single .bl-row{grid-template-columns:var(--bl-tpl,repeat(var(--bl-n),minmax(0,1fr)))!important}
+  html body .proj-board .bd-proj .bl-single .bd-t{overflow-wrap:break-word;word-break:normal;-webkit-hyphens:auto;hyphens:auto}
+  html body .proj-board .bd-proj .bd-card{padding:8px 10px}
+  html body .proj-board .bd-proj .bd-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+  html body .proj-board .bd-proj .bd-seen,html body .proj-board .bd-proj .bd-rev{display:inline-block;margin:0;border-radius:8px;line-height:1.3;font-size:11px;padding:2px 7px}
+  html body .proj-board .bd-proj .bd-m{margin-top:5px}
+}
+@media (min-width:701px) and (max-width:1199px){
+  html body .proj-board .bd-proj .bl-single .bl-h{padding:5px 8px;font-size:12px!important;gap:4px}
+  html body .proj-board .bd-proj .bl-single .bl-row{gap:6px!important}
+}
+/* Pénzügyes táblázatok: függőleges oszlopvonalak (Ervin, 2026-12-10 – kivétel a „kevesebb vonal” szabály alól; az #view-s szabály felülírásához #view kell a választóba) */
+html body #view .fin table.fin-sheet th,html body #view .fin table.fin-sheet td{border-right:1px solid rgba(20,30,40,.10)!important}
+html body #view .fin table.fin-sheet tr>*:last-child{border-right:0!important}
+@media (min-width:701px){
+  html body.fin-tab #view table th,html body.fin-tab #view table td{border-right:1px solid rgba(20,30,40,.10)!important}
+  html body.fin-tab #view table tr>*:last-child{border-right:0!important}
+}
+html.dark body #view .fin table.fin-sheet th,html.dark body #view .fin table.fin-sheet td,html.dark body.fin-tab #view table th,html.dark body.fin-tab #view table td{border-right-color:rgba(255,255,255,.09)!important}
+html.dark body #view .fin table.fin-sheet tr>*:last-child,html.dark body.fin-tab #view table tr>*:last-child{border-right-color:transparent!important}
+html body #view .fin table.fin-sheet td>.cell-ro{padding-left:10px;padding-right:8px}
