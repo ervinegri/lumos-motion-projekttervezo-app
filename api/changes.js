@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "0a4674002d",
+"at": "2026-12-10T21:04:52+02:00",
+"msg": "Számla: a Tovább gomb is szétbontja az egy sorba írt vevőcímet"
+},
+{
 "id": "66acbbdb23",
 "at": "2026-12-10T21:04:33+02:00",
 "msg": "Számla: egy sorba írt (külföldi) vevőcím automatikusan irányítószámra, településre és címre bontva (felület és háttér)"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "6077f9c324",
 "at": "2026-12-09T23:19:58+01:00",
 "msg": "Devizás ajánlat: csak a tételsor nettó összege (a Qty oszlop választható); a többnapos jelzésből kikerült a félrevezető „napidíj” mondat"
-},
-{
-"id": "7e8598df3a",
-"at": "2026-12-09T23:03:05+01:00",
-"msg": "Lehetőség ablaka: kint csak ennek a lehetőségnek az ajánlatai, az ügyfél korábbi ajánlatai becsukott sorban"
 }
 ];
 const allowed = require('./_auth.js');
