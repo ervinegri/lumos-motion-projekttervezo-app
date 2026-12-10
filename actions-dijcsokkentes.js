@@ -784,7 +784,7 @@ function modalLock(keep,o){o=o||{};setTimeout(()=>{const f=$('mform');if(!f)retu
   const els=[...box.querySelectorAll('input,select,textarea,button')].filter(x=>!(keep&&x.closest(keep))&&!x.closest('#cdoc')&&!x.disabled);   /* a szerződés-feltöltés zárolt adatlapon is működik */
   els.forEach(x=>{x.dataset.lk='1';x.disabled=true;});box.classList.add('m-locked');
   const sub=f.querySelector('.mfoot button[type=submit]');if(sub){sub.dataset.lk='1';sub.disabled=true;}
-  const hid=o.hideFoot?[...f.querySelectorAll('.mfoot button[type=submit],.mfoot .btn.danger')]:[];hid.forEach(x=>{x.hidden=true;x.dataset.lkHid='1';});   /* zárolva: Törlés és Mentés rejtve */
+  const hid=[...f.querySelectorAll(o.hideFoot?'.mfoot button[type=submit],.mfoot .btn.danger,.mfoot [data-action*="del"]':'.mfoot .btn.danger,.mfoot [data-action*="del"]')];   /* a Törlés zárolva mindig rejtve, csak a feloldás után jelenik meg (Ervin, 2026-12-10) */hid.forEach(x=>{x.hidden=true;x.dataset.lkHid='1';});   /* zárolva: Törlés és Mentés rejtve */
   const h=f.querySelector('.mhead h3');if(h&&!f.querySelector('.m-lock-btn')){const b=document.createElement('button');b.type='button';b.className='btn outline small m-lock-btn';b.textContent='🔒 Szerkesztés';b.title='Az adatok zárolva – kattints a módosításhoz';
     b.onclick=()=>{f.querySelectorAll('[data-lk]').forEach(x=>{x.disabled=false;delete x.dataset.lk;});f.querySelectorAll('[data-lk-hid]').forEach(x=>{x.hidden=false;delete x.dataset.lkHid;});box.classList.remove('m-locked');b.remove();const n=box.querySelector('input:not([type=hidden]),textarea');if(n)n.focus();};h.after(b);}},0);}
 
