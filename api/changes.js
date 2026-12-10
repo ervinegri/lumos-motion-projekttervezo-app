@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "0d1c82c406",
+"at": "2026-12-10T14:05:38+02:00",
+"msg": "TIG: a projekt kedvezménye külön, negatív tételként szerepel (a projekt sora a kedvezmény előtti értékkel, az összesen változatlan)"
+},
+{
 "id": "4013fd1501",
 "at": "2026-12-10T06:53:13Z",
 "msg": "Tablet: projektcím a ragadós sávban, Extrák legördülő, Eszköz neve oszlop, kompakt utómunka-kártya, függőleges vonalak a pénzügyes táblázatokban"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "bdb6067600",
 "at": "2026-12-09T18:38:34Z",
 "msg": "Angol ügyfélnél a fotógaléria mappacímei angolul (clientTrFolders, OpenAI-fordítás, megjegyezve)"
-},
-{
-"id": "0c3efabe11",
-"at": "2026-12-09T18:36:28Z",
-"msg": "Angol jóváhagyó logó (LUMOS MOTION APPROVAL) külföldi ügyfélnek"
 }
 ];
 const allowed = require('./_auth.js');
