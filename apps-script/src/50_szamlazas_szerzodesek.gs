@@ -1296,7 +1296,7 @@ function szInvoiceMail_(u, o) {
   let body = o.text ? fillNo(o.text) : lines.join('\n');
   if (/átutal/i.test(String(o.payMethod || '')) && body.indexOf(String(o.no)) >= 0 && !/közlemény/i.test(body)) body = body.replace(/(Fizetési mód:[^\n]*)/, '$1\nKözleménybe kérlek, írd be: ' + o.no);   /* a korábban szerkesztett levélbe is bekerül */
   let sig = signatureFor_(u);
-  if (sig && o.lang === 'en') sig = { text: String(sig.text).replace(/Üdvözlettel,/g, 'Best regards,'), html: String(sig.html).replace(/Üdvözlettel,/g, 'Best regards,') };   /* angol levél: angol elköszönés */
+  if (sig && o.lang === 'en') sig = sigEn_(sig, u.name);   /* angol levél: teljes angol aláírás (Best regards, Managing Director, Phone:, angol névsorrend) – Ervin, 2026-12-10 */
   const text = body + (sig ? '\n\n' + sig.text : '');
   const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + body.split('\n').map(l => escapeHtml_(l)).join('<br>') + '</div>' + (sig ? '<br>' + sig.html : '');
   const subj = o.subject ? fillNo(o.subject) : label + ' – ' + o.no + (pn ? ' – ' + pn : '') + ' – Lumos Motion';
