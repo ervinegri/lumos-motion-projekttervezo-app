@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "c66dc8cea8",
+"at": "2026-12-10T23:34:48+01:00",
+"msg": "iPad / iPhone: a képernyő szélének húzása nem lapoz vissza / előre az appon belül (nincs előzmény-bejegyzés)"
+},
+{
 "id": "d0db17c00b",
 "at": "2026-12-10T23:34:33+01:00",
 "msg": "Frissítés-sáv: „Mi változott?” érintésre is kinyitja az újdonságokat; Források: ceruza oszlop nélkül"
@@ -145,11 +150,6 @@ const ITEMS = [
 "id": "ac65c9df18",
 "at": "2026-12-10T23:07:14+01:00",
 "msg": "Tablet: nyitott billentyűzetnél a teljes képernyős ablak a billentyűzet fölé szűkül – a gépelt szöveg látszik"
-},
-{
-"id": "16796ccd1c",
-"at": "2026-12-10T23:06:14+01:00",
-"msg": "Videónézet: az Időkód gombról lekerült az „Enter” jelzés"
 }
 ];
 const allowed = require('./_auth.js');
