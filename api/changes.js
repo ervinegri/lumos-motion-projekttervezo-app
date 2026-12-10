@@ -2,6 +2,16 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "6924e00837",
+"at": "2026-12-10T23:19:57+01:00",
+"msg": "Források / Leltár fejléce kitölti a sort, így az „+ Új …” gomb a jobb szélre kerül"
+},
+{
+"id": "083c6b0f71",
+"at": "2026-12-10T23:19:47+01:00",
+"msg": "Fejlécek: az „+ Új …” gomb mindig jobbra szélen"
+},
+{
 "id": "e849110538",
 "at": "2026-12-10T23:19:31+01:00",
 "msg": "Leltár fekvő nézetben: tételenként egy sor"
@@ -145,11 +155,6 @@ const ITEMS = [
 "id": "81eb3db379",
 "at": "2026-12-10T22:35:44+01:00",
 "msg": "Beszélgetés lejátszója: saját, jól látható vezérlő (vastag csúszka, idő, ±10 mp) – az iPad beépítettjén nem látszott a sáv"
-},
-{
-"id": "74f0e0e018",
-"at": "2026-12-10T22:35:04+01:00",
-"msg": "Ügyfelek és Források: tableten / telefonon a táblázatok a képernyő széléig érnek (oldalankénti body[data-tab])"
 }
 ];
 const allowed = require('./_auth.js');
