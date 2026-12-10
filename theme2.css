@@ -5710,12 +5710,6 @@ html body #modalRoot #mform.m-video .mhead .x,html.dark body #modalRoot #mform.m
 html body #modalRoot #mform.m-video .mhead .x:hover{background:rgba(240,243,247,.92)!important;transform:none!important}
 /* érintőképernyő: a böngésző saját „rugós” lehúzása kikapcsolva – a saját lehúzásos frissítés megmarad, de a naptár felső sávja nem csúszik el / tűnik el lehúzáskor (Ervin, 2026-12-10) */
 @media (pointer:coarse){html,html body{overscroll-behavior-y:none!important}}
-/* Források fejléce álló tableten / keskeny ablakban: a gombok (Szerződések a Gmailből, Új szerződés, + Új munkatárs) új sorba törnek, nem vágódnak le (2026-12-10) */
-@media (max-width:1100px){
- html body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"],[data-tab="leltar"],[data-tab="ugyfelek"]) main#view.content .page-head{flex-wrap:wrap!important;row-gap:8px!important;overflow:visible!important}
- html body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"],[data-tab="leltar"],[data-tab="ugyfelek"]) main#view.content .page-head>.btn,html body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"],[data-tab="leltar"],[data-tab="ugyfelek"]) main#view.content .page-head>.btns{flex:0 0 auto!important;white-space:nowrap}
- html body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"],[data-tab="leltar"],[data-tab="ugyfelek"]) main#view.content .page-head>.grow{flex:1 1 auto!important;min-width:0}
-}
 /* Ügyfelek: a név jól olvasható (sötét módban fehér), a kereső összehúzódik, hogy a „+ Új ügyfél” gomb kiférjen (2026-12-10) */
 html body .cl-wrap .crew-tbl td.cl-main .nm{color:#111!important;font-weight:700}
 html.dark body .cl-wrap .crew-tbl td.cl-main .nm{color:#fff!important}
@@ -5747,3 +5741,8 @@ html body .cl-wrap table.crew-tbl td.cl-em .copy{white-space:normal!important;ov
  html body #view .cl-wrap table.crew-tbl tbody tr.cl-row:nth-child(even)>td{background:#eaeff4!important}
  html body #view .cl-wrap table.crew-tbl tbody tr.cl-row:hover>td{background:#e2e9f0!important}
 }
+
+/* Források fejléce (Stáb, Értékesítők, Szereplők, Leltár): a fülek és a gombok egy sorban maradnak – keskenyebb kijelzőn a Gmail-gomb csak ikon (Ervin, 2026-12-10) */
+html body main#view.content .page-head.crew-head{flex-wrap:nowrap!important}
+html body main#view.content .page-head.crew-head>.btn{flex:0 0 auto!important;white-space:nowrap}
+@media (max-width:1180px){html body .page-head.crew-head .ch-lbl{display:none}}
