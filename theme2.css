@@ -5566,3 +5566,16 @@ html body #view .fin table.fin-sheet tr>*:last-child{border-right:0!important}
 html.dark body #view .fin table.fin-sheet th,html.dark body #view .fin table.fin-sheet td,html.dark body.fin-tab #view table th,html.dark body.fin-tab #view table td{border-right-color:rgba(255,255,255,.09)!important}
 html.dark body #view .fin table.fin-sheet tr>*:last-child,html.dark body.fin-tab #view table tr>*:last-child{border-right-color:transparent!important}
 html body #view .fin table.fin-sheet td>.cell-ro{padding-left:10px;padding-right:8px}
+/* TIG tételek telefonon: pipa + időszak + összeg egy sorban, alatta a feladat és a link; kedvezmény-sornál nincs link (2026-12-10) */
+@media (max-width:700px){
+  html body .tig-row{grid-template-columns:22px minmax(0,1fr) minmax(0,1fr)!important;grid-template-areas:"on per amt" ". task task" ". link link"}
+  html body .tig-row>.tig-on{grid-area:on}
+  html body .tig-row>.tig-per{grid-area:per;min-width:0}
+  html body .tig-row>.tig-aw{grid-area:amt;min-width:0}
+  html body .tig-row>.tig-task,html body .tig-row>.tig-lw:has(.tig-task){grid-area:task}
+  html body .tig-row>.tig-lw:has(.tig-link){grid-area:link}
+  html body .tig-row{padding-bottom:8px;border-bottom:1px dashed var(--line,#e5e7eb)}
+}
+html body .tig-row.tig-disc>.tig-lw:has(.tig-link){display:none}
+html body .tig-row.tig-disc .tig-open{display:none}
+@media (max-width:700px){html body .tig-row.tig-disc{grid-template-areas:"on per amt" ". task task"}}
