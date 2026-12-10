@@ -351,7 +351,7 @@ function viewInventory(){
         <td>${i.location?esc(i.location):'<span class="muted">—</span>'}</td>
         <td><span class="ser">${esc(i.serial||'')}</span></td>
         <td class="num"><button class="btn ghost small w" type="button" data-action="edit-item" data-id="${esc(i.id)}">Szerkesztés</button></td></tr>`;}).join('');}).join('');
-  return `<div class="page-head inv-head"><div class="grow"><h2>Leltár</h2><p class="sub">${S.inventory.length} tétel · ${totalQty} db${value&&isAdmin()?` · bruttó nyilvántartási érték ${huf(value)}`:''}${broken?` · <span class="warn-txt">${broken} javításra vár / szervizben</span>`:''}</p></div>${ro()?'':undoBar()}
+  return `<div class="page-head inv-head crew-head"><div class="grow"><h2>Leltár</h2>${broken?`<p class="sub"><span class="warn-txt">${broken} javításra vár / szervizben</span></p>`:''}</div>${ro()?'':undoBar()}
       <button class="btn primary w" type="button" data-action="new-item">+ Új<span class="mlg"> eszköz</span></button></div>
     <div class="toolbar inv-tb"><input class="inp search" id="q-inv" type="search" placeholder="Keresés név, hely vagy sorozatszám szerint" value="${esc(f.q)}" aria-label="Leltár keresése">
       <select class="inp" id="inv-cat" data-cmb="Minden kategória" aria-label="Kategória"><option value="">Minden kategória</option>${invCats().map(c=>`<option${c===f.cat?' selected':''}>${esc(c)}</option>`).join('')}</select>
