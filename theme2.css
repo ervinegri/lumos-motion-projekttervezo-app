@@ -5793,3 +5793,5 @@ html body #view .pay-sheet tbody tr:nth-child(even):not(.sep-row):not(.pt-month)
 html body #view .pay-sheet thead tr>th:not(:first-child){z-index:5}
 /* ha a táblázat keskenyebb a helyénél, középre kerül (nem tapad az egyik szélhez) – Fizetések és minden más táblázat (Ervin, 2026-12-10) */
 html body #view :is(.pay-wrap,.sheet-wrap,.tbl-wrap,.dock-wrap)>table{margin-left:auto!important;margin-right:auto!important}
+/* tablet, teljes képernyős ablak: a tartalom az ablakon belül görget, nem lóg ki alóla (Ervin, 2026-12-10: „átlátszik”) */
+@media (pointer:coarse) and (min-width:701px) and (max-width:1366px){html body #modalRoot .modal:not(.cf-layer)>.mbox{overflow-y:auto!important;-webkit-overflow-scrolling:touch;background-clip:padding-box}}
