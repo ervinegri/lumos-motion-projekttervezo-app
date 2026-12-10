@@ -529,13 +529,20 @@ function tigAutoPrev(){if(!document.querySelector('#tig-prev iframe'))return;cle
 const TIG_MN=['január','február','március','április','május','június','július','augusztus','szeptember','október','november','december'];
 function tigProjects(client,month,sel){const n=s=>String(s||'').trim().toLowerCase();
   const done=tigDone();return S.projects.filter(p=>p.status!=='lemondva'&&n(p.client)===n(client)&&pr(p)&&pr(p).start.slice(0,7)===month&&(!done.has(p.id)||p.id===sel)).sort(byStart);}
+/* az ügyfél további, még nem igazolt, de már teljesített (lezajlott) munkái más hónapokból – évzáráskor egy TIG-re vehetők (Ervin, 2026-12-10) */
+function tigMoreProjects(client,month){const n=s=>String(s||'').trim().toLowerCase(),done=tigDone(),T=todayISO();
+  return S.projects.filter(p=>p.status!=='lemondva'&&!isFree(p)&&n(p.client)===n(client)&&pr(p)&&pr(p).start.slice(0,7)!==month&&pr(p).end<=T&&!done.has(p.id)&&pr(p).start.slice(0,7)>=shiftMonth(month,-3)).sort(byStart);}
+const tigMonthName=m=>['január','február','március','április','május','június','július','augusztus','szeptember','október','november','december'][Number(String(m).slice(5,7))-1]||'';
 function tigRowsHtml(client,month,sel){const ps=tigProjects(client,month,sel);
-  if(!ps.length)return `<p class="hint">Ebben a hónapban nincs olyan projekt ennél az ügyfélnél, amelyről még nem készült TIG.</p>`;
-  return ps.map((p,i)=>{const r=pr(p),per=r.start===r.end?`${TIG_MN[Number(r.start.slice(5,7))-1]} ${Number(r.start.slice(8))}.`:`${TIG_MN[Number(r.start.slice(5,7))-1]} ${Number(r.start.slice(8))}–${Number(r.end.slice(8))}.`;
+  const more=tigMoreProjects(client,month);
+  const moreHtml=more.length?`<div class="tig-more"><div class="tig-more-h">📅 <b>Az ügyfél további, már teljesített munkái</b> <span class="muted">– még nincs róluk TIG; jelöld be, ha ezeket is most igazolod / számlázod (pl. évzáráskor az e havit is)</span> <button type="button" class="linkbtn" data-action="tig-more-all">Mind bejelölése</button></div>${more.map((p,i)=>tigProjRows(p,100+i,true,true)).join('')}</div>`:'';
+  if(!ps.length)return `<p class="hint">Ebben a hónapban nincs olyan projekt ennél az ügyfélnél, amelyről még nem készült TIG.</p>`+moreHtml;
+  return ps.map((p,i)=>tigProjRows(p,i,false,false)).join('')+moreHtml;}
+function tigProjRows(p,i,off,showM){{const r=pr(p),per=r.start===r.end?`${TIG_MN[Number(r.start.slice(5,7))-1]} ${Number(r.start.slice(8))}.`:`${TIG_MN[Number(r.start.slice(5,7))-1]} ${Number(r.start.slice(8))}–${Number(r.end.slice(8))}.`;
     /* a kedvezmény külön tételként (negatív összeg) – a projekt sora a kedvezmény előtti értéket mutatja, így az összesen változatlan (Ervin, 2026-12-10) */
     const disc=extrasOf(p).filter(x=>exSign(x)<0&&num(x.amount));
-    return tigRow({period:per,task:p.name||'',link:tigVidLink(p),amount:projTotal(p)+disc.reduce((s,x)=>s+num(x.amount),0),pid:p.id,off:false},i)
-      +disc.map(x=>{const nm=String(x.name||'').trim();return tigRow({period:per,task:/kedvezm/i.test(nm)?nm:'Kedvezmény'+(nm?' – '+nm:''),link:'',amount:-num(x.amount),pid:p.id,off:false,disc:true},i);}).join('');}).join('');}
+    return tigRow({period:per,task:p.name||'',link:tigVidLink(p),amount:projTotal(p)+disc.reduce((s,x)=>s+num(x.amount),0),pid:p.id,off},i)
+      +disc.map(x=>{const nm=String(x.name||'').trim();return tigRow({period:per,task:/kedvezm/i.test(nm)?nm:'Kedvezmény'+(nm?' – '+nm:''),link:'',amount:-num(x.amount),pid:p.id,off,disc:true},i);}).join('');}}
 const tigRow=(r,i)=>`<div class="tig-row${r.disc?' tig-disc':''}"${r.pid?` data-pid="${esc(r.pid)}"`:''}><input type="checkbox" class="tig-on"${r.off?'':' checked'} aria-label="Bekerül"><input class="inp tig-per" value="${esc(r.period||'')}" placeholder="pl. október 6." aria-label="Időszak">${r.pid?`<span class="tig-lw"><input class="inp tig-task" value="${esc(r.task||'')}" placeholder="Feladat" aria-label="Feladat"><a class="tig-open" href="${location.pathname}#p=${esc(r.pid)}" target="_blank" rel="noopener" title="Projekt megnyitása új lapon">📂</a></span>`:`<input class="inp tig-task" value="${esc(r.task||'')}" placeholder="Feladat" aria-label="Feladat">`}<span class="tig-lw"><input class="inp tig-link" value="${esc(r.link||'')}" placeholder="Videó linkje (https://…)" aria-label="Link"><a class="tig-open" href="${esc(/^https:\/\//i.test(r.link||'')?r.link:'#')}" target="_blank" rel="noopener" title="Videó megnyitása"${/^https:\/\//i.test(r.link||'')?'':' hidden'}>↗</a></span>${r.pid?`<span class="tig-aw"><input class="inp tig-amt" readonly tabindex="-1" title="A projekt nettó értéke – a projektben módosítható" value="${esc(moneyFmt(r.amount||''))}" inputmode="numeric" data-money="1" aria-label="Díjazás (nettó Ft)"><span class="tig-afa">Ft + ÁFA</span></span>`:`<span class="tig-aw"><input class="inp tig-amt" value="${esc(moneyFmt(r.amount||''))}" inputmode="numeric" data-money="1" aria-label="Díjazás (nettó Ft)"><span class="tig-afa">Ft + ÁFA</span></span>`}</div>`;
 function tigModal(pre){const prevM=shiftMonth(todayISO().slice(0,7),-1),m0=(pre&&pre.month)||(todayISO().slice(8)<'15'?prevM:todayISO().slice(0,7));
   /* projekt szerint választunk (Ervin, 2026-11-29): az ügyfél és a hónap a projektből jön; a hónap többi projektje bejelölhető */
@@ -560,7 +567,9 @@ function tigModal(pre){const prevM=shiftMonth(todayISO().slice(0,7),-1),m0=(pre&
     const mail=tigMailRead(fd);if(!mail.to){toast('Add meg a levél címzettjét.',true);$('m-mto')&&$('m-mto').focus();return;}if(!mail.subject){toast('Add meg a levél tárgyát.',true);return;}
     const ml=v=>String(v||'').split(/[,;]\s*/).map(z=>z.trim()).filter(Boolean);if(!ml(mail.to).concat(ml(mail.cc)).every(z=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(z))){toast('Hibás e-mail-cím a címzettnél vagy a másolatnál.',true);return;}
     const btn=document.querySelector('#mform button[type=submit]'),lbl=t=>{if(btn)btn.textContent=t;};if(btn)btn.disabled=true;lbl('PDF készül…');
-    let r;try{r=await call('tigCreate',{client,month:fd.get('tigMonth'),issuer:fd.get('tigIssuer'),date:fd.get('tigDate'),clientAddress:fd.get('tigAddr'),clientTax:fd.get('tigTax'),clientRep:fd.get('tigRep'),rows});}
+    /* ha más hónap munkája is bekerült: a TIG időszaka a legkorábbi és a legkésőbbi hónap */
+    const mons=[...new Set(rows.map(x=>{const q=x.pid&&projById(x.pid);return q&&pr(q)?pr(q).start.slice(0,7):'';}).filter(Boolean).concat([String(fd.get('tigMonth')||'')]))].filter(Boolean).sort();
+    let r;try{r=await call('tigCreate',{client,month:mons[0]||fd.get('tigMonth'),monthTo:mons.length>1?mons[mons.length-1]:'',issuer:fd.get('tigIssuer'),date:fd.get('tigDate'),clientAddress:fd.get('tigAddr'),clientTax:fd.get('tigTax'),clientRep:fd.get('tigRep'),rows});}
     catch(e){handleErr(e);if(btn){btn.disabled=false;lbl('✉️ TIG küldése e-mailben');}return;}
     finApply(r);S.clDocs=null;S._clDocsForce=true;S._clDocsLoading=false;const tid=r.tig&&r.tig.id||'',x=tigMailCtx(client,String(fd.get('tigMonth')||''),rows,r.total);
     lbl('Küldés…');
@@ -828,3 +837,5 @@ function orgOffsetAdj(p){const nk=x=>fold(String(x||'')).replace(/\s+/g,' ').tri
   const sumF=fees.reduce((a,x)=>a+x.f,0),sumO=offs.reduce((a,x)=>a+x.v,0),amt=sumF-sumO;if(amt<=0)return {amt:0,tip:''};
   const tip='A végszámla a szervezői jutalékkal csökkentve: −'+ftFmt(sumF)+' szervezői jutalék ('+fees.length+' projekt)'+(sumO?', +'+ftFmt(sumO)+' beszámítva ('+offs.map(x=>x.q.name).join(', ')+')':'')+' = −'+ftFmt(amt)+'.';
   return {amt,tip};}
+
+ACT['tig-more-all']=()=>{document.querySelectorAll('#tig-rows .tig-more .tig-on').forEach(c=>{if(!c.checked){c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}));}});try{tigSum();}catch(e){}};

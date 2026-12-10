@@ -1042,7 +1042,9 @@ function tigCreate_(u, a) {
   if (!rows.length) throw new Error('Legalább egy tétel kell.');
   const total = rows.reduce((s, r) => s + r.amount, 0);
   const MN = ['Január', 'Február', 'Március', 'Április', 'Május', 'Június', 'Július', 'Augusztus', 'Szeptember', 'Október', 'November', 'December'];
-  const mLabel = month.slice(0, 4) + ' ' + MN[Number(month.slice(5, 7)) - 1];
+  /* több hónap egy TIG-en (Ervin, 2026-12-10: évzáráskor a decemberi, már teljesített munka is a novemberivel együtt) */
+  const monthTo = /^\d{4}-\d{2}$/.test(String(a.monthTo || '')) && String(a.monthTo) > month ? String(a.monthTo) : '';
+  const mLabel = month.slice(0, 4) + ' ' + MN[Number(month.slice(5, 7)) - 1] + (monthTo ? ' – ' + (monthTo.slice(0, 4) !== month.slice(0, 4) ? monthTo.slice(0, 4) + ' ' : '') + MN[Number(monthTo.slice(5, 7)) - 1] : '');
   const kelt = iso_(a.date) || today_();
   const cSeat = str_(a.clientAddress, 300).replace(/[.;,\s]+$/, ''), cTax = str_(a.clientTax, 20), cRep = str_(a.clientRep, 120);
   const html = '<html><head><meta charset="utf-8"><style>body{font-family:Georgia,"Times New Roman",serif;font-size:11pt;color:#222;margin:36px 48px}'

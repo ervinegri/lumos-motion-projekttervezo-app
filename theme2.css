@@ -5795,3 +5795,4 @@ html body #view .pay-sheet thead tr>th:not(:first-child){z-index:5}
 html body #view :is(.pay-wrap,.sheet-wrap,.tbl-wrap,.dock-wrap)>table{margin-left:auto!important;margin-right:auto!important}
 /* tablet, teljes képernyős ablak: a tartalom az ablakon belül görget, nem lóg ki alóla (Ervin, 2026-12-10: „átlátszik”) */
 @media (pointer:coarse) and (min-width:701px) and (max-width:1366px){html body #modalRoot .modal:not(.cf-layer)>.mbox{overflow-y:auto!important;-webkit-overflow-scrolling:touch;background-clip:padding-box}}
+html body .tig-more{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line,#dde4eb)}html body .tig-more-h{font-size:13px;margin:0 0 8px}
