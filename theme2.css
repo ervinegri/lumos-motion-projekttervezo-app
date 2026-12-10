@@ -5654,7 +5654,7 @@ html body .rp-sl::-moz-range-thumb{width:22px;height:22px;border-radius:50%;back
 /* tablet: az ablakok teljes képernyőn nyílnak (Ervin, 2026-12-10) – a kis megerősítő kérdések (cf-layer) kivételével */
 @media (pointer:coarse) and (min-width:701px) and (max-width:1366px){
  html body #modalRoot .modal:not(.cf-layer){padding:0!important;align-items:stretch!important;justify-content:stretch!important}
- html body #modalRoot .modal:not(.cf-layer)>.mbox{width:100vw!important;max-width:100vw!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;margin:0!important;border-radius:0!important;border:0!important;box-shadow:none!important;padding-top:max(14px,env(safe-area-inset-top))!important;padding-bottom:calc(12px + env(safe-area-inset-bottom))!important;padding-left:max(20px,env(safe-area-inset-left))!important;padding-right:max(20px,env(safe-area-inset-right))!important}
+ html body #modalRoot .modal:not(.cf-layer)>.mbox{width:100vw!important;max-width:100vw!important;height:100%!important;min-height:100%!important;max-height:100%!important;margin:0!important;border-radius:0!important;border:0!important;box-shadow:none!important;padding-top:max(14px,env(safe-area-inset-top))!important;padding-bottom:calc(12px + env(safe-area-inset-bottom))!important;padding-left:max(20px,env(safe-area-inset-left))!important;padding-right:max(20px,env(safe-area-inset-right))!important}
 }
 html body .rp-spd{min-width:52px;font-variant-numeric:tabular-nums}html body .rp-spd.on{background:#3f9b63;border-color:#3f9b63;color:#fff}
 /* a táblázat burkolója se tartson oldalsó távolságot (Ügyfelek, Források) */
@@ -5690,3 +5690,6 @@ html body .header-tools{display:flex!important;align-items:center}
 html body .header-tools>#userChip{order:10}
 html body .header-tools>#bellW{order:20}
 html body .header-tools>#logoutBtn{order:30}
+
+/* tablet, nyitott billentyűzet: a teljes képernyős ablak a billentyűzet fölötti részre szűkül (a .modal magasságát a JS állítja), így a gépelt szöveg látszik (2026-12-10) */
+@media (pointer:coarse) and (min-width:701px) and (max-width:1366px){html body #modalRoot .modal:not(.cf-layer){height:100dvh}}
