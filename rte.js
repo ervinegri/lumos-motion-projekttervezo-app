@@ -136,3 +136,11 @@ window.rteAttach=function(ta,o){if(ta._rte)return ta._rte;o=o||{};const max=o.ma
   ed.addEventListener('keydown',e=>{if(!(e.metaKey||e.ctrlKey)||e.altKey||e.shiftKey)return;const k={b:'bold',i:'italic',u:'underline'}[String(e.key).toLowerCase()];if(!k)return;e.preventDefault();e.stopPropagation();try{document.execCommand(k);}catch(_){}sync();upd();});
   return ed;};
 })();
+/* Minden kiküldött levél szövegdoboza formázható (Ervin, 2026-12-10: „ezt a formázást minden egyes boxba vezesd be, ahol e-mailt küld ki az ember”):
+   a data-mail-rte jelű szövegdoboz magától kapja a közös formázó sávot (félkövér, dőlt, szín, betű, lista…); a háttér a levélben HTML-lé alakítja. */
+(function(){if(typeof MutationObserver==='undefined'||typeof document==='undefined')return;
+  const up=t=>{if(!t||t._rte||!t.isConnected||typeof window.rteAttach!=='function')return;
+    if(!(t.parentElement&&t.parentElement.classList.contains('vv-cm-new'))){const w=document.createElement('div');w.className='vv-cm-new dl-ed';t.parentNode.insertBefore(w,t);w.appendChild(t);}
+    try{window.rteAttach(t,{cls:'vv-rte'});}catch(e){console.warn('Formázó:',e);}};
+  const scan=n=>{if(n.nodeType!==1)return;if(n.matches&&n.matches('textarea[data-mail-rte]'))up(n);else if(n.querySelectorAll)n.querySelectorAll('textarea[data-mail-rte]').forEach(up);};
+  new MutationObserver(ms=>{const L=[];ms.forEach(m=>m.addedNodes.forEach(n=>L.push(n)));if(L.length)setTimeout(()=>L.forEach(scan),0);}).observe(document.documentElement,{childList:true,subtree:true});})();

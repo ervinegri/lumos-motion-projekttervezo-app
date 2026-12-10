@@ -404,9 +404,9 @@ function pcloudProjLinkMail0_(u, a) {
   /* ugyanaz a küldés 10 percen belül újra (pl. „Nincs kapcsolat” után újrapróbálva, pedig kiment): nem megy ki kétszer */
   if (cur.sentAt && cur.sentTo === to && cur.sentHash === sha256hex_(text).slice(0, 16) && Date.now() - Date.parse(String(cur.sentAt).replace(' ', 'T')) < 600000) return { ok: true, test: !live, to: to, repeat: true };
   const subj = (live ? '' : '[TESZT – valójában neki: ' + to + '] ') + subj0, sig0 = signatureFor_(u), sig = sig0 && clientEn_(p) ? sigEn_(sig0, u.name) : sig0;
-  const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + text.split('\n').map(l => escapeHtml_(l).replace(/(https?:\/\/\S+)/g, '<a href="$1">$1</a>')).join('<br>') + '</div>' + (sig ? '<br>' + sig.html : '');
+  const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + mailTextHtml_(text) + '</div>' + (sig ? '<br>' + sig.html : '');
   pcPerfMark_('send…');
-  const ok = gmailSend_(sendTo, subj, text + (sig ? '\n\n' + sig.text : ''), Object.assign(mailOptsFor_(u, html), { name: u.name || 'Lumos Motion', __keepFrom: 1 }));
+  const ok = gmailSend_(sendTo, subj, mailTextPlain_(text) + (sig ? '\n\n' + sig.text : ''), Object.assign(mailOptsFor_(u, html), { name: u.name || 'Lumos Motion', __keepFrom: 1 }));
   if (!ok) throw new Error('A levél nem ment ki – próbáld újra.');
   cur.sentAt = now_(); cur.sentTo = to; cur.sentBy = u.name; cur.sentHash = sha256hex_(text).slice(0, 16); pcLinkPut_(pid, cur);
   logEvent_(u, 'pCloud-megosztás elküldve', p.name, (live ? '' : 'TESZT · ') + to);
@@ -537,3 +537,46 @@ function pcLinkPwSet_(u, a) { pcLinkMgr_(u); const c = pcLinkPwAuth_(u, a), pw =
   PropertiesService.getScriptProperties().setProperty('pcpw:' + c.code, pw);
   try { logEvent_(u, 'pCloud', c.p.name, 'megosztás jelszava elmentve (belső nézethez)'); } catch (e) { }
   return { pw: pw }; }
+
+/* ===== Nyersanyag feltöltése egyenesen a nyersanyag-kártyába (Ervin, 2026-12-10: „a nyersanyaghoz külön kártya, és abba feltölteni”) =====
+   A fájlok (akár egész mappa, almappákkal) a böngészőből a videókkal azonos úton mennek fel: az átmeneti mappába, majd a fő kapcsolat
+   áthelyezi őket a projekt mappájának raw_footage almappájába, EREDETI néven (ütközésnél „név (2).ext”). Az első fájl után az app
+   megosztó linket készít a raw_footage mappára, és az a kártyára kerül – ezt kapja meg az ügyfél. Csak az ügyvezető és a termelési vezető. */
+const PC_RAW_DIR_ = 'raw_footage';
+function pcRawSeg_(t) { return String(t || '').normalize('NFC').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^\.+/, '').slice(0, 120); }
+function rawCard_(pid, id) { const p = readAll_('projects').find(x => x.id === pid); if (!p) throw new Error('A projekt nem található.'); const c = rawOf_(p).find(x => x.id === id); if (!c) throw new Error('A kártya már nem létezik – frissítsd az oldalt.'); return { p: p, c: c }; }
+function rawUpStart_(u, a) {
+  rawMgr_(u); a = a || {}; const pid = str_(a.projectId, 64), id = str_(a.id, 40), name = pcRawSeg_(str_(a.name, 250)), size = Number(a.size) || 0;
+  if (!pcTok_() || !pcUpTok_()) throw new Error('A pCloud-feltöltés még nincs bekapcsolva (Beállítások → pCloud).');
+  if (!name || !(size > 0)) throw new Error('Üres vagy ismeretlen fájl: ' + (a.name || ''));
+  if (size > 200 * 1024 * 1024 * 1024) throw new Error('A fájl túl nagy (legfeljebb 200 GB): ' + name);
+  const k = rawCard_(pid, id), base = pcProjDir_(k.p) + '/' + PC_RAW_DIR_;
+  const sub = String(a.rel || '').split('/').slice(0, -1).map(pcRawSeg_).filter(Boolean).slice(0, 6).join('/'), path = base + (sub ? '/' + sub : '');
+  try { pcUpsCleanup_(); } catch (e) { }
+  const fid = pcFolder_(path), sd = pcUpDir_(), ut = pcUpTok_(), up = 'r' + Utilities.getUuid().replace(/-/g, '').slice(0, 20);
+  const ext = (String(name).match(/\.([a-z0-9]{1,8})$/i) || [, 'bin'])[1].toLowerCase(), tmp = up + '.' + ext;
+  withLock_(() => { const m = pcUps_(); m[up] = { raw: id, sd: sd, fid: fid, path: path, base: base, tmp: tmp, pid: pid, name: name, size: size, by: u.id, t: Date.now() }; pcUpsSave_(m); });
+  return { up: up, direct: 1, url: 'https://' + ut.host + '/uploadfile', token: ut.tok, folderid: sd, filename: tmp, folder: path };
+}
+function rawUpDone_(u, a) {
+  rawMgr_(u); const up = str_(a && a.up, 40), x = pcUpGet_(u, up), tk = pcTok_(); if (x.done) return x.done;
+  if (!x.raw) throw new Error('Ez nem nyersanyag-feltöltés.');
+  const fid0 = Number(a && a.fileid) || 0; let f = null;
+  if (fid0) { try { const m = pcApi_('stat', { fileid: fid0 }).metadata || {}; if (Number(m.parentfolderid) === Number(x.sd) && Number(m.size) === Number(x.size)) f = m; } catch (e) { } }
+  if (!f) (pcApi_('listfolder', { folderid: x.sd }).metadata.contents || []).forEach(c => { if (!c.isfolder && (Number(c.fileid) === fid0 || String(c.name) === x.tmp) && Number(c.size) === Number(x.size)) f = c; });
+  if (!f) throw new Error('PC_NOT_YET: a feltöltött fájl még nem látszik a pCloudon.');
+  /* eredeti név; ha már van ilyen: „név (2).ext” */
+  const have = {}; (pcApi_('listfolder', { folderid: x.fid }).metadata.contents || []).forEach(c => { if (!c.isfolder) have[String(c.name).toLowerCase()] = 1; });
+  const m0 = /^(.*?)(\.[^.]{1,8})?$/.exec(x.name), stem = m0[1] || 'file', ex = m0[2] || ''; let target = x.name;
+  for (let i = 2; have[target.toLowerCase()] && i < 500; i++) target = stem + ' (' + i + ')' + ex;
+  pcApi_('renamefile', { fileid: f.fileid, tofolderid: x.fid, toname: target });
+  /* a kártya linkje: a raw_footage mappa megosztó linkje (egyszer készül, utána ugyanaz marad) */
+  const baseId = pcFolder_(x.base), web = pcWebDir_(tk.host, baseId);
+  const r = rawEdit_(u, x.pid, L => { const c = L.find(y => y.id === x.raw); if (!c) return null;
+    if (!c.link) { const pl = pcApi_('getfolderpublink', { folderid: baseId }); c.link = pcPubUrl_(tk.host, pl.code); }
+    c.dir = x.base; c.web = web; c.files = (c.files || []).concat([{ n: (x.path.length > x.base.length ? x.path.slice(x.base.length + 1) + '/' : '') + target, s: x.size }]).slice(-500); return c.link; });
+  const res = { name: target, size: x.size, link: r.out || '', project: projectView_(fullProject_(r.p), u) };
+  withLock_(() => { const m = pcUps_(); if (m[up]) { m[up] = { done: { name: target, size: x.size, link: r.out || '' }, by: x.by, t: Date.now() }; pcUpsSave_(m); } });
+  logEvent_(u, 'Nyersanyag feltöltve', String(r.p.name || ''), target + ' (' + (Math.round(x.size / 1048576 * 10) / 10).toLocaleString('hu-HU') + ' MB) → ' + x.path);
+  return res;
+}

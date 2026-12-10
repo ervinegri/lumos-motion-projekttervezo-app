@@ -1276,7 +1276,7 @@ ACT['pq-send']=()=>{const box=document.querySelector('.vv-cm');if(!box)return;co
     <div class="field full"><label>Tételek (nettó)</label><div id="pq-rows">${items.map(row).join('')}</div><button type="button" class="linkbtn" data-action="pq-row-add">＋ Tétel</button></div>
     <div class="field full"><label for="m-pqTo">Címzett</label><input class="inp" id="m-pqTo" name="to" maxlength="300" value="${esc(v.pqTo||p.contactEmail||'')}"></div>
     <div class="field full"><label for="m-pqSubj">Tárgy</label><input class="inp" id="m-pqSubj" name="subject" maxlength="200" value="${esc('Árajánlat – '+v.name+' javítása ('+(p.name||'')+')')}"></div>
-    <div class="field full"><label for="m-pqText">Levél (a tételek táblázata, az elfogadó gomb és az aláírásod automatikusan alá kerül)</label><textarea class="inp" id="m-pqText" name="text" rows="6" maxlength="6000">${esc(txt)}</textarea></div></div>`,
+    <div class="field full"><label for="m-pqText">Levél (a tételek táblázata, az elfogadó gomb és az aláírásod automatikusan alá kerül)</label><textarea class="inp" id="m-pqText" data-mail-rte name="text" rows="6" maxlength="6000">${esc(txt)}</textarea></div></div>`,
     {submitLabel:'📨 Árajánlat küldése',noDraft:true,submit:async fd=>{const its=[...document.querySelectorAll('[data-pqrow]')].map(r=>{const ins=r.querySelectorAll('input');return {name:ins[0].value.trim(),net:Number(String(ins[1].value).replace(/\D/g,''))||0};}).filter(r=>r.name||r.net);
       if(!its.length||its.some(r=>!r.name||!r.net)){toast('Minden tételnek legyen neve és nettó összege.',true);return;}
       try{const r=await call('videoQuoteSend',{projectId:pid,id:vid,items:its,to:String(fd.get('to')||''),subject:String(fd.get('subject')||''),text:String(fd.get('text')||'')});
@@ -1539,7 +1539,7 @@ function pclMailModal(pid,g,pass){const p=projById(pid);if(!p)return;const fl=p.
     <div class="fields"><div class="field full"><label for="m-pclTo">Címzett</label><div class="pcl-tos">${(to0?to0.split(/\s*[,;]\s*/).filter(Boolean):['']).map((x,i)=>pclToRow(x,i===0)).join('')}</div><button type="button" class="linkbtn pcl-to-add" data-action="pcl-to-add" style="margin-top:6px">+ Újabb címzett</button></div>
     <div class="field full"><label for="m-pclSubj">Tárgy</label><input class="inp" id="m-pclSubj" name="subject" type="text" maxlength="200" value="${esc((EN?'Project files – ':'A projekt anyagai – ')+(p.name||''))}"></div></div>
     <div class="cl-prev-box"><div class="inv-h pe-head mail-head"><div><span>Feladó:</span> ${esc((S.me&&S.me.name)||'')} · Lumos Motion &lt;${esc((S.me&&S.me.email)||'')}&gt;</div></div><div id="pcl-prev"></div></div>
-    <textarea id="m-pclText" name="text" hidden data-no-keep maxlength="6000">${esc(text)}</textarea>`,
+    <textarea id="m-pclText" data-mail-rte name="text" hidden data-no-keep maxlength="6000">${esc(text)}</textarea>`,
     {submitLabel:'📧 Küldés',fresh:true,noDraft:true,submit:async fd=>{const L=fd.getAll('to').map(x=>String(x).trim()).filter(Boolean),bad=L.find(x=>!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x));if(!L.length){toast('Add meg, kinek menjen a link.',true);const i=$('m-pclTo');if(i)i.focus();return;}if(bad){toast('Érvénytelen e-mail-cím: '+bad,true);return;}const to=L.filter((x,i)=>L.indexOf(x)===i).join(', ');
       const A={projectId:pid,to,subject:String(fd.get('subject')||''),text:String(fd.get('text')||'')};closeModal();if($('mform')&&$('mform').dataset.pcl)closeModal();toast('📧 Küldés folyamatban…');   /* azonnal bezár, a levél a háttérben megy; hibánál a megírt levél visszajön (Ervin, 2026-12-04) */
       call('pcloudProjLinkMail',A).then(r=>{delete PCL[pid];toast(r&&r.test?'TESZT: a levél csak neked ment ki ('+r.to+' helyett)':'📧 Link elküldve: '+(r&&r.to||to));}).catch(e=>{handleErr(e);if(!$('mform')){pclMailModal(pid,g,pass);setTimeout(()=>{const bd=$('m-pclText'),sj=$('m-pclSubj');if(bd){bd.value=A.text;}if(sj)sj.value=A.subject;const w=document.querySelector('#mform .pcl-tos');if(w){w.innerHTML=A.to.split(/\s*,\s*/).map((x,i)=>pclToRow(x,i===0)).join('');}try{const f=document.querySelector('#pcl-prev iframe');if(f&&f.contentDocument){const ed=f.contentDocument.getElementById('ed');if(ed)ed.innerHTML=A.text.split('\n').map(l=>esc(l)).join('<br>');}}catch(_){}},300);}});}});
@@ -1574,7 +1574,7 @@ function rawCards(p){if(!rawMgrOk())return '';const L=rawList(projById(p.id)||p)
   return `<div class="raw-strip">${L.map(x=>{const st=!x.sentAt?'':x.seenAt?'seen':'sent';
     const tip=x.sentAt?'Elküldve: '+rawWhen(x.sentAt)+(x.sentBy?' ('+x.sentBy+')':'')+'\nCímzett: '+x.to+(x.seenAt?'\nElőször megnyitva: '+rawWhen(x.seenAt)+(x.seenN>1?'\nUtoljára: '+rawWhen(x.seenLast)+' · összesen '+x.seenN+'×':''):''):'Kattints rá: link beillesztése és küldés az ügyfélnek';
     const day=t=>rawWhen(t).replace(/ \d\d:\d\d$/,''),pill=st==='seen'?`<span class="bd-seen on">👁️ Megnyitották · ${esc(day(x.seenAt))}</span>`:st==='sent'?`<span class="bd-seen">✉️ Elküldve ${esc(day(x.sentAt))} · nem nyitották meg</span>`:'<span class="bd-seen">Küldésre vár</span>';
-    return `<div class="bd-card raw-card${st?' raw-'+st:''}" data-action="raw-open" data-pid="${esc(p.id)}" data-rid="${esc(x.id)}" data-tip="${esc(tip)}"><div class="bd-t">📦 Nyersanyag átadása</div><div class="bd-m">${pill}</div>${x.sentAt?`<div class="raw-to">${esc(x.to)}</div>`:''}<button type="button" class="bd-del" data-action="raw-del" data-pid="${esc(p.id)}" data-rid="${esc(x.id)}" aria-label="Törlés" data-tip="Kártya törlése">×</button></div>`;}).join('')}</div>`;}
+    return `<div class="bd-card raw-card${st?' raw-'+st:''}" data-action="raw-open" data-pid="${esc(p.id)}" data-rid="${esc(x.id)}" data-tip="${esc(tip)}"><div class="bd-t">📦 Nyersanyag átadása</div><div class="bd-m">${pill}</div><div class="raw-upc" data-rawup="${esc(x.id)}">${rawUpLine(x)}</div>${x.sentAt?`<div class="raw-to">${esc(x.to)}</div>`:''}<button type="button" class="bd-del" data-action="raw-del" data-pid="${esc(p.id)}" data-rid="${esc(x.id)}" aria-label="Törlés" data-tip="Kártya törlése">×</button></div>`;}).join('')}</div>`;}
 function rawOpenPanel(){setTimeout(()=>{const d=document.querySelector('details.proj-board');if(d){d.open=true;const c=d.querySelector('.raw-strip');if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'});}},80);}
 async function rawAdd(pid){if(!rawMgrOk())return;try{const r=await call('rawHandAdd',{projectId:pid});rawApply(r);render(true);rawOpenPanel();if(r&&r.id)rawModal(pid,r.id);}catch(e){handleErr(e);}}
 ACT['raw-add']=b=>{const pid=b.dataset.pid||(S.draft&&S.draft.id);if(pid)rawAdd(pid);};
@@ -1587,15 +1587,18 @@ function rawText(p,CC,pre){const EN=typeof clEn==='function'&&clEn(p),c=CC.find(
 function rawModal(pid,rid){const p=projById(pid),x=rawList(p).find(y=>y.id===rid);if(!p||!x||!rawMgrOk())return;const EN=typeof clEn==='function'&&clEn(p),CC=clientContacts(p);
   let pre=String(x.to||'').toLowerCase().split(/\s*,\s*/).filter(Boolean);const extra=pre.filter(e=>!CC.some(c=>String(c.email).toLowerCase()===e));pre=pre.filter(e=>!extra.includes(e));if(!pre.length&&!extra.length&&CC[0])pre=[String(CC[0].email).toLowerCase()];
   const sent=x.sentAt?`<div class="vv-ask" style="margin:0 0 12px">✉️ Elküldve ${esc(rawWhen(x.sentAt))}${x.sentBy?' – '+esc(x.sentBy):''} → ${esc(x.to)}${x.seenAt?`<br>👁️ Megnyitották ${esc(rawWhen(x.seenAt))}${x.seenN>1?' · összesen '+x.seenN+'×':''}`:'<br>Még nem nyitották meg.'} Újraküldésnél a megnyitás újra számít.</div>`:'';
-  openModal('📦 Nyersanyag átadása',`<p class="hint" style="margin:0 0 12px"><b>${esc(p.name||'')}</b>${EN?' · angol nyelvű ügyfél – a levél angolul megy':''}</p>${sent}
-    <div class="fields"><div class="field full"><label for="m-rawLink">A nyersanyag mappájának linkje <span class="muted">(pl. pCloud)</span></label><input class="inp" id="m-rawLink" name="link" type="url" maxlength="500" value="${esc(x.link||'')}" required></div>
+  const sentMail=x.sentAt&&x.text?`<details class="raw-sentmail"><summary>📨 Az elküldött levél${x.sentBy?' – '+esc(x.sentBy):''}</summary><div class="raw-sm-body">${typeof rteHtml==='function'?rteHtml(x.text):esc(x.text).replace(/\n/g,'<br>')}</div><div class="dl-sig" id="m-rawSig0"></div></details>`:'';
+  openModal('📦 Nyersanyag átadása',`<p class="hint" style="margin:0 0 12px"><b>${esc(p.name||'')}</b>${EN?' · angol nyelvű ügyfél – a levél angolul megy':''}</p>${sent}${sentMail}
+    <div class="fields"><div class="field full"><label>A nyersanyag</label><div class="raw-upz" id="m-rawUpz" data-pid="${esc(pid)}" data-rid="${esc(rid)}">${rawUpZone(pid,rid)}</div></div>
+    <div class="field full"><details class="raw-linkman"${x.link&&!x.dir?' open':''}><summary>${x.dir?'A megosztó link (az app készítette)':'…vagy illeszd be egy már feltöltött mappa linkjét'}</summary><input class="inp" id="m-rawLink" name="link" type="url" maxlength="500" value="${esc(x.link||'')}" placeholder="https://…" aria-label="A nyersanyag mappájának linkje"></details></div>
     <div class="field full"><label for="m-rawPw">Jelszó <span class="muted">(ha a mappa jelszavas – a levélbe kerül)</span></label><input class="inp" id="m-rawPw" name="pw" type="text" maxlength="100" autocomplete="off" value="${esc(x.pw||'')}"></div>
     <div class="field full"><label>Kinek küldjük? <span class="muted">(több is választható)</span></label><div class="cl-pick">${CC.map(c=>`<label class="cl-opt"><input type="checkbox" name="toPick" value="${esc(c.email)}"${pre.includes(String(c.email).toLowerCase())?' checked':''}> <span><b>${esc(c.name||c.email)}</b> <span class="muted">${esc(c.email)}${c.tag?' · '+esc(c.tag):''}</span></span></label>`).join('')}</div>
       <label for="m-rawTo" style="margin-top:8px">Másik e-mail-cím <span class="muted">(nem kötelező, vesszővel több is)</span></label><input class="inp" id="m-rawTo" name="to" type="text" maxlength="400" value="${esc(extra.join(', '))}"></div>
-    <div class="field full"><label for="m-rawText">A levél</label><div class="vv-cm-new"><textarea class="inp" id="m-rawText" name="text" rows="6" maxlength="6000">${esc(rawText(p,CC,pre))}</textarea></div>
-      <div class="raw-prev"><span class="raw-btn">${EN?'Open the raw footage':'Nyersanyag megnyitása'}</span><div class="raw-pwl" id="m-rawPwl" hidden></div></div><div class="dl-sig" id="m-rawSig"></div></div></div>`,
+    <div class="field full"><label for="m-rawText">A levél</label><div class="vv-cm-new"><textarea class="inp" id="m-rawText" data-mail-rte name="text" rows="6" maxlength="6000">${esc(rawText(p,CC,pre))}</textarea></div>
+      <div class="raw-prev"><span class="raw-btn">${EN?'Open the raw footage':'Nyersanyag megnyitása'}</span><div class="raw-pwl" id="m-rawPwl" hidden></div></div>${x.sentAt?'<div class="muted raw-siglbl">Újraküldésnél a te aláírásoddal megy:</div>':''}<div class="dl-sig" id="m-rawSig"></div></div></div>`,
     {submitLabel:x.sentAt?'📧 Újraküldés az ügyfélnek':'📧 Küldés az ügyfélnek',noDraft:true,fresh:true,submit:async fd=>{const link=String(fd.get('link')||'').trim(),pw=String(fd.get('pw')||'').trim(),text=String(fd.get('text')||'').trim();
-      if(!/^https:\/\/\S+$/i.test(link)){toast('Illeszd be a nyersanyag mappájának linkjét (https://…).',true);$('m-rawLink').focus();return;}
+      if(RAWUP[rid]&&RAWUP[rid].q.some(f=>f.st!=='done'&&f.st!=='err')){toast('Várd meg, amíg minden fájl feltöltődik.',true);return;}
+      if(!/^https:\/\/\S+$/i.test(link)){toast('Tölts fel nyersanyagot, vagy illessz be egy linket (https://…).',true);return;}
       const to=[...fd.getAll('toPick'),...String(fd.get('to')||'').split(/[,;]/)].map(s=>String(s).trim()).filter(Boolean).filter((s,i,a)=>a.indexOf(s)===i);
       if(!to.length){toast('Válassz címzettet, vagy adj meg egy e-mail-címet.',true);return;}const bad=to.find(s=>!RAW_MAIL_RE.test(s));if(bad){toast('Érvénytelen e-mail-cím: '+bad,true);return;}
       if(!text){toast('Írd meg a levelet.',true);return;}
@@ -1604,4 +1607,58 @@ function rawModal(pid,rid){const p=projById(pid),x=rawList(p).find(y=>y.id===rid
       catch(e){if(btn){btn.disabled=false;btn.textContent=lbl;}handleErr(e);}}});
   {const pi=$('m-rawPw'),pl=$('m-rawPwl'),up=()=>{if(!pl)return;const v=String(pi&&pi.value||'').trim();pl.hidden=!v;pl.textContent=v?(EN?'Password: ':'Jelszó: ')+v:'';};if(pi){pi.addEventListener('input',up);up();}}   /* a levél előnézete: gomb + jelszó + aláírás */
   {const box=$('m-rawSig');(EN?call('mySignature',{lang:'en'}):(S._mySig!=null?Promise.resolve({html:S._mySig}):call('mySignature'))).then(r=>{const h=(r&&r.html)||'';if(!EN)S._mySig=h;if(box)box.innerHTML=h;}).catch(()=>{if(box)box.innerHTML='';});}
-  setTimeout(()=>{const i=$('m-rawLink');if(i&&!i.value)i.focus();},60);}
+  {const b0=$('m-rawSig0');if(b0)call('mySignature',Object.assign({userId:x.sentById||'',userName:x.sentById?'':x.sentBy||''},EN?{lang:'en'}:{})).then(r=>{b0.innerHTML=(r&&r.html)||'';}).catch(()=>{});}   /* az elküldött levél a KÜLDŐ aláírásával (Ervin, 2026-12-10) */
+}
+/* ===== Nyersanyag feltöltése a kártyába (2026-12-10) – fájlok vagy egész mappa; az ablak bezárása után is fut ===== */
+const RAWUP={};   // rid → {pid, q:[{f, rel, st:'wait'|'up'|'fin'|'done'|'err', loaded, msg}], run}
+const rawFmt=n=>{n=Number(n)||0;return n>=1073741824?(n/1073741824).toFixed(1).replace('.',',')+' GB':n>=1048576?Math.round(n/1048576)+' MB':Math.max(1,Math.round(n/1024))+' kB';};
+function rawUpStat(rid){const R=RAWUP[rid];if(!R)return null;const tot=R.q.reduce((a,f)=>a+f.f.size,0),ld=R.q.reduce((a,f)=>a+(f.st==='done'?f.f.size:Math.min(f.loaded||0,f.f.size)),0),dn=R.q.filter(f=>f.st==='done').length,er=R.q.filter(f=>f.st==='err').length;return {tot,ld,dn,er,n:R.q.length,act:R.q.some(f=>f.st==='wait'||f.st==='up'||f.st==='fin'),pct:tot?Math.min(100,ld/tot*100):0};}
+function rawUpLine(x){const t=rawUpStat(x.id);if(t&&t.act)return `<div class="bd-up"><div class="bd-up-bar"><i style="width:${t.pct.toFixed(1)}%"></i></div><span class="bd-up-t">☁️ ${t.dn}/${t.n} fájl · ${Math.floor(t.pct)}%</span></div>`;
+  const n=(x.files||[]).length;return n?`<div class="raw-fc">📁 ${n} fájl · ${rawFmt((x.files||[]).reduce((a,f)=>a+(f.s||0),0))}</div>`:'';}
+function rawUpZone(pid,rid){const p=projById(pid),x=rawList(p).find(y=>y.id===rid)||{},t=rawUpStat(rid),R=RAWUP[rid],files=x.files||[];
+  const list=R?R.q.filter(f=>f.st!=='done').map(f=>`<div class="raw-uf${f.st==='err'?' err':''}"><span class="raw-uf-n">${esc(f.rel||f.f.name)}</span><span class="raw-uf-s">${f.st==='err'?'⚠️ '+esc(f.msg||'hiba'):f.st==='wait'?'vár…':f.st==='fin'?'befejezés…':Math.floor((f.loaded||0)/f.f.size*100)+'%'}</span></div>`).join(''):'';
+  return `${t&&t.act?`<div class="bd-up raw-big"><div class="bd-up-bar"><i style="width:${t.pct.toFixed(1)}%"></i></div><span class="bd-up-t">☁️ Feltöltés: ${t.dn}/${t.n} fájl · ${rawFmt(t.ld)} / ${rawFmt(t.tot)} · ${Math.floor(t.pct)}%</span></div>`:''}
+    <div class="raw-drop" data-action="raw-pick" data-rid="${esc(rid)}"><b>⬆️ Húzd ide a nyersanyagot</b><span class="muted">fájlokat vagy egész mappát – a projekt pCloud-mappájába (raw_footage) kerül, eredeti néven</span>
+      <span class="raw-pick-btns"><button type="button" class="btn small" data-action="raw-pick" data-rid="${esc(rid)}">Fájlok kiválasztása</button> <button type="button" class="btn small" data-action="raw-pickdir" data-rid="${esc(rid)}">Mappa kiválasztása</button></span>
+      <input type="file" class="raw-file" data-rid="${esc(rid)}" multiple hidden><input type="file" class="raw-dir" data-rid="${esc(rid)}" webkitdirectory multiple hidden></div>
+    ${list?`<div class="raw-ulist">${list}</div>`:''}
+    ${files.length?`<div class="raw-have">✓ Feltöltve: <b>${files.length} fájl</b> · ${rawFmt(files.reduce((a,f)=>a+(f.s||0),0))}${x.web?` · <a href="${esc(x.web)}" target="_blank" rel="noopener">📂 Megnyitás a pCloudban</a>`:''}</div>`:''}`;}
+let rawPaintT=0;function rawUpPaint(rid,now){const go=()=>{rawPaintT=0;const p=RAWUP[rid]&&projById(RAWUP[rid].pid),x=p&&rawList(p).find(y=>y.id===rid);
+    document.querySelectorAll(`.raw-upz[data-rid="${CSS.escape(rid)}"]`).forEach(z=>{z.innerHTML=rawUpZone(z.dataset.pid,rid);});
+    if(x)document.querySelectorAll(`.raw-upc[data-rawup="${CSS.escape(rid)}"]`).forEach(z=>{z.innerHTML=rawUpLine(x);});};
+  if(now){go();return;}if(!rawPaintT)rawPaintT=setTimeout(go,500);}
+function rawUpAdd(pid,rid,items){if(!items.length)return;const R=RAWUP[rid]||(RAWUP[rid]={pid,q:[],run:0});
+  items.forEach(it=>{if(it.f&&it.f.size>0&&!/^\.|^Thumbs\.db$|^desktop\.ini$/i.test(it.f.name))R.q.push({f:it.f,rel:it.rel||'',st:'wait',loaded:0});});
+  rawUpPaint(rid,true);rawUpPump(rid);}
+function rawUpPump(rid){const R=RAWUP[rid];if(!R)return;while(R.run<2){const f=R.q.find(y=>y.st==='wait');if(!f)break;R.run++;rawUpOne(rid,f).finally(()=>{R.run--;rawUpPaint(rid);rawUpPump(rid);
+    const t=rawUpStat(rid);if(t&&!t.act){rawUpPaint(rid,true);toast(t.er?`⚠️ Nyersanyag: ${t.dn} fájl feltöltve, ${t.er} hibás – próbáld újra azokat`:`✓ Nyersanyag feltöltve: ${t.dn} fájl`,!!t.er);const li=$('m-rawLink'),p=projById(R.pid),x=p&&rawList(p).find(y=>y.id===rid);if(li&&x&&x.link&&!li.value)li.value=x.link;}});}}
+async function rawUpOne(rid,f){const R=RAWUP[rid];f.st='up';f.loaded=0;rawUpPaint(rid);
+  try{const r=await call('rawUpStart',{projectId:R.pid,id:rid,name:f.f.name,size:f.f.size,rel:f.rel});
+    const fileid=await new Promise((ok,bad)=>{let tries=0;const send=()=>{const x=new XMLHttpRequest();f.xhr=x;x.open('POST',r.url+'?access_token='+encodeURIComponent(r.token)+'&folderid='+encodeURIComponent(r.folderid)+'&nopartial=1');
+      x.upload.onprogress=e=>{if(e.lengthComputable){f.loaded=e.loaded;rawUpPaint(rid);}};
+      const again=m=>{if(tries++<3){f.loaded=0;setTimeout(send,[5,15,30][tries-1]*1000);}else bad(new Error(m));};
+      x.onerror=()=>again('hálózati hiba');x.ontimeout=()=>again('időtúllépés');
+      x.onload=()=>{let j=null;try{j=JSON.parse(x.responseText);}catch(e){}if(!j||x.status>=500){again('tárhelyhiba '+x.status);return;}
+        if(j.result===0||j.result===7008){const md=Array.isArray(j.metadata)?j.metadata[0]:j.metadata;ok(md&&(md.fileid||md.id&&String(md.id).replace(/^f/,''))||'');return;}
+        if(j.result===5000||j.result===5001||j.result===2041){again('átmeneti hiba');return;}bad(new Error(j.error||('hiba '+j.result)));};
+      const fd=new FormData();fd.append('file',f.f,r.filename);x.send(fd);};send();});
+    f.st='fin';f.loaded=f.f.size;rawUpPaint(rid);
+    for(let i=0;;i++){try{const d=await call('rawUpDone',{up:r.up,fileid});if(d&&d.project)rawApply(d);f.st='done';return;}
+      catch(e){const m=String(e&&e.message||e);if(/PC_NOT_YET/.test(m)&&i<12){await new Promise(z=>setTimeout(z,2500+i*500));continue;}if(/Nincs kapcsolat|nem érhető el|Lock|zárolás|Túl sok|Service invoked/i.test(m)&&i<6){await new Promise(z=>setTimeout(z,4000*(i+1)));continue;}throw e;}}}
+  catch(e){f.st='err';f.msg=String(e&&e.message||e).replace(/^(FORBIDDEN|PC_NOT_YET):\s*/,'').slice(0,140);}}
+ACT['raw-pick']=b=>{const z=b.closest('.raw-upz');const i=z&&z.querySelector('.raw-file');if(i){i.value='';i.click();}};
+ACT['raw-pickdir']=b=>{const z=b.closest('.raw-upz');const i=z&&z.querySelector('.raw-dir');if(i){i.value='';i.click();}};
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.classList||!(t.classList.contains('raw-file')||t.classList.contains('raw-dir')))return;const z=t.closest('.raw-upz');if(!z||!t.files)return;
+  rawUpAdd(z.dataset.pid,z.dataset.rid,[...t.files].map(f=>({f,rel:f.webkitRelativePath||''})));});
+/* húzd és ejtsd: mappát is (almappákkal) */
+async function rawWalk(en,pre,out){if(!en)return;if(en.isFile){await new Promise(ok=>en.file(f=>{out.push({f,rel:pre+f.name});ok();},()=>ok()));return;}
+  if(en.isDirectory){const rd=en.createReader();let batch;do{batch=await new Promise(ok=>rd.readEntries(ok,()=>ok([])));for(const c of batch)await rawWalk(c,pre+en.name+'/',out);}while(batch.length);}}
+document.addEventListener('dragover',e=>{const z=e.target&&e.target.closest&&e.target.closest('.raw-upz');if(z){e.preventDefault();z.classList.add('drag');}});
+document.addEventListener('dragleave',e=>{const z=e.target&&e.target.closest&&e.target.closest('.raw-upz');if(z&&!z.contains(e.relatedTarget))z.classList.remove('drag');});
+document.addEventListener('drop',async e=>{const z=e.target&&e.target.closest&&e.target.closest('.raw-upz');if(!z)return;e.preventDefault();z.classList.remove('drag');
+  const its=[...(e.dataTransfer&&e.dataTransfer.items||[])],out=[];
+  if(its.length&&its[0].webkitGetAsEntry){const ens=its.map(i=>i.webkitGetAsEntry()).filter(Boolean);for(const en of ens)await rawWalk(en,'',out);}
+  else [...(e.dataTransfer&&e.dataTransfer.files||[])].forEach(f=>out.push({f,rel:''}));
+  rawUpAdd(z.dataset.pid,z.dataset.rid,out);});
+window.addEventListener('beforeunload',e=>{if(Object.keys(RAWUP).some(k=>{const t=rawUpStat(k);return t&&t.act;})){e.preventDefault();e.returnValue='';}});
+

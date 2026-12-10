@@ -78,7 +78,7 @@ function rawNotify_(u, a) {
   if (!to.length && !a.none && !a.self) throw new Error('A kiválasztott vágónak nincs e-mail-címe a Stáb listában.');
   const link = /^https:\/\//i.test(String(a.link || '')) ? str_(a.link, 500) : '', text = str_(a.text, 5000), sig = signatureFor_(u);
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const html = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#111;line-height:1.5">' + esc(text).replace(/\n/g, '<br>').replace(/(https:\/\/[^\s<]+)/g, '<a href="$1">$1</a>') + '</div>' + (sig ? '<br>' + sig.html : '');
+  const html = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#111;line-height:1.5">' + mailTextHtml_(text) + '</div>' + (sig ? '<br>' + sig.html : '');
   const opts = mailOptsFor_(u, html); { const own = ownDomain_(); if (to.length && to.every(x => isInternalMail_(x, own))) internalFrom_(opts, own); } delete opts.__actor;   // belső címzettek: az info@-ról
   sendAs_(to.join(','), subj_('Nyersanyag feltöltve – ' + p.name), text + (sig ? '\n\n' + sig.text : ''), opts);
   logEvent_(u, 'Nyersanyag feltöltve', p.name, 'E-mail a vágónak: ' + to.join(', ') + (link ? ' · ' + link : ''));
@@ -516,7 +516,8 @@ function rpcInner_(token, name, arg) {
     case 'billSave': adminOnly(); return billSave_(u, arg);
     case 'billUpload': adminOnly(); return billUpload_(u, arg);
     case 'extraFileUpload': adminOnly(); return extraFileUpload_(u, arg);
-    case 'mySignature': { const sg0 = signatureFor_(u), sg = sg0 && arg && arg.lang === 'en' ? sigEn_(sg0, u.name) : sg0; return { html: sg ? sg.html : '' }; }   // a saját e-mail aláírás előnézete (pl. az ügyfélnek küldött levél alatt)
+    case 'mySignature': { let su = u; if (arg && (arg.userId || arg.userName) && arg.userId !== u.id && arg.userName !== u.name) { if (u.role !== 'admin' && u.role !== 'editor') throw new Error('FORBIDDEN'); su = loadUsers_().find(x => (arg.userId ? x.id === arg.userId : x.name === arg.userName) && (x.role === 'admin' || x.role === 'editor')) || null; if (!su) return { html: '' }; }   // egy már elküldött levél a küldő aláírásával (2026-12-10)
+      const sg0 = signatureFor_(su), sg = sg0 && arg && arg.lang === 'en' ? sigEn_(sg0, su.name) : sg0; return { html: sg ? sg.html : '' }; }   // a saját e-mail aláírás előnézete (pl. az ügyfélnek küldött levél alatt)
     case 'fwSave': adminOnly(); return fwSave_(u, arg);
     case 'crewDocSave': adminOnly(); return crewDocSave_(u, arg);
     case 'crewDocFromDrive': adminOnly(); return crewDocFromDrive_(u, arg);
@@ -613,6 +614,8 @@ function rpcInner_(token, name, arg) {
     case 'pcloudProjCollect': return pcloudProjCollect_(u, arg);
     case 'pcloudProjTrFolders': return pcloudProjTrFolders_(u, arg);
     case 'pcLinkPw': return pcLinkPw_(u, arg);
+    case 'rawUpStart': return rawUpStart_(u, arg);
+    case 'rawUpDone': return rawUpDone_(u, arg);
     case 'pcLinkPwSet': return pcLinkPwSet_(u, arg);
     case 'pcloudProjLinkMail': return pcloudProjLinkMail_(u, arg);
     case 'vidUpPrep': return vidUpPrep_(u, arg);   // a feltöltés előkészítése, amíg a fájlt választja (gyorsabb indítás)

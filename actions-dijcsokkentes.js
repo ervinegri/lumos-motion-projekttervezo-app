@@ -574,7 +574,7 @@ function rawMailModal(next,project){const d=project||S.draft;if(!d)return;const 
   openModal('📦 A vágó e-mailt kap – indulhat a vágás',`<p class="hint" style="margin:0 0 10px">Ezt a levelet kapja a vágó: ebből tudja, hogy fent van a nyersanyag, és dolgozhat rajta. Kattints a szövegbe, ha át akarsz írni valamit – a projekt a küldéssel kerül az Utómunka lépésbe.</p>
     ${eds.filter(c=>c.email).map(c=>`<input type="hidden" name="cut" value="${esc(c.id)}">`).join('')}${eds.some(c=>!c.email)?`<p class="hint bad-txt" style="margin:0 0 8px">⚠️ ${eds.filter(c=>!c.email).map(c=>esc(c.name)).join(', ')}: nincs e-mail-címe – nem kapja meg.</p>`:''}
     <div class="cl-prev-box"><div class="inv-h pe-head mail-head"><div><span>Feladó:</span> ${esc((S.me&&S.me.name)||'')} · Lumos Motion &lt;${esc((S.me&&S.me.email)||'')}&gt;</div><div><span>Címzett:</span> ${esc(toTxt)}</div><div><span>Tárgy:</span> <b>Nyersanyag feltöltve – ${esc(d.name)}</b></div></div><div id="raw-prev"></div></div>
-    <textarea id="m-rawText" name="rawText" hidden data-no-keep maxlength="5000">${esc(text)}</textarea>`,
+    <textarea id="m-rawText" data-mail-rte name="rawText" hidden data-no-keep maxlength="5000">${esc(text)}</textarea>`,
     {submitLabel:'Küldés és tovább az utómunkára',submit:async fd=>{
       const ids=fd.getAll('cut'),text=String(fd.get('rawText')||'');
       if(!ids.length){toast('Válaszd ki a vágót.',true);return;}
@@ -750,7 +750,7 @@ async function sendListModal(only){
     return `<label class="toggle"><input type="checkbox" name="to" value="${esc(id)}"${has?(only&&only!==id?'':' checked'):' disabled'}><span class="tl"><b>${esc(c?c.name:'Törölt munkatárs')}</b><br><small class="muted">${esc(roleOf(id))} · ${has?esc(c.email):'nincs e-mail-cím megadva a Stáb fülön'}</small></span></label>`;}).join('');
   openModal(p.listSentAt?'Eszközlista újraküldése':'Eszközlista küldése',`<p class="hint" style="margin:0">A levél az admin@lumosmotion.com címről megy ki a te neveddel. Ha valaki válaszol, a válasz hozzád érkezik, és te is kapsz másolatot.</p>
     <div class="toggles" style="grid-template-columns:1fr">${rows}</div>
-    <div class="field"><label for="m-msg">Üzenet (nem kötelező)</label><textarea class="inp" maxlength="2000" id="m-msg" name="message" data-tk="pl. Reggel 7-kor találkozunk a raktárnál."></textarea></div>
+    <div class="field"><label for="m-msg">Üzenet (nem kötelező)</label><textarea class="inp" maxlength="2000" id="m-msg" data-mail-rte name="message" data-tk="pl. Reggel 7-kor találkozunk a raktárnál."></textarea></div>
     ${String(p.techPlan||'').trim()?'<div class="rolepick"><label><input type="checkbox" name="plan" checked> Forgatási és technikai terv csatolása</label></div>':''}
     ${p.listSentAt?`<p class="hint" style="margin:0">Utoljára kiküldve: ${esc(p.listSentAt)} · ${esc(p.listSentTo||'')}</p>`:''}<div id="eq-prev"></div>`,
   {left:`<button type="button" class="btn outline small" data-action="eq-preview">👁 Előnézet</button>`,submitLabel:'Küldés',submit:async fd=>{

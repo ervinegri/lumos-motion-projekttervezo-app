@@ -5589,3 +5589,20 @@ html.dark body .q-mail .sz-subj,html.dark body .q-mail .sz-mtext,html.dark body 
 html.dark body .q-mail .rte:focus{background:#fffdf6!important}
 /* számlalevél szerkesztője: a levél „papírján” keret nélkül, a formázó sáv felül */
 html body .q-mail .sz-ed{margin:0 0 4px}
+/* nyersanyag feltöltése a kártyába (2026-12-10) */
+html body .raw-upz .raw-drop{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 14px;border:2px dashed var(--line,#d9dee5);border-radius:12px;text-align:center;cursor:pointer;background:var(--soft,#f7f8fa)}
+html body .raw-upz.drag .raw-drop{border-color:#3f9b63;background:#eef8f1}
+html body .raw-upz .raw-drop .muted{font-size:12.5px}
+html body .raw-upz .raw-pick-btns{display:flex;gap:8px;margin-top:4px}
+html body .raw-upz .raw-big{margin:0 0 10px}
+html body .raw-ulist{margin-top:8px;max-height:180px;overflow:auto;font-size:12.5px;border:1px solid var(--line,#e3e7ec);border-radius:8px}
+html body .raw-uf{display:flex;justify-content:space-between;gap:10px;padding:5px 10px;border-bottom:1px solid var(--line,#eef0f3)}
+html body .raw-uf:last-child{border-bottom:0}html body .raw-uf.err{color:#b3261e}
+html body .raw-uf-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}html body .raw-uf-s{flex:none;font-variant-numeric:tabular-nums}
+html body .raw-have{margin-top:8px;font-size:13px;color:#2e6b45}
+html body .raw-linkman>summary{cursor:pointer;font-size:12.5px;color:var(--muted,#6b7785);margin-bottom:6px}
+html body .raw-sentmail{margin:0 0 14px;border:1px solid var(--line,#e3e7ec);border-radius:10px;padding:8px 12px}
+html body .raw-sentmail>summary{cursor:pointer;font-weight:600;font-size:13px}
+html body .raw-sentmail .raw-sm-body{margin:10px 0;font-size:14px;line-height:1.55}
+html body .raw-siglbl{font-size:12px;margin:10px 0 4px}
+html body .raw-card .raw-fc{font-size:11.5px;color:var(--muted,#6b7785);margin-top:2px}

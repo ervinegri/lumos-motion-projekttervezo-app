@@ -914,7 +914,7 @@ function videoQuoteSend_(u, a) {
   const sig = signatureFor_(u), esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const rows = items.map(r => '<tr><td style="padding:6px 10px;border-bottom:1px solid #e6e9ee">' + esc(r.name) + '</td><td style="padding:6px 10px;border-bottom:1px solid #e6e9ee;text-align:right;white-space:nowrap">' + ftHu_(r.net) + '</td></tr>').join('');
   const req = r0.v.pqReq || '';
-  const html = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#111;line-height:1.5">' + esc(text).replace(/\n/g, '<br>') +
+  const html = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#111;line-height:1.5">' + mailTextHtml_(text) +
     (req ? '<div style="margin:14px 0;padding:10px 12px;background:#f3f6f9;border-left:3px solid #9aa7b4;border-radius:6px"><b>A kért módosítás:</b><br>' + esc(req).replace(/\n/g, '<br>') + '</div>' : '') +
     '<table style="border-collapse:collapse;margin:16px 0;min-width:320px"><tr><th style="text-align:left;padding:6px 10px;border-bottom:2px solid #1d2a38">Tétel</th><th style="text-align:right;padding:6px 10px;border-bottom:2px solid #1d2a38">Nettó</th></tr>' + rows +
     '<tr><td style="padding:8px 10px"><b>Összesen (nettó)</b></td><td style="padding:8px 10px;text-align:right"><b>' + ftHu_(total) + '</b></td></tr></table>' +
@@ -2231,6 +2231,9 @@ function bbStrip(t){return String(t||'').replace(/\[(\/?(u|s|color|font|size)(=[
 function mdMail_(t) { return String(t || '').split('\n').map(L => { const fm = /^\[file\](https:\/\/\S+?)\|([^|]*)\|(.*)$/.exec(L); if (fm) return '📎 <a href="' + escapeHtml_(fm[1]) + '"><b>' + escapeHtml_(fm[2]) + '</b></a> <span style="color:#667788">(' + escapeHtml_(fm[3]) + ')</span>'; const q = bbLine(L); let h = bbInl(escapeHtml_(q.t).replace(/\*\*(?=\S)(.+?)\*\*/g, '<b>$1</b>').replace(/_(?=\S)([^_]*?\S)_/g, '<i>$1</i>'));
   const b = /^\s*[-•*]\s+(.*)$/.exec(h); h = b ? '&nbsp;&nbsp;•&nbsp;' + b[1] : h; return q.st ? '<span style="display:block;' + q.st + '">' + h + '</span>' : h; }).join('<br>'); }
 /* formázott sor linkekkel: a linkeket a jelölések (pl. _ a címben) nem bontják szét, kattinthatók maradnak (2026-12-08) */
+/* a formázó sávos levélszöveg → HTML / sima szöveg (minden kiküldött levélhez, 2026-12-10) */
+function mailTextHtml_(t) { return String(t || '').split('\n').map(l => mdMailUrl_(l)).join('<br>'); }
+function mailTextPlain_(t) { return bbStrip(String(t || '')).replace(/\*\*(?=\S)(.+?)\*\*/g, '$1'); }
 function mdMailUrl_(l) { const U = []; const h = mdMail_(String(l || '').replace(/https?:\/\/[^\s<>"]+/g, x => { U.push(x); return '\u0001' + (U.length - 1) + '\u0001'; }));
   return h.replace(/\u0001(\d+)\u0001/g, (m, k) => { const x = escapeHtml_(U[+k]); return '<a href="' + x + '">' + x + '</a>'; }); }
 /* ===== Nyersanyag átadása az ügyfélnek (Ervin, 2026-12-09 – Business Bash: az ügyfél a nyersanyagot kérte) =====
@@ -2240,7 +2243,8 @@ function mdMailUrl_(l) { const U = []; const h = mdMail_(String(l || '').replace
    Csak az ügyvezető és a termelési vezető látja és kezeli (projectView_ a többieknek törli). */
 function rawOf_(p) { let L = []; try { const r = p && p.rawHand; L = Array.isArray(r) ? r : JSON.parse(String(r || '') || '[]'); } catch (e) { L = []; } if (!Array.isArray(L)) L = [];
   return L.filter(x => x && x.id).slice(0, 20).map(x => ({ id: String(x.id).slice(0, 40), at: String(x.at || ''), by: String(x.by || ''), link: String(x.link || ''), pw: String(x.pw || ''), to: String(x.to || ''),
-    sentAt: String(x.sentAt || ''), sentBy: String(x.sentBy || ''), sentN: Number(x.sentN) || 0, seenAt: String(x.seenAt || ''), seenLast: String(x.seenLast || ''), seenN: Number(x.seenN) || 0 })); }
+    sentAt: String(x.sentAt || ''), sentBy: String(x.sentBy || ''), sentN: Number(x.sentN) || 0, seenAt: String(x.seenAt || ''), seenLast: String(x.seenLast || ''), seenN: Number(x.seenN) || 0,
+    text: String(x.text || '').slice(0, 6000), sentById: String(x.sentById || ''), dir: String(x.dir || ''), web: String(x.web || ''), files: (Array.isArray(x.files) ? x.files : []).slice(0, 500).map(f => ({ n: String(f && f.n || '').slice(0, 200), s: Number(f && f.s) || 0 })) })); }
 function rawMgr_(u) { if (!u || (u.role !== 'admin' && u.role !== 'editor')) throw new Error('FORBIDDEN: A nyersanyag átadását a termelési vezető vagy az ügyvezető intézi.'); }
 function rawEdit_(u, pid, fn) { let p, out;
   withLock_(() => { const sh = sheetFor_('projects'), row = findRow_(sh, pid); if (!row) throw new Error('A projekt nem található.');
@@ -2277,11 +2281,11 @@ function rawHandSend_(u, a) {
   const pwL = pw ? (en ? 'Password: ' : 'Jelszó: ') + pw : '';
   const sig0 = signatureFor_(u), sig = sig0 && en ? sigEn_(sig0, u.name) : sig0;
   const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + text.split('\n').map(l => mdMailUrl_(l)).join('<br>') + '<br><br>' + btn + (pwL ? '<br><br>' + escapeHtml_(pwL) : '') + '</div>' + (sig ? '<br>' + sig.html : '');
-  const plain = text + '\n\n' + pageUrl + (pwL ? '\n' + pwL : '') + (sig ? '\n\n' + sig.text : '');
+  const plain = mailTextPlain_(text) + '\n\n' + pageUrl + (pwL ? '\n' + pwL : '') + (sig ? '\n\n' + sig.text : '');
   const subj = (live ? '' : '[TESZT – valójában neki: ' + to + '] ') + (str_(a.subject, 200).trim() || (en ? 'Raw footage – ' : 'Nyersanyag – ') + sval_(p0.name));
   let mail = false; try { mail = gmailSend_(sendTo, subj, plain, Object.assign(mailOptsFor_(u, html), { name: u.name || 'Lumos Motion', __keepFrom: 1 })); } catch (e) { Logger.log('Nyersanyag e-mail hiba: ' + e); }   // ügyfélnek: a küldő saját címéről (Ervin, 2026-12-01)
   if (!mail) throw new Error('A levél nem ment ki – próbáld újra pár perc múlva.');
-  const r = rawEdit_(u, pid, L => { const x = L.find(y => y.id === id); if (!x) return; x.link = link; x.pw = pw; x.to = to; x.sentAt = now_(); x.sentBy = String(u.name || ''); x.sentN = (x.sentN || 0) + 1; x.seenAt = ''; x.seenLast = ''; x.seenN = 0; });   // újraküldésnél a megnyitás újra számít
+  const r = rawEdit_(u, pid, L => { const x = L.find(y => y.id === id); if (!x) return; x.link = link; x.pw = pw; x.to = to; x.sentAt = now_(); x.sentBy = String(u.name || ''); x.sentById = String(u.id || ''); x.text = text; x.sentN = (x.sentN || 0) + 1; x.seenAt = ''; x.seenLast = ''; x.seenN = 0; });   // újraküldésnél a megnyitás újra számít
   logEvent_(u, live ? 'Nyersanyag elküldve az ügyfélnek' : 'Nyersanyag-levél (TESZT, csak a küldőnek)', r.p.name, to);
   return { project: projectView_(fullProject_(r.p), u), mail: true, test: !live };
 }
