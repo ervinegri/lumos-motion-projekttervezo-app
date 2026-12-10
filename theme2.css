@@ -5606,3 +5606,9 @@ html body .raw-sentmail>summary{cursor:pointer;font-weight:600;font-size:13px}
 html body .raw-sentmail .raw-sm-body{margin:10px 0;font-size:14px;line-height:1.55}
 html body .raw-siglbl{font-size:12px;margin:10px 0 4px}
 html body .raw-card .raw-fc{font-size:11.5px;color:var(--muted,#6b7785);margin-top:2px}
+/* tablet: vékonyabb menüsáv – csak a sáv belső térköze csökken, a gombok mérete változatlan (Ervin, 2026-12-10) */
+@media (min-width:701px) and (max-width:1366px) and (pointer:coarse),(min-width:701px) and (max-width:1180px) and (min-height:561px){
+ html body .topbar-inner{padding-top:2px!important;padding-bottom:2px!important;row-gap:0!important}
+ html body .topbar-inner>.identity,html body .topbar-inner>.tabs{margin-top:0!important;margin-bottom:0!important}
+ html body .topbar{padding-top:max(0px,calc(env(safe-area-inset-top,0px) - 20px))!important}
+}
