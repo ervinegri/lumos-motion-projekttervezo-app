@@ -5669,3 +5669,14 @@ html body .rp-spd{min-width:52px;font-variant-numeric:tabular-nums}html body .rp
  html body #modalRoot .modal:not(.cf-layer)>.mbox .mfoot{padding-top:8px!important;padding-bottom:0!important;margin-top:0!important;margin-bottom:0!important}
  html body #modalRoot .modal:not(.cf-layer)>.mbox .mfoot .btn{min-height:44px;padding-top:8px;padding-bottom:8px}
 }
+/* álló tablet: a naptár eszközsora egy sorban (Ervin, 2026-12-10) – a gombok csak ikonnal, a felelős-választó keskenyebb */
+@media (min-width:701px) and (max-width:1100px) and (orientation:portrait){
+ html body .page-head.cal-toolbar{flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;overflow-x:auto!important}
+ html body .page-head.cal-toolbar .cal-mnav{flex:0 1 auto!important;flex-wrap:nowrap!important;min-width:0;gap:6px!important}
+ html body .page-head.cal-toolbar .cm-lbl,html body .page-head.cal-toolbar .cm-side{display:none!important}
+ html body .page-head.cal-toolbar .cm-cur-h{flex:0 1 auto!important;min-width:0}
+ html body .page-head.cal-toolbar .cm-cur{padding-left:14px!important;padding-right:14px!important;white-space:nowrap}
+ html body .page-head.cal-toolbar .cal-cutsel{flex:0 1 190px!important;min-width:120px;max-width:190px}
+ html body .page-head.cal-toolbar .cal-cutsel .cmb-in,html body .page-head.cal-toolbar .cal-cutsel input{width:100%!important;min-width:0!important;text-overflow:ellipsis}
+ html body .page-head.cal-toolbar>.btns{flex:none!important;margin:0 0 0 auto!important;display:flex!important;flex-wrap:nowrap!important;gap:6px!important;width:auto!important}
+}
