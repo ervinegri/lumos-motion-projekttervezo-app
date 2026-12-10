@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "6289e97f75",
+"at": "2026-12-10T23:13:01+01:00",
+"msg": "Ügyfelek: ceruza oszlop nélkül, a név fehér (sötét módban), álló tableten a „+ Új ügyfél” nem vágódik le"
+},
+{
 "id": "7954879fdd",
 "at": "2026-12-10T23:12:02+01:00",
 "msg": "Források / Ügyfelek fejléce álló tableten: a gombok új sorba törnek, nem vágódnak le"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "178d5c0e53",
 "at": "2026-12-10T22:12:51+01:00",
 "msg": "Tablet: vékonyabb menüsáv (a gombok mérete marad)"
-},
-{
-"id": "11a70d3c64",
-"at": "2026-12-10T21:05:04Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
