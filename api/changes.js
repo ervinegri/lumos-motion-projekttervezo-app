@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "35ab83af05",
+"at": "2026-12-10T23:17:14+01:00",
+"msg": "Naptár tableten / telefonon: szél nélkül; a havi nézet 7 egyforma oszlop, a képernyő szélességén (nem csúszik el balra)"
+},
+{
 "id": "6de6ac3401",
 "at": "2026-12-10T23:16:22+01:00",
 "msg": "Leltár fejléce: a gombok a fülek sorában (a darabszám / érték felirat nélkül; a javításra váró jelzés marad)"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "b726d2d2bb",
 "at": "2026-12-10T22:29:23+01:00",
 "msg": "Beszélgetés visszahallgatása az app saját lejátszójával (a hangfájlt az app adja át darabokban – iPaden a Drive-lejátszó bejelentkezést kért)"
-},
-{
-"id": "ca0218b79f",
-"at": "2026-12-10T22:26:23+01:00",
-"msg": "Beszélgetés: „Következő lépésnek” a nyitott lehetőség mezőit is frissíti (és a hosszú javaslatot a mező hosszára rövidíti); visszahallgatás az appban"
 }
 ];
 const allowed = require('./_auth.js');
