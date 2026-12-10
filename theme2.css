@@ -5754,3 +5754,5 @@ html body main#view.content .page-head.crew-head>.btn{flex:0 0 auto!important;wh
  html body[data-tab="naptar"] main#view.content .cal-grid{grid-template-columns:repeat(7,minmax(0,1fr))!important;width:100%!important}
  html body[data-tab="naptar"] main#view.content .cal-grid>*{min-width:0!important}
 }
+/* naptár nézetváltó: a kiválasztott gomb nem lesz szélesebb (félkövér) – a sor nem ugrál */
+html body .page-head.cal-toolbar .seg button{font-weight:600!important}
