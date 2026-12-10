@@ -125,6 +125,8 @@ function szExtraProjects_(a, main) {
   return out.slice(0, 40).join(',');
 }
 /** Rendelésszám: a projekt azonosítója; ha a projekthez már van számla, sorszámmal (a számlázz.hu nem enged ismétlődő rendelésszámot). A díjbekérő a projekt azonosítóját kapja (a foglalószámla ez alapján található meg). */
+/* A számlázz.hu-fiókban felvett bankszámlák (számlánként választható; ha nincs megadva, a számlázz.hu alapértelmezettje) – Ervin, 2026-12-10 */
+const SZ_BANKS_ = { binx: { bank: 'BinX', no: '30400001-00000000-48231646' }, otp: { bank: 'OTP Bank Nyrt., SWIFT: OTPVHUHB', no: 'HU10 1171 4006 2601 1093 0000 0000' } };
 function szOrderNo_(tg, kind) {
   const base = tg.projectId || tg.incomeId;
   if (kind === 'dijbekero') return base;
@@ -172,7 +174,7 @@ function szInvoice_(u, a) {
     + szEl_('szamlaNyelve', frn ? 'en' : 'hu') + szEl_('megjegyzes', szPayNote_((str_(a.po, 60) ? 'PO / Job Number: ' + str_(a.po, 60) + '\n' : '') + (frnEU && !/reverse charge|fordított adózás/i.test(String(a.comment || '')) ? 'Reverse charge – VAT to be accounted for by the customer (Art. 196 Directive 2006/112/EC). / Fordított adózás.\n' : '') + str_(a.comment, 1000), payMethod, frn)) + szEl_('arfolyamBank', '') + szEl_('arfolyam', '0') + szEl_('rendelesSzam', szOrderNo_(tg, kind))
     + (dijbekeroNo ? szEl_('dijbekeroSzamlaszam', dijbekeroNo) : '') + szEl_('elolegszamla', kind === 'eloleg' ? 'true' : 'false') + szEl_('vegszamla', kind === 'vegszamla' ? 'true' : 'false')
     + (elolegNo ? szEl_('elolegSzamlaszam', elolegNo) : '') + szEl_('dijbekero', kind === 'dijbekero' ? 'true' : 'false') + (a.paid ? szEl_('fizetve', 'true') : '') + '</fejlec>'
-    + '<elado>' + szEl_('emailReplyto', /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(u && u.email || '')) ? u.email : 'ervin.egri@lumosmotion.com') + '</elado>'   // a számlázz.hu kötelezően kéri az <elado> elemet; a vevő válasza hozzánk jön
+    + '<elado>' + (SZ_BANKS_[a.bank] ? szEl_('bank', SZ_BANKS_[a.bank].bank) + szEl_('bankszamlaszam', SZ_BANKS_[a.bank].no) : '') + szEl_('emailReplyto', /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(u && u.email || '')) ? u.email : 'ervin.egri@lumosmotion.com') + '</elado>'   // a számlázz.hu kötelezően kéri az <elado> elemet; a vevő válasza hozzánk jön
     + '<vevo>' + szEl_('nev', buyer.name) + szEl_('irsz', buyer.zip) + szEl_('telepules', buyer.city) + szEl_('cim', buyer.address)
     + (buyer.email ? szEl_('email', buyer.email) : '') + szEl_('sendEmail', viaSz ? 'true' : 'false')   // a számlázz.hu nem küldi: a Lumos címéről megy (PDF melléklettel)
    
