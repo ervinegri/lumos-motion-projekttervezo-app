@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "dff81a7517",
+"at": "2026-12-10T22:59:33+01:00",
+"msg": "Ügyfelek / Források: a szél nélküli táblázat valóban érvényesül (a #view szabálya erősebb volt)"
+},
+{
 "id": "a8fce94e42",
 "at": "2026-12-10T22:50:26+01:00",
 "msg": "Beszélgetés lejátszója: sebesség 1× / 1,5× / 2× (megjegyzi)"
@@ -120,11 +125,6 @@ const ITEMS = [
 "id": "5cb4619387",
 "at": "2026-12-10T21:01:46+02:00",
 "msg": "Videóablak: „🔗 Jóváhagyó link” – friss, 60 napig érvényes ügyféllink másolásra; számla-előnézet minden adatváltozásra frissül"
-},
-{
-"id": "5960f2d490",
-"at": "2026-12-10T18:53:34Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
