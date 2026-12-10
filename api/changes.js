@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "886e157fa3",
+"at": "2026-12-10T22:47:06+01:00",
+"msg": "Tablet: az ablakok teljes képernyőn nyílnak"
+},
+{
 "id": "86bccd518b",
 "at": "2026-12-10T22:38:04+01:00",
 "msg": "Beszélgetés visszahallgatása: nagyobb darabok, párhuzamos letöltés, előtöltés a lehetőség megnyitásakor, a letöltött felvétel a böngészőben tárolva (legközelebb azonnal szól)"
@@ -115,11 +120,6 @@ const ITEMS = [
 "id": "83a980e852",
 "at": "2026-12-10T20:53:22+02:00",
 "msg": "Számla: a rendelésszám marad a belső összekapcsoló azonosító (a PO a megjegyzésben)"
-},
-{
-"id": "777ee89860",
-"at": "2026-12-10T20:50:47+02:00",
-"msg": "Számla-előnézet a számlázz.hu e-számla elrendezésében (logó, bank, kék sávok, fizetési adatok, ÁFA-érték oszlop); a PO a Rendelésszám mezőbe is"
 }
 ];
 const allowed = require('./_auth.js');
