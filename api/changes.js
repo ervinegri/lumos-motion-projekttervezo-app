@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "c228ad0032",
+"at": "2026-12-10T22:31:58+01:00",
+"msg": "Beszélgetés: nincs külön „rögzítve” jegyzet, ha összefoglaló készül"
+},
+{
 "id": "4fdaa80d30",
 "at": "2026-12-10T22:31:39+01:00",
 "msg": "Beszélgetés rögzítése: a személyes megbeszélés és a telefonhívás egy lehetőség (visszhangszűrő nélkül, hogy a kihangosított fél is hallatsszon)"
@@ -115,11 +120,6 @@ const ITEMS = [
 "id": "f7b84644c7",
 "at": "2026-12-10T20:37:48+02:00",
 "msg": "Angol számla külföldi vevőnek: az előnézet és a javasolt tételnevek is angolul (a számlázz.hu már angol nyelvű számlát állít ki)"
-},
-{
-"id": "06c5906484",
-"at": "2026-12-10T18:30:06Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
