@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "40363dbe62",
+"at": "2026-12-10T21:10:40+02:00",
+"msg": "Angol számlalevél: teljes angol aláírás (Managing Director, Phone:, angol névsorrend) a levélben és az előnézetben"
+},
+{
 "id": "0a4674002d",
 "at": "2026-12-10T21:04:52+02:00",
 "msg": "Számla: a Tovább gomb is szétbontja az egy sorba írt vevőcímet"
@@ -122,14 +127,9 @@ const ITEMS = [
 "msg": "Ajánlat: nincs egységár-oszlop; a mennyiség oszlop minden ajánlatnál választható; oszlopszélességek osztály szerint (nincs egymásra csúszás)"
 },
 {
-"id": "0f6bc5543d",
-"at": "2026-12-09T23:23:48+01:00",
-"msg": "Ajánlat: a tétel-leírás a szöveghez nő (200 karakter); mentett ajánlat nem tűnhet el – a lehetőség ablaka és az Árajánlat készítése mindig rákérdez a mentettre"
-},
-{
-"id": "6077f9c324",
-"at": "2026-12-09T23:19:58+01:00",
-"msg": "Devizás ajánlat: csak a tételsor nettó összege (a Qty oszlop választható); a többnapos jelzésből kikerült a félrevezető „napidíj” mondat"
+"id": "0b8668b7c1",
+"at": "2026-12-09T22:23:59Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
