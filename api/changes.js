@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "78ecc462e2",
+"at": "2026-12-10T23:36:01+01:00",
+"msg": "Fizetések: a „Projekt neve” sarokcella a fejléc-sorral együtt ragad (nem csúszik le), és felül marad oldalra görgetéskor"
+},
+{
 "id": "c66dc8cea8",
 "at": "2026-12-10T23:34:48+01:00",
 "msg": "iPad / iPhone: a képernyő szélének húzása nem lapoz vissza / előre az appon belül (nincs előzmény-bejegyzés)"
@@ -145,11 +150,6 @@ const ITEMS = [
 "id": "bdc40f2526",
 "at": "2026-12-10T23:07:37+01:00",
 "msg": "Videónézet: nagyobb, jól látható bezáró X"
-},
-{
-"id": "ac65c9df18",
-"at": "2026-12-10T23:07:14+01:00",
-"msg": "Tablet: nyitott billentyűzetnél a teljes képernyős ablak a billentyűzet fölé szűkül – a gépelt szöveg látszik"
 }
 ];
 const allowed = require('./_auth.js');
