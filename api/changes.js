@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "91d5542aa9",
+"at": "2026-12-10T23:05:07+01:00",
+"msg": "Utómunka-tábla: minden oszlop egyforma széles"
+},
+{
 "id": "270bd2bf15",
 "at": "2026-12-10T23:04:27+01:00",
 "msg": "Fejléc: a harang mindig a jobb szélen, a felhasználó után (minden méretben)"
@@ -127,9 +132,9 @@ const ITEMS = [
 "msg": "Számla: EU-s vevő közösségi adószáma országkóddal (BE0429063662) – a számlázz.hu fordított adózásnál ezt kéri"
 },
 {
-"id": "14dc00e0d3",
-"at": "2026-12-10T21:14:50+02:00",
-"msg": "Jóváhagyó link másolása azonnal (a kód a videón marad); számlalevél formázható (közös szerkesztő); levél-előnézet sötét módban is világos"
+"id": "c67ac45b53",
+"at": "2026-12-10T19:15:00Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
