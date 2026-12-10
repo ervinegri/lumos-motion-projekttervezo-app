@@ -5784,3 +5784,5 @@ html body .page-head.cal-toolbar .seg button{font-weight:600!important}
 /* Források / Leltár / Ügyfelek fejléce: az „+ Új …” gomb mindig a sor jobb szélén (Ervin, 2026-12-10) */
 html body main#view.content .page-head:is(.crew-head,.cl-head)>.btn.primary{order:99!important;margin-left:0!important}
 html body main#view.content .page-head:is(.crew-head,.cl-head)>.grow{order:0}
+html body main#view.content .page-head.crew-head{flex:1 1 auto!important;min-width:0}
+html body main#view.content .page-head.crew-head>.grow{flex:1 1 auto!important;min-width:0}
