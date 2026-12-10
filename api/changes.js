@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b19c51fe68",
+"at": "2026-12-10T23:19:05+01:00",
+"msg": "Források fekvő nézetben: szélesebb Szerepek, keskenyebb E-mail oszlop"
+},
+{
 "id": "126c64dadd",
 "at": "2026-12-10T23:17:32+01:00",
 "msg": "Naptár: nézetváltáskor (idővonal / havi) nem ugrálnak a gombok – a havi kapcsoló helye idővonalon is megmarad"
@@ -142,9 +147,9 @@ const ITEMS = [
 "msg": "Beszélgetés: nincs külön „rögzítve” jegyzet, ha összefoglaló készül"
 },
 {
-"id": "4fdaa80d30",
-"at": "2026-12-10T22:31:39+01:00",
-"msg": "Beszélgetés rögzítése: a személyes megbeszélés és a telefonhívás egy lehetőség (visszhangszűrő nélkül, hogy a kihangosított fél is hallatsszon)"
+"id": "b34af2e6f5",
+"at": "2026-12-10T21:31:52Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
