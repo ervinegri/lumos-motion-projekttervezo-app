@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "74f0e0e018",
+"at": "2026-12-10T22:35:04+01:00",
+"msg": "Ügyfelek és Források: tableten / telefonon a táblázatok a képernyő széléig érnek (oldalankénti body[data-tab])"
+},
+{
 "id": "c228ad0032",
 "at": "2026-12-10T22:31:58+01:00",
 "msg": "Beszélgetés: nincs külön „rögzítve” jegyzet, ha összefoglaló készül"
@@ -112,14 +117,9 @@ const ITEMS = [
 "msg": "Számla: választható bankszámla (BinX / OTP – IBAN, SWIFT); külföldi vevőnél alapból az OTP"
 },
 {
-"id": "7a0995e02f",
-"at": "2026-12-10T20:38:40+02:00",
-"msg": "Számla: megrendelésszám (PO / Job number) mező; angol számlán teljes fordított adózás szöveg és angol közlemény-kérés"
-},
-{
-"id": "f7b84644c7",
-"at": "2026-12-10T20:37:48+02:00",
-"msg": "Angol számla külföldi vevőnek: az előnézet és a javasolt tételnevek is angolul (a számlázz.hu már angol nyelvű számlát állít ki)"
+"id": "82ee93dafb",
+"at": "2026-12-10T18:38:51Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
