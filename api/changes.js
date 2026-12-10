@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d0db17c00b",
+"at": "2026-12-10T23:34:33+01:00",
+"msg": "Frissítés-sáv: „Mi változott?” érintésre is kinyitja az újdonságokat; Források: ceruza oszlop nélkül"
+},
+{
 "id": "cd9f2be05e",
 "at": "2026-12-10T23:31:59+01:00",
 "msg": "Formázó sáv az ajánlat-, szerződés-, értékelés-, ügyfél-jóváhagyó, projektmappa-, nyersanyag- és alvállalkozói levélben is (a háttér HTML-lé alakítja); nagyobb, körvonalas X; a naptár eszközsora nem húzható; fejléc a szélekig"
@@ -145,16 +150,6 @@ const ITEMS = [
 "id": "16796ccd1c",
 "at": "2026-12-10T23:06:14+01:00",
 "msg": "Videónézet: az Időkód gombról lekerült az „Enter” jelzés"
-},
-{
-"id": "91d5542aa9",
-"at": "2026-12-10T23:05:07+01:00",
-"msg": "Utómunka-tábla: minden oszlop egyforma széles"
-},
-{
-"id": "d163b7b70c",
-"at": "2026-12-10T22:04:37Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
