@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "86bccd518b",
+"at": "2026-12-10T22:38:04+01:00",
+"msg": "Beszélgetés visszahallgatása: nagyobb darabok, párhuzamos letöltés, előtöltés a lehetőség megnyitásakor, a letöltött felvétel a böngészőben tárolva (legközelebb azonnal szól)"
+},
+{
 "id": "81eb3db379",
 "at": "2026-12-10T22:35:44+01:00",
 "msg": "Beszélgetés lejátszója: saját, jól látható vezérlő (vastag csúszka, idő, ±10 mp) – az iPad beépítettjén nem látszott a sáv"
@@ -115,11 +120,6 @@ const ITEMS = [
 "id": "777ee89860",
 "at": "2026-12-10T20:50:47+02:00",
 "msg": "Számla-előnézet a számlázz.hu e-számla elrendezésében (logó, bank, kék sávok, fizetési adatok, ÁFA-érték oszlop); a PO a Rendelésszám mezőbe is"
-},
-{
-"id": "ab63f66554",
-"at": "2026-12-10T20:47:26+02:00",
-"msg": "Számla: választható bankszámla (BinX / OTP – IBAN, SWIFT); külföldi vevőnél alapból az OTP"
 }
 ];
 const allowed = require('./_auth.js');
