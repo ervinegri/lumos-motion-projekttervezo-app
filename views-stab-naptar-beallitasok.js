@@ -376,7 +376,9 @@ function clReview(c,ps){const k=String(c.company||'').trim().toLowerCase(),R=S.g
 function viewClients(){
   const q=S.clf.q.trim().toLowerCase(),T=todayISO();
   let list=knownClients('');
-  if(q)list=list.filter(c=>fold([c.company,c.tax,c.address,c.name,c.email,c.phone].join(' ')).includes(fold(q)));
+  if(q){const R=n=>(S.clients||[]).find(r=>String(r.name||'').trim().toLowerCase()===String(n||'').toLowerCase())||{};   /* keresés a képviselőre (ügyvezető), a pénzügyi kapcsolattartóra és a projektek kapcsolattartóira is (Ervin, 2026-12-10) */
+    list=list.filter(c=>{const r=R(c.company),pc=S.projects.filter(p=>String(p.client||'').trim().toLowerCase()===c.company.toLowerCase()).map(p=>[p.contactName,p.contactEmail].join(' '));
+      return fold([c.company,c.tax,c.address,c.name,c.email,c.phone,c.rep,c.repEmail,c.repPhone,r.finName,r.finEmail,r.billEmail,r.contactName,r.contactEmail].concat(pc).join(' ')).includes(fold(q));});}
   const projOf=c=>S.projects.filter(p=>String(p.client||'').trim().toLowerCase()===c.company.toLowerCase()).sort((a,b)=>byStart(b,a));
   const adm=isAdmin()&&S.capabilities&&S.capabilities.finance;if(adm&&!S.fin&&!S.finErr)setTimeout(()=>finLoad().then(()=>{if(S.tab==='ugyfelek')render(true);}),0);
   const gAdm=isAdmin();if(gbpCan()&&!S.gbp&&typeof gbpLoad==='function')gbpLoad(false);
@@ -388,7 +390,7 @@ function viewClients(){
       <td>${c.email?`<button class="copy mail" style="text-align:left" type="button" data-action="copy" data-text="${esc(c.email)}" title="${esc(c.email)}">${esc(c.email).replace('@','<wbr>@')}</button>`:'<span class="muted">—</span>'}</td>
       ${gAdm?`<td class="cl-g">${clReview(c,ps)}</td>`:''}</tr>`;}).join('');
   const all=knownClients('').length;
-  return `<div class="page-head cl-head"><div class="cl-ttl"><h2>Ügyfelek</h2></div><input class="inp search cl-q" id="q-cl" type="search" placeholder="Keresés: cég, adószám, kapcsolattartó…" autocomplete="off" name="cl-kereso" enterkeyhint="search" value="${esc(S.clf.q)}" aria-label="Ügyfelek keresése">${ro()?'':undoBar()}
+  return `<div class="page-head cl-head"><div class="cl-ttl"><h2>Ügyfelek</h2></div><input class="inp search cl-q" id="q-cl" type="search" placeholder="Keresés: cég, ügyvezető, kapcsolattartó, adószám…" autocomplete="off" name="cl-kereso" enterkeyhint="search" value="${esc(S.clf.q)}" aria-label="Ügyfelek keresése">${ro()?'':undoBar()}
       ${gbpBtn()}${isAdmin()?'<button class="btn outline w" type="button" data-action="new-contract">📝 <span class="mlg">Új szerződés</span><span class="msm">Szerződés</span></button>':''}<button class="btn primary w" type="button" data-action="new-client">+ Új<span class="mlg"> ügyfél</span></button></div>
     ${rows?`<div class="tbl-wrap cl-wrap"><table class="crew-tbl"><thead><tr><th>Ügyfél</th><th>Kapcsolattartó</th><th>Telefon</th><th>E-mail</th>${gAdm?'<th class="cl-g">Google</th>':''}</tr></thead><tbody>${rows}</tbody></table></div>`:`<div class="panel">${empty(all?'Nincs a keresésnek megfelelő ügyfél.':'Még nincs ügyfél. Vegyél fel egyet, vagy adj meg ügyfelet egy projektnél.')}</div>`}`;
 }
