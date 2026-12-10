@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "cc5ec403dc",
+"at": "2026-12-10T23:22:54+01:00",
+"msg": "Táblázatok: ha keskenyebbek a helyüknél, középre kerülnek"
+},
+{
 "id": "ee74df8ba6",
 "at": "2026-12-10T23:22:44+01:00",
 "msg": "Fizetések: a tábla a képernyő aljáig ér (a maradék helyet kitölti)"
@@ -152,9 +157,9 @@ const ITEMS = [
 "msg": "Ügyfelek / Források: a szél nélküli táblázat valóban érvényesül (a #view szabálya erősebb volt)"
 },
 {
-"id": "a8fce94e42",
-"at": "2026-12-10T22:50:26+01:00",
-"msg": "Beszélgetés lejátszója: sebesség 1× / 1,5× / 2× (megjegyzi)"
+"id": "59c4312ab8",
+"at": "2026-12-10T21:50:45Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
