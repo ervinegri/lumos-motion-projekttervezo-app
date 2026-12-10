@@ -5791,3 +5791,5 @@ html body #view .pay-sheet thead tr>th:first-child{position:sticky!important;lef
 html body #view .pay-sheet tbody tr>td:first-child,html body #view .pay-sheet tfoot tr>td:first-child{position:sticky!important;left:0!important;z-index:7!important;background-color:#fff!important;background-clip:padding-box}
 html body #view .pay-sheet tbody tr:nth-child(even):not(.sep-row):not(.pt-month):not(.pt-group):not(.grp):not(.bill-month)>td:first-child{background-color:#eaeff4!important}
 html body #view .pay-sheet thead tr>th:not(:first-child){z-index:5}
+/* ha a táblázat keskenyebb a helyénél, középre kerül (nem tapad az egyik szélhez) – Fizetések és minden más táblázat (Ervin, 2026-12-10) */
+html body #view :is(.pay-wrap,.sheet-wrap,.tbl-wrap,.dock-wrap)>table{margin-left:auto!important;margin-right:auto!important}
