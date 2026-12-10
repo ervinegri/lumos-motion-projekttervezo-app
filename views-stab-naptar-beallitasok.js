@@ -386,11 +386,11 @@ function viewClients(){
       <td class="cl-ct"><span class="crw-l1">${c.name?esc(c.name):'<span class="muted">—</span>'}</span></td>
       <td class="cl-ph">${c.phone?`<button class="copy" style="text-align:left;white-space:nowrap" type="button" data-action="copy" data-text="${esc(c.phone)}">${esc(c.phone)}</button>`:'<span class="muted">—</span>'}</td>
       <td>${c.email?`<button class="copy mail" style="text-align:left" type="button" data-action="copy" data-text="${esc(c.email)}" title="${esc(c.email)}">${esc(c.email).replace('@','<wbr>@')}</button>`:'<span class="muted">—</span>'}</td>
-      ${gAdm?`<td class="cl-g">${clReview(c,ps)}</td>`:''}<td class="num cl-ed"><button class="pc-edit w" type="button" data-action="edit-client" data-name="${esc(c.company)}" aria-label="${esc(c.company)} szerkesztése" title="Szerkesztés">✎</button></td></tr>`;}).join('');
+      ${gAdm?`<td class="cl-g">${clReview(c,ps)}</td>`:''}</tr>`;}).join('');
   const all=knownClients('').length;
   return `<div class="page-head cl-head"><div class="grow"><h2>Ügyfelek</h2><p class="sub">${all} ügyfél</p></div><input class="inp search cl-q" id="q-cl" type="search" placeholder="Keresés: cég, adószám, kapcsolattartó…" autocomplete="off" name="cl-kereso" enterkeyhint="search" value="${esc(S.clf.q)}" aria-label="Ügyfelek keresése">${ro()?'':undoBar()}
       ${gbpBtn()}${isAdmin()?'<button class="btn outline w" type="button" data-action="new-contract">📝 <span class="mlg">Új szerződés</span><span class="msm">Szerződés</span></button>':''}<button class="btn primary w" type="button" data-action="new-client">+ Új<span class="mlg"> ügyfél</span></button></div>
-    ${rows?`<div class="tbl-wrap cl-wrap"><table class="crew-tbl"><thead><tr><th>Ügyfél</th><th>Kapcsolattartó</th><th>Telefon</th><th>E-mail</th>${gAdm?'<th class="cl-g">Google</th>':''}<th></th></tr></thead><tbody>${rows}</tbody></table></div>`:`<div class="panel">${empty(all?'Nincs a keresésnek megfelelő ügyfél.':'Még nincs ügyfél. Vegyél fel egyet, vagy adj meg ügyfelet egy projektnél.')}</div>`}`;
+    ${rows?`<div class="tbl-wrap cl-wrap"><table class="crew-tbl"><thead><tr><th>Ügyfél</th><th>Kapcsolattartó</th><th>Telefon</th><th>E-mail</th>${gAdm?'<th class="cl-g">Google</th>':''}</tr></thead><tbody>${rows}</tbody></table></div>`:`<div class="panel">${empty(all?'Nincs a keresésnek megfelelő ügyfél.':'Még nincs ügyfél. Vegyél fel egyet, vagy adj meg ügyfelet egy projektnél.')}</div>`}`;
 }
 
 /* Ügyfélmappák a Drive-ban (02 Ügyfelek) – név vagy zárójeles név alapján párosítva, mint a háttérben */

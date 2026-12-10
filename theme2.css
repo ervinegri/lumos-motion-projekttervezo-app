@@ -5716,3 +5716,11 @@ html body #modalRoot #mform.m-video .mhead .x:hover{background:rgba(240,243,247,
  html body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"],[data-tab="leltar"],[data-tab="ugyfelek"]) main#view.content .page-head>.btn,html body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"],[data-tab="leltar"],[data-tab="ugyfelek"]) main#view.content .page-head>.btns{flex:0 0 auto!important;white-space:nowrap}
  html body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"],[data-tab="leltar"],[data-tab="ugyfelek"]) main#view.content .page-head>.grow{flex:1 1 auto!important;min-width:0}
 }
+/* Ügyfelek: a név jól olvasható (sötét módban fehér), a kereső összehúzódik, hogy a „+ Új ügyfél” gomb kiférjen (2026-12-10) */
+html body .cl-wrap .crew-tbl td.cl-main .nm{color:#111!important;font-weight:700}
+html.dark body .cl-wrap .crew-tbl td.cl-main .nm{color:#fff!important}
+@media (max-width:1366px){
+ html body[data-tab="ugyfelek"] main#view.content .page-head.cl-head{flex-wrap:wrap!important;row-gap:8px!important}
+ html body[data-tab="ugyfelek"] main#view.content .page-head.cl-head>.cl-q{flex:1 1 200px!important;min-width:160px!important;width:auto!important;max-width:none!important}
+ html body[data-tab="ugyfelek"] main#view.content .page-head.cl-head>.btn{flex:0 0 auto!important;white-space:nowrap}
+}
