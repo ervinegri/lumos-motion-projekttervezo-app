@@ -5617,3 +5617,10 @@ html body .page-head.cal-toolbar{max-width:100%!important;min-width:0!important;
 html body .page-head.cal-toolbar::-webkit-scrollbar{display:none}
 html body .page-head.cal-toolbar>*{flex-shrink:0}
 @media (pointer:coarse){html,html body{overflow-x:clip!important}}
+/* Ügyfelek: a táblázatnak nincs kerete, és soha nem kell oldalra görgetni – a hosszú e-mail / cím tördelődik (Ervin, 2026-12-10) */
+html body .cl-wrap{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;overflow-x:visible!important;max-width:100%!important;margin-left:0!important;margin-right:0!important}
+html body .cl-wrap table{width:100%!important;min-width:0!important;table-layout:auto}
+html body .cl-wrap td,html body .cl-wrap th{white-space:normal!important}
+html body .cl-wrap td.cl-em a,html body .cl-wrap td.cl-main .ser{overflow-wrap:anywhere;word-break:break-word}
+html body .cl-wrap td.cl-ph{white-space:nowrap!important}
+html body .cl-wrap td:first-child,html body .cl-wrap th:first-child{padding-left:0!important}
