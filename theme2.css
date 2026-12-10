@@ -5766,3 +5766,11 @@ html body .page-head.cal-toolbar .seg button{font-weight:600!important}
  html body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"]) table.crew-tbl th:nth-child(5){width:56px}
  html body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"]) table.crew-tbl td .copy.mail{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
+/* Források fekvő nézetben: minden sor egyetlen sor – a név mellé (nem alá) kerül a cég, a szerepek mellé a részletek, halványan (Ervin, 2026-12-10) */
+@media (min-width:701px) and (orientation:landscape){
+ html body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"]) table.crew-tbl tbody td{vertical-align:middle!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ html body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"]) table.crew-tbl tbody td>.nm{display:inline-flex!important;vertical-align:middle}
+ html body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"]) table.crew-tbl tbody td>.crw-l1{display:inline}
+ html body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"]) table.crew-tbl tbody td>.ser{display:inline!important;margin:0 0 0 8px!important;font-size:12.5px;opacity:.75}
+ html body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"]) table.crew-tbl tbody td>.ser::before{content:"· ";}
+}
