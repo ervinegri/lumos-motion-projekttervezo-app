@@ -252,3 +252,7 @@ document.addEventListener('dragstart',e=>{const t=e.target;if(t&&t.closest&&t.cl
 
 /* Mentés után nyitva maradó ablak (2026-12-07): minden …Modal függvény hívását megjegyezzük, hogy mentés után ugyanazzal – friss adatokkal – újra ki tudjuk rajzolni (mdKeep) */
 Object.getOwnPropertyNames(window).filter(n=>/Modal$/.test(n)&&!/^(openModal|closeModal|confirmModal)$/.test(n)&&typeof window[n]==='function').forEach(n=>{const o=window[n];if(o._mdw)return;const w=function(...a){MD_BLD={name:n,args:a,t:Date.now()};return o.apply(this,a);};w._mdw=1;try{window[n]=w;}catch(e){}});
+/* érintőképernyőn az oldal soha nem marad oldalra elgörgetve (frissítéskor a böngésző visszaállította a vízszintes helyzetet – 2026-12-10) */
+try{if('scrollRestoration' in history)history.scrollRestoration='manual';
+  const fixX=()=>{if(window.scrollX)window.scrollTo(0,window.scrollY);};window.addEventListener('load',()=>{fixX();setTimeout(fixX,300);setTimeout(fixX,1500);});
+  window.addEventListener('scroll',()=>{if(window.scrollX&&matchMedia('(pointer:coarse)').matches)fixX();},{passive:true});window.addEventListener('orientationchange',()=>setTimeout(fixX,400));}catch(e){}

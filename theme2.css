@@ -5612,3 +5612,8 @@ html body .raw-card .raw-fc{font-size:11.5px;color:var(--muted,#6b7785);margin-t
  html body .topbar-inner>.identity,html body .topbar-inner>.tabs{margin-top:0!important;margin-bottom:0!important}
  html body .topbar{padding-top:max(0px,calc(env(safe-area-inset-top,0px) - 20px))!important}
 }
+/* tablet: a naptár eszközsora nem tolhatja szélesebbre az oldalt (frissítéskor „szétesett”, 2026-12-10) – a sor maga görget oldalra */
+html body .page-head.cal-toolbar{max-width:100%!important;min-width:0!important;overflow-x:auto!important;scrollbar-width:none}
+html body .page-head.cal-toolbar::-webkit-scrollbar{display:none}
+html body .page-head.cal-toolbar>*{flex-shrink:0}
+@media (pointer:coarse){html,html body{overflow-x:clip!important}}
