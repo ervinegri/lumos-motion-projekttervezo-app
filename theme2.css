@@ -5756,3 +5756,13 @@ html body main#view.content .page-head.crew-head>.btn{flex:0 0 auto!important;wh
 }
 /* naptár nézetváltó: a kiválasztott gomb nem lesz szélesebb (félkövér) – a sor nem ugrál */
 html body .page-head.cal-toolbar .seg button{font-weight:600!important}
+/* Források fekvő tableten / asztalon: a Szerepek oszlop szélesebb, az E-mail keskenyebb (Ervin, 2026-12-10) */
+@media (min-width:701px) and (orientation:landscape){
+ html body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"]) .tbl-wrap:not(.cl-wrap) table.crew-tbl{table-layout:fixed!important;width:100%!important}
+ html body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"]) table.crew-tbl th:nth-child(1){width:21%}
+ html body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"]) table.crew-tbl th:nth-child(2){width:41%}
+ html body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"]) table.crew-tbl th:nth-child(3){width:150px}
+ html body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"]) table.crew-tbl th:nth-child(4){width:auto}
+ html body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"]) table.crew-tbl th:nth-child(5){width:56px}
+ html body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"]) table.crew-tbl td .copy.mail{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
