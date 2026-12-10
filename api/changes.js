@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b8cc866c56",
+"at": "2026-12-10T23:21:50+01:00",
+"msg": "Fizetések: oldalra görgetéskor a fejléc nevei nem csúsznak a projektnév-oszlopra (átlátszatlan, felül lévő rögzített oszlop)"
+},
+{
 "id": "6924e00837",
 "at": "2026-12-10T23:19:57+01:00",
 "msg": "Források / Leltár fejléce kitölti a sort, így az „+ Új …” gomb a jobb szélre kerül"
@@ -147,14 +152,9 @@ const ITEMS = [
 "msg": "Tablet: az ablakok teljes képernyőn nyílnak"
 },
 {
-"id": "86bccd518b",
-"at": "2026-12-10T22:38:04+01:00",
-"msg": "Beszélgetés visszahallgatása: nagyobb darabok, párhuzamos letöltés, előtöltés a lehetőség megnyitásakor, a letöltött felvétel a böngészőben tárolva (legközelebb azonnal szól)"
-},
-{
-"id": "81eb3db379",
-"at": "2026-12-10T22:35:44+01:00",
-"msg": "Beszélgetés lejátszója: saját, jól látható vezérlő (vastag csúszka, idő, ±10 mp) – az iPad beépítettjén nem látszott a sáv"
+"id": "e262d68f89",
+"at": "2026-12-10T21:38:15Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
