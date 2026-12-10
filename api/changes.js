@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ab63f66554",
+"at": "2026-12-10T20:47:26+02:00",
+"msg": "Számla: választható bankszámla (BinX / OTP – IBAN, SWIFT); külföldi vevőnél alapból az OTP"
+},
+{
 "id": "7a0995e02f",
 "at": "2026-12-10T20:38:40+02:00",
 "msg": "Számla: megrendelésszám (PO / Job number) mező; angol számlán teljes fordított adózás szöveg és angol közlemény-kérés"
@@ -132,9 +137,9 @@ const ITEMS = [
 "msg": "Fotógaléria jelszavas pCloud-megosztással: az ügyfél beírja a jelszót, belső nézetben a mentett jelszóval nyílik"
 },
 {
-"id": "6bf8acb374",
-"at": "2026-12-09T20:08:45Z",
-"msg": "Fotógaléria: jelszóval védett pCloud-megosztás pontos jelzése (2258)"
+"id": "b0335bcebe",
+"at": "2026-12-09T20:08:55Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
