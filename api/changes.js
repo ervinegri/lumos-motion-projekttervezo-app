@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "997b187686",
+"at": "2026-12-10T21:24:09+02:00",
+"msg": "Számla: a belső rendelésszám (Order number) nem kerül a számlára – csak a díjbekérőn marad a foglalószámla párosításához"
+},
+{
 "id": "278ae78d63",
 "at": "2026-12-10T21:21:02+02:00",
 "msg": "Számlalevél: a formázó sáv a megszokott kinézettel, a nyers szövegdoboz rejtve (nem duplázódik)"
@@ -115,11 +120,6 @@ const ITEMS = [
 "id": "3159866512",
 "at": "2026-12-09T23:38:14+01:00",
 "msg": "Ajánlat-PDF élesebb: 3,5× felbontás (~330 dpi) a 2× helyett"
-},
-{
-"id": "7bfbae2c06",
-"at": "2026-12-09T23:35:27+01:00",
-"msg": "Ajánlat-szerkesztő: a leírás magasságát a böngésző méretezi (field-sizing), nincs üres sáv; az ajánlaton a sor forintösszege fekete"
 }
 ];
 const allowed = require('./_auth.js');
