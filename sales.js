@@ -621,7 +621,7 @@ function recNoteSync(did,note){const d=(S.deals||[]).find(x=>x.id===did);if(d)d.
 /* lista a lehetőség ablakában */
 async function recLoad(did){const box=document.getElementById('rec-list');if(!box||box.dataset.did===did&&box.dataset.loading)return;box.dataset.did=did;box.dataset.loading='1';
   try{const r=await call('recList',{dealId:did});S._recAi=!!r.ai;recFill(did,r.list||[]);if(typeof r.note==='string')recNoteSync(did,r.note);}catch(e){const b=document.getElementById('rec-list');if(b)b.innerHTML=`<p class="bad-txt" style="margin:0">${esc(errText(e))}</p>`;}}
-function recFill(did,list){const box=document.getElementById('rec-list');if(!box)return;delete box.dataset.loading;
+function recFill(did,list){const box=document.getElementById('rec-list');if(!box)return;delete box.dataset.loading;try{recPrefetch(did,list);}catch(_){}
   box.innerHTML=list.length?list.map(r=>`<div class="rec-row" data-rid="${esc(r.id)}"><div class="rec-h"><b>${esc(r.kindTxt||'Beszélgetés')}</b> <span class="muted">· ${esc(String(r.at).slice(0,16))} · ${esc(recDur(r.dur))} · ${esc(nmShort(r.by||''))}</span>
       <span class="rec-st st-${r.st==='kész'?'ok':r.st==='hiba'?'bad':'wait'}">${r.st==='kész'?'✓ átirat kész':r.st==='hiba'?'⚠️ hiba':r.st==='várakozik'?'⏳ újrapróbálás '+String(r.retryAt||'').slice(11)+' körül':r.st==='átirat készül'||/összefoglal/.test(r.st||'')?'⏳ '+recPctTxt(r):'🎧 felvéve'}</span></div>
     <div class="rec-a">${r.url?`<button type="button" class="linkbtn" data-action="rec-play" data-did="${esc(did)}" data-rid="${esc(r.id)}" data-url="${esc(r.url)}" data-dur="${esc(String(r.dur||0))}">▶︎ Visszahallgatás</button>`:''}${r.trUrl?`<a class="linkbtn" href="${esc(r.trUrl)}" target="_blank" rel="noopener">📄 Teljes átirat</a>`:''}${r.st!=='kész'&&S._recAi?`<button type="button" class="linkbtn" data-action="rec-proc" data-did="${esc(did)}" data-rid="${esc(r.id)}">✨ ${r.st==='hiba'||r.st==='átirat készül'||r.st==='várakozik'?'Átirat folytatása':'Átirat és összefoglaló'}</button>`:''}${r.next?`<button type="button" class="linkbtn" data-action="rec-next" data-did="${esc(did)}" data-n="${esc(r.next)}" data-d="${esc(r.nextDate||'')}">➜ Következő lépésnek</button>`:''}<button type="button" class="linkbtn bad-txt" data-action="rec-del" data-did="${esc(did)}" data-rid="${esc(r.id)}">Törlés</button></div>
@@ -836,14 +836,24 @@ function recPlayer(box,url,dur0){const t=s=>{s=Math.max(0,Math.floor(s||0));retu
   sl.addEventListener('input',()=>{drag=true;const d=D();if(d)cur.textContent=t(sl.value/1000*d);sl.style.setProperty('--p',(sl.value/10)+'%');});
   sl.addEventListener('change',()=>{const d=D();if(d)a.currentTime=sl.value/1000*d;drag=false;paint();});
   ['timeupdate','play','pause','loadedmetadata','durationchange','ended'].forEach(e=>a.addEventListener(e,paint));a.play().catch(()=>{});paint();}   // rid → blob URL (egyszer töltjük le)
-ACT['rec-play']=async b=>{const row=b.closest('.rec-a')||b.parentNode,ex=row.parentNode.querySelector('.rec-player');if(ex){const au=ex.querySelector('audio');if(au)au.pause();ex.remove();b.textContent='▶︎ Visszahallgatás';return;}
-  const did=b.dataset.did,rid=b.dataset.rid;row.insertAdjacentHTML('afterend',`<div class="rec-player"><div class="rec-pl-st">⏳ A felvétel betöltése…</div></div>`);const box=row.parentNode.querySelector('.rec-player');b.textContent='■ Lejátszó bezárása';
-  try{let url=REC_AUD[rid];if(!url){const parts=[];let n=1,mime='audio/mp4';
-      for(let i=0;i<n;i++){const r=await call('recAudio',{dealId:did,id:rid,part:i});n=r.parts;mime=r.mime||mime;const bin=atob(r.b64),u8=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u8[k]=bin.charCodeAt(k);parts.push(u8);
-        const st=box.querySelector('.rec-pl-st');if(st)st.textContent='⏳ A felvétel betöltése… '+Math.round((i+1)/n*100)+'%';if(!box.isConnected)return;}
-      url=REC_AUD[rid]=URL.createObjectURL(new Blob(parts,{type:mime}));}
-    if(box.isConnected)recPlayer(box,url,Number(b.dataset.dur)||0);}
-  catch(e){if(box.isConnected)box.innerHTML=`<div class="rec-pl-st bad-txt">A felvétel most nem tölthető be: ${esc(errText(e))}. <a class="linkbtn" href="${esc(b.dataset.url)}" target="_blank" rel="noopener">↗ Megnyitás a Drive-ban</a></div>`;}};
+/* a hangfájl letöltése: darabokban, párhuzamosan; a kész fájlt a böngésző tárolja (Cache Storage), így legközelebb azonnal szól (2026-12-10) */
+const REC_AUD_P={},REC_PROG={};
+async function recAudioLoad(did,rid){if(REC_AUD[rid])return REC_AUD[rid];if(REC_AUD_P[rid])return REC_AUD_P[rid];
+  return REC_AUD_P[rid]=(async()=>{const key='/__rec_audio/'+rid;let cache=null;try{cache=window.caches&&await caches.open('lpm-rec');}catch(_){}
+    try{const hit=cache&&await cache.match(key);if(hit){const bl=await hit.blob();if(bl.size)return REC_AUD[rid]=URL.createObjectURL(bl);}}catch(_){}
+    const dec=b64=>{const bin=atob(b64),u8=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u8[k]=bin.charCodeAt(k);return u8;};
+    const prog=()=>{const P=REC_PROG[rid];document.querySelectorAll(`.rec-pl-st[data-rid="${CSS.escape(rid)}"]`).forEach(x=>{x.textContent='⏳ A felvétel betöltése… '+(P&&P.n?Math.round(P.d/P.n*100):0)+'%';});};
+    const r0=await call('recAudio',{dealId:did,id:rid,part:0}),n=r0.parts,parts=new Array(n);parts[0]=dec(r0.b64);REC_PROG[rid]={d:1,n};prog();
+    let next=1;const worker=async()=>{while(next<n){const i=next++;const r=await call('recAudio',{dealId:did,id:rid,part:i});parts[i]=dec(r.b64);REC_PROG[rid].d++;prog();}};
+    await Promise.all([worker(),worker(),worker()]);
+    const blob=new Blob(parts,{type:r0.mime||'audio/mp4'});try{if(cache)await cache.put(key,new Response(blob,{headers:{'Content-Type':blob.type}}));}catch(_){}
+    return REC_AUD[rid]=URL.createObjectURL(blob);})().catch(e=>{delete REC_AUD_P[rid];throw e;});}
+/* előtöltés: a lehetőség megnyitásakor a két legutóbbi felvétel a háttérben letöltődik (kérésre) */
+function recPrefetch(did,list){(list||[]).filter(r=>r.url&&!(r.size>150e6)).slice(0,2).forEach((r,i)=>setTimeout(()=>{recAudioLoad(did,r.id).catch(()=>{});},1500+i*800));}
+ACT['rec-play']=b=>{const row=b.closest('.rec-a')||b.parentNode,ex=row.parentNode.querySelector('.rec-player');if(ex){const au=ex.querySelector('audio');if(au)au.pause();ex.remove();b.textContent='▶︎ Visszahallgatás';return;}
+  const did=b.dataset.did,rid=b.dataset.rid;const P=REC_PROG[rid];row.insertAdjacentHTML('afterend',`<div class="rec-player"><div class="rec-pl-st" data-rid="${esc(rid)}">⏳ A felvétel betöltése…${P&&P.n?' '+Math.round(P.d/P.n*100)+'%':''}</div></div>`);const box=row.parentNode.querySelector('.rec-player');b.textContent='■ Lejátszó bezárása';
+  recAudioLoad(did,rid).then(url=>{if(box.isConnected)recPlayer(box,url,Number(b.dataset.dur)||0);})
+    .catch(e=>{if(box.isConnected)box.innerHTML=`<div class="rec-pl-st bad-txt">A felvétel most nem tölthető be: ${esc(errText(e))}. <a class="linkbtn" href="${esc(b.dataset.url)}" target="_blank" rel="noopener">↗ Megnyitás a Drive-ban</a></div>`;});};
 ACT['rec-proc']=b=>recRun(b.dataset.did,b.dataset.rid);
 ACT['rec-next']=b=>recApply(b.dataset.did,b.dataset.n,b.dataset.d);
 ACT['rec-del']=b=>{const did=b.dataset.did,rid=b.dataset.rid;confirmLayer('Felvétel törlése','<p style="margin:0 16px">A hangfelvétel és az átirat a Drive kukájába kerül (30 napig visszaállítható). A jegyzetben lévő összefoglaló megmarad.</p>','Törlés',async(x,l)=>{l.remove();try{const r=await call('recDel',{dealId:did,id:rid});recFill(did,r.list||[]);toast('Felvétel törölve');}catch(e){handleErr(e);}});};

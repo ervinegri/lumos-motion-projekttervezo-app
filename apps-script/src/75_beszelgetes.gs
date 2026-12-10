@@ -268,7 +268,7 @@ function recApplyNext_(u, a) {
 
 /* ===== Visszahallgatás az appban (Ervin, 2026-12-10): a Drive beágyazott lejátszója iPaden bejelentkezést kért (harmadik féltől származó sütik).
    Ezért a hangfájlt az app maga adja át darabokban (a jogosultságot a lehetőség dönti el, mint a listánál); a böngésző összerakja és lejátssza. */
-const REC_PART_ = 2700000;   // ~2,7 MB nyers → ~3,6 MB base64 (a Vercel válaszkorlátja alatt)
+const REC_PART_ = 8000000;   // ~8 MB nyers → ~10,7 MB base64 (a hívás közvetlenül az Apps Scripthez megy, a Vercel-korlát nem számít)
 function recAudio_(u, a) {
   const did = str_(a && a.dealId, 64), rid = str_(a && a.id, 40); recDeal_(u, did);
   const o = qGet_('REC_' + did) || {}, r = (o.list || []).find(x => x.id === rid); if (!r || !r.fileId) throw new Error('A felvétel nem található.');
