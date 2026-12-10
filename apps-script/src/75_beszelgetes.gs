@@ -5,7 +5,7 @@
    így hosszú felvételnél sem fut ki az Apps Script időkorlátja). Az adatok a lehetőséghez kötve: qPut_('REC_' + dealId).
    Hozzájárulás nélkül nem indulhat felvétel (GDPR) – a tény a lehetőség jegyzetébe is bekerül. */
 const REC_MAX = 120 * 1024 * 1024, REC_CHUNK = 2 * 1024 * 1024, REC_SEG = 8 * 60, GEMINI_PROP = 'GEMINI_API_KEY', GEMINI_MODEL_PROP = 'GEMINI_MODEL';
-const REC_KIND = { mic: 'Személyes megbeszélés', phone: 'Telefonhívás (kihangosítva)', online: 'Online megbeszélés', file: 'Feltöltött felvétel (más eszközzel rögzítve)' };
+const REC_KIND = { mic: 'Megbeszélés / telefonhívás', phone: 'Telefonhívás (kihangosítva)', online: 'Online megbeszélés', file: 'Feltöltött felvétel (más eszközzel rögzítve)' };
 function recFolder_() {
   const P = PropertiesService.getScriptProperties(); let f = null; try { const id = P.getProperty('REC_FOLDER'); f = id ? DriveApp.getFolderById(id) : null; } catch (e) { f = null; }
   if (!f) { f = DriveApp.createFolder('Lumos – beszélgetések'); P.setProperty('REC_FOLDER', f.getId()); }
