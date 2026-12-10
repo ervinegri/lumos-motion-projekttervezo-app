@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "178d5c0e53",
+"at": "2026-12-10T22:12:51+01:00",
+"msg": "Tablet: vékonyabb menüsáv (a gombok mérete marad)"
+},
+{
 "id": "9645a09aa1",
 "at": "2026-12-10T22:04:45+01:00",
 "msg": "Nyersanyag-kártya: feltöltés egyenesen a kártyába (fájlok / egész mappa → pCloud raw_footage, eredeti néven, automatikus megosztó link); elküldött levél a küldő aláírásával; minden kiküldött levél formázható (közös formázó sáv, a háttér HTML-lé alakítja)"
@@ -110,11 +115,6 @@ const ITEMS = [
 "id": "2df6c883cf",
 "at": "2026-12-10T07:33:40+01:00",
 "msg": "Keretszerződés-sablonok: a revíziós pontok a 7.1-re hivatkoznak (8.1 helyett) – beépített sablon és egyszeri Drive-javítás"
-},
-{
-"id": "e9a4b93259",
-"at": "2026-12-10T06:08:52Z",
-"msg": "Értesítésre koppintás: tartalék út, ha iOS-en a koppintás eseménye nem fut le (Mai teendők → Értékesítés)"
 }
 ];
 const allowed = require('./_auth.js');
