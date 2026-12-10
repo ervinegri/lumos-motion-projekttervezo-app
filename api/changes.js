@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "29f2d640df",
+"at": "2026-12-10T23:39:59+01:00",
+"msg": "Ügyfelek: a kereső a gombokig ér"
+},
+{
 "id": "a58103a0db",
 "at": "2026-12-10T23:39:28+01:00",
 "msg": "Közös számla TIG-ből: a TIG-en kívüli (pl. másik havi) projekt is bejelölhető"
@@ -145,11 +150,6 @@ const ITEMS = [
 "id": "7954879fdd",
 "at": "2026-12-10T23:12:02+01:00",
 "msg": "Források / Ügyfelek fejléce álló tableten: a gombok új sorba törnek, nem vágódnak le"
-},
-{
-"id": "56140d3e9f",
-"at": "2026-12-10T23:11:38+01:00",
-"msg": "Érintőképernyő: lehúzáskor nem tűnik el a felső sáv (a böngésző rugós túlhúzása kikapcsolva, a saját frissítés marad)"
 }
 ];
 const allowed = require('./_auth.js');
