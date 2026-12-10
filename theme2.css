@@ -5781,3 +5781,6 @@ html body .page-head.cal-toolbar .seg button{font-weight:600!important}
  html body[data-tab="leltar"] .inv-wrap table tbody tr.inv-row>td>.ser::before{content:"· ";}
  html body[data-tab="leltar"] .inv-wrap table tbody tr.inv-row>td>.nm,html body[data-tab="leltar"] .inv-wrap table tbody tr.inv-row>td>b{display:inline!important}
 }
+/* Források / Leltár / Ügyfelek fejléce: az „+ Új …” gomb mindig a sor jobb szélén (Ervin, 2026-12-10) */
+html body main#view.content .page-head:is(.crew-head,.cl-head)>.btn.primary{order:99!important;margin-left:0!important}
+html body main#view.content .page-head:is(.crew-head,.cl-head)>.grow{order:0}
