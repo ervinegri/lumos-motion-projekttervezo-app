@@ -5763,7 +5763,7 @@ html body .page-head.cal-toolbar .seg button{font-weight:600!important}
  html body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"]) table.crew-tbl th:nth-child(2){width:41%}
  html body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"]) table.crew-tbl th:nth-child(3){width:150px}
  html body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"]) table.crew-tbl th:nth-child(4){width:auto}
- html body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"]) table.crew-tbl th:nth-child(5){width:56px}
+
  html body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"]) table.crew-tbl td .copy.mail{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
 /* Források fekvő nézetben: minden sor egyetlen sor – a név mellé (nem alá) kerül a cég, a szerepek mellé a részletek, halványan (Ervin, 2026-12-10) */
@@ -5809,3 +5809,6 @@ html body .page-head.cal-toolbar .cal-mnav{overflow:visible!important}
  html body .topbar-inner>.identity{margin-left:0!important;padding-left:0!important}
  html body .topbar-inner>.header-tools{margin-left:auto!important;margin-right:0!important;padding-right:0!important}
 }
+
+html body .upd-bar .upd-what{margin:0 6px;font-weight:600}
+html body .upd-bar{flex-wrap:wrap}html body .upd-bar .upd-list{flex:1 1 100%;max-height:40vh;overflow:auto;margin:8px 0 0;padding-left:20px;font-size:13px;line-height:1.4;text-align:left}html body .upd-bar .upd-list li{margin:3px 0}
