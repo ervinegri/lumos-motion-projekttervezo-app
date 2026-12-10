@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "16796ccd1c",
+"at": "2026-12-10T23:06:14+01:00",
+"msg": "Videónézet: az Időkód gombról lekerült az „Enter” jelzés"
+},
+{
 "id": "91d5542aa9",
 "at": "2026-12-10T23:05:07+01:00",
 "msg": "Utómunka-tábla: minden oszlop egyforma széles"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "a4d196faa0",
 "at": "2026-12-10T21:17:36+02:00",
 "msg": "Számla: EU-s vevő közösségi adószáma országkóddal (BE0429063662) – a számlázz.hu fordított adózásnál ezt kéri"
-},
-{
-"id": "c67ac45b53",
-"at": "2026-12-10T19:15:00Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
