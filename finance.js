@@ -583,6 +583,7 @@ function szInvoiceModal(kind,id,o={}){
       zip:String(fd.get('bZip')||'').trim(),city:String(fd.get('bCity')||'').trim(),address:String(fd.get('bAddr')||'').trim(),country:(window._szIntl&&window._szIntl.cc)||'',countryName:window._szIntl&&typeof ccHu==='function'?ccHu(window._szIntl.cc):''},items,fulfill:fd.get('fulfill'),due:fd.get('due'),payMethod:fd.get('payMethod'),
       comment:String(fd.get('comment')||'').trim(),po:String(fd.get('po')||'').trim(),bank:String(fd.get('bank')||''),eInvoice:true,sendEmail:!!fd.get('sendEmail'),mailLumos:!!fd.get('mailLumos'),mailSz:!!fd.get('mailSz'),mailSubject:String(($('m-szSubj')||{}).value||'').trim(),mailLang:window._szIntl?'en':'',mailText:String(($('m-szText')||{}).value||'').trim(),
       projectIds:kind==='project'?[...document.querySelectorAll('[data-szshare]:checked')].map(x=>x.dataset.szshare):[],tigId:o.tigId||''};
+    if((!a.buyer.zip||!a.buyer.city)&&a.buyer.address){const sp=addrSplit(a.buyer.address);if(sp){a.buyer.zip=a.buyer.zip||sp.zip;a.buyer.city=a.buyer.city||sp.city;a.buyer.address=sp.address;try{szAddrFix();}catch(e){}}}   /* egy sorba írt cím */
     if(a.buyer.name.length<2||!a.buyer.zip||!a.buyer.city||!a.buyer.address){toast('Add meg a vevő nevét és teljes címét.',true);return;}
     if(!items.length||items.some(it=>it.name.length<2||!it.qty)){toast('Minden tételnek legyen megnevezése és mennyisége.',true);return;}
     if(!tot.net){toast('A számla összege 0 Ft.',true);return;}
