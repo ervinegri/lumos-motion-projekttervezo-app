@@ -5786,3 +5786,8 @@ html body main#view.content .page-head:is(.crew-head,.cl-head)>.btn.primary{orde
 html body main#view.content .page-head:is(.crew-head,.cl-head)>.grow{order:0}
 html body main#view.content .page-head.crew-head{flex:1 1 auto!important;min-width:0}
 html body main#view.content .page-head.crew-head>.grow{flex:1 1 auto!important;min-width:0}
+/* Fizetések táblázata: oldalra görgetéskor a munkatársak nevei (fejléc) nem csúszhatnak a „Projekt neve” sarokcellára, a projektnevek pedig takarják a mögéjük gördülő cellákat (Ervin, 2026-12-10) */
+html body #view .pay-sheet thead tr>th:first-child{position:sticky!important;left:0!important;z-index:12!important;background-color:#fff!important;background-clip:padding-box;box-shadow:1px 0 0 var(--line,#dde4eb)}
+html body #view .pay-sheet tbody tr>td:first-child,html body #view .pay-sheet tfoot tr>td:first-child{position:sticky!important;left:0!important;z-index:7!important;background-color:#fff!important;background-clip:padding-box}
+html body #view .pay-sheet tbody tr:nth-child(even)>td:first-child{background-color:#eaeff4!important}
+html body #view .pay-sheet thead tr>th:not(:first-child){z-index:5}
