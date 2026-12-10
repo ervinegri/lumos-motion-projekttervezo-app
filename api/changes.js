@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "66acbbdb23",
+"at": "2026-12-10T21:04:33+02:00",
+"msg": "Számla: egy sorba írt (külföldi) vevőcím automatikusan irányítószámra, településre és címre bontva (felület és háttér)"
+},
+{
 "id": "5cb4619387",
 "at": "2026-12-10T21:01:46+02:00",
 "msg": "Videóablak: „🔗 Jóváhagyó link” – friss, 60 napig érvényes ügyféllink másolásra; számla-előnézet minden adatváltozásra frissül"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "7e8598df3a",
 "at": "2026-12-09T23:03:05+01:00",
 "msg": "Lehetőség ablaka: kint csak ennek a lehetőségnek az ajánlatai, az ügyfél korábbi ajánlatai becsukott sorban"
-},
-{
-"id": "4c152c9277",
-"at": "2026-12-09T22:15:37+01:00",
-"msg": "Jelszavas pCloud-fotómegosztás a belső nézetben kézi megosztásnál is (a vezető egyszer megadja, az app ellenőrzi és menti); a tábla ⚙️ menüje átadott projektnél is látszik"
 }
 ];
 const allowed = require('./_auth.js');
