@@ -473,7 +473,7 @@ function szItemRow(it,i){const st=S.fin.sz;return `<div class="sz-item" data-szi
   <input class="inp" name="it_unit" value="${esc(it.unit||st.unit)}" aria-label="Mennyiségi egység" maxlength="20">
   <input class="inp" name="it_price" value="${esc(moneyFmt(it.price))}" inputmode="numeric" data-money="1" placeholder="Nettó egységár" aria-label="Nettó egységár">
   <select class="inp" name="it_vat" aria-label="ÁFA">${SZ_VATS.map(([v,l])=>`<option value="${v}"${v===(it.vat||window._szDefVat||st.vat)?' selected':''}>${l}</option>`).join('')}</select>
-  <button class="trash" type="button" data-action="sz-item-del" aria-label="Tétel törlése">🗑️</button></div>`;}
+  <span class="sz-it-tools"><button class="sz-mv" type="button" data-szmv="-1" aria-label="Tétel feljebb" title="Feljebb">▲</button><button class="sz-mv" type="button" data-szmv="1" aria-label="Tétel lejjebb" title="Lejjebb">▼</button><button class="trash" type="button" data-action="sz-item-del" aria-label="Tétel törlése">🗑️</button></span></div>`;}
 function szReadItems(){return [...document.querySelectorAll('[data-szitem]')].map(el=>({name:el.querySelector('[name=it_name]').value.trim(),qty:Number(String(el.querySelector('[name=it_qty]').value).replace(',','.'))||0,
   unit:el.querySelector('[name=it_unit]').value.trim(),price:(v=>/^\s*[-−]/.test(v)?-num(moneyVal(v)):num(moneyVal(v)))(el.querySelector('[name=it_price]').value),vat:el.querySelector('[name=it_vat]').value}));}
 function szTotals(){const its=szReadItems();let net=0,vat=0;its.forEach(it=>{const n=Math.round(it.price*it.qty);net+=n;vat+=/^\d+$/.test(it.vat)?Math.round(n*Number(it.vat)/100):0;});
@@ -1008,3 +1008,9 @@ ACT['fin-pay-pick']=b=>{const p=projById(b.dataset.id);if(!p||!isAdmin())return;
     <div class="field full"><label for="m-payoff">Melyik projekt számlájába számítottátok be? <span class="muted">(csak beszámításnál)</span></label><select class="inp" id="m-payoff" name="off" data-cmb="Kezdd el gépelni a projekt nevét…"><option value=""></option>${others.map(x=>`<option value="${esc(x.id)}"${x.id===p.payOffset?' selected':''}>${esc(x.name||'Projekt')}${x.date?' · '+esc(fmtShort(x.date)):''}</option>`).join('')}</select></div></div>`,
     {submitLabel:'Mentés',submit:async fd=>{const st=String(fd.get('st')||''),off=String(fd.get('off')||'');if(st==='beszamitva'&&!off){toast('Válaszd ki, melyik projekt számlájába számítottátok be.',true);return;}
       try{await call('finSetPay',{projectId:p.id,payStatus:st,offsetTo:off});p.payStatus=st;p.payOffset=st==='beszamitva'?off:'';closeModal();render(true);toast('Fizetési állapot: '+(PAY_LABEL[st]||'—'));}catch(e){handleErr(e);}}});};
+
+/* számla tételei: sorrend ▲ / ▼ gombokkal (Ervin, 2026-12-10) – a számlán ebben a sorrendben jelennek meg */
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-szmv]');if(!b)return;e.preventDefault();e.stopPropagation();const row=b.closest('[data-szitem]');if(!row)return;
+  const d=Number(b.dataset.szmv),sib=d<0?row.previousElementSibling:row.nextElementSibling;if(!sib||!sib.matches('[data-szitem]'))return;
+  if(d<0)sib.before(row);else sib.after(row);[...row.parentElement.querySelectorAll('[data-szitem]')].forEach((x,i)=>{x.dataset.szitem=String(i);});
+  row.classList.add('sz-moved');setTimeout(()=>row.classList.remove('sz-moved'),500);try{if(typeof szTotals==='function')szTotals();}catch(_){}row.dispatchEvent(new Event('input',{bubbles:true}));},true);
