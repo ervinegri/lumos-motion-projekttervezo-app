@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "3858c217ce",
+"at": "2026-12-10T23:08:19+01:00",
+"msg": "Projektoldal tableten / telefonon: a részek faltól falig érnek"
+},
+{
 "id": "bdc40f2526",
 "at": "2026-12-10T23:07:37+01:00",
 "msg": "Videónézet: nagyobb, jól látható bezáró X"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Számla: a saját fordított adózás sor kikerült (a számlázz.hu maga írja rá); előnézetben a számlázz.hu szövegei"
 },
 {
-"id": "997b187686",
-"at": "2026-12-10T21:24:09+02:00",
-"msg": "Számla: a belső rendelésszám (Order number) nem kerül a számlára – csak a díjbekérőn marad a foglalószámla párosításához"
-},
-{
-"id": "daf247c47b",
-"at": "2026-12-10T19:21:12Z",
+"id": "4a9b96cf5c",
+"at": "2026-12-10T19:24:26Z",
 "msg": "Változásnapló frissítése"
 }
 ];
