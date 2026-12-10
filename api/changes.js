@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "81eb3db379",
+"at": "2026-12-10T22:35:44+01:00",
+"msg": "Beszélgetés lejátszója: saját, jól látható vezérlő (vastag csúszka, idő, ±10 mp) – az iPad beépítettjén nem látszott a sáv"
+},
+{
 "id": "74f0e0e018",
 "at": "2026-12-10T22:35:04+01:00",
 "msg": "Ügyfelek és Források: tableten / telefonon a táblázatok a képernyő széléig érnek (oldalankénti body[data-tab])"
@@ -115,11 +120,6 @@ const ITEMS = [
 "id": "ab63f66554",
 "at": "2026-12-10T20:47:26+02:00",
 "msg": "Számla: választható bankszámla (BinX / OTP – IBAN, SWIFT); külföldi vevőnél alapból az OTP"
-},
-{
-"id": "82ee93dafb",
-"at": "2026-12-10T18:38:51Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
