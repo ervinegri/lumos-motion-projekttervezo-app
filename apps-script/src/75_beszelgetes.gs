@@ -264,3 +264,16 @@ function recApplyNext_(u, a) {
     x.nextStep = ns; if (nd) x.nextDate = nd; else if (!x.nextDate) x.nextDate = today_(); x.updatedAt = now_(); x.updatedBy = u.name; putRow_('deals', sh, x, row); dbFlush_(); });
   return { deals: dealsFor_(u) };
 }
+
+/* ===== Visszahallgatás az appban (Ervin, 2026-12-10): a Drive beágyazott lejátszója iPaden bejelentkezést kért (harmadik féltől származó sütik).
+   Ezért a hangfájlt az app maga adja át darabokban (a jogosultságot a lehetőség dönti el, mint a listánál); a böngésző összerakja és lejátssza. */
+const REC_PART_ = 2700000;   // ~2,7 MB nyers → ~3,6 MB base64 (a Vercel válaszkorlátja alatt)
+function recAudio_(u, a) {
+  const did = str_(a && a.dealId, 64), rid = str_(a && a.id, 40); recDeal_(u, did);
+  const o = qGet_('REC_' + did) || {}, r = (o.list || []).find(x => x.id === rid); if (!r || !r.fileId) throw new Error('A felvétel nem található.');
+  const f = DriveApp.getFileById(r.fileId), size = f.getSize(), parts = Math.max(1, Math.ceil(size / REC_PART_)), i = Math.max(0, Math.min(parts - 1, Number(a.part) || 0));
+  const from = i * REC_PART_, to = Math.min(size, from + REC_PART_) - 1;
+  const res = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(r.fileId) + '?alt=media&supportsAllDrives=true', { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), Range: 'bytes=' + from + '-' + to }, muteHttpExceptions: true });
+  if (res.getResponseCode() >= 300) throw new Error('A hangfájl most nem olvasható (' + res.getResponseCode() + ').');
+  return { b64: Utilities.base64Encode(res.getContent()), part: i, parts: parts, size: size, mime: f.getMimeType() || 'audio/mp4' };
+}

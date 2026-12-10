@@ -5627,3 +5627,4 @@ html body .cl-wrap td:first-child,html body .cl-wrap th:first-child{padding-left
 
 /* beszélgetés visszahallgatása (2026-12-10) */
 html body .rec-player{margin:8px 0 4px}html body .rec-player iframe{display:block;width:100%;height:96px;border:0;border-radius:10px;background:#000;margin-bottom:4px}
+html body .rec-player audio{display:block;width:100%;margin:4px 0}html body .rec-pl-st{font-size:13px;padding:6px 0}
