@@ -539,6 +539,7 @@ function rpcInner_(token, name, arg) {
     case 'fwDelete': adminOnly(); return fwDelete_(u, arg);
     case 'clientDocDelete': adminOnly(); return clientDocDelete_(u, arg);
     case 'clientPreview': return clientPreview_(u, arg);
+    case 'clientLink': return clientLink_(u, arg);
     case 'clientDocUpload': adminOnly(); return clientDocUpload_(u, arg);
     case 'contractSig': adminOnly(); return contractSig_(u);
     case 'calResyncNow': adminOnly(); { const t0 = Date.now(); calResyncUpcoming(); logEvent_(u, 'Naptár újraszinkron', '', 'közelgő események leírása'); return { ok: true, ms: Date.now() - t0 }; }

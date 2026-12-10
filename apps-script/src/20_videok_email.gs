@@ -784,6 +784,20 @@ function clientPreview_(u, a) {
   let info = null; try { info = clientInfo_(code, false, ''); } catch (e) { }   // az oldal adatai is: a megnyíló lap azonnal kirajzolja (nem kell újra a szerverhez fordulnia)
   return { url: FRONTEND_URL + '/' + code, info: info };
 }
+/** Jóváhagyó link újra (Ervin, 2026-12-10): ha az ügyfél nem találja a levelet, a vezető friss, 60 napig érvényes linket kér, és maga küldi el.
+   A címzett (a döntő neve a jóváhagyó oldalon) az utolsó „Ügyfélnek elküldve (…)” bejegyzésből jön; ugyanarra a videóra egy napig ugyanazt a kódot adja. */
+function clientLink_(u, a) {
+  if (u.role !== 'admin' && u.role !== 'editor') throw new Error('FORBIDDEN');
+  const pid = str_(a && a.projectId, 64), vid = str_(a && a.id, 40), r = clientVideo_({ p: pid, v: vid });
+  if (r.v.st !== 'leadva' && r.v.st !== 'jovahagyva') throw new Error('Jóváhagyó link csak az ügyfélnek elküldött videóhoz kérhető.');
+  let to = ''; (r.v.cm || []).forEach(c => { const m = /^(?:Ügyfélnek elküldve|Végleges anyagok elküldve) \(([^)]+)\)/.exec(String(c && c.t || '')); if (m) to = m[1].trim(); });
+  if (!to) to = String(r.p.contactEmail || '').trim();
+  const cc = CacheService.getScriptCache(), ck = 'cl_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, JSON.stringify([pid, vid, to]))).slice(0, 22);
+  let code = cc.get(ck); if (code && !PropertiesService.getScriptProperties().getProperty('CS_' + code)) code = '';
+  if (!code) { code = clientShort_(clientToken_({ p: pid, v: vid, s: String(u.email || ''), c: to })); cc.put(ck, code, 86400); }
+  logEvent_(u, 'Jóváhagyó link kérve', r.p.name, r.v.name);
+  return { url: FRONTEND_URL + '/' + code, to: to, st: r.v.st };
+}
 /* Az ügyfél megjelenő neve: csak a keresztneve (a kapcsolattartó nevéből, ha az e-mail egyezik; különben az e-mail cím elejéből) – e-mail cím nem látszik */
 function clientFirst_(p, em) { em = String(em || '').trim().toLowerCase(); const cn = String(p && p.contactName || '').trim();
   const deac = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), lp0 = deac(em.split('@')[0].split(/[._-]/)[0]);
