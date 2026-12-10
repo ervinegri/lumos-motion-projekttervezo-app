@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "0bf7408860",
+"at": "2026-12-10T23:41:38+01:00",
+"msg": "Ügyfél: a pénzügyi kapcsolattartó egy gombbal a kapcsolattartó vagy a cég képviselője lehet"
+},
+{
 "id": "fcbf95b693",
 "at": "2026-12-10T23:40:31+01:00",
 "msg": "Ügyfelek keresése: ügyvezetőre (képviselő), pénzügyi és projekt-kapcsolattartóra is"
@@ -145,11 +150,6 @@ const ITEMS = [
 "id": "432fd27560",
 "at": "2026-12-10T23:13:43+01:00",
 "msg": "Ügyfelek fejléce egy sorban: cím, rövidebb kereső mellette, gombok; az ügyfélszám nem látszik"
-},
-{
-"id": "6289e97f75",
-"at": "2026-12-10T23:13:01+01:00",
-"msg": "Ügyfelek: ceruza oszlop nélkül, a név fehér (sötét módban), álló tableten a „+ Új ügyfél” nem vágódik le"
 }
 ];
 const allowed = require('./_auth.js');
