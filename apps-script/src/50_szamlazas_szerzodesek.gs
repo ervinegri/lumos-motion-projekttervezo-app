@@ -169,7 +169,7 @@ function szInvoice_(u, a) {
   const xml = szXmlHead_('xmlszamla', 'agent')
     + '<beallitasok>' + szEl_('szamlaagentkulcs', key) + szEl_('eszamla', eInvoice ? 'true' : 'false') + szEl_('szamlaLetoltes', ownMail ? 'true' : 'false') + szEl_('valaszVerzio', '2') + '</beallitasok>'
     + '<fejlec>' + szEl_('keltDatum', today) + szEl_('teljesitesDatum', fulfill) + szEl_('fizetesiHataridoDatum', due) + szEl_('fizmod', payMethod) + szEl_('penznem', 'Ft')
-    + szEl_('szamlaNyelve', frn ? 'en' : 'hu') + szEl_('megjegyzes', szPayNote_((frnEU && !/reverse charge|fordított adózás/i.test(String(a.comment || '')) ? 'Fordított adózás / Reverse charge. ' : '') + str_(a.comment, 1000), payMethod)) + szEl_('arfolyamBank', '') + szEl_('arfolyam', '0') + szEl_('rendelesSzam', szOrderNo_(tg, kind))
+    + szEl_('szamlaNyelve', frn ? 'en' : 'hu') + szEl_('megjegyzes', szPayNote_((str_(a.po, 60) ? 'PO / Job Number: ' + str_(a.po, 60) + '\n' : '') + (frnEU && !/reverse charge|fordított adózás/i.test(String(a.comment || '')) ? 'Reverse charge – VAT to be accounted for by the customer (Art. 196 Directive 2006/112/EC). / Fordított adózás.\n' : '') + str_(a.comment, 1000), payMethod, frn)) + szEl_('arfolyamBank', '') + szEl_('arfolyam', '0') + szEl_('rendelesSzam', szOrderNo_(tg, kind))
     + (dijbekeroNo ? szEl_('dijbekeroSzamlaszam', dijbekeroNo) : '') + szEl_('elolegszamla', kind === 'eloleg' ? 'true' : 'false') + szEl_('vegszamla', kind === 'vegszamla' ? 'true' : 'false')
     + (elolegNo ? szEl_('elolegSzamlaszam', elolegNo) : '') + szEl_('dijbekero', kind === 'dijbekero' ? 'true' : 'false') + (a.paid ? szEl_('fizetve', 'true') : '') + '</fejlec>'
     + '<elado>' + szEl_('emailReplyto', /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(u && u.email || '')) ? u.email : 'ervin.egri@lumosmotion.com') + '</elado>'   // a számlázz.hu kötelezően kéri az <elado> elemet; a vevő válasza hozzánk jön
@@ -1292,8 +1292,8 @@ function szInvoiceMail_(u, o) {
 }
 
 /** Átutalásnál a számla/díjbekérő megjegyzésébe: a közleményben a teljes sorszámot kérjük (a banki párosításhoz). A sorszámot a számlázz.hu a kiállításkor adja, ezért itt általánosan. */
-function szPayNote_(c, pm) { c = String(c || '').trim(); if (!/átutal/i.test(String(pm || '')) || /közlemény/i.test(c)) return c;
-  const n = 'Átutaláskor kérjük, a közleményben a bizonylat teljes sorszámát tüntesse fel, az elején lévő betűkkel együtt.'; return c ? c + '\n' + n : n; }
+function szPayNote_(c, pm, en) { c = String(c || '').trim(); if (!/átutal/i.test(String(pm || '')) || /közlemény|payment reference/i.test(c)) return c;
+  const n = en ? 'Please quote the full invoice number (including the letters at the start) as the payment reference.' : 'Átutaláskor kérjük, a közleményben a bizonylat teljes sorszámát tüntesse fel, az elején lévő betűkkel együtt.'; return c ? c + '\n' + n : n; }   // angol számlán angol közlemény-kérés
 
 /** Kifizetés (jóváírás) rögzítése egy számlázz.hu-s számlán / díjbekérőn – a korábbi jóváírások megmaradnak (additiv). */
 function szCredit_(no, date, amount, method) {
