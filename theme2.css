@@ -5685,3 +5685,8 @@ html body .rp-spd{min-width:52px;font-variant-numeric:tabular-nums}html body .rp
 html body .cl-wrap .crew-tbl td.cl-main .nm{font-weight:700;color:var(--ink,inherit)}
 html body .cl-wrap .crew-tbl td.cl-main .ser{white-space:normal}
 @media (max-width:700px) and (orientation:portrait),(orientation:landscape) and (max-height:560px){html body .cl-wrap tr.cl-row>td.cl-ed{display:none!important}}
+/* a harang mindig a sor jobb szélén, a felhasználó (Ervin · Ügyvezető) után – minden méretben (Ervin, 2026-12-10) */
+html body .header-tools{display:flex!important;align-items:center}
+html body .header-tools>#userChip{order:10}
+html body .header-tools>#bellW{order:20}
+html body .header-tools>#logoutBtn{order:30}
