@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b7238fbb0b",
+"at": "2026-12-10T23:02:16+01:00",
+"msg": "Álló tablet: a naptár felső eszközsora egy sorban"
+},
+{
 "id": "724537e7fe",
 "at": "2026-12-10T23:01:27+01:00",
 "msg": "Tablet: kevesebb üres hely az oldal és az ablakok alján"
@@ -122,9 +127,9 @@ const ITEMS = [
 "msg": "Számla: a Tovább gomb is szétbontja az egy sorba írt vevőcímet"
 },
 {
-"id": "66acbbdb23",
-"at": "2026-12-10T21:04:33+02:00",
-"msg": "Számla: egy sorba írt (külföldi) vevőcím automatikusan irányítószámra, településre és címre bontva (felület és háttér)"
+"id": "781f7f8058",
+"at": "2026-12-10T19:04:45Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
