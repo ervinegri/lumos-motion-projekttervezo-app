@@ -5815,3 +5815,7 @@ html body #view .pay-wrap.pay-page .pay-sheet thead tr>th:first-child{top:var(--
 html body #view .pay-wrap:not(.pay-page) .pay-sheet thead tr>th:first-child{top:0!important}
 html body.pay-dock #view .dock-wrap .pay-sheet thead tr>th:first-child{top:var(--pay-st,0px)!important}
 html body .sz-early{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#fff4e5;border:1px solid #f0c27b;color:#7a4a00;font-size:13.5px;line-height:1.45}
+/* Ügyfelek: a kereső kitölti a helyet a címtől a gombokig (Ervin, 2026-12-10) */
+html body main#view.content .page-head.cl-head>.cl-q{flex:1 1 auto!important;max-width:none!important;min-width:160px!important;margin:0 4px!important}
+@media (max-width:1366px){html body[data-tab="ugyfelek"] main#view.content .page-head.cl-head>.cl-q{flex:1 1 auto!important;max-width:none!important}}
+@media (max-width:700px){html body main#view.content .page-head.cl-head>.cl-q{flex:1 1 100%!important}}
