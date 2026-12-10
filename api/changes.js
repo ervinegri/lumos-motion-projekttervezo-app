@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "8cb5469db2",
+"at": "2026-12-10T23:26:11+01:00",
+"msg": "Tablet: a teljes képernyős ablak tartalma az ablakon belül görget (nem lóg ki, nem látszik át)"
+},
+{
 "id": "0d2e9ab3db",
 "at": "2026-12-10T23:23:40+01:00",
 "msg": "Bérkalkulátor: a csúszka legfeljebb 1 millió Ft"
@@ -150,11 +155,6 @@ const ITEMS = [
 "id": "b7238fbb0b",
 "at": "2026-12-10T23:02:16+01:00",
 "msg": "Álló tablet: a naptár felső eszközsora egy sorban"
-},
-{
-"id": "724537e7fe",
-"at": "2026-12-10T23:01:27+01:00",
-"msg": "Tablet: kevesebb üres hely az oldal és az ablakok alján"
 }
 ];
 const allowed = require('./_auth.js');
