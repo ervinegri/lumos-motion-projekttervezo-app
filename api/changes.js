@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "f7b84644c7",
+"at": "2026-12-10T20:37:48+02:00",
+"msg": "Angol számla külföldi vevőnek: az előnézet és a javasolt tételnevek is angolul (a számlázz.hu már angol nyelvű számlát állít ki)"
+},
+{
 "id": "a992a1905f",
 "at": "2026-12-10T20:29:54+02:00",
 "msg": "Számla-levél külföldi ügyfélnek angolul (tárgy, szöveg, összeg, határidő, fizetési mód, elköszönés)"
@@ -132,14 +137,9 @@ const ITEMS = [
 "msg": "Fotógaléria: belső nézetben a pCloud válasza és a link vége látszik a hibánál; fotókártyán „A fotók linkje” felirat"
 },
 {
-"id": "875a3263c5",
-"at": "2026-12-09T20:05:59Z",
-"msg": "Vissza a vágóhoz ablak: egyetlen szerkesztő, rövidebb szöveg"
-},
-{
-"id": "f164e32831",
-"at": "2026-12-09T20:04:55Z",
-"msg": "Nyersanyag átadása az ügyfélnek: kártya a projekt ⚙️ menüjéből"
+"id": "2ee24b3ae8",
+"at": "2026-12-09T20:06:12Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
