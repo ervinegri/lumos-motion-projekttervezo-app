@@ -202,7 +202,7 @@ function szInvoice_(u, a) {
   withLock_(() => { putRow_('finInvoice', sheetFor_('finInvoice'), row, 0); szApplyPay_(invTargets_(row)); if (row.tigId) tigMark_(row.tigId, { status: 'szamlazva', invoiceNo: no }); dbFlush_(); });
   logEvent_(u, 'Számlázás', buyer.name, SZ_KIND_LABEL_[kind] + ' kiállítva: ' + no);
   let mail = null;
-  if (ownMail) { try { mail = szInvoiceMail_(u, { no: no, kind: kind, buyer: buyer, due: due, gross: row.invGross, net: row.invNet, payMethod: payMethod, projectId: tg.projectId, pdfB64: pdfB64, subject: str_(a.mailSubject, 200).trim(), text: str_(a.mailText, 4000).trim() }); logEvent_(u, 'Számlázás', buyer.name, SZ_KIND_LABEL_[kind] + ' e-mailben elküldve (Lumos címéről): ' + no + ' → ' + buyer.email); }
+  if (ownMail) { try { mail = szInvoiceMail_(u, { no: no, kind: kind, buyer: buyer, due: due, gross: row.invGross, net: row.invNet, payMethod: payMethod, projectId: tg.projectId, lang: a.mailLang === 'en' ? 'en' : '', pdfB64: pdfB64, subject: str_(a.mailSubject, 200).trim(), text: str_(a.mailText, 4000).trim() }); logEvent_(u, 'Számlázás', buyer.name, SZ_KIND_LABEL_[kind] + ' e-mailben elküldve (Lumos címéről): ' + no + ' → ' + buyer.email); }
     catch (e) { mail = { ok: false, error: String(e && e.message || e) }; Logger.log('Számla-levél hiba: ' + e); } }
   return Object.assign(finData_(), { invoice: row, mail: mail });
 }
@@ -1278,10 +1278,12 @@ function szInvoiceMail_(u, o) {
   const fn = p && p.contactName ? huFirst_(p.contactName) : '';
   const lines = [fn ? 'Kedves ' + fn + '!' : 'Sziasztok!', '', 'Csatolva küldöm ' + huArt_(o.no) + ' ' + o.no + ' számú ' + ({ szamla: 'számlát', dijbekero: 'díjbekérőt', eloleg: 'foglalószámlát', vegszamla: 'végszámlát' }[o.kind] || lbl + 'ot') + (pn ? ' (' + pn + ')' : '') + '.', '',
     'Nettó összeg: ' + ft(o.net), 'Fizetendő: ' + ft(o.gross) + ' (bruttó)', dd ? 'Fizetési határidő: ' + dd : null, o.payMethod ? 'Fizetési mód: ' + o.payMethod : null].filter(l => l !== null).concat(/átutal/i.test(String(o.payMethod || '')) ? ['Közleménybe kérlek, írd be: ' + o.no] : []).concat(['', 'Ha bármi kérdésed van, válaszolj erre a levélre.']);
-  const fillNo = t => String(t).replace(/a\(z\)\s*\[számlaszám\]/g, huArt_(o.no) + ' ' + o.no).split('[számlaszám]').join(o.no);   // a szerkesztett levélben a sorszám helye
+  const fillNo = t => String(t).replace(/a\(z\)\s*\[számlaszám\]/g, huArt_(o.no) + ' ' + o.no).split('[számlaszám]').join(o.no).split('[invoice no.]').join(o.no);   // angol levélben [invoice no.]   // a szerkesztett levélben a sorszám helye
   let body = o.text ? fillNo(o.text) : lines.join('\n');
   if (/átutal/i.test(String(o.payMethod || '')) && body.indexOf(String(o.no)) >= 0 && !/közlemény/i.test(body)) body = body.replace(/(Fizetési mód:[^\n]*)/, '$1\nKözleménybe kérlek, írd be: ' + o.no);   /* a korábban szerkesztett levélbe is bekerül */
-  const sig = signatureFor_(u), text = body + (sig ? '\n\n' + sig.text : '');
+  let sig = signatureFor_(u);
+  if (sig && o.lang === 'en') sig = { text: String(sig.text).replace(/Üdvözlettel,/g, 'Best regards,'), html: String(sig.html).replace(/Üdvözlettel,/g, 'Best regards,') };   /* angol levél: angol elköszönés */
+  const text = body + (sig ? '\n\n' + sig.text : '');
   const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + body.split('\n').map(l => escapeHtml_(l)).join('<br>') + '</div>' + (sig ? '<br>' + sig.html : '');
   const subj = o.subject ? fillNo(o.subject) : label + ' – ' + o.no + (pn ? ' – ' + pn : '') + ' – Lumos Motion';
   const ok = gmailSend_(o.buyer.email.split(/[;]\s*/).join(','), subj, text, { htmlBody: html, attachments: [blob], name: (u && u.name ? u.name + ' · ' : '') + 'Lumos Motion', replyTo: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(u && u.email || '')) ? u.email : undefined }, 'invoice');
