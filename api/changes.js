@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "93afc95545",
+"at": "2026-12-10T23:14:12+01:00",
+"msg": "Ügyfelek: szélesebb ügyfél oszlop, keskenyebb kapcsolattartó, a cím nem vágódik le"
+},
+{
 "id": "432fd27560",
 "at": "2026-12-10T23:13:43+01:00",
 "msg": "Ügyfelek fejléce egy sorban: cím, rövidebb kereső mellette, gombok; az ügyfélszám nem látszik"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "33facd87e8",
 "at": "2026-12-10T22:16:29+01:00",
 "msg": "Ügyfelek: Adószám és Szerződés oszlop nélkül, keret nélkül, vízszintes görgetés nélkül"
-},
-{
-"id": "d8ffee99e5",
-"at": "2026-12-10T22:14:39+01:00",
-"msg": "Tablet: frissítéskor nem marad oldalra elgörgetve az oldal; a naptár eszközsora a saját sávjában görget, nem szélesíti az oldalt"
 }
 ];
 const allowed = require('./_auth.js');
