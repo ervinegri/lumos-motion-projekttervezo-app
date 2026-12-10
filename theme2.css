@@ -5819,3 +5819,4 @@ html body .sz-early{margin:10px 0 0;padding:10px 12px;border-radius:10px;backgro
 html body main#view.content .page-head.cl-head>.cl-q{flex:1 1 auto!important;max-width:none!important;min-width:160px!important;margin:0 4px!important}
 @media (max-width:1366px){html body[data-tab="ugyfelek"] main#view.content .page-head.cl-head>.cl-q{flex:1 1 auto!important;max-width:none!important}}
 @media (max-width:700px){html body main#view.content .page-head.cl-head>.cl-q{flex:1 1 100%!important}}
+html body .fin-from{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:4px}
