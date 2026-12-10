@@ -5587,6 +5587,5 @@ html.dark body .q-mail .q-mh span{color:#6b7680!important}
 html.dark body .q-mail .q-mh b,html.dark body .q-mail .q-mb,html.dark body .q-mail .q-mbody{color:#202124!important}
 html.dark body .q-mail .sz-subj,html.dark body .q-mail .sz-mtext,html.dark body .q-mail .rte{background:#fff!important;color:#202124!important;border-color:#d6dbe1!important}
 html.dark body .q-mail .rte:focus{background:#fffdf6!important}
-html.dark body .q-mail .rte-bar{background:#f5f7fa!important;border-color:#e2e6eb!important}
-html.dark body .q-mail .rte-bar button{color:#202124!important;background:transparent!important}
-html.dark body .q-mail .rte-bar button:hover{background:#e8ecf1!important}
+/* számlalevél szerkesztője: a levél „papírján” keret nélkül, a formázó sáv felül */
+html body .q-mail .sz-ed{margin:0 0 4px}
