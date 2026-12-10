@@ -126,6 +126,8 @@ function szExtraProjects_(a, main) {
 }
 /** Rendelésszám: a projekt azonosítója; ha a projekthez már van számla, sorszámmal (a számlázz.hu nem enged ismétlődő rendelésszámot). A díjbekérő a projekt azonosítóját kapja (a foglalószámla ez alapján található meg). */
 /* A számlázz.hu-fiókban felvett bankszámlák (számlánként választható; ha nincs megadva, a számlázz.hu alapértelmezettje) – Ervin, 2026-12-10 */
+/** Közösségi adószám országkóddal (Ervin, 2026-12-10): a számlázz.hu az előtag nélküli számot („0429063662”) nem fogadja el fordított adózásnál → „BE0429063662”. Görögország előtagja EL. */
+function euVat_(tax, cc) { const t = String(tax || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), p = String(cc || '').toUpperCase() === 'GR' ? 'EL' : String(cc || '').toUpperCase(); return /^[A-Z]{2}/.test(t) || !p ? t : p + t; }
 /** Egy sorba írt cím szétbontása (Ervin, 2026-12-10): „Avenue Marnix 17, 1000 Brussels, Belgium” → irsz 1000, település Brussels, cím Avenue Marnix 17. Az ország (utolsó, szám nélküli rész) elmarad – a vevő országa külön mező. */
 function addrSplit_(s) {
   let P = String(s || '').split(',').map(x => x.trim()).filter(Boolean); if (P.length < 2) return null;
@@ -190,7 +192,7 @@ function szInvoice_(u, a) {
     + '<vevo>' + szEl_('nev', buyer.name) + szEl_('irsz', buyer.zip) + szEl_('telepules', buyer.city) + szEl_('cim', buyer.address)
     + (buyer.email ? szEl_('email', buyer.email) : '') + szEl_('sendEmail', viaSz ? 'true' : 'false')   // a számlázz.hu nem küldi: a Lumos címéről megy (PDF melléklettel)
    
-    + (frn ? (buyer.countryName ? szEl_('orszag', buyer.countryName) : '') + szEl_('adoalany', '7') + (frnEU && buyer.tax ? szEl_('adoszamEU', buyer.tax.toUpperCase().replace(/[^A-Z0-9]/g, '')) : '')   // külföldi adóalany: közösségi adószám, ország
+    + (frn ? (buyer.countryName ? szEl_('orszag', buyer.countryName) : '') + szEl_('adoalany', '7') + (frnEU && buyer.tax ? szEl_('adoszamEU', euVat_(buyer.tax, buyer.country)) : '')   // külföldi adóalany: közösségi adószám, ország
       : szEl_('adoalany', taxDigits.length >= 11 ? '1' : '-1') + (taxDigits.length >= 11 ? szEl_('adoszam', taxDigits.slice(0, 8) + '-' + taxDigits[8] + '-' + taxDigits.slice(9, 11)) : '')) + '</vevo>'
     + '<tetelek>' + items.map(it => '<tetel>' + szEl_('megnevezes', it.name) + szEl_('mennyiseg', String(it.qty)) + szEl_('mennyisegiEgyseg', it.unit) + szEl_('nettoEgysegar', String(it.price))
       + szEl_('afakulcs', it.vat) + szEl_('nettoErtek', String(it.net)) + szEl_('afaErtek', String(it.vatAmt)) + szEl_('bruttoErtek', String(it.gross)) + (it.note ? szEl_('megjegyzes', it.note) : '') + '</tetel>').join('') + '</tetelek>'
