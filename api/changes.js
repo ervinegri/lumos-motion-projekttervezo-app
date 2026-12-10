@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "106ee60e34",
+"at": "2026-12-10T23:04:04+01:00",
+"msg": "Ügyfelek: ugyanaz a táblázat-felépítés, mint a Forrásoknál (név vastagon + cím, kapcsolattartó, másolható telefon / e-mail, ✎)"
+},
+{
 "id": "9395cbf160",
 "at": "2026-12-10T23:03:05+01:00",
 "msg": "Zárolt adatlap (munkatárs, eszköz, ügyfél): a Törlés gomb csak a szerkesztés feloldása után jelenik meg"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "40363dbe62",
 "at": "2026-12-10T21:10:40+02:00",
 "msg": "Angol számlalevél: teljes angol aláírás (Managing Director, Phone:, angol névsorrend) a levélben és az előnézetben"
-},
-{
-"id": "8ae1505a6e",
-"at": "2026-12-10T19:05:04Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
