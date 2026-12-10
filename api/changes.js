@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "56140d3e9f",
+"at": "2026-12-10T23:11:38+01:00",
+"msg": "Érintőképernyő: lehúzáskor nem tűnik el a felső sáv (a böngésző rugós túlhúzása kikapcsolva, a saját frissítés marad)"
+},
+{
 "id": "470201e4f4",
 "at": "2026-12-10T23:09:08+01:00",
 "msg": "Videónézet X: lekerekített négyzet, szimmetrikus, visszafogottabb"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "9645a09aa1",
 "at": "2026-12-10T22:04:45+01:00",
 "msg": "Nyersanyag-kártya: feltöltés egyenesen a kártyába (fájlok / egész mappa → pCloud raw_footage, eredeti néven, automatikus megosztó link); elküldött levél a küldő aláírásával; minden kiküldött levél formázható (közös formázó sáv, a háttér HTML-lé alakítja)"
-},
-{
-"id": "87e3ddcbb7",
-"at": "2026-12-10T21:26:57+02:00",
-"msg": "Számla: a saját fordított adózás sor kikerült (a számlázz.hu maga írja rá); előnézetben a számlázz.hu szövegei"
 }
 ];
 const allowed = require('./_auth.js');
