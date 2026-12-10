@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "8b277afdaa",
+"at": "2026-12-10T23:26:58+01:00",
+"msg": "TIG: az ügyfél további, már teljesített (pl. e havi) munkái is felvehetők ugyanarra a TIG-re; több hónapnál az időszak „november – december”"
+},
+{
 "id": "8cb5469db2",
 "at": "2026-12-10T23:26:11+01:00",
 "msg": "Tablet: a teljes képernyős ablak tartalma az ablakon belül görget (nem lóg ki, nem látszik át)"
@@ -150,11 +155,6 @@ const ITEMS = [
 "id": "9395cbf160",
 "at": "2026-12-10T23:03:05+01:00",
 "msg": "Zárolt adatlap (munkatárs, eszköz, ügyfél): a Törlés gomb csak a szerkesztés feloldása után jelenik meg"
-},
-{
-"id": "b7238fbb0b",
-"at": "2026-12-10T23:02:16+01:00",
-"msg": "Álló tablet: a naptár felső eszközsora egy sorban"
 }
 ];
 const allowed = require('./_auth.js');
