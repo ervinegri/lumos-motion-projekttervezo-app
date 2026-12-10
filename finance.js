@@ -602,7 +602,9 @@ function szInvoiceModal(kind,id,o={}){
 function szMailDefault(pn){const f=$('mform');if(!f)return {subj:'',text:''};const k=(f.querySelector('[name=kind]')||{}).value||'szamla',tot=szTotals()||{},due=(f.querySelector('[name=due]')||{}).value||'',pm=(f.querySelector('[name=payMethod]')||{}).value||'';
   const L={szamla:['Számla','számlát'],dijbekero:['Díjbekérő','díjbekérőt'],eloleg:['Foglalószámla','foglalószámlát'],vegszamla:['Végszámla','végszámlát']}[k]||['Számla','számlát'];
   const dd=/^\d{4}-\d{2}-\d{2}$/.test(due)?due.replace(/-/g,'. ')+'.':due;
-  const pj=pn?(S.projects||[]).find(x=>x.name===pn):null,fn=pj&&pj.contactName?huFirst(pj.contactName):'',vat=num(tot.gross)-num(tot.net);   /* tegező levél, a kapcsolattartó keresztnevével; nettó és bruttó összeg */
+  /* megszólítás: az ügyfél pénzügyi kapcsolattartója, ha nincs, az ügyfél kapcsolattartója, végül a projekté (Ervin, 2026-12-10: Marci helyett Dalma szerepelt) */
+  const pj=pn?(S.projects||[]).find(x=>x.name===pn):null,bn=String((f.querySelector('[name=bName]')||{}).value||'').trim().toLowerCase(),cl=(S.clients||[]).find(c=>String(c.name||'').trim().toLowerCase()===bn||(pj&&String(c.name||'').trim().toLowerCase()===String(pj.client||'').trim().toLowerCase()))||{};
+  const who=cl.finName||cl.contactName||(pj&&pj.contactName)||'',fn=who?huFirst(who):'',vat=num(tot.gross)-num(tot.net);   /* tegező levél, a kapcsolattartó keresztnevével; nettó és bruttó összeg */
   /* külföldi (nem magyar) ügyfél: angol levél – Ervin, 2026-12-10 */
   const ix=window._szIntl;if(ix){const E={szamla:'invoice',dijbekero:'pro forma invoice',eloleg:'advance (deposit) invoice',vegszamla:'final invoice'}[k]||'invoice',ef=pj&&pj.contactName?String(pj.contactName).trim().split(/\s+/)[0]:'';
     const MN=['January','February','March','April','May','June','July','August','September','October','November','December'],ed=/^\d{4}-\d{2}-\d{2}$/.test(due)?Number(due.slice(8))+' '+MN[Number(due.slice(5,7))-1]+' '+due.slice(0,4):due;
