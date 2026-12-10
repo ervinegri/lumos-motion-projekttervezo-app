@@ -826,11 +826,15 @@ async function recApply(did,next,nd){next=String(next||'').trim();if(next.length
 const REC_AUD={};
 /* saját lejátszó (Ervin, 2026-12-10): az iPad beépített vezérlőjén sötét háttéren nem látszott a sáv – vastag, jól fogható csúszka, idő, ±10 mp */
 function recPlayer(box,url,dur0){const t=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+('0'+s%60).slice(-2);};
-  box.innerHTML=`<div class="rp"><audio preload="auto" src="${url}"></audio><button type="button" class="rp-b rp-back" aria-label="Vissza 10 mp">↺10</button><button type="button" class="rp-b rp-pp" aria-label="Lejátszás">▶︎</button><button type="button" class="rp-b rp-fwd" aria-label="Előre 10 mp">10↻</button><span class="rp-t rp-cur">0:00</span><input type="range" class="rp-sl" min="0" max="1000" step="1" value="0" aria-label="Lejátszási pozíció"><span class="rp-t rp-dur">${t(dur0)}</span></div>`;
+  box.innerHTML=`<div class="rp"><audio preload="auto" src="${url}"></audio><button type="button" class="rp-b rp-back" aria-label="Vissza 10 mp">↺10</button><button type="button" class="rp-b rp-pp" aria-label="Lejátszás">▶︎</button><button type="button" class="rp-b rp-fwd" aria-label="Előre 10 mp">10↻</button><span class="rp-t rp-cur">0:00</span><input type="range" class="rp-sl" min="0" max="1000" step="1" value="0" aria-label="Lejátszási pozíció"><span class="rp-t rp-dur">${t(dur0)}</span><button type="button" class="rp-b rp-spd" aria-label="Lejátszási sebesség">1×</button></div>`;
   const a=box.querySelector('audio'),pp=box.querySelector('.rp-pp'),sl=box.querySelector('.rp-sl'),cur=box.querySelector('.rp-cur'),du=box.querySelector('.rp-dur');let drag=false;
   const D=()=>isFinite(a.duration)&&a.duration>0?a.duration:dur0;
   const paint=()=>{const d=D();if(!drag&&d)sl.value=String(Math.round(a.currentTime/d*1000));cur.textContent=t(a.currentTime);if(d)du.textContent=t(d);sl.style.setProperty('--p',(sl.value/10)+'%');pp.textContent=a.paused?'▶︎':'❚❚';};
   pp.onclick=()=>{if(a.paused)a.play().catch(()=>{});else a.pause();};
+  /* sebesség: 1× → 1,5× → 2× (Ervin, 2026-12-10); a választást megjegyzi */
+  {const sp=box.querySelector('.rp-spd'),SP=[1,1.5,2];let v=1;try{v=Number(localStorage.getItem('lpm_rec_spd'))||1;}catch(_){}if(!SP.includes(v))v=1;
+    const set=x=>{v=x;a.playbackRate=v;a.defaultPlaybackRate=v;try{a.preservesPitch=true;a.webkitPreservesPitch=true;}catch(_){}sp.textContent=String(v).replace('.',',')+'×';sp.classList.toggle('on',v!==1);try{localStorage.setItem('lpm_rec_spd',String(v));}catch(_){}};
+    sp.onclick=()=>set(SP[(SP.indexOf(v)+1)%SP.length]);set(v);a.addEventListener('play',()=>{if(a.playbackRate!==v)a.playbackRate=v;});}
   box.querySelector('.rp-back').onclick=()=>{a.currentTime=Math.max(0,a.currentTime-10);paint();};
   box.querySelector('.rp-fwd').onclick=()=>{a.currentTime=Math.min(D()||a.currentTime+10,a.currentTime+10);paint();};
   sl.addEventListener('input',()=>{drag=true;const d=D();if(d)cur.textContent=t(sl.value/1000*d);sl.style.setProperty('--p',(sl.value/10)+'%');});

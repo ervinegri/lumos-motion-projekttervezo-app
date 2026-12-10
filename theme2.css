@@ -5656,3 +5656,4 @@ html body .rp-sl::-moz-range-thumb{width:22px;height:22px;border-radius:50%;back
  html body #modalRoot .modal:not(.cf-layer){padding:0!important;align-items:stretch!important;justify-content:stretch!important}
  html body #modalRoot .modal:not(.cf-layer)>.mbox{width:100vw!important;max-width:100vw!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;margin:0!important;border-radius:0!important;border:0!important;box-shadow:none!important;padding-top:max(14px,env(safe-area-inset-top))!important;padding-bottom:calc(12px + env(safe-area-inset-bottom))!important;padding-left:max(20px,env(safe-area-inset-left))!important;padding-right:max(20px,env(safe-area-inset-right))!important}
 }
+html body .rp-spd{min-width:52px;font-variant-numeric:tabular-nums}html body .rp-spd.on{background:#3f9b63;border-color:#3f9b63;color:#fff}
