@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "83a980e852",
+"at": "2026-12-10T20:53:22+02:00",
+"msg": "Számla: a rendelésszám marad a belső összekapcsoló azonosító (a PO a megjegyzésben)"
+},
+{
 "id": "777ee89860",
 "at": "2026-12-10T20:50:47+02:00",
 "msg": "Számla-előnézet a számlázz.hu e-számla elrendezésében (logó, bank, kék sávok, fizetési adatok, ÁFA-érték oszlop); a PO a Rendelésszám mezőbe is"
@@ -125,16 +130,6 @@ const ITEMS = [
 "id": "738464378c",
 "at": "2026-12-09T22:11:43+01:00",
 "msg": "pCloud: külföldi ügyfélnél a projekt almappáinak neve egy kattintással angolra (sorszám marad, linkek nem változnak)"
-},
-{
-"id": "4203d9e1ee",
-"at": "2026-12-09T22:10:18+01:00",
-"msg": "Számla megnyitása telefonon: a böngésző saját PDF-nézője (a beágyazott nézet iPhone-on üres volt)"
-},
-{
-"id": "8dc84f45f4",
-"at": "2026-12-09T22:10:18+01:00",
-"msg": "Egy lakat a projekt címe mellett (a lezárt projekt feloldása is ezzel); Pénzügyek táblái diszkrét rácsvonalakkal"
 }
 ];
 const allowed = require('./_auth.js');
