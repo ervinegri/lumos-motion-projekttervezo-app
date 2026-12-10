@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "10880d9e59",
+"at": "2026-12-10T23:39:02+01:00",
+"msg": "Számla: figyelmeztetés, ha a (közös) számla projektje még nem teljesült"
+},
+{
 "id": "73d2a72252",
 "at": "2026-12-10T23:37:44+01:00",
 "msg": "Közös számla: más hónap már teljesített, még nem számlázott munkája is ugyanarra a számlára tehető (pl. novemberi + decemberi lapszemle)"
@@ -145,11 +150,6 @@ const ITEMS = [
 "id": "470201e4f4",
 "at": "2026-12-10T23:09:08+01:00",
 "msg": "Videónézet X: lekerekített négyzet, szimmetrikus, visszafogottabb"
-},
-{
-"id": "3858c217ce",
-"at": "2026-12-10T23:08:19+01:00",
-"msg": "Projektoldal tableten / telefonon: a részek faltól falig érnek"
 }
 ];
 const allowed = require('./_auth.js');
