@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ca0218b79f",
+"at": "2026-12-10T22:26:23+01:00",
+"msg": "Beszélgetés: „Következő lépésnek” a nyitott lehetőség mezőit is frissíti (és a hosszú javaslatot a mező hosszára rövidíti); visszahallgatás az appban"
+},
+{
 "id": "4cbe3ab12c",
 "at": "2026-12-10T22:24:11+01:00",
 "msg": "Beszélgetés: az átirat állapota százalékkal; iPaden a hangszintmérő a mikrofonsáv másolatát figyeli (a sáv mozog)"
@@ -115,11 +120,6 @@ const ITEMS = [
 "id": "5ca3a477e0",
 "at": "2026-12-10T15:02:55+02:00",
 "msg": "Források → Stáb tableten: nincs vízszintes görgetés (rögzített oszlopok, hosszú szöveg levágva)"
-},
-{
-"id": "c59b69538e",
-"at": "2026-12-10T14:32:47+02:00",
-"msg": "TIG telefonon: rendezett tételsorok (időszak + összeg egy sorban, alatta feladat, link); a kedvezmény-sornál nincs videólink"
 }
 ];
 const allowed = require('./_auth.js');
