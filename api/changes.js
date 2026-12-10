@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d8ffee99e5",
+"at": "2026-12-10T22:14:39+01:00",
+"msg": "Tablet: frissítéskor nem marad oldalra elgörgetve az oldal; a naptár eszközsora a saját sávjában görget, nem szélesíti az oldalt"
+},
+{
 "id": "178d5c0e53",
 "at": "2026-12-10T22:12:51+01:00",
 "msg": "Tablet: vékonyabb menüsáv (a gombok mérete marad)"
@@ -110,11 +115,6 @@ const ITEMS = [
 "id": "4013fd1501",
 "at": "2026-12-10T06:53:13Z",
 "msg": "Tablet: projektcím a ragadós sávban, Extrák legördülő, Eszköz neve oszlop, kompakt utómunka-kártya, függőleges vonalak a pénzügyes táblázatokban"
-},
-{
-"id": "2df6c883cf",
-"at": "2026-12-10T07:33:40+01:00",
-"msg": "Keretszerződés-sablonok: a revíziós pontok a 7.1-re hivatkoznak (8.1 helyett) – beépített sablon és egyszeri Drive-javítás"
 }
 ];
 const allowed = require('./_auth.js');
