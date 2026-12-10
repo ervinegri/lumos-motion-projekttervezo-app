@@ -72,7 +72,8 @@ function recUpFinish_(u, r, fileId, upId) {
   const C = CacheService.getScriptCache(), f = { id: fileId }; C.remove('rec_' + upId);
   const rec = { id: Utilities.getUuid(), at: now_(), by: u.name, uid: u.id, kind: r.kind, dur: r.dur, size: r.size, mime: r.mime, fileId: f.id, st: 'felvéve', consent: true };
   withLock_(() => { const o = qGet_('REC_' + r.did) || { list: [] }; o.list = [rec].concat(o.list || []).slice(0, 200); qPut_('REC_' + r.did, o); });
-  try { recNote_(u, r.did, '🎙️ ' + (REC_KIND[r.kind] || 'Beszélgetés') + ' rögzítve (' + recDurTxt_(r.dur) + ')'); } catch (e) { Logger.log('recNote: ' + e); }
+  /* ha lesz összefoglaló, az kerül a jegyzetbe – a külön „rögzítve” bejegyzés felesleges lenne (Ervin, 2026-12-10) */
+  if (!(geminiKey_() || openaiKey_())) { try { recNote_(u, r.did, '🎙️ ' + (REC_KIND[r.kind] || 'Beszélgetés') + ' rögzítve (' + recDurTxt_(r.dur) + ')'); } catch (e) { Logger.log('recNote: ' + e); } }
   logEvent_(u, 'Beszélgetés rögzítve', r.name, recDurTxt_(r.dur));
   let deals = null; try { deals = dealsFor_(u); } catch (e) {}
   const out = { done: true, rec: recPub_(rec), ai: !!(geminiKey_() || openaiKey_()), deals: deals }; try { C.put('recdone_' + upId, JSON.stringify({ rec: out.rec, ai: out.ai }), 3600); } catch (e) {}
