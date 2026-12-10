@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a4d196faa0",
+"at": "2026-12-10T21:17:36+02:00",
+"msg": "Számla: EU-s vevő közösségi adószáma országkóddal (BE0429063662) – a számlázz.hu fordított adózásnál ezt kéri"
+},
+{
 "id": "14dc00e0d3",
 "at": "2026-12-10T21:14:50+02:00",
 "msg": "Jóváhagyó link másolása azonnal (a kód a videón marad); számlalevél formázható (közös szerkesztő); levél-előnézet sötét módban is világos"
@@ -117,14 +122,9 @@ const ITEMS = [
 "msg": "Ajánlat: tételnevek vastagon, feketén"
 },
 {
-"id": "8938630755",
-"at": "2026-12-09T23:32:05+01:00",
-"msg": "Ajánlat: helyszín angolul/németül (szótár + kézzel átírható), több nap tömören (2–3 March 2027), nagyobb többnapos jelzés"
-},
-{
-"id": "caaa311606",
-"at": "2026-12-09T23:28:10+01:00",
-"msg": "Ajánlat-szerkesztő: mennyiség oszlop csak bepipálva; a leírás magassága a tényleges szélességhez igazodik (nem csúszik szét)"
+"id": "281c4087c5",
+"at": "2026-12-09T22:32:15Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
