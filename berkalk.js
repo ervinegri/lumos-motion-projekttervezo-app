@@ -5,7 +5,7 @@ const BK_KEY='lpm-berkalk-v1';
 const bkClean=s=>String(s==null?'':s).replace(/[\s  ]/g,'').replace(',','.');
 const bkNum=s=>{const v=parseFloat(bkClean(s));return isFinite(v)&&v>0?v:0;};
 const bkPct=s=>Math.min(100,bkNum(s));
-const BK_AMIN=80000,BK_AMAX=500000,BK_PMIN=20,BK_PMAXP=50;   /* csúszkák: 80 e – 500 e Ft (10 000-esével), 20–50 % */
+const BK_AMIN=80000,BK_AMAX=1000000,BK_PMIN=20,BK_PMAXP=50;   /* csúszkák: 80 e – 1 millió Ft (10 000-esével), 20–50 % */
 /* a százalék megnyitáskor mindig 35 % (Ervin, 2026-12-08); az összeg az utoljára beírt marad */
 function bkState(){let s=null;try{s=JSON.parse(localStorage.getItem(BK_KEY)||'null');}catch(e){}
   return {a:s&&+s.a>0?+s.a:200000,c:35};}
