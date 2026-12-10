@@ -5821,3 +5821,4 @@ html body main#view.content .page-head.cl-head>.cl-q{flex:1 1 auto!important;max
 @media (max-width:700px){html body main#view.content .page-head.cl-head>.cl-q{flex:1 1 100%!important}}
 html body .fin-from{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:4px}
 html body .m-lock-btn.open{border-color:#3f9b63!important;color:#2e7d52!important;background:rgba(63,155,99,.08)!important}
+html body .rep-chk{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}html body .rep-chk .fin-from{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:13px;white-space:nowrap}html body .rep-chk .fin-from[hidden]{display:none}
