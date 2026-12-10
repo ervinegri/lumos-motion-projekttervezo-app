@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "230506b2f0",
+"at": "2026-12-10T23:44:13+01:00",
+"msg": "Számla kiállítása: a tételek sorrendje ▲ / ▼ gombokkal állítható"
+},
+{
 "id": "bde0a3c548",
 "at": "2026-12-10T22:43:54Z",
 "msg": "Kulcs banki feladás: a beérkező vevői befizetések a Kulcs Főkönyvi Adatimporterének (6-os Bank típus, .csv/.001/.002), bankszámla → főkönyvi szám beállítás, devizás árfolyam, feladva-jelölés"
@@ -145,11 +150,6 @@ const ITEMS = [
 "id": "6de6ac3401",
 "at": "2026-12-10T23:16:22+01:00",
 "msg": "Leltár fejléce: a gombok a fülek sorában (a darabszám / érték felirat nélkül; a javításra váró jelzés marad)"
-},
-{
-"id": "dc8f124f15",
-"at": "2026-12-10T23:15:59+01:00",
-"msg": "Források fejléce: a létszám nélkül, a gombok a fülek sorában (két sor helyett három nem kell); keskenyebb kijelzőn a Gmail-gomb csak ikon"
 }
 ];
 const allowed = require('./_auth.js');
