@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "33facd87e8",
+"at": "2026-12-10T22:16:29+01:00",
+"msg": "Ügyfelek: Adószám és Szerződés oszlop nélkül, keret nélkül, vízszintes görgetés nélkül"
+},
+{
 "id": "d8ffee99e5",
 "at": "2026-12-10T22:14:39+01:00",
 "msg": "Tablet: frissítéskor nem marad oldalra elgörgetve az oldal; a naptár eszközsora a saját sávjában görget, nem szélesíti az oldalt"
@@ -112,9 +117,9 @@ const ITEMS = [
 "msg": "TIG: a projekt kedvezménye külön, negatív tételként szerepel (a projekt sora a kedvezmény előtti értékkel, az összesen változatlan)"
 },
 {
-"id": "4013fd1501",
-"at": "2026-12-10T06:53:13Z",
-"msg": "Tablet: projektcím a ragadós sávban, Extrák legördülő, Eszköz neve oszlop, kompakt utómunka-kártya, függőleges vonalak a pénzügyes táblázatokban"
+"id": "b473137ffa",
+"at": "2026-12-10T06:53:27Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
