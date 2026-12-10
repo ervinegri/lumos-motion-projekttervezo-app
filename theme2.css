@@ -5710,3 +5710,9 @@ html body #modalRoot #mform.m-video .mhead .x,html.dark body #modalRoot #mform.m
 html body #modalRoot #mform.m-video .mhead .x:hover{background:rgba(240,243,247,.92)!important;transform:none!important}
 /* érintőképernyő: a böngésző saját „rugós” lehúzása kikapcsolva – a saját lehúzásos frissítés megmarad, de a naptár felső sávja nem csúszik el / tűnik el lehúzáskor (Ervin, 2026-12-10) */
 @media (pointer:coarse){html,html body{overscroll-behavior-y:none!important}}
+/* Források fejléce álló tableten / keskeny ablakban: a gombok (Szerződések a Gmailből, Új szerződés, + Új munkatárs) új sorba törnek, nem vágódnak le (2026-12-10) */
+@media (max-width:1100px){
+ html body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"],[data-tab="leltar"],[data-tab="ugyfelek"]) main#view.content .page-head{flex-wrap:wrap!important;row-gap:8px!important;overflow:visible!important}
+ html body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"],[data-tab="leltar"],[data-tab="ugyfelek"]) main#view.content .page-head>.btn,html body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"],[data-tab="leltar"],[data-tab="ugyfelek"]) main#view.content .page-head>.btns{flex:0 0 auto!important;white-space:nowrap}
+ html body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"],[data-tab="leltar"],[data-tab="ugyfelek"]) main#view.content .page-head>.grow{flex:1 1 auto!important;min-width:0}
+}
