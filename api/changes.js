@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "6465f28e65",
+"at": "2026-12-10T19:42:08+02:00",
+"msg": "Források → Stáb: a Jogviszony oszlop kivéve, a táblázat mérete a régi"
+},
+{
 "id": "5ca3a477e0",
 "at": "2026-12-10T15:02:55+02:00",
 "msg": "Források → Stáb tableten: nincs vízszintes görgetés (rögzített oszlopok, hosszú szöveg levágva)"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "9ea8f07dd2",
 "at": "2026-12-09T20:03:50Z",
 "msg": "Utómunka ⚙️ menü: a pipák azonnal váltanak (optimista mentés, sorba állított kérések, hibánál visszaállás)"
-},
-{
-"id": "5c99b1400b",
-"at": "2026-12-09T20:03:08Z",
-"msg": "Videóablak: „📦 Ügyfél tárhelyére” kapcsoló eltávolítva a fejlécből"
 }
 ];
 const allowed = require('./_auth.js');
