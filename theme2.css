@@ -5680,3 +5680,8 @@ html body .rp-spd{min-width:52px;font-variant-numeric:tabular-nums}html body .rp
  html body .page-head.cal-toolbar .cal-cutsel .cmb-in,html body .page-head.cal-toolbar .cal-cutsel input{width:100%!important;min-width:0!important;text-overflow:ellipsis}
  html body .page-head.cal-toolbar>.btns{flex:none!important;margin:0 0 0 auto!important;display:flex!important;flex-wrap:nowrap!important;gap:6px!important;width:auto!important}
 }
+
+/* Ügyfelek a Források táblázatának felépítésével (2026-12-10): a név fehér, vastag (nem zöld link); telefonon a ✎ oszlop nem kell (a sorra koppintva nyílik) */
+html body .cl-wrap .crew-tbl td.cl-main .nm{font-weight:700;color:var(--ink,inherit)}
+html body .cl-wrap .crew-tbl td.cl-main .ser{white-space:normal}
+@media (max-width:700px) and (orientation:portrait),(orientation:landscape) and (max-height:560px){html body .cl-wrap tr.cl-row>td.cl-ed{display:none!important}}

@@ -62,7 +62,7 @@ function viewCrew(){
     return `<tr class="crew-row" data-action="edit-crew" data-id="${esc(c.id)}" title="${esc(c.name)} szerkesztése"><td><div class="nm" style="display:flex;gap:6px;align-items:center">${esc(c.name)} ${prioBadge(c)}${crewDocIcon(c)}</div>${c.company?`<div class="ser">${esc(c.company)}</div>`:''}</td>
       <td><span class="crw-l1">${esc((c.roles||[]).join(', '))||'<span class="muted">—</span>'}</span>${(c.skills||[]).length?`<div class="ser">${esc(c.skills.join(', '))}</div>`:''}</td>
       <td>${c.phone?`<button class="copy" style="text-align:left;white-space:nowrap" type="button" data-action="copy" data-text="${esc(c.phone)}">${esc(c.phone)}</button>`:''}</td>
-      <td>${c.email?`<button class="copy mail" style="text-align:left" type="button" data-action="copy" data-text="${esc(c.email)}" title="${esc(c.email)}">${esc(c.email).replace('@','<wbr>@')}</button>`:'<span class="warn-txt">nincs</span>'}</td>
+      <td class="cl-em">${c.email?`<button class="copy mail" style="text-align:left" type="button" data-action="copy" data-text="${esc(c.email)}" title="${esc(c.email)}">${esc(c.email).replace('@','<wbr>@')}</button>`:'<span class="warn-txt">nincs</span>'}</td>
       <td class="num"><button class="pc-edit w" type="button" data-action="edit-crew" data-id="${esc(c.id)}" aria-label="${esc(c.name)} szerkesztése" title="Szerkesztés">✎</button></td></tr>`;}).join('');
   const pc=n=>base.filter(c=>prioNum(c)===n).length;
   return `<div class="page-head"><div class="grow"><h2>${salesTab?'Értékesítők':extraTab?'Szereplők':'Stáb'}</h2><p class="sub">${salesTab?list.length+' értékesítő · fiókot és jutalékot a Beállításokban adhatsz meg':extraTab?list.length+' szereplő (statiszta, modell, beszélő szereplő)':S.crew.length+' munkatárs'+(S.crew.length?` · ${internal} belsős`:'')}</p></div>${ro()?'':undoBar()}
@@ -381,15 +381,16 @@ function viewClients(){
   const adm=isAdmin()&&S.capabilities&&S.capabilities.finance;if(adm&&!S.fin&&!S.finErr)setTimeout(()=>finLoad().then(()=>{if(S.tab==='ugyfelek')render(true);}),0);
   const gAdm=isAdmin();if(gbpCan()&&!S.gbp&&typeof gbpLoad==='function')gbpLoad(false);
   const rows=list.map(c=>{const ps=projOf(c),next=ps.filter(p=>p.status!=='lemondva'&&pr(p)&&pr(p).end>=T).sort(byStart)[0],last=next||ps[0];
-    return `<tr class="cl-row" data-action="edit-client" data-name="${esc(c.company)}" title="Ügyfél adatai"><td class="cl-main"><button class="linkbtn nm cl-name" type="button" data-action="edit-client" data-name="${esc(c.company)}">${esc(c.company)}</button>${adm?clPayDisc(c.company):''}${c.address?`<div class="ser">${esc(c.address)}</div>`:''}</td>
-      <td class="cl-ct">${c.name?esc(c.name):'<span class="muted">—</span>'}</td>
-      <td class="cl-ph">${c.phone?`<a href="tel:${esc(c.phone.replace(/\s/g,''))}">${esc(c.phone)}</a>`:'<span class="muted">—</span>'}</td>
-      <td class="cl-em">${c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:'<span class="muted">—</span>'}</td>
-      ${gAdm?`<td class="cl-g">${clReview(c,ps)}</td>`:''}</tr>`;}).join('');
+    /* ugyanaz a felépítés, mint a Források táblázatában (Ervin, 2026-12-10): név vastagon + alatta a cím, kapcsolattartó, telefon / e-mail másolható, ✎ a sor végén */
+    return `<tr class="crew-row cl-row" data-action="edit-client" data-name="${esc(c.company)}" title="${esc(c.company)} – ügyfél adatai"><td class="cl-main"><div class="nm cl-name">${esc(c.company)}</div>${adm?clPayDisc(c.company):''}${c.address?`<div class="ser">${esc(c.address)}</div>`:''}</td>
+      <td class="cl-ct"><span class="crw-l1">${c.name?esc(c.name):'<span class="muted">—</span>'}</span></td>
+      <td class="cl-ph">${c.phone?`<button class="copy" style="text-align:left;white-space:nowrap" type="button" data-action="copy" data-text="${esc(c.phone)}">${esc(c.phone)}</button>`:'<span class="muted">—</span>'}</td>
+      <td>${c.email?`<button class="copy mail" style="text-align:left" type="button" data-action="copy" data-text="${esc(c.email)}" title="${esc(c.email)}">${esc(c.email).replace('@','<wbr>@')}</button>`:'<span class="muted">—</span>'}</td>
+      ${gAdm?`<td class="cl-g">${clReview(c,ps)}</td>`:''}<td class="num cl-ed"><button class="pc-edit w" type="button" data-action="edit-client" data-name="${esc(c.company)}" aria-label="${esc(c.company)} szerkesztése" title="Szerkesztés">✎</button></td></tr>`;}).join('');
   const all=knownClients('').length;
   return `<div class="page-head cl-head"><div class="grow"><h2>Ügyfelek</h2><p class="sub">${all} ügyfél</p></div><input class="inp search cl-q" id="q-cl" type="search" placeholder="Keresés: cég, adószám, kapcsolattartó…" autocomplete="off" name="cl-kereso" enterkeyhint="search" value="${esc(S.clf.q)}" aria-label="Ügyfelek keresése">${ro()?'':undoBar()}
       ${gbpBtn()}${isAdmin()?'<button class="btn outline w" type="button" data-action="new-contract">📝 <span class="mlg">Új szerződés</span><span class="msm">Szerződés</span></button>':''}<button class="btn primary w" type="button" data-action="new-client">+ Új<span class="mlg"> ügyfél</span></button></div>
-    ${rows?`<div class="tbl-wrap cl-wrap"><table><thead><tr><th>Ügyfél</th><th>Kapcsolattartó</th><th class="cl-ph">Telefon</th><th>E-mail</th>${gAdm?'<th class="cl-g">Google</th>':''}</tr></thead><tbody>${rows}</tbody></table></div>`:`<div class="panel">${empty(all?'Nincs a keresésnek megfelelő ügyfél.':'Még nincs ügyfél. Vegyél fel egyet, vagy adj meg ügyfelet egy projektnél.')}</div>`}`;
+    ${rows?`<div class="tbl-wrap cl-wrap"><table class="crew-tbl"><thead><tr><th>Ügyfél</th><th>Kapcsolattartó</th><th>Telefon</th><th>E-mail</th>${gAdm?'<th class="cl-g">Google</th>':''}<th></th></tr></thead><tbody>${rows}</tbody></table></div>`:`<div class="panel">${empty(all?'Nincs a keresésnek megfelelő ügyfél.':'Még nincs ügyfél. Vegyél fel egyet, vagy adj meg ügyfelet egy projektnél.')}</div>`}`;
 }
 
 /* Ügyfélmappák a Drive-ban (02 Ügyfelek) – név vagy zárójeles név alapján párosítva, mint a háttérben */
