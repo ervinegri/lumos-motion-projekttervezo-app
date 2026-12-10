@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "617a84c404",
+"at": "2026-12-10T23:15:20+01:00",
+"msg": "Ügyfelek: a sor háttere nem átlátszó (ráállva sem)"
+},
+{
 "id": "93afc95545",
 "at": "2026-12-10T23:14:12+01:00",
 "msg": "Ügyfelek: szélesebb ügyfél oszlop, keskenyebb kapcsolattartó, a cím nem vágódik le"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "846cbf2ca2",
 "at": "2026-12-10T22:20:59+01:00",
 "msg": "Mikrofon-hiba iPaden: pontos teendő (Beállítások → Appok → Safari → Mikrofon), eszköznévvel"
-},
-{
-"id": "33facd87e8",
-"at": "2026-12-10T22:16:29+01:00",
-"msg": "Ügyfelek: Adószám és Szerződés oszlop nélkül, keret nélkül, vízszintes görgetés nélkül"
 }
 ];
 const allowed = require('./_auth.js');
