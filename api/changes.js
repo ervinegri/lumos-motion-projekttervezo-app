@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "4fdaa80d30",
+"at": "2026-12-10T22:31:39+01:00",
+"msg": "Beszélgetés rögzítése: a személyes megbeszélés és a telefonhívás egy lehetőség (visszhangszűrő nélkül, hogy a kihangosított fél is hallatsszon)"
+},
+{
 "id": "b726d2d2bb",
 "at": "2026-12-10T22:29:23+01:00",
 "msg": "Beszélgetés visszahallgatása az app saját lejátszójával (a hangfájlt az app adja át darabokban – iPaden a Drive-lejátszó bejelentkezést kért)"
@@ -112,14 +117,9 @@ const ITEMS = [
 "msg": "Angol számla külföldi vevőnek: az előnézet és a javasolt tételnevek is angolul (a számlázz.hu már angol nyelvű számlát állít ki)"
 },
 {
-"id": "a992a1905f",
-"at": "2026-12-10T20:29:54+02:00",
-"msg": "Számla-levél külföldi ügyfélnek angolul (tárgy, szöveg, összeg, határidő, fizetési mód, elköszönés)"
-},
-{
-"id": "6465f28e65",
-"at": "2026-12-10T19:42:08+02:00",
-"msg": "Források → Stáb: a Jogviszony oszlop kivéve, a táblázat mérete a régi"
+"id": "06c5906484",
+"at": "2026-12-10T18:30:06Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
