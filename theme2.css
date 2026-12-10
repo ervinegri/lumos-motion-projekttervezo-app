@@ -5705,3 +5705,6 @@ html body #modalRoot #mform.m-video .mhead .x:hover{background:#fff!important;tr
  html body main#view.content:has(>.dhead) :is(.panel,details.panel,section.panel){border-radius:0!important;border-left-width:0!important;border-right-width:0!important;margin-left:0!important;margin-right:0!important;max-width:none!important;box-shadow:none!important}
  html body main#view.content:has(>.dhead) :is(.dgrid,.dfull,.crew-wide,.dcols,.dmain,.dside){margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important;max-width:none!important}
 }
+/* videónézet X: lekerekített négyzet, szimmetrikus, kicsit visszafogottabb (Ervin, 2026-12-10) */
+html body #modalRoot #mform.m-video .mhead .x,html.dark body #modalRoot #mform.m-video .mhead .x{box-sizing:border-box!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;padding:0 0 2px 0!important;border-radius:10px!important;font-size:24px!important;line-height:1!important;text-align:center!important;background:rgba(225,229,235,.78)!important;color:#1a1d22!important;box-shadow:0 1px 6px rgba(0,0,0,.28)!important;transform:none!important;aspect-ratio:1/1}
+html body #modalRoot #mform.m-video .mhead .x:hover{background:rgba(240,243,247,.92)!important;transform:none!important}
