@@ -14,7 +14,7 @@ function finSettings_() {
   return { profitPct: pct(s.profitPct, 30), ceoPct: pct(s.ceoPct, 5), marketingPct: pct(s.marketingPct, 5),
     openMonth: ym(s.openMonth), openRezsi: money(s.openRezsi), openMarketing: money(s.openMarketing),
     appFromMonth: ym(s.appFromMonth), importedAt: str_(s.importedAt, 30), importedFrom: str_(s.importedFrom, 300),
-    carries: s.carries && typeof s.carries === 'object' ? s.carries : {}, tigMail: s.tigMail && typeof s.tigMail === 'object' ? s.tigMail : null, remindMail: s.remindMail && typeof s.remindMail === 'object' ? s.remindMail : null };   // a régi táblázat havi áthozatai (hónap → [rezsi, marketing]) – a régi hónapokban ezek a hitelesek
+    carries: s.carries && typeof s.carries === 'object' ? s.carries : {}, tigMail: s.tigMail && typeof s.tigMail === 'object' ? s.tigMail : null, remindMail: s.remindMail && typeof s.remindMail === 'object' ? s.remindMail : null, kulcs: s.kulcs && typeof s.kulcs === 'object' ? s.kulcs : null };   // kulcs: Kulcs banki feladás beállításai (kulcsSaveSettings_ írja)   // a régi táblázat havi áthozatai (hónap → [rezsi, marketing]) – a régi hónapokban ezek a hitelesek
 }
 function finSaveSettings_(u, a) {
   const cur = finSettings_(), next = Object.assign({}, cur);

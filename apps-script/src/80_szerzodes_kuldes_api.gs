@@ -493,6 +493,9 @@ function rpcInner_(token, name, arg) {
     case 'szManual': adminOnly(); return szManual_(u, arg);
     case 'szProofAuto': adminOnly(); return szProofAuto_(u);
     case 'szBankSet': adminOnly(); return szBankSet_(u, arg);
+    case 'kulcsBank': adminOnly(); return kulcsBankData_(u, arg);
+    case 'kulcsBankMark': adminOnly(); return kulcsBankMark_(u, arg);
+    case 'kulcsSettings': adminOnly(); return kulcsSaveSettings_(u, arg);
     case 'szBankKey': adminOnly(); return szBankKeyGen_(u);
     case 'szDocSet': adminOnly(); return szDocSet_(u, arg);
     case 'bankExpense': adminOnly(); return szBankExpense_(u, arg);

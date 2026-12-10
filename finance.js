@@ -286,6 +286,7 @@ function viewFinance(){
         <div class="btns" style="margin-top:10px"><button class="btn outline small" type="button" data-action="fin-exp-new" data-fund="${fund}">+ Kiadás</button></div></div>`;};
   const loans=((S.fin.loan)||[]).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))),lIn=sumK(loans.filter(l=>l.kind!=='vissza'),'amount'),lOut=sumK(loans.filter(l=>l.kind==='vissza'),'amount');
   return `<div class="page-head bill-head fin-head"><div class="grow"><h2>Bevétel és kiadás</h2>${monthNav('fin-month',months,m)}</div>${undoBar()}
+      <button class="btn outline small" type="button" data-action="kulcs-open" title="A beérkező vevői befizetések feladása a könyvelőnek (Kulcs Főkönyvi Adatimporter)">🧾 Kulcs feladás</button>
       ${szOn()?`<button class="btn outline small" type="button" data-action="sz-sync" title="${esc(S.fin.sz.lastSync?'Utoljára: '+S.fin.sz.lastSync:'')}"${S._szSyncing?' disabled':''}>${S._szSyncing?'Frissítés…':'🔄 Kifizetések'}</button>`:''}
 </div>${bankBox()}${inDocsBox()}${payNoDocBox()}${bankMonthLine(m)}
     <div class="tiles fin-tiles tiles-2">

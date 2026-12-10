@@ -132,7 +132,7 @@ const TABLES = {
   bankTx: { tab: 'Banki tranzakciók', cols: [   // számlázz.hu Online pénzügyi adatkapcsolat: a fiók banki tételei (a párosítatlanok is)
     ['id', 'Azonosító (ne módosítsd)'], ['szId', 'számlázz.hu azonosító'], ['account', 'Bankszámla'], ['valueDate', 'Értéknap'], ['dir', 'Irány (BE / KI)'], ['type', 'Típus'], ['technical', 'Technikai (1)'],
     ['amount', 'Összeg'], ['currency', 'Devizanem'], ['partnerName', 'Partner neve'], ['partnerAccount', 'Partner bankszámla'], ['note', 'Közlemény'], ['receivedAt', 'Beérkezett'],
-    ['matchInvoice', 'Javasolt bizonylat (azonosító)'], ['matchScore', 'Párosítás erőssége'], ['status', 'Állapot (javaslat / parositva / elvetve)'], ['handledBy', 'Kezelte'], ['handledAt', 'Kezelve']] },
+    ['matchInvoice', 'Javasolt bizonylat (azonosító)'], ['matchScore', 'Párosítás erőssége'], ['status', 'Állapot (javaslat / parositva / elvetve)'], ['handledBy', 'Kezelte'], ['handledAt', 'Kezelve'], ['kulcsAt', 'Kulcs banki feladás (mikor, ki)']] },
   szDocs: { tab: 'Számlázz.hu bizonylatok', cols: [   // Online pénzügyi adatkapcsolat: kimenő (ki) és bejövő (be) számlák
     ['id', 'Azonosító (ne módosítsd)'], ['kind', 'Irány (ki / be)'], ['szId', 'számlázz.hu azonosító'], ['no', 'Számlaszám'], ['type', 'Típus (SZ, SS, ES, VS, D…)'], ['kelt', 'Kelt'], ['telj', 'Teljesítés'], ['fizh', 'Fizetési határidő'],
     ['payMethod', 'Fizetési mód'], ['partnerName', 'Partner'], ['partnerTax', 'Partner adószáma'], ['partnerAccount', 'Partner bankszámla'], ['net', 'Nettó'], ['vat', 'ÁFA'], ['gross', 'Bruttó'], ['currency', 'Devizanem'],
