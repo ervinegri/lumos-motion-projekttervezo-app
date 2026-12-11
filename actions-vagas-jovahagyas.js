@@ -1048,7 +1048,7 @@ async function pcloudLoad(){const el=document.querySelector('#modalRoot .vv-pc[d
    ha az sem megy, szól, és felkínálja a megnyitást a pCloudban (ott a saját, kisebb felbontású lejátszója van) */
 function pcStallGuard(pl,urls,code,eu){const v=pl&&pl.querySelector('video');if(!v)return;let i=0,t=0,ok=false;
   const hint=msg=>{if(pl.parentElement.querySelector('.pc-slow'))pl.parentElement.querySelector('.pc-slow').remove();pl.insertAdjacentHTML('afterend',`<div class="vv-noembed pc-slow">${msg} <a class="linkbtn" href="https://${eu?'e':'u'}.pcloud.link/publink/show?code=${encodeURIComponent(code)}" target="_blank" rel="noopener">Megnyitás a pCloudban ↗</a></div>`);};
-  const arm=()=>{clearTimeout(t);t=setTimeout(()=>{if(ok||!v.isConnected)return;if(i+1<urls.length){i++;const ct=v.currentTime||0;v.src=urls[i];try{v.load();if(ct)v.currentTime=ct;v.play().catch(()=>{});}catch(e){}arm();return;}
+  const arm=()=>{clearTimeout(t);t=setTimeout(()=>{if(ok||!v.isConnected)return;if(i+1<urls.length){i++;const ct=v.currentTime||0,pl0=!v.paused;v.src=urls[i];try{v.load();v.addEventListener('loadedmetadata',()=>{try{if(ct>0.05)v.currentTime=ct;}catch(e){}if(pl0)v.play().catch(()=>{});},{once:true});}catch(e){}arm();return;}   /* a pozíció csak a betöltött adatok után állítható – különben az elejére ugrott */
     hint('A videó lassan töltődik (nagy fájl vagy gyenge kapcsolat).');},12000);};
   v.addEventListener('playing',()=>{ok=true;clearTimeout(t);const h=pl.parentElement&&pl.parentElement.querySelector('.pc-slow');if(h)h.remove();});
   v.addEventListener('waiting',()=>{if(!ok)arm();});v.addEventListener('play',()=>{if(!ok)arm();});

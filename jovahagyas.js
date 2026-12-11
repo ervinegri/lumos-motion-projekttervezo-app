@@ -155,18 +155,21 @@ const pcPick=(L,name)=>pcHits(L,name).f;
   let LOC=null;
   function localCur(v){if(!TOUCH||!v)return;const raw=v.getAttribute('src')||'',src=raw.replace(/#.*$/,'');if(!/^https?:/i.test(src)||v._loc===src)return;v._loc=src;
     const MAX=250*1024*1024,pl=$('player'),gone=()=>!v.isConnected||(v.getAttribute('src')||'').replace(/#.*$/,'')!==src;
-    const swap=url=>{const go=()=>{if(gone())return;if(!v.paused&&(v.webkitDisplayingFullscreen||document.fullscreenElement)){v.addEventListener('pause',go,{once:true});v.addEventListener('webkitendfullscreen',go,{once:true});return;}   /* teljes képernyős lejátszás közben nem cserélünk */
+    const swap=url=>{let done=false;const go=()=>{if(done||gone())return;if(!v.paused&&!v.seeking&&!v.ended){v.addEventListener('pause',go,{once:true});v.addEventListener('seeking',go,{once:true});v.addEventListener('ended',go,{once:true});return;}done=true;   /* lejátszás közben nem cserélünk (ugrált a kép): csak megállításkor vagy tekeréskor – akkor úgyis ugrik (Ervin, 2026-12-11) */
       const t=v.currentTime||0,play=!v.paused,mu=v.muted;v.setAttribute('src',url+'#t='+Math.max(0.001,t).toFixed(3));v.load();v.muted=mu;
       const back=()=>{try{if(t>0.05)v.currentTime=t;}catch(e){}if(play)v.play().catch(()=>{});};if(v.readyState>=1)back();else v.addEventListener('loadedmetadata',back,{once:true});};go();};
     if(LOC&&LOC.src===src){swap(LOC.url);return;}
     let tag=null;const show=(x,ok)=>{if(!pl)return;if(!tag||!tag.isConnected){tag=document.createElement('div');tag.className='vloc';pl.appendChild(tag);}tag.textContent=x;tag.classList.toggle('ok',!!ok);},hide=ms=>setTimeout(()=>{if(tag)tag.remove();},ms||0);
-    const ac=new AbortController();
-    (async()=>{try{const r=await fetch(src,{referrerPolicy:'no-referrer',signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status);const tot=Number(r.headers.get('content-length'))||0;if(tot>MAX){ac.abort();return;}
+    let ac=new AbortController();
+    /* a teljes letöltés csak akkor indul, ha a nézett videó már bőven betöltött – különben a kettő egymástól vette el a vonalat (lassú, akadó betöltés);
+       ha nézés közben akadni kezd, leáll, és később újrakezdi */
+    const stop=()=>{try{ac.abort();}catch(e){}};v.addEventListener('waiting',()=>{if(!LOC||LOC.src!==src)stop();});
+    (async()=>{for(let n=0;n<5;n++){await idle();if(gone())return;ac=new AbortController();try{await one();return;}catch(e){hide();if(!(e&&e.name==='AbortError')){console.warn('A videó helyi betöltése nem sikerült – marad a hálózati lejátszás',e);return;}if(ac.big)return;}}})();
+    async function one(){{const r=await fetch(src,{referrerPolicy:'no-referrer',signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status);const tot=Number(r.headers.get('content-length'))||0;if(tot>MAX){ac.big=1;ac.abort();return;}
         const typ=(r.headers.get('content-type')||'').split(';')[0],ty=/^video\//.test(typ)?typ:'video/mp4',rd=r.body&&r.body.getReader?r.body.getReader():null;let blob;
-        if(rd){const parts=[];let got=0,lp=-1;for(;;){const {done,value}=await rd.read();if(done)break;if(gone()){ac.abort();hide();return;}parts.push(value);got+=value.length;if(got>MAX){ac.abort();hide();return;}const p=tot?Math.floor(got/tot*100):-1;if(p!==lp){lp=p;show('⏳ Tekerés előkészítése'+(p>=0?' · '+p+'%':'…'));}}blob=new Blob(parts,{type:ty});}
+        if(rd){const parts=[];let got=0,lp=-1;for(;;){const {done,value}=await rd.read();if(done)break;if(gone()){ac.abort();hide();return;}parts.push(value);got+=value.length;if(got>MAX){ac.big=1;ac.abort();hide();return;}const p=tot?Math.floor(got/tot*100):-1;if(p!==lp){lp=p;show('⏳ Tekerés előkészítése'+(p>=0?' · '+p+'%':'…'));}}blob=new Blob(parts,{type:ty});}
         else{show('⏳ Tekerés előkészítése…');const b=await r.blob();blob=new Blob([b],{type:ty});}
-        if(gone()){hide();return;}const url=URL.createObjectURL(blob);if(LOC)try{URL.revokeObjectURL(LOC.url);}catch(e){}LOC={src,url};swap(url);show('⚡ Gyors tekerés kész',true);hide(1800);}
-      catch(e){hide();if(!(e&&e.name==='AbortError'))console.warn('A videó helyi betöltése nem sikerült – marad a hálózati lejátszás',e);}})();}
+        if(gone()){hide();return;}const url=URL.createObjectURL(blob);if(LOC)try{URL.revokeObjectURL(LOC.url);}catch(e){}LOC={src,url};swap(url);show('⚡ Gyors tekerés kész',true);hide(1800);}}}
   /* lejátszási sebesség (ügyfél javaslata, 2026-12-09): 1× / 1,5× / 2× a lejátszó alatt; a választás megmarad videóváltáskor és a következő látogatáskor is */
   let RATE=1;try{const r=Number(localStorage.getItem('jvSpeed'));if([1,1.5,2].includes(r))RATE=r;}catch(e){}
   function spdRow(v){const pl=$('player');if(!pl||!v)return;v.defaultPlaybackRate=RATE;v.playbackRate=RATE;
