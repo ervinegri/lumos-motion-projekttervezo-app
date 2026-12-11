@@ -778,6 +778,9 @@ function pcProjTidy_(pid) {
       /* több projekt is illik (pl. dátum nélküli „ppkonferencia”): a mappa létrehozásához legközelebbi dátumú projekt, ha egyértelmű és 45 napon belüli */
       const t = Date.parse(String(c.created || '')); if (!t) return false; const dd = x => Math.abs(Date.parse(String(x.date).slice(0, 10) + 'T12:00:00Z') - t) / 864e5;
       const S = F.map(x => ({ x: x, d: dd(x) })).sort((u, v) => u.d - v.d); return S[0].x.id === p.id && S[0].d <= 45 && (S.length < 2 || S[1].d - S[0].d >= 7); });
+  /* ügyfélszintű gyűjtőmappa (benne több dátumos esemény, pl. ppkonferencia/0909, 1014_…): soha nem fésüljük egy projektbe */
+  for (let i = cands.length - 1; i >= 0; i--) { let n = 0; try { n = (pcApi_('listfolder', { folderid: Number(cands[i].folderid), nofiles: 1 }).metadata.contents || []).filter(c => c.isfolder && /^\d{4}(\b|_|\s|$)/.test(String(c.name))).length; } catch (e) { n = 99; }
+    if (n) { rep.left.push(String(cands[i].name) + ' (ügyfélszintű mappa több eseménnyel – nem fésültük össze)'); cands.splice(i, 1); } }
   if (cands.length) { const linkFid = Number((pcLinkGet_(pid) || {}).fid) || 0, keep = cands.length === 1 && linkFid !== main ? Number(cands[0].folderid) : main;
     [main].concat(cands.map(c => Number(c.folderid))).filter(id => id !== keep).forEach(id => { const lb = id === main ? def : String((cands.find(c => Number(c.folderid) === id) || {}).name);
       pcMergeInto_(id, keep, rep, lb); pcDelEmpty_(id, rep, lb); });
