@@ -766,7 +766,7 @@ function pcNormalize_(main, p, rep, label) {
 function pcProjTidy_(pid) {
   if (!pcTok_()) return 0;
   const all = readAll_('projects'), p = all.find(x => x.id === pid); if (!p || p.status === 'lemondva') return 0;
-  let r = pcProjRec_()[pid]; if (!r || !r.f) { pcProjEnsure_(pid, 1); r = pcProjRec_()[pid]; } if (!r || !r.f) return 0;
+  let r = pcProjRec_()[pid]; if (!r || !r.f) { pcProjEnsure_(pid, p.status === 'atadva' ? 0 : 1); r = pcProjRec_()[pid]; } if (!r || !r.f) return 0;   // kész projektnek nem hozunk létre új mappát, csak a meglévő szabályos nevűt vesszük át
   const rep = { moved: [], deleted: [], left: [], err: [] }, def = pcProjDirDef_(p), nm = def.split('/').pop();
   let main = Number(r.f), md; try { md = pcApi_('listfolder', { folderid: main, nofiles: 1 }).metadata || {}; } catch (e) { return 0; } if (md.isdeleted) return 0;
   const yf = Number(md.parentfolderid), recF = {}; Object.keys(pcProjRec_()).forEach(k => { recF[Number(pcProjRec_()[k].f)] = k; });
@@ -774,7 +774,10 @@ function pcProjTidy_(pid) {
   const fits = (q, x) => { const d = String(x.date || '').slice(5, 7) + String(x.date || '').slice(8, 10), ps = cmp(pcSlug_(x.name)); if (q.d && q.d !== d) return false; if (q.r.length < (q.d ? 4 : 8)) return false; return ps.indexOf(q.r) === 0 || q.r.indexOf(ps) === 0; };
   const live = all.filter(x => x.status !== 'lemondva' && String(x.date || '').slice(0, 4) === def.split('/').slice(-2)[0]);
   const cands = (pcApi_('listfolder', { folderid: yf, nofiles: 1 }).metadata.contents || []).filter(c => c.isfolder && Number(c.folderid) !== main && !recF[Number(c.folderid)])
-    .filter(c => { const q = parse(c.name); return fits(q, p) && live.filter(x => fits(q, x)).length === 1; });
+    .filter(c => { const q = parse(c.name); if (!fits(q, p)) return false; const F = live.filter(x => fits(q, x)); if (F.length === 1) return true;
+      /* több projekt is illik (pl. dátum nélküli „ppkonferencia”): a mappa létrehozásához legközelebbi dátumú projekt, ha egyértelmű és 45 napon belüli */
+      const t = Date.parse(String(c.created || '')); if (!t) return false; const dd = x => Math.abs(Date.parse(String(x.date).slice(0, 10) + 'T12:00:00Z') - t) / 864e5;
+      const S = F.map(x => ({ x: x, d: dd(x) })).sort((u, v) => u.d - v.d); return S[0].x.id === p.id && S[0].d <= 45 && (S.length < 2 || S[1].d - S[0].d >= 7); });
   if (cands.length) { const linkFid = Number((pcLinkGet_(pid) || {}).fid) || 0, keep = cands.length === 1 && linkFid !== main ? Number(cands[0].folderid) : main;
     [main].concat(cands.map(c => Number(c.folderid))).filter(id => id !== keep).forEach(id => { const lb = id === main ? def : String((cands.find(c => Number(c.folderid) === id) || {}).name);
       pcMergeInto_(id, keep, rep, lb); pcDelEmpty_(id, rep, lb); });
@@ -820,5 +823,18 @@ function pcMigOnce3_() {
   readAll_('projects').filter(p => p && p.id && rec[p.id] && p.status !== 'lemondva' && pcSlug_(p.name).length > 60).forEach(p => { n++;
     if (typeof dbOn_ === 'function' && dbOn_()) { try { neonSql_([{ query: JOBS_DDL_ }, { query: 'INSERT INTO lpm_jobs (fn, args) VALUES ($1, $2::jsonb)', params: ['pcProjEnsure_', JSON.stringify([p.id, 0])] }]); return; } catch (e) { } }
     try { pcProjEnsure_(p.id, 0); } catch (e) { Logger.log('pcMigOnce3_: ' + e); } });
+  return n;
+}
+
+/* 4. kör (2026-12-11): a kész (átadott) projektek meglévő, szabályos nevű mappái is rendbe (pl. short_video_1/2/3 → short_video) – új mappa nem készül */
+function pcMigOnce4_() {
+  if (!pcTok_()) return 0;
+  const P = PropertiesService.getScriptProperties(); let go = false;
+  withLock_(() => { if (P.getProperty('PC_MIG4')) return; P.setProperty('PC_MIG4', 'done@' + Date.now()); go = true; });
+  if (!go) return 0;
+  const rec = pcProjRec_(); let n = 0;
+  readAll_('projects').filter(p => p && p.id && p.status !== 'lemondva' && (rec[p.id] || p.status === 'atadva') && String(p.date || '').slice(0, 4) >= '2026').forEach(p => { n++;   // a már rendezettek újra: ártalmatlan (csak a hiányzó lépéseket végzi el)
+    if (typeof dbOn_ === 'function' && dbOn_()) { try { neonSql_([{ query: JOBS_DDL_ }, { query: 'INSERT INTO lpm_jobs (fn, args) VALUES ($1, $2::jsonb)', params: ['pcProjTidy_', JSON.stringify([p.id])] }]); return; } catch (e) { } }
+    try { pcProjTidy_(p.id); } catch (e) { Logger.log('pcMigOnce4_: ' + e); } });
   return n;
 }
