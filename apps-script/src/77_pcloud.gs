@@ -770,8 +770,11 @@ function pcProjTidy_(pid) {
   const rep = { moved: [], deleted: [], left: [], err: [] }, def = pcProjDirDef_(p), nm = def.split('/').pop();
   let main = Number(r.f), md; try { md = pcApi_('listfolder', { folderid: main, nofiles: 1 }).metadata || {}; } catch (e) { return 0; } if (md.isdeleted) return 0;
   const yf = Number(md.parentfolderid), recF = {}; Object.keys(pcProjRec_()).forEach(k => { recF[Number(pcProjRec_()[k].f)] = k; });
-  const cmp = s => String(s).replace(/_/g, ''), parse = n => { const m = /^(\d{4})[_\s.-]+(.+)$/.exec(String(n)); return m ? { d: m[1], r: cmp(pcSlug_(m[2])) } : { d: '', r: cmp(pcSlug_(n)) }; };
-  const fits = (q, x) => { const d = String(x.date || '').slice(5, 7) + String(x.date || '').slice(8, 10), ps = cmp(pcSlug_(x.name)); if (q.d && q.d !== d) return false; if (q.r.length < (q.d ? 4 : 8)) return false; return ps.indexOf(q.r) === 0 || q.r.indexOf(ps) === 0; };
+  const cmp = s => String(s).replace(/_/g, ''), parse = n => { const m = /^(\d{4})[_\s.-]+(.+)$/.exec(String(n).replace(/\.(mp4|mov|m4v)$/i, '')); return m ? { d: m[1], r: cmp(pcSlug_(m[2])), t: pcSlug_(m[2]).split('_').filter(w => w.length >= 3 || /^\d+$/.test(w)) } : { d: '', r: cmp(pcSlug_(n)) }; };
+  const fits = (q, x) => { const d = String(x.date || '').slice(5, 7) + String(x.date || '').slice(8, 10), ps = cmp(pcSlug_(x.name)); if (q.d && q.d !== d) return false; if (q.r.length < (q.d ? 4 : 8)) return false;
+    if (ps.indexOf(q.r) === 0 || q.r.indexOf(ps) === 0) return true;
+    /* azonos nap + a kézi név szavainak legalább 3/4-e a projekt nevében (pl. 0509_otodik_gorog_csaladi_nap.mp4 ↔ „V. görög családi nap”) */
+    if (!q.d || !q.t || q.t.length < 2) return false; const pt = pcSlug_(x.name).split('_'); return q.t.filter(w => pt.indexOf(w) >= 0).length >= Math.ceil(q.t.length * 0.75); };
   const live = all.filter(x => x.status !== 'lemondva' && String(x.date || '').slice(0, 4) === def.split('/').slice(-2)[0]);
   const cands = (pcApi_('listfolder', { folderid: yf, nofiles: 1 }).metadata.contents || []).filter(c => c.isfolder && Number(c.folderid) !== main && !recF[Number(c.folderid)])
     .filter(c => { const q = parse(c.name); if (!fits(q, p)) return false; const F = live.filter(x => fits(q, x)); if (F.length === 1) return true;
@@ -876,7 +879,10 @@ function pcSplitClient_(yearPath, name) {
       if (!A) try { const x = pcApi_('listfolder', { path: def, nofiles: 1 }).metadata || {}; if (!x.isdeleted) A = Number(x.folderid) || 0; } catch (e) { }
       if (A) { try { const x = pcApi_('listfolder', { folderid: A, nofiles: 1 }).metadata || {}; if (x.isdeleted) A = 0; } catch (e) { A = 0; } }
       const S = Number(c.folderid); let keep;
-      if (A && linked(p && p.id, S) && linked(p && p.id, A)) { rep.left.push(lb + ' (a projekt mappáján és ezen is van megosztó link – nem vontuk össze)'); return; }
+      if (A && linked(p && p.id, S) && linked(p && p.id, A)) {   // mindkettő megosztott: a gyűjtőből jövő mappa a projekt mappájába kerül almappaként – mindkét link ugyanazt mutatja, mint eddig (és a projekt linkje az új tartalmat is)
+        const taken = (pcApi_('listfolder', { folderid: A, nofiles: 1 }).metadata.contents || []).some(x => x.isfolder && String(x.name).toLowerCase() === nm.toLowerCase());
+        pcApi_('renamefolder', taken ? { folderid: S, tofolderid: A, toname: nm + '_2' } : { folderid: S, tofolderid: A }); rep.moved.push(lb + ' → ' + def + '/' + nm + ' (mindkettő megosztott: almappaként)');
+        if (p) { rep.projects.push(md + ' → ' + p.name); pcProjRecSet_(p.id, { f: A, s: '' }); pcProjEnsure_(p.id, p.status === 'atadva' ? 0 : 1); } return; }
       if (A && linked(p && p.id, A)) { pcMergeInto_(S, A, rep, lb); pcDelEmpty_(S, rep, lb); keep = A; }
       else { if (A) { pcMergeInto_(A, S, rep, def); pcDelEmpty_(A, rep, def); }
         const busy = (pcApi_('listfolder', { folderid: yf, nofiles: 1 }).metadata.contents || []).some(x => x.isfolder && String(x.name) === dn && Number(x.folderid) !== S);
@@ -895,5 +901,20 @@ function pcMigOnce5_() {
   if (!go) return 0;
   const rep = { at: now_(), mig: null, backfill: [], err: [] };
   try { rep.mig = pcSplitClient_(String(pcRoot_()) + '/2026', 'ppkonferencia'); } catch (e) { rep.err.push(String(e && e.message || e)); }
+  pcRepSave_(rep); return 1;
+}
+
+/* 6. kör (2026-12-11): a ppkonferencia maradéka (mindkét oldalon megosztott mappa → almappaként) és a hasonló nevű kézi mappák újabb összefésülése */
+function pcMigOnce6_() {
+  if (!pcTok_()) return 0;
+  const P = PropertiesService.getScriptProperties(); let go = false;
+  withLock_(() => { if (P.getProperty('PC_MIG6')) return; P.setProperty('PC_MIG6', 'done@' + Date.now()); go = true; });
+  if (!go) return 0;
+  const rep = { at: now_(), mig: null, backfill: [], err: [] };
+  try { rep.mig = pcSplitClient_(String(pcRoot_()) + '/2026', 'ppkonferencia'); } catch (e) { rep.err.push(String(e && e.message || e)); }
+  const rec = pcProjRec_();
+  readAll_('projects').filter(p => p && p.id && p.status !== 'lemondva' && rec[p.id] && String(p.date || '').slice(0, 4) >= '2026').forEach(p => {
+    if (typeof dbOn_ === 'function' && dbOn_()) { try { neonSql_([{ query: JOBS_DDL_ }, { query: 'INSERT INTO lpm_jobs (fn, args) VALUES ($1, $2::jsonb)', params: ['pcProjTidy_', JSON.stringify([p.id])] }]); return; } catch (e) { } }
+    try { pcProjTidy_(p.id); } catch (e) { rep.err.push(p.name + ': ' + String(e && e.message || e)); } });
   pcRepSave_(rep); return 1;
 }

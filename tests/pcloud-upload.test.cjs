@@ -54,7 +54,7 @@ const ctx = {
   parseVideos_: v => JSON.parse(v),
   readAll_: t => (t === 'crewAssign' ? [{ projectId: 'p1', crewId: 'c-nora', role: 'Vágó' }, { projectId: 'p1', crewId: 'c-op', role: 'Operatőr' }] : [])
 };
-vm.createContext(ctx); vm.runInContext(src + '\n;this.API={pcMigOnce_,pcMigOnce2_,pcMigOnce5_,pcProjDir_,pcProjEnsure_,pcProjDirDelete_,pcCat_,pcFileBase_,pcSlug_,pcloudStatus_,pcloudSet_,pcloudAuthUrl_,pcloudAuthDone_,pcloudUpStart_,pcloudUpDone_,pcloudUpCancel_,pcUpsCleanup_,pcloudOn_};', ctx);
+vm.createContext(ctx); vm.runInContext(src + '\n;this.API={pcMigOnce_,pcMigOnce2_,pcMigOnce5_,pcMigOnce6_,pcProjDir_,pcProjEnsure_,pcProjDirDelete_,pcCat_,pcFileBase_,pcSlug_,pcloudStatus_,pcloudSet_,pcloudAuthUrl_,pcloudAuthDone_,pcloudUpStart_,pcloudUpDone_,pcloudUpCancel_,pcUpsCleanup_,pcloudOn_};', ctx);
 const A = ctx.API;
 const admin = { id: 'u-admin', name: 'Egri Ervin', role: 'admin' }, nora = { id: 'u-nora', name: 'Nóra', role: 'crew', crewId: 'c-nora' }, op = { id: 'u-op', name: 'Op', role: 'crew', crewId: 'c-op' };
 
@@ -203,6 +203,16 @@ assert.ok(!stg.contents.some(c => c.fileid === 505), 'a 2 napnál régebbi átme
   assert.ok(yr.contents.find(c => c.name === '0909_pp_oszi_konferencia') === p0909 && p0909.contents.includes(f09), 'dátum szerint a projekthez');
   assert.ok(yr.contents.find(c => c.name === '1028_ppkonferencia') === p1028, 'projekt nélkül is szabályos név');
   assert.ok(yr.contents.includes(pp) && pp.contents.length === 1 && pp.contents[0] === pEl, 'a nem dátumos almappa a helyén, a gyűjtőmappa megmarad');
+  ctx.__links = [];
+  // 6. kör: mindkét oldalon megosztott → almappaként; hasonló nevű kézi mappa (szavak 3/4-e) összefésülve
+  const pB = mk(pp, '1210_Zaro est'), fB = fl(pB, 'z.mp4'); const Z = { id: 'z', name: 'Záró est', client: 'PP Kft.', date: '2026-12-10', status: 'utomunka', videos: '[]' };
+  const zA = mk(yr, '1210_zaro_est'); props.PCLOUD_PROJ = JSON.stringify(Object.assign(JSON.parse(props.PCLOUD_PROJ), { z: { f: zA.folderid, s: '' } }));
+  const G = { id: 'g', name: 'V. görög családi nap', date: '2026-05-09', status: 'atadva', videos: '[]' }, gA = mk(yr, '0509_v_gorog_csaladi_nap'), gH = mk(yr, '0509_otodik_gorog_csaladi_nap.mp4'), fG = fl(gH, 'g.mp4');
+  props.PCLOUD_PROJ = JSON.stringify(Object.assign(JSON.parse(props.PCLOUD_PROJ), { g: { f: gA.folderid, s: '' } }));
+  ctx.__links = [pB.folderid, zA.folderid]; ctx.readAll_ = t => (t === 'projects' ? [J1, J2, R1, R2, VS, W, X, Z, G] : ra(t));
+  assert.equal(A.pcMigOnce6_(), 1);
+  assert.ok(zA.contents.includes(pB) && pB.contents.includes(fB), 'mindkettő megosztott: almappaként a projekt mappájában');
+  const gk = yr.contents.filter(c => /^0509_/.test(c.name)); assert.ok(gk.length === 1 && gk[0] === gH && gH.name === '0509_v_gorog_csaladi_nap' && gH.contents.includes(fG), 'hasonló nevű kézi mappa összefésülve');
   ctx.__links = [];
   ctx.readAll_ = ra; }
 
