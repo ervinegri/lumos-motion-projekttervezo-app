@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "2936774eaa",
+"at": "2026-12-11T18:39:18Z",
+"msg": "pCloud: egyszeri rendrakás – a régi, dátum nélküli Jégvarázs-mappa hónapnap almappái a szabályos projektmappákba (kategóriamappák, nyersanyag → raw_footage, kiürült mappák a kukába), a futó régi projektek fő mappát kapnak; jelentés a naplóban"
+},
+{
 "id": "aa8d3546fc",
 "at": "2026-12-11T18:27:49Z",
 "msg": "pCloud: törölt projektnél az app által létrehozott fő mappa azonosító alapján kerül a kukába (átnevezés után is); Ügyfelek: a sorok szélén belső margó"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "c66dc8cea8",
 "at": "2026-12-10T23:34:48+01:00",
 "msg": "iPad / iPhone: a képernyő szélének húzása nem lapoz vissza / előre az appon belül (nincs előzmény-bejegyzés)"
-},
-{
-"id": "d0db17c00b",
-"at": "2026-12-10T23:34:33+01:00",
-"msg": "Frissítés-sáv: „Mi változott?” érintésre is kinyitja az újdonságokat; Források: ceruza oszlop nélkül"
 }
 ];
 const allowed = require('./_auth.js');
