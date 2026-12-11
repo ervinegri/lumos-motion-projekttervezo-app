@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ef7567778c",
+"at": "2026-12-11T18:53:34Z",
+"msg": "pCloud rendrakás 2. kör: a kimaradt Jégvarázs-dátummappák is szabályos nevet kapnak; a kézi és az automatikus projektmappák összefésülése (a kézi marad meg, szabályos néven – a linkjei miatt); kesz/nyers feloldása, short_video_N és formátum-mappák a kategóriába"
+},
+{
 "id": "672792c8ef",
 "at": "2026-12-11T18:53:15Z",
 "msg": "Amazon Business: a cég Amazon-számlái automatikusan a bejövő számlák közé (Reconciliation + Document API, PDF a Drive-ra, MNB-átváltás, ÁFA-szabály, óránkénti futás, Beállítások panel útmutatóval) – rejtve, amíg nincs összekapcsolva"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Számla: figyelmeztetés, ha a (közös) számla projektje még nem teljesült"
 },
 {
-"id": "73d2a72252",
-"at": "2026-12-10T23:37:44+01:00",
-"msg": "Közös számla: más hónap már teljesített, még nem számlázott munkája is ugyanarra a számlára tehető (pl. novemberi + decemberi lapszemle)"
-},
-{
-"id": "c1c5e38f19",
-"at": "2026-12-10T22:36:12Z",
+"id": "a05a9e4f88",
+"at": "2026-12-10T22:37:56Z",
 "msg": "Változásnapló frissítése"
 }
 ];
