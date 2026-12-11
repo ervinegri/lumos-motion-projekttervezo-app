@@ -26,6 +26,8 @@ function pc(method, p0) { let p = p0;
     from.contents.splice(from.contents.indexOf(f), 1); if (p.toname) f.name = p.toname; const to = p.tofolderid !== undefined ? fsys[p.tofolderid] : from; f.parentfolderid = to.folderid; to.contents.push(f); return { result: 0, metadata: f }; }
   if (method === 'getfilepublink') return { result: 0, code: 'PUB' + p.fileid };
   if (method === 'deleteuploadlink') return { result: 0 };
+  if (method === 'listpublinks') return { result: 0, publinks: (ctx.__links || []).map(id => ({ metadata: { folderid: id, isfolder: true } })) };
+  if (method === 'listshares') return { result: 0, shares: { outgoing: [] } };
   if (method === 'deletefolder') { const d = fsys[p.folderid]; if (!d || d.contents.length) return { result: 2006, error: 'Folder is not empty.' }; Object.values(fsys).forEach(x => { const i = x.contents.indexOf(d); if (i >= 0) x.contents.splice(i, 1); }); delete fsys[p.folderid]; return { result: 0 }; }
   if (method === 'showpublink') { const m = /^PUB(\d+)$/.exec(p.code); return m ? { result: 0, metadata: { fileid: Number(m[1]), isfolder: false } } : { result: 7001, error: 'Invalid link' }; }
   if (method === 'stat') { let f; Object.values(fsys).forEach(d => d.contents.forEach(c => { if (c.fileid === Number(p.fileid)) f = Object.assign({}, c, { parentfolderid: d.folderid }); })); return f ? { result: 0, metadata: f } : { result: 2009, error: 'File not found.' }; }
@@ -52,7 +54,7 @@ const ctx = {
   parseVideos_: v => JSON.parse(v),
   readAll_: t => (t === 'crewAssign' ? [{ projectId: 'p1', crewId: 'c-nora', role: 'Vágó' }, { projectId: 'p1', crewId: 'c-op', role: 'Operatőr' }] : [])
 };
-vm.createContext(ctx); vm.runInContext(src + '\n;this.API={pcMigOnce_,pcMigOnce2_,pcProjDir_,pcProjEnsure_,pcProjDirDelete_,pcCat_,pcFileBase_,pcSlug_,pcloudStatus_,pcloudSet_,pcloudAuthUrl_,pcloudAuthDone_,pcloudUpStart_,pcloudUpDone_,pcloudUpCancel_,pcUpsCleanup_,pcloudOn_};', ctx);
+vm.createContext(ctx); vm.runInContext(src + '\n;this.API={pcMigOnce_,pcMigOnce2_,pcMigOnce5_,pcProjDir_,pcProjEnsure_,pcProjDirDelete_,pcCat_,pcFileBase_,pcSlug_,pcloudStatus_,pcloudSet_,pcloudAuthUrl_,pcloudAuthDone_,pcloudUpStart_,pcloudUpDone_,pcloudUpCancel_,pcUpsCleanup_,pcloudOn_};', ctx);
 const A = ctx.API;
 const admin = { id: 'u-admin', name: 'Egri Ervin', role: 'admin' }, nora = { id: 'u-nora', name: 'Nóra', role: 'crew', crewId: 'c-nora' }, op = { id: 'u-op', name: 'Op', role: 'crew', crewId: 'c-op' };
 
@@ -188,6 +190,20 @@ assert.ok(!stg.contents.some(c => c.fileid === 505), 'a 2 napnál régebbi átme
   assert.ok(sub(vs, 'aftermovie').contents.includes(fAm) && sub(vs, 'short_video').contents.includes(fS1) && sub(vs, 'short_video').contents.includes(fS3), 'kategóriák összefésülve');
   assert.ok(sub(vs, 'raw_footage').contents.includes(fNy) && !sub(vs, 'kesz') && !sub(vs, 'nyers') && !sub(vs, 'short_video_3'), 'kesz/nyers/short_video_3 feloldva');
   assert.equal(JSON.parse(props.PCLOUD_PROJ).vs.f, hand.folderid);
+  // 5. kör: ügyfélszintű gyűjtőmappa (ppkonferencia) szétbontása – a megosztott mappa marad meg
+  const pp = mk(yr, 'ppkonferencia'), p0909 = mk(pp, '0909'), f09 = fl(p0909, 'a.mp4'), p1203 = mk(pp, '1203_Üzleti_energia_workshop'), f12 = fl(p1203, 'b.mp4'), pEl = mk(pp, 'eloadasok'), p1028 = mk(pp, '1028');
+  const W = { id: 'w', name: 'Üzleti energia workshop', client: 'PP Kft.', date: '2026-12-03', status: 'utomunka', videos: '[]' }, X = { id: 'x', name: 'PP őszi konferencia', client: 'PP Kft.', date: '2026-09-09', status: 'atadva', videos: '[]' };
+  const wA = mk(yr, '1203_uzleti_energia_workshop'), fWA = fl(wA, 'c.mp4');
+  props.PCLOUD_PROJ = JSON.stringify(Object.assign(JSON.parse(props.PCLOUD_PROJ), { w: { f: wA.folderid, s: '' } }));
+  ctx.__links = [p1203.folderid];
+  ctx.readAll_ = t => (t === 'projects' ? [J1, J2, R1, R2, VS, W, X] : ra(t));
+  assert.equal(A.pcMigOnce5_(), 1); assert.equal(A.pcMigOnce5_(), 0);
+  assert.ok(yr.contents.find(c => c.name === '1203_uzleti_energia_workshop') === p1203 && p1203.contents.includes(fWA) && !fsys[wA.folderid], 'a megosztott (linkes) mappa marad, az app mappája beleolvad');
+  assert.equal(JSON.parse(props.PCLOUD_PROJ).w.f, p1203.folderid);
+  assert.ok(yr.contents.find(c => c.name === '0909_pp_oszi_konferencia') === p0909 && p0909.contents.includes(f09), 'dátum szerint a projekthez');
+  assert.ok(yr.contents.find(c => c.name === '1028_ppkonferencia') === p1028, 'projekt nélkül is szabályos név');
+  assert.ok(yr.contents.includes(pp) && pp.contents.length === 1 && pp.contents[0] === pEl, 'a nem dátumos almappa a helyén, a gyűjtőmappa megmarad');
+  ctx.__links = [];
   ctx.readAll_ = ra; }
 
 // visszavont token: érthető üzenet
