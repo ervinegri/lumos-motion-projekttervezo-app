@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "83e364a69a",
+"at": "2026-12-11T20:05:14Z",
+"msg": "pCloud rendrakás 8. kör: az mlinarik_marton ügyfélmappa felszámolása (nyersanyag → a projekt raw_footage mappája, dátum nélküli mappák a név szerint illő eseményhez; a megosztott mappák maguk mozognak)"
+},
+{
 "id": "8d1fe84a14",
 "at": "2026-12-11T21:03:01+01:00",
 "msg": "Ügyfél-jóváhagyás: 5 nap után egyszeri automatikus emlékeztető levél; számla tételsor fekvő nézetben arányos"
@@ -115,11 +120,6 @@ const ITEMS = [
 "id": "e6f7c6ae5c",
 "at": "2026-12-11T06:57:59Z",
 "msg": "Short videós keretszerződés: csak FULL HD, 30 napos felmondási idő, terjedelem 40–60 mp / videó"
-},
-{
-"id": "7850c575eb",
-"at": "2026-12-11T06:50:22Z",
-"msg": "Szerződés: keretszerződésnél típusválasztó (teljes videós / short videós); short videós sablon előre fizetéssel, utána forgatás; nyersanyag / archiválás sora rendezett"
 }
 ];
 const allowed = require('./_auth.js');
