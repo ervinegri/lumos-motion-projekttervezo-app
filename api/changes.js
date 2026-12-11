@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "2d53864e92",
+"at": "2026-12-11T15:39:39+02:00",
+"msg": "Ügyfél-jóváhagyó oldal: a többi videó előtöltése nem veszi el a sávszélességet (csak ha a nézett videó már bőven betöltött, akadáskor leáll; telefonon nincs háttérletöltés)"
+},
+{
 "id": "b0a41a49c4",
 "at": "2026-12-11T13:39:24+02:00",
 "msg": "pCloud-lejátszás: ha 12 mp alatt nem indul, a másik letöltő szerverre vált, végül szól és felkínálja a pCloudban megnyitást"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Fizetések: a tábla a képernyő aljáig ér (a maradék helyet kitölti)"
 },
 {
-"id": "b7b2e79bb2",
-"at": "2026-12-10T23:22:04+01:00",
-"msg": "Fizetések: a rögzített oszlop sávozása a táblázatéval egyezik"
-},
-{
-"id": "b52a3fcd08",
-"at": "2026-12-10T22:22:01Z",
+"id": "b89144a608",
+"at": "2026-12-10T22:22:14Z",
 "msg": "Változásnapló frissítése"
 }
 ];
