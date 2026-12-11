@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d6932f8b9d",
+"at": "2026-12-11T15:46:39+02:00",
+"msg": "pCloud-videók: ha a pCloud készített kisebb bitrátájú változatot, telefonon max. 720p/5 Mbps, gépen max. 1080p/12 Mbps változat szól (ügyféloldal és belső lejátszó); letöltés továbbra is az eredeti"
+},
+{
 "id": "9b49a9a6d1",
 "at": "2026-12-11T15:40:56+02:00",
 "msg": "Ügyféloldal telefonon: a teljes háttérletöltés csak bőven betöltött videónál indul, akadáskor leáll; a gyors-tekerés csere nem ugrik lejátszás közben. Belső lejátszó: szerverváltáskor ugyanonnan folytatja"
@@ -137,9 +142,9 @@ const ITEMS = [
 "msg": "Bérkalkulátor: a csúszka legfeljebb 1 millió Ft"
 },
 {
-"id": "cc5ec403dc",
-"at": "2026-12-10T23:22:54+01:00",
-"msg": "Táblázatok: ha keskenyebbek a helyüknél, középre kerülnek"
+"id": "b2db9d7c72",
+"at": "2026-12-10T22:23:31Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
