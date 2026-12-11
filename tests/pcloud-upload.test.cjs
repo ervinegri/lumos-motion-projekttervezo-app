@@ -20,12 +20,15 @@ function pc(method, p0) { let p = p0;
   if (method === 'createuploadlink') { assert.equal(p.maxfiles, '1'); assert.ok(Number(p.expire) > T0 / 1000); return { result: 0, uploadlinkid: 77, code: 'UPCODE' + nextId++ }; }
   if (method === 'listfolder') { if (p.path) { let f = fsys[0]; for (const n of String(p.path).split('/').filter(Boolean)) { f = f && f.contents.find(c => c.isfolder && c.name === n); } return f ? { result: 0, metadata: f } : { result: 2005, error: 'Directory does not exist.' }; } return { result: 0, metadata: fsys[p.folderid] }; }
   if (method === 'renamefolder') { let f, from; Object.values(fsys).forEach(d => d.contents.forEach(c => { if (c.isfolder && c.folderid === Number(p.folderid)) { f = c; from = d; } }));
-    from.contents.splice(from.contents.indexOf(f), 1); if (p.toname) f.name = p.toname; const to = fsys[p.tofolderid !== undefined ? p.tofolderid : from.folderid]; to.contents.push(f); return { result: 0, metadata: f }; }
+    from.contents.splice(from.contents.indexOf(f), 1); if (p.toname) f.name = p.toname; const to = fsys[p.tofolderid !== undefined ? p.tofolderid : from.folderid]; f.parentfolderid = to.folderid; to.contents.push(f); return { result: 0, metadata: f }; }
   if (method === 'deletefolderrecursive') { Object.values(fsys).forEach(d => { const i = d.contents.findIndex(c => c.isfolder && c.folderid === Number(p.folderid)); if (i >= 0) d.contents.splice(i, 1); }); delete fsys[p.folderid]; return { result: 0 }; }
   if (method === 'renamefile') { let f, from; Object.values(fsys).forEach(d => d.contents.forEach(c => { if (c.fileid === Number(p.fileid)) { f = c; from = d; } }));
-    from.contents.splice(from.contents.indexOf(f), 1); f.name = p.toname; f.parentfolderid = Number(p.tofolderid); fsys[p.tofolderid].contents.push(f); return { result: 0, metadata: f }; }
+    from.contents.splice(from.contents.indexOf(f), 1); if (p.toname) f.name = p.toname; const to = p.tofolderid !== undefined ? fsys[p.tofolderid] : from; f.parentfolderid = to.folderid; to.contents.push(f); return { result: 0, metadata: f }; }
   if (method === 'getfilepublink') return { result: 0, code: 'PUB' + p.fileid };
   if (method === 'deleteuploadlink') return { result: 0 };
+  if (method === 'deletefolder') { const d = fsys[p.folderid]; if (!d || d.contents.length) return { result: 2006, error: 'Folder is not empty.' }; Object.values(fsys).forEach(x => { const i = x.contents.indexOf(d); if (i >= 0) x.contents.splice(i, 1); }); delete fsys[p.folderid]; return { result: 0 }; }
+  if (method === 'showpublink') { const m = /^PUB(\d+)$/.exec(p.code); return m ? { result: 0, metadata: { fileid: Number(m[1]), isfolder: false } } : { result: 7001, error: 'Invalid link' }; }
+  if (method === 'stat') { let f; Object.values(fsys).forEach(d => d.contents.forEach(c => { if (c.fileid === Number(p.fileid)) f = Object.assign({}, c, { parentfolderid: d.folderid }); })); return f ? { result: 0, metadata: f } : { result: 2009, error: 'File not found.' }; }
   if (method === 'deletefile') { Object.values(fsys).forEach(d => { const i = d.contents.findIndex(c => c.fileid === Number(p.fileid)); if (i >= 0) d.contents.splice(i, 1); }); return { result: 0 }; }
   return { result: 9999, error: 'ismeretlen: ' + method };
 }
@@ -37,8 +40,10 @@ const ctx = {
     assert.ok(!/access_token/.test(url), 'a token nem kerülhet URL-be');
     const j = m[2] === 'oauth2_token' ? (o.payload.client_secret === 'SECRET123' && o.payload.code === 'CODE1' ? { result: 0, access_token: 'TOK' } : o.payload.client_secret === 'USECRET9' && o.payload.code === 'CODE2' ? { result: 0, access_token: 'UPT' } : { result: 2012, error: 'Invalid code' }) : pc(m[2], o.payload);
     return { getResponseCode: () => 200, getContentText: () => JSON.stringify(j) }; } },
-  Utilities: { getUuid: () => crypto.randomUUID(), sleep: () => {}, base64EncodeWebSafe: b => Buffer.from(b).toString('base64'), computeDigest: (a, s) => [...crypto.createHash('md5').update(s).digest()],
-    DigestAlgorithm: { MD5: 'md5' }, Charset: { UTF_8: 'utf8' } },
+  Utilities: { getUuid: () => crypto.randomUUID(), sleep: () => {}, base64EncodeWebSafe: b => Buffer.from(b).toString('base64'), computeDigest: (a, s) => [...crypto.createHash(a).update(s).digest()].map(x => (x << 24) >> 24),
+    computeHmacSha256Signature: (v, k) => [...crypto.createHmac('sha256', Buffer.from(k.map(x => x & 255))).update(Buffer.from(v.map(x => x & 255))).digest()].map(x => (x << 24) >> 24),
+    newBlob: t => ({ getBytes: () => [...Buffer.from(String(t), 'utf8')].map(x => (x << 24) >> 24) }), base64Encode: b => { assert.ok(b.every(x => x >= -128 && x <= 127), 'bájt-tartomány'); return Buffer.from(b.map(x => x & 255)).toString('base64'); },
+    DigestAlgorithm: { MD5: 'md5', SHA_256: 'sha256' }, Charset: { UTF_8: 'utf8' } },
   now_: () => '2026-12-01T10:00:00', today_: () => '2026-12-01',
   str_: (v, max) => String(v == null ? '' : v).trim().slice(0, max),
   withLock_: fn => fn(), logEvent_: () => {},
@@ -47,7 +52,7 @@ const ctx = {
   parseVideos_: v => JSON.parse(v),
   readAll_: t => (t === 'crewAssign' ? [{ projectId: 'p1', crewId: 'c-nora', role: 'Vágó' }, { projectId: 'p1', crewId: 'c-op', role: 'Operatőr' }] : [])
 };
-vm.createContext(ctx); vm.runInContext(src + '\n;this.API={pcProjDir_,pcProjEnsure_,pcProjDirDelete_,pcCat_,pcFileBase_,pcSlug_,pcloudStatus_,pcloudSet_,pcloudAuthUrl_,pcloudAuthDone_,pcloudUpStart_,pcloudUpDone_,pcloudUpCancel_,pcUpsCleanup_,pcloudOn_};', ctx);
+vm.createContext(ctx); vm.runInContext(src + '\n;this.API={pcMigOnce_,pcProjDir_,pcProjEnsure_,pcProjDirDelete_,pcCat_,pcFileBase_,pcSlug_,pcloudStatus_,pcloudSet_,pcloudAuthUrl_,pcloudAuthDone_,pcloudUpStart_,pcloudUpDone_,pcloudUpCancel_,pcUpsCleanup_,pcloudOn_};', ctx);
 const A = ctx.API;
 const admin = { id: 'u-admin', name: 'Egri Ervin', role: 'admin' }, nora = { id: 'u-nora', name: 'Nóra', role: 'crew', crewId: 'c-nora' }, op = { id: 'u-op', name: 'Op', role: 'crew', crewId: 'c-op' };
 
@@ -140,6 +145,35 @@ assert.ok(!stg.contents.some(c => c.fileid === 505), 'a 2 napnál régebbi átme
   const P2 = { id: 'p8', name: 'Régi projekt', date: '2026-10-01', status: 'utomunka', createdAt: '2026-10-01 10:00', videos: '[]' };
   ctx.readAll_ = t => (t === 'projects' ? [P2] : ra(t));
   assert.equal(A.pcProjEnsure_('p8', 0), 0); assert.ok(!yr.contents.some(c => c.name === '1001_regi_projekt'), 'régi projektnek nem készül utólag új mappa');
+  ctx.readAll_ = ra; }
+
+// egyszeri rendrakás (Ervin, 2026-12-11): a dátum nélküli „jegvarazs” mappa hónapnap almappái a szabályos projektmappákba; régi futó projektek fő mappát kapnak
+{ const yr = fsys[Object.keys(fsys).map(Number).find(k => fsys[k].name === '2026')];
+  const mk = (par, name) => { const f = { folderid: nextId++, name: name, isfolder: true, contents: [], parentfolderid: par.folderid }; par.contents.push(f); fsys[f.folderid] = f; return f; };
+  const fl = (par, name, size) => { const f = { fileid: nextId++, name: name, size: size || 10, isfolder: false, parentfolderid: par.folderid }; par.contents.push(f); return f; };
+  const jeg = mk(yr, 'jegvarazs'), kesz = mk(jeg, 'kesz'), d0619 = mk(kesz, '0619'), d1106 = mk(kesz, '1106'), d1123 = mk(kesz, '1123'), nyers = mk(jeg, 'nyers'), d0301 = mk(kesz, '0301'), n0619 = mk(nyers, '0619');
+  const fInt = fl(d0619, 'interju.mp4'), fSh = fl(d0619, 'short.mp4'), fJpg = fl(d0619, 'borito.jpg'), fCard = fl(d0619, 'valami.mp4');
+  const old = mk(d1106, 'short_video_1'), fOld = fl(old, 'short_video_1.mp4'), f1123 = fl(d1123, 'short.mp4'), fMar = fl(d0301, 'x.mp4'), fRaw = fl(n0619, 'A001.mov');
+  const ex = mk(yr, '1106_jegvarazs_klima_november'), fEx = fl(ex, 'masik.mp4');   // a szabályos nevű mappa már megvolt (pl. linkhez) – összefésülendő
+  const J1 = { id: 'j1', name: 'Jégvarázs klíma június', client: 'Jégvarázs Kft.', date: '2026-06-19', status: 'atadva', videos: JSON.stringify([{ id: 'a', k: 'interju', name: 'Interjú' }, { id: 'b', k: 'short60', name: 'Short videó (40–60 mp) 1', link: 'https://u.pcloud.link/publink/show?code=PUB' + fCard.fileid }]) };
+  const J2 = { id: 'j2', name: 'Jégvarázs klíma november', client: 'Jégvarázs Kft.', date: '2026-11-06', endDate: '2026-11-20', days: JSON.stringify([{ d: '2026-11-20' }]), status: 'utomunka', videos: JSON.stringify([{ id: 'c', k: 'short60', name: 'Short videó (40–60 mp) 1' }]) };
+  const R1 = { id: 'r1', name: 'Régi futó', date: '2026-10-10', status: 'utomunka', videos: '[]' }, R2 = { id: 'r2', name: 'Régi kész', date: '2026-09-10', status: 'atadva', videos: '[]' };
+  const ra = ctx.readAll_; ctx.readAll_ = t => (t === 'projects' ? [J1, J2, R1, R2] : ra(t)); ctx.dbOn_ = () => false; ctx.pcLinkGet_ = () => null;
+  props.PCLOUD_TOKEN = JSON.stringify({ tok: 'TOK', host: 'eapi.pcloud.com' });
+  assert.equal(A.pcMigOnce_(), 1); assert.equal(A.pcMigOnce_(), 0, 'csak egyszer fut');
+  const pj = yr.contents.find(c => c.name === '0619_jegvarazs_klima_junius'); assert.ok(pj === d0619, 'a kész videók mappája lett a fő mappa (a linkjei megmaradnak)');
+  const sub = (f, n) => f.contents.find(c => c.isfolder && c.name === n);
+  assert.ok(sub(pj, 'interju').contents.includes(fInt) && sub(pj, 'short_video').contents.includes(fSh), 'fájlnév szerint a kategóriába');
+  assert.ok(sub(pj, 'short_video').contents.includes(fCard) && fCard.name === '0619_jegvarazs_klima_junius_short_video_1.mp4', 'a kártya linkje szerint + szabályos név');
+  assert.ok(pj.contents.includes(fJpg), 'nem videó: marad a fő mappában');
+  assert.ok(sub(pj, 'raw_footage').contents.includes(fRaw), 'a nyersanyag a raw_footage mappába');
+  const p2 = yr.contents.find(c => c.name === '1106_jegvarazs_klima_november'); assert.ok(p2 === d1106 && !fsys[ex.folderid], 'a már meglévő szabályos mappa tartalma átkerült, az üres mappa törölve');
+  assert.ok(p2.contents.includes(fEx) && sub(p2, 'short_video').contents.includes(fOld) && !sub(p2, 'short_video_1'), 'a régi videónkénti mappa a kategóriába olvadt');
+  assert.ok(jeg.contents.includes(kesz) && kesz.contents.includes(d0301) && !kesz.contents.includes(d1123) && !jeg.contents.includes(nyers), 'a projekt nélküli mappa marad, a kiürült törlődik');
+  assert.ok(sub(p2, 'short_video').contents.includes(f1123), 'a projekt másik forgatási napjának videója is a projekt mappájába került');
+  assert.ok(yr.contents.some(c => c.name === '1010_regi_futo') && !yr.contents.some(c => c.name === '0910_regi_kesz'), 'futó régi projekt fő mappát kap, a kész nem');
+  const rep = JSON.parse(Object.keys(props).filter(k => /^PC_MIGREP_\d/.test(k)).sort().map(k => props[k]).join(''));
+  assert.ok(rep.mig.left.some(x => /0301 \(nincs hozzá projekt\)/.test(x)) && rep.backfill.length === 1 && !rep.err.length, JSON.stringify(rep));
   ctx.readAll_ = ra; }
 
 // visszavont token: érthető üzenet
