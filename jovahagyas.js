@@ -105,15 +105,22 @@ const pcPick=(L,name)=>pcHits(L,name).f;
     if(r){el.outerHTML=vTag(r.src);videoReady();if(r.dl)dlSet(r.dl);pcAlts(r);return;}el.outerHTML=noEmbed(link);}
   /* előtöltés: a többi videó adatai és fájl-linkje a háttérben, a szomszédos videók eleje a böngésző gyorsítótárába */
   const INFO={},WARM={};
-  /* több videó: a többi videó TELJESEN letöltődik a háttérben (egymás után), így váltáskor azonnal, akadás nélkül megy; telefonon csak az elejük */
-  let dlQ=Promise.resolve();const FULL=!matchMedia('(max-width: 760px)').matches&&!(navigator.connection&&navigator.connection.saveData);
-  function full(src){if(!src||src in BLOB||WARM[src])return;if(!FULL)return warm(src);BLOB[src]='';
-    dlQ=dlQ.then(()=>fetch(src,{referrerPolicy:'no-referrer'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob();}).then(b=>{BLOB[src]=URL.createObjectURL(b);}).catch(()=>{delete BLOB[src];warm(src);}));}
-  function warm(src){if(!src||WARM[src])return;const v=document.createElement('video');v.preload='auto';v.muted=true;v.src=src;v.setAttribute('referrerpolicy','no-referrer');v.style.display='none';document.body.appendChild(v);WARM[src]=v;}
+  /* több videó: a többi videó a háttérben előtöltődik, így váltáskor azonnal megy – DE csak akkor, ha a most nézett videó már bőven betöltött,
+     és ha az nézés közben akadni kezd, a háttérletöltés azonnal leáll (Ervin, 2026-12-11: az ügyfeleknél a háttérletöltés elvette a sávszélességet,
+     ezért a nézett videó nagyon lassan töltött be). Telefonon / adattakarékos módban csak a videók címe oldódik fel előre, letöltés nincs. */
+  let dlQ=Promise.resolve(),dlAc=null;const FULL=!matchMedia('(max-width: 760px)').matches&&!(navigator.connection&&(navigator.connection.saveData||/(^|-)2g|3g/.test(navigator.connection.effectiveType||'')));
+  /* a nézett videóból legalább 60 mp (vagy a vége) már a gépen van, és épp nem akad */
+  const curOk=()=>{const v=vd();if(!v)return true;if(v.error)return true;if(v.readyState<3)return false;const d=v.duration||0,b=v.buffered;let end=0;for(let k=0;k<b.length;k++)if(b.start(k)<=v.currentTime+1)end=Math.max(end,b.end(k));return end>=Math.min(d||1e9,v.currentTime+60)-0.5;};
+  const idle=()=>new Promise(res=>{const t=()=>curOk()?res():setTimeout(t,2000);t();});
+  document.addEventListener('waiting',e=>{if(e.target===vd()&&dlAc){try{dlAc.abort();}catch(_){}}},true);   /* a nézett videó akad: a háttérletöltés elengedi a vonalat */
+  function full(src){if(!src||src in BLOB)return;if(!FULL)return;BLOB[src]='';
+    const one=async n=>{await idle();dlAc=new AbortController();try{const r=await fetch(src,{referrerPolicy:'no-referrer',signal:dlAc.signal});if(!r.ok)throw new Error(r.status);const b=await r.blob();BLOB[src]=URL.createObjectURL(b);}
+      catch(e){if(e&&e.name==='AbortError'&&n<4)return one(n+1);delete BLOB[src];}finally{dlAc=null;}};
+    dlQ=dlQ.then(()=>one(0));}
   function prefetch(i){if(!i||!i.items||i.items.length<2||prefetch.done)return;prefetch.done=true;const k0=i.items.findIndex(x=>x.id===i.cur);
     const order=i.items.map((x,k)=>({x,d:Math.min(Math.abs(k-k0),Math.abs(k-k0+i.items.length))})).sort((a,b)=>a.d-b.d).map(o=>o.x).filter(x=>x.id!==i.cur);
-    (async()=>{for(const x of order){try{const inf=INFO[x.id]||(INFO[x.id]=await api('clientInfo',[t,'preview',x.id]));const r=inf.link?await pcResolve(inf.link,inf.video):null;const src=r?r.src:(/\.(mp4|webm|mov|m4v)(\?|$)/i.test(inf.link||'')?inf.link:'');
-        const k=i.items.findIndex(y=>y.id===x.id),kc=i.items.findIndex(y=>y.id===CUR);if(src)full(src);   /* az összes videó előtöltődik */}catch(e){}}})();}
+    (async()=>{await idle();for(const x of order){try{const inf=INFO[x.id]||(INFO[x.id]=await api('clientInfo',[t,'preview',x.id]));const r=inf.link?await pcResolve(inf.link,inf.video):null;const src=r?r.src:(/\.(mp4|webm|mov|m4v)(\?|$)/i.test(inf.link||'')?inf.link:'');
+        if(src)full(src);   /* a link és az adatok mindig előre megvannak; maga a fájl csak gépen, ráérő vonalon töltődik */}catch(e){}}})();}
   const vd=()=>document.querySelector('#player video');
   /* Vízjel (amíg nincs kifizetve): áttetsző felirat a lejátszó fölött, letöltés gomb nélkül */
   function wmAdd(name){noDl=true;{const w=document.getElementById('dlWrap'),a=document.getElementById('dl');if(w)w.hidden=true;if(a){a.removeAttribute('href');a.removeAttribute('download');}}const pl=$('player');const t=['LUMOS MOTION','JÓVÁHAGYÁSRA – NEM VÉGLEGES'].concat(name?[name]:[]);const w=document.createElement('div');w.className='wm';
