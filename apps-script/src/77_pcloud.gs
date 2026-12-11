@@ -674,26 +674,30 @@ function pcLegacyMig_(yearPath, key) {
     const c = projs.map(p => ({ p: p, d: Math.min.apply(null, allD(p).map(x => Math.abs(x - t) / 864e5).concat([999])) })).filter(x => x.d <= 10).sort((a, b) => a.d - b.d);
     return c.length && (c.length < 2 || c[0].d < c[1].d) ? c[0].p : null; };
   /* a hónapnap nevű mappák (pl. kesz/0619) és a fölöttük lévő „fajta” (kesz, nyers …) */
+  /* projekt nélküli dátumos mappa (az app indulása előtti munka): ugyanúgy szabályos nevű mappa lesz – a név a megtalált projektek közös eleje (pl. jegvarazs_klima), különben a kulcs */
+  const toks = projs.map(p => pcSlug_(p.name).split('_')); let base = []; if (toks.length) { base = toks[0].slice(); toks.forEach(t => { let i = 0; while (i < base.length && base[i] === t[i]) i++; base = base.slice(0, i); }); }
+  const bname = base.join('_').indexOf(key) >= 0 ? base.join(' ') : key, noP = {};
+  const noProj = md => noP[md] || (noP[md] = { id: '', name: bname, date: year + '-' + md.slice(0, 2) + '-' + md.slice(2), videos: '[]', _x: 'x' + md });
   const groups = []; const walk = (m, segs) => (m.contents || []).filter(c => c.isfolder).forEach(c => { const nm = String(c.name).trim();
-    if (/^\d{4}$/.test(nm) && dnum(nm)) { const p = projOf(nm); if (p) groups.push({ id: Number(c.folderid), md: nm, kind: segs.join('/'), p: p, path: [rep.src].concat(segs, nm).join('/') }); else rep.left.push([rep.src].concat(segs, nm).join('/') + ' (nincs hozzá projekt)'); }
+    if (/^\d{4}$/.test(nm) && dnum(nm)) { const p = projOf(nm) || noProj(nm); groups.push({ id: Number(c.folderid), md: nm, kind: segs.join('/'), p: p, path: [rep.src].concat(segs, nm).join('/') }); }
     else if (segs.length < 3) walk(c, segs.concat(nm)); });
   walk(src, []);
   const isDone = k => !k || /^(kesz|final|finals|vegleges|veglegesek|export|exportok|leadott|atadott)$/.test(pcSlug_(k.split('/').pop()));
   const isRaw = k => /(nyers|raw|footage|forgat|felvetel|rushes)/.test(pcSlug_(k));
   const L = (m) => pcApi_('listfolder', { folderid: Number(m) }).metadata || {};
-  const byPid = {}; groups.forEach(g => { (byPid[g.p.id] = byPid[g.p.id] || []).push(g); });
+  const byPid = {}; groups.forEach(g => { const k = g.p.id || g.p._x; (byPid[k] = byPid[k] || []).push(g); });
   Object.keys(byPid).forEach(pid => { const G = byPid[pid], p = G[0].p, def = pcProjDirDef_(p), nm = def.split('/').pop();
     try {
       let main = 0; try { const m = pcApi_('listfolder', { path: def, nofiles: 1 }).metadata || {}; if (!m.isdeleted) main = Number(m.folderid) || 0; } catch (e) { }
-      const linkFid = Number((pcLinkGet_(pid) || {}).fid) || 0, cand = G.find(g => isDone(g.kind));
+      const linkFid = p.id ? Number((pcLinkGet_(pid) || {}).fid) || 0 : 0, cand = G.find(g => isDone(g.kind));
       if (cand && (!main || main !== linkFid)) {   // a kész videók mappája lesz a fő mappa (a rajta lévő linkek megmaradnak)
         if (main) { pcMergeInto_(main, cand.id, rep, def); pcDelEmpty_(main, rep, def); }
         pcApi_('renamefolder', { folderid: cand.id, tofolderid: yf, toname: nm }); rep.moved.push(cand.path + ' → ' + def); main = cand.id; cand.used = 1;
       } else if (!main) main = pcFolder_(def);
       G.filter(g => !g.used).forEach(g => { const to = isDone(g.kind) ? main : Number(pcApi_('createfolderifnotexists', { folderid: main, name: isRaw(g.kind) ? PC_RAW_DIR_ : pcSlug_(g.kind.split('/').pop()) }).metadata.folderid);
         pcMergeInto_(g.id, to, rep, g.path); pcDelEmpty_(g.id, rep, g.path); });
-      pcProjRecSet_(pid, { f: main, s: '' }); pcProjEnsure_(pid, 1);
-      pcSortLoose_(main, p, rep, def);
+      if (p.id) { pcProjRecSet_(pid, { f: main, s: '' }); pcProjEnsure_(pid, 1); } else rep.left.push(def + ' (nincs hozzá projekt az appban – szabályos nevet kapott)');
+      pcNormalize_(main, p, rep, def);
       try { logEvent_({ name: 'Automatikus', role: 'admin' }, 'pCloud', String(p.name || ''), 'A régi „' + key + '” mappából átrendezve ide: ' + def); } catch (e) { }
     } catch (e) { rep.err.push(String(p.name) + ': ' + String(e && e.message || e)); } });
   /* a kiürült régi mappák (alulról felfelé) – csak az üreseket */
@@ -718,24 +722,82 @@ function pcMergeInto_(fromId, toId, rep, label) {
 function pcDelEmpty_(id, rep, label) {
   try { const m = pcApi_('listfolder', { folderid: Number(id) }).metadata || {}; if (m.isdeleted || (m.contents || []).length) return false;
     pcApi_('deletefolder', { folderid: Number(id) }); rep.deleted.push(label); return true; } catch (e) { rep.err.push('törlés ' + label + ': ' + String(e && e.message || e)); return false; } }
-/** a fő mappában lazán heverő videók a kártyakategória mappájába (a kártya linkje szerint, különben a fájlnév alapján); a régi, videónkénti mappák (short_video_1) összevonva */
-function pcSortLoose_(main, p, rep, label) {
+/** a fő mappa rendbetétele a szabályos szerkezetre (Ervin, 2026-12-11):
+    – a „kész” jellegű almappa (kesz, final, export …) tartalma a fő mappába kerül, a nyersanyag-jellegű (nyers, raw, forgatás …) a raw_footage mappába;
+    – a régi videónkénti mappák (short_video_3) a kategória mappájába olvadnak; a nevük alapján kategóriához illő mappák (shortok → short_video) is;
+    – a lazán heverő videók a kártya linkje, a fájlnév, vagy – ha a projektnek egyetlen kategóriája van – ennek alapján a kategória mappájába;
+    – formátum-mappák (pl. negyzet, vertikalis): ha egyetlen kategória van és csak videó van bennük, a kategória mappáján belülre kerülnek (a nevük marad).
+    Csak áthelyezés; törlés csak a kiürült mappákra. */
+const PC_DONE_RE_ = /^(kesz|keszek|kesz_videok|final|finals|vegleges|veglegesek|export|exportok|leadott|atadott)$/, PC_RAWN_RE_ = /(nyers|^raw|footage|forgat|felvetel|rushes)/;
+function pcNormalize_(main, p, rep, label) {
+  const L = id => (pcApi_('listfolder', { folderid: Number(id) }).metadata || {}).contents || [];
+  L(main).filter(c => c.isfolder && PC_DONE_RE_.test(pcSlug_(c.name))).forEach(c => { pcMergeInto_(c.folderid, main, rep, label + '/' + c.name); pcDelEmpty_(c.folderid, rep, label + '/' + c.name); });
+  L(main).filter(c => c.isfolder && String(c.name) !== PC_RAW_DIR_ && PC_RAWN_RE_.test(pcSlug_(c.name))).forEach(c => { const to = Number(pcApi_('createfolderifnotexists', { folderid: Number(main), name: PC_RAW_DIR_ }).metadata.folderid);
+    pcMergeInto_(c.folderid, to, rep, label + '/' + c.name); pcDelEmpty_(c.folderid, rep, label + '/' + c.name); });
   const cats = pcCats_(p); if (!cats.length) return;
   const byFid = {}; parseVideos_(p.videos).forEach(v => { const m = /[?&]code=([A-Za-z0-9]+)/.exec(String(v.link || '')); if (!m || !/pcloud\.(link|com)/i.test(String(v.link))) return;
     try { const pub = pcApi_('showpublink', { code: m[1] }).metadata || {}; if (!pub.isfolder && pub.fileid) byFid[Number(pub.fileid)] = v.name; } catch (e) { } });
   const guess = n => { const s = pcSlug_(String(n).replace(/\.[^.]+$/, '')), cs = cats.slice().sort((a, b) => b.length - a.length);
     return cs.find(c => s.indexOf(c) >= 0) || cs.find(c => s.indexOf(c.split('_')[0]) >= 0) || ''; };
+  const one = cats.length === 1 ? cats[0] : '';
   const dirOf = {}, dir = c => dirOf[c] || (dirOf[c] = Number(pcApi_('createfolderifnotexists', { folderid: Number(main), name: c }).metadata.folderid));
-  const md = pcApi_('listfolder', { folderid: Number(main) }).metadata || {};
-  (md.contents || []).forEach(c => { try {
-    if (c.isfolder) { const base = String(c.name).replace(/_\d+$/, ''); if (String(c.name) !== base && cats.indexOf(base) >= 0) { pcMergeInto_(c.folderid, dir(base), rep, label + '/' + c.name); pcDelEmpty_(c.folderid, rep, label + '/' + c.name); } return; }
-    if (!PC_VID_EXT_.test(String(c.name))) return;
-    const vn = byFid[Number(c.fileid)], cat = vn ? pcCat_(vn) : guess(c.name); if (!cat) { rep.left.push(label + '/' + c.name + ' (nem derült ki a kategóriája)'); return; }
-    const to = dir(cat), have = (pcApi_('listfolder', { folderid: to }).metadata || {}).contents || [];
-    if (have.some(h => !h.isfolder && String(h.name).toLowerCase() === String(c.name).toLowerCase())) { rep.left.push(label + '/' + c.name + ' (ilyen nevű fájl már van: ' + cat + ')'); return; }
-    pcApi_('renamefile', { fileid: Number(c.fileid), tofolderid: to }); rep.moved.push(label + '/' + c.name + ' → ' + cat + '/');
+  const onlyVid = id => { let v = 0, o = 0; const w = m => (m.contents || []).forEach(c => { if (c.isfolder) w(c); else if (PC_VID_EXT_.test(String(c.name))) v++; else if (!/^\./.test(String(c.name))) o++; });
+    try { w(pcApi_('listfolder', { folderid: Number(id), recursive: 1 }).metadata || {}); } catch (e) { return false; } return v > 0 && o === 0; };
+  L(main).forEach(c => { try {
+    const nm = String(c.name);
+    if (c.isfolder) { if (cats.indexOf(nm) >= 0 || nm === PC_RAW_DIR_ || /(foto|photo|kepek)/.test(pcSlug_(nm))) return;
+      const base = nm.replace(/_\d+$/, ''), g = cats.indexOf(base) >= 0 ? base : guess(nm);
+      if (g) { pcMergeInto_(c.folderid, dir(g), rep, label + '/' + nm); pcDelEmpty_(c.folderid, rep, label + '/' + nm); return; }
+      if (one && onlyVid(c.folderid)) { const to = dir(one), ex = L(to).find(h => h.isfolder && String(h.name).toLowerCase() === nm.toLowerCase());
+        if (ex) { pcMergeInto_(c.folderid, ex.folderid, rep, label + '/' + nm); pcDelEmpty_(c.folderid, rep, label + '/' + nm); } else { pcApi_('renamefolder', { folderid: Number(c.folderid), tofolderid: to }); rep.moved.push(label + '/' + nm + '/ → ' + one + '/'); } return; }
+      rep.left.push(label + '/' + nm + '/ (nem derült ki a kategóriája)'); return; }
+    if (!PC_VID_EXT_.test(nm)) return;
+    const vn = byFid[Number(c.fileid)], cat = vn ? pcCat_(vn) : (guess(nm) || one); if (!cat) { rep.left.push(label + '/' + nm + ' (nem derült ki a kategóriája)'); return; }
+    const to = dir(cat);
+    if (L(to).some(h => !h.isfolder && String(h.name).toLowerCase() === nm.toLowerCase())) { rep.left.push(label + '/' + nm + ' (ilyen nevű fájl már van: ' + cat + ')'); return; }
+    pcApi_('renamefile', { fileid: Number(c.fileid), tofolderid: to }); rep.moved.push(label + '/' + nm + ' → ' + cat + '/');
     if (vn) pcCleanName_(c.fileid, vn, p);
   } catch (e) { rep.err.push(label + '/' + c.name + ': ' + String(e && e.message || e)); } });
+}
+/* ===== 2. kör (2026-12-11 este): a kézzel készült, más nevű projektmappák összefésülése az app szabályos mappájával =====
+   Pl. 1107_vegan_summit (kézi) + 1107_vegan_summit_2026 (app) → egy mappa: a kézi marad meg (a rajta lévő megosztó linkek miatt), átnevezve a szabályos névre,
+   az app mappájának tartalma beleolvad; ha az app mappáján van az app megosztó linkje, fordítva. Párosítás: azonos hónapnap (vagy dátum nélküli név), és a név
+   (aláhúzás nélkül) a projekt nevének eleje / fordítva; csak ha egyértelmű (egy mappa egy projekthez). Utána a szerkezet rendbetétele (pcNormalize_). */
+function pcProjTidy_(pid) {
+  if (!pcTok_()) return 0;
+  const all = readAll_('projects'), p = all.find(x => x.id === pid); if (!p || p.status === 'lemondva') return 0;
+  let r = pcProjRec_()[pid]; if (!r || !r.f) { pcProjEnsure_(pid, 1); r = pcProjRec_()[pid]; } if (!r || !r.f) return 0;
+  const rep = { moved: [], deleted: [], left: [], err: [] }, def = pcProjDirDef_(p), nm = def.split('/').pop();
+  let main = Number(r.f), md; try { md = pcApi_('listfolder', { folderid: main, nofiles: 1 }).metadata || {}; } catch (e) { return 0; } if (md.isdeleted) return 0;
+  const yf = Number(md.parentfolderid), recF = {}; Object.keys(pcProjRec_()).forEach(k => { recF[Number(pcProjRec_()[k].f)] = k; });
+  const cmp = s => String(s).replace(/_/g, ''), parse = n => { const m = /^(\d{4})[_\s.-]+(.+)$/.exec(String(n)); return m ? { d: m[1], r: cmp(pcSlug_(m[2])) } : { d: '', r: cmp(pcSlug_(n)) }; };
+  const fits = (q, x) => { const d = String(x.date || '').slice(5, 7) + String(x.date || '').slice(8, 10), ps = cmp(pcSlug_(x.name)); if (q.d && q.d !== d) return false; if (q.r.length < (q.d ? 4 : 8)) return false; return ps.indexOf(q.r) === 0 || q.r.indexOf(ps) === 0; };
+  const live = all.filter(x => x.status !== 'lemondva' && String(x.date || '').slice(0, 4) === def.split('/').slice(-2)[0]);
+  const cands = (pcApi_('listfolder', { folderid: yf, nofiles: 1 }).metadata.contents || []).filter(c => c.isfolder && Number(c.folderid) !== main && !recF[Number(c.folderid)])
+    .filter(c => { const q = parse(c.name); return fits(q, p) && live.filter(x => fits(q, x)).length === 1; });
+  if (cands.length) { const linkFid = Number((pcLinkGet_(pid) || {}).fid) || 0, keep = cands.length === 1 && linkFid !== main ? Number(cands[0].folderid) : main;
+    [main].concat(cands.map(c => Number(c.folderid))).filter(id => id !== keep).forEach(id => { const lb = id === main ? def : String((cands.find(c => Number(c.folderid) === id) || {}).name);
+      pcMergeInto_(id, keep, rep, lb); pcDelEmpty_(id, rep, lb); });
+    if (keep !== main) { pcApi_('renamefolder', { folderid: keep, tofolderid: yf, toname: nm }); rep.moved.push(String(cands[0].name) + ' → ' + nm); main = keep; pcProjRecSet_(pid, { f: main, s: '' }); pcProjEnsure_(pid, 1); } }
+  pcNormalize_(main, p, rep, nm);
+  if (rep.moved.length || rep.deleted.length || rep.err.length) try { logEvent_({ name: 'Automatikus', role: 'admin' }, 'pCloud', String(p.name || ''), ['Rendrakás (2. kör): ' + rep.moved.length + ' áthelyezés, ' + rep.deleted.length + ' kiürült mappa törölve.']
+    .concat(rep.moved.slice(0, 60), rep.deleted.map(x => 'törölve: ' + x), rep.left.map(x => 'maradt: ' + x), rep.err.map(x => 'hiba: ' + x)).join('\n').slice(0, 4000)); } catch (e) { }
+  return rep.moved.length;
+}
+function pcMigOnce2_() {
+  if (!pcTok_()) return 0;
+  const P = PropertiesService.getScriptProperties(); let go = false;
+  withLock_(() => { const f = String(P.getProperty('PC_MIG2') || ''); if (/^done/.test(f)) return; const t = Number((/^run@(\d+)/.exec(f) || [])[1] || 0);
+    if (t && Date.now() - t < 12 * 60e3) return; P.setProperty('PC_MIG2', 'run@' + Date.now()); go = true; });
+  if (!go) return 0;
+  const rep = { at: now_(), mig: null, backfill: [], err: [] };
+  try { rep.mig = pcLegacyMig_(String(pcRoot_()) + '/2026', PC_MIG_KEY_); } catch (e) { rep.err.push('átrendezés: ' + String(e && e.message || e)); }
+  const rec = pcProjRec_();   // a többi projekt: egyenként, háttérfeladatként (egy futás ne lépje túl az időkorlátot)
+  readAll_('projects').filter(p => p && p.id && rec[p.id] && p.status !== 'lemondva').forEach(p => { rep.backfill.push('rendezés: ' + String(p.date).slice(0, 10) + ' ' + p.name);
+    if (typeof dbOn_ === 'function' && dbOn_()) { try { neonSql_([{ query: JOBS_DDL_ }, { query: 'INSERT INTO lpm_jobs (fn, args) VALUES ($1, $2::jsonb)', params: ['pcProjTidy_', JSON.stringify([p.id])] }]); return; } catch (e) { Logger.log('rendezés – sorba tétel: ' + e); } }
+    try { pcProjTidy_(p.id); } catch (e) { rep.err.push(p.name + ': ' + String(e && e.message || e)); } });
+  pcRepSave_(rep); P.setProperty('PC_MIG2', 'done@' + Date.now());
+  return 1;
 }
 /* a jelentés: az app naplójában (pCloud-bejegyzések) és darabolva a PC_MIGREP_* tulajdonságokban */
 function pcRepSave_(rep) { const P = PropertiesService.getScriptProperties(), s = JSON.stringify(rep), n = Math.ceil(s.length / 8000) || 1;

@@ -52,7 +52,7 @@ const ctx = {
   parseVideos_: v => JSON.parse(v),
   readAll_: t => (t === 'crewAssign' ? [{ projectId: 'p1', crewId: 'c-nora', role: 'Vágó' }, { projectId: 'p1', crewId: 'c-op', role: 'Operatőr' }] : [])
 };
-vm.createContext(ctx); vm.runInContext(src + '\n;this.API={pcMigOnce_,pcProjDir_,pcProjEnsure_,pcProjDirDelete_,pcCat_,pcFileBase_,pcSlug_,pcloudStatus_,pcloudSet_,pcloudAuthUrl_,pcloudAuthDone_,pcloudUpStart_,pcloudUpDone_,pcloudUpCancel_,pcUpsCleanup_,pcloudOn_};', ctx);
+vm.createContext(ctx); vm.runInContext(src + '\n;this.API={pcMigOnce_,pcMigOnce2_,pcProjDir_,pcProjEnsure_,pcProjDirDelete_,pcCat_,pcFileBase_,pcSlug_,pcloudStatus_,pcloudSet_,pcloudAuthUrl_,pcloudAuthDone_,pcloudUpStart_,pcloudUpDone_,pcloudUpCancel_,pcUpsCleanup_,pcloudOn_};', ctx);
 const A = ctx.API;
 const admin = { id: 'u-admin', name: 'Egri Ervin', role: 'admin' }, nora = { id: 'u-nora', name: 'Nóra', role: 'crew', crewId: 'c-nora' }, op = { id: 'u-op', name: 'Op', role: 'crew', crewId: 'c-op' };
 
@@ -168,12 +168,26 @@ assert.ok(!stg.contents.some(c => c.fileid === 505), 'a 2 napnál régebbi átme
   assert.ok(pj.contents.includes(fJpg), 'nem videó: marad a fő mappában');
   assert.ok(sub(pj, 'raw_footage').contents.includes(fRaw), 'a nyersanyag a raw_footage mappába');
   const p2 = yr.contents.find(c => c.name === '1106_jegvarazs_klima_november'); assert.ok(p2 === d1106 && !fsys[ex.folderid], 'a már meglévő szabályos mappa tartalma átkerült, az üres mappa törölve');
-  assert.ok(p2.contents.includes(fEx) && sub(p2, 'short_video').contents.includes(fOld) && !sub(p2, 'short_video_1'), 'a régi videónkénti mappa a kategóriába olvadt');
-  assert.ok(jeg.contents.includes(kesz) && kesz.contents.includes(d0301) && !kesz.contents.includes(d1123) && !jeg.contents.includes(nyers), 'a projekt nélküli mappa marad, a kiürült törlődik');
+  assert.ok(sub(p2, 'short_video').contents.includes(fEx) && sub(p2, 'short_video').contents.includes(fOld) && !sub(p2, 'short_video_1'), 'a régi videónkénti mappa a kategóriába olvadt');
+  assert.ok(!fsys[jeg.folderid] && !fsys[kesz.folderid] && !fsys[nyers.folderid] && fsys[d0301.folderid].name === '0301_jegvarazs_klima', 'a projekt nélküli dátumos mappa szabályos nevet kap, a kiürült mappák törlődnek');
   assert.ok(sub(p2, 'short_video').contents.includes(f1123), 'a projekt másik forgatási napjának videója is a projekt mappájába került');
   assert.ok(yr.contents.some(c => c.name === '1010_regi_futo') && !yr.contents.some(c => c.name === '0910_regi_kesz'), 'futó régi projekt fő mappát kap, a kész nem');
   const rep = JSON.parse(Object.keys(props).filter(k => /^PC_MIGREP_\d/.test(k)).sort().map(k => props[k]).join(''));
-  assert.ok(rep.mig.left.some(x => /0301 \(nincs hozzá projekt\)/.test(x)) && rep.backfill.length === 1 && !rep.err.length, JSON.stringify(rep));
+  assert.ok(rep.mig.left.some(x => /0301_jegvarazs_klima \(nincs hozzá projekt/.test(x)) && rep.backfill.length === 1 && !rep.err.length, JSON.stringify(rep));
+  // 2. kör: a projekt nélküli dátumos mappa is szabályos nevet kap; kézi + automatikus mappa összefésülése; formátum-mappák a kategóriába
+  const neg = mk(p2, 'negyzet'), fNeg = fl(neg, 'n1.mp4');
+  const VS = { id: 'vs', name: 'Vegan Summit 2026', date: '2026-11-07', status: 'utomunka', videos: JSON.stringify([{ id: 'a', k: 'aftermovie', name: 'Aftermovie' }, { id: 's', k: 'short60', name: 'Short videó (40–60 mp) 3' }]) };
+  const hand = mk(yr, '1107_vegan_summit'), hk = mk(hand, 'kesz'), hAm = mk(hk, 'aftermovie'), fAm = fl(hAm, 'am.mp4'), hSh = mk(hk, 'shortok'), fS1 = fl(hSh, 's1.mp4'), hNy = mk(hand, 'nyers'), fNy = fl(hNy, 'C1.mov');
+  const auto = mk(yr, '1107_vegan_summit_2026'), aS3 = mk(auto, 'short_video_3'), fS3 = fl(aS3, 'short_video_3.mp4');
+  props.PCLOUD_PROJ = JSON.stringify(Object.assign(JSON.parse(props.PCLOUD_PROJ), { vs: { f: auto.folderid, s: '' } }));
+  ctx.readAll_ = t => (t === 'projects' ? [J1, J2, R1, R2, VS] : ra(t));
+  assert.equal(A.pcMigOnce2_(), 1); assert.equal(A.pcMigOnce2_(), 0);
+  const pm = yr.contents.find(c => c.name === '0301_jegvarazs_klima'); assert.ok(pm === d0301 && pm.contents.includes(fMar), 'projekt nélküli dátumos mappa: szabályos név');
+    assert.ok(sub(sub(p2, 'short_video'), 'negyzet') === neg && neg.contents.includes(fNeg), 'formátum-mappa a (egyetlen) kategória mappájába');
+  const vs = yr.contents.find(c => c.name === '1107_vegan_summit_2026'); assert.ok(vs === hand && !fsys[auto.folderid] && !yr.contents.includes(auto), 'a kézi mappa maradt meg (szabályos néven), az app üres mappája törölve');
+  assert.ok(sub(vs, 'aftermovie').contents.includes(fAm) && sub(vs, 'short_video').contents.includes(fS1) && sub(vs, 'short_video').contents.includes(fS3), 'kategóriák összefésülve');
+  assert.ok(sub(vs, 'raw_footage').contents.includes(fNy) && !sub(vs, 'kesz') && !sub(vs, 'nyers') && !sub(vs, 'short_video_3'), 'kesz/nyers/short_video_3 feloldva');
+  assert.equal(JSON.parse(props.PCLOUD_PROJ).vs.f, hand.folderid);
   ctx.readAll_ = ra; }
 
 // visszavont token: érthető üzenet
