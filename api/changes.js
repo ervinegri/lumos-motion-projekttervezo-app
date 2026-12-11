@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "5669fea45f",
+"at": "2026-12-11T19:59:02Z",
+"msg": "pCloud rendrakás 7. kör: a ppkonferencia/eloadasok dátumos eseménymappái is a helyükre (a megosztott mappa maga mozog), az üres gyűjtők törölve"
+},
+{
 "id": "c874682349",
 "at": "2026-12-11T19:50:57Z",
 "msg": "pCloud rendrakás 6. kör: mindkét oldalon megosztott mappa almappaként kerül a projekt mappájába (mindkét link működik); hasonló nevű kézi projektmappák (azonos nap, a szavak 3/4-e) összefésülve"
@@ -117,14 +122,9 @@ const ITEMS = [
 "msg": "Számlalevél: a megszólítás az ügyfél pénzügyi kapcsolattartója (ha nincs, a kapcsolattartója), nem a projekté"
 },
 {
-"id": "230506b2f0",
-"at": "2026-12-10T23:44:13+01:00",
-"msg": "Számla kiállítása: a tételek sorrendje ▲ / ▼ gombokkal állítható"
-},
-{
-"id": "bde0a3c548",
-"at": "2026-12-10T22:43:54Z",
-"msg": "Kulcs banki feladás: a beérkező vevői befizetések a Kulcs Főkönyvi Adatimporterének (6-os Bank típus, .csv/.001/.002), bankszámla → főkönyvi szám beállítás, devizás árfolyam, feladva-jelölés"
+"id": "82007eeb26",
+"at": "2026-12-10T22:44:23Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
