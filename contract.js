@@ -14,7 +14,7 @@ const ctToday=()=>{const d=new Date();return d.getFullYear()+'. '+String(d.getMo
 const ctFt=n=>String(Math.round(num(n))).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
 const ctDay=iso=>{if(!validISO(iso))return '';const d=toDate(iso);return iso.replace(/-/g,'. ')+'., '+F_WD_LONG(d);};
 function F_WD_LONG(d){return ['vasárnap','hétfő','kedd','szerda','csütörtök','péntek','szombat'][d.getUTCDay()];}
-function ctNew(){Object.keys(CT_CACHE).forEach(k=>delete CT_CACHE[k]);S.ct={step:1,tpl:'lumos_hatarozott',client:'',c_name:'',c_addr:'',c_tax:'',c_phone:'',c_email:'',c_rep:'',sig_name:'',sig_rep:'',date:ctToday(),pid:'',fee:'',locs:[{place:'',date:''}],svcs:[{name:'',qty:'1',ext:''}],rb_mode:'pct',rb_pct:'10',rb_min:'40000',rb_amt:'',rk_mode:'pct',rk_pct:'10',rk_min:'40000',rk_amt:'',rk_years:'5',dlv:'final'};ctStep1();}
+function ctNew(){Object.keys(CT_CACHE).forEach(k=>delete CT_CACHE[k]);S.ct={step:1,tpl:'lumos_hatarozott',client:'',c_name:'',c_addr:'',c_tax:'',c_phone:'',c_email:'',c_rep:'',sig_name:'',sig_rep:'',date:ctToday(),pid:'',fee:'',locs:[{place:'',date:''}],svcs:[{name:'',qty:'1',ext:''}],rb_mode:'pct',rb_pct:'10',rb_min:'40000',rb_amt:'',rk_mode:'pct',rk_pct:'10',rk_min:'40000',rk_amt:'',rk_years:'5',dlv:'final',vt:'full'};ctStep1();}
 /* 1. lépés: sablon */
 /* 1. lépés: két döntés – melyik cég nevében (Lumos Motion Kft. / Egri Ervin E.V.), és milyen szerződés (Megbízási / Keretszerződés) */
 function ctStep1(){const c=S.ct,cur=ctTplOf(c.tpl),firm=c._picked?cur.k.split('_')[0]:'',kind=c._picked?(cur.sh?'shortok':cur.hat?'hatarozott':'keret'):'';   // első megnyitáskor nincs előválasztás
@@ -33,7 +33,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&(t.name==='ct_firm
 document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest('[data-g="kind"] .ct-tpl');if(!l||!S.ct)return;const f=document.querySelector('input[name="ct_firm"]:checked'),k=l.querySelector('input');if(!f||!k)return;
   S.ct.tpl=f.value+'_'+k.value;S.ct._picked=true;setTimeout(ctStep2,120);});
 /* 2. lépés: ügyfél (és egy projektre szóló szerződésnél a projekt) adatai */
-function ctRead(fd){const c=S.ct;if(fd.has('sh_form')){c.sh_base=fd.has('sh_base');c.sh_kf=fd.has('sh_kf');c.sh_promo=fd.has('sh_promo');}['dealId','ev_name','ev_date','ev_place','sh_price','sh_comm','sh_settle','dlv','rb_mode','rb_pct','rb_min','rb_amt','rk_mode','rk_pct','rk_min','rk_amt','rk_years'].forEach(k=>{if(fd.has(k))c[k]=String(fd.get(k)||'').trim();});['rb_min','rb_amt','rk_min','rk_amt','rk_years'].forEach(k=>{c[k]=String(c[k]||'').replace(/[^\d]/g,'');});c.rb_pct=String(c.rb_pct||'').replace(/[^\d.,]/g,'');c.rk_pct=String(c.rk_pct||'').replace(/[^\d.,]/g,'');['c_name','c_addr','c_tax','c_phone','c_email','c_rep','sig_name','sig_rep','date','fee','lang'].forEach(k=>{if(fd.has(k))c[k]=String(fd.get(k)||'').trim();});
+function ctRead(fd){const c=S.ct;if(fd.has('sh_form')){c.sh_base=fd.has('sh_base');c.sh_kf=fd.has('sh_kf');c.sh_promo=fd.has('sh_promo');}['vt','dealId','ev_name','ev_date','ev_place','sh_price','sh_comm','sh_settle','dlv','rb_mode','rb_pct','rb_min','rb_amt','rk_mode','rk_pct','rk_min','rk_amt','rk_years'].forEach(k=>{if(fd.has(k))c[k]=String(fd.get(k)||'').trim();});['rb_min','rb_amt','rk_min','rk_amt','rk_years'].forEach(k=>{c[k]=String(c[k]||'').replace(/[^\d]/g,'');});c.rb_pct=String(c.rb_pct||'').replace(/[^\d.,]/g,'');c.rk_pct=String(c.rk_pct||'').replace(/[^\d.,]/g,'');['c_name','c_addr','c_tax','c_phone','c_email','c_rep','sig_name','sig_rep','date','fee','lang'].forEach(k=>{if(fd.has(k))c[k]=String(fd.get(k)||'').trim();});
   c.fee=String(c.fee||'').replace(/\D/g,'');
   if(fd.has('loc_place_0')){c.locs=[];for(let i=0;fd.has('loc_place_'+i);i++)c.locs.push({place:String(fd.get('loc_place_'+i)||'').trim(),date:String(fd.get('loc_date_'+i)||'').trim()});}
   if(fd.has('svc_name_0')){c.svcs=[];for(let i=0;fd.has('svc_name_'+i);i++)c.svcs.push({name:String(fd.get('svc_name_'+i)||'').trim(),qty:String(fd.get('svc_qty_'+i)||'').trim(),ext:String(fd.get('svc_ext_'+i)||'').trim()});}}
@@ -49,8 +49,9 @@ function ctStep2(){const c=S.ct,tp=ctTplOf(c.tpl),f=(k,l,o={})=>`<div class="fie
   const cls=(S.clients||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'hu'));
   const prj=tp.hat?S.projects.filter(p=>p.status!=='lemondva'&&(!c.client||!p.client||p.client===c.client)).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,60):[];
   const fee=num(c.fee),half=Math.round(fee/2);
-  openModal(`📝 Új szerződés – 2/3: adatok`,`<p class="hint" style="margin:-4px 0 10px">${esc(tp.firm)} · ${esc(tp.t)}</p>
-    <div class="fields"><div class="field full"><label for="ct-cl">Ügyfél a listából</label><select class="inp" id="ct-cl" data-cmb="Ügyfél kiválasztása (kitölti az adatokat)…"><option value="">– kézzel töltöm ki –</option>${cls.map(x=>`<option value="${esc(x.name)}"${c.client===x.name?' selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
+  const sht=ctShort();
+  openModal(`📝 Új szerződés – 2/3: adatok`,`<p class="hint" style="margin:-4px 0 10px">${esc(tp.firm)} · ${esc(tp.t)}${sht?' · short videós':''}</p>
+    <div class="fields">${tp.hat||tp.sh?'':`<div class="field full"><label for="ct-vt">A szerződés típusa</label><select class="inp" id="ct-vt" name="vt" data-cmb="Típus…">${CT_VT.map(([v,t])=>`<option value="${v}"${(c.vt||'full')===v?' selected':''}>${t}</option>`).join('')}</select>${sht?'<span class="hint">Előre fizetés: a díj beérkezése után forgatunk.</span>':''}</div>`}<div class="field full"><label for="ct-cl">Ügyfél a listából</label><select class="inp" id="ct-cl" data-cmb="Ügyfél kiválasztása (kitölti az adatokat)…"><option value="">– kézzel töltöm ki –</option>${cls.map(x=>`<option value="${esc(x.name)}"${c.client===x.name?' selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
     ${ctDealField()}
     ${ctEnOk(tp)?`<div class="field full"><label for="ct-lang">A szerződés nyelve</label><select class="inp" id="ct-lang" name="lang" data-cmb="Nyelv…"><option value="hu"${c.lang!=='en'?' selected':''}>🇭🇺 Magyar</option><option value="en"${c.lang==='en'?' selected':''}>🇬🇧 Angol (külföldi ügyfélnek)</option></select>${(()=>{const x=typeof clientIntl==='function'&&clientIntl(c.client);return x?`<span class="hint">${x.flag} Külföldi ügyfél – ${x.eu?'EU-s partner, fordított adózás: a díjak nettóként, „reverse charge” (fordított adózás) megjegyzéssel szerepelnek':'EU-n kívüli partner: a díjak nettóként, „no Hungarian VAT” megjegyzéssel szerepelnek'}.</span>`:'';})()}${c.lang==='en'?'<span class="hint">A kézzel kitöltött mezőket (szolgáltatások, helyszín, rendezvény) angolul írd be – ezek változatlanul kerülnek a szerződésbe.</span>':''}</div>`:''}
     <h4 class="sub-h full" style="margin:6px 0 0">Megrendelő</h4>
@@ -61,18 +62,18 @@ function ctStep2(){const c=S.ct,tp=ctTplOf(c.tpl),f=(k,l,o={})=>`<div class="fie
     <div class="field full"><label>Szolgáltatások</label><div class="ct-rows"><div class="ct-row ct-row3 ct-hd"><span>Megnevezés</span><span>Darab</span><span>Terjedelem</span></div>${c.svcs.map((s,i)=>`<div class="ct-row ct-row3"><input class="inp" name="svc_name_${i}" value="${esc(s.name)}"><input class="inp" name="svc_qty_${i}" value="${esc(s.qty)}" inputmode="numeric"><input class="inp" name="svc_ext_${i}" value="${esc(s.ext)}">${c.svcs.length>1?`<button type="button" class="mini ct-del" data-action="ct-row-del" data-t="svcs" data-i="${i}" aria-label="Sor törlése">✕</button>`:''}</div>`).join('')}</div><button type="button" class="linkbtn" data-action="ct-row-add" data-t="svcs">+ Szolgáltatás</button></div>
     <div class="field"><label for="ct-fee">Díj összesen (nettó)</label><div class="money"><input class="inp money-inp" id="ct-fee" name="fee" value="${esc(c.fee?ctFt(c.fee):'')}" inputmode="numeric" data-money="big"><span class="money-unit">Ft</span></div>${tp.vat?`<span class="hint" id="ct-half">Foglaló és végszámla: 2 × ${ctFt(half)} Ft + ÁFA</span>`:'<span class="hint">Alanyi adómentes – ÁFA nélkül</span>'}</div>`:''}
     ${tp.sh?ctShFields():''}
-    ${tp.hat||tp.sh?'':`<h4 class="sub-h full" style="margin:10px 0 0">Az elkészült anyag átadása</h4>
+    ${tp.hat||tp.sh||sht?'':`<h4 class="sub-h full" style="margin:10px 0 0">Az elkészült anyag átadása</h4>
     <div class="field full"><label for="ct-dlv">Mikor kapja meg a Megrendelő a kész anyagot?</label><select class="inp" id="ct-dlv" name="dlv" data-cmb="Válassz…">${CT_DLV.map(([v,t])=>`<option value="${v}"${(c.dlv||'final')===v?' selected':''}>${t}</option>`).join('')}</select></div>`}
     ${tp.sh?'':`<h4 class="sub-h full" style="margin:10px 0 0">Nyersanyag (opcionális szolgáltatások)</h4>
     ${ctRawRow('rb','Nyersanyag átadása','Mennyiért adjuk át a teljes nyersanyagot?')}
     ${ctRawRow('rk','Archiválás a NAS rendszerünkön','Mennyiért őrizzük meg a nyersanyagot?')}
-    <div class="field full"><label for="ct-rk_years">Archiválás időtartama</label><div class="money"><input class="inp" id="ct-rk_years" name="rk_years" value="${esc(c.rk_years||'5')}" inputmode="numeric" style="max-width:90px"><span class="money-unit">év</span></div></div>`}
+    <div class="field full"><label for="ct-rk_years">Archiválás időtartama</label><span class="ct-u"><input class="inp ct-n3" id="ct-rk_years" name="rk_years" value="${esc(c.rk_years||'5')}" inputmode="numeric"><span>év</span></span></div>`}
     <h4 class="sub-h full" style="margin:10px 0 0">Aláírás</h4>
     ${f('sig_name','Aláíró cég (Megrendelő)')}${f('sig_rep','Képviseli (aláírás alatt)')}${f('date','Kelt (dátum)',{ph:'2026. 11. 12.'})}</div>`,
     {submitLabel:'Minta megtekintése →',noDraft:true,left:`<button type="button" class="btn ghost" data-action="ct-back" data-s="1">← Vissza</button>`,submit:fd=>{ctRead(fd);const c2=S.ct;
       if(!c2.c_name){toast('Add meg a megrendelő nevét.',true);return;}if(!c2.sig_name)c2.sig_name=c2.c_name;if(!c2.sig_rep)c2.sig_rep=c2.c_rep;if(tp.hat&&!num(String(c2.fee).replace(/\s/g,''))){toast('Add meg a díjat.',true);return;}ctStep3();}});}
 document.addEventListener('change',e=>{const t=e.target;if(!t||!S.ct)return;
-  if(t.id==='ct-lang'){const f=$('mform');if(f)ctRead(new FormData(f));ctStep2();return;}if(t.id==='ct-cl'||t.id==='ct-pj'){const f=$('mform');if(f)ctRead(new FormData(f));if(t.id==='ct-cl'){if(t.value)ctFillClient(t.value);else S.ct.client='';}else if(t.value)ctFillProject(t.value);else S.ct.pid='';ctStep2();}});
+  if(t.id==='ct-lang'||t.id==='ct-vt'){const f=$('mform');if(f)ctRead(new FormData(f));ctStep2();return;}if(t.id==='ct-cl'||t.id==='ct-pj'){const f=$('mform');if(f)ctRead(new FormData(f));if(t.id==='ct-cl'){if(t.value)ctFillClient(t.value);else S.ct.client='';}else if(t.value)ctFillProject(t.value);else S.ct.pid='';ctStep2();}});
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='ct-fee'){const h=$('ct-half'),n=num(String(t.value).replace(/\s/g,''));if(h)h.textContent='Foglaló és végszámla: 2 × '+ctFt(Math.round(n/2))+' Ft + ÁFA';}});
 Object.assign(ACT,{
   'new-contract':()=>{if(!isAdmin())return;ctNew();},
@@ -85,7 +86,7 @@ Object.assign(ACT,{
 });
 /* a docx kitöltése: {mező} helyőrzők; a helyszín- és szolgáltatássor annyiszor ismétlődik, ahány tétel van */
 async function ctBuild(){const c=S.ct,tp=ctTplOf(c.tpl),EN=ctEn();await ctLibs();
-  const tk=c.tpl+(EN?'_en':''),t=CT_CACHE[tk]||(CT_CACHE[tk]=await call('contractTpl',{k:tk}));
+  const SH=ctShort(),tk=c.tpl+(SH?'_short':'')+(EN?'_en':''),t=CT_CACHE[tk]||(CT_CACHE[tk]=await call('contractTpl',{k:tk}));
   const z=await window.JSZip.loadAsync(t.zip,{base64:true});if(!t.full)z.file('word/media/image1.png',t.img,{base64:true});   // a Drive-os (Wordben szerkesztett) sablon a saját képeivel jön
   let x=ctJoinTokens(await z.file('word/document.xml').async('string'));
   x=x.replace(/<w:tbl>[\s\S]*?<\/w:tbl>/g,t=>t.replace(/<w:jc w:val="(both|distribute)"\/>/g,'<w:jc w:val="left"/>'));   // táblázatban nincs sorkizárás (a nevek, címek ne húzódjanak szét)
@@ -98,7 +99,7 @@ async function ctBuild(){const c=S.ct,tp=ctTplOf(c.tpl),EN=ctEn();await ctLibs()
     x=rep(x,'{s_name}',(V.length?V:[{name:'',qty:'',ext:''}]).map(s=>({s_name:s.name,s_qty:s.qty,s_ext:s.ext})));}
   if(tp.sh)x=fill(x,EN?Object.assign(ctShTokensEn(),{p31:ctShTokensEn().p31+ctNoteMk()}):ctShTokens());
   x=x.replace(/<w:p[ >](?:(?!<w:p[ >])[\s\S])*?@@DEL@@(?:(?!<w:p[ >])[\s\S])*?<\/w:p>/g,'');   // kihagyott (opcionális) bekezdések
-  x=fill(x,{deliv:EN?ctDlvTextEn(tp)+ctNoteMk():ctDlvText(tp),raw_buy:EN?ctRawTextEn('rb',tp):ctRawText('rb',tp),raw_keep:EN?ctRawTextEn('rk',tp):ctRawText('rk',tp),c_name:c.c_name,c_addr:c.c_addr,c_tax:c.c_tax,c_phone:c.c_phone,c_email:c.c_email,c_rep:c.c_rep,sig_name:c.sig_name||c.c_name,sig_rep:c.sig_rep||c.c_rep,date:dd(c.date),fee_dep:Ft(dep),fee_fin:Ft(fee-dep),fee_tot:Ft(fee)});
+  x=fill(x,{deliv:SH?'':EN?ctDlvTextEn(tp)+ctNoteMk():ctDlvText(tp),raw_buy:EN?ctRawTextEn('rb',tp):ctRawText('rb',tp),raw_keep:EN?ctRawTextEn('rk',tp):ctRawText('rk',tp),c_name:c.c_name,c_addr:c.c_addr,c_tax:c.c_tax,c_phone:c.c_phone,c_email:c.c_email,c_rep:c.c_rep,sig_name:c.sig_name||c.c_name,sig_rep:c.sig_rep||c.c_rep,date:dd(c.date),fee_dep:Ft(dep),fee_fin:Ft(fee-dep),fee_tot:Ft(fee)});
   if(!(c.sig_rep||c.c_rep))x=x.replace(EN?/represented by: \{sig_rep\}/:/képviseli: \{sig_rep\}/,'');
   if(EN){const ix=typeof clientIntl==='function'&&clientIntl(c.client||c.c_name);if(ix){x=x.replace(/ \+ VAT/g,' net');
     const nt=ix.eu?'net amounts; VAT is to be accounted for by the Client under the reverse-charge mechanism':'net amounts; no Hungarian VAT is charged, as the place of supply is outside Hungary';
@@ -107,7 +108,7 @@ async function ctBuild(){const c=S.ct,tp=ctTplOf(c.tpl),EN=ctEn();await ctLibs()
   z.file('word/document.xml',x);
   const blob=await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
   const slug=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'_').replace(/^_|_$/g,'');
-  const nm=(EN?(tp.sh?'Service_agreement_exhibitor_videos':tp.hat?'Service_agreement':'Framework_agreement'):(tp.sh?'Megbizasi_szerzodes_kiallitoi_videok':tp.hat?'Megbizasi_szerzodes':'Keretszerzodes'))+'_'+(slug(c.c_name)||'ugyfel')+'_'+slug(tp.firm)+'.docx';   // pl. Keretszerzodes_Empatia_Sztori_Nonprofit_Kft_Lumos_Motion_Kft.docx
+  const nm=(EN?(tp.sh?'Service_agreement_exhibitor_videos':tp.hat?'Service_agreement':'Framework_agreement'):(tp.sh?'Megbizasi_szerzodes_kiallitoi_videok':tp.hat?'Megbizasi_szerzodes':SH?'Keretszerzodes_short_videok':'Keretszerzodes'))+'_'+(slug(c.c_name)||'ugyfel')+'_'+slug(tp.firm)+'.docx';   // pl. Keretszerzodes_Empatia_Sztori_Nonprofit_Kft_Lumos_Motion_Kft.docx
   return {blob,name:nm};}
 /* 3. lépés: minta (előnézet) */
 /* a Word-számozást (CSS counter / counter-set) a PDF-rajzoló nem ismeri jól („3.8.” „3.1.” helyett): kiszámoljuk, és szövegként írjuk be */
@@ -150,7 +151,7 @@ async function ctPdfLocal(blob){await ctLibs();const lib=await h2pLib(),host=doc
   finally{host.remove();}}
 const ctSig=()=>JSON.stringify(Object.keys(S.ct).filter(k=>k[0]!=='_'&&k!=='step').sort().map(k=>[k,S.ct[k]]));   // a PDF csak akkor készül újra, ha valamelyik mező változott
 async function ctStep3(keep){const c=S.ct,tp=ctTplOf(c.tpl);c.step=3;if(!keep&&c._pdfSig!==ctSig()){c._pdf=null;c._pages=null;}
-  openModal('📝 Új szerződés – 3/3: minta',`<p class="hint" style="margin:-4px 0 10px">${esc(tp.firm)} · ${esc(tp.t)} · ${esc(c.c_name)} – így fog kinézni. Ha valami nem stimmel, menj vissza és javítsd.</p><div class="ct-prev" id="ctPrev"><div class="loading"><span class="spin"></span>Minta készítése…</div></div>`,
+  openModal('📝 Új szerződés – 3/3: minta',`<p class="hint" style="margin:-4px 0 10px">${esc(tp.firm)} · ${esc(tp.t)}${ctShort()?' · short videós':''} · ${esc(c.c_name)} – így fog kinézni. Ha valami nem stimmel, menj vissza és javítsd.</p><div class="ct-prev" id="ctPrev"><div class="loading"><span class="spin"></span>Minta készítése…</div></div>`,
     {submitLabel:'💾 Mentés a mappába',noDraft:true,left:`<button type="button" class="btn ghost" data-action="ct-back" data-s="2">← Vissza</button><button type="button" class="btn outline" data-action="ct-dl" title="Letöltés Word-fájlként">⬇ .docx</button><button type="button" class="btn outline" data-action="ct-pdf" title="Letöltés PDF-ként">⬇ .pdf</button><button type="button" class="btn outline" data-action="ct-send">📨 Küldés</button>`,
      submit:async()=>{const r=await ctBuild();const b64=c._pdf||await ctPdf(r.blob),pdfName=r.name.replace(/\.docx$/i,'')+'.pdf';   // az ügyfél mappájába PDF kerül
        const d=await call('clientDocUpload',{client:c.client||c.c_name,b64,name:pdfName,mime:'application/pdf',kind:tp.hat||tp.sh?'egyeb':'keret'});
@@ -173,7 +174,7 @@ async function ctSendPrev(){const c=S.ct,tp=ctTplOf(c.tpl);if(!c)return;
   const enT=tp.sh?'service agreement for exhibitor videos':tp.hat?'service agreement':'framework agreement',enFirst=String(c.c_rep||'').split(',')[0].trim().split(/\s+/)[0]||'';
   if(!c.mail)c.mail=EN?{lang:lg,to:c.c_email||'',cc:'',subject:enT.charAt(0).toUpperCase()+enT.slice(1)+' – '+(c.c_name||''),save:true,
     body:`Dear ${enFirst||'Client'},\n\nPlease find attached the draft ${enT}. Please review it and, if everything is in order, return it to us signed.\n\nIf you have any questions, I am happy to help.`}
-   :{lang:lg,to:c.c_email||'',cc:'',subject:tp.t+' – '+(c.c_name||''),save:true,
+   :{lang:lg,to:c.c_email||'',cc:'',subject:tp.t+(ctShort()?' short videók készítésére':'')+' – '+(c.c_name||''),save:true,
     body:`Kedves ${ctFirst(c.c_rep)||'Ügyfelünk'}!\n\nCsatolva küldöm a ${tp.t.toLowerCase()} tervezetét. Kérlek, nézd át, és ha mindent rendben találsz, küldd vissza aláírva.\n\nHa bármi kérdés felmerül, szívesen segítek.`};
   if(!c.sig)try{c.sig=await call('contractSig',{});}catch(e){c.sig={};}
   const m=c.mail,sg=c.sig||{},fname=(await ctBuild()).name.replace(/\.docx$/i,'')+'.pdf';c._fname=fname;
@@ -206,9 +207,9 @@ const CT_RAW_MODES=[['pct','A projekt nettó díjának %-a, minimummal'],['fix',
 function ctRawRow(p,label,hint){const c=S.ct,m=c[p+'_mode']||'pct',vat=ctTplOf(c.tpl).vat;
   return `<div class="field full ct-raw" data-raw="${p}"><label for="ct-${p}_mode">${label}</label><div class="ct-raw-row">
     <select class="inp" id="ct-${p}_mode" name="${p}_mode" data-cmb="${esc(hint)}">${CT_RAW_MODES.map(([v,t])=>`<option value="${v}"${m===v?' selected':''}>${t}</option>`).join('')}</select>
-    <span class="ct-raw-pct"${m==='pct'?'':' hidden'}><span class="money"><input class="inp" name="${p}_pct" value="${esc(c[p+'_pct']||'')}" inputmode="decimal" style="max-width:80px"><span class="money-unit">%</span></span>
-      <span class="ct-raw-lbl">de legalább</span><span class="money"><input class="inp money-inp" name="${p}_min" value="${esc(c[p+'_min']?ctFt(c[p+'_min']):'')}" inputmode="numeric" data-money="1" style="max-width:130px"><span class="money-unit">Ft${vat?' + ÁFA':''}</span></span></span>
-    <span class="ct-raw-fix"${m==='fix'?'':' hidden'}><span class="money"><input class="inp money-inp" name="${p}_amt" value="${esc(c[p+'_amt']?ctFt(c[p+'_amt']):'')}" inputmode="numeric" data-money="1" style="max-width:150px"><span class="money-unit">Ft${vat?' + ÁFA':''}</span></span></span>
+    <span class="ct-raw-pct"${m==='pct'?'':' hidden'}><span class="ct-u"><input class="inp ct-n3" name="${p}_pct" value="${esc(c[p+'_pct']||'')}" inputmode="decimal" aria-label="Százalék"><span>%</span></span>
+      <span class="ct-raw-lbl">de legalább</span><span class="ct-u"><input class="inp ct-n9" name="${p}_min" value="${esc(c[p+'_min']?ctFt(c[p+'_min']):'')}" inputmode="numeric" data-money="1" aria-label="Legalább (Ft)"><span>Ft${vat?' + ÁFA':''}</span></span></span>
+    <span class="ct-raw-fix"${m==='fix'?'':' hidden'}><span class="ct-u"><input class="inp ct-n9" name="${p}_amt" value="${esc(c[p+'_amt']?ctFt(c[p+'_amt']):'')}" inputmode="numeric" data-money="1" aria-label="Összeg (Ft)"><span>Ft${vat?' + ÁFA':''}</span></span></span>
     </div></div>`;}
 document.addEventListener('change',e=>{const t=e.target;if(!t||!/^(rb|rk)_mode$/.test(t.name||''))return;const w=t.closest('.ct-raw');if(!w)return;
   w.querySelector('.ct-raw-pct').hidden=t.value!=='pct';w.querySelector('.ct-raw-fix').hidden=t.value!=='fix';});
@@ -366,7 +367,10 @@ function alvMail(){const box=$('alv-mprev'),bd=$('alv-body');if(!box||!bd)return
     const html=esc(bd.value).split('\n').join('<br>');box.innerHTML='<div class="dl-sig">'+(S._mySig||'<span style="color:#888">(az aláírásod)</span>')+'</div>';   /* a szöveg a formázó sávos mezőben szerkeszthető (2026-12-10) – itt csak az aláírás látszik */});}
 
 /* ===== Angol nyelvű szerződés (külföldi ügyfélnek) – csak a Lumos Motion Kft. sablonjaihoz (…_en sablonok) ===== */
-const ctEnOk=tp=>/^lumos_/.test(tp.k);
+const ctEnOk=tp=>/^lumos_/.test(tp.k)&&!ctShort();   // a short videós keretszerződés csak magyarul van
+/* keretszerződésnél a típus: teljes videós (rendezvény, konferencia…) vagy short videós – előre fizetés, utána forgatás (Ervin, 2026-12-11) */
+const CT_VT=[['full','Teljes videós (rendezvény, konferencia, aftermovie)'],['short','Short videós (rövid, álló videók közösségi médiára)']];
+function ctShort(){const c=S.ct;if(!c||c.vt!=='short')return false;const tp=ctTplOf(c.tpl);return !tp.hat&&!tp.sh;}
 const ctEn=()=>!!(S.ct&&S.ct.lang==='en'&&ctEnOk(ctTplOf(S.ct.tpl)));
 const ctFtEn=n=>String(Math.round(num(n))).replace(/\B(?=(\d{3})+(?!\d))/g,',');
 const CT_MONTHS_EN=['January','February','March','April','May','June','July','August','September','October','November','December'],CT_WD_EN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
