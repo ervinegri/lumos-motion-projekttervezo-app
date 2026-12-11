@@ -776,7 +776,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* Már létező elem (munkatárs, eszköz) adatlapja zárolva nyílik: a 🔒 gombbal oldható fel a szerkesztés (véletlen átírás ellen). keep: ami zárolva is használható (pl. dokumentumok). */
 function modalLock(keep,o){o=o||{};setTimeout(()=>{const f=$('mform');if(!f)return;const box=f.querySelector('.fields');if(!box)return;
   if(f.querySelector('.md-restored'))return;   /* visszatöltött, félbehagyott szerkesztés: nyitva marad, a beírt adat nem kerül lakat mögé */
-  const els=[...box.querySelectorAll('input,select,textarea,button')].filter(x=>!(keep&&x.closest(keep))&&!x.closest('#cdoc')&&!x.disabled);   /* a szerződés-feltöltés zárolt adatlapon is működik */
+  const els=[...box.querySelectorAll('input,select,textarea,button')].filter(x=>!(keep&&x.closest(keep))&&!x.closest('#cdoc')&&!x.disabled&&!x.matches('.ph-copy,.em-copy,.cp-copy'));   /* másolás zárolva is megy (Ervin, 2026-12-11) */   /* a szerződés-feltöltés zárolt adatlapon is működik */
   els.forEach(x=>{x.dataset.lk='1';x.disabled=true;});box.classList.add('m-locked');
   const sub=f.querySelector('.mfoot button[type=submit]');if(sub){sub.dataset.lk='1';sub.disabled=true;}
   const hid=[...f.querySelectorAll(o.hideFoot?'.mfoot button[type=submit],.mfoot .btn.danger,.mfoot [data-action*="del"]':'.mfoot .btn.danger,.mfoot [data-action*="del"]')];   /* a Törlés zárolva mindig rejtve, csak a feloldás után jelenik meg (Ervin, 2026-12-10) */hid.forEach(x=>{x.hidden=true;x.dataset.lkHid='1';});   /* zárolva: Törlés és Mentés rejtve */
