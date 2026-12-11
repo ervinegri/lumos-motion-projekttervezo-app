@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "aa8d3546fc",
+"at": "2026-12-11T18:27:49Z",
+"msg": "pCloud: törölt projektnél az app által létrehozott fő mappa azonosító alapján kerül a kukába (átnevezés után is); Ügyfelek: a sorok szélén belső margó"
+},
+{
 "id": "4df0af8325",
 "at": "2026-12-11T18:22:52Z",
 "msg": "pCloud: a projekt fő mappája a létrehozáskor elkészül (átnevezéskor követi), videókártya-kategóriánként saját almappa (short_video, aftermovie…); a mappaválasztó és a feltöltéskori keresés kivéve"
@@ -135,16 +140,6 @@ const ITEMS = [
 "id": "d0db17c00b",
 "at": "2026-12-10T23:34:33+01:00",
 "msg": "Frissítés-sáv: „Mi változott?” érintésre is kinyitja az újdonságokat; Források: ceruza oszlop nélkül"
-},
-{
-"id": "cd9f2be05e",
-"at": "2026-12-10T23:31:59+01:00",
-"msg": "Formázó sáv az ajánlat-, szerződés-, értékelés-, ügyfél-jóváhagyó, projektmappa-, nyersanyag- és alvállalkozói levélben is (a háttér HTML-lé alakítja); nagyobb, körvonalas X; a naptár eszközsora nem húzható; fejléc a szélekig"
-},
-{
-"id": "51e0617c12",
-"at": "2026-12-10T22:29:12Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
