@@ -500,7 +500,11 @@ function pcProjDirQueue_(name, date, pid) {
   pcProjDirDelete_(name, date, pid); }
 function pcProjDirDelete_(name, date, pid) {
   if (!pcTok_()) return 0;
-  if (pid) try { pcProjRecSet_(pid, null); } catch (e) { }
+  /* az app által létrehozott fő mappa (azonosító alapján – átnevezés után is megtalálja) a kukába kerül */
+  const rec = pid ? pcProjRec_()[pid] : null; if (pid) try { pcProjRecSet_(pid, null); } catch (e) { }
+  if (rec && rec.f) { let m = null; try { m = pcApi_('listfolder', { folderid: Number(rec.f), nofiles: 1 }).metadata || null; } catch (e) { }
+    if (m && !m.isdeleted) { pcApi_('deletefolderrecursive', { folderid: Number(rec.f) }); try { pcLinkPut_(pid, null); } catch (e) { }
+      try { logEvent_({ name: 'Automatikus', role: 'admin' }, 'pCloud', String(name || ''), 'A törölt projekt mappája a pCloud kukájába került: ' + String(m.name || '')); } catch (e) { } return 1; } }
   const path = pcProjDir_({ name: name, date: date }), root = pcRoot_();
   if (!path || path.indexOf(root + '/') !== 0 || path.split('/').filter(Boolean).length < root.split('/').filter(Boolean).length + 2) return 0;
   if (readAll_('projects').some(x => x.id !== pid && pcProjDir_(x) === path)) return 0;   // egy másik projekt is ezt a mappát használja

@@ -47,7 +47,7 @@ const ctx = {
   parseVideos_: v => JSON.parse(v),
   readAll_: t => (t === 'crewAssign' ? [{ projectId: 'p1', crewId: 'c-nora', role: 'Vágó' }, { projectId: 'p1', crewId: 'c-op', role: 'Operatőr' }] : [])
 };
-vm.createContext(ctx); vm.runInContext(src + '\n;this.API={pcProjDir_,pcProjEnsure_,pcCat_,pcFileBase_,pcSlug_,pcloudStatus_,pcloudSet_,pcloudAuthUrl_,pcloudAuthDone_,pcloudUpStart_,pcloudUpDone_,pcloudUpCancel_,pcUpsCleanup_,pcloudOn_};', ctx);
+vm.createContext(ctx); vm.runInContext(src + '\n;this.API={pcProjDir_,pcProjEnsure_,pcProjDirDelete_,pcCat_,pcFileBase_,pcSlug_,pcloudStatus_,pcloudSet_,pcloudAuthUrl_,pcloudAuthDone_,pcloudUpStart_,pcloudUpDone_,pcloudUpCancel_,pcUpsCleanup_,pcloudOn_};', ctx);
 const A = ctx.API;
 const admin = { id: 'u-admin', name: 'Egri Ervin', role: 'admin' }, nora = { id: 'u-nora', name: 'Nóra', role: 'crew', crewId: 'c-nora' }, op = { id: 'u-op', name: 'Op', role: 'crew', crewId: 'c-op' };
 
@@ -134,6 +134,9 @@ assert.ok(!stg.contents.some(c => c.fileid === 505), 'a 2 napnál régebbi átme
   A.pcProjEnsure_('p9', 0);
   assert.ok(!yr.contents.some(c => c.name === '1220_uj_konferencia') && yr.contents.find(c => c.name === '1220_uj_konferencia_2027') === pf, 'átnevezéskor ugyanaz a mappa kap új nevet');
   assert.ok(pf.contents.some(c => c.name === 'interju'), 'új kategória → új mappa');
+  ctx.pcLinkPut_ = () => {}; ctx.readAll_ = t => (t === 'projects' ? [] : ra(t));
+  assert.equal(A.pcProjDirDelete_('Új Konferencia 2027', '2026-12-20', 'p9'), 1); assert.ok(!yr.contents.includes(pf), 'törléskor a projekt mappája a kukába kerül');
+  ctx.readAll_ = t => (t === 'projects' ? [P] : ra(t));
   const P2 = { id: 'p8', name: 'Régi projekt', date: '2026-10-01', status: 'utomunka', createdAt: '2026-10-01 10:00', videos: '[]' };
   ctx.readAll_ = t => (t === 'projects' ? [P2] : ra(t));
   assert.equal(A.pcProjEnsure_('p8', 0), 0); assert.ok(!yr.contents.some(c => c.name === '1001_regi_projekt'), 'régi projektnek nem készül utólag új mappa');
