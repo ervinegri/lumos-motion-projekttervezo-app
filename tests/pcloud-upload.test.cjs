@@ -47,7 +47,7 @@ const ctx = {
   parseVideos_: v => JSON.parse(v),
   readAll_: t => (t === 'crewAssign' ? [{ projectId: 'p1', crewId: 'c-nora', role: 'Vágó' }, { projectId: 'p1', crewId: 'c-op', role: 'Operatőr' }] : [])
 };
-vm.createContext(ctx); vm.runInContext(src + '\n;this.API={pcProjDir_,pcProjDirAuto_,pcloudDirBrowse_,pcloudProjDirSet_,pcFileBase_,pcSlug_,pcloudStatus_,pcloudSet_,pcloudAuthUrl_,pcloudAuthDone_,pcloudUpStart_,pcloudUpDone_,pcloudUpCancel_,pcUpsCleanup_,pcloudOn_};', ctx);
+vm.createContext(ctx); vm.runInContext(src + '\n;this.API={pcProjDir_,pcProjEnsure_,pcCat_,pcFileBase_,pcSlug_,pcloudStatus_,pcloudSet_,pcloudAuthUrl_,pcloudAuthDone_,pcloudUpStart_,pcloudUpDone_,pcloudUpCancel_,pcUpsCleanup_,pcloudOn_};', ctx);
 const A = ctx.API;
 const admin = { id: 'u-admin', name: 'Egri Ervin', role: 'admin' }, nora = { id: 'u-nora', name: 'Nóra', role: 'crew', crewId: 'c-nora' }, op = { id: 'u-op', name: 'Op', role: 'crew', crewId: 'c-op' };
 
@@ -88,11 +88,11 @@ const s1 = A.pcloudUpStart_(nora, { projectId: 'p1', id: 'v1', name: 'Export Fin
 assert.equal(s1.direct, 1); assert.equal(s1.url, 'https://eapi.pcloud.com/uploadfile'); assert.equal(s1.token, 'UPT');
 assert.equal(s1.folderid, fsys[50].contents.find(c => c.name === 'feltoltes').folderid, 'az átmeneti mappa a feltöltő alkalmazás mappájában');
 assert.match(s1.filename, /^u[0-9a-f]{20}\.mp4$/);
-assert.equal(s1.folder, '/PROJECTS/2026/1120_magyar_dermatologiai_nagygyules/short_video_3');   // <év>/<hónapnap>_<projekt>/<videó>
+assert.equal(s1.folder, '/PROJECTS/2026/1120_magyar_dermatologiai_nagygyules/short_video');   // <év>/<hónapnap>_<projekt>/<kategória>
 assert.ok(!JSON.stringify(s1).includes('"TOK"'), 'a böngésző nem kapja meg a teljes hozzáférésű tokent');
 
 // a böngésző feltöltött az átmeneti mappába → a fő kapcsolat áthelyezi a projektmappába, átnevezi, link
-const stg = fsys[s1.folderid], proj = fsys[Object.keys(fsys).map(Number).find(k => fsys[k].name === 'short_video_3')];   // a videó saját mappája
+const stg = fsys[s1.folderid], proj = fsys[Object.keys(fsys).map(Number).find(k => fsys[k].name === 'short_video')];   // a kategória mappája
 assert.throws(() => A.pcloudUpDone_(nora, { up: s1.up, fileid: 501 }), /PC_NOT_YET/);   // még nem látszik
 stg.contents.push({ fileid: 501, name: s1.filename, size: 5000, created: Math.floor(T0 / 1000), isfolder: false, parentfolderid: stg.folderid });
 assert.throws(() => A.pcloudUpDone_({ id: 'u-other', name: 'X', role: 'editor' }, { up: s1.up, fileid: 501 }), /FORBIDDEN/);   // más nem zárhatja le
@@ -121,27 +121,22 @@ stg.contents.push({ fileid: 505, name: 'regi.mp4', size: 1, created: Math.floor(
 assert.equal(A.pcUpsCleanup_(), 1); { const left = JSON.parse(props.PCLOUD_UPS_PRIVATE); assert.ok(!left[s5.up], 'a lejárt törlődött'); assert.ok(Object.values(left).every(x => x.done), 'csak a friss, kész feltöltések eredménye marad'); }
 assert.ok(!stg.contents.some(c => c.fileid === 505), 'a 2 napnál régebbi átmeneti fájl törölve');
 
-// meglévő, kicsit más nevű projektmappa felismerése; kézi mappaválasztás áthelyezéssel (Kata, 2026-12-11)
+// automatikus mappák (Ervin, 2026-12-11): új projektnél a fő mappa + kártyakategóriánként egy almappa; átnevezéskor a mappa követi
 { const yr = fsys[Object.keys(fsys).map(Number).find(k => fsys[k].name === '2026')];
-  const mk = (par, name) => { const f = { folderid: nextId++, name, isfolder: true, contents: [], parentfolderid: par.folderid }; par.contents.push(f); fsys[f.folderid] = f; return f; };
-  mk(yr, '1113_veganuar'); mk(yr, '1113_masik_projekt');
-  const P2 = { id: 'p2', name: 'Veganuár kampány', date: '2026-11-13' };
-  assert.equal(A.pcProjDir_(P2), '/PROJECTS/2026/1113_veganuar_kampany');
-  assert.equal(A.pcProjDirAuto_(P2), '/PROJECTS/2026/1113_veganuar', 'a meglévő mappát kell használnia');
-  assert.equal(A.pcProjDir_(P2), '/PROJECTS/2026/1113_veganuar', 'a párosítás megmarad');
-  const P3 = { id: 'p3', name: 'Teljesen más', date: '2026-11-13' };
-  assert.equal(A.pcProjDirAuto_(P3), '/PROJECTS/2026/1113_teljesen_mas', 'nem egyező névnél marad a szabályos név');
-  assert.equal(A.pcFileBase_(P2, 'Interjú (2 perc)'), '1113_veganuar_kampany_interju');
-  // kézi választás: a projekt mostani (app által készített) mappájának tartalma átkerül az ügyfél saját mappájába
-  const cl = mk(fsys[0].contents.find(c => c.name === 'PROJECTS'), 'Jegvarazs'), app = fsys[Object.keys(fsys).map(Number).find(k => fsys[k].name === '1120_magyar_dermatologiai_nagygyules')];
-  const nApp = app.contents.length; assert.ok(nApp > 0);
-  ctx.pcLinkGet_ = () => null; ctx.pcLinkPut_ = () => {}; ctx.pcloudProjLink0_ = (u, a) => ({ path: A.pcProjDir_({ id: a.projectId, name: 'Magyar Dermatológiai: Nagygyűlés', date: '2026-11-20' }) });
-  const ra = ctx.readAll_; ctx.readAll_ = t => (t === 'projects' ? [{ id: 'p1', name: 'Magyar Dermatológiai: Nagygyűlés', date: '2026-11-20' }] : ra(t));
-  assert.throws(() => A.pcloudProjDirSet_(nora, { projectId: 'p1', path: '/PROJECTS/Jegvarazs', move: 1 }), /ügyvezető|termelési/);
-  assert.throws(() => A.pcloudProjDirSet_(admin, { projectId: 'p1', path: '/PROJECTS/Nincs', move: 1 }), /nem található/);
-  const ds = A.pcloudProjDirSet_(admin, { projectId: 'p1', path: '/PROJECTS/Jegvarazs', move: 1 });
-  assert.equal(ds.path, '/PROJECTS/Jegvarazs'); assert.equal(cl.contents.length, nApp, 'a tartalom átkerült'); assert.ok(!fsys[app.folderid], 'az üres régi mappa törölve');
-  const br = A.pcloudDirBrowse_(admin, { path: '/PROJECTS' }); assert.ok(br.folders.includes('Jegvarazs') && br.up === '/');
+  const P = { id: 'p9', name: 'Új Konferencia', date: '2026-12-20', status: 'tervezes', createdAt: '2026-12-11 20:00',
+    videos: JSON.stringify([{ id: 'short60-1', k: 'short60', name: 'Short videó (40–60 mp) 1' }, { id: 'short60-2', k: 'short60', name: 'Short videó (40–60 mp) 2' }, { id: 'aftermovie-1', k: 'aftermovie', name: 'Aftermovie' }, { id: 'foto-1', k: 'foto', name: 'Fotók' }]) };
+  const ra = ctx.readAll_; ctx.readAll_ = t => (t === 'projects' ? [P] : ra(t)); ctx.parseVideos_ = v => (typeof v === 'string' ? JSON.parse(v) : v || []);
+  assert.equal(A.pcCat_('Short videó (40–60 mp) 2'), 'short_video'); assert.equal(A.pcCat_('Aftermovie'), 'aftermovie'); assert.equal(A.pcCat_('Interjú 3'), 'interju');
+  assert.equal(A.pcProjEnsure_('p9', 1), 1);
+  let pf = yr.contents.find(c => c.name === '1220_uj_konferencia'); assert.ok(pf, 'a fő mappa elkészült');
+  assert.deepEqual(pf.contents.filter(c => c.isfolder).map(c => c.name).sort(), ['aftermovie', 'short_video'], 'kategóriánként egy mappa (a fotónak nem)');
+  P.videos = JSON.stringify(JSON.parse(P.videos).concat([{ id: 'interju-1', k: 'interju', name: 'Interjú' }])); P.name = 'Új Konferencia 2027';
+  A.pcProjEnsure_('p9', 0);
+  assert.ok(!yr.contents.some(c => c.name === '1220_uj_konferencia') && yr.contents.find(c => c.name === '1220_uj_konferencia_2027') === pf, 'átnevezéskor ugyanaz a mappa kap új nevet');
+  assert.ok(pf.contents.some(c => c.name === 'interju'), 'új kategória → új mappa');
+  const P2 = { id: 'p8', name: 'Régi projekt', date: '2026-10-01', status: 'utomunka', createdAt: '2026-10-01 10:00', videos: '[]' };
+  ctx.readAll_ = t => (t === 'projects' ? [P2] : ra(t));
+  assert.equal(A.pcProjEnsure_('p8', 0), 0); assert.ok(!yr.contents.some(c => c.name === '1001_regi_projekt'), 'régi projektnek nem készül utólag új mappa');
   ctx.readAll_ = ra; }
 
 // visszavont token: érthető üzenet

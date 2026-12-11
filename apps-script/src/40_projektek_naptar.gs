@@ -277,6 +277,7 @@ function saveProject_(u, a) {
   if (SALES_DONE_) { const sd = SALES_DONE_; SALES_DONE_ = null; salesNotify_(sd, 'done'); }
   if (CANCEL_DONE_) { const cd = CANCEL_DONE_; CANCEL_DONE_ = null; cancelNotify_(cd, u); }
   if (TASK_NOTICE_) { const tn = TASK_NOTICE_; TASK_NOTICE_ = null; try { taskNotice_(u, tn); } catch (e) { Logger.log('taskNotice: ' + e); } }   // a termelési vezető értesül a lemondásról   // az értékesítő értesül az átadásról
+  if (!saved.duplicateOf) try { pcEnsureQueue_(saved, String(saved.createdAt || '') >= PC_AUTO_FROM_); } catch (e) { Logger.log('pCloud-mappák: ' + e); }   // a projekt pCloud-mappái (fő mappa + kategóriák) – háttérben
   if (a.deferCal === true || saved.duplicateOf) return saved;   // az új felület külön kérésben frissíti a naptárat, így a mentés gyors
   return syncCalendar_(saved);   // a naptár frissítése a zár után (lassú lehet); hiba esetén a mentés akkor is megmarad
 }
