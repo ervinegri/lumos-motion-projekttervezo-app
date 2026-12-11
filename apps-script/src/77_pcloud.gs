@@ -108,7 +108,7 @@ function pcProjEnsure_(pid, isNew) {
 /* szabályos fájlnév (a meglévő pCloud-szabály: csak kisbetű, szám és _): „Short videó 3” → short_video_3 */
 function pcSlug_(s) {
   const t = String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
-  return t.slice(0, 60).replace(/_+$/, '') || 'video';
+  return t.slice(0, 150).replace(/_+$/, '') || 'video';   // a teljes név, rövidítés nélkül (Ervin, 2026-12-11: „ne rövidítsd, legyen kiírva mindig”) – 150 karakter csak a pCloud névkorlátja miatti biztonsági határ
 }
 
 /* pCloud API-hívás a céges hozzáféréssel (POST, a token a törzsben – nem kerül URL-be / naplóba) */
@@ -116,7 +116,7 @@ function pcSlug_(s) {
 let PC_PERF_ = null;
 /* a videó mappájának / fájljának neve: a zárójeles rész nélkül, egységesen (pl. „Short videó (40–60 mp) 2” → short_video_2) – Ervin, 2026-12-07 */
 /* a feltöltött videó fájlneve: dátum (hónapnap) + projekt + videó, pl. 1127_iii_egeszseg_marketing_konferencia_interju.mp4 (Kata, 2026-12-11) */
-function pcFileBase_(p, vname) { const d = String(p && p.date || today_()).slice(0, 10), md = d.slice(5, 7) + d.slice(8, 10), ps = pcSlug_(p && p.name).slice(0, 45).replace(/_+$/, '');
+function pcFileBase_(p, vname) { const d = String(p && p.date || today_()).slice(0, 10), md = d.slice(5, 7) + d.slice(8, 10), ps = pcSlug_(p && p.name);
   return md + '_' + (ps === 'video' ? 'projekt' : ps) + '_' + pcVidSlug_(vname); }
 function pcVidSlug_(name) { return pcSlug_(String(name || '').replace(/\([^)]*\)/g, ' ')); }
 const pcVidSlugOk_ = (folderName, vname) => String(folderName) === pcCat_(vname) || String(folderName) === pcVidSlug_(vname) || String(folderName) === pcSlug_(vname);   // a kategória mappája, vagy a régi, videónkénti mappa
@@ -808,4 +808,17 @@ function pcRepSave_(rep) { const P = PropertiesService.getScriptProperties(), s 
   if ((m.moved || []).length) lg('Rendrakás – áthelyezve', m.moved.join('\n'));
   if ((m.deleted || []).length) lg('Rendrakás – törölt üres mappák', m.deleted.join('\n'));
   if ((m.left || []).length) lg('Rendrakás – a régi helyén maradt', m.left.join('\n'));
+}
+
+/* 3. kör (2026-12-11): a korábban 60 karakterre vágott projektmappa-nevek a teljes névre – a pcProjEnsure_ a nyilvántartott mappát átnevezi, ha a szabályos név változott */
+function pcMigOnce3_() {
+  if (!pcTok_()) return 0;
+  const P = PropertiesService.getScriptProperties(); let go = false;
+  withLock_(() => { if (P.getProperty('PC_MIG3')) return; P.setProperty('PC_MIG3', 'done@' + Date.now()); go = true; });
+  if (!go) return 0;
+  const rec = pcProjRec_(); let n = 0;
+  readAll_('projects').filter(p => p && p.id && rec[p.id] && p.status !== 'lemondva' && pcSlug_(p.name).length > 60).forEach(p => { n++;
+    if (typeof dbOn_ === 'function' && dbOn_()) { try { neonSql_([{ query: JOBS_DDL_ }, { query: 'INSERT INTO lpm_jobs (fn, args) VALUES ($1, $2::jsonb)', params: ['pcProjEnsure_', JSON.stringify([p.id, 0])] }]); return; } catch (e) { } }
+    try { pcProjEnsure_(p.id, 0); } catch (e) { Logger.log('pcMigOnce3_: ' + e); } });
+  return n;
 }
