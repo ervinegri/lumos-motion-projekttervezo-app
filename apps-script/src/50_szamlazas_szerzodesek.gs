@@ -1482,6 +1482,8 @@ function szDocCrewApply_(d) {
   }
 }
 /** Bejövő (nem szakemberes) számla: kiadásként rögzítés vagy elvetés. */
+/** a kiadás megjegyzésében a számla forrása */
+function szDocSrc_(d) { return /^be_amz_/.test(String(d && d.id || '')) ? 'Amazon Business számla' : 'számlázz.hu bejövő számla'; }
 function szDocSet_(u, a) {
   const id = str_(a && a.id, 64), st = a && a.status === 'kiadas' ? 'kiadas' : 'elvetve';
   const d = readAll_('szDocs').find(x => x.id === id); if (!d) throw new Error('A bizonylat nem található.');
@@ -1490,9 +1492,9 @@ function szDocSet_(u, a) {
   const pre = st === 'kiadas' ? szBankExpOf_(d) : null;   /* a díjbekérő alapján már kifizetve és kiadásként rögzítve: a számla ahhoz a kiadáshoz kapcsolódik */
   if (pre && readAll_('finExpense').some(e => e.id === pre)) {
     withLock_(() => { const sh = sheetFor_('finExpense'), r = findRow_(sh, pre); if (!r) return; const e = readRow_('finExpense', sh, r);
-      e.name = (d.partnerName || 'Szállító') + (d.no ? ' – ' + d.no : ''); e.amount = Math.round(Number(d.net) || 0) || e.amount; e.note = 'számlázz.hu bejövő számla · bruttó ' + Math.round(Number(d.gross) || 0) + ' Ft' + (d.pdfUrl ? ' · ' + d.pdfUrl : '') + ' · előre kifizetve (díjbekérő)'; putRow_('finExpense', sh, e, r); dbFlush_(); });
+      e.name = (d.partnerName || 'Szállító') + (d.no ? ' – ' + d.no : ''); e.amount = Math.round(Number(d.net) || 0) || e.amount; e.note = szDocSrc_(d) + ' · bruttó ' + Math.round(Number(d.gross) || 0) + ' Ft' + (d.pdfUrl ? ' · ' + d.pdfUrl : '') + ' · előre kifizetve (díjbekérő)'; putRow_('finExpense', sh, e, r); dbFlush_(); });
     expId = pre;
-  } else if (st === 'kiadas') { const r = finClean_('finExpense', { name: (d.partnerName || 'Szállító') + (d.no ? ' – ' + d.no : ''), fund: a.fund === 'marketing' ? 'marketing' : 'rezsi', kind: 'egyszeri', month: String(d.telj || d.kelt || today_()).slice(0, 7), amount: Math.round(Number(d.net) || 0), note: 'számlázz.hu bejövő számla · bruttó ' + Math.round(Number(d.gross) || 0) + ' Ft' + (d.pdfUrl ? ' · ' + d.pdfUrl : '') });
+  } else if (st === 'kiadas') { const r = finClean_('finExpense', { name: (d.partnerName || 'Szállító') + (d.no ? ' – ' + d.no : ''), fund: a.fund === 'marketing' ? 'marketing' : 'rezsi', kind: 'egyszeri', month: String(d.telj || d.kelt || today_()).slice(0, 7), amount: Math.round(Number(d.net) || 0), note: szDocSrc_(d) + ' · bruttó ' + Math.round(Number(d.gross) || 0) + ' Ft' + (d.pdfUrl ? ' · ' + d.pdfUrl : '') });
     let dup = false; withLock_(() => { const cur = readAll_('szDocs').find(x => x.id === id); if (cur && cur.status) { dup = true; return; } const sh = sheetFor_('finExpense'); putRow_('finExpense', sh, r, 0); dbFlush_(); }); if (dup) return finData_(); expId = r.id; }
   withLock_(() => { const sh = sheetFor_('szDocs'), r = findRow_(sh, id); if (!r) return; const row = readRow_('szDocs', sh, r); row.status = st; row.expenseId = expId; row.handledBy = u.name; row.handledAt = now_(); putRow_('szDocs', sh, row, r); dbFlush_(); });
   logEvent_(u, 'Bevétel és kiadás', d.partnerName || 'Bejövő számla', st === 'kiadas' ? 'Kiadásként rögzítve: ' + d.no : 'Elvetve: ' + d.no);
@@ -1554,10 +1556,11 @@ function szDocsView_() {
   /* kifizetve? – a szállítónak indított kimenő utalás (azonos bruttó összeg, a szállító bankszámlájára vagy nevére), a kiállítás után */
   const kiTx = (() => { try { return readAll_('bankTx').filter(t => t.dir === 'KI' && !t.technical); } catch (e) { return []; } })();
   const paidOf = d => { const am = Math.round(Number(d.gross) || 0), acc = szDigits_(d.partnerAccount), pn = szBankNorm_(d.partnerName).split(' ').filter(w => w.length >= 3);
-    const t = kiTx.find(t => Math.abs(Math.round(Math.abs(Number(t.amount) || 0)) - am) <= 1 && String(t.valueDate || '') >= String(d.kelt || '').slice(0, 10) && ((acc && szDigits_(t.partnerAccount).slice(-16) === acc.slice(-16)) || szBankNorm_(t.partnerName).split(' ').some(w => pn.indexOf(w) >= 0)));
+    const tol = /^be_amz_/.test(String(d.id || '')) ? Math.max(1, am * 0.03) : 1;
+    const t = kiTx.find(t => Math.abs(Math.round(Math.abs(Number(t.amount) || 0)) - am) <= tol && String(t.valueDate || '') >= String(d.kelt || '').slice(0, 10) && ((acc && szDigits_(t.partnerAccount).slice(-16) === acc.slice(-16)) || szBankNorm_(t.partnerName).split(' ').some(w => pn.indexOf(w) >= 0)));
     return t ? t.valueDate : ''; };
   const open = docs.filter(d => d.kind === 'be' && !d.crewId && !d.status && !d.storno && String(d.kelt || '') >= lim).slice(-200)
-    .map(d => ({ id: d.id, no: d.no, type: d.type, kelt: d.kelt, telj: d.telj, fizh: d.fizh, partnerName: d.partnerName, net: d.net, gross: d.gross, items: d.items, pdfUrl: d.pdfUrl, payMethod: d.payMethod, paidTx: paidOf(d) }));
+    .map(d => ({ id: d.id, no: d.no, type: d.type, kelt: d.kelt, telj: d.telj, fizh: d.fizh, partnerName: d.partnerName, net: d.net, gross: d.gross, items: d.items, pdfUrl: d.pdfUrl, payMethod: d.payMethod, paidTx: paidOf(d), amz: /^be_amz_/.test(String(d.id || '')) ? 1 : 0 }));
   const bankMonths = {}; try { readAll_('bankTx').forEach(t => { if (t.technical || !/^HUF$/i.test(t.currency || 'HUF')) return; const m = String(t.valueDate || '').slice(0, 7); if (!m) return; const o = bankMonths[m] = bankMonths[m] || { be: 0, ki: 0 }; o[t.dir === 'KI' ? 'ki' : 'be'] += Math.round(Number(t.amount) || 0); }); } catch (e) {}
   const byExp = {}, txs = (() => { try { return readAll_('bankTx').filter(t => t.dir === 'KI' && !t.technical); } catch (e) { return []; } })();
   docs.filter(d => d.kind === 'be' && d.expenseId).forEach(d => { const g = Math.round(Number(d.gross) || 0), pn = szBankNorm_(d.partnerName).split(' ').filter(w => w.length > 3);
@@ -1711,6 +1714,7 @@ function szBankExpLink_(u, a) {
 function szBankExpOf_(d) {
   const am = Math.round(Number(d.gross) || 0), pw = n => szBankNorm_(n).split(' ').filter(w => w.length >= 3), D = pw(d.partnerName);
   let tx = []; try { tx = readAll_('bankTx').filter(t => t.status === 'kiadas' && /^exp:/.test(t.matchInvoice || '')); } catch (e) { return null; }
-  const t = tx.find(t => Math.abs(Math.round(Math.abs(Number(t.amount) || 0)) - am) <= 1 && pw(t.partnerName).some(w => D.indexOf(w) >= 0));
+  const tol = /^be_amz_/.test(String(d.id || '')) ? Math.max(1, Math.abs(am) * 0.03) : 1;   // Amazon: euróban számláz, a kártyás terhelés forintban – kis árfolyam-eltérés
+  const t = tx.find(t => Math.abs(Math.round(Math.abs(Number(t.amount) || 0)) - am) <= tol && pw(t.partnerName).some(w => D.indexOf(w) >= 0));
   return t ? t.matchInvoice.slice(4) : null;
 }

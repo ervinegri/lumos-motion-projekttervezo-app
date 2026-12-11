@@ -5847,3 +5847,8 @@ html body .sz-item.sz-moved{animation:szMv .5s ease}@keyframes szMv{from{backgro
 /* Ügyfelek: a sorok szélén legyen levegő – a szöveg ne a sáv legszélén kezdődjön (Ervin, 2026-12-11: „túlságosan le van vágva a széle”) */
 html body .cl-wrap table.crew-tbl td:first-child,html body .cl-wrap table.crew-tbl th:first-child{padding-left:18px!important}
 html body .cl-wrap table.crew-tbl td:last-child,html body .cl-wrap table.crew-tbl th:last-child{padding-right:18px!important}
+/* Amazon Business panel (Beállítások) */
+.amz-panel details{margin-top:10px}.amz-panel summary{cursor:pointer;font-size:13px;font-weight:600;color:#3d4a57}
+.amz-panel .amz-guide ol{margin:8px 0 6px;padding-left:20px;font-size:13px;line-height:1.55}.amz-panel .amz-guide li{margin-bottom:6px}
+.amz-test{margin:6px 0 10px;padding-left:18px;font-size:13px;line-height:1.5}
+.amz-sample{max-height:220px;overflow:auto;font-size:11px;background:#f4f6f8;padding:8px;border-radius:8px;white-space:pre-wrap;word-break:break-all}

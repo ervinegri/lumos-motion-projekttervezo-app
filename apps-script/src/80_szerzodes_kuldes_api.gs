@@ -609,6 +609,11 @@ function rpcInner_(token, name, arg) {
     case 'pcloudSet': adminOnly(); return pcloudSet_(u, arg);
     case 'pcloudAuthUrl': adminOnly(); return pcloudAuthUrl_(u, arg);
     case 'pcloudAuthDone': adminOnly(); return pcloudAuthDone_(u, arg);
+    case 'amazonStatus': adminOnly(); return amazonStatus_(!!(arg && arg.check));   // Amazon Business bejövő számlák (csak ügyvezető)
+    case 'amazonSet': adminOnly(); return amazonSet_(u, arg);
+    case 'amazonAuthUrl': adminOnly(); return amazonAuthUrl_(u);
+    case 'amazonAuthDone': adminOnly(); return amazonAuthDone_(u, arg);
+    case 'amazonSync': adminOnly(); return amazonSync_(u, { wait: true });
     case 'pcloudUpStart': return pcloudUpStart_(u, arg);   // a jogosultságot (vezető / a projekt vágója, fotósa) a pcVidAccess_ ellenőrzi
     case 'pcloudUpDone': return pcloudUpDone_(u, arg);
     case 'pcloudUpCancel': return pcloudUpCancel_(u, arg);
