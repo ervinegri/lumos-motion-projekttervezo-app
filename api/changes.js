@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "672792c8ef",
+"at": "2026-12-11T18:53:15Z",
+"msg": "Amazon Business: a cég Amazon-számlái automatikusan a bejövő számlák közé (Reconciliation + Document API, PDF a Drive-ra, MNB-átváltás, ÁFA-szabály, óránkénti futás, Beállítások panel útmutatóval) – rejtve, amíg nincs összekapcsolva"
+},
+{
 "id": "2936774eaa",
 "at": "2026-12-11T18:39:18Z",
 "msg": "pCloud: egyszeri rendrakás – a régi, dátum nélküli Jégvarázs-mappa hónapnap almappái a szabályos projektmappákba (kategóriamappák, nyersanyag → raw_footage, kiürült mappák a kukába), a futó régi projektek fő mappát kapnak; jelentés a naplóban"
@@ -132,14 +137,9 @@ const ITEMS = [
 "msg": "Közös számla: más hónap már teljesített, még nem számlázott munkája is ugyanarra a számlára tehető (pl. novemberi + decemberi lapszemle)"
 },
 {
-"id": "78ecc462e2",
-"at": "2026-12-10T23:36:01+01:00",
-"msg": "Fizetések: a „Projekt neve” sarokcella a fejléc-sorral együtt ragad (nem csúszik le), és felül marad oldalra görgetéskor"
-},
-{
-"id": "c66dc8cea8",
-"at": "2026-12-10T23:34:48+01:00",
-"msg": "iPad / iPhone: a képernyő szélének húzása nem lapoz vissza / előre az appon belül (nincs előzmény-bejegyzés)"
+"id": "c1c5e38f19",
+"at": "2026-12-10T22:36:12Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
