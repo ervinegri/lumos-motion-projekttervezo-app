@@ -20,7 +20,7 @@ function parseVideos_(v) { let l = v; if (typeof v === 'string') { try { l = JSO
   return (Array.isArray(l) ? l : []).slice(0, 120).map(x => ({ ...(x && x.extD === true ? { extD: true } : {}), id: str_(x && x.id, 40), k: str_(x && x.k, 30), name: str_(x && x.name, 120), editor: str_(x && x.editor, 64),
     st: x && x.st === 'modositas' ? 'vagas' : VIDEO_STATES_.indexOf(x && x.st) >= 0 ? x.st : 'vagasra', at: str_(x && x.at, 30),
     link: str_(x && x.link, 500), cl: /^[A-Za-z0-9]{6,16}$/.test(String(x && x.cl || '')) ? String(x.cl) : '', clX: Number(x && x.clX) || 0, note: str_(x && x.note, 6000), rvTo: str_(x && x.rvTo, 300), rvBy: str_(x && x.rvBy, 120), rvAt: str_(x && x.rvAt, 30),
-    fb: str_(x && x.fb, 6000), fbBy: str_(x && x.fbBy, 120), fbAt: str_(x && x.fbAt, 30), okAt: str_(x && x.okAt, 30), okBy: ['client', 'team', 'auto'].indexOf(x && x.okBy) >= 0 ? x.okBy : '', pq: ['wait', 'sent', 'ok', 'no'].indexOf(x && x.pq) >= 0 ? x.pq : '', pqAt: str_(x && x.pqAt, 30), pqSent: str_(x && x.pqSent, 30), pqOk: str_(x && x.pqOk, 30), pqNo: str_(x && x.pqNo, 40), pqTo: str_(x && x.pqTo, 300), pqTotal: Math.max(0, Math.round(Number(x && x.pqTotal) || 0)), pqItems: (Array.isArray(x && x.pqItems) ? x.pqItems : []).slice(0, 20).map(r => ({ name: str_(r && r.name, 200), net: Math.max(0, Math.round(Number(r && r.net) || 0)) })).filter(r => r.name), pqDec: str_(x && x.pqDec, 30), pqNote: str_(x && x.pqNote, 2000), pqReq: str_(x && x.pqReq, 6000), vers: (Array.isArray(x && x.vers) ? x.vers : []).slice(-30).map(r => ({ at: str_(r && r.at, 30), link: str_(r && r.link, 500) })).filter(r => r.at), cn: x && x.cn ? 1 : 0, pr: [1, 2, 3].indexOf(Number(x && x.pr)) >= 0 ? Number(x.pr) : 0, seenAt: str_(x && x.seenAt, 30), seenLast: str_(x && x.seenLast, 30), seenN: Math.max(0, Math.round(Number(x && x.seenN) || 0)),
+    fb: str_(x && x.fb, 6000), fbBy: str_(x && x.fbBy, 120), fbAt: str_(x && x.fbAt, 30), okAt: str_(x && x.okAt, 30), okBy: ['client', 'team', 'auto'].indexOf(x && x.okBy) >= 0 ? x.okBy : '', pq: ['wait', 'sent', 'ok', 'no'].indexOf(x && x.pq) >= 0 ? x.pq : '', pqAt: str_(x && x.pqAt, 30), pqSent: str_(x && x.pqSent, 30), pqOk: str_(x && x.pqOk, 30), pqNo: str_(x && x.pqNo, 40), pqTo: str_(x && x.pqTo, 300), pqTotal: Math.max(0, Math.round(Number(x && x.pqTotal) || 0)), pqItems: (Array.isArray(x && x.pqItems) ? x.pqItems : []).slice(0, 20).map(r => ({ name: str_(r && r.name, 200), net: Math.max(0, Math.round(Number(r && r.net) || 0)) })).filter(r => r.name), pqDec: str_(x && x.pqDec, 30), pqNote: str_(x && x.pqNote, 2000), pqReq: str_(x && x.pqReq, 6000), vers: (Array.isArray(x && x.vers) ? x.vers : []).slice(-30).map(r => ({ at: str_(r && r.at, 30), link: str_(r && r.link, 500) })).filter(r => r.at), cn: x && x.cn ? 1 : 0, pr: [1, 2, 3].indexOf(Number(x && x.pr)) >= 0 ? Number(x.pr) : 0, seenAt: str_(x && x.seenAt, 30), remAt: str_(x && x.remAt, 30), seenLast: str_(x && x.seenLast, 30), seenN: Math.max(0, Math.round(Number(x && x.seenN) || 0)),
     dn: (Array.isArray(x && x.dn) ? x.dn : []).slice(-300).map(k => str_(k, 60)).filter(Boolean),
     dnBy: (() => { const o = {}, src = x && x.dnBy && typeof x.dnBy === 'object' ? x.dnBy : {}; Object.keys(src).slice(-300).forEach(k => { const r = src[k]; if (r && typeof r === 'object') o[str_(k, 60)] = { by: str_(r.by, 120), at: str_(r.at, 30) }; }); return o; })(),   // ki és mikor pipálta ki   // kipipált (elvégzett) időkódos észrevételek: „<hozzászólás ideje>#<sorszám>”
     cm: (Array.isArray(x && x.cm) ? x.cm : []).slice(-100).map(c => ({ by: str_(c && c.by, 120), at: str_(c && c.at, 30), t: str_(c && c.t, 6000), k: c && c.k === 'note' ? 'note' : '', ts: c && c.ts !== '' && c.ts != null && isFinite(Number(c.ts)) ? Math.max(0, Math.round(Number(c.ts))) : '' })).filter(c => c.t) })).filter(x => x.id); }   // fb: visszadobás indoka   // rv*: belső ellenőrzésre küldés
@@ -483,6 +483,55 @@ function wmPaidMail_(pid) {
     P.setProperty(key, now_());
     try { withLock_(() => { const sh = sheetFor_('projects'), row = findRow_(sh, pid); if (!row) return; const q = readRow_('projects', sh, row), vv = parseVideos_(q.videos); vv.filter(v => ids.indexOf(v.id) >= 0).forEach(v => { v.cm = (v.cm || []).concat([{ by: 'Lumos Motion', at: now_(), t: (live ? '💧 Vízjel levéve – értesítő elküldve (' : 'TESZT: vízjel-értesítő csak neked ment ki (') + tos.join(', ') + ')', ts: '' }]).slice(-100); }); q.videos = JSON.stringify(vv); putRow_('projects', sh, q, row); dataBump_(); dbFlush_(); }); } catch (e) { }
   }
+  return 'ok';
+}
+/* ===== Jóváhagyási emlékeztető az ügyfélnek (Ervin, 2026-12-11) =====
+   Ha az ügyfélnek elküldött videót / fotókat 5 napon belül nem hagyta jóvá (és javítást sem kért), egyszer újra kimegy a levél
+   ugyanazokkal a címzettekkel, ugyanarról a jóváhagyó oldalról, az eredeti küldő nevében és aláírásával. Munkanapon 9–17 óra között, óránként ellenőrizve.
+   Csak a 3 héten belül kiküldöttekre (a régi, félbehagyott tételeknek nem megy levél), és egy kiküldésre csak egy emlékeztető. */
+const CL_REM_DAYS_ = 5, CL_REM_MAXDAYS_ = 21;
+function clientRemindTexts_(en, fn, multi, foto, pname, vname) {
+  const what = en ? (foto ? 'the photos' : multi ? 'the videos' : 'the video “' + vname + '”') : (foto ? 'a fotókat' : multi ? 'a videókat' : 'a(z) „' + vname + '” videót');
+  return en ? { subj: 'Reminder: ' + (foto ? 'photos' : multi ? 'videos' : vname) + ' awaiting your approval – ' + pname,
+      lines: ['Dear ' + (fn || 'Client') + ',', '', 'A few days ago we sent you ' + what + ' for the ' + pname + ' project. If you have had a chance to look ' + (foto || multi ? 'at them' : 'at it') + ', please let us know if you approve ' + (foto || multi ? 'them' : 'it') + ', or if you would like any changes – you can do both on the page below.'] }
+    : { subj: 'Emlékeztető: jóváhagyásra vár – ' + (foto ? 'fotók' : multi ? 'videók' : vname) + ' – ' + pname,
+      lines: ['Kedves ' + (fn || 'Ügyfelünk') + '!', '', 'Néhány napja elküldtük ' + what + ' a(z) ' + pname + ' projekthez. Ha már megnézted, kérlek, jelezd, hogy jóváhagyod-e, vagy szeretnél-e még módosítást – mindkettőt az alábbi oldalon teheted meg.'] };
+}
+function clientRemindRun_() {
+  const d = new Date(), h = Number(Utilities.formatDate(d, SHEET_TZ, 'H')), dow = Number(Utilities.formatDate(d, SHEET_TZ, 'u'));
+  if (dow > 5 || h < 9 || h >= 17) return 'nem munkaidő';
+  const users = loadUsers_(), live = clientMailLive_(), out = [];
+  readAll_('projects').forEach(p => { if (/^(torolt|archiv)/.test(String(p.status || ''))) return;
+    const vids = parseVideos_(p.videos), groups = {};
+    vids.forEach(v => { if (v.st !== 'leadva' || !v.cl || v.okAt) return;
+      let last = null; (v.cm || []).forEach(c => { const m = /^Ügyfélnek elküldve \(([^)]+)\)/.exec(String(c.t || '')); if (m && (!last || String(c.at) >= String(last.at))) last = { at: String(c.at), to: m[1], by: c.by }; });
+      if (!last) return; const ago = sentAgo_(last.at);
+      if (ago < CL_REM_DAYS_ * 864e5 || ago > CL_REM_MAXDAYS_ * 864e5) return;
+      if (v.remAt && String(v.remAt) >= last.at) return;   // erre a kiküldésre már ment emlékeztető
+      if (v.clX && Number(v.clX) < Date.now()) return;      // lejárt a jóváhagyó link
+      (groups[v.cl] = groups[v.cl] || { last: last, vs: [] }).vs.push(v); });
+    Object.keys(groups).forEach(code => { const g = groups[code];
+      try { const r = clientRemindSend_(p, code, g, users, live); out.push(p.name + ': ' + r); } catch (e) { Logger.log('Jóváhagyási emlékeztető (' + p.name + '): ' + e); } }); });
+  return out.length ? out.join(' | ') : 'nincs teendő';
+}
+function clientRemindSend_(p, code, g, users, live) {
+  const tos = String(g.last.to).split(/\s*,\s*/).filter(x => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)); if (!tos.length) return 'nincs címzett';
+  const sender = users.find(x => x.name === g.last.by && x.email && !x.disabled) || users.find(x => x.role === 'admin' && x.email && !x.disabled); if (!sender) return 'nincs küldő';
+  const en = clientEn_(p), multi = g.vs.length > 1, foto = !multi && g.vs[0].k === 'foto', url = FRONTEND_URL + '/' + code, pname = sval_(p.name), vname = vShort_(g.vs[0].name);
+  const T = clientRemindTexts_(en, clientFirst_(p, tos[0]), multi, foto, pname, vname);
+  const btn = '<a href="' + escapeHtml_(url) + '" style="display:inline-block;background:#f6efe1;border:1px solid #e3d3b0;border-radius:10px;padding:6px 22px 6px 10px;text-decoration:none;color:#1d2a38;font-family:Montserrat,Arial,sans-serif;line-height:1.2"><img src="' + FRONTEND_URL + '/mail/stamp.png" width="48" height="48" alt="Lumos Motion" style="vertical-align:middle;border:0;display:inline-block"><span style="display:inline-block;vertical-align:middle;border-left:1px solid #e3d3b0;padding-left:14px;margin-left:12px;font-size:15px;font-weight:600;color:#1d2a38;line-height:26px;white-space:nowrap">'
+    + (en ? (multi ? 'Watch the videos' : foto ? 'View the photos' : 'Watch the video') : (multi ? 'Videók' : foto ? 'Fotók' : 'Videó') + ' megtekintése') + '</span></a>';
+  const sig0 = signatureFor_(sender), sig = sig0 && en ? sigEn_(sig0, sender.name) : sig0;
+  const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + T.lines.map(escapeHtml_).join('<br>') + '<br><br>' + btn + '</div>' + (sig ? '<br>' + sig.html : '');
+  const sendTo = live ? tos.join(', ') : String(sender.email || ''); if (!sendTo) return 'nincs küldő cím';
+  const subj = (live ? '' : '[TESZT – valójában neki: ' + tos.join(', ') + '] ') + T.subj;
+  const sent = gmailSend_(sendTo, subj, T.lines.join('\n') + '\n\n' + url + (sig ? '\n\n' + sig.text : ''), Object.assign(mailOptsFor_(sender, html), { name: sender.name || 'Lumos Motion', __keepFrom: 1 }));
+  if (!sent) return 'a levél nem ment ki (e-mailek szünetelnek?)';
+  const ids = g.vs.map(v => v.id);
+  withLock_(() => { const sh = sheetFor_('projects'), row = findRow_(sh, p.id); if (!row) return; const q = readRow_('projects', sh, row), vv = parseVideos_(q.videos);
+    vv.filter(v => ids.indexOf(v.id) >= 0).forEach(v => { v.remAt = now_(); v.cm = (v.cm || []).concat([{ by: 'Lumos Motion', at: now_(), t: (live ? '⏰ Jóváhagyási emlékeztető elküldve (' + tos.join(', ') + ')' : 'TESZT: a jóváhagyási emlékeztető csak a küldőnek ment ki (' + tos.join(', ') + ')'), ts: '' }]).slice(-100); });
+    q.videos = JSON.stringify(vv); putRow_('projects', sh, q, row); dataBump_(); dbFlush_(); });
+  logEvent_({ name: 'Automatikus', role: 'admin' }, 'Jóváhagyási emlékeztető az ügyfélnek', p.name, tos.join(', '));
   return 'ok';
 }
 function wmActive_(p) { const b = readAll_('finBilling').find(x => x.projectId === p.id), w = String((b && b.watermark) || '');

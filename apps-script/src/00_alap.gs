@@ -418,6 +418,7 @@ function jobsTick() {
   if (!runBg) return;
   P.setProperty('BG_AT', String(now));
   try { gbpHourlyRun_(); } catch (e) { Logger.log('gbpHourly: ' + e); }
+  try { const r = clientRemindRun_(); if (r !== 'nincs teendő' && r !== 'nem munkaidő') Logger.log('Jóváhagyási emlékeztető: ' + r); } catch (e) { Logger.log('Jóváhagyási emlékeztető: ' + e); }
   try { hsPullHourlyRun_(); } catch (e) { Logger.log('hsPullHourly: ' + e); }
 }
 /* egyszer: a külön óránkénti időzítők (gbpHourly, hsPullHourly) helyett az ötperces időzítő ütemez – egy ébresztésben, csendes időben ritkábban */

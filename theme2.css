@@ -5827,8 +5827,9 @@ html body .m-lock-btn.open{border-color:#3f9b63!important;color:#2e7d52!importan
 html body .rep-chk{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}html body .rep-chk .fin-from{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:13px;white-space:nowrap}html body .rep-chk .fin-from[hidden]{display:none}
 
 /* számla tételeinek sorrendje: ▲ ▼ a kuka mellett */
-html body .sz-item{grid-template-columns:minmax(0,3fr) 64px 64px minmax(0,1.4fr) minmax(0,1.2fr) auto}
-html body .sz-items .sz-item{grid-template-columns:58px 58px minmax(0,1fr) 86px auto!important}
+html body .sz-item{grid-template-columns:minmax(0,3fr) 64px 72px minmax(0,1.3fr) minmax(96px,128px) auto}
+html body .sz-item [name=it_name]{min-width:0}
+@media (max-width:700px){html body .sz-items .sz-item{grid-template-columns:58px 58px minmax(0,1fr) 86px auto!important}}
 html body .sz-it-tools{display:inline-flex;align-items:center;gap:2px}
 html body .sz-mv{width:26px;height:30px;border:1px solid var(--line,#d5dbe2);border-radius:7px;background:transparent;color:inherit;font-size:11px;line-height:1;cursor:pointer;padding:0}
 html body .sz-mv:hover{background:rgba(127,127,127,.12)}
