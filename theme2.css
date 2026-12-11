@@ -5834,3 +5834,13 @@ html body .sz-mv{width:26px;height:30px;border:1px solid var(--line,#d5dbe2);bor
 html body .sz-mv:hover{background:rgba(127,127,127,.12)}
 html body .sz-item:first-child .sz-mv[data-szmv="-1"],html body .sz-item:last-of-type .sz-mv[data-szmv="1"]{opacity:.3}
 html body .sz-item.sz-moved{animation:szMv .5s ease}@keyframes szMv{from{background:rgba(63,155,99,.18)}to{background:transparent}}
+
+/* Telefonon a videótábla kártyái alacsonyabbak (Ervin, 2026-12-11): szélesebb oszlop, kisebb címkék, rövidebb „megnyitották” felirat */
+@media (max-width:640px){
+  html body #mform .bd-modal .bl-single .bl-row{grid-template-columns:repeat(var(--bl-n),minmax(200px,64vw))!important;min-width:calc(var(--bl-n) * 206px)!important}
+  html body .bl .bd-card{min-height:0!important;padding:8px 10px!important}
+  html body .bl .bd-card .bd-t{font-size:13.5px;line-height:1.3}
+  html body .bl .bd-card .bd-rev,html body .bl .bd-card .bd-seen{display:inline-flex!important;align-items:center;gap:3px;margin:4px 4px 0 0!important;padding:1px 7px!important;font-size:11px!important;line-height:1.35!important;border-radius:8px!important;white-space:nowrap;max-width:100%}
+  html body .bl .bd-card .bd-sl{display:none}
+  html body .bl .bd-card>.bd-m{margin-top:5px!important}
+}
