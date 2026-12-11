@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "22c354c321",
+"at": "2026-12-11T16:00:11+02:00",
+"msg": "Zárolt adatlapon is másolható az e-mail cím és a telefonszám"
+},
+{
 "id": "6f260b0a42",
 "at": "2026-12-11T15:47:53+02:00",
 "msg": "Ügyféloldal: telefonon is marad a háttér-előtöltés (a többi videó eleje), ráérő vonalon, akadáskor leáll"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "TIG: az ügyfél további, már teljesített (pl. e havi) munkái is felvehetők ugyanarra a TIG-re; több hónapnál az időszak „november – december”"
 },
 {
-"id": "8cb5469db2",
-"at": "2026-12-10T23:26:11+01:00",
-"msg": "Tablet: a teljes képernyős ablak tartalma az ablakon belül görget (nem lóg ki, nem látszik át)"
-},
-{
-"id": "573a2534fb",
-"at": "2026-12-10T22:23:53Z",
+"id": "1ec5e0ffba",
+"at": "2026-12-10T22:26:21Z",
 "msg": "Változásnapló frissítése"
 }
 ];
