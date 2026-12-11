@@ -91,8 +91,18 @@ const pcPick=(L,name)=>pcHits(L,name).f;
     const vidOf=x=>{if(!x)return null;if(!x.isfolder)return x;const L=[];(function w(c){(c||[]).forEach(y=>{if(y.isfolder)w(y.contents);else if(/^video\//.test(y.contenttype||'')||/\.(mp4|mov|m4v|webm)$/i.test(y.name||''))L.push(y);});})(x.contents);return pcPick(L,name);};
     return PC[K]=(async()=>{for(const h of hosts){try{const sj=await (await fetch(`https://${h}.pcloud.com/showpublink?code=${encodeURIComponent(code)}`,{referrerPolicy:'no-referrer'})).json();if(!sj||sj.result!==0)continue;
         const f=vidOf(sj.metadata);if(!f)break;const alts=(()=>{if(!sj.metadata.isfolder)return [];const L=[];(function w(c){(c||[]).forEach(y=>{if(y.isfolder)w(y.contents);else if(/^video\//.test(y.contenttype||'')||/\.(mp4|mov|m4v|webm)$/i.test(y.name||''))L.push(y);});})(sj.metadata.contents);return pcHits(L,name).alts.map(y=>({id:y.fileid,name:y.name}));})();const fid=f.fileid&&sj.metadata.isfolder?'&fileid='+f.fileid:'';
-        const [j,jd]=await Promise.all([0,1].map(fd=>fetch(`https://${h}.pcloud.com/getpublinkdownload?code=${encodeURIComponent(code)}&forcedownload=${fd}${fid}`,{referrerPolicy:'no-referrer'}).then(r=>r.json()).catch(()=>null)));
-        if(j&&j.result===0&&j.hosts&&j.hosts.length&&j.path)return PCV[K]={h,code,cur:f.fileid,alts,src:'https://'+j.hosts[0]+j.path,dl:jd&&jd.result===0&&jd.hosts&&jd.hosts.length?'https://'+jd.hosts[0]+jd.path:''};}catch(e){}}PC[K]=null;return null;})();}
+        const [j,jd,jv]=await Promise.all([0,1].map(fd=>fetch(`https://${h}.pcloud.com/getpublinkdownload?code=${encodeURIComponent(code)}&forcedownload=${fd}${fid}`,{referrerPolicy:'no-referrer'}).then(r=>r.json()).catch(()=>null)).concat([pcVar(h,code,fid)]));
+        if(j&&j.result===0&&j.hosts&&j.hosts.length&&j.path)return PCV[K]={h,code,cur:f.fileid,alts,src:jv||'https://'+j.hosts[0]+j.path,dl:jd&&jd.result===0&&jd.hosts&&jd.hosts.length?'https://'+jd.hosts[0]+jd.path:''};}catch(e){}}PC[K]=null;return null;})();}
+  /* Könnyített lejátszás (Ervin, 2026-12-11: az ügyfeleknek nagyon lassan töltött be, a pCloud saját lejátszója viszont szépen ment): a pCloud a feltöltött
+     videóból kisebb felbontású / bitrátájú változatokat is készít – telefonon / gyenge neten max. 720p kb. 5 Mbps, gépen max. 1080p kb. 12 Mbps változatot
+     játszunk le; ha az eredeti ennél kisebb, vagy nincs változat, marad az eredeti. A letöltés gomb mindig az eredeti fájlt adja. */
+  function pcVar(h,code,fid){return fetch(`https://${h}.pcloud.com/getpubvideolinks?code=${encodeURIComponent(code)}${fid}`,{referrerPolicy:'no-referrer'}).then(r=>r.json()).then(r=>{
+      const V=(r&&r.result===0&&r.variants||[]).filter(x=>x&&x.hosts&&x.hosts.length&&x.path);if(V.length<2)return '';
+      const kb=x=>{const b=Number(x.videobitrate||0);return b>100000?b/1000:b;},px=x=>Math.max(Number(x.width||0),Number(x.height||0));
+      const slow=matchMedia('(max-width: 760px)').matches||!!(navigator.connection&&(navigator.connection.saveData||/(^|-)[23]g/.test(navigator.connection.effectiveType||'')));
+      const cap=slow?1280:1920,lim=slow?5000:12000,orig=V.find(x=>x.isoriginal)||null;if(orig&&kb(orig)&&kb(orig)<=lim&&px(orig)<=cap)return '';
+      const ok=V.filter(x=>!x.isoriginal&&(!px(x)||px(x)<=cap)&&(!kb(x)||kb(x)<=lim)).sort((a,b)=>(px(b)-px(a))||(kb(b)-kb(a)));
+      const pick=ok[0]||V.filter(x=>!x.isoriginal).sort((a,b)=>kb(a)-kb(b))[0];return pick?'https://'+pick.hosts[0]+pick.path:'';}).catch(()=>'');}
   const ff=u=>/#/.test(u)?u:u+'#t=0.001';   /* iPhone: így a lejátszás előtt is megjelenik az első képkocka */
   const vTag=src=>`<video src="${esc(ff(BLOB[src]||src))}" referrerpolicy="no-referrer" controls controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture disableremoteplayback oncontextmenu="return false" playsinline preload="auto"></video>`;
   /* ugyanannak a videónak több változata a mappában: választó a lejátszó alatt (a legfrissebb az alap) */
