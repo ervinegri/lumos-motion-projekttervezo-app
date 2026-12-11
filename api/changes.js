@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "6f260b0a42",
+"at": "2026-12-11T15:47:53+02:00",
+"msg": "Ügyféloldal: telefonon is marad a háttér-előtöltés (a többi videó eleje), ráérő vonalon, akadáskor leáll"
+},
+{
 "id": "d6932f8b9d",
 "at": "2026-12-11T15:46:39+02:00",
 "msg": "pCloud-videók: ha a pCloud készített kisebb bitrátájú változatot, telefonon max. 720p/5 Mbps, gépen max. 1080p/12 Mbps változat szól (ügyféloldal és belső lejátszó); letöltés továbbra is az eredeti"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Tablet: a teljes képernyős ablak tartalma az ablakon belül görget (nem lóg ki, nem látszik át)"
 },
 {
-"id": "0d2e9ab3db",
-"at": "2026-12-10T23:23:40+01:00",
-"msg": "Bérkalkulátor: a csúszka legfeljebb 1 millió Ft"
-},
-{
-"id": "b2db9d7c72",
-"at": "2026-12-10T22:23:31Z",
+"id": "573a2534fb",
+"at": "2026-12-10T22:23:53Z",
 "msg": "Változásnapló frissítése"
 }
 ];
