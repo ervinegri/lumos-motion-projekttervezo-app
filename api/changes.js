@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "46d70ed475",
+"at": "2026-12-11T19:46:51Z",
+"msg": "pCloud: a ppkonferencia ügyfélmappa dátumos almappái a 2026 alá, szabályos néven, a projekt mappájával egyesítve – a megosztott mappák maradnak meg (a link nem változik)"
+},
+{
 "id": "544fcedc22",
 "at": "2026-12-11T19:32:36Z",
 "msg": "pCloud rendrakás: ügyfélszintű gyűjtőmappát (benne dátumos eseménymappák) sosem fésül egy projektbe"
@@ -122,14 +127,9 @@ const ITEMS = [
 "msg": "Ügyfél: a pénzügyi kapcsolattartó átvétele kompaktan, a pipa sorában"
 },
 {
-"id": "df56c2ade2",
-"at": "2026-12-10T23:42:52+01:00",
-"msg": "Zárolt adatlap: a lakat feloldás után is a helyén marad (🔓, újra megnyomva visszazár), feloldáskor nem ugrik fel a billentyűzet"
-},
-{
-"id": "0bf7408860",
-"at": "2026-12-10T23:41:38+01:00",
-"msg": "Ügyfél: a pénzügyi kapcsolattartó egy gombbal a kapcsolattartó vagy a cég képviselője lehet"
+"id": "be2b08cb58",
+"at": "2026-12-10T22:43:10Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
