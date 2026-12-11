@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "9b49a9a6d1",
+"at": "2026-12-11T15:40:56+02:00",
+"msg": "Ügyféloldal telefonon: a teljes háttérletöltés csak bőven betöltött videónál indul, akadáskor leáll; a gyors-tekerés csere nem ugrik lejátszás közben. Belső lejátszó: szerverváltáskor ugyanonnan folytatja"
+},
+{
 "id": "2d53864e92",
 "at": "2026-12-11T15:39:39+02:00",
 "msg": "Ügyfél-jóváhagyó oldal: a többi videó előtöltése nem veszi el a sávszélességet (csak ha a nézett videó már bőven betöltött, akadáskor leáll; telefonon nincs háttérletöltés)"
@@ -135,16 +140,6 @@ const ITEMS = [
 "id": "cc5ec403dc",
 "at": "2026-12-10T23:22:54+01:00",
 "msg": "Táblázatok: ha keskenyebbek a helyüknél, középre kerülnek"
-},
-{
-"id": "ee74df8ba6",
-"at": "2026-12-10T23:22:44+01:00",
-"msg": "Fizetések: a tábla a képernyő aljáig ér (a maradék helyet kitölti)"
-},
-{
-"id": "b89144a608",
-"at": "2026-12-10T22:22:14Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
