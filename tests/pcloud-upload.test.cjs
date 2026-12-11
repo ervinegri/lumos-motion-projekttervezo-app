@@ -54,7 +54,7 @@ const ctx = {
   parseVideos_: v => JSON.parse(v),
   readAll_: t => (t === 'crewAssign' ? [{ projectId: 'p1', crewId: 'c-nora', role: 'Vágó' }, { projectId: 'p1', crewId: 'c-op', role: 'Operatőr' }] : [])
 };
-vm.createContext(ctx); vm.runInContext(src + '\n;this.API={pcMigOnce7_,pcMigOnce_,pcMigOnce2_,pcMigOnce5_,pcMigOnce6_,pcProjDir_,pcProjEnsure_,pcProjDirDelete_,pcCat_,pcFileBase_,pcSlug_,pcloudStatus_,pcloudSet_,pcloudAuthUrl_,pcloudAuthDone_,pcloudUpStart_,pcloudUpDone_,pcloudUpCancel_,pcUpsCleanup_,pcloudOn_};', ctx);
+vm.createContext(ctx); vm.runInContext(src + '\n;this.API={pcMigOnce8_,pcMigOnce7_,pcMigOnce_,pcMigOnce2_,pcMigOnce5_,pcMigOnce6_,pcProjDir_,pcProjEnsure_,pcProjDirDelete_,pcCat_,pcFileBase_,pcSlug_,pcloudStatus_,pcloudSet_,pcloudAuthUrl_,pcloudAuthDone_,pcloudUpStart_,pcloudUpDone_,pcloudUpCancel_,pcUpsCleanup_,pcloudOn_};', ctx);
 const A = ctx.API;
 const admin = { id: 'u-admin', name: 'Egri Ervin', role: 'admin' }, nora = { id: 'u-nora', name: 'Nóra', role: 'crew', crewId: 'c-nora' }, op = { id: 'u-op', name: 'Op', role: 'crew', crewId: 'c-op' };
 
@@ -220,6 +220,15 @@ assert.ok(!stg.contents.some(c => c.fileid === 505), 'a 2 napnál régebbi átme
   assert.ok(yr.contents.find(c => c.name === '0909_start_indulnak_az_eu_palyazatok') === eS && eS.contents.includes(fE), 'a megosztott eseménymappa maga került ki (a link marad)');
   assert.ok(yr.contents.find(c => c.name === '0917_ppkonferencia') === e17, 'projekt nélkül is szabályos név');
   assert.ok(pEl.contents.length === 1 && pEl.contents[0] === fEl && pp.contents[0] === pEl, 'a nem dátumos tartalom marad, a gyűjtő csak üresen törlődne');
+  // 8. kör: mlinarik_marton – nyersanyag-mappa a projekt raw_footage-ába, a dátum nélküli „image_film_2026_edit” a 0513_image_film eseményhez, a „shorts” marad
+  const ml = mk(yr, 'mlinarik_marton'), mAi = mk(ml, '0427_ai_nyers'), fAi = fl(mAi, 'r.mov'), mIf = mk(ml, '0513_image_film'), mEd = mk(ml, 'image_film_2026_edit'), fEd = fl(mEd, 'ed.mp4'), mSh = mk(ml, 'shorts'), fSh2 = fl(mSh, 's.mp4');
+  const M1 = { id: 'm1', name: 'AI konferencia', client: 'Mlinarik Márton', date: '2026-04-27', status: 'atadva', videos: '[]' };
+  ctx.__links = [mAi.folderid, mIf.folderid]; const ra2 = ctx.readAll_; ctx.readAll_ = t => (t === 'projects' ? ra2(t).concat([M1]) : ra2(t));
+  assert.equal(A.pcMigOnce8_(), 1);
+  const ai = yr.contents.find(c => c.name === '0427_ai_konferencia'); assert.ok(ai && sub(ai, 'raw_footage') === mAi && mAi.contents.includes(fAi), 'a nyersanyag-mappa maga lett a projekt raw_footage mappája');
+  assert.ok(yr.contents.find(c => c.name === '0513_image_film') === mIf && mIf.contents.includes(mEd), 'a dátum nélküli edit mappa az eseményéhez került');
+  assert.ok(ml.contents.length === 1 && ml.contents[0] === mSh, 'a nem egyértelmű mappa marad');
+  ctx.readAll_ = ra2;
   ctx.__links = [];
   ctx.readAll_ = ra; }
 
