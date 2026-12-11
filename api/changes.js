@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "7850c575eb",
+"at": "2026-12-11T06:50:22Z",
+"msg": "Szerződés: keretszerződésnél típusválasztó (teljes videós / short videós); short videós sablon előre fizetéssel, utána forgatás; nyersanyag / archiválás sora rendezett"
+},
+{
 "id": "d18d8aefad",
 "at": "2026-12-10T23:44:28+01:00",
 "msg": "Számlalevél: a megszólítás az ügyfél pénzügyi kapcsolattartója (ha nincs, a kapcsolattartója), nem a projekté"
@@ -142,14 +147,9 @@ const ITEMS = [
 "msg": "Források fekvő nézetben: szélesebb Szerepek, keskenyebb E-mail oszlop"
 },
 {
-"id": "126c64dadd",
-"at": "2026-12-10T23:17:32+01:00",
-"msg": "Naptár: nézetváltáskor (idővonal / havi) nem ugrálnak a gombok – a havi kapcsoló helye idővonalon is megmarad"
-},
-{
-"id": "35ab83af05",
-"at": "2026-12-10T23:17:14+01:00",
-"msg": "Naptár tableten / telefonon: szél nélkül; a havi nézet 7 egyforma oszlop, a képernyő szélességén (nem csúszik el balra)"
+"id": "feab328126",
+"at": "2026-12-10T22:17:42Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
