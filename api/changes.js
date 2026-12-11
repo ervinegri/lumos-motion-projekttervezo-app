@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "759c117daa",
+"at": "2026-12-11T13:38:10+02:00",
+"msg": "Videótábla telefonon: alacsonyabb kártyák (szélesebb oszlop, kisebb címkék, rövid „megnyitották” felirat)"
+},
+{
 "id": "472c93e978",
 "at": "2026-12-11T07:12:10Z",
 "msg": "Szerződés küldése: nincs külön megerősítő kérdés a Küldés gomb után"
@@ -137,9 +142,9 @@ const ITEMS = [
 "msg": "Fizetések: oldalra görgetéskor a fejléc nevei nem csúsznak a projektnév-oszlopra (átlátszatlan, felül lévő rögzített oszlop)"
 },
 {
-"id": "6924e00837",
-"at": "2026-12-10T23:19:57+01:00",
-"msg": "Források / Leltár fejléce kitölti a sort, így az „+ Új …” gomb a jobb szélre kerül"
+"id": "82e265e348",
+"at": "2026-12-10T22:20:30Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
