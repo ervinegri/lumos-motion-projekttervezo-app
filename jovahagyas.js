@@ -117,13 +117,18 @@ const pcPick=(L,name)=>pcHits(L,name).f;
   const INFO={},WARM={};
   /* több videó: a többi videó a háttérben előtöltődik, így váltáskor azonnal megy – DE csak akkor, ha a most nézett videó már bőven betöltött,
      és ha az nézés közben akadni kezd, a háttérletöltés azonnal leáll (Ervin, 2026-12-11: az ügyfeleknél a háttérletöltés elvette a sávszélességet,
-     ezért a nézett videó nagyon lassan töltött be). Telefonon / adattakarékos módban csak a videók címe oldódik fel előre, letöltés nincs. */
+     ezért a nézett videó nagyon lassan töltött be). Telefonon a többi videónak csak az eleje töltődik elő (szintén csak ráérő vonalon). */
   let dlQ=Promise.resolve(),dlAc=null;const FULL=!matchMedia('(max-width: 760px)').matches&&!(navigator.connection&&(navigator.connection.saveData||/(^|-)2g|3g/.test(navigator.connection.effectiveType||'')));
   /* a nézett videóból legalább 60 mp (vagy a vége) már a gépen van, és épp nem akad */
   const curOk=()=>{const v=vd();if(!v)return true;if(v.error)return true;if(v.readyState<3)return false;const d=v.duration||0,b=v.buffered;let end=0;for(let k=0;k<b.length;k++)if(b.start(k)<=v.currentTime+1)end=Math.max(end,b.end(k));return end>=Math.min(d||1e9,v.currentTime+60)-0.5;};
   const idle=()=>new Promise(res=>{const t=()=>curOk()?res():setTimeout(t,2000);t();});
   document.addEventListener('waiting',e=>{if(e.target===vd()&&dlAc){try{dlAc.abort();}catch(_){}}},true);   /* a nézett videó akad: a háttérletöltés elengedi a vonalat */
-  function full(src){if(!src||src in BLOB)return;if(!FULL)return;BLOB[src]='';
+  /* telefonon: a többi videó eleje a böngésző gyorsítótárába (rejtett lejátszó), egymás után – de csak ráérő vonalon, és akadáskor leáll */
+  let wq=Promise.resolve();
+  function warm(src){if(!src||WARM[src])return;WARM[src]=1;wq=wq.then(()=>idle()).then(()=>new Promise(res=>{const v=document.createElement('video');v.preload='auto';v.muted=true;v.setAttribute('referrerpolicy','no-referrer');v.style.display='none';
+      const end=()=>{clearTimeout(tm);document.removeEventListener('waiting',stop,true);res();},stop=e=>{if(e.target===vd()){try{v.preload='none';v.removeAttribute('src');v.load();}catch(_){}WARM[src]=0;end();}},tm=setTimeout(end,20000);
+      v.addEventListener('canplaythrough',end,{once:true});v.addEventListener('error',end,{once:true});document.addEventListener('waiting',stop,true);v.src=src;document.body.appendChild(v);WARM[src]=v;}));}
+  function full(src){if(!src||src in BLOB)return;if(!FULL)return warm(src);BLOB[src]='';
     const one=async n=>{await idle();dlAc=new AbortController();try{const r=await fetch(src,{referrerPolicy:'no-referrer',signal:dlAc.signal});if(!r.ok)throw new Error(r.status);const b=await r.blob();BLOB[src]=URL.createObjectURL(b);}
       catch(e){if(e&&e.name==='AbortError'&&n<4)return one(n+1);delete BLOB[src];}finally{dlAc=null;}};
     dlQ=dlQ.then(()=>one(0));}
