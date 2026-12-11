@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "77363cf75b",
+"at": "2026-12-11T07:03:32Z",
+"msg": "Short videós keretszerződés: kivéve a rendezvénytechnikai felelősség, drónfelvétel, Rögzítés/Reklámanyag helyett forgatás/Short videó, revíziós korlátok a shortokhoz igazítva"
+},
+{
 "id": "e6f7c6ae5c",
 "at": "2026-12-11T06:57:59Z",
 "msg": "Short videós keretszerződés: csak FULL HD, 30 napos felmondási idő, terjedelem 40–60 mp / videó"
@@ -137,14 +142,9 @@ const ITEMS = [
 "msg": "Fejlécek: az „+ Új …” gomb mindig jobbra szélen"
 },
 {
-"id": "e849110538",
-"at": "2026-12-10T23:19:31+01:00",
-"msg": "Leltár fekvő nézetben: tételenként egy sor"
-},
-{
-"id": "2206d43bde",
-"at": "2026-12-10T23:19:20+01:00",
-"msg": "Források fekvő nézetben: minden munkatárs egy sorban (név · cég, szerepek · részletek)"
+"id": "b8f12112f9",
+"at": "2026-12-10T22:19:44Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
