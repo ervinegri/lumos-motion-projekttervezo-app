@@ -866,8 +866,11 @@ function pcSplitClient_(yearPath, name) {
   const days = p => { let L = []; try { L = JSON.parse(p.days || '[]') || []; } catch (e) { } return [p.date, p.endDate].concat((Array.isArray(L) ? L : []).map(x => x && x.d)).filter(Boolean).map(dOf); };
   const cmp = s => pcSlug_(s).replace(/_/g, ''), key = cmp(name).slice(0, 2);
   const linked = (pid, fid) => !!SH.f[Number(fid)] || (pid && Number((pcLinkGet_(pid) || {}).fid) === Number(fid));
-  (src.contents || []).filter(c => c.isfolder).forEach(c => { const nm = String(c.name), m = /^(\d{2})(\d{2})(?:[_\s.-]+(.+))?$/.exec(nm), lb = rep.src + '/' + nm;
-    if (!m || Number(m[1]) < 1 || Number(m[1]) > 12) { rep.left.push(lb + ' (nem dátumos – a helyén marad)'); return; }
+  const one = (c, base, depth) => { const nm = String(c.name), m = /^(\d{2})(\d{2})(?:[_\s.-]+(.+))?$/.exec(nm), lb = base + '/' + nm;
+    if (!m || Number(m[1]) < 1 || Number(m[1]) > 12) {   // nem dátumos gyűjtő (pl. eloadasok): a benne lévő dátumos eseménymappák is kikerülnek; ha kiürült és nincs megosztva, törlődik
+      if (!depth) { let sub = []; try { sub = pcApi_('listfolder', { folderid: Number(c.folderid), nofiles: 1 }).metadata.contents || []; } catch (e) { }
+        sub.filter(x => x.isfolder).forEach(x => one(x, lb, 1)); if (!SH.f[Number(c.folderid)]) pcDelEmpty_(Number(c.folderid), rep, lb); }
+      rep.left.push(lb + ' (nem dátumos – a helyén marad)'); return; }
     try {
       const md = m[1] + m[2], rest = m[3] ? cmp(m[3]) : '';
       let F = all.filter(p => days(p).indexOf(md) >= 0);
@@ -890,7 +893,8 @@ function pcSplitClient_(yearPath, name) {
         pcApi_('renamefolder', { folderid: S, tofolderid: yf, toname: dn }); rep.moved.push(lb + ' → ' + def); keep = S; }
       if (p) { rep.projects.push(md + ' → ' + p.name); pcProjRecSet_(p.id, { f: keep, s: '' }); pcProjEnsure_(p.id, p.status === 'atadva' ? 0 : 1); pcNormalize_(keep, p, rep, dn); }
       else rep.left.push(def + ' (nincs hozzá projekt az appban – szabályos nevet kapott)');
-    } catch (e) { rep.err.push(lb + ': ' + String(e && e.message || e)); } });
+    } catch (e) { rep.err.push(lb + ': ' + String(e && e.message || e)); } };
+  (src.contents || []).filter(c => c.isfolder).forEach(c => one(c, rep.src, 0));
   pcDelEmpty_(Number(src.folderid), rep, rep.src);
   return rep;
 }
@@ -916,5 +920,16 @@ function pcMigOnce6_() {
   readAll_('projects').filter(p => p && p.id && p.status !== 'lemondva' && rec[p.id] && String(p.date || '').slice(0, 4) >= '2026').forEach(p => {
     if (typeof dbOn_ === 'function' && dbOn_()) { try { neonSql_([{ query: JOBS_DDL_ }, { query: 'INSERT INTO lpm_jobs (fn, args) VALUES ($1, $2::jsonb)', params: ['pcProjTidy_', JSON.stringify([p.id])] }]); return; } catch (e) { } }
     try { pcProjTidy_(p.id); } catch (e) { rep.err.push(p.name + ': ' + String(e && e.message || e)); } });
+  pcRepSave_(rep); return 1;
+}
+
+/* 7. kör (Ervin, 2026-12-11 „ezzel mizu?”): a ppkonferencia/eloadasok dátumos eseménymappái is a helyükre; az üres, meg nem osztott gyűjtők törlődnek */
+function pcMigOnce7_() {
+  if (!pcTok_()) return 0;
+  const P = PropertiesService.getScriptProperties(); let go = false;
+  withLock_(() => { if (P.getProperty('PC_MIG7')) return; P.setProperty('PC_MIG7', 'done@' + Date.now()); go = true; });
+  if (!go) return 0;
+  const rep = { at: now_(), mig: null, backfill: [], err: [] };
+  try { rep.mig = pcSplitClient_(String(pcRoot_()) + '/2026', 'ppkonferencia'); } catch (e) { rep.err.push(String(e && e.message || e)); }
   pcRepSave_(rep); return 1;
 }
