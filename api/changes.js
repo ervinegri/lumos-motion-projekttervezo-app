@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b0a41a49c4",
+"at": "2026-12-11T13:39:24+02:00",
+"msg": "pCloud-lejátszás: ha 12 mp alatt nem indul, a másik letöltő szerverre vált, végül szól és felkínálja a pCloudban megnyitást"
+},
+{
 "id": "759c117daa",
 "at": "2026-12-11T13:38:10+02:00",
 "msg": "Videótábla telefonon: alacsonyabb kártyák (szélesebb oszlop, kisebb címkék, rövid „megnyitották” felirat)"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Fizetések: a rögzített oszlop sávozása a táblázatéval egyezik"
 },
 {
-"id": "b8cc866c56",
-"at": "2026-12-10T23:21:50+01:00",
-"msg": "Fizetések: oldalra görgetéskor a fejléc nevei nem csúsznak a projektnév-oszlopra (átlátszatlan, felül lévő rögzített oszlop)"
-},
-{
-"id": "82e265e348",
-"at": "2026-12-10T22:20:30Z",
+"id": "b52a3fcd08",
+"at": "2026-12-10T22:22:01Z",
 "msg": "Változásnapló frissítése"
 }
 ];
