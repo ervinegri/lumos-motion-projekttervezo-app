@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "8977c6afe7",
+"at": "2026-12-11T18:12:21Z",
+"msg": "pCloud: a projekt meglévő, kicsit más nevű mappáját felismeri (nem készít mellé újat); kézi mappaválasztás a pCloud-mappa ablakban a tartalom áthelyezésével; feltöltött videó neve: dátum + projekt + videó"
+},
+{
 "id": "22c354c321",
 "at": "2026-12-11T16:00:11+02:00",
 "msg": "Zárolt adatlapon is másolható az e-mail cím és a telefonszám"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Minden ablak: nagyobb, körvonalas bezáró X"
 },
 {
-"id": "8b277afdaa",
-"at": "2026-12-10T23:26:58+01:00",
-"msg": "TIG: az ügyfél további, már teljesített (pl. e havi) munkái is felvehetők ugyanarra a TIG-re; több hónapnál az időszak „november – december”"
-},
-{
-"id": "1ec5e0ffba",
-"at": "2026-12-10T22:26:21Z",
+"id": "6eb5efc64f",
+"at": "2026-12-10T22:27:09Z",
 "msg": "Változásnapló frissítése"
 }
 ];
