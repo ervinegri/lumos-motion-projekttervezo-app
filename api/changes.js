@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "4df0af8325",
+"at": "2026-12-11T18:22:52Z",
+"msg": "pCloud: a projekt fő mappája a létrehozáskor elkészül (átnevezéskor követi), videókártya-kategóriánként saját almappa (short_video, aftermovie…); a mappaválasztó és a feltöltéskori keresés kivéve"
+},
+{
 "id": "8977c6afe7",
 "at": "2026-12-11T18:12:21Z",
 "msg": "pCloud: a projekt meglévő, kicsit más nevű mappáját felismeri (nem készít mellé újat); kézi mappaválasztás a pCloud-mappa ablakban a tartalom áthelyezésével; feltöltött videó neve: dátum + projekt + videó"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Formázó sáv az ajánlat-, szerződés-, értékelés-, ügyfél-jóváhagyó, projektmappa-, nyersanyag- és alvállalkozói levélben is (a háttér HTML-lé alakítja); nagyobb, körvonalas X; a naptár eszközsora nem húzható; fejléc a szélekig"
 },
 {
-"id": "554017877d",
-"at": "2026-12-10T23:28:56+01:00",
-"msg": "Minden ablak: nagyobb, körvonalas bezáró X"
-},
-{
-"id": "6eb5efc64f",
-"at": "2026-12-10T22:27:09Z",
+"id": "51e0617c12",
+"at": "2026-12-10T22:29:12Z",
 "msg": "Változásnapló frissítése"
 }
 ];
