@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "dcccbcd271",
+"at": "2026-12-11T19:04:03Z",
+"msg": "pCloud: a projekt neve a mappa- és fájlnevekben rövidítés nélkül (a 60/45 karakteres vágás megszűnt); a korábban vágott nevű mappák egyszer átnevezve"
+},
+{
 "id": "ef7567778c",
 "at": "2026-12-11T18:53:34Z",
 "msg": "pCloud rendrakás 2. kör: a kimaradt Jégvarázs-dátummappák is szabályos nevet kapnak; a kézi és az automatikus projektmappák összefésülése (a kézi marad meg, szabályos néven – a linkjei miatt); kesz/nyers feloldása, short_video_N és formátum-mappák a kategóriába"
@@ -130,16 +135,6 @@ const ITEMS = [
 "id": "a58103a0db",
 "at": "2026-12-10T23:39:28+01:00",
 "msg": "Közös számla TIG-ből: a TIG-en kívüli (pl. másik havi) projekt is bejelölhető"
-},
-{
-"id": "10880d9e59",
-"at": "2026-12-10T23:39:02+01:00",
-"msg": "Számla: figyelmeztetés, ha a (közös) számla projektje még nem teljesült"
-},
-{
-"id": "a05a9e4f88",
-"at": "2026-12-10T22:37:56Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
