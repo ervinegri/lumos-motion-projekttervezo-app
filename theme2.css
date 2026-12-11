@@ -5844,3 +5844,8 @@ html body .sz-item.sz-moved{animation:szMv .5s ease}@keyframes szMv{from{backgro
   html body .bl .bd-card .bd-sl{display:none}
   html body .bl .bd-card>.bd-m{margin-top:5px!important}
 }
+/* 📁 pCloud-mappa választó (2026-12-11) */
+.pcd-path{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;background:var(--bg-soft,#f4f5f7);font-size:13px;word-break:break-all}
+.pcd-list{display:flex;flex-direction:column;gap:2px;max-height:46vh;overflow:auto;margin-top:8px}
+.pcd-f{display:block;width:100%;text-align:left;padding:9px 10px;border:0;border-radius:8px;background:transparent;font:inherit;font-size:14px;cursor:pointer;color:inherit}
+.pcd-f:hover{background:var(--bg-soft,#f4f5f7)}.pcd-f.on{font-weight:600;box-shadow:inset 0 0 0 1.5px var(--accent,#2f6fdf)}

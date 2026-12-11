@@ -18,7 +18,10 @@ function pc(method, p0) { let p = p0;
   if (method === 'createfolderifnotexists') { const par = fsys[p.folderid]; let f = par.contents.find(c => c.isfolder && c.name === p.name);
     if (!f) { f = { folderid: nextId++, name: p.name, isfolder: true, contents: [], parentfolderid: Number(p.folderid) }; par.contents.push(f); fsys[f.folderid] = f; } return { result: 0, metadata: { folderid: f.folderid } }; }
   if (method === 'createuploadlink') { assert.equal(p.maxfiles, '1'); assert.ok(Number(p.expire) > T0 / 1000); return { result: 0, uploadlinkid: 77, code: 'UPCODE' + nextId++ }; }
-  if (method === 'listfolder') return { result: 0, metadata: fsys[p.folderid] };
+  if (method === 'listfolder') { if (p.path) { let f = fsys[0]; for (const n of String(p.path).split('/').filter(Boolean)) { f = f && f.contents.find(c => c.isfolder && c.name === n); } return f ? { result: 0, metadata: f } : { result: 2005, error: 'Directory does not exist.' }; } return { result: 0, metadata: fsys[p.folderid] }; }
+  if (method === 'renamefolder') { let f, from; Object.values(fsys).forEach(d => d.contents.forEach(c => { if (c.isfolder && c.folderid === Number(p.folderid)) { f = c; from = d; } }));
+    from.contents.splice(from.contents.indexOf(f), 1); if (p.toname) f.name = p.toname; const to = fsys[p.tofolderid !== undefined ? p.tofolderid : from.folderid]; to.contents.push(f); return { result: 0, metadata: f }; }
+  if (method === 'deletefolderrecursive') { Object.values(fsys).forEach(d => { const i = d.contents.findIndex(c => c.isfolder && c.folderid === Number(p.folderid)); if (i >= 0) d.contents.splice(i, 1); }); delete fsys[p.folderid]; return { result: 0 }; }
   if (method === 'renamefile') { let f, from; Object.values(fsys).forEach(d => d.contents.forEach(c => { if (c.fileid === Number(p.fileid)) { f = c; from = d; } }));
     from.contents.splice(from.contents.indexOf(f), 1); f.name = p.toname; f.parentfolderid = Number(p.tofolderid); fsys[p.tofolderid].contents.push(f); return { result: 0, metadata: f }; }
   if (method === 'getfilepublink') return { result: 0, code: 'PUB' + p.fileid };
@@ -44,7 +47,7 @@ const ctx = {
   parseVideos_: v => JSON.parse(v),
   readAll_: t => (t === 'crewAssign' ? [{ projectId: 'p1', crewId: 'c-nora', role: 'Vágó' }, { projectId: 'p1', crewId: 'c-op', role: 'Operatőr' }] : [])
 };
-vm.createContext(ctx); vm.runInContext(src + '\n;this.API={pcSlug_,pcloudStatus_,pcloudSet_,pcloudAuthUrl_,pcloudAuthDone_,pcloudUpStart_,pcloudUpDone_,pcloudUpCancel_,pcUpsCleanup_,pcloudOn_};', ctx);
+vm.createContext(ctx); vm.runInContext(src + '\n;this.API={pcProjDir_,pcProjDirAuto_,pcloudDirBrowse_,pcloudProjDirSet_,pcFileBase_,pcSlug_,pcloudStatus_,pcloudSet_,pcloudAuthUrl_,pcloudAuthDone_,pcloudUpStart_,pcloudUpDone_,pcloudUpCancel_,pcUpsCleanup_,pcloudOn_};', ctx);
 const A = ctx.API;
 const admin = { id: 'u-admin', name: 'Egri Ervin', role: 'admin' }, nora = { id: 'u-nora', name: 'Nóra', role: 'crew', crewId: 'c-nora' }, op = { id: 'u-op', name: 'Op', role: 'crew', crewId: 'c-op' };
 
@@ -94,14 +97,14 @@ assert.throws(() => A.pcloudUpDone_(nora, { up: s1.up, fileid: 501 }), /PC_NOT_Y
 stg.contents.push({ fileid: 501, name: s1.filename, size: 5000, created: Math.floor(T0 / 1000), isfolder: false, parentfolderid: stg.folderid });
 assert.throws(() => A.pcloudUpDone_({ id: 'u-other', name: 'X', role: 'editor' }, { up: s1.up, fileid: 501 }), /FORBIDDEN/);   // más nem zárhatja le
 const d1 = A.pcloudUpDone_(nora, { up: s1.up, fileid: 501 });
-assert.equal(d1.name, 'short_video_3.mp4'); assert.equal(d1.link, 'https://e.pcloud.link/publink/show?code=PUB501');
-assert.ok(proj.contents.some(c => c.fileid === 501 && c.name === 'short_video_3.mp4'), 'a projektmappába került, szabályos névvel');
+assert.equal(d1.name, '1120_magyar_dermatologiai_nagygyules_short_video_3.mp4'); assert.equal(d1.link, 'https://e.pcloud.link/publink/show?code=PUB501');
+assert.ok(proj.contents.some(c => c.fileid === 501 && c.name === '1120_magyar_dermatologiai_nagygyules_short_video_3.mp4'), 'a projektmappába került, szabályos névvel (dátum + projekt + videó)');
 assert.ok(!stg.contents.length, 'az átmeneti mappa kiürült');
 assert.deepEqual(A.pcloudUpDone_(nora, { up: s1.up }), d1);   // ismételt lezárás: ugyanaz a link, nem hiba
 assert.deepEqual(A.pcloudUpCancel_(nora, { up: s1.up }), { ok: true }); assert.ok(proj.contents.some(c => c.fileid === 501), 'a kész fájlt a megszakítás nem törli');
 
 // javított változat: _v2, majd _v3
-for (const [fid, want] of [[502, 'short_video_3_v2.mp4'], [503, 'short_video_3_v3.mp4']]) {
+for (const [fid, want] of [[502, '1120_magyar_dermatologiai_nagygyules_short_video_3_v2.mp4'], [503, '1120_magyar_dermatologiai_nagygyules_short_video_3_v3.mp4']]) {
   const s = A.pcloudUpStart_(nora, { projectId: 'p1', id: 'v1', name: 'javitott.mp4', size: 7000 + fid });
   stg.contents.push({ fileid: fid, name: s.filename, size: 7000 + fid, created: Math.floor(Date.now() / 1000), isfolder: false, parentfolderid: stg.folderid });
   assert.equal(A.pcloudUpDone_(nora, { up: s.up, fileid: fid }).name, want);
@@ -117,6 +120,29 @@ const ups = JSON.parse(props.PCLOUD_UPS_PRIVATE); ups[s5.up].t = Date.now() - 30
 stg.contents.push({ fileid: 505, name: 'regi.mp4', size: 1, created: Math.floor(Date.now() / 1000) - 72 * 3600, isfolder: false, parentfolderid: stg.folderid });
 assert.equal(A.pcUpsCleanup_(), 1); { const left = JSON.parse(props.PCLOUD_UPS_PRIVATE); assert.ok(!left[s5.up], 'a lejárt törlődött'); assert.ok(Object.values(left).every(x => x.done), 'csak a friss, kész feltöltések eredménye marad'); }
 assert.ok(!stg.contents.some(c => c.fileid === 505), 'a 2 napnál régebbi átmeneti fájl törölve');
+
+// meglévő, kicsit más nevű projektmappa felismerése; kézi mappaválasztás áthelyezéssel (Kata, 2026-12-11)
+{ const yr = fsys[Object.keys(fsys).map(Number).find(k => fsys[k].name === '2026')];
+  const mk = (par, name) => { const f = { folderid: nextId++, name, isfolder: true, contents: [], parentfolderid: par.folderid }; par.contents.push(f); fsys[f.folderid] = f; return f; };
+  mk(yr, '1113_veganuar'); mk(yr, '1113_masik_projekt');
+  const P2 = { id: 'p2', name: 'Veganuár kampány', date: '2026-11-13' };
+  assert.equal(A.pcProjDir_(P2), '/PROJECTS/2026/1113_veganuar_kampany');
+  assert.equal(A.pcProjDirAuto_(P2), '/PROJECTS/2026/1113_veganuar', 'a meglévő mappát kell használnia');
+  assert.equal(A.pcProjDir_(P2), '/PROJECTS/2026/1113_veganuar', 'a párosítás megmarad');
+  const P3 = { id: 'p3', name: 'Teljesen más', date: '2026-11-13' };
+  assert.equal(A.pcProjDirAuto_(P3), '/PROJECTS/2026/1113_teljesen_mas', 'nem egyező névnél marad a szabályos név');
+  assert.equal(A.pcFileBase_(P2, 'Interjú (2 perc)'), '1113_veganuar_kampany_interju');
+  // kézi választás: a projekt mostani (app által készített) mappájának tartalma átkerül az ügyfél saját mappájába
+  const cl = mk(fsys[0].contents.find(c => c.name === 'PROJECTS'), 'Jegvarazs'), app = fsys[Object.keys(fsys).map(Number).find(k => fsys[k].name === '1120_magyar_dermatologiai_nagygyules')];
+  const nApp = app.contents.length; assert.ok(nApp > 0);
+  ctx.pcLinkGet_ = () => null; ctx.pcLinkPut_ = () => {}; ctx.pcloudProjLink0_ = (u, a) => ({ path: A.pcProjDir_({ id: a.projectId, name: 'Magyar Dermatológiai: Nagygyűlés', date: '2026-11-20' }) });
+  const ra = ctx.readAll_; ctx.readAll_ = t => (t === 'projects' ? [{ id: 'p1', name: 'Magyar Dermatológiai: Nagygyűlés', date: '2026-11-20' }] : ra(t));
+  assert.throws(() => A.pcloudProjDirSet_(nora, { projectId: 'p1', path: '/PROJECTS/Jegvarazs', move: 1 }), /ügyvezető|termelési/);
+  assert.throws(() => A.pcloudProjDirSet_(admin, { projectId: 'p1', path: '/PROJECTS/Nincs', move: 1 }), /nem található/);
+  const ds = A.pcloudProjDirSet_(admin, { projectId: 'p1', path: '/PROJECTS/Jegvarazs', move: 1 });
+  assert.equal(ds.path, '/PROJECTS/Jegvarazs'); assert.equal(cl.contents.length, nApp, 'a tartalom átkerült'); assert.ok(!fsys[app.folderid], 'az üres régi mappa törölve');
+  const br = A.pcloudDirBrowse_(admin, { path: '/PROJECTS' }); assert.ok(br.folders.includes('Jegvarazs') && br.up === '/');
+  ctx.readAll_ = ra; }
 
 // visszavont token: érthető üzenet
 props.PCLOUD_TOKEN = JSON.stringify({ tok: 'BAD', host: 'eapi.pcloud.com' });
