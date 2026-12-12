@@ -504,7 +504,11 @@ async function gs(fn,...args){const waits=[1500,4000,8000];
 async function gsOnce(fn,...args){
   if(!API_URL)throw new Error('Az app még nincs összekötve az Apps Script háttérrel.');
   const body=JSON.stringify({fn,args}),pt0=performance.now();
-  const modes=body.length<6000?['get','post']:['post','post'];
+  /* Írás SOHA nem megy GET-tel (2026-12-12: egy kattintásra KÉT számla – E-LUMOS-2026-27/28 – készült): a GET-et a böngésző és a Google szervere
+     ismételhetőnek tekinti, hálózati döccenésnél / lassú válasznál magától újraküldi, így a háttér kétszer futott le. A POST-ot nem ismétlik.
+     GET csak az olvasásokhoz marad (gyorsabb), és ha arra nem a kérésre érkezik válasz, POST-tal próbáljuk – olvasásnál ez veszélytelen. */
+  const isRead=fn==='rpc'&&READ_RE.test(String(args[1]||''));
+  const modes=isRead&&body.length<6000?['get','post']:['post'];
   let j=null,netErr=false,srvBusy=false;
   for(const mode of modes){
     /* időkorlát: telefonon (alvás / háttérbe tétel) egy kérés válasz nélkül „beragadhat” – ilyenkor az app sosem frissülne. 90 mp után hibának vesszük. */

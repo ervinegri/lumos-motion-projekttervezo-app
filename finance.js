@@ -594,7 +594,13 @@ function szInvoiceModal(kind,id,o={}){
         if(!a.sendEmail||!a.buyer.email||(!a.mailLumos&&!a.mailSz))return '<div class="sz-chan none">✉️ E-mail nem megy ki.</div>';
         return `<div class="sz-chan"><b>✉️ E-mail kiküldése:</b>${a.mailLumos?`<div>• <b>Lumos címről</b> (${esc((S.me&&S.me.name)||'')} · Lumos Motion, PDF melléklettel) → ${em}${cc.length?` <span class="muted">· másolat: ${esc(cc.join(', '))}</span>`:''}</div>`:''}${a.mailSz?`<div>• <b>számlázz.hu</b> (a saját levelével) → ${em}</div>`:''}</div>`;})()}`,
       'Kiállítás',async btn=>{if(btn){btn.disabled=true;btn.textContent='Kiállítás…';}
-        try{const d=await call('szInvoice',a);closeModal();finApply(d);toast(`${SZ_KIND[a.kind]} kiállítva: ${d.invoice&&d.invoice.no}`+(d.mail?(d.mail.ok?` · 📧 elküldve: ${d.mail.to}`:` · ⚠️ a levél nem ment ki: ${d.mail.error}`):''),!!(d.mail&&!d.mail.ok));
+        /* ismétlésvédelem (2026-12-12): egy megerősítő ablak = egy kérésazonosító – ha a kérés kétszer érkezne a háttérhez, csak egyszer készül számla */
+        if(!a._rid)a._rid='inv-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
+        try{let d;try{d=await call('szInvoice',a);}
+          catch(e){const m=/^DUP_RECENT\|([^|]*)\|(.*)$/.exec(String(e&&e.message||''));if(!m)throw e;
+            if(!(await szDupAsk(m[2])))throw new Error('Nem állítottam ki újabb számlát.');
+            a.force=true;a._rid='inv-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);d=await call('szInvoice',a);}
+          closeModal();finApply(d);toast(`${SZ_KIND[a.kind]} kiállítva: ${d.invoice&&d.invoice.no}`+(d.mail?(d.mail.ok?` · 📧 elküldve: ${d.mail.to}`:` · ⚠️ a levél nem ment ki: ${d.mail.error}`):''),!!(d.mail&&!d.mail.ok));
           {const e2=a.buyer.email,cl=(S.clients||[]).find(c=>c.name===a.buyer.name)||(t.buyer.clientId&&(S.clients||[]).find(c=>c.id===t.buyer.clientId));if(cl&&e2!==(cl.billEmail||'')&&typeof saveClientRec==='function')saveClientRec(Object.assign({},cl,{oldName:'',billEmail:e2})).catch(()=>{});}}   /* a pénzügyi e-mail-címet megjegyezzük az ügyfélnél */
         catch(e){handleErr(e);if(btn){btn.disabled=false;btn.textContent='Kiállítás';}}});}});
   szTotals();szMailInit(t.name);}
@@ -991,17 +997,40 @@ ACT['sz-man-storno']=b=>{const x=((S.fin&&S.fin.invoices)||[]).find(i=>i.id===b.
       try{const d=await call('szManualStorno',{id:x.id,stornoNo:String(fd.get('stno')||''),replaceNo:mode!=='new'&&rep.length===1?rep[0].no:''});closeModal();finApply(d);toast('↩️ Sztornózva: '+x.no+(rep.length&&mode!=='new'?' – érvényes: '+rep.map(y=>y.no).join(', '):''));
         if(mode==='new'&&x.projectId)setTimeout(()=>szManualModal('project',x.projectId,x.kind==='vegszamla'?'vegszamla':'szamla'),0);}
       catch(e){handleErr(e);if(btn){btn.disabled=false;btn.textContent='Sztornózás mentése';}}}});};
+/* Ugyanaz a számla pár percen belül még egyszer: külön megerősítés (alapból NEM állítjuk ki) */
+function szDupAsk(msg){return new Promise(res=>{let done=false;const fin=v=>{if(!done){done=true;res(v);}};
+  confirmLayer('⚠️ Ez a számla már elkészült?',`<p style="margin:0">${esc(msg)}</p><p class="hint" style="margin:8px 0 0">A kiállított számla a NAV-hoz kerül, és csak sztornózni lehet.</p>`,'Mégis kiállítom',()=>{fin(true);const l=document.querySelector('.cf-layer');if(l)l.remove();});
+  const l=document.querySelector('.cf-layer');if(l){const back=l.querySelector('[data-cf=back]');if(back)back.addEventListener('click',()=>fin(false));new MutationObserver((_,o)=>{if(!document.body.contains(l)){o.disconnect();fin(false);}}).observe(document.getElementById('modalRoot'),{childList:true,subtree:true});}});}
+/* Sztornó: a vevőnek menő levél látható és szerkeszthető, mint a számlánál (Ervin, 2026-12-12: „sztornózáskor mutasd az emailt”).
+   A levél a Lumos címéről megy, a sztornó számla PDF-jével; a [számlaszám] helyére a sztornó sorszáma kerül. Ismétlésvédelem: _rid (egy ablak = egy sztornó). */
+function szStornoMailDefault(x){const pj=x.projectId?projById(x.projectId):null,cl=(S.clients||[]).find(c=>c.name===x.buyer)||{},who=cl.finName||cl.contactName||(pj&&pj.contactName)||'',fn=who?huFirst(who):'';
+  return {subj:`Sztornó számla – [számlaszám] (${x.no} érvénytelenítése) – Lumos Motion`,
+    text:`${fn?'Kedves '+fn+'!':'Sziasztok!'}\n\nCsatolva küldöm a(z) [számlaszám] számú sztornó számlát, amely ${huArt(x.no)} ${x.no} számú számlát${pj&&pj.name?' ('+pj.name+')':''} érvényteleníti. Ezt a számlát kérlek, ne fizessétek ki.\n\nHa bármi kérdésed van, válaszolj erre a levélre.`};}
 ACT['sz-storno']=b=>{const x=((S.fin&&S.fin.invoices)||[]).find(i=>i.id===b.dataset.id);if(!x)return;if(num(x.invPaid)>0||invPaidOk(x)){toast('Kifizetett számlát nem lehet sztornózni.',true);return;}
+  const rid='st-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),md=szStornoMailDefault(x),to0=((S.clients||[]).find(c=>c.name===x.buyer)||{}).billEmail||'';
   openModal('↩️ '+x.no+' sztornózása',`<p style="margin:0 0 10px">A számlázz.hu sztornó számlát állít ki a <b>${esc(x.no)}</b> számláról (${esc(x.buyer||'')}, bruttó ${ftFmt(num(x.invGross))}). Ez a NAV-hoz is bekerül, és nem vonható vissza.</p>
     <div class="rolepick" style="flex-direction:column;align-items:flex-start;gap:8px"><label><input type="radio" name="stm" value="only" checked> <b>Csak sztornózom</b> <span class="muted">– a projekt újra számlázhatóvá válik</span></label><label><input type="radio" name="stm" value="new"> <b>Sztornózom, és újat állítok ki</b></label></div>
-    <div class="field" style="margin-top:12px"><label class="toggle"><input type="checkbox" name="stMail" value="1" checked><span class="tl">📧 A sztornó számlát e-mailben elküldöm a vevőnek</span></label><input class="inp" name="stTo" value="${esc(((S.clients||[]).find(c=>c.name===x.buyer)||{}).billEmail||'')}" style="margin-top:6px"></div>`,
-    {submitLabel:'Sztornózás',submit:async fd=>{const mode=fd.get('stm');const btn=document.querySelector('#mform button[type=submit]');if(btn){btn.disabled=true;btn.textContent='Sztornózás…';}
-      try{const d=await call('szStorno',{id:x.id,email:fd.get('stMail')?String(fd.get('stTo')||''):''});closeModal();finApply(d);toast(`Sztornózva: ${x.no} → sztornó számla: ${d.stornoNo}`);
+    <div class="field" style="margin-top:12px"><label class="toggle"><input type="checkbox" name="stMail" value="1"${to0?' checked':''}><span class="tl">📧 A sztornó számlát e-mailben elküldöm a vevőnek</span></label></div>
+    <div class="field full sz-mailbox" id="st-mailbox"${to0?'':' hidden'}><span class="lbl">📧 A levél – így megy ki (kattints bele és írd át)</span>
+      <div class="q-mail sz-mail"><div class="q-mh"><div><span>Feladó:</span> ${esc(((S.me&&S.me.name)||'')+' · Lumos Motion')}</div>
+        <div class="sz-subj-row"><span>Címzett:</span> <input class="sz-subj" name="stTo" id="m-stTo" maxlength="300" value="${esc(to0)}" placeholder="pl. penzugy@ugyfel.hu" aria-label="Címzett" style="font-weight:400"></div>
+        <div class="sz-subj-row"><span>Tárgy:</span> <input class="sz-subj" id="m-stSubj" maxlength="200" value="${esc(md.subj)}" aria-label="A levél tárgya"></div>
+        <div><span>Melléklet:</span> 📎 [sztornó számlaszám].pdf</div></div>
+        <div class="q-mb"><div class="vv-cm-new dl-ed sz-ed"><textarea class="sz-mtext" id="m-stText" rows="8" maxlength="4000" aria-label="A levél szövege">${esc(md.text)}</textarea></div><div class="sz-sig" id="st-sig"></div></div></div>
+      <small class="hint" style="margin:4px 0 0">A [számlaszám] helyére a sztornó számla sorszáma kerül (a kiállításkor kapjuk meg).</small></div>`,
+    {submitLabel:'Sztornózás és küldés',submit:async fd=>{const mode=fd.get('stm'),on=!!fd.get('stMail'),to=String(fd.get('stTo')||'').trim();const btn=document.querySelector('#mform button[type=submit]');
+      if(on&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to.split(/[,;]\s*/)[0]||'')){toast('Add meg a címzett e-mail-címét (vagy kapcsold ki a levelet).',true);return;}
+      if(btn){btn.disabled=true;btn.textContent='Sztornózás…';}
+      try{const d=await call('szStorno',{id:x.id,_rid:rid,email:on?to:'',mailSubject:on?String(($('m-stSubj')||{}).value||'').trim():'',mailText:on?String(($('m-stText')||{}).value||'').trim():''});closeModal();finApply(d);
+        toast(`Sztornózva: ${x.no} → sztornó számla: ${d.stornoNo}`+(d.mail?(d.mail.ok?` · 📧 elküldve: ${d.mail.to}`:` · ⚠️ a levél nem ment ki: ${d.mail.error}`):''),!!(d.mail&&!d.mail.ok));
         if(mode==='new'&&x.projectId){let items=[];try{items=JSON.parse(x.items||'[]');}catch(e){}const ids=invPids(x);
           const ful=tigFulfill({month:''},[x.projectId].concat(ids),[]);   /* újrakiállításnál is az összes érintett projekt utolsó napja a teljesítés */
           szInvoiceModal('project',x.projectId,{type:x.kind==='vegszamla'?'vegszamla':x.kind==='eloleg'?'eloleg':'szamla',projectIds:ids.filter(id=>id!==x.projectId),tigId:x.tigId||'',...(ful?{fulfill:ful}:{}),items:items.map(it=>({name:it.name,qty:it.qty,unit:it.unit,price:it.price,vat:it.vat}))});}
         else if(mode==='new')toast('Az új számlát a bevételi sornál állítsd ki.',true);}
-      catch(e){handleErr(e);if(btn){btn.disabled=false;btn.textContent='Sztornózás';}}}});};
+      catch(e){handleErr(e);if(btn){btn.disabled=false;btn.textContent='Sztornózás és küldés';}}}});
+  {const f=$('mform'),tx=$('m-stText'),box=$('st-mailbox');if(tx){const grow=()=>{tx.style.height='auto';tx.style.height=(tx.scrollHeight+4)+'px';};grow();tx.addEventListener('input',grow);if(typeof rteAttach==='function')try{rteAttach(tx,{cls:'vv-rte'});}catch(e){}}
+    (S._mySig!=null?Promise.resolve(S._mySig):call('mySignature',{}).then(r=>(S._mySig=(r&&r.html)||'')).catch(()=>(S._mySig=''))).then(h=>{const g=$('st-sig');if(g)g.innerHTML=h||'';});
+    if(f)f.addEventListener('change',e=>{if(e.target&&e.target.name==='stMail'&&box)box.hidden=!e.target.checked;});}};
 
 /* Számla nélküli projekt fizetési állapota kézzel – pl. „Beszámítva”: az összegét egy másik projekt számlájából vontuk le */
 ACT['fin-pay-pick']=b=>{const p=projById(b.dataset.id);if(!p||!isAdmin())return;const cur=p.payStatus||'';

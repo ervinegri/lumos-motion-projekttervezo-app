@@ -5,7 +5,7 @@
   const ft=n=>String(Math.round(Number(n)||0)).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' Ft';
   let DS={state:'open'};
   const api=DEMO?((fn,args)=>new Promise(res=>setTimeout(()=>{if(fn==='clientQuoteDecide')DS.state=args[1]==='ok'?'ok':'no';res({project:'Bemutató projekt',video:'Aftermovie',no:'JA-DEMO',items:[{name:'Harmadik javítási kör – vágás módosítása',net:35000}],req:'0:12 – a logó kerüljön jobbra\n0:45 – a zene legyen halkabb',total:35000,state:DS.state});},400)))
-    :((fn,args)=>fetch(window.LUMOS_API_URL+'?p='+encodeURIComponent(JSON.stringify({fn,args}))).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error||'Hiba');return j.data;}));
+    :((fn,args)=>fetch(window.LUMOS_API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args}),redirect:'follow'}).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error||'Hiba');return j.data;}));
   const show=d=>{const B=$('box');
     const head=`<h1>Árajánlat – ${esc(d.video)}</h1><p class="sub">${esc(d.project)}${d.no?' · '+esc(d.no):''}</p>${d.req?`<div class="req"><b>A kért módosítás:</b><div>${esc(d.req).replace(/\n/g,'<br>')}</div></div>`:''}
       <table><tr><th>Tétel</th><th class="r">Nettó</th></tr>${(d.items||[]).map(r=>`<tr><td>${esc(r.name)}</td><td class="r">${ft(r.net)}</td></tr>`).join('')}<tr class="tot"><td>Összesen (nettó)</td><td class="r">${ft(d.total)}</td></tr></table>`;

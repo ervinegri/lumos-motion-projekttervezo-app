@@ -3,7 +3,7 @@
    és a kifizetések követése: a számlázz.hu IPN-értesítése (doPost ?ipn=…) és lekérdezés (szSync).
    A kifizetés alapján a projekt / bevételi sor fizetési állapota magától frissül. Az Agent-kulcs: SZAMLAZZ_AGENT_KEY. */
 const SZ_SETTINGS_PROPERTY = 'LUMOS_PM_SZ';
-const SZ_KIND_LABEL_ = { szamla: 'Számla', dijbekero: 'Díjbekérő', eloleg: 'Foglalószámla', vegszamla: 'Végszámla' };
+const SZ_KIND_LABEL_ = { szamla: 'Számla', dijbekero: 'Díjbekérő', eloleg: 'Foglalószámla', vegszamla: 'Végszámla', storno: 'Sztornó számla' };
 const SZ_VATS = ['27', '18', '5', '0', 'AAM', 'TAM', 'EU', 'EUK', 'MAA', 'F.AFA', 'K.AFA', 'ÁKK', 'TEHK', 'HO', 'KBAET', 'EUFAD37', 'EUFADE', 'EUE'];
 const SZ_PAYMETHODS = ['Átutalás', 'Készpénz', 'Bankkártya'];
 function szSettings_() {
@@ -154,9 +154,51 @@ function szTarget_(a) {
   return { projectId: projectId, incomeId: projectId ? '' : incomeId };
 }
 
-/** Számla vagy díjbekérő kiállítása. a: {projectId|incomeId, kind, buyer:{name,tax,zip,city,address,email}, items:[{name,qty,unit,price,vat}], fulfill, due, payMethod, comment, eInvoice, sendEmail} */
+/* ── Ismétlésvédelem (2026-12-12): egy kattintásra KÉT számla készült (E-LUMOS-2026-27 és -28, 3 mp különbséggel) – ugyanaz a kérés kétszer érkezett a háttérhez.
+   Két védelem, a hálózattól függetlenül:
+   1) kérésazonosító (_rid, a megerősítő ablak adja): ugyanaz a kérés csak EGYSZER fut le; a másodpéldány az első eredményét kapja (vagy „folyamatban”).
+   2) tartalom: ugyanarra a projektre / bevételre ugyanazzal a vevővel, tételekkel 15 percen belül nem állít ki újabbat, csak kifejezett megerősítéssel (force).
+   Az állapot a script-gyorsítótárban van, a zár alatt ellenőrizve és lefoglalva – két párhuzamos futás közül csak az egyik indulhat. */
+const SZ_ONCE_TTL_ = 6 * 3600, SZ_SAME_TTL_ = 15 * 60;
+let SZ_SENT_ = false, SZ_ISSUED_ = '';   // SZ_SENT_: a kérés elment a számlázz.hu-nak; SZ_ISSUED_: a számlázz.hu által már kiadott sorszám ebben a futásban (hiba esetén is tudjuk, hogy a bizonylat létrejött)
+function szOnceKey_(s) { return sha256hex_(String(s)).slice(0, 40); }
+/** Lefoglalja a kulcsokat (zár alatt). Vissza: null (indulhat) vagy {state:'run'|'done', no}. */
+function szOnceClaim_(keys) {
+  const c = CacheService.getScriptCache(), lock = LockService.getScriptLock(), own = !SC_.lock;
+  if (own) lock.waitLock(30000);
+  try {
+    for (let i = 0; i < keys.length; i++) { const k = keys[i]; if (!k.key) continue; const v = c.get(k.key);
+      if (v && !(k.soft && /^done:/.test(v) && k.force)) return { state: v === 'run' ? 'run' : 'done', no: String(v).replace(/^done:/, ''), soft: !!k.soft }; }
+    keys.forEach(k => { if (k.key) c.put(k.key, 'run', k.soft ? SZ_SAME_TTL_ : SZ_ONCE_TTL_); });
+    return null;
+  } finally { if (own) lock.releaseLock(); }
+}
+function szOnceDone_(keys, no) { const c = CacheService.getScriptCache(); keys.forEach(k => { if (k.key) { if (no) c.put(k.key, 'done:' + no, k.soft ? SZ_SAME_TTL_ : SZ_ONCE_TTL_); else c.remove(k.key); } }); }
+/** Egy bizonylatkészítő művelet futtatása ismétlésvédelemmel. dupOf(no): a már elkészült bizonylat eredménye (a másodpéldánynak). */
+function szOnce_(a, sameSig, what, run, dupOf) {
+  const rid = str_(a && a._rid, 80), keys = [{ key: rid ? 'szrid_' + szOnceKey_(what + '|' + rid) : '' }, { key: sameSig ? 'szsame_' + szOnceKey_(what + '|' + sameSig) : '', soft: true, force: !!(a && a.force) }];
+  const hit = szOnceClaim_(keys);
+  if (hit) {
+    if (hit.state === 'run') throw new Error('Ez a ' + what + ' épp most készül (ugyanaz a kérés kétszer érkezett) – nem indítom el újra. Várj pár másodpercet, és frissíts.');
+    if (hit.no === 'bizonytalan') throw new Error('DUP_RECENT|?|Az előző kísérletnél megszakadt a kapcsolat a számlázz.hu-val, ezért lehet, hogy a ' + what + ' elkészült. Nézd meg a számlázz.hu-ban, és csak akkor állítsd ki újra, ha ott nincs meg.');
+    if (!hit.soft && dupOf) return dupOf(hit.no);   // ugyanannak a kérésnek a másodpéldánya: az első eredménye
+    throw new Error('DUP_RECENT|' + hit.no + '|Ugyanezt a ' + what + 't pár perce már kiállítottad: ' + hit.no + '. Ha tényleg még egy kell, erősítsd meg.');
+  }
+  SZ_ISSUED_ = ''; SZ_SENT_ = false;
+  try { const r = run(); szOnceDone_(keys, SZ_ISSUED_ || 'kész'); return r; }
+  catch (e) { szOnceDone_(keys, SZ_ISSUED_ || (SZ_SENT_ && !/számlázz\.hu hiba/.test(String(e && e.message)) ? 'bizonytalan' : '')); throw e; }   // ha a számlázz.hu kiadta a sorszámot, vagy a kérés elment, de a válasz bizonytalan: a kulcs foglalt marad (nem készülhet újra); elutasított kérésnél (számlázz.hu hiba / hibás adat) újrapróbálható
+}
+
+/** Számla vagy díjbekérő kiállítása. a: {projectId|incomeId, kind, buyer:{name,tax,zip,city,address,email}, items:[{name,qty,unit,price,vat}], fulfill, due, payMethod, comment, eInvoice, sendEmail, _rid, force} */
 function szInvoice_(u, a) {
   a = a || {};
+  const sig = JSON.stringify([a.projectId || '', a.incomeId || '', a.kind || '', String((a.buyer || {}).name || '').trim().toLowerCase(), (Array.isArray(a.items) ? a.items : []).map(it => [String(it.name || '').trim(), Number(String(it.qty).replace(',', '.')), Math.round(Number(String(it.price).replace(/\s/g, '').replace(',', '.'))), String(it.vat || '')])]);
+  return szOnce_(a, sig, 'számla', () => szInvoiceRun_(u, a), no => {
+    const row = readAll_('finInvoice').find(x => x.no === no);
+    return Object.assign(finData_(), { invoice: row || { no: no }, mail: null, dup: true });
+  });
+}
+function szInvoiceRun_(u, a) {
   const key = szNeedKey_(), tg = szTarget_(a), set = szSettings_();
   const b = a.buyer || {}, kind = SZ_KINDS.indexOf(a.kind) >= 0 ? a.kind : 'szamla';
   const dijbekeroNo = kind === 'eloleg' ? str_(a.dijbekeroNo, 60) : '', elolegNo = kind === 'vegszamla' ? str_(a.elolegNo, 60) : '';
@@ -197,9 +239,11 @@ function szInvoice_(u, a) {
     + '<tetelek>' + items.map(it => '<tetel>' + szEl_('megnevezes', it.name) + szEl_('mennyiseg', String(it.qty)) + szEl_('mennyisegiEgyseg', it.unit) + szEl_('nettoEgysegar', String(it.price))
       + szEl_('afakulcs', it.vat) + szEl_('nettoErtek', String(it.net)) + szEl_('afaErtek', String(it.vatAmt)) + szEl_('bruttoErtek', String(it.gross)) + (it.note ? szEl_('megjegyzes', it.note) : '') + '</tetel>').join('') + '</tetelek>'
     + '</xmlszamla>';
+  SZ_SENT_ = true;
   const r = szPost_('action-xmlagentxmlfile', xml);
   let pdfB64 = '';
-  let no = r.dec(r.headers.szlahu_szamlaszam), gross = Number(r.headers.szlahu_bruttovegosszeg) || 0, net = Number(r.headers.szlahu_nettovegosszeg) || 0, open = null, url = r.dec(r.headers.szlahu_vevoifiokurl);
+  let no = r.dec(r.headers.szlahu_szamlaszam); if (no) SZ_ISSUED_ = no;
+  let gross = Number(r.headers.szlahu_bruttovegosszeg) || 0, net = Number(r.headers.szlahu_nettovegosszeg) || 0, open = null, url = r.dec(r.headers.szlahu_vevoifiokurl);
   try {
     const doc = XmlService.parse(r.body).getRootElement();
     if (xmlText_(doc, 'sikeres') === 'false') throw new Error('számlázz.hu hiba (' + xmlText_(doc, 'hibakod') + '): ' + xmlText_(doc, 'hibauzenet'));
@@ -208,6 +252,7 @@ function szInvoice_(u, a) {
     const k = xmlText_(doc, 'kintlevoseg'); if (k !== '') open = Number(k); url = r.dec(xmlText_(doc, 'vevoifiokurl')) || url;
   } catch (e) { if (/számlázz\.hu hiba/.test(String(e.message))) throw e; }
   if (!no) throw new Error('A számlázz.hu nem adott vissza számlaszámot: ' + r.body.slice(0, 200));
+  SZ_ISSUED_ = no;
   const row = { id: Utilities.getUuid(), no: no, kind: kind, advType: kind === 'eloleg' ? 'elolegszamla' : '', projectId: tg.projectId, incomeId: tg.incomeId, buyer: buyer.name, date: today, due: due,
     invNet: Math.round(net) || items.reduce((s, x) => s + x.net, 0), invGross: Math.round(gross) || items.reduce((s, x) => s + x.gross, 0), invPaid: 0, paidAt: '', payMethod: payMethod,
     createdAt: now_(), createdBy: u.name, checkedAt: now_(), note: url ? 'Vevői fiók: ' + url : '',
@@ -431,7 +476,11 @@ function szSetKind_(u, a) {
   return finData_();
 }
 /** Számla sztornózása a számlázz.hu-ban (Agent, xmlszamlast); az eredeti kikerül az appból (a projekt újra számlázható). */
+/** Sztornó. a: {id, email, mailSubject, mailText, mailSz, _rid} – a levél alapból a Lumos címéről megy (a kiküldő ablakban látható, szerkeszthető szöveggel, a sztornó PDF-fel); mailSz: a számlázz.hu saját értesítője. */
 function szStorno_(u, a) {
+  return szOnce_(a, 'storno|' + str_(a && a.id, 64), 'sztornó', () => szStornoRun_(u, a), no => Object.assign(finData_(), { stornoNo: no, dup: true }));
+}
+function szStornoRun_(u, a) {
   const key = szNeedKey_(), id = str_(a && a.id, 64), all = readAll_('finInvoice'), x = all.find(r => r.id === id);
   if (!x) throw new Error('A számla nem található.');
   if (x.manual) throw new Error('Kézzel rögzített bizonylatot a kiállító programjában lehet sztornózni.');
@@ -439,19 +488,28 @@ function szStorno_(u, a) {
   if (Number(x.invPaid) > 0) throw new Error('Kifizetett számlát nem lehet sztornózni.');
   const set = szSettings_(), today = today_();
   const mails = mailOn_('invoice') ? String(a && a.email || '').split(/[,;]\s*/).map(x => x.trim().toLowerCase()).filter(x => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)).join(',') : '';   // a sztornót a vevő e-mailben kapja (ha kéred)
+  const viaSz = !!mails && a.mailSz === true, ownMail = !!mails && a.mailLumos !== false;   /* alapból a Lumos címéről, a kiküldő ablakban látható, szerkeszthető levéllel (Ervin, 2026-12-12: „sztornózáskor mutasd az emailt”) */
   const xml = szXmlHead_('xmlszamlast', 'agentst')
-    + '<beallitasok>' + szEl_('szamlaagentkulcs', key) + szEl_('eszamla', set.eInvoice ? 'true' : 'false') + szEl_('szamlaLetoltes', 'false') + szEl_('valaszVerzio', '2') + '</beallitasok>'
+    + '<beallitasok>' + szEl_('szamlaagentkulcs', key) + szEl_('eszamla', set.eInvoice ? 'true' : 'false') + szEl_('szamlaLetoltes', ownMail ? 'true' : 'false') + szEl_('valaszVerzio', '2') + '</beallitasok>'
     + '<fejlec>' + szEl_('szamlaszam', x.no) + szEl_('keltDatum', today) + szEl_('tipus', 'SS') + '</fejlec>'
     + '<elado>' + szEl_('emailReplyto', /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(u && u.email || '')) ? u.email : 'ervin.egri@lumosmotion.com') + '</elado>'
-    + '<vevo>' + (mails ? szEl_('email', mails) + szEl_('sendEmail', 'true') : szEl_('sendEmail', 'false')) + '</vevo></xmlszamlast>';
+    + '<vevo>' + (mails ? szEl_('email', mails) : '') + szEl_('sendEmail', viaSz ? 'true' : 'false') + '</vevo></xmlszamlast>';
+  SZ_SENT_ = true;
   const r = szPost_('action-szamla_agent_st', xml);
-  let no = r.dec(r.headers.szlahu_szamlaszam);
-  try { const doc = XmlService.parse(r.body).getRootElement(); if (xmlText_(doc, 'sikeres') === 'false') throw new Error('számlázz.hu hiba (' + xmlText_(doc, 'hibakod') + '): ' + xmlText_(doc, 'hibauzenet')); no = xmlText_(doc, 'szamlaszam') || no; }
+  let no = r.dec(r.headers.szlahu_szamlaszam), pdfB64 = ''; if (no) SZ_ISSUED_ = no;
+  try { const doc = XmlService.parse(r.body).getRootElement(); if (xmlText_(doc, 'sikeres') === 'false') throw new Error('számlázz.hu hiba (' + xmlText_(doc, 'hibakod') + '): ' + xmlText_(doc, 'hibauzenet')); no = xmlText_(doc, 'szamlaszam') || no; pdfB64 = String(xmlText_(doc, 'pdf') || '').replace(/\s+/g, ''); }
   catch (e) { if (/számlázz\.hu hiba/.test(String(e.message))) throw e; }
   if (!no) throw new Error('A számlázz.hu nem adott vissza sztornó számlaszámot: ' + String(r.body || '').slice(0, 200));
+  SZ_ISSUED_ = no;
   withLock_(() => { const sh = sheetFor_('finInvoice'), row = findRow_(sh, id); if (row) sh.deleteRow(row); if (x.tigId) tigMark_(x.tigId, { status: 'jovahagyva', invoiceNo: '' }); dbFlush_(); });
   logEvent_(u, 'Számlázás', x.buyer, 'Sztornózva: ' + x.no + ' → ' + no);
-  return Object.assign(finData_(), { stornoNo: no, original: x });
+  let mail = null;
+  if (ownMail) { try { mail = szInvoiceMail_(u, { no: no, kind: 'storno', buyer: { name: x.buyer, email: mails }, due: '', gross: -Number(x.invGross || 0), net: -Number(x.invNet || 0), payMethod: '', projectId: x.projectId, lang: a.mailLang === 'en' ? 'en' : '', pdfB64: pdfB64,
+      subject: str_(a.mailSubject, 200).trim() || 'Sztornó számla – ' + no + ' (' + x.no + ' érvénytelenítése) – Lumos Motion', text: str_(a.mailText, 4000).trim() || ('Sziasztok!\n\nCsatolva küldöm a(z) [számlaszám] számú sztornó számlát, amely a(z) ' + x.no + ' számú számlát érvényteleníti. Ezt a számlát kérlek, ne fizessétek ki.\n\nHa bármi kérdésed van, válaszolj erre a levélre.'),
+      origNo: x.no });
+    logEvent_(u, 'Számlázás', x.buyer, 'Sztornó e-mailben elküldve (Lumos címéről): ' + no + ' → ' + mails); }
+    catch (e) { mail = { ok: false, error: String(e && e.message || e) }; Logger.log('Sztornó-levél hiba: ' + e); } }
+  return Object.assign(finData_(), { stornoNo: no, original: x, mail: mail });
 }
 /** Kézzel rögzített (pl. Egri Ervin E.V. nevére, más programban kiállított) számla sztornója: a sztornó a kiállító programjában készült,
     itt csak a hozzárendelést szüntetjük meg – a projekt újra számlázható, vagy a már rögzített helyettesítő számla lesz az érvényes. a: {id, stornoNo} */

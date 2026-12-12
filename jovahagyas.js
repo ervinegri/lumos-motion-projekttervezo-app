@@ -5,7 +5,7 @@
   const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),DEMO=q.has('demo'),t=q.get('t')||(DEMO?'demo':'')||(/^\/(?:v\/)?([A-Za-z0-9]{6,16})\/?$/.exec(location.pathname)||[])[1]||'',d=q.get('d')||'';
   let CUR=q.get('v')||'';   /* több videó egy linken: a kiválasztott videó */
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const apiReal=(fn,args)=>fetch(window.LUMOS_API_URL+'?p='+encodeURIComponent(JSON.stringify({fn,args}))).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error||'Hiba');return j.data;});
+  const apiReal=(fn,args)=>fetch(window.LUMOS_API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args}),redirect:'follow'}).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error||'Hiba');return j.data;});
   /* Bemutató (sandbox): ?demo=1 – az ügyfél felülete valódi működéssel, de semmi nem megy a háttérbe. Több javításkérés is kipróbálható (a 2. kérésnél és a 3.-tól a figyelmeztetésekkel). */
   const DS={state:'wait',rounds:0};try{Object.assign(DS,JSON.parse(sessionStorage.getItem('lumos_demo')||'{}'));}catch(e){}
   const dInfo=()=>({wm:false,project:'Bemutató projekt',video:'Aftermovie (bemutató)',k:'aftermovie',link:'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',state:DS.state,rounds:DS.rounds,fbLast:DS.state==='mod'?(DS.fb||''):'',demo:true,review:'https://g.page/r/CTVRfe8K1Q20EBM/review'});
