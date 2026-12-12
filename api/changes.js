@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e1006c144d",
+"at": "2026-12-12T13:37:55+01:00",
+"msg": "Kulcs banki feladás: a zárolt Raiffeisen-számla kikerült (beállítás, feladás, kimaradók)"
+},
+{
 "id": "612cbd72db",
 "at": "2026-12-12T13:21:27+01:00",
 "msg": "Ügyfél-jóváhagyás: a 3. munkanapon emlékeztető pontos határidővel, az 5. munkanap után automatikus elfogadás; „a(z)” helyett mindenhol a kiejtés szerinti névelő (levelek, ablakok, üzenetek)"
@@ -102,14 +107,9 @@ const ITEMS = [
 "msg": "pCloud: a projekt meglévő, kicsit más nevű mappáját felismeri (nem készít mellé újat); kézi mappaválasztás a pCloud-mappa ablakban a tartalom áthelyezésével; feltöltött videó neve: dátum + projekt + videó"
 },
 {
-"id": "22c354c321",
-"at": "2026-12-11T16:00:11+02:00",
-"msg": "Zárolt adatlapon is másolható az e-mail cím és a telefonszám"
-},
-{
-"id": "6f260b0a42",
-"at": "2026-12-11T15:47:53+02:00",
-"msg": "Ügyféloldal: telefonon is marad a háttér-előtöltés (a többi videó eleje), ráérő vonalon, akadáskor leáll"
+"id": "4ed7e7fc6b",
+"at": "2026-12-11T14:00:23Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
