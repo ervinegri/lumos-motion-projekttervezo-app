@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a378090acf",
+"at": "2026-12-12T14:08:42+01:00",
+"msg": "Beszélgetés rögzítése: érzékenyebb hangszint-sáv (halk beszéd is látszik)"
+},
+{
 "id": "e0abeccdd5",
 "at": "2026-12-12T14:07:23+01:00",
 "msg": "Értékesítés: a kártyán a kapcsolattartó neve sima szöveg (kattintásra a kártya nyílik)"
@@ -110,11 +115,6 @@ const ITEMS = [
 "id": "dcccbcd271",
 "at": "2026-12-11T19:04:03Z",
 "msg": "pCloud: a projekt neve a mappa- és fájlnevekben rövidítés nélkül (a 60/45 karakteres vágás megszűnt); a korábban vágott nevű mappák egyszer átnevezve"
-},
-{
-"id": "ef7567778c",
-"at": "2026-12-11T18:53:34Z",
-"msg": "pCloud rendrakás 2. kör: a kimaradt Jégvarázs-dátummappák is szabályos nevet kapnak; a kézi és az automatikus projektmappák összefésülése (a kézi marad meg, szabályos néven – a linkjei miatt); kesz/nyers feloldása, short_video_N és formátum-mappák a kategóriába"
 }
 ];
 const allowed = require('./_auth.js');
