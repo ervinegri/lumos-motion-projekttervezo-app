@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "cd5b4d0468",
+"at": "2026-12-12T10:05:54+01:00",
+"msg": "Bérkalkulátor: a projekt összegének csúszkája 1 000 Ft-tól (1 000-esével), kis összegnél a bér csúszkája is finomabb lépésű"
+},
+{
 "id": "11631f1564",
 "at": "2026-12-12T09:36:57+01:00",
 "msg": "Ismétlésbiztos írás az egész appban: kérésazonosító minden íráshoz (egyszer fut le, hálózati hiba után biztonságosan újraküldhető), GET-tel érkező írás POST-ra terelve, READ_RE-ből kikerültek az írások (rawNotify stb.), ügyféldöntések párhuzamos védelme, csúszó munkamenet, önfrissítés visszatéréskor"
@@ -107,14 +112,9 @@ const ITEMS = [
 "msg": "Ügyféloldal telefonon: a teljes háttérletöltés csak bőven betöltött videónál indul, akadáskor leáll; a gyors-tekerés csere nem ugrik lejátszás közben. Belső lejátszó: szerverváltáskor ugyanonnan folytatja"
 },
 {
-"id": "2d53864e92",
-"at": "2026-12-11T15:39:39+02:00",
-"msg": "Ügyfél-jóváhagyó oldal: a többi videó előtöltése nem veszi el a sávszélességet (csak ha a nézett videó már bőven betöltött, akadáskor leáll; telefonon nincs háttérletöltés)"
-},
-{
-"id": "b0a41a49c4",
-"at": "2026-12-11T13:39:24+02:00",
-"msg": "pCloud-lejátszás: ha 12 mp alatt nem indul, a másik letöltő szerverre vált, végül szól és felkínálja a pCloudban megnyitást"
+"id": "5fa72cc915",
+"at": "2026-12-11T13:39:56Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
