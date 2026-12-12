@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "3a9947c1ba",
+"at": "2026-12-12T14:15:05+01:00",
+"msg": "Lehetőség ablak: Kapcsolattartó mellett az E-mail (＋ a másodlagoshoz, ami alapból rejtve), Honnan jött? a Telefon mellett"
+},
+{
 "id": "c188a93971",
 "at": "2026-12-12T14:13:57+01:00",
 "msg": "Beszélgetés rögzítése: „📞🤝 Telefonhívás vagy személyes megbeszélés”"
@@ -120,11 +125,6 @@ const ITEMS = [
 "id": "c874682349",
 "at": "2026-12-11T19:50:57Z",
 "msg": "pCloud rendrakás 6. kör: mindkét oldalon megosztott mappa almappaként kerül a projekt mappájába (mindkét link működik); hasonló nevű kézi projektmappák (azonos nap, a szavak 3/4-e) összefésülve"
-},
-{
-"id": "46d70ed475",
-"at": "2026-12-11T19:46:51Z",
-"msg": "pCloud: a ppkonferencia ügyfélmappa dátumos almappái a 2026 alá, szabályos néven, a projekt mappájával egyesítve – a megosztott mappák maradnak meg (a link nem változik)"
 }
 ];
 const allowed = require('./_auth.js');
