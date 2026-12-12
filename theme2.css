@@ -5878,3 +5878,8 @@ html body #modalRoot .modal.cf-layer.cf-sm>.mbox .mfoot .btn{min-height:42px}
 /* a kis megerősítő ablak törlés-gombja piros */
 html body #modalRoot .modal.cf-layer.cf-sm>.mbox .mfoot [data-cf="ok"]{background:#c62828!important;border-color:#c62828!important;color:#fff!important}
 html body #modalRoot .modal.cf-layer.cf-sm>.mbox .mfoot [data-cf="ok"]:hover{background:#a91f1f!important;border-color:#a91f1f!important}
+
+/* lehetőség: e-mail mező végén ＋ (másodlagos e-mail hozzáadása) */
+html body .em-plus-row{display:flex;gap:8px;align-items:stretch}html body .em-plus-row>.inp,html body .em-plus-row>.cp-wrap{flex:1;min-width:0}
+html body .em-plus-row .em-plus{flex:0 0 auto;min-width:44px;font-size:18px;line-height:1;padding:0 12px}
+html body #dl-em2[hidden]{display:none!important}
