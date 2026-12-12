@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "0cae2ce722",
+"at": "2026-12-12T21:29:51+01:00",
+"msg": "Videóablak: a válasz Küldés gombja iPaden is működik (érintésre küld, egyszer); tableten az ablakokban is lehet lehúzással frissíteni"
+},
+{
 "id": "92f5fbdbb8",
 "at": "2026-12-12T21:22:47+01:00",
 "msg": "Jóváhagyó oldal előnézete: mindig látható „Vissza a projekttervezőbe” gomb (iPad-appból ugyanabban az ablakban nyílt, és nem lehetett kilépni)"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "612cbd72db",
 "at": "2026-12-12T13:21:27+01:00",
 "msg": "Ügyfél-jóváhagyás: a 3. munkanapon emlékeztető pontos határidővel, az 5. munkanap után automatikus elfogadás; „a(z)” helyett mindenhol a kiejtés szerinti névelő (levelek, ablakok, üzenetek)"
-},
-{
-"id": "ebd83830bc",
-"at": "2026-12-12T13:02:58+01:00",
-"msg": "Díjösszesítő hónapon belüli kiküldésnél: teljesítés a kiküldés napja, válasz- és számlázási határidő attól számítva (+4 / +7 nap)"
 }
 ];
 const allowed = require('./_auth.js');
