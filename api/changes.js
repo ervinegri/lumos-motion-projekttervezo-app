@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "823c1ce870",
+"at": "2026-12-12T14:18:19+01:00",
+"msg": "Megszakadt / fel nem töltött felvétel ablak: Vissza helyett Törlés (megerősítéssel)"
+},
+{
 "id": "9880f52aec",
 "at": "2026-12-12T14:16:12+01:00",
 "msg": "Lehetőség ablak: az Értékesítő nem választható – aki felviszi, ő az értékesítő"
@@ -122,9 +127,9 @@ const ITEMS = [
 "msg": "Ügyfél-jóváhagyás: 5 nap után egyszeri automatikus emlékeztető levél; számla tételsor fekvő nézetben arányos"
 },
 {
-"id": "5669fea45f",
-"at": "2026-12-11T19:59:02Z",
-"msg": "pCloud rendrakás 7. kör: a ppkonferencia/eloadasok dátumos eseménymappái is a helyükre (a megosztott mappa maga mozog), az üres gyűjtők törölve"
+"id": "12e0573aae",
+"at": "2026-12-11T19:59:14Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
