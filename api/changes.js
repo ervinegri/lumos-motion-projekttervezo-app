@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "066f96c2e8",
+"at": "2026-12-12T21:22:09+01:00",
+"msg": "Tablet: a teljes képernyős ablakok gombsora (Küldés/Mentés/Mégse) mindig látszik az alján"
+},
+{
 "id": "dbb30d07ec",
 "at": "2026-12-12T21:15:53+01:00",
 "msg": "Egységes ügyfél-levél gomb minden kiküldő ablakban: Nyersanyag átadása (kattintható), fizetős javítás árajánlata (élő előnézet: tételek, gomb, aláírás; a levélben is a Lumos-gomb)"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "cd5b4d0468",
 "at": "2026-12-12T10:05:54+01:00",
 "msg": "Bérkalkulátor: a projekt összegének csúszkája 1 000 Ft-tól (1 000-esével), kis összegnél a bér csúszkája is finomabb lépésű"
-},
-{
-"id": "11631f1564",
-"at": "2026-12-12T09:36:57+01:00",
-"msg": "Ismétlésbiztos írás az egész appban: kérésazonosító minden íráshoz (egyszer fut le, hálózati hiba után biztonságosan újraküldhető), GET-tel érkező írás POST-ra terelve, READ_RE-ből kikerültek az írások (rawNotify stb.), ügyféldöntések párhuzamos védelme, csúszó munkamenet, önfrissítés visszatéréskor"
 }
 ];
 const allowed = require('./_auth.js');
