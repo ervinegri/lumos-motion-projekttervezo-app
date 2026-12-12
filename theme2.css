@@ -5866,3 +5866,12 @@ html body #modalStashBox>.modal .mbox{opacity:1!important;filter:none!important}
 /* felvételi sáv: Törlés gomb a Szünet mellett */
 html body #rec-bar .rec-del{background:transparent;color:#ffb4b4;border:1px solid rgba(255,140,140,.45)}
 html body #rec-bar .rec-del:hover{background:rgba(255,120,120,.15)}
+
+/* kis megerősítő ablak (pl. felvétel törlése): arányos, középre igazított kártya – tableten és telefonon is (Ervin, 2026-12-12) */
+html body #modalRoot .modal.cf-layer.cf-sm{align-items:center!important;justify-content:center!important;padding:16px!important}
+html body #modalRoot .modal.cf-layer.cf-sm>.mbox{width:min(440px,calc(100vw - 32px))!important;max-width:440px!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:20px 22px 18px!important;border-radius:16px!important;display:flex!important;flex-direction:column!important;gap:12px!important}
+html body #modalRoot .modal.cf-layer.cf-sm>.mbox .mhead{margin:0!important;padding:0!important}
+html body #modalRoot .modal.cf-layer.cf-sm>.mbox .mhead h3{font-size:18px!important;margin:0!important}
+html body #modalRoot .modal.cf-layer.cf-sm>.mbox p{font-size:15px;line-height:1.5;margin:0!important}
+html body #modalRoot .modal.cf-layer.cf-sm>.mbox .mfoot{display:flex!important;justify-content:flex-end!important;gap:10px!important;margin:4px 0 0!important;padding:0!important;border:0!important;position:static!important}
+html body #modalRoot .modal.cf-layer.cf-sm>.mbox .mfoot .btn{min-height:42px}

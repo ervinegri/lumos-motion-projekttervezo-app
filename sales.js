@@ -752,7 +752,7 @@ ACT['rec-pause']=()=>{if(!REC||!REC.mr)return;if(REC.paused){REC.mr.resume();REC
 ACT['rec-stop']=()=>recStop();
 /* Felvétel törlése (Ervin, 2026-12-12): félrenyomás ellen megerősítéssel; a felvétel nem kerül feltöltésre, a mikrofon felszabadul, a helyi másolat is törlődik */
 ACT['rec-discard']=()=>{if(!REC||REC.up||REC.done)return;   /* NEM rec-del: az a mentett felvételek törlése */const len=recDur(recElapsed());
-  confirmLayer('Felvétel törlése',`<p style="margin:0">Biztosan törlöd ezt a felvételt (${esc(len)})? <b>Nem lesz feltöltve, és nem állítható vissza.</b></p>`,'🗑 Igen, törlöm',()=>{recDiscard();const l=document.querySelector('#modalRoot .cf-layer');if(l)l.remove();});};
+  confirmLayer('Felvétel törlése',`<p style="margin:0">Biztosan törlöd ezt a felvételt (${esc(len)})? <b>Nem lesz feltöltve, és nem állítható vissza.</b></p>`,'🗑 Igen, törlöm',()=>{recDiscard();const l=document.querySelector('#modalRoot .cf-layer');if(l)l.remove();});{const l=document.querySelector('#modalRoot .cf-layer');if(l)l.classList.add('cf-sm');}};
 async function recDiscard(){if(!REC||REC.done)return;const r=REC;r.done=1;
   try{(r.mclone||[]).forEach(t=>{try{t.stop();}catch(_){}});clearInterval(r.tick);recWakeOff();if(r.onVis)document.removeEventListener('visibilitychange',r.onVis);}catch(e){}
   try{if(r.mr&&r.mr.state!=='inactive')r.mr.stop();}catch(e){}
@@ -877,7 +877,7 @@ ACT['rec-play']=b=>{const row=b.closest('.rec-a')||b.parentNode,ex=row.parentNod
     .catch(e=>{if(box.isConnected)box.innerHTML=`<div class="rec-pl-st bad-txt">A felvétel most nem tölthető be: ${esc(errText(e))}. <a class="linkbtn" href="${esc(b.dataset.url)}" target="_blank" rel="noopener">↗ Megnyitás a Drive-ban</a></div>`;});};
 ACT['rec-proc']=b=>recRun(b.dataset.did,b.dataset.rid);
 ACT['rec-next']=b=>recApply(b.dataset.did,b.dataset.n,b.dataset.d);
-ACT['rec-del']=b=>{const did=b.dataset.did,rid=b.dataset.rid;confirmLayer('Felvétel törlése','<p style="margin:0 16px">A hangfelvétel és az átirat a Drive kukájába kerül (30 napig visszaállítható). A jegyzetben lévő összefoglaló megmarad.</p>','Törlés',async(x,l)=>{l.remove();try{const r=await call('recDel',{dealId:did,id:rid});recFill(did,r.list||[]);toast('Felvétel törölve');}catch(e){handleErr(e);}});};
+ACT['rec-del']=b=>{const did=b.dataset.did,rid=b.dataset.rid;confirmLayer('Felvétel törlése','<p style="margin:0 16px">A hangfelvétel és az átirat a Drive kukájába kerül (30 napig visszaállítható). A jegyzetben lévő összefoglaló megmarad.</p>','Törlés',async(x,l)=>{l.remove();try{const r=await call('recDel',{dealId:did,id:rid});recFill(did,r.list||[]);toast('Felvétel törölve');}catch(e){handleErr(e);}});{const l=document.querySelector('#modalRoot .cf-layer');if(l)l.classList.add('cf-sm');}};
 /* félbemaradt (fel nem töltött) felvétel: induláskor felajánljuk */
 /* Több fül: a felvételt (és a feltöltését) végző fül 2 mp-enként jelzi, hogy él – a többi fül ezt nem ajánlja fel „félbemaradt” felvételként */
 const REC_HB={};   /* felvételenként (egy új felvétel mellett az előző rész a háttérben töltődhet fel) */
