@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "57f8086808",
+"at": "2026-12-12T18:34:29+01:00",
+"msg": "Kiküldés az ügyfélnek jóváhagyásra: a szerkesztőben a nyers videólink helyett a jóváhagyó-oldal gomb jelölése látszik (a levélben is a gomb megy ki)"
+},
+{
 "id": "823c1ce870",
 "at": "2026-12-12T14:18:19+01:00",
 "msg": "Megszakadt / fel nem töltött felvétel ablak: Vissza helyett Törlés (megerősítéssel)"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "8d1fe84a14",
 "at": "2026-12-11T21:03:01+01:00",
 "msg": "Ügyfél-jóváhagyás: 5 nap után egyszeri automatikus emlékeztető levél; számla tételsor fekvő nézetben arányos"
-},
-{
-"id": "12e0573aae",
-"at": "2026-12-11T19:59:14Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
