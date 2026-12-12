@@ -537,7 +537,7 @@ ACT['rv-detail']=b=>{const p=projById(b.dataset.pid);if(!p)return;const st=rvSta
   if(p.reviewAt&&isAdmin())call('getLog').then(L=>{const box=$('rv-dt-to');if(!box)return;const to=[...new Set((L||[]).filter(x=>x.subject===p.name&&/Google-értékelés/.test(x.action||'')).map(x=>String(x.details||'')).filter(Boolean))];box.innerHTML=row('Címzett',to.length?esc(to.join(', ')):'<span class="muted">nem található a naplóban</span>');}).catch(()=>{const box=$('rv-dt-to');if(box)box.innerHTML='';});};
 
 /* Lakatolt Alapadatok: kijelölhető, másolható, a linkek és a másolás gombok működnek – de semmi nem módosítható (nem „inert”, csak olvasható). */
-(()=>{const IN=e=>e.target&&e.target.closest&&e.target.closest('[data-ro-lock]');const OK=t=>t.closest('a[href],[data-action*="copy"],[data-action="vcf"]');let lastT=0;
+(()=>{const IN=e=>e.target&&e.target.closest&&e.target.closest('[data-ro-lock]');const OK=t=>t.closest('a[href],[data-action*="copy"],[data-action="vcf"],.ph-copy,.em-copy,.cp-copy,.vcf-btn');   /* zárva is: telefonszám / e-mail másolása, névjegy (Ervin, 2026-12-12) */let lastT=0;
   const tip=()=>{const n=Date.now();if(n-lastT>2500){lastT=n;toast('🔒 Az Alapadatok zárva vannak – a lakattal oldhatod fel a módosításhoz.');}};
   const stop=e=>{e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();};
   ['click','mousedown','pointerdown','touchstart'].forEach(t=>document.addEventListener(t,e=>{const L=IN(e);if(!L)return;const x=e.target;if(OK(x))return;

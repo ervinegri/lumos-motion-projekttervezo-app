@@ -3759,6 +3759,8 @@ html.th2 .vv-cm button.vv-ts.vv-pref::before{content:'📷 ';font-size:.9em}
 @media (max-width:860px){html body .vv-pcg{max-height:none;overflow:visible;min-height:0}html body .vv-pcg .pcg-head{position:static;padding:0;background:none}}
 /* lezárt Alapadatok: a Térkép link és a másoló / tárcsázó gombok továbbra is használhatók (a zár rétege fölött) */
 html body .b-grid.svc-locked.ro-lock :is(a[href],.map-link,.cp-btn,.copy-btn,[data-action="copy"],[data-action="tel"]){position:relative;z-index:7;pointer-events:auto}
+/* zárolt Alapadatok: a telefonszám és az e-mail másolása, valamint a 📇 Névjegy gomb továbbra is használható (Ervin, 2026-12-12) */
+html body .b-grid.svc-locked.ro-lock :is(.ph-copy,.em-copy,.cp-copy,[data-action*="copy"],[data-action="vcf"],.vcf-btn){position:relative;z-index:7;pointer-events:auto!important;cursor:pointer!important;opacity:1!important}
 /* Videó / fotó ablak alja mobilon (2026-11-27): a Bezárás egy kis ✕ gomb, a két fő gomb kitölti a sort, a felirat nem vágódik le */
 @media (max-width:700px){
   html body #modalRoot #mform.m-video .mfoot{display:flex!important;flex-wrap:wrap!important;align-items:stretch!important;gap:8px!important}
