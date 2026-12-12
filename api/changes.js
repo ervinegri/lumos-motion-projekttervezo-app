@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ebd83830bc",
+"at": "2026-12-12T13:02:58+01:00",
+"msg": "Díjösszesítő hónapon belüli kiküldésnél: teljesítés a kiküldés napja, válasz- és számlázási határidő attól számítva (+4 / +7 nap)"
+},
+{
 "id": "cd5b4d0468",
 "at": "2026-12-12T10:05:54+01:00",
 "msg": "Bérkalkulátor: a projekt összegének csúszkája 1 000 Ft-tól (1 000-esével), kis összegnél a bér csúszkája is finomabb lépésű"
@@ -107,13 +112,8 @@ const ITEMS = [
 "msg": "pCloud-videók: ha a pCloud készített kisebb bitrátájú változatot, telefonon max. 720p/5 Mbps, gépen max. 1080p/12 Mbps változat szól (ügyféloldal és belső lejátszó); letöltés továbbra is az eredeti"
 },
 {
-"id": "9b49a9a6d1",
-"at": "2026-12-11T15:40:56+02:00",
-"msg": "Ügyféloldal telefonon: a teljes háttérletöltés csak bőven betöltött videónál indul, akadáskor leáll; a gyors-tekerés csere nem ugrik lejátszás közben. Belső lejátszó: szerverváltáskor ugyanonnan folytatja"
-},
-{
-"id": "5fa72cc915",
-"at": "2026-12-11T13:39:56Z",
+"id": "708d3382ed",
+"at": "2026-12-11T13:41:07Z",
 "msg": "Változásnapló frissítése"
 }
 ];
