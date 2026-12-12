@@ -5885,3 +5885,7 @@ html body .em-plus-row .em-plus{flex:0 0 auto;min-width:44px;font-size:18px;line
 html body #dl-em2[hidden]{display:none!important}
 
 html body .cf-layer .rec-orph-del{color:#c62828!important;border-color:rgba(198,40,40,.45)!important}
+
+/* kiküldő ablak: a jóváhagyó oldal gombja a szöveg alatt (ugyanaz, mint a levélben; kattintható előnézet) */
+html body .af-vbtn{margin:10px 0 2px}
+html body .af-vbtn .lmbtn:hover{background:#efe3c6!important;border-color:#d4b97c!important;box-shadow:0 4px 12px rgba(29,42,56,.16)}
