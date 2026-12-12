@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "dbb30d07ec",
+"at": "2026-12-12T21:15:53+01:00",
+"msg": "Egységes ügyfél-levél gomb minden kiküldő ablakban: Nyersanyag átadása (kattintható), fizetős javítás árajánlata (élő előnézet: tételek, gomb, aláírás; a levélben is a Lumos-gomb)"
+},
+{
 "id": "d4e1d45787",
 "at": "2026-12-12T21:12:55+01:00",
 "msg": "Küldés az ügyfélnek jóváhagyásra: a nyers videólink nem látszik a szövegben; a gomb kompakt és kattintható (jóváhagyó oldal előnézete)"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "11631f1564",
 "at": "2026-12-12T09:36:57+01:00",
 "msg": "Ismétlésbiztos írás az egész appban: kérésazonosító minden íráshoz (egyszer fut le, hálózati hiba után biztonságosan újraküldhető), GET-tel érkező írás POST-ra terelve, READ_RE-ből kikerültek az írások (rawNotify stb.), ügyféldöntések párhuzamos védelme, csúszó munkamenet, önfrissítés visszatéréskor"
-},
-{
-"id": "7ec377aef9",
-"at": "2026-12-12T08:23:10Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
