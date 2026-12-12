@@ -289,6 +289,7 @@ function render(force){if(PTR.down&&Date.now()-PTR.down<600){PTR.pend=1;return;}
     VIEW.classList.toggle('proj-done',!!(dp&&(projClosed(S.draft)||(ro()&&crewPast(S.draft)&&!myOpen()))));}   /* lezárt projekt: minden szürke – a szakembernél csak ha már nincs dolga rajta */
   VIEW.querySelectorAll('textarea.inp').forEach(autoGrow);
   if(projLocked())lockReadable(VIEW);
+  try{if(typeof priceLockApply==='function')priceLockApply(VIEW);}catch(e){}   /* szerződött projekt: az árak zárolva (fejléc-lakat) */
   markReq();zebra(VIEW);
   syncHash();
   if(!typing)anchorFix();   /* gépelés közben nem igazítunk görgetést (a mező a helyén marad) – iOS-en a billentyűzet görgetésével ütközne */

@@ -5853,3 +5853,8 @@ html body .cl-wrap table.crew-tbl td:last-child,html body .cl-wrap table.crew-tb
 .amz-panel .amz-guide ol{margin:8px 0 6px;padding-left:20px;font-size:13px;line-height:1.55}.amz-panel .amz-guide li{margin-bottom:6px}
 .amz-test{margin:6px 0 10px;padding-left:18px;font-size:13px;line-height:1.5}
 .amz-sample{max-height:220px;overflow:auto;font-size:11px;background:#f4f6f8;padding:8px;border-radius:8px;white-space:pre-wrap;word-break:break-all}
+
+/* ár-lakat: zárolt pénzügyi mezők (szerződött projekt) */
+html body .price-lk-box select,html body .price-lk-box .cmb-in,html body .price-lk-box .cmb{pointer-events:none}
+html body input.price-lk,html body .price-lk-box input{cursor:default}
+html body .price-lk-box .money,html body .price-lk-box .cmb-in,html body input.price-lk{background:transparent!important}

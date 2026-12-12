@@ -97,7 +97,7 @@ function finPanelBody(p){
   const dedG=two?`<div class="fin-grp grp-ded"><div class="grp-h">➖ Levonások</div><div class="grp-b">${org?orgOption(p):''}${tov?tovFields(p):''}</div></div>`:'',   /* szervezői jutalék és továbbszámlázott költség egy kártyán */
     netG=two?`<div class="fin-grp grp-net"><div class="grp-h">＝ Levonások után</div><div class="grp-b">${finNet(p)}</div></div>`:'';
   const rows=two?`<div class="fin-r">${valG}${exm}${dedG}<div class="fin-br" aria-hidden="true"></div>${netG}${salesG}${prodG}</div>`   /* 1. sor: Szerződés → Extrák → Levonások; 2. sor: Levonások után → (Értékesítés) → Termelés */:`<div class="fin-r">${valG}${exm}${salesG}${prodG}</div>`;
-  return `<div class="fin-sum"><div class="fin-inputs fin-v2${two?' two':''}">${rows}</div>${free?(refOn(p)?`<div class="extras" id="proj-extras">${refOption(p,true)}</div>`:''):extrasHtml(p)}</div>`;
+  return `<div class="fin-sum">${typeof priceLockBtn==='function'?priceLockBtn(p):''}<div class="fin-inputs fin-v2${two?' two':''}">${rows}</div>${free?(refOn(p)?`<div class="extras" id="proj-extras">${refOption(p,true)}</div>`:''):extrasHtml(p)}</div>`;
 }
 /* Oszlopszélességek: a fejléc szélén húzva állíthatók, böngészőnként megjegyezzük. */
 const FIN_COLS_DEF=[52,250,220,170,250,150];
@@ -244,6 +244,21 @@ function finNet(p){if(!isAdmin())return '';const of=orgOf(p),tvs=extrasRaw(p).fi
   return `<div class="field fin-net"><label title="${esc(tip)}">${esc(L)}</label><div class="money"><input class="inp money-inp" type="text" value="${esc(moneyFmt(salesBase(p)))}" readonly tabindex="-1" aria-label="${esc(L)}"><span class="money-unit">Ft</span></div></div>`;}
 /* Értékesítői jutalék: a projekthez tartozó szerződött lehetőség (Értékesítés fül) értékesítője és várható jutaléka */
 const projDeal=p=>(S.deals||[]).find(d=>d.projectId===p.id&&d.stage==='nyert')||null;
+/* Ár-lakat (Ervin, 2026-12-12: „ha lakatolva van, akkor ne lehessen módosítani az árakat”): szerződött (nyert) projektnél a pénzügyi rész –
+   szerződött érték, extrák, levonások, értékesítő és jutalék, termelői keret, díjak és költségek – zárolva. Ugyanaz a fejléc-lakat oldja fel és zárja vissza,
+   mint a stábot és a feladatokat (rejtett szakasz-lakat: sec-lock, amit a fejléc-lakat összegyűjt). Feloldás az adott projektre, amíg vissza nem zárod. */
+const priceLockOn=p=>!!p&&!!p.id&&!!projDeal(p)&&!(S.priceEdit||{})[p.id];
+const priceLocked=()=>!!(S.tab==='projektek'&&S.draft&&!ro()&&!projLocked()&&priceLockOn(S.draft));
+const priceLockBtn=p=>ro()||projLocked()||!p||!projDeal(p)?'':priceLockOn(p)
+  ?`<button class="lock-badge sec-lock" type="button" data-action="price-lock-open" aria-label="Árak zárolva" data-tip="Szerződött projekt – az árak zárolva. Kattints a módosításhoz.">${LOCK_SVG}</button>`
+  :`<button class="lock-badge sec-lock open" type="button" data-action="price-lock-close" aria-label="Árak visszazárása" data-tip="Az árak szerkeszthetők – kattints a visszazáráshoz.">${UNLOCK_SVG}</button>`;
+/* a zárolt pénzügyi mezők: csak olvashatók, a legördülők és gombok tiltva; kattintásra jelzés, hogyan oldható fel */
+function priceLockApply(root){if(!priceLocked())return;
+  const els=[...root.querySelectorAll('.fin-sum input,.fin-sum select,.fin-sum textarea,.fin-sum button:not(.sec-lock),input[data-fee-k="amount"],input[data-fee-k="rent"],[data-action="fee-remove"],[data-action="fee-add"],[data-action^="free-"]')];
+  els.forEach(i=>{if(i.tagName==='INPUT'||i.tagName==='TEXTAREA'){i.readOnly=true;i.classList.add('lk-ro','price-lk');i.setAttribute('aria-readonly','true');}else{i.disabled=true;i.classList.add('price-lk');}});
+  root.querySelectorAll('.fin-sum').forEach(x=>x.classList.add('price-lk-box'));}
+document.addEventListener('pointerdown',e=>{const t=e.target&&e.target.closest&&e.target.closest('.price-lk-box,.price-lk');if(!t||!priceLocked())return;
+  const now=Date.now();if(now-(window._pLkT||0)<2500)return;window._pLkT=now;toast('🔒 Az árak zárolva (szerződött projekt) – a projekt neve melletti lakattal oldhatod fel.');},true);
 const salesOn=p=>!!projDeal(p)||!!(S.salesOn||{})[p.id];
 const salesBase=p=>Math.max(0,projTotal(p)-orgFee(p)-extrasRaw(p).filter(e=>e&&(e.kind==='tov'||e.kind==='sajat')).reduce((s,e)=>s+num(e.amount),0));   // jutalékalap: a szervezői jutalék és a továbbszámlázott költség után   // jutalékalap: a továbbszámlázott költség nélkül
 function salesCommEst(p,d){if(!d)return null;const base=salesBase(p),man=String(d.commManual==null?'':d.commManual).trim();
