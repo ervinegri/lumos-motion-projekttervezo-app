@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "30888a6074",
+"at": "2026-12-12T14:09:51+01:00",
+"msg": "Felvétel törlése: arányos, kis megerősítő ablak (tableten is)"
+},
+{
 "id": "6331af7e13",
 "at": "2026-12-12T14:09:22+01:00",
 "msg": "Felvétel törlése rögzítés közben: saját művelet (rec-discard) – ütközött a mentett felvételek törlésével"
@@ -115,11 +120,6 @@ const ITEMS = [
 "id": "1a4990ec4b",
 "at": "2026-12-11T19:12:13Z",
 "msg": "pCloud rendrakás 4. kör: a kész projektek meglévő mappái is rendbe (short_video_N → short_video); dátum nélküli kézi mappa több illő projektnél a létrehozás dátumához legközelebbi projekthez"
-},
-{
-"id": "21d5e0a757",
-"at": "2026-12-11T19:04:15Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
