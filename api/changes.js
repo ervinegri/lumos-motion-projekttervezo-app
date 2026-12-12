@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "4ace384669",
+"at": "2026-12-12T14:03:57+01:00",
+"msg": "Beszélgetés rögzítése: önbeálló hangszint-sáv (halk iPad-mikrofonnál is látszik a beszéd)"
+},
+{
 "id": "dc4a453265",
 "at": "2026-12-12T14:00:47+01:00",
 "msg": "Beszélgetés rögzítése: a hangszintmérő a gombnyomáskor feloldott hangkörnyezetet használja (iPad/iPhone/Safari: mozog a sáv), érintésre újraébreszti"
@@ -107,9 +112,9 @@ const ITEMS = [
 "msg": "Amazon Business: a cég Amazon-számlái automatikusan a bejövő számlák közé (Reconciliation + Document API, PDF a Drive-ra, MNB-átváltás, ÁFA-szabály, óránkénti futás, Beállítások panel útmutatóval) – rejtve, amíg nincs összekapcsolva"
 },
 {
-"id": "2936774eaa",
-"at": "2026-12-11T18:39:18Z",
-"msg": "pCloud: egyszeri rendrakás – a régi, dátum nélküli Jégvarázs-mappa hónapnap almappái a szabályos projektmappákba (kategóriamappák, nyersanyag → raw_footage, kiürült mappák a kukába), a futó régi projektek fő mappát kapnak; jelentés a naplóban"
+"id": "0244c0fb8e",
+"at": "2026-12-11T18:39:29Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
