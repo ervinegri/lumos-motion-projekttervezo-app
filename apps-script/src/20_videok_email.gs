@@ -1004,6 +1004,12 @@ function clientSummary_(o, t) {
 /** Rövid videónév az e-mailekhez: „Short videó (40–60 mp) 2” → „Short videó 2” */
 const vShort_ = n => String(n || '').replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
 /** Egyszerű, telefonon is áttekinthető értesítés: egy rövid mondat, opcionális kiemelt doboz, egy gomb. */
+/** Az ügyfél-levelek egységes gombja (Lumos-bélyegző, felirat, lejátszás-jel) – ugyanaz, mint a jóváhagyó és a nyersanyag-levélben (2026-12-12). */
+function lmMailBtn_(url, label) {
+  return '<a class="lmbtn" href="' + escapeHtml_(url) + '" style="display:inline-block;background:#f6efe1;border:1px solid #e3d3b0;border-radius:10px;padding:6px 22px 6px 10px;text-decoration:none;color:#1d2a38;font-family:Montserrat,Arial,sans-serif;line-height:1.2">'
+    + '<img src="' + FRONTEND_URL + '/mail/stamp.png" width="48" height="48" alt="Lumos Motion" style="vertical-align:middle;border:0;display:inline-block">'
+    + '<span style="display:inline-block;vertical-align:middle;border-left:1px solid #e3d3b0;padding-left:14px;margin-left:12px;font-size:15px;font-weight:600;color:#1d2a38;line-height:26px;white-space:nowrap">' + escapeHtml_(label) + '</span></a>';
+}
 function mailCard_(first, line, box, btnUrl, btnLabel, boxColor) {
   return '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#202124;max-width:520px">' + (first ? '<p style="margin:0 0 10px">Kedves ' + escapeHtml_(first) + '!</p>' : '') + '<p style="margin:0 0 14px">' + line + '</p>'
     + (box ? '<p style="margin:0 0 16px;padding:10px 12px;background:' + (boxColor || '#f3f6fb') + ';border-radius:8px;font-size:14px">' + mdMail_(box) + '</p>' : '')
@@ -1038,7 +1044,7 @@ function videoQuoteSend_(u, a) {
     (req ? '<div style="margin:14px 0;padding:10px 12px;background:#f3f6f9;border-left:3px solid #9aa7b4;border-radius:6px"><b>A kért módosítás:</b><br>' + esc(req).replace(/\n/g, '<br>') + '</div>' : '') +
     '<table style="border-collapse:collapse;margin:16px 0;min-width:320px"><tr><th style="text-align:left;padding:6px 10px;border-bottom:2px solid #1d2a38">Tétel</th><th style="text-align:right;padding:6px 10px;border-bottom:2px solid #1d2a38">Nettó</th></tr>' + rows +
     '<tr><td style="padding:8px 10px"><b>Összesen (nettó)</b></td><td style="padding:8px 10px;text-align:right"><b>' + ftHu_(total) + '</b></td></tr></table>' +
-    '<p><a href="' + link + '" style="display:inline-block;background:#1e7a46;color:#fff;text-decoration:none;padding:11px 20px;border-radius:8px;font-weight:bold">Ajánlat megtekintése és elfogadása</a></p></div>' + (sig ? '<br>' + sig.html : '');
+    '<p>' + lmMailBtn_(link, 'Ajánlat megtekintése és elfogadása') + '</p></div>' + (sig ? '<br>' + sig.html : '');
   const plain = text + (req ? '\n\nA kért módosítás:\n' + req : '') + '\n\n' + items.map(r => '• ' + r.name + ': ' + ftHu_(r.net)).join('\n') + '\nÖsszesen (nettó): ' + ftHu_(total) + '\n\nAz ajánlat elfogadása: ' + link + (sig ? '\n\n' + sig.text : '');
   const opts = mailOptsFor_(u, html); delete opts.__actor; sendAs_(to.join(','), subj_(subject), plain, opts);
   logEvent_(u, 'Fizetős javítás: árajánlat elküldve', r0.p.name, no + ' · ' + ftHu_(total) + ' · ' + to.join(', '));

@@ -5911,3 +5911,10 @@ html body #mform .af-note{margin-top:6px;padding:12px 14px;background:#f3f4f6;bo
 html body #mform .af-note label{font-weight:700}
 html body #mform .af-note textarea{background:#fff}
 html.dark body #mform .af-note,html[data-theme="dark"] body #mform .af-note{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.18)}
+
+/* fizetős javítás árajánlata: a levél alja előnézetben */
+html body .pq-prev{margin-top:10px;padding:12px 14px;border:1px dashed #d5dbe2;border-radius:12px;background:#fff}
+html body .pq-prev .pq-tbl{border-collapse:collapse;min-width:320px;margin:0 0 12px}
+html body .pq-prev .pq-tbl th{text-align:left;padding:6px 10px;border-bottom:2px solid #1d2a38;font-size:13px}html body .pq-prev .pq-tbl th+th,html body .pq-prev .pq-tbl td+td{text-align:right}
+html body .pq-prev .pq-tbl td{padding:6px 10px;border-bottom:1px solid #e6e9ee;font-size:14px}html body .pq-prev .pq-tbl tr.tot td{border-bottom:0}
+html body .raw-prev .af-vbtn{margin:8px 0 4px}
