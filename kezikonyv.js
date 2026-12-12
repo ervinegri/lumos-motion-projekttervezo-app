@@ -65,6 +65,8 @@ A **Kifizetések** fülön hónaponként látod a saját díjaidat. A még meg n
 1. Minden hónap 1-jén e-mailben megkapod az előző havi **díjösszesítőt**.
 2. Ha eltérést találsz, 5-éig jelezd – utána elfogadottnak számít.
 3. A számlát 8-áig küldd a penzugy@lumosmotion.com címre. Teljesítés dátuma: a hónap utolsó napja; megjegyzés például: „2026. szeptember – Videofelvétel-készítés”.
+
+Ha a díjösszesítőt még a hónap vége előtt kapod meg, a benne szereplő dátumok érvényesek: a teljesítés dátuma a kiküldés napja, és a válasz- és számlázási határidő is attól számít.
 4. A kifizetés a számla beérkezésétől számított 8 napon belül történik.
 
 ${KK_ERTESIT}
