@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "774177fe83",
+"at": "2026-12-12T14:13:13+01:00",
+"msg": "Lehetőség ablak: Megnevezés és Cég egy sorban; Kapcsolattartó mellett a Honnan jött?"
+},
+{
 "id": "44093d4674",
 "at": "2026-12-12T14:09:57+01:00",
 "msg": "Felvétel törlése: piros törlés gomb a megerősítő ablakban"
@@ -117,13 +122,8 @@ const ITEMS = [
 "msg": "pCloud: a ppkonferencia ügyfélmappa dátumos almappái a 2026 alá, szabályos néven, a projekt mappájával egyesítve – a megosztott mappák maradnak meg (a link nem változik)"
 },
 {
-"id": "544fcedc22",
-"at": "2026-12-11T19:32:36Z",
-"msg": "pCloud rendrakás: ügyfélszintű gyűjtőmappát (benne dátumos eseménymappák) sosem fésül egy projektbe"
-},
-{
-"id": "cf5619e63d",
-"at": "2026-12-11T19:12:25Z",
+"id": "8589287e3e",
+"at": "2026-12-11T19:32:47Z",
 "msg": "Változásnapló frissítése"
 }
 ];
