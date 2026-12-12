@@ -735,7 +735,7 @@ function recMeter(stream,rebuild){if(!REC||!stream)return;REC.mstream=stream;REC
     if(!document.querySelector('#rec-bar .rec-wave')&&document.getElementById('rec-bar'))recBar();}catch(e){}}
 /* élő hullámforma: a mikrofon (és a megosztott hang) hangereje oszlopokban, jobbról balra gördülve */
 /* élő hangszint-sáv (újraépítve 2026-12-12): pontos (lebegőpontos) minták, a hangerő decibelben – így a halk iPad-mikrofon (visszhangszűrő és automatikus
-   erősítés nélkül) is jól látszik, és nem függ a mikrofon érzékenységétől. −60 dB (csend) → alacsony, −12 dB (hangos beszéd) → teli oszlop.
+   erősítés nélkül) is jól látszik, és nem függ a mikrofon érzékenységétől. −66 dB (csend) → alacsony, −26 dB-től teli oszlop (halk beszéd is látszik).
    Ha ~2,5 mp-ig teljesen néma (0) a jel, a mérőt újraépítjük (legfeljebb 3×) – iPaden a hangkörnyezet „megakadhat”. */
 function recWave(){const cv=document.querySelector('#rec-bar .rec-wave');if(!cv||!REC||!REC.an||REC.up)return;const g=cv.getContext('2d');const hist=REC.wave=REC.wave||[];
   const W=cv.width,H=cv.height,bw=6,gap=3,n=Math.floor(W/(bw+gap));let buf=null,sm=0;
@@ -744,7 +744,7 @@ function recWave(){const cv=document.querySelector('#rec-bar .rec-wave');if(!cv|
     try{if(an.getFloatTimeDomainData){an.getFloatTimeDomainData(buf);}else{const b8=new Uint8Array(an.fftSize);an.getByteTimeDomainData(b8);for(let i=0;i<b8.length;i++)buf[i]=(b8[i]-128)/128;}}catch(e){}
     for(let i=0;i<buf.length;i++){const v=buf[i];rms+=v*v;const a=v<0?-v:v;if(a>pk)pk=a;}rms=Math.sqrt(rms/buf.length);
     if(!REC.paused&&pk===0){if(++REC.flat>=35&&(REC.mtry||0)<3){REC.flat=0;REC.mtry=(REC.mtry||0)+1;recMeter(REC.mstream,true);}}else REC.flat=0;
-    const db=rms>0?20*Math.log10(rms):-100,raw=Math.max(0,Math.min(1,(db+60)/48));sm=raw>sm?raw:sm*0.75+raw*0.25;   /* gyors felfutás, lágyabb lecsengés */
+    const db=rms>0?20*Math.log10(rms):-100,raw=Math.pow(Math.max(0,Math.min(1,(db+66)/40)),0.8);   /* −66 dB (csend) → 0, −26 dB → teli oszlop; a halk beszéd is jól látszik (Ervin, 2026-12-12) */sm=raw>sm?raw:sm*0.75+raw*0.25;   /* gyors felfutás, lágyabb lecsengés */
     const lv=REC.paused?0:sm;hist.push(lv);while(hist.length>n)hist.shift();g.clearRect(0,0,W,H);
     for(let i=0;i<hist.length;i++){const h=Math.max(3,hist[i]*(H-4)),x=W-(hist.length-i)*(bw+gap);g.fillStyle=REC.paused?'rgba(255,255,255,.3)':'rgba(255,110,110,'+(0.45+hist[i]*0.55)+')';const y=(H-h)/2;if(g.roundRect){g.beginPath();g.roundRect(x,y,bw,h,3);g.fill();}else g.fillRect(x,y,bw,h);}
     setTimeout(()=>requestAnimationFrame(f),60);})();}
