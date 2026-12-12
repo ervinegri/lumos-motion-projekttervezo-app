@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "92f5fbdbb8",
+"at": "2026-12-12T21:22:47+01:00",
+"msg": "Jóváhagyó oldal előnézete: mindig látható „Vissza a projekttervezőbe” gomb (iPad-appból ugyanabban az ablakban nyílt, és nem lehetett kilépni)"
+},
+{
 "id": "066f96c2e8",
 "at": "2026-12-12T21:22:09+01:00",
 "msg": "Tablet: a teljes képernyős ablakok gombsora (Küldés/Mentés/Mégse) mindig látszik az alján"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "ebd83830bc",
 "at": "2026-12-12T13:02:58+01:00",
 "msg": "Díjösszesítő hónapon belüli kiküldésnél: teljesítés a kiküldés napja, válasz- és számlázási határidő attól számítva (+4 / +7 nap)"
-},
-{
-"id": "cd5b4d0468",
-"at": "2026-12-12T10:05:54+01:00",
-"msg": "Bérkalkulátor: a projekt összegének csúszkája 1 000 Ft-tól (1 000-esével), kis összegnél a bér csúszkája is finomabb lépésű"
 }
 ];
 const allowed = require('./_auth.js');
