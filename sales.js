@@ -703,7 +703,7 @@ async function recBegin(did,kind,title,dev,actx){let mic=null,disp=null,ctx=null
   const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'].find(m=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))||'';
   let mr;try{mr=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:32000}:{audioBitsPerSecond:32000});}catch(e){try{mr=new MediaRecorder(stream);}catch(e2){toast('A felvétel nem indítható: '+(e2.message||e2),true);acStop();return;}}
   const sid='r'+Date.now().toString(36);recHbStart(sid);REC={sid,did,kind,title,mr,mic,disp,ctx,chunks:[],i:0,t0:Date.now(),acc:0,paused:false,mime:(mr.mimeType||mime||'audio/webm')};
-  if(actx&&actx!==ctx){if(recMobile()||actx.state==='closed'){try{actx.close();}catch(e){}}else REC.mctx=actx;}recMeter(stream);   /* élő hullámforma a sávon */
+  if(actx&&actx!==ctx){if(actx.state==='closed'){}else REC.mctx=actx;}else if(ctx)REC.mctx=ctx;recMeter(stream);   /* a hangszintmérő a gombnyomáskor létrehozott (a böngésző által „feloldott”) hangkörnyezetet használja – iPaden / iPhone-on / Safariban a később, gombnyomás nélkül létrehozott felfüggesztve marad, és a sáv nem mozog (2026-12-12) */   /* élő hullámforma a sávon */
   await recDbDo('m','readwrite',st=>st.put({sid,did,kind,title,mime:REC.mime,start:REC.t0}));
   mr.ondataavailable=e=>{if(!e.data||!e.data.size||!REC)return;REC.chunks.push(e.data);const i=REC.i++;recDbDo('c','readwrite',st=>st.add({sid,i,b:e.data}));if(i%10===9)recDbDo('m','readwrite',st=>st.put({sid,did,kind,title,mime:REC.mime,start:REC.t0,last:Date.now(),dur:Math.round(recElapsed())}));};   /* a meta időnként frissül: frissítés után látszik, mikor rögzített utoljára és meddig */
   mr.onstop=()=>recFinish();mr.start(1000);recBar();window.addEventListener('beforeunload',recUnload);
@@ -723,7 +723,7 @@ function recStatus(t){if(REC)return;let bar=document.getElementById('rec-bar');i
    iPad / iPhone Safari: a mikrofon megnyitása előtt létrehozott AudioContext csendet kaphat (a rendszer közben átvált felvételi módba),
    ezért a környezet a mikrofon után készül; ha „suspended” / „interrupted”, folyamatosan próbáljuk folytatni, és a következő érintés is elindítja. */
 function recMeter(stream,rebuild){if(!REC||!stream)return;REC.mstream=stream;REC.flat=0;
-  try{const old=REC.mctx;if(old&&(rebuild||old.state==='closed')){REC.mctx=null;if(old!==REC.ctx){try{old.close();}catch(e){}}}
+  try{const old=REC.mctx;if(old&&old.state==='closed'){REC.mctx=null;}   /* újraépítéskor a (feloldott) hangkörnyezet marad, csak a forrás és a sávmásolat cserélődik */
     let ac=REC.mctx;if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();REC.mctx=ac;}
     /* iPad / iPhone: ha ugyanazt a mikrofonsávot a felvevő és a hangszintmérő is használja, a mérő gyakran csak csendet kap – a mérő a sáv másolatát figyeli (2026-12-10) */
     let ms=stream;try{if(recMobile()||rebuild){(REC.mclone||[]).forEach(t=>{try{t.stop();}catch(_){}});const cl=stream.getAudioTracks().map(t=>t.clone?t.clone():t);REC.mclone=cl.filter((t,i)=>t!==stream.getAudioTracks()[i]);if(cl.length)ms=new MediaStream(cl);}}catch(_){ms=stream;}
@@ -940,3 +940,6 @@ ACT['dn-full']=()=>{const src=$('m-dNotes');if(!src)return;const t=String(($('m-
   const b=ov.querySelector('.dn-full-b');b.innerHTML=src.innerHTML;b.querySelectorAll('[data-action]').forEach(x=>{if(/del/i.test(x.dataset.action))x.remove();else x.removeAttribute('data-action');});
   const close=()=>{ov.remove();document.removeEventListener('keydown',kd,true);};const kd=e=>{if(e.key==='Escape'){e.stopPropagation();e.preventDefault();close();}};
   ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('.dn-full-h .x'))close();});document.addEventListener('keydown',kd,true);document.body.appendChild(ov);ov.querySelector('.x').focus();};
+
+/* felvétel közben bármely érintés / kattintás „felébreszti” a hangszintmérőt, ha a böngésző felfüggesztette (iOS / Safari csak felhasználói művelettel engedi) */
+['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev,()=>{try{if(REC&&!REC.done){[REC.mctx,REC.ctx].forEach(a=>{if(a&&a.state==='suspended')a.resume().catch(()=>{});});}}catch(e){}},{capture:true,passive:true}));
