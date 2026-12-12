@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e0abeccdd5",
+"at": "2026-12-12T14:07:23+01:00",
+"msg": "Értékesítés: a kártyán a kapcsolattartó neve sima szöveg (kattintásra a kártya nyílik)"
+},
+{
 "id": "6f315a369c",
 "at": "2026-12-12T14:06:17+01:00",
 "msg": "Beszélgetés rögzítése: hangszint-sáv újraépítve (lebegőpontos minták, decibel-skála – halk iPad-mikrofonnál is mozog); Törlés gomb megerősítéssel"
@@ -110,11 +115,6 @@ const ITEMS = [
 "id": "ef7567778c",
 "at": "2026-12-11T18:53:34Z",
 "msg": "pCloud rendrakás 2. kör: a kimaradt Jégvarázs-dátummappák is szabályos nevet kapnak; a kézi és az automatikus projektmappák összefésülése (a kézi marad meg, szabályos néven – a linkjei miatt); kesz/nyers feloldása, short_video_N és formátum-mappák a kategóriába"
-},
-{
-"id": "672792c8ef",
-"at": "2026-12-11T18:53:15Z",
-"msg": "Amazon Business: a cég Amazon-számlái automatikusan a bejövő számlák közé (Reconciliation + Document API, PDF a Drive-ra, MNB-átváltás, ÁFA-szabály, óránkénti futás, Beállítások panel útmutatóval) – rejtve, amíg nincs összekapcsolva"
 }
 ];
 const allowed = require('./_auth.js');
