@@ -5860,3 +5860,5 @@ html body .cl-wrap table.crew-tbl td:last-child,html body .cl-wrap table.crew-tb
 html body .price-lk-box select,html body .price-lk-box .cmb-in,html body .price-lk-box .cmb{pointer-events:none}
 html body input.price-lk,html body .price-lk-box input{cursor:default}
 html body .price-lk-box .money,html body .price-lk-box .cmb-in,html body input.price-lk{background:transparent!important}
+/* egymásra nyílt ablakok: az alsó (félretett) ablak nem átlátszó – a felső ablak háttere sötétíti, nem az átlátszóság (Ervin, 2026-12-12) */
+html body #modalStashBox>.modal .mbox{opacity:1!important;filter:none!important}
