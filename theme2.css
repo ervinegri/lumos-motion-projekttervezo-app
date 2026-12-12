@@ -5889,3 +5889,12 @@ html body .cf-layer .rec-orph-del{color:#c62828!important;border-color:rgba(198,
 /* kiküldő ablak: a jóváhagyó oldal gombja a szöveg alatt (ugyanaz, mint a levélben; kattintható előnézet) */
 html body .af-vbtn{margin:10px 0 2px}
 html body .af-vbtn .lmbtn:hover{background:#efe3c6!important;border-color:#d4b97c!important;box-shadow:0 4px 12px rgba(29,42,56,.16)}
+/* a kiküldő ablakban a levél gombja ne essen szét (az app táblázat-/link-stílusai ne hassanak rá) */
+html body .af-vbtn{margin:10px 0 4px;padding:0;background:transparent;line-height:1}
+html body .af-vbtn a.lmbtn{display:inline-flex!important;align-items:center!important;width:auto!important;max-width:100%;box-sizing:border-box;gap:0;white-space:nowrap;text-decoration:none!important}
+html body .af-vbtn a.lmbtn>img{flex:0 0 48px;width:48px!important;height:48px!important;margin:0!important}
+html body .af-vbtn a.lmbtn>span{display:inline-flex!important;align-items:center;border-left:1px solid #e3d3b0;padding-left:14px!important;margin-left:12px!important;height:auto}
+html body .af-vbtn a.lmbtn table{display:inline-table!important;width:auto!important;border:0!important;background:transparent!important;margin:0!important;box-shadow:none!important}
+html body .af-vbtn a.lmbtn tr{background:transparent!important;border:0!important}
+html body .af-vbtn a.lmbtn td{display:table-cell!important;border:0!important;background:transparent!important;padding:0!important;height:auto!important}
+html body .af-vbtn a.lmbtn td+td{padding-left:12px!important}
