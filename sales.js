@@ -713,7 +713,7 @@ const recElapsed=()=>!REC?0:(REC.acc+(REC.paused?0:Date.now()-REC.t0))/1000;
 function recBar(){let bar=document.getElementById('rec-bar');if(!REC){if(bar)bar.remove();document.body.classList.remove('rec-on');return;}document.body.classList.add('rec-on');
   if(!bar){bar=document.createElement('div');bar.id='rec-bar';bar.className='rec-bar';document.body.appendChild(bar);}
   if(REC.up){if(bar.dataset.m!=='up'){bar.dataset.m='up';bar.innerHTML=`<span class="rec-dot up"></span><span class="rec-t"></span>`;}bar.querySelector('.rec-t').textContent=REC.up;return;}
-  if(bar.dataset.m!=='rec'){bar.dataset.m='rec';bar.innerHTML=`<span class="rec-dot"></span><b class="rec-t"></b><canvas class="rec-wave" width="240" height="56" aria-hidden="true"></canvas><span class="rec-n">${esc(REC.title||'Beszélgetés')}${(()=>{const d=(S.deals||[]).find(x=>x.id===REC.did)||{};return d.contactName?` · <b>${esc(d.contactName)}</b>`:'';})()}</span><button type="button" class="btn small rec-pz" data-action="rec-pause"></button><button type="button" class="btn small primary" data-action="rec-stop">⏹ Befejezés</button>`;recWave();}
+  if(bar.dataset.m!=='rec'){bar.dataset.m='rec';bar.innerHTML=`<span class="rec-dot"></span><b class="rec-t"></b><canvas class="rec-wave" width="240" height="56" aria-hidden="true"></canvas><span class="rec-n">${esc(REC.title||'Beszélgetés')}${(()=>{const d=(S.deals||[]).find(x=>x.id===REC.did)||{};return d.contactName?` · <b>${esc(d.contactName)}</b>`:'';})()}</span><button type="button" class="btn small rec-pz" data-action="rec-pause"></button><button type="button" class="btn small rec-del" data-action="rec-del" aria-label="Felvétel törlése">🗑 Törlés</button><button type="button" class="btn small primary" data-action="rec-stop">⏹ Befejezés</button>`;recWave();}
   bar.querySelector('.rec-dot').classList.toggle('p',REC.paused);bar.querySelector('.rec-t').textContent=recDur(recElapsed());bar.querySelector('.rec-pz').textContent=REC.paused?'▶ Folytatás':'⏸ Szünet';}
 /* feldolgozás-jelző ugyanott, ahol a felvétel sávja volt: feltöltés után az átirat / összefoglaló állapotát mutatja, amíg kész nem lesz */
 function recStatus(t){if(REC)return;let bar=document.getElementById('rec-bar');if(!t){if(bar&&bar.dataset.m==='st')bar.remove();document.body.classList.remove('rec-on');return;}
@@ -734,19 +734,32 @@ function recMeter(stream,rebuild){if(!REC||!stream)return;REC.mstream=stream;REC
     ac.onstatechange=wake;wake();setTimeout(wake,300);setTimeout(wake,1200);
     if(!document.querySelector('#rec-bar .rec-wave')&&document.getElementById('rec-bar'))recBar();}catch(e){}}
 /* élő hullámforma: a mikrofon (és a megosztott hang) hangereje oszlopokban, jobbról balra gördülve */
-function recWave(){const cv=document.querySelector('#rec-bar .rec-wave');if(!cv||!REC||!REC.an||REC.up)return;const g=cv.getContext('2d');let buf=new Uint8Array(REC.an.fftSize);const hist=REC.wave=REC.wave||[];
-  const W=cv.width,H=cv.height,bw=6,gap=3,n=Math.floor(W/(bw+gap));
-  (function f(){if(!REC||!cv.isConnected||REC.up)return;const an=REC.an;if(!an)return setTimeout(()=>requestAnimationFrame(f),200);if(buf.length!==an.fftSize)buf=new Uint8Array(an.fftSize);an.getByteTimeDomainData(buf);let pk=0;for(let i=0;i<buf.length;i++){const v=Math.abs(buf[i]-128);if(v>pk)pk=v;}
-    if(!REC.paused&&pk<=1){if(++REC.flat>=35&&(REC.mtry||0)<3){REC.flat=0;REC.mtry=(REC.mtry||0)+1;recMeter(REC.mstream,true);}}else REC.flat=0;   /* néma jel ~2,5 mp-ig: iPaden / iPhone-on a hangkörnyezet „megakadhat” – újraépítjük (legfeljebb 3×) */
-    /* önbeálló skála (Ervin, 2026-12-12: iPaden fütyülésre is alig mozdult): a háttérzaj szintjét (lassan követett minimum) levonjuk, és a mostanában mért
-       legnagyobb jelhez mérünk (lassan csökkenő csúcs, legalább a zaj fölött 6) – így halk mikrofonnál is a beszéd tölti ki a sávot, csendben alacsony marad */
-    if(REC.nf==null)REC.nf=pk;else REC.nf=pk<REC.nf?pk:REC.nf+(pk-REC.nf)*0.003;
-    REC.wmax=Math.max(pk,(REC.wmax||0)*0.997,REC.nf+6);
-    const lv=REC.paused?0:Math.min(1,Math.pow(Math.max(0,pk-REC.nf-0.5)/Math.max(1,REC.wmax-REC.nf),0.6));hist.push(lv);while(hist.length>n)hist.shift();g.clearRect(0,0,W,H);
+/* élő hangszint-sáv (újraépítve 2026-12-12): pontos (lebegőpontos) minták, a hangerő decibelben – így a halk iPad-mikrofon (visszhangszűrő és automatikus
+   erősítés nélkül) is jól látszik, és nem függ a mikrofon érzékenységétől. −60 dB (csend) → alacsony, −12 dB (hangos beszéd) → teli oszlop.
+   Ha ~2,5 mp-ig teljesen néma (0) a jel, a mérőt újraépítjük (legfeljebb 3×) – iPaden a hangkörnyezet „megakadhat”. */
+function recWave(){const cv=document.querySelector('#rec-bar .rec-wave');if(!cv||!REC||!REC.an||REC.up)return;const g=cv.getContext('2d');const hist=REC.wave=REC.wave||[];
+  const W=cv.width,H=cv.height,bw=6,gap=3,n=Math.floor(W/(bw+gap));let buf=null,sm=0;
+  (function f(){if(!REC||!cv.isConnected||REC.up)return;const an=REC.an;if(!an)return setTimeout(()=>requestAnimationFrame(f),200);
+    if(!buf||buf.length!==an.fftSize)buf=new Float32Array(an.fftSize);let rms=0,pk=0;
+    try{if(an.getFloatTimeDomainData){an.getFloatTimeDomainData(buf);}else{const b8=new Uint8Array(an.fftSize);an.getByteTimeDomainData(b8);for(let i=0;i<b8.length;i++)buf[i]=(b8[i]-128)/128;}}catch(e){}
+    for(let i=0;i<buf.length;i++){const v=buf[i];rms+=v*v;const a=v<0?-v:v;if(a>pk)pk=a;}rms=Math.sqrt(rms/buf.length);
+    if(!REC.paused&&pk===0){if(++REC.flat>=35&&(REC.mtry||0)<3){REC.flat=0;REC.mtry=(REC.mtry||0)+1;recMeter(REC.mstream,true);}}else REC.flat=0;
+    const db=rms>0?20*Math.log10(rms):-100,raw=Math.max(0,Math.min(1,(db+60)/48));sm=raw>sm?raw:sm*0.75+raw*0.25;   /* gyors felfutás, lágyabb lecsengés */
+    const lv=REC.paused?0:sm;hist.push(lv);while(hist.length>n)hist.shift();g.clearRect(0,0,W,H);
     for(let i=0;i<hist.length;i++){const h=Math.max(3,hist[i]*(H-4)),x=W-(hist.length-i)*(bw+gap);g.fillStyle=REC.paused?'rgba(255,255,255,.3)':'rgba(255,110,110,'+(0.45+hist[i]*0.55)+')';const y=(H-h)/2;if(g.roundRect){g.beginPath();g.roundRect(x,y,bw,h,3);g.fill();}else g.fillRect(x,y,bw,h);}
     setTimeout(()=>requestAnimationFrame(f),60);})();}
 ACT['rec-pause']=()=>{if(!REC||!REC.mr)return;if(REC.paused){REC.mr.resume();REC.t0=Date.now();REC.paused=false;}else{REC.mr.pause();REC.acc+=Date.now()-REC.t0;REC.paused=true;}recBar();};
 ACT['rec-stop']=()=>recStop();
+/* Felvétel törlése (Ervin, 2026-12-12): félrenyomás ellen megerősítéssel; a felvétel nem kerül feltöltésre, a mikrofon felszabadul, a helyi másolat is törlődik */
+ACT['rec-del']=()=>{if(!REC||REC.up||REC.done)return;const len=recDur(recElapsed());
+  confirmLayer('Felvétel törlése',`<p style="margin:0">Biztosan törlöd ezt a felvételt (${esc(len)})? <b>Nem lesz feltöltve, és nem állítható vissza.</b></p>`,'🗑 Igen, törlöm',()=>{recDiscard();const l=document.querySelector('#modalRoot .cf-layer');if(l)l.remove();});};
+async function recDiscard(){if(!REC||REC.done)return;const r=REC;r.done=1;
+  try{(r.mclone||[]).forEach(t=>{try{t.stop();}catch(_){}});clearInterval(r.tick);recWakeOff();if(r.onVis)document.removeEventListener('visibilitychange',r.onVis);}catch(e){}
+  try{if(r.mr&&r.mr.state!=='inactive')r.mr.stop();}catch(e){}
+  [r.mic,r.disp].forEach(x=>{try{if(x)x.getTracks().forEach(t=>t.stop());}catch(e){}});
+  try{if(r.ctx)r.ctx.close();}catch(e){}try{if(r.mctx&&r.mctx!==r.ctx)r.mctx.close();}catch(e){}
+  try{recHbStop(r.sid);}catch(e){}try{await recDbClear(r.sid);}catch(e){}
+  if(REC===r){REC=null;recBar();}toast('🗑 A felvétel törölve.');}
 /* Telefonon (iPhone) lezárt képernyőnél / másik appban a böngésző nem rögzít. Ezért: 1) amíg fut a felvétel, a képernyő ébren marad (Wake Lock);
    2) ha mégis megszakadt (lezárás, appváltás, bejövő hívás, a mikrofon elengedése), visszatéréskor szólunk, és nem rögzítünk tovább csendet. */
 async function recWakeOn(){try{if(!REC||REC.done||document.visibilityState!=='visible'||!navigator.wakeLock)return;if(REC.wl&&!REC.wl.released)return;REC.wl=await navigator.wakeLock.request('screen');}catch(e){}}

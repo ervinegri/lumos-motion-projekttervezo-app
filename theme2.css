@@ -5862,3 +5862,7 @@ html body input.price-lk,html body .price-lk-box input{cursor:default}
 html body .price-lk-box .money,html body .price-lk-box .cmb-in,html body input.price-lk{background:transparent!important}
 /* egymásra nyílt ablakok: az alsó (félretett) ablak nem átlátszó – a felső ablak háttere sötétíti, nem az átlátszóság (Ervin, 2026-12-12) */
 html body #modalStashBox>.modal .mbox{opacity:1!important;filter:none!important}
+
+/* felvételi sáv: Törlés gomb a Szünet mellett */
+html body #rec-bar .rec-del{background:transparent;color:#ffb4b4;border:1px solid rgba(255,140,140,.45)}
+html body #rec-bar .rec-del:hover{background:rgba(255,120,120,.15)}
