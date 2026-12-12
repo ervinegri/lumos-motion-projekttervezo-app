@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b755f5b27f",
+"at": "2026-12-12T09:22:59+01:00",
+"msg": "Számlázás ismétlésvédelme időkorlát nélkül: tartós kérésazonosító, a nyilvántartás alapján ellenőrzött dupla számla, bizonytalan kimenet megerősítésig foglalt"
+},
+{
 "id": "009a08ae92",
 "at": "2026-12-12T09:12:31+01:00",
 "msg": "Számlázás: dupla kiállítás javítása + sztornó-levél előnézete"
@@ -112,14 +117,9 @@ const ITEMS = [
 "msg": "Videótábla telefonon: alacsonyabb kártyák (szélesebb oszlop, kisebb címkék, rövid „megnyitották” felirat)"
 },
 {
-"id": "472c93e978",
-"at": "2026-12-11T07:12:10Z",
-"msg": "Szerződés küldése: nincs külön megerősítő kérdés a Küldés gomb után"
-},
-{
-"id": "77363cf75b",
-"at": "2026-12-11T07:03:32Z",
-"msg": "Short videós keretszerződés: kivéve a rendezvénytechnikai felelősség, drónfelvétel, Rögzítés/Reklámanyag helyett forgatás/Short videó, revíziós korlátok a shortokhoz igazítva"
+"id": "688fe2c906",
+"at": "2026-12-11T07:12:21Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
