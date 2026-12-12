@@ -760,11 +760,4 @@ function rpcInner_(token, name, arg) {
 }
 
 /** magyar névelő: a / az (magánhangzó vagy 1, 5 kezdetű szám előtt az) */
-function huArt_(w) {
-  var x = String(w || '').replace(/^[\s„"'(«»]+/, '');
-  if (!x) return 'a';
-  var c = x[0].toLowerCase();
-  if ('aáeéiíoóöőuúüű'.indexOf(c) >= 0) return 'az';
-  if (/\d/.test(c)) { var n = (x.match(/^\d+/) || [''])[0]; return c === '5' || (c === '1' && n.length % 3 === 1) ? 'az' : 'a'; }
-  return 'a';
-}
+/* huArt_: a 20_videok_email.gs-ben (egy példány – a/az a kiejtés szerint, betűszóval és számokkal együtt) */

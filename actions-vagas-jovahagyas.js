@@ -89,9 +89,7 @@ const clUnName=(t,p)=>{let x=String(t||'');const cn=String((p&&p.client)||'').tr
 const clSubj=(p,v)=>{let t='';try{t=localStorage.getItem('lpm_vidsubj|'+String(p.client||'').trim().toLowerCase())||'';}catch(e){}t=clNoFix(clUnName(t,p));return String(t||'Elkészült: {video} – {projekt}').replace(/\{video\}/g,vShort(v.name)||v.name).replace(/\{projekt\}/g,p.name||'');};   /* ügyfélnek a terjedelem (zárójel) nélkül: „Short videó 3” (Ervin, 2026-12-09) */   /* a tárgy szerkezete is megmarad ügyfelenként */
 const clClient=p=>{const cn=String(p.client||'').trim().toLowerCase();return (S.clients||[]).find(x=>String(x.name||'').trim().toLowerCase()===cn)||null;};
 /* Névelő: „a” vagy „az” a következő szó kiejtése szerint (magánhangzó, illetve 1, 5, 50… → „az”) */
-const huArt=w=>{const x=String(w||'').replace(/^[\s„"'(«»]+/,'');if(!x)return 'a';const c=x[0].toLowerCase();if('aáeéiíoóöőuúüű'.includes(c))return 'az';
-  if(/\d/.test(c)){const n=(x.match(/^\d+/)||[''])[0];return c==='5'||(c==='1'&&n.length%3===1)?'az':'a';}return 'a';};
-const fixArt=t=>String(t||'').replace(/\b([Aa])\(z\)(\s+)(\S+)/g,(m,a,sp,w)=>{const r=huArt(w);return (a==='A'?r[0].toUpperCase()+r.slice(1):r)+sp+w;});
+/* huArt / fixArt: a core.js-ben (közös) */
 const vShort=n=>String(n||'').replace(/\s*\([^)]*\)/g,'').replace(/\s+/g,' ').trim();   // „Short videó (40–60 mp) 2” → „Short videó 2”
 const clFill=(t,o)=>fixArt(String(t||'').replace(/\{nev\}/g,o.nev||'').replace(/\{video\}/g,o.video||'').replace(/\{projekt\}/g,o.projekt||'').replace(/\{link\}/g,o.link||'{link}'));
 /* A „Videó megtekintése” előnézet linkje: a küldő ablak megnyitásakor a háttérben előre lekérjük (a szerver ~5 mp), így kattintásra azonnal nyílik; linkcserekor újra. */

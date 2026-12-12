@@ -531,6 +531,13 @@ async function gsOnce(fn,...args){
   if(!('data' in j))throw new Error('A szerver nem a várt választ adta. Töltsd újra az oldalt, és próbáld újra.');
   return j.data;
 }
+/* Névelő a kiejtés szerint („a” / „az”; Ervin, 2026-12-12: „a zárójeles z gyagyi – az app határozza meg”): magánhangzó; számnál 1 (egy), 5 (öt), 1000 (ezer)… → az;
+   betűszónál a betű neve (F, L, M, N, R, S, X, Y → „az”, pl. az MTV). fixArt: a szövegben minden „a(z)”-t lecserél (HTML-címkén, nyitó idézőjelen átlát). */
+const huArt=w=>{const t=String(w||'').replace(/^[\s"'„“”‚‘’«»(\[]+/,'');if(!t)return 'a';const num=/^\d[\d\s. ]*/.exec(t);
+  if(num){const ds=num[0].replace(/[\s. ]/g,''),n=ds.length,c=ds[0];if(c==='5')return 'az';if(c!=='1')return 'a';return (n===1||n===4||n===7||n===10)?'az':'a';}
+  const w0=(/^[A-Za-zÀ-ž]+/.exec(t)||[''])[0];if(w0.length>=2&&w0===w0.toUpperCase()&&!/[AÁEÉIÍOÓÖŐUÚÜŰ]/.test(w0.slice(1)))return /^[AÁEÉIÍOÓÖŐUÚÜŰFLMNRSXY]/.test(w0)?'az':'a';
+  return /^[aáeéiíoóöőuúüű]/i.test(t)?'az':'a';};
+const fixArt=t=>String(t==null?'':t).replace(/(^|[^0-9A-Za-zÀ-ž])([Aa])\(z\)(\s+)((?:<[^>]*>|[„"'(«»“‚‘]|\s)*)([^\s<]+)/g,(m,pre,a,sp,mid,w)=>{if(/^[\[{]/.test(w))return m;   /* helyőrző ([számlaszám], {projekt}): a kitöltés után dől el */const r=huArt(w);return pre+(a==='A'?r[0].toUpperCase()+r.slice(1):r)+sp+mid+w;});
 /* kérésazonosító (ismétlésbiztos íráshoz) – véletlen, egyedi */
 function newRid(){let r='';try{const a=new Uint32Array(3);crypto.getRandomValues(a);r=[...a].map(x=>x.toString(36)).join('');}catch(e){r=Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);}return 'r'+Date.now().toString(36)+'-'+r;}
 const FIN_MUT_RE=/^(bill(Save|Upload)|fw(Save|Delete)|clientDoc(Delete|Upload)|fin(?!Data$)[A-Z]\w*|sz(Invoice|Link|Unlink|Sync|Manual|LinkBatch|SetKind|BankSet|DocSet)|tig(Create|Save|Send)|inc\w*|exp\w*|loan\w*)$/;
@@ -616,7 +623,7 @@ function handleErr(e){
 /* Jogosultsági hiba: többnyire elavult munkamenet / nézet (pl. közben megváltozott a szerepkör) – csendben újratöltjük az adatokat (legfeljebb percenként egyszer) */
 let FORB_T=0;function forbiddenHeal(){if(Date.now()-FORB_T<60000)return;FORB_T=Date.now();try{if(typeof load==='function')load(true);}catch(e){}}
 let toastTimer=0;
-function toast(msg,isErr,center){if(isErr){center=true;msg=String(msg||'');if(!/^[\u2190-\u2BFF\u{1F000}-\u{1FAFF}]/u.test(msg))msg='⚠️ '+msg;}   /* minden figyelmeztető / tiltó üzenet: ⚠️, középen, elsötétített háttérrel */
+function toast(msg,isErr,center){msg=fixArt(msg);if(isErr){center=true;msg=String(msg||'');if(!/^[\u2190-\u2BFF\u{1F000}-\u{1FAFF}]/u.test(msg))msg='⚠️ '+msg;}   /* minden figyelmeztető / tiltó üzenet: ⚠️, középen, elsötétített háttérrel */
   const t=$('toast');t.textContent=msg;t.classList.toggle('error',!!isErr);t.classList.toggle('center',!!center);t.classList.toggle('mid',!center);   /* a sima visszajelzés is középen jelenik meg, de magától eltűnik (háttér-sötétítés nélkül) */   /* center: fontos, blokkoló üzenet a képernyő közepén */t.classList.add('show');t._at=Date.now();clearTimeout(toastTimer);
   const ms=Math.min(15000,Math.max(isErr?6000:3500,String(msg||'').length*70));   // hosszabb üzenet tovább marad (kb. olvasási idő)
   let dim=document.getElementById('toastDim');if(center&&!dim){dim=document.createElement('div');dim.id='toastDim';dim.addEventListener('click',()=>{clearTimeout(toastTimer);t.classList.remove('show');dim.remove();});document.body.appendChild(dim);}else if(!center&&dim)dim.remove();   /* középre kitett üzenetnél elsötétül a háttér; kattintásra bezárul */
