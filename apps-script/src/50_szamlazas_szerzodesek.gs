@@ -154,49 +154,67 @@ function szTarget_(a) {
   return { projectId: projectId, incomeId: projectId ? '' : incomeId };
 }
 
-/* ── Ismétlésvédelem (2026-12-12): egy kattintásra KÉT számla készült (E-LUMOS-2026-27 és -28, 3 mp különbséggel) – ugyanaz a kérés kétszer érkezett a háttérhez.
-   Két védelem, a hálózattól függetlenül:
-   1) kérésazonosító (_rid, a megerősítő ablak adja): ugyanaz a kérés csak EGYSZER fut le; a másodpéldány az első eredményét kapja (vagy „folyamatban”).
-   2) tartalom: ugyanarra a projektre / bevételre ugyanazzal a vevővel, tételekkel 15 percen belül nem állít ki újabbat, csak kifejezett megerősítéssel (force).
-   Az állapot a script-gyorsítótárban van, a zár alatt ellenőrizve és lefoglalva – két párhuzamos futás közül csak az egyik indulhat. */
-const SZ_ONCE_TTL_ = 6 * 3600, SZ_SAME_TTL_ = 15 * 60;
+/* ── Ismétlésvédelem (2026-12-12; időkorlát nélkül, tartós tárolással – Ervin: „a pár perces időkorlátok nem okésak”) ──
+   Egy kattintásra KÉT számla készült (E-LUMOS-2026-27 és -28): ugyanaz a kérés kétszer érkezett a háttérhez. Három, egymást kiegészítő védelem:
+   1) kérésazonosító (_rid, a megerősítő ablak adja): ugyanaz a kérés soha nem fut le kétszer – a másodpéldány az első eredményét kapja,
+      vagy ha az első még fut, „épp most készül”. Tartósan tárolva (Script Properties, zár alatt), nem gyorsítótárban: nem évül el, nem esik ki.
+   2) a számlanyilvántartás: ha ugyanarra a projektre / bevételre, ugyanannak a vevőnek, ugyanazokkal a tételekkel már van ÉRVÉNYES
+      (nem sztornózott) bizonylat, újat csak kifejezett megerősítéssel (force) állít ki – akármennyi idő telt el.
+   3) futás közben / bizonytalan kimenetnél a tartalom is foglalt: amíg egy ugyanilyen bizonylat készül, a másik kérés nem indulhat el; ha a
+      számlázz.hu-hoz elment a kérés, de a válasz elveszett (lehet, hogy elkészült), a foglalás megmarad, amíg meg nem erősíted (force) –
+      előtte a számlázz.hu-ban kell ellenőrizni. Elakadt futás (a Google 6 percnél leállítja) is bizonytalannak számít, nem „elfelejtődik”. */
+const SZ_RUN_MAX_MS_ = 7 * 60e3, SZ_RID_KEEP_ = 400;   // 7 perc: az Apps Script egy futása legfeljebb 6 percig tarthat; a kérésazonosítókból a legutóbbi 400 marad (darabszám, nem idő szerint)
 let SZ_SENT_ = false, SZ_ISSUED_ = '';   // SZ_SENT_: a kérés elment a számlázz.hu-nak; SZ_ISSUED_: a számlázz.hu által már kiadott sorszám ebben a futásban (hiba esetén is tudjuk, hogy a bizonylat létrejött)
 function szOnceKey_(s) { return sha256hex_(String(s)).slice(0, 40); }
-/** Lefoglalja a kulcsokat (zár alatt). Vissza: null (indulhat) vagy {state:'run'|'done', no}. */
-function szOnceClaim_(keys) {
-  const c = CacheService.getScriptCache(), lock = LockService.getScriptLock(), own = !SC_.lock;
+function szOnceGet_(P, k) { try { const v = JSON.parse(P.getProperty(k) || 'null'); return v && v.st ? v : null; } catch (e) { return null; } }
+function szOncePut_(P, k, st, no) { P.setProperty(k, JSON.stringify({ st: st, no: no || '', t: Date.now() })); }
+function szOncePrune_(P) { try { const all = P.getProperties(), ks = Object.keys(all).filter(k => k.indexOf('szrid_') === 0); if (ks.length <= SZ_RID_KEEP_) return;
+  ks.map(k => { let t = 0; try { const v = JSON.parse(all[k]); t = v.st === 'run' ? Infinity : Number(v.t) || 0; } catch (e) {} return { k: k, t: t }; }).sort((x, y) => x.t - y.t).slice(0, ks.length - SZ_RID_KEEP_).forEach(x => P.deleteProperty(x.k)); } catch (e) { Logger.log('szOncePrune: ' + e); } }
+/** Állapot értelmezése: elakadt futás = bizonytalan. */
+function szOnceState_(v) { return !v ? null : v.st === 'run' && Date.now() - Number(v.t || 0) > SZ_RUN_MAX_MS_ ? { st: 'bizonytalan', no: '' } : v; }
+/** Egy bizonylatkészítő művelet futtatása ismétlésvédelemmel.
+    sameSig: a tartalom azonosítója; existing(): a már meglévő érvényes bizonylat ugyanezzel a tartalommal (vagy null); dupOf(no): a már elkészült bizonylat eredménye (a másodpéldánynak). */
+function szOnce_(a, sameSig, what, run, dupOf, existing) {
+  const rid = str_(a && a._rid, 80), force = !!(a && a.force), kR = rid ? 'szrid_' + szOnceKey_(what + '|' + rid) : '', kS = sameSig ? 'szsame_' + szOnceKey_(what + '|' + sameSig) : '';
+  /* ugyanaz a kérés: a korábbi eredmény */
+  if (kR) { const v = szOnceState_(szOnceGet_(PropertiesService.getScriptProperties(), kR)); if (v && v.st === 'done' && dupOf) return dupOf(v.no); }
+  /* érvényes bizonylat ugyanezzel a tartalommal – a számlanyilvántartás alapján, időkorlát nélkül */
+  if (!force && existing) { const ex = existing(); if (ex) throw new Error('DUP_RECENT|' + ex.no + '|Ugyanez a ' + what + ' már ki van állítva: ' + ex.no + (ex.date ? ' (kelt: ' + String(ex.date).replace(/-/g, '. ') + '.)' : '') + ', és nincs sztornózva. Ha tényleg még egy kell, erősítsd meg.'); }
+  const P = PropertiesService.getScriptProperties(), lock = LockService.getScriptLock(), own = !SC_.lock;
   if (own) lock.waitLock(30000);
   try {
-    for (let i = 0; i < keys.length; i++) { const k = keys[i]; if (!k.key) continue; const v = c.get(k.key);
-      if (v && !(k.soft && /^done:/.test(v) && k.force)) return { state: v === 'run' ? 'run' : 'done', no: String(v).replace(/^done:/, ''), soft: !!k.soft }; }
-    keys.forEach(k => { if (k.key) c.put(k.key, 'run', k.soft ? SZ_SAME_TTL_ : SZ_ONCE_TTL_); });
-    return null;
+    const r = kR ? szOnceState_(szOnceGet_(P, kR)) : null;
+    if (r) { if (r.st === 'run') throw new Error('Ez a ' + what + ' épp most készül (ugyanaz a kérés kétszer érkezett) – nem indítom el újra. Várj pár másodpercet, és frissíts.');
+      if (r.st === 'done' && dupOf) return dupOf(r.no);
+      if (r.st === 'bizonytalan' && !force) throw new Error('DUP_RECENT|?|Ennél a kérésnél megszakadt a kapcsolat a számlázz.hu-val, ezért lehet, hogy a ' + what + ' elkészült. Nézd meg a számlázz.hu-ban, és csak akkor erősítsd meg, ha ott nincs meg.'); }
+    const s0 = kS ? szOnceState_(szOnceGet_(P, kS)) : null;
+    if (s0 && s0.st === 'run') throw new Error('Egy ugyanilyen ' + what + ' épp most készül – nem indítok még egyet. Várj pár másodpercet, és frissíts.');
+    if (s0 && s0.st === 'bizonytalan' && !force) throw new Error('DUP_RECENT|?|Egy ugyanilyen ' + what + ' kiállításánál megszakadt a kapcsolat a számlázz.hu-val, ezért lehet, hogy elkészült. Nézd meg a számlázz.hu-ban, és csak akkor erősítsd meg, ha ott nincs meg.');
+    if (kR) szOncePut_(P, kR, 'run'); if (kS) szOncePut_(P, kS, 'run');
   } finally { if (own) lock.releaseLock(); }
-}
-function szOnceDone_(keys, no) { const c = CacheService.getScriptCache(); keys.forEach(k => { if (k.key) { if (no) c.put(k.key, 'done:' + no, k.soft ? SZ_SAME_TTL_ : SZ_ONCE_TTL_); else c.remove(k.key); } }); }
-/** Egy bizonylatkészítő művelet futtatása ismétlésvédelemmel. dupOf(no): a már elkészült bizonylat eredménye (a másodpéldánynak). */
-function szOnce_(a, sameSig, what, run, dupOf) {
-  const rid = str_(a && a._rid, 80), keys = [{ key: rid ? 'szrid_' + szOnceKey_(what + '|' + rid) : '' }, { key: sameSig ? 'szsame_' + szOnceKey_(what + '|' + sameSig) : '', soft: true, force: !!(a && a.force) }];
-  const hit = szOnceClaim_(keys);
-  if (hit) {
-    if (hit.state === 'run') throw new Error('Ez a ' + what + ' épp most készül (ugyanaz a kérés kétszer érkezett) – nem indítom el újra. Várj pár másodpercet, és frissíts.');
-    if (hit.no === 'bizonytalan') throw new Error('DUP_RECENT|?|Az előző kísérletnél megszakadt a kapcsolat a számlázz.hu-val, ezért lehet, hogy a ' + what + ' elkészült. Nézd meg a számlázz.hu-ban, és csak akkor állítsd ki újra, ha ott nincs meg.');
-    if (!hit.soft && dupOf) return dupOf(hit.no);   // ugyanannak a kérésnek a másodpéldánya: az első eredménye
-    throw new Error('DUP_RECENT|' + hit.no + '|Ugyanezt a ' + what + 't pár perce már kiállítottad: ' + hit.no + '. Ha tényleg még egy kell, erősítsd meg.');
-  }
   SZ_ISSUED_ = ''; SZ_SENT_ = false;
-  try { const r = run(); szOnceDone_(keys, SZ_ISSUED_ || 'kész'); return r; }
-  catch (e) { szOnceDone_(keys, SZ_ISSUED_ || (SZ_SENT_ && !/számlázz\.hu hiba/.test(String(e && e.message)) ? 'bizonytalan' : '')); throw e; }   // ha a számlázz.hu kiadta a sorszámot, vagy a kérés elment, de a válasz bizonytalan: a kulcs foglalt marad (nem készülhet újra); elutasított kérésnél (számlázz.hu hiba / hibás adat) újrapróbálható
+  const fin = st => { try { if (kR) { if (st.rid) szOncePut_(P, kR, st.rid, st.no); else P.deleteProperty(kR); } if (kS) { if (st.same) szOncePut_(P, kS, st.same, st.no); else P.deleteProperty(kS); } } catch (e) { Logger.log('szOnce állapot: ' + e); } };
+  try { const out = run(); fin({ rid: 'done', same: '', no: SZ_ISSUED_ || 'kész' }); szOncePrune_(P); return out; }   // siker: a bizonylat a nyilvántartásban van – a tartalom-foglalás feloldva (onnan véd tovább)
+  catch (e) {
+    const unsure = !SZ_ISSUED_ && SZ_SENT_ && !/számlázz\.hu hiba/.test(String(e && e.message));
+    if (SZ_ISSUED_) fin({ rid: 'done', same: '', no: SZ_ISSUED_ });   // a számlázz.hu kiadta a sorszámot (a mentés hibázott): ugyanaz a kérés nem készít újat
+    else if (unsure) fin({ rid: 'bizonytalan', same: 'bizonytalan', no: '' });   // elment, de nem tudjuk, elkészült-e: megerősítésig foglalt
+    else fin({ rid: '', same: '', no: '' });   // elutasítva / el sem ment: újrapróbálható
+    throw e;
+  }
 }
 
+/** Bizonylat tartalmának azonosítója (a kérésből és a nyilvántartás sorából ugyanúgy számolva). */
+function szItemsSig_(items) { return (Array.isArray(items) ? items : []).map(it => [String(it.name || '').trim().toLowerCase(), Number(String(it.qty).replace(',', '.')), Math.round(Number(String(it.price).replace(/\s/g, '').replace(',', '.'))), String(it.vat || '')]); }
+function szInvSig_(projectId, incomeId, kind, buyer, items) { return JSON.stringify([projectId || '', incomeId || '', kind || 'szamla', String(buyer || '').trim().toLowerCase(), szItemsSig_(items)]); }
 /** Számla vagy díjbekérő kiállítása. a: {projectId|incomeId, kind, buyer:{name,tax,zip,city,address,email}, items:[{name,qty,unit,price,vat}], fulfill, due, payMethod, comment, eInvoice, sendEmail, _rid, force} */
 function szInvoice_(u, a) {
   a = a || {};
-  const sig = JSON.stringify([a.projectId || '', a.incomeId || '', a.kind || '', String((a.buyer || {}).name || '').trim().toLowerCase(), (Array.isArray(a.items) ? a.items : []).map(it => [String(it.name || '').trim(), Number(String(it.qty).replace(',', '.')), Math.round(Number(String(it.price).replace(/\s/g, '').replace(',', '.'))), String(it.vat || '')])]);
+  const sig = szInvSig_(a.projectId, a.incomeId, SZ_KINDS.indexOf(a.kind) >= 0 ? a.kind : 'szamla', (a.buyer || {}).name, a.items);
   return szOnce_(a, sig, 'számla', () => szInvoiceRun_(u, a), no => {
     const row = readAll_('finInvoice').find(x => x.no === no);
     return Object.assign(finData_(), { invoice: row || { no: no }, mail: null, dup: true });
-  });
+  }, () => readAll_('finInvoice').find(x => { let it = []; try { it = JSON.parse(x.items || '[]'); } catch (e) {} return szInvSig_(x.projectId, x.incomeId, x.kind, x.buyer, it) === sig; }) || null);
 }
 function szInvoiceRun_(u, a) {
   const key = szNeedKey_(), tg = szTarget_(a), set = szSettings_();
