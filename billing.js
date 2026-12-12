@@ -775,7 +775,7 @@ ACT['cdrop-pick']=b=>{const pid=b.dataset.id,i=document.createElement('input');i
 (function(){const files=[...document.querySelectorAll('script[src]')].map(x=>x.getAttribute('src')).filter(x=>x&&!/^(https?:)?\/\//.test(x)&&!/^vendor\//.test(x)).concat('index.html');   // az összes saját szkript (a felület több fájlban van)
   let base=null,shown=false;const T0=Date.now()-60000;   // a betöltött változat ideje (≈) – az ennél újabb változások az újak
   async function sig(){const r=await Promise.all(files.map(f=>fetch(f,{method:'HEAD',cache:'no-store'}).then(x=>x.headers.get('etag')||x.headers.get('last-modified')||'').catch(()=>'')));return r.join('|');}
-  async function check(){if(shown||document.hidden||location.protocol==='file:')return;try{const s=await sig();if(!s.replace(/\|/g,''))return;if(base===null){base=s;return;}
+  async function check(thenReload){if(shown||document.hidden||location.protocol==='file:')return;try{const s=await sig();if(!s.replace(/\|/g,''))return;if(base===null){base=s;return;}
     if(s!==base){shown=true;const d=document.createElement('div');d.className='upd-bar';d.innerHTML='🔄 Elérhető az app új verziója. <button type="button" class="linkbtn upd-what">Mi változott? ▾</button> <button type="button" class="btn primary small upd-go">Frissítés most</button>';
       /* érintésre is látszik, mi az újdonság (Ervin, 2026-12-10) – az ügyvezető a teljes változásnaplót, a többiek a válogatott újdonságokat */
       d.querySelector('.upd-what').onclick=async ev=>{ev.stopPropagation();const old=d.querySelector('.upd-list');if(old){old.remove();ev.target.textContent='Mi változott? ▾';return;}ev.target.textContent='Mi változott? ▴';
@@ -792,15 +792,24 @@ ACT['cdrop-pick']=b=>{const pid=b.dataset.id,i=document.createElement('input');i
       const tipUp=async()=>{if(!S.me||!(S.me.role==='admin'||S.me.realRole==='admin')){d.removeAttribute('data-tip');return;}   /* az újdonságok listáját csak az ügyvezető látja */
         try{const it=(((await call('changesList'))||{}).items||[]).filter(x=>Date.parse(x.at)>T0).slice(0,8);
         d.setAttribute('data-tip',it.length?'Újdonságok:\n'+it.map(x=>'• '+String(x.msg||'').split('\n')[0].slice(0,140)).join('\n'):'Kisebb javítások');d.setAttribute('tabindex','0');}catch(e){}};
-      tipUp();d.addEventListener('mouseenter',tipUp);}}catch(e){}}
+      tipUp();d.addEventListener('mouseenter',tipUp);if(thenReload)autoReload();}}catch(e){}}
   /* önfrissítés: ha a sávra nem kattintanak (pl. reggel óta nyitott lap), az új verzió magától betöltődik egy nyugodt pillanatban –
      nincs nyitott ablak, nem gépel, nincs folyamatban lévő mentés; a lap visszatérésekor (más lapról / alvásból) vagy percenként */
   function idle(){try{if(typeof REC!=='undefined'&&REC)return false;   /* rögzítés / feltöltés közben nincs automatikus újratöltés */const mr=document.getElementById('modalRoot');if(mr&&mr.children.length)return false;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&String(a.value||'').trim())return false;
     if(document.querySelector('.cf-layer,.flatpickr-calendar.open,#bellPop.open'))return false;if(S&&(S._mutLive||S.loading))return false;return true;}catch(e){return false;}}
   function autoReload(){if(!shown||!idle())return;try{if(typeof mdSave==='function')mdSave();}catch(e){}try{sessionStorage.setItem('lpm_autoreload',String(Date.now()));}catch(e){}location.reload();}
-  setTimeout(check,4000);setInterval(check,180000);let lastAct=Date.now();['pointerdown','keydown','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{lastAct=Date.now();},{passive:true,capture:true}));
+  setTimeout(check,4000);setInterval(check,180000);let lastAct=Date.now(),blockClick=0;
+  /* visszatérés hosszabb tétlenség után (pl. reggel a tegnap nyitva hagyott laphoz – Ervin, 2026-12-12: „nem akarok frissíteni”): ha közben új változat jött,
+     az első érintésre / kattintásra előbb az új változat töltődik be (az a kattintás nem a régi kóddal fut le); ha nyitott ablak / beírt szöveg van, nem töltünk újra
+     (a háttér a régi kódból érkező írást is biztonságosan kezeli). Ha még nem tudjuk, van-e új változat, azonnal megnézzük. */
+  const back=e=>{const was=Date.now()-lastAct>10*60000;if(e.type!=='wheel')lastAct=Date.now();if(!was)return;
+    if(shown&&idle()){if(e.cancelable&&e.type!=='wheel'){try{e.preventDefault();e.stopImmediatePropagation();}catch(_){}blockClick=Date.now();}autoReload();}else if(!shown)check(true);};
+  ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,back,{passive:false,capture:true}));document.addEventListener('wheel',()=>{lastAct=Date.now();},{passive:true,capture:true});
+  document.addEventListener('click',e=>{if(blockClick&&Date.now()-blockClick<3000){e.preventDefault();e.stopImmediatePropagation();}},true);
   setInterval(()=>{if(!document.hidden&&Date.now()-lastAct>90000&&Date.now()-lastAct<10*60000)autoReload();},60000);   /* rég nem használt (nyitva hagyott) lapot sem töltünk újra: az új verzió a visszatéréskor a sávról tölthető – így a telepítések nem ébresztik fel az adatbázist */   /* éppen használt lapot nem töltünk újra alóla */
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(shown)autoReload();else check();});})();
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(shown)autoReload();else check(true);});})();
+/* önfrissítés után: rövid jelzés, hogy miért villant az oldal */
+try{const t=Number(sessionStorage.getItem('lpm_autoreload')||0);if(t){sessionStorage.removeItem('lpm_autoreload');if(Date.now()-t<60000)setTimeout(()=>{try{toast('🔄 Közben frissült az app – betöltöttem az új változatot.');}catch(e){}},1500);}}catch(e){}
 
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='bill-month'){const f=S.blf||(S.blf={v:'honap',q:''});setMonthAll(e.target.value);f.v='honap';render(true);}});
 

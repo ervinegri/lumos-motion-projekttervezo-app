@@ -294,6 +294,9 @@ function authUser_(token) {
   if (!s || s.exp < Date.now()) throw new Error('AUTH_REQUIRED');
   const u = loadUsers_().find(x => x.id === s.uid);
   if (!u || u.disabled) throw new Error('AUTH_REQUIRED');
+  /* csúszó lejárat (2026-12-12): használat közben a munkamenet nem jár le – naponta legfeljebb egyszer meghosszabbítjuk (csak az Apps Scriptben; a gyors út nem ír beállítást) */
+  if (typeof isFastRt_ !== 'function' || !isFastRt_()) { const full = (SESSION_DAYS_BY_ROLE[u.role] || 2) * 864e5;
+    if (s.exp - Date.now() < full - 864e5) { try { s.exp = Date.now() + full; PropertiesService.getScriptProperties().setProperty(SESSION_PREFIX + sha256hex_(token), JSON.stringify(s)); SESS_EXT_ = true; } catch (e) { } } }
   // Ügyvezetői előnézet: a munkamenet szerepköre átmenetileg termelési vezető vagy szakember, így a háttér pontosan
   // úgy szűr és engedélyez, mint annál a szerepkörnél. Csak ügyvezető kapcsolhatja be, és bármikor visszaállíthatja.
   if (s.viewAs && u.role === 'admin' && s.viewAs.role === 'sales' && s.viewAs.userId) {   // egy adott értékesítő szemével: az ő lehetőségei, jutaléka, kifizetései (a naplóban az ügyvezető neve marad)

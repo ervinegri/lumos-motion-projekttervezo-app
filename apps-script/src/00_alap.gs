@@ -160,7 +160,7 @@ function huFirst_(n) { const w = String(n || '').replace(/\([^)]*\)/g, ' ').spli
 
 /* ===================== WEBALKALMAZÁS ===================== */
 function doGet(e) {
-  if (e && e.parameter && e.parameter.p) return api_(e.parameter.p);
+  if (e && e.parameter && e.parameter.p) { const g = getWriteBounce_(e.parameter.p); if (g) return g; return api_(e.parameter.p); }
   return ContentService.createTextOutput(JSON.stringify({ ok: true, app: APP_TITLE, frontend: FRONTEND_URL }))
     .setMimeType(ContentService.MimeType.JSON);
 }
@@ -177,7 +177,7 @@ function api_(raw) {
   try {
     const body = JSON.parse(raw || '{}');
     const fn = String(body.fn || ''), args = Array.isArray(body.args) ? body.args : [];
-    IN_TXT_ = new Set(); try { inTxtCollect_(args, IN_TXT_, 0); } catch (e) {}
+    IN_TXT_ = new Set(); try { inTxtCollect_(args, IN_TXT_, 0); } catch (e) {} SESS_EXT_ = false;
     NQ_CTX_ = fn === 'rpc' ? 'app: ' + String(args[1] || '') : fn;   // adatbázis-forgalom: melyik művelet kérdezte
     perfStart_(fn === 'rpc' ? String(args[1] || '') : fn);
     let data;
@@ -187,26 +187,30 @@ function api_(raw) {
     else if (fn === 'clientReview') return clientReview_(args[0]);
     else if (fn === 'clientInfo') return clientInfo_(args[0], args[1] !== 'preview' && !staffTok_(args[3]), args[2]);   // bejelentkezett csapattag megnyitása nem számít az ügyfél megnyitásának   // nyilvános: az ügyfél jóváhagyó oldala (aláírt kulccsal)
     else if (fn === 'clientTrFolders') return clientTrFolders_(args[0], args[1]);   // nyilvános (aláírt kulccsal): angol ügyfélnél a galéria mappacímei angolul
-    else if (fn === 'clientDecide') return clientDecide_(args[0], args[1], args[2], args[3]);
+    else if (fn === 'clientDecide') return pubOnce_(fn, args, () => clientDecide_(args[0], args[1], args[2], args[3]));   // párhuzamos másodpéldány (dupla kérés) megvárja az elsőt, utána az állapot alapján már nem dönt újra
     else if (fn === 'clientUpDel') return clientUpDel_(args[0], args[1], args[2]);
     else if (fn === 'clientUpStart') return clientUpStart_(args[0], args[1], args[2], args[3], args[4], args[5]);   // nyilvános (aláírt kulccsal): az ügyfél fájlfeltöltése
     else if (fn === 'clientUpChunk') return clientUpChunk_(args[0], args[1], args[2], args[3]);
     else if (fn === 'clientUpDone') return clientUpDone_(args[0], args[1], args[2]);   // nyilvános (aláírt kulccsal): a közvetlenül feltöltött fájl lezárása
     else if (fn === 'clientQuote') return clientQuote_(args[0]);   // nyilvános: fizetős javítás árajánlata
-    else if (fn === 'clientQuoteDecide') return clientQuoteDecide_(args[0], args[1], args[2]);
+    else if (fn === 'clientQuoteDecide') return pubOnce_(fn, args, () => clientQuoteDecide_(args[0], args[1], args[2]));
     else if (fn === 'dbStatus') return dbStatus_(args[0] === 'sizes');   // nyilvános, titok nélkül: melyik adatbázis aktív, és óránként mi kérdezte a Neont (a Vercel /api/dbstatus mutatja)
     else if (fn === 'szBank' || fn === 'szData') return szDataIn_(args[0], args[1]);   // nyilvános (a Vercel /api/szbank továbbítja): a számlázz.hu banki tranzakciója, azonosító kulccsal
     else if (fn === 'jobsRun') { const r = jobsRun_(); try { if (r && (r.failed || r.of >= 25 || r.error)) CacheService.getScriptCache().put('jobs_hot', '1', 1800); } catch (e) { } return r; }   // nyilvános, titok nélkül: a gyors út által sorba tett levelek / szinkronok elvégzése (csak a sorban lévőket végzi el)
     else if (fn === 'arkPrices') return arkPrices_();   // nyilvános: az árkalkulátorok (kalkulator.lumosmotion.hu) árai
     else throw new Error('Ismeretlen művelet.');
     };
-    try { data = run();
+    const exec = () => { const d0 = run();
       if (DB_) { try { dbFlush_(); }
         catch (fe) { /* betöltés / olvasó kérés: a karbantartó lépések (pl. lejárt meghívó, egyszeri átalakítás) ütköző írása nem buktatja el a kérést – a következő betöltés újra elvégzi */
           if (!(/^CONFLICT_DB/.test(String(fe && fe.message)) && fn === 'rpc' && (String(args[1]) === 'bootstrap' || READ_ONLY_RPC_[String(args[1])]))) throw fe;
           Logger.log('Betöltéskori karbantartó írás elhalasztva (ütközés): ' + String(args[1])); Object.keys(DB_.sheets).forEach(k => { DB_.sheets[k].dirty = false; }); try { dbFlush_(); } catch (e3) { } } }
-      if (fn === 'googleLogin' || (fn === 'rpc' && (!READ_ONLY_RPC_[String(args[1])] || /^(bootstrap|setViewAs|logout)$/.test(String(args[1]))))) kvMirror_();   // nézetváltás / kilépés: a munkamenet a gyors úton is azonnal az új
-      else if ((fn === 'rpc' || fn === 'jobsRun') && typeof GAS_BUILD_ !== 'undefined') { try { if (CacheService.getScriptCache().get('kv_mirror_b') !== String(GAS_BUILD_)) kvMirror_(); } catch (e) { } } }   // új telepítés után az első kérés frissíti a tükröt (a gyors út csak egyező kóddal dolgozik)   // a gyors út a belépéseket, nézetváltásokat, beállításokat a Neon-tükörből látja
+      if (fn === 'googleLogin' || SESS_EXT_ || (fn === 'rpc' && (!READ_ONLY_RPC_[String(args[1])] || /^(bootstrap|setViewAs|logout)$/.test(String(args[1]))))) kvMirror_();   // nézetváltás / kilépés: a munkamenet a gyors úton is azonnal az új
+      else if ((fn === 'rpc' || fn === 'jobsRun') && typeof GAS_BUILD_ !== 'undefined') { try { if (CacheService.getScriptCache().get('kv_mirror_b') !== String(GAS_BUILD_)) kvMirror_(); } catch (e) { } }
+      return d0; };
+    /* ismétlésbiztos írás (2026-12-12): ugyanaz a kérés (kérésazonosító) legfeljebb egyszer fut le – a másodpéldány az első eredményét kapja */
+    try { const rid = fn === 'rpc' && !READ_ONLY_RPC_[String(args[1])] && RID_OK_.test(String(args[3] || '')) ? String(args[3]) : '';
+      data = rid ? ridRun_(rid, String(args[1]), args[0], exec) : exec(); }   // új telepítés után az első kérés frissíti a tükröt (a gyors út csak egyező kóddal dolgozik)   // a gyors út a belépéseket, nézetváltásokat, beállításokat a Neon-tükörből látja
     catch (e1) { if (!DB_ || !neonDown_(e1)) throw e1; neonFailed_(e1); throw new Error('Az adatbázis most nem érhető el – várj egy percet, és próbáld újra.'); }   /* a kérést nem futtatjuk újra (egy számla vagy levél már kimehetett); tartós kiesésnél vált a táblázatra */
     out = { ok: true, data: data === undefined ? null : data };
     try { out.pf = perfEnd_(true); } catch (e) {}
@@ -216,6 +220,99 @@ function api_(raw) {
     try { out.pf = perfEnd_(false); } catch (e) {}
   }
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/* ===================== ISMÉTLÉSBIZTOS ÍRÁS (2026-12-12) =====================
+   Egy kattintásra két számla készült (E-LUMOS-2026-27/28): ugyanaz a kérés kétszer érkezett a háttérhez. Általános védelem, minden írásra,
+   időkorlát nélkül:
+   1) Kérésazonosító (rid): a felület minden íráshoz egyedi azonosítót küld (args[3]); ugyanaz az azonosító legfeljebb EGYSZER fut le.
+      A másodpéldány az első eredményét kapja (ha az még fut: „RID_RUN”, a felület megvárja). Az állapot tartósan a Neonban (lpm_rid),
+      Neon nélkül a Script Propertiesben. Így a felület hálózati hiba után is nyugodtan újraküldheti ugyanazt – nem fut le kétszer.
+      A gyors út (Vercel) ugyanabban a tranzakcióban jegyzi be az azonosítót, amelyben az adatokat írja: ha közben az Apps Script már
+      elvégezte, a gyors út írása elakad (egyedi kulcs), és semmit nem változtat.
+   2) GET-tel érkező írás (régi, nyitva hagyott lapok): nem fut le – „adat nélküli” választ kap, amire a felület (2026-11-28 óta) magától
+      POST-tal küldi újra. A GET-et a böngésző / a Google ismételheti, a POST-ot nem.
+   3) Az ügyfél nyilvános döntései (jóváhagyás, ajánlat elfogadása): a párhuzamos másodpéldány megvárja az elsőt, utána az állapot alapján
+      már nem dönt újra.
+   Elakadt futás (a Google 6 percnél leállítja) „bizonytalan”: nem fut le újra magától, a felhasználó dönt. */
+const RID_OK_ = /^[A-Za-z0-9_.-]{10,80}$/, RID_RUN_MAX_MS_ = 7 * 60e3, RID_RES_MAX_ = 300000;
+const RID_DDL_ = "CREATE TABLE IF NOT EXISTS lpm_rid (rid text PRIMARY KEY, name text NOT NULL DEFAULT '', ex text NOT NULL DEFAULT '', st text NOT NULL, res text NOT NULL DEFAULT '', at timestamptz NOT NULL DEFAULT now())";
+/* olvasó műveletek: ezek GET-tel is mehetnek (a felület READ_RE listájával egyezik; ami nincs benne, POST-ra terelődik – az csak lassabb, nem hiba) */
+const GET_READ_RE_ = /^(recAudio|pcLinkPw|vidAutoPreview|mentionList|perfStats|pcloudProjLink|vidUpChunk|vidUpStart|vidUpPrep|vidUpOrphans|pnUpChunk|pnUpStart|recUpChunk|recUpStart|recList|vidShareFiles|emailCheck|contractPdf|gbpList|companyIndex|hsClientLinks|ctTplList|clientInvoices|inviteStatus|crewAddress|crewContractTpl|inviteCancelInfo|viewBoot|hsActivity|contractTpl|bootstrap|finData|calendarEvents|dataVer|dbPing|geoSearch|getLog|settingsData|szPdf|szSearch|szPeek|lookupTaxpayer|hubspot(?!ContactLink)\w*|changesList|projectHistory|\w*Preview|mySignature|crewDocGet|clientDocs|clientFolder|deliverRecipients|cancelRecipients|navInvoices|tigReplies|paySentHtml|arkPricesGet|projSales|setViewAs|logout|whoAmI)$/;
+const isFastRt_ = () => typeof __need === 'function';   // a gyors úton (Vercel) fut-e a kód
+/** GET-tel érkezett írás: nem futtatjuk – adat nélküli válasz, amire a felület POST-tal küldi újra. */
+function getWriteBounce_(raw) {
+  let b = null; try { b = JSON.parse(raw || '{}'); } catch (e) { return null; }
+  const fn = String(b && b.fn || ''), name = String(b && Array.isArray(b.args) ? b.args[1] || '' : '');
+  if (fn !== 'rpc' || READ_ONLY_RPC_[name] || GET_READ_RE_.test(name)) return null;
+  try { Logger.log('GET-tel érkezett írás POST-ra terelve: ' + name); } catch (e) { }
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, post: 1 })).setMimeType(ContentService.MimeType.JSON);
+}
+/** Az azonosítók tárolója: Neon (lpm_rid), Neon nélkül Script Properties (zár alatt). */
+function ridStore_() {
+  if (dbOn_()) return {
+    /* bejegyzés + a meglévő állapot egy körben (egy tranzakció): ha a hálózati hiba miatt a neonSql_ megismétli, az ex (futásazonosító) mutatja, hogy a mienk */
+    claim: (k, name, ex) => { const r = neonSql_([{ query: RID_DDL_ }, { query: "INSERT INTO lpm_rid (rid, name, ex, st) VALUES ($1, $2, $3, 'run') ON CONFLICT (rid) DO NOTHING", params: [k, name, ex] },
+      { query: "SELECT st, res, ex, (extract(epoch from now() - at) * 1000)::bigint::text FROM lpm_rid WHERE rid = $1", params: [k] }])[2]; const x = (r && r.rows || [])[0];
+      return x ? { st: String(x[0]), res: String(x[1] || ''), ex: String(x[2] || ''), age: Number(x[3]) || 0 } : null; },
+    set: (k, st, res) => { neonSql_([{ query: 'UPDATE lpm_rid SET st = $2, res = $3, at = now() WHERE rid = $1', params: [k, st, res] }]); },
+    del: k => { neonSql_([{ query: 'DELETE FROM lpm_rid WHERE rid = $1', params: [k] }]); },
+    gc: () => { neonSql_([{ query: "DELETE FROM lpm_rid WHERE at < now() - interval '60 days'" }]); }   // takarítás: két hónapos kérést már senki nem küld újra
+  };
+  const P = PropertiesService.getScriptProperties(), K = k => 'rid_' + sha256hex_(k).slice(0, 40), rd = k => { try { return JSON.parse(P.getProperty(K(k)) || 'null'); } catch (e) { return null; } };
+  return {
+    claim: (k, name, ex) => { const lock = LockService.getScriptLock(), own = !SC_.lock; if (own) lock.waitLock(30000);
+      try { let v = rd(k); if (!v) { v = { st: 'run', res: '', ex: ex, t: Date.now() }; P.setProperty(K(k), JSON.stringify(v)); } return { st: v.st, res: v.res || '', ex: v.ex || '', age: Date.now() - Number(v.t || 0) }; }
+      finally { if (own) lock.releaseLock(); } },
+    set: (k, st, res) => { const v = rd(k) || {}; P.setProperty(K(k), JSON.stringify({ st: st, res: String(res || '').length > 8000 ? '' : res, ex: v.ex || '', t: Date.now() })); },
+    del: k => { P.deleteProperty(K(k)); },
+    gc: () => { const all = P.getProperties(), ks = Object.keys(all).filter(k => k.indexOf('rid_') === 0); if (ks.length <= 300) return;
+      ks.map(k => { let t = 0; try { const v = JSON.parse(all[k]); t = v.st === 'run' ? Infinity : Number(v.t) || 0; } catch (e) { } return { k: k, t: t }; }).sort((a, b) => a.t - b.t).slice(0, ks.length - 300).forEach(x => P.deleteProperty(x.k)); }
+  };
+}
+/* hibák, amelyeknél a művelet biztosan el sem indult: az azonosító felszabadul (ugyanazzal újrapróbálható) */
+const RID_PRE_ERR_ = /^(AUTH_REQUIRED|FORBIDDEN)|Lock|zárolás|Túl sok|Service invoked too many times/i;
+function ridRun_(rid, name, token, exec) {
+  if (isFastRt_()) return ridRunFast_(rid, name, exec);
+  try { authUser_(token); } catch (e) { throw e; }   // belépés nélkül nem foglalunk azonosítót
+  const S = ridStore_(), ex = Utilities.getUuid(); let h = null;
+  try { h = S.claim(rid, name, ex); } catch (e) { Logger.log('Kérésazonosító (foglalás): ' + e); throw new Error('Az adatbázis most nem érhető el – várj egy percet, és próbáld újra.'); }   // azonosító nélkül nem futtatjuk (nem tudnánk kizárni a kétszeri lefutást)
+  if (h && h.ex !== ex) {   // ugyanez a kérés már érkezett
+    if (h.st === 'done') { if (h.res) { try { return JSON.parse(h.res); } catch (e) { } } throw new Error('CONFLICT_DB: Ez a művelet már lefutott (a kérés kétszer érkezett) – frissítettem az adatokat.'); }
+    if (h.st === 'err') throw new Error(h.res || 'Hiba történt.');
+    if (h.age < RID_RUN_MAX_MS_) throw new Error('RID_RUN: Ez a művelet épp most fut – megvárom az eredményét.');
+    const m = 'CONFLICT_DB: Nem tudni biztosan, hogy a művelet lefutott-e (a futása megszakadt) – frissítettem az adatokat: nézd meg, és ha kell, végezd el újra.';
+    try { S.set(rid, 'err', m); } catch (e) { } throw new Error(m);
+  }
+  let d;
+  try { d = exec(); }
+  catch (e) { const m = String((e && e.message) || e);
+    try { if (RID_PRE_ERR_.test(m)) S.del(rid); else S.set(rid, 'err', m.slice(0, 2000)); } catch (e2) { Logger.log('Kérésazonosító (hiba rögzítése): ' + e2); }
+    throw e; }
+  let res = ''; try { res = JSON.stringify(d === undefined ? null : d); if (res.length > RID_RES_MAX_) res = ''; } catch (e) { res = ''; }
+  try { S.set(rid, 'done', res); } catch (e) { Logger.log('Kérésazonosító (kész): ' + e); }
+  if (Math.random() < 0.02) { try { S.gc(); } catch (e) { } }
+  return d;
+}
+/** Gyors úton: ha az azonosító már ismert, az Apps Script válaszol (ott van az eredmény); különben lefut, és az azonosító
+    ugyanabban a tranzakcióban kerül be, mint az adatok – ha közben máshol bekerült, az egész írás elakad (semmi nem változik). */
+function ridRunFast_(rid, name, exec) {
+  let r; try { r = neonSql_([{ query: 'SELECT st FROM lpm_rid WHERE rid = $1', params: [rid] }])[0]; } catch (e) { __need('kérésazonosító-tábla'); }
+  if (r && (r.rows || []).length) __need('ismételt kérés');
+  const d = exec();
+  let res = ''; try { res = JSON.stringify(d === undefined ? null : d); if (res.length > RID_RES_MAX_) res = ''; } catch (e) { res = ''; }
+  neonSql_([{ query: "INSERT INTO lpm_rid (rid, name, ex, st, res) VALUES ($1, $2, 'fast', 'done', $3)", params: [rid, name, res] }]);
+  return d;
+}
+/** Nyilvános (ügyféloldali) döntés: a párhuzamos másodpéldány megvárja az elsőt (legfeljebb ~60 mp), utána fut – az állapot-ellenőrzés miatt már nem dönt újra. */
+function pubOnce_(fn, args, run) {
+  const S = ridStore_(), k = 'pub:' + sha256hex_(fn + '|' + JSON.stringify(args || [])).slice(0, 48), ex = Utilities.getUuid();
+  let mine = false;
+  for (let i = 0; i < 120; i++) { let h = null; try { h = S.claim(k, fn, ex); } catch (e) { break; }   // tároló nélkül: futtatjuk (az állapot-ellenőrzés így is véd)
+    if (!h || h.ex === ex) { mine = true; break; }
+    if (h.st !== 'run' || h.age > RID_RUN_MAX_MS_) { try { S.del(k); } catch (e) { } continue; }
+    Utilities.sleep(500); }
+  try { return run(); } finally { if (mine) { try { S.del(k); } catch (e) { } } }
 }
 
 /* ===================== ADATBÁZIS (Neon Postgres) =====================
@@ -742,6 +839,7 @@ function today_() { return Utilities.formatDate(new Date(), SHEET_TZ, 'yyyy-MM-d
    Ha egy kérésben érkezett szöveg hosszabb a mező határánál, hibát adunk (a szöveg a felületen megmarad), nem csonkítunk.
    IN_TXT_: a kérés összes ≥ 300 karakteres szövege; a tárolt adatok normalizálása (nem a kérésből jön) továbbra is csak vág. */
 let IN_TXT_ = null;
+let SESS_EXT_ = false;   // a kérés meghosszabbította a munkamenetet (a gyors út tükrébe is be kell kerülnie)
 function inTxtCollect_(x, set, d) { if (d > 8 || x == null) return; if (typeof x === 'string') { if (x.length >= 300) set.add(x); return; } if (typeof x === 'object') Object.keys(x).forEach(k => inTxtCollect_(x[k], set, d + 1)); }
 function str_(v, max) {
   const raw = String(v == null ? '' : v), t = raw.trim();

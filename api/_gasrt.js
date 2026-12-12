@@ -140,7 +140,7 @@ function runOnce(raw, kv) {
     remove(k) { RT.cacheStage.set(String(k), null); }, removeAll(keys) { (keys || []).forEach(k => cache.remove(k)); }
   };
   const resp = (code, body, headers) => ({ getResponseCode: () => code, getContentText: () => body, getHeaders: () => headers || {}, getAllHeaders: () => headers || {}, getBlob: () => need('getBlob') });
-  const WRITE_OK = [/^\s*INSERT INTO lpm_log /i, /^\s*WITH u AS \(UPDATE lpm_sheet SET rows = \$2::jsonb/i, /^\s*INSERT INTO lpm_sheet \(tab, rows, ver, updated_at\)/i, /^\s*INSERT INTO lpm_kv \(k, v\) VALUES \('dv'/i, /^\s*CREATE TABLE IF NOT EXISTS lpm_kv /i];
+  const WRITE_OK = [/^\s*INSERT INTO lpm_log /i, /^\s*WITH u AS \(UPDATE lpm_sheet SET rows = \$2::jsonb/i, /^\s*INSERT INTO lpm_sheet \(tab, rows, ver, updated_at\)/i, /^\s*INSERT INTO lpm_kv \(k, v\) VALUES \('dv'/i, /^\s*CREATE TABLE IF NOT EXISTS lpm_kv /i, /^\s*INSERT INTO lpm_rid \(rid, name, ex, st, res\) VALUES \(\$1, \$2, 'fast', 'done', \$3\)$/i];   // lpm_rid: a kérésazonosító ugyanabban a tranzakcióban, mint az adatok (ismétlésbiztos írás)
   const isRead = q => /^\s*(SELECT|WITH\s+\w+\s+AS\s*\(\s*SELECT)\b/i.test(q);
   function fakeResult(q, params) {
     if (/^\s*WITH u AS \(UPDATE lpm_sheet/i.test(q)) return { rows: [[params[0], String(BigInt(params[2]) + 1n), '1']] };
@@ -259,6 +259,7 @@ async function runFast(raw) {
     if (r.RT.writes.length) {
       try { await neonAsync({ queries: r.RT.writes.map(x => ({ query: x.query, params: x.params || [] })) }); }
       catch (e) { if (/division by zero/i.test(String(e && e.message))) { await new Promise(res => setTimeout(res, 40 + Math.random() * 120)); continue; }
+        if (/lpm_rid/i.test(String(e && e.message))) return { fallback: 'ismételt kérés (a kérésazonosító már bejegyezve) – az Apps Script adja az első eredményét' };   // semmi nem íródott (egy tranzakció): ugyanaz a kérés máshol már lefutott / fut
         return { text: JSON.stringify({ ok: false, error: 'Nem sikerült menteni (adatbázis: ' + String(e && e.message).slice(0, 120) + ') – próbáld újra.' }) }; }   // itt már nem adjuk át az Apps Scriptnek (ha mégis átment, ne fusson le kétszer)
     }
     r.RT.cacheStage.forEach((v, k) => { if (v) MEMC.set(k, v); else MEMC.delete(k); });   // a gyorsítótár csak sikeres írás után frissül
