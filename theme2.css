@@ -5883,3 +5883,5 @@ html body #modalRoot .modal.cf-layer.cf-sm>.mbox .mfoot [data-cf="ok"]:hover{bac
 html body .em-plus-row{display:flex;gap:8px;align-items:stretch}html body .em-plus-row>.inp,html body .em-plus-row>.cp-wrap{flex:1;min-width:0}
 html body .em-plus-row .em-plus{flex:0 0 auto;min-width:44px;font-size:18px;line-height:1;padding:0 12px}
 html body #dl-em2[hidden]{display:none!important}
+
+html body .cf-layer .rec-orph-del{color:#c62828!important;border-color:rgba(198,40,40,.45)!important}
