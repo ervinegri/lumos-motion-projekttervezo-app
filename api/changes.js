@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "4bc8412eec",
+"at": "2026-12-12T13:55:18+01:00",
+"msg": "Zárolt Alapadatok: a telefonszám és az e-mail másolása, valamint a Névjegy gomb használható marad"
+},
+{
 "id": "4f53561afb",
 "at": "2026-12-12T13:53:16+01:00",
 "msg": "Ár-lakat: szerződött projektnél a pénzügyi mezők (érték, extrák, értékesítő/jutalék, keret, díjak) zárolva; a fejléc-lakat oldja fel és zárja vissza"
@@ -102,9 +107,9 @@ const ITEMS = [
 "msg": "pCloud: törölt projektnél az app által létrehozott fő mappa azonosító alapján kerül a kukába (átnevezés után is); Ügyfelek: a sorok szélén belső margó"
 },
 {
-"id": "4df0af8325",
-"at": "2026-12-11T18:22:52Z",
-"msg": "pCloud: a projekt fő mappája a létrehozáskor elkészül (átnevezéskor követi), videókártya-kategóriánként saját almappa (short_video, aftermovie…); a mappaválasztó és a feltöltéskori keresés kivéve"
+"id": "8c64e68db0",
+"at": "2026-12-11T18:23:06Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
