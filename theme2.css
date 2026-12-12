@@ -5898,3 +5898,16 @@ html body .af-vbtn a.lmbtn table{display:inline-table!important;width:auto!impor
 html body .af-vbtn a.lmbtn tr{background:transparent!important;border:0!important}
 html body .af-vbtn a.lmbtn td{display:table-cell!important;border:0!important;background:transparent!important;padding:0!important;height:auto!important}
 html body .af-vbtn a.lmbtn td+td{padding-left:12px!important}
+
+/* a kiküldő ablak gombja: táblázat nélkül, a levélbeli gombbal azonos kinézet */
+html body .af-vbtn a.af-lm{display:inline-flex!important;align-items:center;gap:0;background:#f6efe1;border:1px solid #e3d3b0;border-radius:10px;padding:6px 16px 6px 10px;color:#1d2a38;font-family:Montserrat,Arial,sans-serif;text-decoration:none!important;cursor:pointer;width:auto!important;transition:background .15s,box-shadow .15s}
+html body .af-vbtn a.af-lm img{width:48px;height:48px;display:block}
+html body .af-vbtn a.af-lm .af-lm-t{border-left:1px solid #e3d3b0;padding-left:14px;margin-left:12px;font-size:15px;font-weight:600;line-height:26px;white-space:nowrap}
+html body .af-vbtn a.af-lm .af-lm-pl{margin-left:12px;width:28px;height:28px;border-radius:50%;background:#1d2a38;position:relative;flex:0 0 28px}
+html body .af-vbtn a.af-lm .af-lm-pl::after{content:"";position:absolute;left:11px;top:8px;border-style:solid;border-width:6px 0 6px 10px;border-color:transparent transparent transparent #fff}
+
+/* kiküldő ablak: a belső megjegyzés jól elválik a kimenő levéltől (a levél alatt, külön szürke dobozban) */
+html body #mform .af-note{margin-top:6px;padding:12px 14px;background:#f3f4f6;border:1px dashed #c9ced6;border-radius:12px}
+html body #mform .af-note label{font-weight:700}
+html body #mform .af-note textarea{background:#fff}
+html.dark body #mform .af-note,html[data-theme="dark"] body #mform .af-note{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.18)}
