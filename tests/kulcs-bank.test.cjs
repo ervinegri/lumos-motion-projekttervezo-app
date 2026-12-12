@@ -20,7 +20,7 @@ assert.deepEqual(JSON.parse(JSON.stringify(A.kulcsFxInNote_('INV LUMOS-2026-90 1
 assert.deepEqual(JSON.parse(JSON.stringify(A.kulcsFxInNote_('USD 1150.00 KNFACTORY'))), { amount: 1150, cur: 'USD' });
 assert.equal(A.kulcsFxInNote_('LUMOS-2026-65'), null);
 
-const BINX = 'HU17304000010000000048231646', OTP = 'HU10117140062601109300000000', RAIF = 'HU43120102400202604600100009';
+const BINX = 'HU17304000010000000048231646', OTP = 'HU10117140062601109300000000', RAIF = 'HU43120102400202604600100009', OTHER = 'HU55116000060000000012345678';   // RAIF: zárolt számla (kimarad); OTHER: főkönyvi szám nélküli számla
 const cfg = { accounts: { '304000010000000048231646': '38441', '1171400626011093': '38431' }, customerGl: '311', payMode: 'átutalás', enc: 'cp1250' };
 const docs = [
   { kind: 'ki', no: 'LUMOS-2026-65', type: 'SZ', gross: 190500, paid: 190500, currency: 'Ft', partnerName: 'GKI Gazdaságkutató Zrt.', partnerTax: '10379427-2-41', paidAt: '2026-10-01' },
@@ -47,7 +47,8 @@ const txs = [
   tx('6', { amount: 200000, partnerName: 'EGRI ERVIN', note: 'tagi kölcsön' }),
   tx('7', { amount: 50000, partnerName: 'LUMOS MOTION KFT', note: 'Bankok közötti átutalás' }),
   tx('8', { amount: 3168.22, type: 'card payment refund', partnerName: 'AMZN Mktp DE', note: 'AMZN 3168.22 HUF' }),
-  tx('9', { account: RAIF, amount: 170815, partnerName: 'NATURPORTAL KFT', note: 'LUMOS-2025-19' }),
+  tx('9r', { account: RAIF, amount: 5000, partnerName: 'Zárolt számla Kft', note: 'x' }),
+  tx('9', { account: OTHER, amount: 170815, partnerName: 'NATURPORTAL KFT', note: 'LUMOS-2025-19' }),
   tx('10', { amount: -199, dir: 'KI', technical: '1' }),
   tx('11', { amount: 50000, partnerName: 'Valaki', note: 'LUMOS-2026-77' }),
   tx('12', { account: 'HU00111122223333444400000000', amount: 1840, currency: 'EUR', partnerName: 'X', note: 'LUMOS-2026-90' }),
@@ -70,6 +71,7 @@ assert.ok(!R('6').ok && /kölcsön/.test(R('6').reason), 'tagi kölcsön kimarad
 assert.ok(!R('7').ok && /Saját/.test(R('7').reason), 'saját számlák közötti átvezetés kimarad');
 assert.ok(!R('8').ok, 'kártyás visszatérítés kimarad');
 assert.ok(!R('9').ok && /főkönyvi/.test(R('9').reason), 'főkönyvi szám nélküli bankszámla kimarad');
+assert.ok(!R('9r'), 'zárolt bankszámla (Raiffeisen) tétele sehol nem jelenik meg');
 assert.ok(!R('11').ok && /E\.V\./.test(R('11').reason), 'az Egri Ervin E.V. számlája nem kerül a Kft. feladásába');
 assert.ok(R('12').ok && R('12').rate === 385.12 && R('12').huf === Math.round(1840 * 385.12) && /mnb/.test(R('12').rateSrc), 'devizaszámlán az MNB-árfolyam');
 

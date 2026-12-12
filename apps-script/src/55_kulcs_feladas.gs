@@ -8,6 +8,8 @@
 
 const KULCS_DEF_ = { accounts: { '1171400626011093': '38431' }, customerGl: '311', payMode: 'átutalás', enc: 'cp1250' };   // OTP Ft: 38431 (Szilvi); a Binx-számlát Ervin állítja be (Konverziós 38441 / Rendelkezési 38442)
 const KULCS_FX_ = ['EUR', 'USD', 'GBP', 'CHF'];
+/* megszüntetett bankszámlák (a kulcsAcc_ alakjában): sem a beállításokban, sem a feladásban, sem a kimaradók között nem jelennek meg */
+const KULCS_CLOSED_ = { '120102400202604600100009': 'Raiffeisen – zárolva (Ervin, 2026-12-12)' };
 /** A bankszámlaszám összehasonlítható alakja: IBAN-nál az országkód és az ellenőrző szám nélkül, csak a számjegyek (HU17 3040 0001 … → 304000010000000048231646). */
 function kulcsAcc_(s) { let d = String(s || '').replace(/\s+/g, '').toUpperCase(); if (/^[A-Z]{2}\d{2}/.test(d)) d = d.slice(4); d = d.replace(/\D/g, ''); return d.replace(/0{8}$/, ''); }   // a 16 jegyű (8+8) számla IBAN-ban 24 jegyű, 8 nullával a végén
 function kulcsSettings_() {
@@ -95,7 +97,7 @@ function kulcsBuild_(txs, docs, invs, clients, cfg, rateFn) {
   const rows = [], used = {};
   (txs || []).forEach(t => {
     if (t.dir !== 'BE' || t.technical) return;
-    const accK = kulcsAcc_(t.account), gl = cfg.accounts[accK] || '';
+    const accK = kulcsAcc_(t.account), gl = cfg.accounts[accK] || ''; if (KULCS_CLOSED_[accK]) return;
     const r = { id: t.id, szId: t.szId, date: iso_(t.valueDate) || '', account: t.account || '', accKey: accK, gl: gl, huf: 0, partner: t.partnerName || '', partnerAccount: t.partnerAccount || '', note: t.note || '', done: t.kulcsAt || '', lines: [], warn: [] };
     rows.push(r);
     const txCur = kulcsCur_(t.currency), amt = Math.round((Number(t.amount) || 0) * 100) / 100;
@@ -183,9 +185,9 @@ function kulcsBankData_(u, a) {
   const from = iso_(a && a.from) || Utilities.formatDate(new Date(Date.now() - 31 * 864e5), SHEET_TZ, 'yyyy-MM-01'), to = iso_(a && a.to) || today_();
   if (from > to) throw new Error('A kezdő dátum a záró dátum után van.');
   const cfg = kulcsSettings_(), rd = k => { try { return readAll_(k); } catch (e) { return []; } };
-  const all = rd('bankTx'), txs = all.filter(t => String(t.valueDate || '') >= from && String(t.valueDate || '') <= to);
+  const all = rd('bankTx').filter(t => !KULCS_CLOSED_[kulcsAcc_(t.account)]), txs = all.filter(t => String(t.valueDate || '') >= from && String(t.valueDate || '') <= to);
   const seen = {}; all.forEach(t => { const k = kulcsAcc_(t.account); if (!k) return; const o = seen[k] = seen[k] || { key: k, account: t.account, n: 0, last: '' }; o.n++; if (String(t.valueDate || '') > o.last) o.last = String(t.valueDate || ''); });
-  Object.keys(cfg.accounts).forEach(k => { if (!seen[k]) seen[k] = { key: k, account: k, n: 0, last: '' }; });
+  Object.keys(cfg.accounts).forEach(k => { if (!seen[k] && !KULCS_CLOSED_[k]) seen[k] = { key: k, account: k, n: 0, last: '' }; });
   const b = kulcsBuild_(txs, rd('szDocs'), rd('finInvoice'), rd('clients'), cfg, (c, d) => { try { return mnbRate_(c, d); } catch (e) { return null; } });
   const only = !(a && a.all), rows = b.rows.filter(r => !only || !r.done || !r.ok);   // a már feladott tételek alapból kimaradnak (nem kerülnek kétszer a Kulcsba)
   const files = kulcsFiles_(rows, cfg);
