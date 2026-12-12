@@ -5875,3 +5875,6 @@ html body #modalRoot .modal.cf-layer.cf-sm>.mbox .mhead h3{font-size:18px!import
 html body #modalRoot .modal.cf-layer.cf-sm>.mbox p{font-size:15px;line-height:1.5;margin:0!important}
 html body #modalRoot .modal.cf-layer.cf-sm>.mbox .mfoot{display:flex!important;justify-content:flex-end!important;gap:10px!important;margin:4px 0 0!important;padding:0!important;border:0!important;position:static!important}
 html body #modalRoot .modal.cf-layer.cf-sm>.mbox .mfoot .btn{min-height:42px}
+/* a kis megerősítő ablak törlés-gombja piros */
+html body #modalRoot .modal.cf-layer.cf-sm>.mbox .mfoot [data-cf="ok"]{background:#c62828!important;border-color:#c62828!important;color:#fff!important}
+html body #modalRoot .modal.cf-layer.cf-sm>.mbox .mfoot [data-cf="ok"]:hover{background:#a91f1f!important;border-color:#a91f1f!important}
