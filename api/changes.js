@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "612cbd72db",
+"at": "2026-12-12T13:21:27+01:00",
+"msg": "Ügyfél-jóváhagyás: a 3. munkanapon emlékeztető pontos határidővel, az 5. munkanap után automatikus elfogadás; „a(z)” helyett mindenhol a kiejtés szerinti névelő (levelek, ablakok, üzenetek)"
+},
+{
 "id": "ebd83830bc",
 "at": "2026-12-12T13:02:58+01:00",
 "msg": "Díjösszesítő hónapon belüli kiküldésnél: teljesítés a kiküldés napja, válasz- és számlázási határidő attól számítva (+4 / +7 nap)"
@@ -105,16 +110,6 @@ const ITEMS = [
 "id": "6f260b0a42",
 "at": "2026-12-11T15:47:53+02:00",
 "msg": "Ügyféloldal: telefonon is marad a háttér-előtöltés (a többi videó eleje), ráérő vonalon, akadáskor leáll"
-},
-{
-"id": "d6932f8b9d",
-"at": "2026-12-11T15:46:39+02:00",
-"msg": "pCloud-videók: ha a pCloud készített kisebb bitrátájú változatot, telefonon max. 720p/5 Mbps, gépen max. 1080p/12 Mbps változat szól (ügyféloldal és belső lejátszó); letöltés továbbra is az eredeti"
-},
-{
-"id": "708d3382ed",
-"at": "2026-12-11T13:41:07Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
