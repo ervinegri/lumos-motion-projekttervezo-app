@@ -738,7 +738,11 @@ function recWave(){const cv=document.querySelector('#rec-bar .rec-wave');if(!cv|
   const W=cv.width,H=cv.height,bw=6,gap=3,n=Math.floor(W/(bw+gap));
   (function f(){if(!REC||!cv.isConnected||REC.up)return;const an=REC.an;if(!an)return setTimeout(()=>requestAnimationFrame(f),200);if(buf.length!==an.fftSize)buf=new Uint8Array(an.fftSize);an.getByteTimeDomainData(buf);let pk=0;for(let i=0;i<buf.length;i++){const v=Math.abs(buf[i]-128);if(v>pk)pk=v;}
     if(!REC.paused&&pk<=1){if(++REC.flat>=35&&(REC.mtry||0)<3){REC.flat=0;REC.mtry=(REC.mtry||0)+1;recMeter(REC.mstream,true);}}else REC.flat=0;   /* néma jel ~2,5 mp-ig: iPaden / iPhone-on a hangkörnyezet „megakadhat” – újraépítjük (legfeljebb 3×) */
-    const lv=REC.paused?0:Math.min(1,Math.pow(pk/90,0.7));hist.push(lv);while(hist.length>n)hist.shift();g.clearRect(0,0,W,H);
+    /* önbeálló skála (Ervin, 2026-12-12: iPaden fütyülésre is alig mozdult): a háttérzaj szintjét (lassan követett minimum) levonjuk, és a mostanában mért
+       legnagyobb jelhez mérünk (lassan csökkenő csúcs, legalább a zaj fölött 6) – így halk mikrofonnál is a beszéd tölti ki a sávot, csendben alacsony marad */
+    if(REC.nf==null)REC.nf=pk;else REC.nf=pk<REC.nf?pk:REC.nf+(pk-REC.nf)*0.003;
+    REC.wmax=Math.max(pk,(REC.wmax||0)*0.997,REC.nf+6);
+    const lv=REC.paused?0:Math.min(1,Math.pow(Math.max(0,pk-REC.nf-0.5)/Math.max(1,REC.wmax-REC.nf),0.6));hist.push(lv);while(hist.length>n)hist.shift();g.clearRect(0,0,W,H);
     for(let i=0;i<hist.length;i++){const h=Math.max(3,hist[i]*(H-4)),x=W-(hist.length-i)*(bw+gap);g.fillStyle=REC.paused?'rgba(255,255,255,.3)':'rgba(255,110,110,'+(0.45+hist[i]*0.55)+')';const y=(H-h)/2;if(g.roundRect){g.beginPath();g.roundRect(x,y,bw,h,3);g.fill();}else g.fillRect(x,y,bw,h);}
     setTimeout(()=>requestAnimationFrame(f),60);})();}
 ACT['rec-pause']=()=>{if(!REC||!REC.mr)return;if(REC.paused){REC.mr.resume();REC.t0=Date.now();REC.paused=false;}else{REC.mr.pause();REC.acc+=Date.now()-REC.t0;REC.paused=true;}recBar();};
