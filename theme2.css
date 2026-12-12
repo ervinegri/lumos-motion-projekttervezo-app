@@ -5918,3 +5918,7 @@ html body .pq-prev .pq-tbl{border-collapse:collapse;min-width:320px;margin:0 0 1
 html body .pq-prev .pq-tbl th{text-align:left;padding:6px 10px;border-bottom:2px solid #1d2a38;font-size:13px}html body .pq-prev .pq-tbl th+th,html body .pq-prev .pq-tbl td+td{text-align:right}
 html body .pq-prev .pq-tbl td{padding:6px 10px;border-bottom:1px solid #e6e9ee;font-size:14px}html body .pq-prev .pq-tbl tr.tot td{border-bottom:0}
 html body .raw-prev .af-vbtn{margin:8px 0 4px}
+/* tablet (teljes képernyős ablakok): a gombsor (Mégse / Küldés / Mentés) mindig az ablak alján látszik, nem a tartalom végén a képernyőn kívül (Ervin, 2026-12-12: „hogy tudom elküldeni?”) */
+@media (pointer:coarse) and (min-width:701px) and (max-width:1366px){
+ html body #modalRoot .modal:not(.cf-layer)>.mbox>.mfoot{position:sticky!important;bottom:0!important;z-index:6;background:#fff;box-shadow:0 -8px 16px -10px rgba(16,24,40,.18);padding-bottom:max(10px,env(safe-area-inset-bottom))!important}
+}
