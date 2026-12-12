@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d4e1d45787",
+"at": "2026-12-12T21:12:55+01:00",
+"msg": "Küldés az ügyfélnek jóváhagyásra: a nyers videólink nem látszik a szövegben; a gomb kompakt és kattintható (jóváhagyó oldal előnézete)"
+},
+{
 "id": "31225efa8e",
 "at": "2026-12-12T18:59:49+01:00",
 "msg": "pCloud könnyített videóváltozatok szerveroldali lekérése (/api/pcvar)"
@@ -132,9 +137,9 @@ const ITEMS = [
 "msg": "Ismétlésbiztos írás az egész appban: kérésazonosító minden íráshoz (egyszer fut le, hálózati hiba után biztonságosan újraküldhető), GET-tel érkező írás POST-ra terelve, READ_RE-ből kikerültek az írások (rawNotify stb.), ügyféldöntések párhuzamos védelme, csúszó munkamenet, önfrissítés visszatéréskor"
 },
 {
-"id": "b755f5b27f",
-"at": "2026-12-12T09:22:59+01:00",
-"msg": "Számlázás ismétlésvédelme időkorlát nélkül: tartós kérésazonosító, a nyilvántartás alapján ellenőrzött dupla számla, bizonytalan kimenet megerősítésig foglalt"
+"id": "7ec377aef9",
+"at": "2026-12-12T08:23:10Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
