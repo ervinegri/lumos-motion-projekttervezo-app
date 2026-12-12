@@ -989,8 +989,10 @@ ACT['vid-rep']=b=>{const gen=b.classList.contains('vv-grep-btn'),tl=gen?b.closes
   f=document.createElement('textarea');f.className='inp vv-rep-in';f.rows=3;f.dataset.tk=(gen?'Válasz erre a hozzászólásra…':'Válasz erre az észrevételre…')+' (Enter: új sor · Ctrl/⌘+Enter vagy Küldés: küldés · Esc: mégse)';f.autocomplete='off';
   const sb=document.createElement('button');sb.type='button';sb.className='btn primary small vv-rep-send';sb.textContent='Küldés';const wr=document.createElement('div');wr.className='vv-rep-wrap';wr.append(f,sb);if(gen)tl.appendChild(wr);else b.after(wr);f.focus();
   f.addEventListener('input',()=>{f.style.height='auto';f.style.height=Math.min(260,f.scrollHeight+2)+'px';});
-  sb.addEventListener('click',()=>f.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',ctrlKey:true,bubbles:true})));
-  f.addEventListener('keydown',async e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();wr.remove();return;}if(e.key!=='Enter'||!(e.ctrlKey||e.metaKey))return;e.preventDefault();const txt=f.value.trim();if(!txt)return;
+  /* iPad: a Küldésre koppintáskor a billentyűzet eltűnik, a gomb elugrik, és a „click” mellé megy – ezért már az érintés elején küldünk (a fókusz is megmarad) */
+  const go=()=>f.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',ctrlKey:true,bubbles:true}));
+  sb.addEventListener('pointerdown',e=>{e.preventDefault();go();});sb.addEventListener('click',e=>{e.preventDefault();go();});
+  f.addEventListener('keydown',async e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();wr.remove();return;}if(e.key!=='Enter'||!(e.ctrlKey||e.metaKey))return;e.preventDefault();if(f.disabled)return;   /* egyszer menjen el (érintés + kattintás) */const txt=f.value.trim();if(!txt)return;
     const box=document.querySelector('.vv-cm');if(!box)return;const pid=box.dataset.pid,vid=box.dataset.vid;f.disabled=true;
     try{const full='⤷{'+b.dataset.key+'} '+txt,fc=f.dataset.force===full;const r=await call('videoComment',Object.assign({projectId:pid,id:vid,text:full,ts:''},fc?{force:true}:{}));
       if(r&&r.dupAsk){f.disabled=false;cmDupAsk(r.at,()=>{f.dataset.force=full;f.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',ctrlKey:true,bubbles:true}));});return;}
