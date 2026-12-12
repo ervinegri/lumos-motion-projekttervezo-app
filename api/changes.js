@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "dd946cd1b9",
+"at": "2026-12-12T18:40:32+01:00",
+"msg": "Kiküldő ablak: a levél gombja táblázat nélkül (nem esik szét); a belső megjegyzés a levél alatt, külön szürke dobozban"
+},
+{
 "id": "6c33798693",
 "at": "2026-12-12T18:37:55+01:00",
 "msg": "Kiküldő ablak: a levél gombja nem esik szét"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "009a08ae92",
 "at": "2026-12-12T09:12:31+01:00",
 "msg": "Számlázás: dupla kiállítás javítása + sztornó-levél előnézete"
-},
-{
-"id": "52153d6c27",
-"at": "2026-12-11T20:05:24Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
