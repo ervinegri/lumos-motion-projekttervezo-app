@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "4f53561afb",
+"at": "2026-12-12T13:53:16+01:00",
+"msg": "Ár-lakat: szerződött projektnél a pénzügyi mezők (érték, extrák, értékesítő/jutalék, keret, díjak) zárolva; a fejléc-lakat oldja fel és zárja vissza"
+},
+{
 "id": "e1006c144d",
 "at": "2026-12-12T13:37:55+01:00",
 "msg": "Kulcs banki feladás: a zárolt Raiffeisen-számla kikerült (beállítás, feladás, kimaradók)"
@@ -100,16 +105,6 @@ const ITEMS = [
 "id": "4df0af8325",
 "at": "2026-12-11T18:22:52Z",
 "msg": "pCloud: a projekt fő mappája a létrehozáskor elkészül (átnevezéskor követi), videókártya-kategóriánként saját almappa (short_video, aftermovie…); a mappaválasztó és a feltöltéskori keresés kivéve"
-},
-{
-"id": "8977c6afe7",
-"at": "2026-12-11T18:12:21Z",
-"msg": "pCloud: a projekt meglévő, kicsit más nevű mappáját felismeri (nem készít mellé újat); kézi mappaválasztás a pCloud-mappa ablakban a tartalom áthelyezésével; feltöltött videó neve: dátum + projekt + videó"
-},
-{
-"id": "4ed7e7fc6b",
-"at": "2026-12-11T14:00:23Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
