@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "8c5e8166e2",
+"at": "2026-12-13T11:54:12+01:00",
+"msg": "Küldés az ügyfélnek: a videótábla ⚙️ Címzett beállításában felvett címek is választhatók (alapból kipipálva)"
+},
+{
 "id": "42f0f688a6",
 "at": "2026-12-13T11:53:50+01:00",
 "msg": "Videóablak érintőképernyőn: saját vezérlés (nincs szürke takaró lejátszás közben), csúszka időkijelzéssel, teljes képernyő"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "4ace384669",
 "at": "2026-12-12T14:03:57+01:00",
 "msg": "Beszélgetés rögzítése: önbeálló hangszint-sáv (halk iPad-mikrofonnál is látszik a beszéd)"
-},
-{
-"id": "dc4a453265",
-"at": "2026-12-12T14:00:47+01:00",
-"msg": "Beszélgetés rögzítése: a hangszintmérő a gombnyomáskor feloldott hangkörnyezetet használja (iPad/iPhone/Safari: mozog a sáv), érintésre újraébreszti"
 }
 ];
 const allowed = require('./_auth.js');
