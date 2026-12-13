@@ -5973,3 +5973,8 @@ html body #vfGearMenu .vf-due .hint{font-size:11.5px;margin:0}
   html body #modalRoot #mform.m-video .vv-body,html body #modalRoot #mform.m-video .vv-cm,html body #modalRoot #mform.m-video .vv-lock,html body #modalRoot #mform.m-video .vv-cm-i{max-width:none!important;margin-right:0!important}
   html body #modalRoot #mform.m-video>.mhead,html body #modalRoot #mform.m-video .mhead{padding-right:0!important}
 }
+/* fekvő telefon: az álló videó kiemelve a bal szélre – a hozzászólások rácsa egy oszlopos, így a jobb oldalon nem marad üres (fehér) sáv */
+@media (orientation:landscape) and (max-height:560px){
+  html body #modalRoot #mform.m-video:not(:has(#m-vvCm:focus)) .vv-body:has(>.vv-player.vert),html body #modalRoot #mform.m-video:not(:has(#m-vvCm:focus)) .vv-body.side:has(>.vv-player.vert){display:block!important;grid-template-columns:none!important}
+  html body #modalRoot #mform.m-video:not(:has(#m-vvCm:focus)) .vv-body:has(>.vv-player.vert)>*:not(.vv-player){width:auto!important;max-width:none!important}
+}
