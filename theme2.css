@@ -5950,3 +5950,6 @@ html.vt-fsx-on,html.vt-fsx-on body{overflow:hidden!important}
 html body .vv-player.vt-fsx{padding:0!important;height:100vh!important;height:100lvh!important;top:0!important;bottom:auto!important}
 html body .vv-player.vt-fsx video{object-fit:cover!important}
 html.vt-fsx-on,html.vt-fsx-on body{background:#000!important}
+/* lemondott projekt a naptárban: szürke, áthúzott, de olvasható (a kék háttér elnyomta a szürke szöveget – 2026-12-13) */
+html body .cal-chip.p.st-lemondva,html body .cal-grid .cal-chip.p.st-lemondva,html body .tl-bar.st-lemondva{background:#eceff2!important;background-image:none!important;color:#4f5a64!important;border:1px dashed #b9c2ca!important;box-shadow:none!important;text-decoration:line-through;text-decoration-color:rgba(79,90,100,.7)}
+html body .cal-chip.p.st-lemondva *{color:inherit!important}
