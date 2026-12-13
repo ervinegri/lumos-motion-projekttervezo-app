@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "9964fa2e52",
+"at": "2026-12-13T10:28:52+01:00",
+"msg": "Ügyfél-feltöltések: a várakozó fájlok (upPend) megmaradnak a videóadatok tisztításán – eddig elvesztek, és nem kerültek a döntés mellé; Anna 3 fájljának egyszeri visszaírása; teszt"
+},
+{
 "id": "0cae2ce722",
 "at": "2026-12-12T21:29:51+01:00",
 "msg": "Videóablak: a válasz Küldés gombja iPaden is működik (érintésre küld, egyszer); tableten az ablakokban is lehet lehúzással frissíteni"
@@ -137,9 +142,9 @@ const ITEMS = [
 "msg": "Kulcs banki feladás: a zárolt Raiffeisen-számla kikerült (beállítás, feladás, kimaradók)"
 },
 {
-"id": "612cbd72db",
-"at": "2026-12-12T13:21:27+01:00",
-"msg": "Ügyfél-jóváhagyás: a 3. munkanapon emlékeztető pontos határidővel, az 5. munkanap után automatikus elfogadás; „a(z)” helyett mindenhol a kiejtés szerinti névelő (levelek, ablakok, üzenetek)"
+"id": "e6bdc4762c",
+"at": "2026-12-12T12:21:37Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
