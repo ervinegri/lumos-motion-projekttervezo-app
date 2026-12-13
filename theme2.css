@@ -5953,3 +5953,9 @@ html.vt-fsx-on,html.vt-fsx-on body{background:#000!important}
 /* lemondott projekt a naptárban: szürke, áthúzott, de olvasható (a kék háttér elnyomta a szürke szöveget – 2026-12-13) */
 html body .cal-chip.p.st-lemondva,html body .cal-grid .cal-chip.p.st-lemondva,html body .tl-bar.st-lemondva{background:#eceff2!important;background-image:none!important;color:#4f5a64!important;border:1px dashed #b9c2ca!important;box-shadow:none!important;text-decoration:line-through;text-decoration-color:rgba(79,90,100,.7)}
 html body .cal-chip.p.st-lemondva *{color:inherit!important}
+/* Stáb-kártyák: jól látható keret (Ervin, 2026-12-13) – a kártya állapotának színében (elfogadva zöld, várakozik sárga, visszautasítva piros, egyébként szürke) */
+html.th2 body .pcrew-list .pcrew.pos-card:not(.pos-empty),html.th2:not(.x1):not(.x2) body .pcrew-list .pcrew.pos-card:not(.pos-empty){border:1.5px solid #b9c3cd!important;box-shadow:0 1px 3px rgba(16,24,40,.08)!important}
+html.th2 body .pcrew-list .pcrew.pos-card.inv-ok:not(.pos-empty){border-color:#5cb67c!important}
+html.th2 body .pcrew-list .pcrew.pos-card.inv-wait:not(.pos-empty){border-color:#e0b04a!important}
+html.th2 body .pcrew-list .pcrew.pos-card.inv-no:not(.pos-empty){border-color:#e07a72!important}
+html.th2 body .pcrew-list .pcrew.pcrew-add-card{border:1.5px dashed #c3ccd5!important}
