@@ -502,6 +502,21 @@ function hsDealQueueRun() {
 
 /* ===== Egyszeri javítás (Ervin, 2026-12-10): a keretszerződésekben a revíziós pontok a 7.1-re hivatkoznak, nem a 8.1-re =====
    A Drive-on lévő .docx sablonban (Word-sorok közé tördelve) a „8” → „7” cserét végzi a „.1. pont szerinti határi…” előtt; a Drive a régi változatot megőrzi. */
+/** Egyszeri javítás (2026-12-13): Anna (Una Terra Koncert · Ének videó) 2026-12-12-én 3 hangfájlt töltött fel a módosításkéréséhez, de egy hiba miatt
+    (a videóadatok tisztítása kidobta a várakozó feltöltéseket) nem kerültek a kérése mellé. Most utólag hozzáírjuk őket, kártyaként látszanak. */
+function cupFix1213_() {
+  const P = PropertiesService.getScriptProperties(); if (P.getProperty('CUP_FIX_1213')) return;
+  const F = [['1M9hTQEmhP-zCTLHkq_EOwx-IAOkI7FJs', 'let them be - V7 - children choir.mp3', 3293483], ['1kqQo89lupQzS-pmgrjSwjrhFjrelfH1J', 'let them be - V9 - cows only.mp3', 417070], ['1M3B9jnUNP03dlinQ3HKTbKGzbTA0BKUW', 'let them be- V6 - children choir.mp3', 3274786]];
+  let res = 'nincs találat';
+  withLock_(() => { const p0 = readAll_('projects').find(x => /Una Terra Koncert/.test(String(x.name || ''))); if (!p0) return; const sh = sheetFor_('projects'), row = findRow_(sh, p0.id); if (!row) return;
+    const p = readRow_('projects', sh, row), vids = parseVideos_(p.videos), v = vids.find(x => /Ének videó/.test(String(x.name || ''))); if (!v) return;
+    const c = (v.cm || []).find(x => x.by === 'Anna' && String(x.at) === '2026-12-12 19:31:28'); if (!c) { res = 'nincs meg a hozzászólás'; return; }
+    const add = F.filter(f => String(c.t).indexOf(f[0]) < 0).map(f => '[file]https://drive.google.com/file/d/' + f[0] + '/view|' + f[1] + '|' + CUP_SZ_(f[2]));
+    if (add.length) { c.t = String(c.t).replace(/\s+$/, '') + '\n' + add.join('\n'); if (v.fbAt === c.at) v.fb = String(v.fb || '') + '\n' + add.join('\n'); }
+    p.videos = JSON.stringify(vids); p.updatedAt = now_(); p.mutationId = Utilities.getUuid(); putRow_('projects', sh, p, row); dataBump_(); dbFlush_(); res = 'hozzáadva: ' + add.length; });
+  try { vupShare_(F.map(f => f[0]), vupEditorEmails_((readAll_('projects').find(x => /Una Terra Koncert/.test(String(x.name || ''))) || {}).id)); } catch (e) { }
+  P.setProperty('CUP_FIX_1213', res + ' · ' + now_()); Logger.log('cupFix1213: ' + res);
+}
 function ctTplFix71_() {
   const P = PropertiesService.getScriptProperties(); if (P.getProperty('CT_FIX_71')) return;
   const re = /<w:t>8<\/w:t>(<\/w:r><w:r[^>]*><w:rPr>(?:(?!<\/w:rPr>)[\s\S])*<\/w:rPr><w:t>\.1\. pont szerinti határi)/g;
