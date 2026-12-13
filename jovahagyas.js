@@ -164,14 +164,7 @@ const pcPick=(L,name)=>pcHits(L,name).f;
     const sync=()=>pl.classList.toggle('tpaused',v.paused);['play','pause','ended','loadeddata'].forEach(t=>v.addEventListener(t,sync));sync();
     v.addEventListener('click',e=>{if(document.querySelector('.bigplay'))return;e.preventDefault();if(v.paused){v.muted=false;v.play().catch(()=>{});}else v.pause();});
     if(!pl.querySelector('.tfs')){const f=document.createElement('button');f.type='button';f.className='tfs';f.setAttribute('aria-label','Teljes képernyő');f.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-      f.onclick=e=>{e.stopPropagation();fsGo();};pl.appendChild(f);}
-    /* két ujjas széthúzás a videón: teljes képernyő (a telefon saját lejátszójában minden képarány helyesen, forgatással is); onnan összecsípéssel / ✕-szel vissza */
-    let d0=0,done=false;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
-    pl.addEventListener('touchstart',e=>{if(e.touches.length===2){d0=dist(e.touches);done=false;}},{passive:true});
-    pl.addEventListener('touchmove',e=>{if(e.touches.length!==2||!d0)return;e.preventDefault();if(done)return;const r=dist(e.touches)/d0;if(r>1.25){done=true;fsGo();}else if(r<0.8&&document.fullscreenElement){done=true;try{document.exitFullscreen();}catch(_){}}},{passive:false});
-    pl.addEventListener('touchend',e=>{if(e.touches.length<2)d0=0;},{passive:true});
-    ['gesturestart','gesturechange'].forEach(t=>pl.addEventListener(t,e=>e.preventDefault(),{passive:false}));}
-  function fsGo(){const pl=$('player'),w=vd();if(document.fullscreenElement)return;if(w&&w.webkitEnterFullscreen)w.webkitEnterFullscreen();else if(pl.requestFullscreen)pl.requestFullscreen().catch(()=>{});}   /* iPhone / iPad: a rendszer saját teljes képernyős lejátszója (minden képarány, forgatás) */
+      f.onclick=e=>{e.stopPropagation();const w=vd();if(w&&w.webkitEnterFullscreen)w.webkitEnterFullscreen();else if(pl.requestFullscreen)pl.requestFullscreen();};pl.appendChild(f);}}
   /* telefonon a hálózatról (pCloud) szóló videónál a tekerés nem követte az ujjat (minden ugrás új letöltés): a nézett videó a háttérben
      teljesen letöltődik, és utána a memóriából szól, ugyanott – a tekerés azonnali. 250 MB fölött vagy hibánál marad a hálózati lejátszás. */
   let LOC=null;

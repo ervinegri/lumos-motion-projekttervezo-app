@@ -1690,48 +1690,4 @@ window.addEventListener('beforeunload',e=>{if(Object.keys(RAWUP).some(k=>{const 
 /* Nyersanyag átadása: a levél gombja kattintható – a megosztó link nyílik meg (ugyanaz, mint amit az ügyfél kap) */
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-rawbtn]');if(!b)return;e.preventDefault();const u=String(($('m-rawLink')||{}).value||'').trim();if(/^https:\/\/\S+$/i.test(u))window.open(u,'_blank','noopener');else toast('Előbb tölts fel nyersanyagot, vagy illessz be egy linket.',true);});
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-pqbtn]');if(!b)return;e.preventDefault();toast('Ezzel a gombbal fogadja el az ügyfél az ajánlatot – a link a kiküldéskor készül el.');});
-/* Érintőképernyőn (telefon, tablet) a böngésző saját videóvezérlője szürkén letakarja a képet, és lejátszás közben sem tűnik el (Ervin, 2026-12-13).
-   Helyette – mint az ügyfél jóváhagyó oldalán – saját, letisztult vezérlés: koppintás = lejátszás / megállítás, megállítva középen ▶,
-   alul vastag csúszka időkijelzéssel (lejátszás közben pár mp után elhalványul), jobb alul teljes képernyő. Minden később betöltődő videóra is (MutationObserver). */
-(function(){if(!matchMedia('(hover: none)').matches)return;
-  const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
-  const tc=v=>{if(v.__vt)return;const pl=v.closest('.vv-player');if(!pl)return;v.__vt=1;v.controls=false;v.removeAttribute('controls');pl.classList.add('vt-on');
-    const ui=document.createElement('div');ui.className='vt-ui';ui.innerHTML='<div class="vt-bar"><span class="vt-t vt-c">0:00</span><div class="vt-tr"><div class="vt-buf"></div><div class="vt-fill"></div><div class="vt-head"></div></div><span class="vt-t vt-d">0:00</span><button type="button" class="vt-fs" aria-label="Teljes képernyő"><svg class="vt-fs-in" viewBox="0 0 24 24" width="18" height="18"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="vt-fs-out" viewBox="0 0 24 24" width="18" height="18"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';pl.appendChild(ui);
-    const q=s=>ui.querySelector(s),tr=q('.vt-tr'),fill=q('.vt-fill'),head=q('.vt-head'),buf=q('.vt-buf'),cur=q('.vt-c'),dur=q('.vt-d');
-    let hideT=0;const wake=()=>{pl.classList.add('vt-show');clearTimeout(hideT);if(!v.paused)hideT=setTimeout(()=>pl.classList.remove('vt-show'),2600);};
-    const upd=()=>{const d=v.duration||0,p=d?Math.min(1,v.currentTime/d):0;fill.style.width=head.style.left=(p*100)+'%';cur.textContent=fmt(v.currentTime);dur.textContent=d?fmt(d):'0:00';try{if(d&&v.buffered.length)buf.style.width=(v.buffered.end(v.buffered.length-1)/d*100)+'%';}catch(e){}};
-    const sync=()=>{pl.classList.toggle('vt-paused',v.paused);wake();upd();};['play','pause','ended','loadedmetadata'].forEach(t=>v.addEventListener(t,sync));['timeupdate','progress','seeked','durationchange'].forEach(t=>v.addEventListener(t,upd));sync();
-    /* iPhone-on a vezérlő nélküli <video> nem mindig kap koppintást, és magától be sem tölt: átlátszó koppintó réteg + előtöltés (2026-12-13).
-       Ha a lejátszás mégsem indul, visszakapcsol a böngésző saját vezérlője – sosem lehet rosszabb a korábbinál. */
-    if(!v.getAttribute('preload')||v.getAttribute('preload')==='none'){v.setAttribute('preload','metadata');try{if(!v.readyState)v.load();}catch(_){}}
-    const nat=()=>{try{ui.remove();tap.remove();}catch(_){}pl.classList.remove('vt-on','vt-paused','vt-show');v.controls=true;v.setAttribute('controls','');};
-    const tap=document.createElement('div');tap.className='vt-tap';tap.setAttribute('role','button');tap.setAttribute('aria-label','Lejátszás / megállítás');   /* div, nem gomb: az iPhone a gombot nem nyújtja ki a teljes felületre, és szürke kis négyzetként középre tette */pl.appendChild(tap);
-    const toggle=()=>{if(v.paused){v.muted=false;const pr=v.play();if(pr&&pr.catch)pr.catch(()=>nat());let ok=false;const on=()=>{ok=true;};v.addEventListener('playing',on,{once:true});setTimeout(()=>{if(!ok&&v.paused&&!v.readyState)nat();},6000);}else v.pause();wake();};
-    tap.addEventListener('click',e=>{if(pl.classList.contains('pin-mode'))return;e.preventDefault();e.stopPropagation();toggle();});
-    v.addEventListener('error',nat);
-    let drag=false;const seek=e=>{const r=tr.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));if(v.duration)v.currentTime=x*v.duration;upd();};
-    tr.addEventListener('pointerdown',e=>{drag=true;pl.classList.add('vt-drag');try{tr.setPointerCapture(e.pointerId);}catch(_){}try{v.pause();}catch(_){}seek(e);wake();e.stopPropagation();});   /* tekeréskor megáll az adott pontnál (pl. időkód beszúrásához) */
-    tr.addEventListener('pointermove',e=>{if(drag){seek(e);wake();}});['pointerup','pointercancel'].forEach(t=>tr.addEventListener(t,()=>{drag=false;pl.classList.remove('vt-drag');}));
-    /* teljes képernyő: ahol lehet, a lejátszó egésze (iPad, Android) – iPhone-on a böngésző csak a saját lejátszóját engedné, abból viszont csípéssel nem lehet kilépni,
-       ezért ott az app tölti ki a képernyőt (a csúszka, a koppintás és az összecsípés ugyanúgy működik) */
-    /* az ablak (animáció, áttetszőség) ne fogja közre: a lejátszó a kitöltés idejére a lap tetejére kerül, utána vissza a helyére (a lejátszás közben nem áll meg) */
-    let ph=null;const pxIn=()=>{if(pl.classList.contains('vt-fsx'))return;ph=document.createComment('vt');pl.parentNode.insertBefore(ph,pl);const pl0=!v.paused;document.body.appendChild(pl);if(pl0&&v.paused)v.play().catch(()=>{});pl.classList.add('vt-fsx');document.documentElement.classList.add('vt-fsx-on');{const m=document.querySelector('meta[name=theme-color]');if(m){pl._tc=m.content;m.content='#000000';}}wake();};
-    const pxOut=()=>{const pl0=!v.paused;pl.classList.remove('vt-fsx','vt-fill');document.documentElement.classList.remove('vt-fsx-on');{const m=document.querySelector('meta[name=theme-color]');if(m&&pl._tc!=null){m.content=pl._tc;pl._tc=null;}}if(ph&&ph.parentNode){ph.parentNode.insertBefore(pl,ph);ph.remove();}else pl.remove();ph=null;if(pl0&&v.paused&&pl.isConnected)v.play().catch(()=>{});wake();};
-    const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement||pl.classList.contains('vt-fsx'));
-    const fsIn=()=>{if(fsOn())return;const rq=pl.requestFullscreen||pl.webkitRequestFullscreen;if(rq){try{const r=rq.call(pl);if(r&&r.catch)r.catch(()=>pxIn());return;}catch(_){}}pxIn();};
-    const fsOut=()=>{if(pl.classList.contains('vt-fsx')){pxOut();return;}try{if(document.fullscreenElement)document.exitFullscreen();else if(document.webkitFullscreenElement)document.webkitExitFullscreen();}catch(_){}};
-    ['fullscreenchange','webkitfullscreenchange'].forEach(t=>document.addEventListener(t,()=>{if(!document.fullscreenElement&&!document.webkitFullscreenElement)pl.classList.remove('vt-fill');wake();}));
-    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pl.classList.contains('vt-fsx')){e.stopPropagation();fsOut();}},true);
-    q('.vt-fs').addEventListener('click',e=>{e.stopPropagation();if(fsOn())fsOut();else fsIn();});
-    /* két ujjas széthúzás (zoom) a videón: teljes képernyő; összecsípés: vissza (Ervin, 2026-12-13). iPhone-on a teljes képernyős lejátszóból az összecsípés magától is kilép. */
-    {let d0=0,done=false;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
-      pl.addEventListener('touchstart',e=>{if(e.touches.length===2){d0=dist(e.touches);done=false;}},{passive:true});
-      pl.addEventListener('touchmove',e=>{if(e.touches.length!==2||!d0)return;e.preventDefault();if(done)return;const r=dist(e.touches)/d0;
-        if(r>1.25){done=true;if(!fsOn())fsIn();else pl.classList.add('vt-fill');}
-        else if(r<0.8){done=true;if(pl.classList.contains('vt-fill'))pl.classList.remove('vt-fill');else fsOut();}},{passive:false});
-      pl.addEventListener('touchend',e=>{if(e.touches.length<2)d0=0;},{passive:true});
-      ['gesturestart','gesturechange'].forEach(t=>pl.addEventListener(t,e=>e.preventDefault(),{passive:false}));}   /* iPhone: a csípés ne az oldalt nagyítsa */
-    ui.addEventListener('click',e=>e.stopPropagation());};
-  const scan=()=>{document.querySelectorAll('.vv-player video').forEach(tc);};
-  const start=()=>{const r=document.getElementById('modalRoot');if(!r)return;new MutationObserver(scan).observe(r,{childList:true,subtree:true});scan();};
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();})();
+/* (2026-12-13) a saját érintős videóvezérlés kikerült – Ervin kérésére a böngésző saját (alapértelmezett) lejátszója marad */

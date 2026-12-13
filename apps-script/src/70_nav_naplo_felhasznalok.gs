@@ -734,6 +734,12 @@ function quoteSent_(u, a) {
   if (a.op === 'hist') return quoteHist_(d);
   if (a.op === 'mails') return quoteMails_(d);
   if (a.op === 'all') return quoteAll_(u, d, a.em);
+  if (a.op === 'contracts') return dealContracts_(u, d, a.em);   // az ügyfélnek kiküldött szerződések (Gmail „Elküldött”) – 2026-12-13
+  if (a.op === 'ctpdf') {
+    const em = dealCtEmails_(u, d, a.em), msg = GmailApp.getMessageById(str_(a.msg, 40)); if (!msg) return null;
+    const to = String(msg.getTo() + ',' + msg.getCc()).toLowerCase(); if (!em.some(e => to.indexOf(e) >= 0)) throw new Error('FORBIDDEN: Ez a levél nem ennek az ügyfélnek szólt.');
+    const att = msg.getAttachments().filter(x => CT_FILE_RE_.test(x.getName()) || x.getContentType() === 'application/pdf').sort((x, y) => (/\.pdf$/i.test(y.getName()) ? 1 : 0) - (/\.pdf$/i.test(x.getName()) ? 1 : 0))[0]; if (!att) return null;
+    return { name: att.getName(), mime: att.getContentType() || 'application/pdf', b64: Utilities.base64Encode(att.getBytes()) }; }
   if (a.op === 'mailpdf') {   // egy elküldött ajánlat-levél PDF-je (csak az ügyfél címére ment levél)
     const em = quoteClientEmails_(d), msg = GmailApp.getMessageById(str_(a.msg, 40)); if (!msg) return null;
     const to = String(msg.getTo() + ',' + msg.getCc()).toLowerCase(); if (!em.some(e => to.indexOf(e) >= 0)) throw new Error('FORBIDDEN: Ez a levél nem ennek az ügyfélnek szólt.');
@@ -760,6 +766,26 @@ function quoteMails_(d) { const em = quoteClientEmails_(d); if (!em.length) retu
    levelek közül amelyik még nincs elmentve, annak a PDF-je a Drive mappába kerül és a lehetőség előzményei közé (QSH_) – így a régebbi,
    a funkció előtt vagy felülírva küldött ajánlatok is megmaradnak, és a lista nem a levelekből, hanem a mentett adatokból áll. */
 /* csak ajánlat-levél kerülhet be (Ervin, 2026-11-28: a számlák is bekerültek): a tárgyban vagy a PDF nevében „ajánlat / quotation / angebot / offer”, és nem számla / díjbekérő / szerződés */
+const CT_FILE_RE_ = /\.(pdf|docx?)$/i, CT_LIKE_RE_ = /szerz[oő]d[eé]s|keretszerz|megb[ií]z[aá]si|megállapod|contract|agreement|vertrag/i;
+function dealCtEmails_(u, d, extra) { const S0 = new Set(quoteClientEmails_(d)); if (u.role === 'admin') (Array.isArray(extra) ? extra : []).slice(0, 6).forEach(e => { e = String(e || '').trim().toLowerCase(); if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) S0.add(e); }); return [...S0].slice(0, 8); }
+/** Az ügyfélnek kiküldött szerződések: a nekik címzett, szerződés tárgyú / nevű csatolmányos levelek (az alkalmazásból és a Gmailből küldöttek is), legújabb elöl */
+function dealContracts_(u, d, extra) {
+  const em = dealCtEmails_(u, d, extra); if (!em.length) return { list: [] };
+  const out = [], seen = new Set();
+  const th = GmailApp.search('(' + em.map(e => 'to:' + e + ' OR cc:' + e).join(' OR ') + ') has:attachment', 0, 40);
+  th.forEach(t => t.getMessages().forEach(m => {
+    if (seen.has(m.getId())) return; seen.add(m.getId());
+    const to = String(m.getTo() + ',' + m.getCc()).toLowerCase(), fr = String(m.getFrom()).toLowerCase();
+    if (!em.some(e => to.indexOf(e) >= 0) || em.some(e => fr.indexOf(e) >= 0)) return;   // csak a nekik küldött levelek
+    const subj = String(m.getSubject() || '').replace(/^((Fwd?|Re|Vá|Továbbítás):\s*)+/i, '');
+    const atts = m.getAttachments().filter(x => CT_FILE_RE_.test(x.getName()) || x.getContentType() === 'application/pdf');
+    const att = atts.find(x => CT_LIKE_RE_.test(x.getName())) || (CT_LIKE_RE_.test(subj) ? atts[0] : null); if (!att) return;
+    if (/sz[aá]mla|invoice|d[ií]jbek[eé]r|proforma/i.test(subj + ' ' + att.getName()) && !CT_LIKE_RE_.test(att.getName())) return;
+    out.push({ at: Utilities.formatDate(m.getDate(), SHEET_TZ, 'yyyy-MM-dd HH:mm'), to: String(m.getTo() || ''), subject: subj.slice(0, 200), file: att.getName(), msg: m.getId() });
+  }));
+  out.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  return { list: out.slice(0, 20) };
+}
 function quoteLike_(subj, file) { const t = (String(subj || '') + ' ' + String(file || '')).toLowerCase();
   if (/sz[aá]mla|invoice|rechnung|d[ií]jbek[eé]r|proforma|szerz[oő]d[eé]s|contract|vertrag|teljes[ií]t[eé]s|nyugta|receipt|fizet[eé]si|payment/.test(t)) return false;
   return /[aá]raj[aá]nlat|aj[aá]nlat|quotation|\bquote\b|angebot|\boffer\b|offerte/.test(t); }
