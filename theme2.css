@@ -5994,3 +5994,8 @@ html body #vfGearMenu .vf-due .hint{font-size:11.5px;margin:0}
 @media (orientation:landscape) and (max-height:560px){
   html body #modalRoot #mform.m-video:not(:has(#m-vvCm:focus)) .vv-player:not(.vert)>video{height:min(100dvh,calc(min(64vw,calc(100dvh * (var(--vr, 16/9)))) / (var(--vr, 16/9))))!important;min-height:120px;margin:auto 0!important;flex:none}
 }
+/* fekvő telefon: a hozzászólások a jobb szélig (a jobb oldali biztonsági sávot nem hagyjuk üresen – Ervin, 2026-12-13) */
+@media (orientation:landscape) and (max-height:560px){
+  html body #modalRoot #mform.m-video{padding-right:6px!important}
+  html body #modalRoot #mform.m-video .vv-body>.vv-cm,html body #modalRoot #mform.m-video .vv-body>*:not(.vv-player){margin-right:0!important;padding-right:0!important;width:auto!important}
+}
