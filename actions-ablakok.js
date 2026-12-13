@@ -398,3 +398,12 @@ document.addEventListener('load',e=>{const f=e.target;if(!f||f.tagName!=='IFRAME
   window.addEventListener('orientationchange',()=>{base=0;small=false;setTimeout(()=>{if(vv)base=vv.height;upd();},400);});
   if(mq&&mq.addEventListener)mq.addEventListener('change',upd);
 })();
+/* Forgatás után (iPhone) a teljes képernyős ablak a régi magasságon ragadt: alatta előjött a lap, a görgetés furcsa lett (Ervin, 2026-12-13).
+   Az ablak magassága mindig a mostani képernyőé (JS-ből mérve), forgatáskor és átméretezéskor újraszámolva, többször is (az iOS késve adja az új méretet). */
+(function(){const fit=()=>{try{const h=window.innerHeight;document.documentElement.style.setProperty('--app-h',h+'px');document.querySelectorAll('#modalRoot .modal').forEach(m=>{m.style.height=h+'px';m.style.bottom='auto';});
+    if(document.querySelector('#modalRoot .modal')&&window.scrollY&&matchMedia('(pointer:coarse)').matches)window.scrollTo(window.scrollX,window.scrollY);}catch(e){}};
+  const later=()=>{fit();[60,250,600,1200].forEach(t=>setTimeout(fit,t));};
+  window.addEventListener('resize',later,{passive:true});window.addEventListener('orientationchange',later);
+  try{if(window.visualViewport)visualViewport.addEventListener('resize',fit,{passive:true});}catch(e){}
+  const start=()=>{const r=document.getElementById('modalRoot');if(r&&typeof MutationObserver==='function')new MutationObserver(fit).observe(r,{childList:true});fit();};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();})();
