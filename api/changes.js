@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ab1ad9511b",
+"at": "2026-12-13T12:22:35+01:00",
+"msg": "Fekvő telefon, videóablak: a hozzászólások a jobb szélig érnek"
+},
+{
 "id": "c74a256314",
 "at": "2026-12-13T12:22:23+01:00",
 "msg": "Fekvő telefon, álló videó: fekete sávok nélkül, a lejátszó pontosan a videó méretű, a kamera-sziget mellől"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "dbb30d07ec",
 "at": "2026-12-12T21:15:53+01:00",
 "msg": "Egységes ügyfél-levél gomb minden kiküldő ablakban: Nyersanyag átadása (kattintható), fizetős javítás árajánlata (élő előnézet: tételek, gomb, aláírás; a levélben is a Lumos-gomb)"
-},
-{
-"id": "d4e1d45787",
-"at": "2026-12-12T21:12:55+01:00",
-"msg": "Küldés az ügyfélnek jóváhagyásra: a nyers videólink nem látszik a szövegben; a gomb kompakt és kattintható (jóváhagyó oldal előnézete)"
 }
 ];
 const allowed = require('./_auth.js');
