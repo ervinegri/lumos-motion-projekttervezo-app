@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "339da8143c",
+"at": "2026-12-13T12:16:02+01:00",
+"msg": "Utómunka: a leadási határidő a ⚙️ menübe került (videók nélkül marad a helyén)"
+},
+{
 "id": "4f186310c6",
 "at": "2026-12-13T12:13:14+01:00",
 "msg": "Videóablak: vissza a böngésző saját lejátszójára (a saját érintős vezérlés kikerült); jóváhagyó oldal: a csípés-kezelés visszavonva. Lehetőség ablak: kiküldött szerződések listája (Gmail), kattintásra a szerződés"
@@ -135,16 +140,6 @@ const ITEMS = [
 "id": "7ec274e147",
 "at": "2026-12-12T18:36:38+01:00",
 "msg": "Kiküldés jóváhagyásra: a szerkesztő alatt a levél valódi gombja – kattintva a jóváhagyó oldal előnézete nyílik (a nyers link nem látszik)"
-},
-{
-"id": "57f8086808",
-"at": "2026-12-12T18:34:29+01:00",
-"msg": "Kiküldés az ügyfélnek jóváhagyásra: a szerkesztőben a nyers videólink helyett a jóváhagyó-oldal gomb jelölése látszik (a levélben is a gomb megy ki)"
-},
-{
-"id": "27e4c376a3",
-"at": "2026-12-12T13:18:35Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
