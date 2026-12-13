@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "3c33d211e4",
+"at": "2026-12-13T12:00:01+01:00",
+"msg": "Videóablak iPhone-on: a teljes képernyőt az app tölti ki, így összecsípéssel (és a gombbal) ki is lehet lépni"
+},
+{
 "id": "6752410f2d",
 "at": "2026-12-13T11:58:42+01:00",
 "msg": "Videóablak telefonon: frissítés után az elejéről indul (nem fekete képpel a korábbi pozíción)"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "30888a6074",
 "at": "2026-12-12T14:09:51+01:00",
 "msg": "Felvétel törlése: arányos, kis megerősítő ablak (tableten is)"
-},
-{
-"id": "6331af7e13",
-"at": "2026-12-12T14:09:22+01:00",
-"msg": "Felvétel törlése rögzítés közben: saját művelet (rec-discard) – ütközött a mentett felvételek törlésével"
 }
 ];
 const allowed = require('./_auth.js');
