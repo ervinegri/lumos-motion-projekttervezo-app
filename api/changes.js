@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a20979df1b",
+"at": "2026-12-13T11:57:15+01:00",
+"msg": "Videóablak telefonon: a koppintó réteg átlátszó (az általános gombstílus sötét háttere letakarta a képet)"
+},
+{
 "id": "9a539439f7",
 "at": "2026-12-13T11:56:11+01:00",
 "msg": "Videóablak telefonon: koppintó réteg + előtöltés; ha a lejátszás nem indul, visszaáll a böngésző saját vezérlője"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "e0abeccdd5",
 "at": "2026-12-12T14:07:23+01:00",
 "msg": "Értékesítés: a kártyán a kapcsolattartó neve sima szöveg (kattintásra a kártya nyílik)"
-},
-{
-"id": "6f315a369c",
-"at": "2026-12-12T14:06:17+01:00",
-"msg": "Beszélgetés rögzítése: hangszint-sáv újraépítve (lebegőpontos minták, decibel-skála – halk iPad-mikrofonnál is mozog); Törlés gomb megerősítéssel"
 }
 ];
 const allowed = require('./_auth.js');
