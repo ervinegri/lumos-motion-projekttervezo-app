@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "70ebcdbbba",
+"at": "2026-12-13T12:02:50+01:00",
+"msg": "Naptár: a lemondott projekt csíkja szürke és olvasható (nem kék háttéren szürke szöveg)"
+},
+{
 "id": "f47bc0ba93",
 "at": "2026-12-13T12:01:59+01:00",
 "msg": "Teljes képernyő iPhone-on: a kép kitölti a kijelzőt, fekete állapotsor"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "774177fe83",
 "at": "2026-12-12T14:13:13+01:00",
 "msg": "Lehetőség ablak: Megnevezés és Cég egy sorban; Kapcsolattartó mellett a Honnan jött?"
-},
-{
-"id": "08e759d8e6",
-"at": "2026-12-12T13:10:16Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
