@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "897043b0cb",
+"at": "2026-12-13T12:03:11+01:00",
+"msg": "Stáb-kártyák: jól látható keret az állapot színében"
+},
+{
 "id": "70ebcdbbba",
 "at": "2026-12-13T12:02:50+01:00",
 "msg": "Naptár: a lemondott projekt csíkja szürke és olvasható (nem kék háttéren szürke szöveg)"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "c188a93971",
 "at": "2026-12-12T14:13:57+01:00",
 "msg": "Beszélgetés rögzítése: „📞🤝 Telefonhívás vagy személyes megbeszélés”"
-},
-{
-"id": "774177fe83",
-"at": "2026-12-12T14:13:13+01:00",
-"msg": "Lehetőség ablak: Megnevezés és Cég egy sorban; Kapcsolattartó mellett a Honnan jött?"
 }
 ];
 const allowed = require('./_auth.js');
