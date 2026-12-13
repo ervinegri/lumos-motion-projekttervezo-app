@@ -6052,3 +6052,9 @@ html.dark body #mform .vv-cm .vv-cm-top1 .vv-nav.vv-nav-cm .vv-nc>b{color:#eef0f
   html body #modalRoot #mform.m-video>.mfoot:not(:has(button:not([hidden]),a.btn)){display:none!important}
   html body #modalRoot #mform.m-video>.mfoot{padding-bottom:max(8px,env(safe-area-inset-bottom))!important}
 }
+/* fekvő telefon, videóablak: semmi nem „ragad” görgetéskor (az iPhone a ragadós sávokat üres fehér csíkként rajzolta a hozzászólások közé) – 2026-12-13 */
+@media (orientation:landscape) and (max-height:560px){
+  html body #modalRoot #mform.m-video>.mfoot,html body #modalRoot #mform.m-video .vv-cm-top1,html body #modalRoot #mform.m-video .vv-cm .vv-cm-top1:has(.vv-nav),html body #modalRoot #mform.m-video>.mhead{position:static!important;box-shadow:none!important}
+  html body #modalRoot #mform.m-video>.mfoot{background:transparent!important;margin-top:10px!important}
+  html body #modalRoot #mform.m-video .vv-cm,html body #modalRoot #mform.m-video .vv-cm>.vv-cm-l{max-height:none!important;overflow:visible!important}
+}
