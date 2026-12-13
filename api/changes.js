@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e2ec60805b",
+"at": "2026-12-13T12:51:16+01:00",
+"msg": "Fekvő telefon, videóablak: nincs fehér csík a hozzászólások alján (üres gombsor rejtve, a gombsor a legalján)"
+},
+{
 "id": "67fa630a73",
 "at": "2026-12-13T12:49:08+01:00",
 "msg": "Fekvő telefon, videóablak: teljes képernyős, csak a tartalma görgetődik – nem lehet a mögötte lévő lapra legörgetni"
@@ -142,13 +147,8 @@ const ITEMS = [
 "msg": "Videóablak telefonon: két ujjas széthúzással teljes képernyő, összecsípéssel vissza"
 },
 {
-"id": "a20979df1b",
-"at": "2026-12-13T11:57:15+01:00",
-"msg": "Videóablak telefonon: a koppintó réteg átlátszó (az általános gombstílus sötét háttere letakarta a képet)"
-},
-{
-"id": "8fc365a136",
-"at": "2026-12-13T10:56:22Z",
+"id": "786635817b",
+"at": "2026-12-13T10:57:24Z",
 "msg": "Változásnapló frissítése"
 }
 ];
