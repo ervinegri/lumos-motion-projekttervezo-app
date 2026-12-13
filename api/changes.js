@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "cec1aa0b31",
+"at": "2026-12-13T12:20:49+01:00",
+"msg": "Fekvő telefon, álló videó: a lejátszó a videó valódi képarányához igazodik, és nem kerül a kamera-sziget alá (a kép széle látszik)"
+},
+{
 "id": "b3a97046b5",
 "at": "2026-12-13T12:19:24+01:00",
 "msg": "Videó hozzászólásai: leadott / jóváhagyott videónál a válaszoknál sem jelenik meg a 🗑 (úgysem törölhető)"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "31225efa8e",
 "at": "2026-12-12T18:59:49+01:00",
 "msg": "pCloud könnyített videóváltozatok szerveroldali lekérése (/api/pcvar)"
-},
-{
-"id": "dd946cd1b9",
-"at": "2026-12-12T18:40:32+01:00",
-"msg": "Kiküldő ablak: a levél gombja táblázat nélkül (nem esik szét); a belső megjegyzés a levél alatt, külön szürke dobozban"
 }
 ];
 const allowed = require('./_auth.js');
