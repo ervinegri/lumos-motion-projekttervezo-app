@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "2d8cc9063e",
+"at": "2026-12-13T13:04:43+01:00",
+"msg": "Ablakok telefonon: forgatás után a teljes képernyős ablak az új képernyőmagasságot kapja (nem ragad a régin, nem jön elő alatta a lap)"
+},
+{
 "id": "1b9d841aaa",
 "at": "2026-12-13T12:52:42+01:00",
 "msg": "Fekvő telefon, videóablak: nincsenek ragadós sávok (iPhone-on fehér csíkként jelentek meg a hozzászólások között)"
@@ -142,13 +147,8 @@ const ITEMS = [
 "msg": "Videóablak iPhone-on: a teljes képernyőt az app tölti ki, így összecsípéssel (és a gombbal) ki is lehet lépni"
 },
 {
-"id": "6752410f2d",
-"at": "2026-12-13T11:58:42+01:00",
-"msg": "Videóablak telefonon: frissítés után az elejéről indul (nem fekete képpel a korábbi pozíción)"
-},
-{
-"id": "6bc47976a3",
-"at": "2026-12-13T10:58:12Z",
+"id": "1c07e33e9f",
+"at": "2026-12-13T10:58:51Z",
 "msg": "Változásnapló frissítése"
 }
 ];
