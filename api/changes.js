@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "c63be957dd",
+"at": "2026-12-13T12:45:42+01:00",
+"msg": "Egységes Lumos-gomb a levelekben nyers link helyett: videók végleges kiküldése (pCloud-mappa), projekt-mappa linkjének küldése, értékelés kérése, ügyfél-összegző, nyersanyag-értesítő; az ablakokban a gomb előnézete; teszt"
+},
+{
 "id": "d9f9267790",
 "at": "2026-12-13T12:41:46+01:00",
 "msg": "Videóablak: világos, nagyobb lapozó a szomszéd videó címével, közvetlenül a hozzászólások fölött középen; a név nem szerkeszthető (✎ kikerült); jóváhagyott videónál nincs verziószám"
@@ -145,11 +150,6 @@ const ITEMS = [
 "id": "8c5e8166e2",
 "at": "2026-12-13T11:54:12+01:00",
 "msg": "Küldés az ügyfélnek: a videótábla ⚙️ Címzett beállításában felvett címek is választhatók (alapból kipipálva)"
-},
-{
-"id": "42f0f688a6",
-"at": "2026-12-13T11:53:50+01:00",
-"msg": "Videóablak érintőképernyőn: saját vezérlés (nincs szürke takaró lejátszás közben), csúszka időkijelzéssel, teljes képernyő"
 }
 ];
 const allowed = require('./_auth.js');
