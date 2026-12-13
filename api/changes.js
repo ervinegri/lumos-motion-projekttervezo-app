@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "1b9d841aaa",
+"at": "2026-12-13T12:52:42+01:00",
+"msg": "Fekvő telefon, videóablak: nincsenek ragadós sávok (iPhone-on fehér csíkként jelentek meg a hozzászólások között)"
+},
+{
 "id": "e2ec60805b",
 "at": "2026-12-13T12:51:16+01:00",
 "msg": "Fekvő telefon, videóablak: nincs fehér csík a hozzászólások alján (üres gombsor rejtve, a gombsor a legalján)"
@@ -142,13 +147,8 @@ const ITEMS = [
 "msg": "Videóablak telefonon: frissítés után az elejéről indul (nem fekete képpel a korábbi pozíción)"
 },
 {
-"id": "03d6cb5ccb",
-"at": "2026-12-13T11:57:58+01:00",
-"msg": "Videóablak telefonon: két ujjas széthúzással teljes képernyő, összecsípéssel vissza"
-},
-{
-"id": "786635817b",
-"at": "2026-12-13T10:57:24Z",
+"id": "6bc47976a3",
+"at": "2026-12-13T10:58:12Z",
 "msg": "Változásnapló frissítése"
 }
 ];
