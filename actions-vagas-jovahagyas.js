@@ -1686,3 +1686,23 @@ window.addEventListener('beforeunload',e=>{if(Object.keys(RAWUP).some(k=>{const 
 /* Nyersanyag átadása: a levél gombja kattintható – a megosztó link nyílik meg (ugyanaz, mint amit az ügyfél kap) */
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-rawbtn]');if(!b)return;e.preventDefault();const u=String(($('m-rawLink')||{}).value||'').trim();if(/^https:\/\/\S+$/i.test(u))window.open(u,'_blank','noopener');else toast('Előbb tölts fel nyersanyagot, vagy illessz be egy linket.',true);});
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-pqbtn]');if(!b)return;e.preventDefault();toast('Ezzel a gombbal fogadja el az ügyfél az ajánlatot – a link a kiküldéskor készül el.');});
+/* Érintőképernyőn (telefon, tablet) a böngésző saját videóvezérlője szürkén letakarja a képet, és lejátszás közben sem tűnik el (Ervin, 2026-12-13).
+   Helyette – mint az ügyfél jóváhagyó oldalán – saját, letisztult vezérlés: koppintás = lejátszás / megállítás, megállítva középen ▶,
+   alul vastag csúszka időkijelzéssel (lejátszás közben pár mp után elhalványul), jobb alul teljes képernyő. Minden később betöltődő videóra is (MutationObserver). */
+(function(){if(!matchMedia('(hover: none)').matches)return;
+  const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+  const tc=v=>{if(v.__vt)return;const pl=v.closest('.vv-player');if(!pl)return;v.__vt=1;v.controls=false;v.removeAttribute('controls');pl.classList.add('vt-on');
+    const ui=document.createElement('div');ui.className='vt-ui';ui.innerHTML='<div class="vt-bar"><span class="vt-t vt-c">0:00</span><div class="vt-tr"><div class="vt-buf"></div><div class="vt-fill"></div><div class="vt-head"></div></div><span class="vt-t vt-d">0:00</span><button type="button" class="vt-fs" aria-label="Teljes képernyő"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';pl.appendChild(ui);
+    const q=s=>ui.querySelector(s),tr=q('.vt-tr'),fill=q('.vt-fill'),head=q('.vt-head'),buf=q('.vt-buf'),cur=q('.vt-c'),dur=q('.vt-d');
+    let hideT=0;const wake=()=>{pl.classList.add('vt-show');clearTimeout(hideT);if(!v.paused)hideT=setTimeout(()=>pl.classList.remove('vt-show'),2600);};
+    const upd=()=>{const d=v.duration||0,p=d?Math.min(1,v.currentTime/d):0;fill.style.width=head.style.left=(p*100)+'%';cur.textContent=fmt(v.currentTime);dur.textContent=d?fmt(d):'0:00';try{if(d&&v.buffered.length)buf.style.width=(v.buffered.end(v.buffered.length-1)/d*100)+'%';}catch(e){}};
+    const sync=()=>{pl.classList.toggle('vt-paused',v.paused);wake();upd();};['play','pause','ended','loadedmetadata'].forEach(t=>v.addEventListener(t,sync));['timeupdate','progress','seeked','durationchange'].forEach(t=>v.addEventListener(t,upd));sync();
+    v.addEventListener('click',e=>{if(pl.classList.contains('pin-mode'))return;e.preventDefault();if(v.paused){v.muted=false;v.play().catch(()=>{});}else v.pause();wake();});
+    let drag=false;const seek=e=>{const r=tr.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));if(v.duration)v.currentTime=x*v.duration;upd();};
+    tr.addEventListener('pointerdown',e=>{drag=true;pl.classList.add('vt-drag');try{tr.setPointerCapture(e.pointerId);}catch(_){}try{v.pause();}catch(_){}seek(e);wake();e.stopPropagation();});   /* tekeréskor megáll az adott pontnál (pl. időkód beszúrásához) */
+    tr.addEventListener('pointermove',e=>{if(drag){seek(e);wake();}});['pointerup','pointercancel'].forEach(t=>tr.addEventListener(t,()=>{drag=false;pl.classList.remove('vt-drag');}));
+    q('.vt-fs').addEventListener('click',e=>{e.stopPropagation();if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();else if(pl.requestFullscreen)pl.requestFullscreen();});
+    ui.addEventListener('click',e=>e.stopPropagation());};
+  const scan=()=>{document.querySelectorAll('.vv-player video').forEach(tc);};
+  const start=()=>{const r=document.getElementById('modalRoot');if(!r)return;new MutationObserver(scan).observe(r,{childList:true,subtree:true});scan();};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();})();
