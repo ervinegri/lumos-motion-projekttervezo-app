@@ -5978,3 +5978,15 @@ html body #vfGearMenu .vf-due .hint{font-size:11.5px;margin:0}
   html body #modalRoot #mform.m-video:not(:has(#m-vvCm:focus)) .vv-body:has(>.vv-player.vert),html body #modalRoot #mform.m-video:not(:has(#m-vvCm:focus)) .vv-body.side:has(>.vv-player.vert){display:block!important;grid-template-columns:none!important}
   html body #modalRoot #mform.m-video:not(:has(#m-vvCm:focus)) .vv-body:has(>.vv-player.vert)>*:not(.vv-player){width:auto!important;max-width:none!important}
 }
+/* fekvő telefon, minden képarány (Ervin, 2026-12-13: „menjen bátran, főleg 1:1 és 16:9”): a videó a bal oldalon a lehető legnagyobb – a képernyő magasságáig,
+   legfeljebb a szélesség ~64%-áig –, pontosan a saját képarányában (fekete sáv nélkül), függőlegesen középen; mellette jobbra a hozzászólások */
+@media (orientation:landscape) and (max-height:560px){
+  html body #modalRoot #mform.m-video:not(:has(#m-vvCm:focus)) .vv-player:not(.vert):has(>video){position:fixed!important;left:env(safe-area-inset-left)!important;top:0!important;bottom:0!important;height:100dvh!important;width:min(64vw,calc(100dvh * (var(--vr, 16/9))))!important;max-width:none!important;max-height:none!important;margin:0!important;border-radius:0!important;z-index:5;background:transparent!important;aspect-ratio:auto!important;display:flex!important;align-items:center;justify-content:center;box-sizing:border-box}
+  html body #modalRoot #mform.m-video:not(:has(#m-vvCm:focus)) .vv-player:not(.vert)>video{width:100%!important;height:auto!important;max-height:100dvh!important;aspect-ratio:var(--vr, 16/9);object-fit:contain!important;border-radius:0!important;background:transparent!important}
+  html body #modalRoot #mform.m-video:has(.vv-player:not(.vert)>video):not(:has(#m-vvCm:focus)){padding-left:calc(env(safe-area-inset-left) + min(64vw,calc(100dvh * (var(--vvr, 16/9)))) + 14px)!important}
+  html body #modalRoot #mform.m-video:not(:has(#m-vvCm:focus)) .vv-body:has(>.vv-player>video){display:block!important;grid-template-columns:none!important}
+  html body #modalRoot #mform.m-video:not(:has(#m-vvCm:focus)) .vv-body:has(>.vv-player>video)>*:not(.vv-player){width:auto!important;max-width:none!important}
+  /* az álló videó is bátrabban: ha a kép nem 9:16, akkor is a teljes magasság */
+  html body #modalRoot #mform.m-video:not(:has(#m-vvCm:focus)) .vv-player.vert{width:min(64vw,calc(100dvh * (var(--vr, var(--ar, 9/16)))))!important}
+  html body #modalRoot #mform.m-video:has(.vv-player.vert):not(:has(#m-vvCm:focus)){padding-left:calc(env(safe-area-inset-left) + min(64vw,calc(100dvh * (var(--vvr, var(--vvar, 9/16))))) + 14px)!important}
+}
