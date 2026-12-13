@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "6040edf14a",
+"at": "2026-12-13T17:10:52+01:00",
+"msg": "Ügyfelek fekvő telefonon: egyforma, egysoros sorok, egymás alá igazított oszlopok (nem keveredik a széles táblázat stílusával)"
+},
+{
 "id": "2d8cc9063e",
 "at": "2026-12-13T13:04:43+01:00",
 "msg": "Ablakok telefonon: forgatás után a teljes képernyős ablak az új képernyőmagasságot kapja (nem ragad a régin, nem jön elő alatta a lap)"
@@ -142,13 +147,8 @@ const ITEMS = [
 "msg": "Teljes képernyő iPhone-on: a kép kitölti a kijelzőt, fekete állapotsor"
 },
 {
-"id": "3c33d211e4",
-"at": "2026-12-13T12:00:01+01:00",
-"msg": "Videóablak iPhone-on: a teljes képernyőt az app tölti ki, így összecsípéssel (és a gombbal) ki is lehet lépni"
-},
-{
-"id": "1c07e33e9f",
-"at": "2026-12-13T10:58:51Z",
+"id": "c6c94a37b1",
+"at": "2026-12-13T11:00:16Z",
 "msg": "Változásnapló frissítése"
 }
 ];
