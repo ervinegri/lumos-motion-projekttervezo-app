@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a1d0829cd4",
+"at": "2026-12-13T12:39:27+01:00",
+"msg": "Videóablak: lezárt projektnél nincs állapotjelvény a fejlécben; fekvő telefonon nincs üres hely a fejléc és a hozzászólások között"
+},
+{
 "id": "4f1766752f",
 "at": "2026-12-13T12:36:24+01:00",
 "msg": "Fekvő telefon, videóablak: a fejléc egy sorban, nincs üres sáv a hozzászólások fölött"
@@ -142,13 +147,8 @@ const ITEMS = [
 "msg": "Videóablak érintőképernyőn: saját vezérlés (nincs szürke takaró lejátszás közben), csúszka időkijelzéssel, teljes képernyő"
 },
 {
-"id": "cca6eb91de",
-"at": "2026-12-13T11:45:14+01:00",
-"msg": "Jogviszony: az „Alkalmi freelancer” kikerült (redundáns) – a meglévők „Állandó külsős”-ök lesznek (egyszeri átírás + mentéskor is)"
-},
-{
-"id": "6c5451f49b",
-"at": "2026-12-13T10:41:10Z",
+"id": "869715fe52",
+"at": "2026-12-13T10:45:24Z",
 "msg": "Változásnapló frissítése"
 }
 ];
