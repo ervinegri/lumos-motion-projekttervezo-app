@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "6752410f2d",
+"at": "2026-12-13T11:58:42+01:00",
+"msg": "Videóablak telefonon: frissítés után az elejéről indul (nem fekete képpel a korábbi pozíción)"
+},
+{
 "id": "03d6cb5ccb",
 "at": "2026-12-13T11:57:58+01:00",
 "msg": "Videóablak telefonon: két ujjas széthúzással teljes képernyő, összecsípéssel vissza"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "6331af7e13",
 "at": "2026-12-12T14:09:22+01:00",
 "msg": "Felvétel törlése rögzítés közben: saját művelet (rec-discard) – ütközött a mentett felvételek törlésével"
-},
-{
-"id": "a378090acf",
-"at": "2026-12-12T14:08:42+01:00",
-"msg": "Beszélgetés rögzítése: érzékenyebb hangszint-sáv (halk beszéd is látszik)"
 }
 ];
 const allowed = require('./_auth.js');
