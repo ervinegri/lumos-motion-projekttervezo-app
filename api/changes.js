@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "1eb1461827",
+"at": "2026-12-13T12:34:15+01:00",
+"msg": "Videóablak: a „Vissza a projekttervezőbe” gomb kikerült (a ✕ ugyanezt teszi)"
+},
+{
 "id": "58179ea48d",
 "at": "2026-12-13T12:32:20+01:00",
 "msg": "Fekvő telefon, videóablak: a hozzászólások a jobb szélig"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "pCloud: fájlt tartalmazó mappát a projekt törlése sem tesz a kukába; a kukába került podcast / eloadas_felvetel visszaállítva; shorts → 04-15-i forgatás; több forgatási napos és hasonló nevű kézi mappák összefésülése"
 },
 {
-"id": "9964fa2e52",
-"at": "2026-12-13T10:28:52+01:00",
-"msg": "Ügyfél-feltöltések: a várakozó fájlok (upPend) megmaradnak a videóadatok tisztításán – eddig elvesztek, és nem kerültek a döntés mellé; Anna 3 fájljának egyszeri visszaírása; teszt"
-},
-{
-"id": "957e5a057b",
-"at": "2026-12-12T20:30:02Z",
+"id": "0ec758c6f8",
+"at": "2026-12-13T09:29:04Z",
 "msg": "Változásnapló frissítése"
 }
 ];
