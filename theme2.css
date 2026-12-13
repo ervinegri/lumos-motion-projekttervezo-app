@@ -5946,3 +5946,7 @@ html body .vv-player.vt-fsx{position:fixed!important;inset:0!important;z-index:2
 html body .vv-player.vt-fsx video{width:100%!important;height:100%!important;max-height:none!important;object-fit:contain!important}
 html body .vv-player.vt-fsx .vt-ui{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 html.vt-fsx-on,html.vt-fsx-on body{overflow:hidden!important}
+/* teljes képernyő iPhone-on: a kép kitölti a kijelzőt (a széleiből ennyi levágható – Ervin, 2026-12-13), az állapotsor mögött is fekete */
+html body .vv-player.vt-fsx{padding:0!important;height:100vh!important;height:100lvh!important;top:0!important;bottom:auto!important}
+html body .vv-player.vt-fsx video{object-fit:cover!important}
+html.vt-fsx-on,html.vt-fsx-on body{background:#000!important}
