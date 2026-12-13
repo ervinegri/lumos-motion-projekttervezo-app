@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b3a97046b5",
+"at": "2026-12-13T12:19:24+01:00",
+"msg": "Videó hozzászólásai: leadott / jóváhagyott videónál a válaszoknál sem jelenik meg a 🗑 (úgysem törölhető)"
+},
+{
 "id": "13dcf36027",
 "at": "2026-12-13T12:17:35+01:00",
 "msg": "Instrukció-doboz telefonon: címzettek felül teljes szélességben, alatta egy sorban Fájl csatolása és Hozzáadás"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "dd946cd1b9",
 "at": "2026-12-12T18:40:32+01:00",
 "msg": "Kiküldő ablak: a levél gombja táblázat nélkül (nem esik szét); a belső megjegyzés a levél alatt, külön szürke dobozban"
-},
-{
-"id": "6c33798693",
-"at": "2026-12-12T18:37:55+01:00",
-"msg": "Kiküldő ablak: a levél gombja nem esik szét"
 }
 ];
 const allowed = require('./_auth.js');
