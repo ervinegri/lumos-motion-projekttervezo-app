@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e8565b4639",
+"at": "2026-12-13T12:06:40+01:00",
+"msg": "Zárolt Alapadatok: a másoló ikonok ismét a mezőn belül (nem csúsznak szét)"
+},
+{
 "id": "2285cb3708",
 "at": "2026-12-13T12:06:14+01:00",
 "msg": "Videó teljes képernyő: minden képarány helyesen (teljes kép, középen), széthúzás: kitöltés, összecsípés: vissza / kilépés; jóváhagyó oldal: széthúzással teljes képernyő. Ragadós projekt-címsáv: vissza gomb"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "9880f52aec",
 "at": "2026-12-12T14:16:12+01:00",
 "msg": "Lehetőség ablak: az Értékesítő nem választható – aki felviszi, ő az értékesítő"
-},
-{
-"id": "3a9947c1ba",
-"at": "2026-12-12T14:15:05+01:00",
-"msg": "Lehetőség ablak: Kapcsolattartó mellett az E-mail (＋ a másodlagoshoz, ami alapból rejtve), Honnan jött? a Telefon mellett"
 }
 ];
 const allowed = require('./_auth.js');
