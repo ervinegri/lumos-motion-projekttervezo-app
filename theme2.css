@@ -5961,3 +5961,9 @@ html body #vfGearMenu .vf-due .hint{font-size:11.5px;margin:0}
   html body #modalRoot #mform.m-video:not(:has(#m-vvCm:focus)) .vv-player.vert>video,html body #modalRoot #mform.m-video:not(:has(#m-vvCm:focus)) .vv-player.vert>iframe{object-fit:contain!important}
   html body #modalRoot #mform.m-video:has(.vv-player.vert):not(:has(#m-vvCm:focus)){padding-left:calc(min(62vw,calc(100dvh * (var(--vvar, 9/16)) + env(safe-area-inset-left))) + 14px)!important}
 }
+/* (2026-12-13) fekete sávok nélkül: a lejátszó a kamera-sziget mellől indul, pontosan akkora, mint a videó (a betöltött videó valódi képaránya), a sziget alatt a lap háttere */
+@media (orientation:landscape) and (max-height:560px){
+  html body #modalRoot #mform.m-video:not(:has(#m-vvCm:focus)) .vv-player.vert{left:env(safe-area-inset-left)!important;padding-left:0!important;background:transparent!important;width:min(62vw,calc(100dvh * (var(--ar, 9/16))))!important}
+  html body #modalRoot #mform.m-video:not(:has(#m-vvCm:focus)) .vv-player.vert>video{object-fit:cover!important;background:transparent!important}
+  html body #modalRoot #mform.m-video:has(.vv-player.vert):not(:has(#m-vvCm:focus)){padding-left:calc(env(safe-area-inset-left) + min(62vw,calc(100dvh * (var(--vvar, 9/16)))) + 14px)!important}
+}
