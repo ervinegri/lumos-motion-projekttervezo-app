@@ -6058,3 +6058,37 @@ html.dark body #mform .vv-cm .vv-cm-top1 .vv-nav.vv-nav-cm .vv-nc>b{color:#eef0f
   html body #modalRoot #mform.m-video>.mfoot{background:transparent!important;margin-top:10px!important}
   html body #modalRoot #mform.m-video .vv-cm,html body #modalRoot #mform.m-video .vv-cm>.vv-cm-l{max-height:none!important;overflow:visible!important}
 }
+/* Ügyfelek fekvő telefonon (Ervin, 2026-12-13 – „szétcsúszott”): a széles nézet táblázat-szabályai (cellánkénti háttér, 40%-os névoszlop, tördelt cím) nem keverednek az egysoros listába */
+@media (orientation:landscape) and (max-height:560px){
+  html body #view .cl-wrap table.crew-tbl tbody tr.cl-row>td,html body #view .cl-wrap table.crew-tbl tbody tr.cl-row:nth-child(even)>td,html body #view .cl-wrap table.crew-tbl tbody tr.cl-row:hover>td{background:transparent!important}
+  html body #view .cl-wrap table.crew-tbl tbody tr.cl-row:nth-child(odd){background:#fff!important}
+  html body #view .cl-wrap table.crew-tbl tbody tr.cl-row:nth-child(even){background:#eef2f6!important}
+  html.dark body #view .cl-wrap table.crew-tbl tbody tr.cl-row:nth-child(odd){background:transparent!important}
+  html.dark body #view .cl-wrap table.crew-tbl tbody tr.cl-row:nth-child(even){background:rgba(255,255,255,.04)!important}
+  html body .cl-wrap table.crew-tbl td.cl-main{width:auto!important}
+  html body .cl-wrap table.crew-tbl td.cl-main .ser,html body .cl-wrap table.crew-tbl td.cl-main .nm{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+  html body .cl-wrap table.crew-tbl td.cl-main>:not(.cl-name):not(.ser){flex:0 0 auto!important;max-width:none!important}
+  html body .cl-wrap tr.cl-row{min-height:44px;box-sizing:border-box}
+  html body .cl-wrap tr.cl-row>td:not(.cl-main){align-self:center}
+}
+@media (orientation:landscape) and (max-height:560px){
+  /* oszlopok egymás alatt: rögzített szélességű cellák (üresen is helyet tartanak), a név + cím kapja a maradékot */
+  html body .cl-wrap tr.cl-row>td.cl-ct,html body .cl-wrap tr.cl-row>td.cl-ph,html body .cl-wrap tr.cl-row>td:nth-child(4),html body .cl-wrap tr.cl-row>td.cl-g{display:block!important;flex:0 0 auto!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html body .cl-wrap tr.cl-row>td.cl-ct{width:118px!important}
+  html body .cl-wrap tr.cl-row>td.cl-ph{width:112px!important}
+  html body .cl-wrap tr.cl-row>td:nth-child(4){width:190px!important;max-width:190px!important}
+  html body .cl-wrap tr.cl-row>td:nth-child(4) .copy{max-width:100%;overflow:hidden;text-overflow:ellipsis;display:block}
+  html body .cl-wrap tr.cl-row>td.cl-g{width:78px!important;text-align:right}
+  html body .cl-wrap tr.cl-row>td .muted{opacity:.5}
+}
+@media (orientation:landscape) and (max-height:560px){
+  html body .cl-wrap tr.cl-row>td:nth-child(4) .copy,html body .cl-wrap tr.cl-row>td:nth-child(4) .copy *{white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important}
+  html body .cl-wrap tr.cl-row>td.cl-ct{width:108px!important}
+  html body .cl-wrap tr.cl-row>td.cl-ph{width:106px!important}
+  html body .cl-wrap tr.cl-row>td:nth-child(4){width:176px!important;max-width:176px!important}
+  html body .cl-wrap tr.cl-row>td.cl-main>.cl-name{max-width:62%!important}
+}
+@media (orientation:landscape) and (max-height:560px){
+  html body #view .cl-wrap table.crew-tbl tr.cl-row>td:nth-child(4),html body #view .cl-wrap table.crew-tbl tr.cl-row>td:nth-child(4) button.copy{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;overflow-wrap:normal!important;word-break:keep-all!important;display:block!important;max-width:100%!important}
+}
+@media (orientation:landscape) and (max-height:560px){html body #view .cl-wrap tr.cl-row>td:nth-child(4) wbr{display:none}}
