@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "81471ec3be",
+"at": "2026-12-13T12:28:31+01:00",
+"msg": "Fekvő telefon, fekvő videó: a videó kiszámolt magasságot kap (iPhone-on betöltés előtt 0 magas lett – eltűnt), függőlegesen középen"
+},
+{
 "id": "a222cefdc5",
 "at": "2026-12-13T12:25:21+01:00",
 "msg": "Fekvő telefon, videóablak: minden képarányú videó (1:1, 16:9 is) nagyban a bal oldalon, a saját arányában, mellette a hozzászólások"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Videóablak: a válasz Küldés gombja iPaden is működik (érintésre küld, egyszer); tableten az ablakokban is lehet lehúzással frissíteni"
 },
 {
-"id": "92f5fbdbb8",
-"at": "2026-12-12T21:22:47+01:00",
-"msg": "Jóváhagyó oldal előnézete: mindig látható „Vissza a projekttervezőbe” gomb (iPad-appból ugyanabban az ablakban nyílt, és nem lehetett kilépni)"
-},
-{
-"id": "f815402bfb",
-"at": "2026-12-12T20:22:20Z",
+"id": "b7542af380",
+"at": "2026-12-12T20:22:57Z",
 "msg": "Változásnapló frissítése"
 }
 ];
