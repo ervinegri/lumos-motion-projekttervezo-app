@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a222cefdc5",
+"at": "2026-12-13T12:25:21+01:00",
+"msg": "Fekvő telefon, videóablak: minden képarányú videó (1:1, 16:9 is) nagyban a bal oldalon, a saját arányában, mellette a hozzászólások"
+},
+{
 "id": "57005fb41c",
 "at": "2026-12-13T12:23:41+01:00",
 "msg": "Fekvő telefon, videóablak: a hozzászólások teljes szélességben (nincs üres jobb oldali sáv)"
@@ -137,9 +142,9 @@ const ITEMS = [
 "msg": "Jóváhagyó oldal előnézete: mindig látható „Vissza a projekttervezőbe” gomb (iPad-appból ugyanabban az ablakban nyílt, és nem lehetett kilépni)"
 },
 {
-"id": "066f96c2e8",
-"at": "2026-12-12T21:22:09+01:00",
-"msg": "Tablet: a teljes képernyős ablakok gombsora (Küldés/Mentés/Mégse) mindig látszik az alján"
+"id": "f815402bfb",
+"at": "2026-12-12T20:22:20Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
