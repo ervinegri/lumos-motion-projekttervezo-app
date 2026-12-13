@@ -5938,3 +5938,6 @@ html body .raw-prev .af-vbtn{margin:8px 0 4px}
 .vv-player.vt-paused:not(.pin-mode)::after{content:'';position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;z-index:3;pointer-events:none;background:rgba(14,22,32,.55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5v14l11-7z' fill='%23fff'/%3E%3C/svg%3E") 56% 50%/30px no-repeat}
 html body #modalRoot .vv-player .vt-tap{position:absolute!important;inset:0 0 56px 0!important;z-index:2!important;border:0!important;padding:0!important;margin:0!important;width:auto!important;height:auto!important;min-height:0!important;background:none!important;box-shadow:none!important;opacity:1;-webkit-appearance:none!important;appearance:none!important;-webkit-tap-highlight-color:transparent;cursor:pointer;transform:none!important}   /* az app általános gombstílusa (sötét háttér) ne takarja le a képet */
 .vv-player.pin-mode .vt-tap{pointer-events:none}
+.vv-player.vt-on{touch-action:pan-y}   /* a két ujjas csípés a videón a teljes képernyőt kapcsolja, nem az oldalt nagyítja */
+.vv-player.vt-on:fullscreen{display:flex;align-items:center;justify-content:center;background:#000;border-radius:0}
+.vv-player.vt-on:fullscreen video{max-height:100vh!important;height:100%;width:100%}

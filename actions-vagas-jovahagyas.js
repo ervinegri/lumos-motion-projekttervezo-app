@@ -1711,7 +1711,15 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.targ
     let drag=false;const seek=e=>{const r=tr.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));if(v.duration)v.currentTime=x*v.duration;upd();};
     tr.addEventListener('pointerdown',e=>{drag=true;pl.classList.add('vt-drag');try{tr.setPointerCapture(e.pointerId);}catch(_){}try{v.pause();}catch(_){}seek(e);wake();e.stopPropagation();});   /* tekeréskor megáll az adott pontnál (pl. időkód beszúrásához) */
     tr.addEventListener('pointermove',e=>{if(drag){seek(e);wake();}});['pointerup','pointercancel'].forEach(t=>tr.addEventListener(t,()=>{drag=false;pl.classList.remove('vt-drag');}));
-    q('.vt-fs').addEventListener('click',e=>{e.stopPropagation();if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();else if(pl.requestFullscreen)pl.requestFullscreen();});
+    const fsIn=()=>{if(document.fullscreenElement)return;if(pl.requestFullscreen&&!/iPhone|iPad|iPod/.test(navigator.userAgent))pl.requestFullscreen().catch(()=>{if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();});else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();else if(pl.webkitRequestFullscreen)pl.webkitRequestFullscreen();};
+    const fsOut=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else if(v.webkitDisplayingFullscreen&&v.webkitExitFullscreen)v.webkitExitFullscreen();}catch(_){}};
+    q('.vt-fs').addEventListener('click',e=>{e.stopPropagation();if(document.fullscreenElement)fsOut();else fsIn();});
+    /* két ujjas széthúzás (zoom) a videón: teljes képernyő; összecsípés: vissza (Ervin, 2026-12-13). iPhone-on a teljes képernyős lejátszóból az összecsípés magától is kilép. */
+    {let d0=0,done=false;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+      pl.addEventListener('touchstart',e=>{if(e.touches.length===2){d0=dist(e.touches);done=false;}},{passive:true});
+      pl.addEventListener('touchmove',e=>{if(e.touches.length!==2||!d0)return;e.preventDefault();if(done)return;const r=dist(e.touches)/d0;if(r>1.25){done=true;fsIn();}else if(r<0.8){done=true;fsOut();}},{passive:false});
+      pl.addEventListener('touchend',e=>{if(e.touches.length<2)d0=0;},{passive:true});
+      ['gesturestart','gesturechange'].forEach(t=>pl.addEventListener(t,e=>e.preventDefault(),{passive:false}));}   /* iPhone: a csípés ne az oldalt nagyítsa */
     ui.addEventListener('click',e=>e.stopPropagation());};
   const scan=()=>{document.querySelectorAll('.vv-player video').forEach(tc);};
   const start=()=>{const r=document.getElementById('modalRoot');if(!r)return;new MutationObserver(scan).observe(r,{childList:true,subtree:true});scan();};
