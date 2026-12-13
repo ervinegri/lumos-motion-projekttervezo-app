@@ -5947,8 +5947,15 @@ html body .vv-player.vt-fsx video{width:100%!important;height:100%!important;max
 html body .vv-player.vt-fsx .vt-ui{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 html.vt-fsx-on,html.vt-fsx-on body{overflow:hidden!important}
 /* teljes képernyő iPhone-on: a kép kitölti a kijelzőt (a széleiből ennyi levágható – Ervin, 2026-12-13), az állapotsor mögött is fekete */
-html body .vv-player.vt-fsx{padding:0!important;height:100vh!important;height:100lvh!important;top:0!important;bottom:auto!important}
-html body .vv-player.vt-fsx video{object-fit:cover!important}
+html body .vv-player.vt-fsx{padding:0!important;height:auto!important;top:0!important;bottom:0!important;left:0!important;right:0!important;aspect-ratio:auto!important}
+html body .vv-player.vt-fsx video,html body .vv-player.vt-on:fullscreen video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;object-fit:contain!important;object-position:50% 50%!important;background:#000;transition:none}
+/* széthúzás teljes képernyőn: kitöltés (a kép széle levágódhat) – összecsípés: vissza a teljes képre, még egy: kilépés (mint az iPhone saját lejátszójában) */
+html body .vv-player.vt-fsx.vt-fill video,html body .vv-player.vt-on:fullscreen.vt-fill video{object-fit:cover!important}
+html body .vv-player.vt-on:fullscreen{width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;margin:0!important}
+html body .vv-player.vt-fsx .vt-ui,html body .vv-player.vt-on:fullscreen .vt-ui{z-index:6;padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px + env(safe-area-inset-right))}
+html body .vv-player.vt-fsx .vt-tap,html body .vv-player.vt-on:fullscreen .vt-tap{z-index:5!important}
+html body .vv-player.vt-fsx::after,html body .vv-player.vt-on:fullscreen::after{z-index:6}
+html body .vv-player.vt-fsx>*:not(video):not(.vt-ui):not(.vt-tap),html body .vv-player.vt-on:fullscreen>*:not(video):not(.vt-ui):not(.vt-tap){display:none!important}   /* jelölések, pCloud-sávok stb. teljes képernyőn nem takarnak */
 html.vt-fsx-on,html.vt-fsx-on body{background:#000!important}
 /* lemondott projekt a naptárban: szürke, áthúzott, de olvasható (a kék háttér elnyomta a szürke szöveget – 2026-12-13) */
 html body .cal-chip.p.st-lemondva,html body .cal-grid .cal-chip.p.st-lemondva,html body .tl-bar.st-lemondva{background:#eceff2!important;background-image:none!important;color:#4f5a64!important;border:1px dashed #b9c2ca!important;box-shadow:none!important;text-decoration:line-through;text-decoration-color:rgba(79,90,100,.7)}
@@ -5959,3 +5966,8 @@ html.th2 body .pcrew-list .pcrew.pos-card.inv-ok:not(.pos-empty){border-color:#5
 html.th2 body .pcrew-list .pcrew.pos-card.inv-wait:not(.pos-empty){border-color:#e0b04a!important}
 html.th2 body .pcrew-list .pcrew.pos-card.inv-no:not(.pos-empty){border-color:#e07a72!important}
 html.th2 body .pcrew-list .pcrew.pcrew-add-card{border:1.5px dashed #c3ccd5!important}
+.vv-player .vt-fs-out{display:none}.vv-player.vt-fsx .vt-fs-in,.vv-player.vt-on:fullscreen .vt-fs-in{display:none}.vv-player.vt-fsx .vt-fs-out,.vv-player.vt-on:fullscreen .vt-fs-out{display:block}
+/* ragadós projekt-címsáv: vissza gomb a cím előtt (2026-12-13) */
+html body .ptbar .ptbar-in>.ptbar-back{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;margin-right:8px;padding:0;border-radius:10px;border:1px solid var(--line,#dfe3e8);background:#fff;color:#2c3a4b;font-size:18px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html body .ptbar .ptbar-in>.ptbar-back:hover{background:#f3f6f9}
+html body .ptbar .ptbar-in>.ptbar-back[hidden]{display:none}
