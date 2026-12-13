@@ -6006,3 +6006,14 @@ html body #vfGearMenu .vf-due .hint{font-size:11.5px;margin:0}
   html body #mform .mhead h3.vv-h>.vv-meta{flex-wrap:nowrap!important}
 }
 @media (orientation:landscape) and (max-height:560px){html body #modalRoot #mform.m-video{overscroll-behavior:contain!important}html:has(#mform.m-video),html:has(#mform.m-video) body{overscroll-behavior:none!important}}
+/* fekvő telefon, videóablak: a fejléc egy sorban (név · állapot · 📋), a ✕ mellett – nincs üres sáv a hozzászólások fölött (Ervin, 2026-12-13) */
+@media (orientation:landscape) and (max-height:560px){
+  html body #mform.m-video .mhead h3.vv-h{flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;font-size:15px!important;line-height:1.2!important;margin:0!important}
+  html body #mform.m-video .mhead h3.vv-h>.vv-tw{flex:0 1 auto!important;min-width:0!important;overflow:hidden;white-space:nowrap!important;text-overflow:ellipsis}
+  html body #mform.m-video .mhead h3.vv-h>.vv-meta{flex:0 0 auto!important;flex-wrap:nowrap!important;gap:5px!important}
+  html body #mform.m-video .mhead h3.vv-h>.vv-meta .statuspill{padding:2px 8px!important;font-size:11.5px!important}
+  html body #mform.m-video .vv-cl-link{height:28px!important;padding:0 8px!important;font-size:14px!important}
+  html body #mform.m-video .mhead{margin:0 0 6px!important;padding-top:6px!important;padding-bottom:0!important;min-height:0!important;align-items:center!important}
+  html body #mform.m-video .vv-body{margin-top:0!important;padding-top:0!important}
+  html body #mform.m-video .vv-cm-top1{margin-top:0!important;margin-bottom:6px!important}
+}
