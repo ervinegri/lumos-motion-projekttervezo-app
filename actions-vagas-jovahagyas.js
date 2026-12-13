@@ -1700,7 +1700,14 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.targ
     let hideT=0;const wake=()=>{pl.classList.add('vt-show');clearTimeout(hideT);if(!v.paused)hideT=setTimeout(()=>pl.classList.remove('vt-show'),2600);};
     const upd=()=>{const d=v.duration||0,p=d?Math.min(1,v.currentTime/d):0;fill.style.width=head.style.left=(p*100)+'%';cur.textContent=fmt(v.currentTime);dur.textContent=d?fmt(d):'0:00';try{if(d&&v.buffered.length)buf.style.width=(v.buffered.end(v.buffered.length-1)/d*100)+'%';}catch(e){}};
     const sync=()=>{pl.classList.toggle('vt-paused',v.paused);wake();upd();};['play','pause','ended','loadedmetadata'].forEach(t=>v.addEventListener(t,sync));['timeupdate','progress','seeked','durationchange'].forEach(t=>v.addEventListener(t,upd));sync();
-    v.addEventListener('click',e=>{if(pl.classList.contains('pin-mode'))return;e.preventDefault();if(v.paused){v.muted=false;v.play().catch(()=>{});}else v.pause();wake();});
+    /* iPhone-on a vezérlő nélküli <video> nem mindig kap koppintást, és magától be sem tölt: átlátszó koppintó réteg + előtöltés (2026-12-13).
+       Ha a lejátszás mégsem indul, visszakapcsol a böngésző saját vezérlője – sosem lehet rosszabb a korábbinál. */
+    if(!v.getAttribute('preload')||v.getAttribute('preload')==='none'){v.setAttribute('preload','metadata');try{if(!v.readyState)v.load();}catch(_){}}
+    const nat=()=>{try{ui.remove();tap.remove();}catch(_){}pl.classList.remove('vt-on','vt-paused','vt-show');v.controls=true;v.setAttribute('controls','');};
+    const tap=document.createElement('button');tap.type='button';tap.className='vt-tap';tap.setAttribute('aria-label','Lejátszás / megállítás');pl.appendChild(tap);
+    const toggle=()=>{if(v.paused){v.muted=false;const pr=v.play();if(pr&&pr.catch)pr.catch(()=>nat());let ok=false;const on=()=>{ok=true;};v.addEventListener('playing',on,{once:true});setTimeout(()=>{if(!ok&&v.paused&&!v.readyState)nat();},6000);}else v.pause();wake();};
+    tap.addEventListener('click',e=>{if(pl.classList.contains('pin-mode'))return;e.preventDefault();e.stopPropagation();toggle();});
+    v.addEventListener('error',nat);
     let drag=false;const seek=e=>{const r=tr.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));if(v.duration)v.currentTime=x*v.duration;upd();};
     tr.addEventListener('pointerdown',e=>{drag=true;pl.classList.add('vt-drag');try{tr.setPointerCapture(e.pointerId);}catch(_){}try{v.pause();}catch(_){}seek(e);wake();e.stopPropagation();});   /* tekeréskor megáll az adott pontnál (pl. időkód beszúrásához) */
     tr.addEventListener('pointermove',e=>{if(drag){seek(e);wake();}});['pointerup','pointercancel'].forEach(t=>tr.addEventListener(t,()=>{drag=false;pl.classList.remove('vt-drag');}));

@@ -5936,3 +5936,5 @@ html body .raw-prev .af-vbtn{margin:8px 0 4px}
 .vt-head{position:absolute;top:50%;left:0;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;border:3px solid #2e9e62;box-shadow:0 2px 8px rgba(0,0,0,.4);pointer-events:none}
 .vt-fs{flex:none;width:34px;height:34px;border-radius:50%;border:0;padding:0;background:rgba(14,22,32,.45);display:flex;align-items:center;justify-content:center}
 .vv-player.vt-paused:not(.pin-mode)::after{content:'';position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;z-index:3;pointer-events:none;background:rgba(14,22,32,.55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5v14l11-7z' fill='%23fff'/%3E%3C/svg%3E") 56% 50%/30px no-repeat}
+.vt-tap{position:absolute;inset:0 0 56px 0;z-index:2;border:0;padding:0;margin:0;background:transparent;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.vv-player.pin-mode .vt-tap{pointer-events:none}
