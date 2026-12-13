@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "58179ea48d",
+"at": "2026-12-13T12:32:20+01:00",
+"msg": "Fekvő telefon, videóablak: a hozzászólások a jobb szélig"
+},
+{
 "id": "81471ec3be",
 "at": "2026-12-13T12:28:31+01:00",
 "msg": "Fekvő telefon, fekvő videó: a videó kiszámolt magasságot kap (iPhone-on betöltés előtt 0 magas lett – eltűnt), függőlegesen középen"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Ügyfél-feltöltések: a várakozó fájlok (upPend) megmaradnak a videóadatok tisztításán – eddig elvesztek, és nem kerültek a döntés mellé; Anna 3 fájljának egyszeri visszaírása; teszt"
 },
 {
-"id": "0cae2ce722",
-"at": "2026-12-12T21:29:51+01:00",
-"msg": "Videóablak: a válasz Küldés gombja iPaden is működik (érintésre küld, egyszer); tableten az ablakokban is lehet lehúzással frissíteni"
-},
-{
-"id": "b7542af380",
-"at": "2026-12-12T20:22:57Z",
+"id": "957e5a057b",
+"at": "2026-12-12T20:30:02Z",
 "msg": "Változásnapló frissítése"
 }
 ];
