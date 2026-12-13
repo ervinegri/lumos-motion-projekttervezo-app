@@ -442,15 +442,15 @@ function pcloudProjLinkMail0_(u, a) {
   if (!tos.length) throw new Error('Add meg, kinek menjen a link (e-mail-cím).');
   const bad = tos.find(x => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)); if (bad) throw new Error('Érvénytelen e-mail-cím: ' + bad);
   let text = str_(a.text, 6000).trim(); if (!text) throw new Error('A levél szövege üres.');
-  if (text.indexOf(cur.link) < 0) text = text + '\n\n' + cur.link;   // a link mindenképp benne legyen
+  text = mailBtnText_(text, cur.link);   // a link a levélben egységes Lumos-gomb (a saját sora helyén, vagy a szöveg végén) – 2026-12-13
   const subj0 = str_(a.subject, 200).trim() || ('A projekt anyagai – ' + p.name), live = clientMailLive_(), to = tos.join(', '), sendTo = live ? to : String(u.email || '');
   if (!sendTo) throw new Error('Tesztüzemben a levél neked menne, de nincs e-mail címed.');
   /* ugyanaz a küldés 10 percen belül újra (pl. „Nincs kapcsolat” után újrapróbálva, pedig kiment): nem megy ki kétszer */
   if (cur.sentAt && cur.sentTo === to && cur.sentHash === sha256hex_(text).slice(0, 16) && Date.now() - Date.parse(String(cur.sentAt).replace(' ', 'T')) < 600000) return { ok: true, test: !live, to: to, repeat: true };
   const subj = (live ? '' : '[TESZT – valójában neki: ' + to + '] ') + subj0, sig0 = signatureFor_(u), sig = sig0 && clientEn_(p) ? sigEn_(sig0, u.name) : sig0;
-  const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + mailTextHtml_(text) + '</div>' + (sig ? '<br>' + sig.html : '');
+  const btnL = clientEn_(p) ? 'Open the project files' : 'A projekt anyagainak megnyitása', html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + mailBtnHtml_(mailTextHtml_(text), cur.link, btnL) + '</div>' + (sig ? '<br>' + sig.html : '');
   pcPerfMark_('send…');
-  const ok = gmailSend_(sendTo, subj, mailTextPlain_(text) + (sig ? '\n\n' + sig.text : ''), Object.assign(mailOptsFor_(u, html), { name: u.name || 'Lumos Motion', __keepFrom: 1 }));
+  const ok = gmailSend_(sendTo, subj, mailTextPlain_(mailBtnPlain_(text, cur.link)) + (sig ? '\n\n' + sig.text : ''), Object.assign(mailOptsFor_(u, html), { name: u.name || 'Lumos Motion', __keepFrom: 1 }));
   if (!ok) throw new Error('A levél nem ment ki – próbáld újra.');
   cur.sentAt = now_(); cur.sentTo = to; cur.sentBy = u.name; cur.sentHash = sha256hex_(text).slice(0, 16); pcLinkPut_(pid, cur);
   logEvent_(u, 'pCloud-megosztás elküldve', p.name, (live ? '' : 'TESZT · ') + to);

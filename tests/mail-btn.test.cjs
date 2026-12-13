@@ -1,0 +1,21 @@
+'use strict';
+/* Egységes levélgomb (Ervin, 2026-12-13): az ügyfélnek menő levelekben a link helyén a Lumos-gomb áll, nem nyers link */
+const vm = require('vm'), fs = require('fs'), path = require('path'), assert = require('assert');
+const SRC = path.join(__dirname, '..', 'apps-script', 'src'), ROOT = path.join(__dirname, '..');
+const ctx = { console: { log() {}, warn() {}, error() {} }, Intl, Date, JSON, Math }; vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(path.join(__dirname, 'gas', 'mock.js'), 'utf8'), ctx);
+vm.runInContext(fs.readdirSync(SRC).filter(f => f.endsWith('.gs')).sort().map(f => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n') + '\nthis.__T=[mailBtnText_,mailBtnHtml_,mailTextHtml_,mailBtnPlain_];', ctx);
+const [bt, bh, mh, bp] = ctx.__T, u = 'https://e.pcloud.link/publink/show?code=abc';
+const t = bt('Szia,\n\nItt:\n' + u + '\nJelszó: x\n\nKöszi', u);
+assert.ok(!t.includes(u), 'a link saját sora a gomb helye');
+const h = bh(mh(t), u, 'Megnyitás');
+assert.ok(/class="lmbtn" href="https:\/\/e\.pcloud\.link/.test(h) && !/>https:\/\/e\.pcloud/.test(h), 'a html-ben gomb, nem nyers link');
+assert.ok(bp(t, u).includes(u), 'a sima szöveges változatban a link megmarad');
+assert.ok(/LMBTN%%$/.test(bt('Szia', u)), 'link nélküli szövegnél a gomb a végére kerül');
+const g = n => fs.readFileSync(path.join(SRC, n), 'utf8');
+assert.ok(/mailBtnText_\(text, cur\.link\)/.test(g('77_pcloud.gs')), 'pCloud-link küldése: gomb');
+assert.ok(/VC_DL_ = \{ url: dl/.test(g('20_videok_email.gs')), 'végleges kiküldés: gomb');
+assert.ok(/mailBtnText_\(text, REVIEW_URL_\)/.test(g('20_videok_email.gs')), 'értékelés kérése: gomb');
+const fe = fs.readFileSync(path.join(ROOT, 'actions-vagas-jovahagyas.js'), 'utf8');
+assert.ok(/dl:window\._dlLk\.url/.test(fe) && !/megnézheted és letöltheted \$\{many\?'az összes videót':'a videót'\}:\\n\\n\$\{lk\}/.test(fe), 'kiküldő ablak: a link nem a szövegben');
+console.log('mail-btn: rendben');

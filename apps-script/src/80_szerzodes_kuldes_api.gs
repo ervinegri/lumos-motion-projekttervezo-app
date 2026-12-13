@@ -78,9 +78,10 @@ function rawNotify_(u, a) {
   if (!to.length && !a.none && !a.self) throw new Error('A kiválasztott vágónak nincs e-mail-címe a Stáb listában.');
   const link = /^https:\/\//i.test(String(a.link || '')) ? str_(a.link, 500) : '', text = str_(a.text, 5000), sig = signatureFor_(u);
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const html = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#111;line-height:1.5">' + mailTextHtml_(text) + '</div>' + (sig ? '<br>' + sig.html : '');
+  const rT = link ? mailBtnText_(text, link) : text;   // a nyersanyag linkje egységes Lumos-gomb (2026-12-13)
+  const html = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#111;line-height:1.5">' + (link ? mailBtnHtml_(mailTextHtml_(rT), link, 'Nyersanyag megnyitása') : mailTextHtml_(text)) + '</div>' + (sig ? '<br>' + sig.html : '');
   const opts = mailOptsFor_(u, html); { const own = ownDomain_(); if (to.length && to.every(x => isInternalMail_(x, own))) internalFrom_(opts, own); } delete opts.__actor;   // belső címzettek: az info@-ról
-  sendAs_(to.join(','), subj_('Nyersanyag feltöltve – ' + p.name), text + (sig ? '\n\n' + sig.text : ''), opts);
+  sendAs_(to.join(','), subj_('Nyersanyag feltöltve – ' + p.name), (link ? mailBtnPlain_(rT, link) : text) + (sig ? '\n\n' + sig.text : ''), opts);
   logEvent_(u, 'Nyersanyag feltöltve', p.name, 'E-mail a vágónak: ' + to.join(', ') + (link ? ' · ' + link : ''));
   try { if (!p.rawSentAt) { withLock_(() => { const sh2 = sheetFor_('projects'), r2 = findRow_(sh2, p.id); if (!r2) return; const q = readRow_('projects', sh2, r2); q.rawSentAt = today_(); putRow_('projects', sh2, q, r2); dataBump_(); dbFlush_(); }); } } catch (e) {}   // a levél egyben a kipipálás is
   PropertiesService.getScriptProperties().setProperty('rawMail:'+p.id, JSON.stringify({to:to,subject:subj_('Nyersanyag feltöltve – '+p.name),text:text+(sig?'\n\n'+sig.text:''),at:new Date().toISOString(),by:String(u.email||'').toLowerCase()}));

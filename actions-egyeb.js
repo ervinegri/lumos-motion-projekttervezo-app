@@ -477,8 +477,8 @@ Object.assign(ACT,{
 
 /* Kézi Google-értékelés kérés a videótábla „⭐ Értékelés” oszlopából: a levelet az ügyvezető / termelési vezető nézi át és küldi el */
 ACT['rv-send']=b=>{const p=S.projects.find(x=>x.id===b.dataset.pid);if(!p)return;window._rvCo=p.client||'';const rem=b.dataset.rem==='1',first=String(p.contactName||'').trim().split(/\s+/).slice(-1)[0]||'',hi=first?'Kedves '+first+'!':'Kedves Ügyfelünk!';
-  const txt=rem?hi+'\n\nNemrég kértünk tőled egy rövid Google-értékelést a(z) „'+(p.name||'projekt')+'” kapcsán. Tudom, hogy sok a dolgod – ha van egy perced, nagyon sokat segítene nekünk, ha leírnád néhány mondatban, mit csináltunk nálatok:\n'+REVIEW_URL+'\n\nKöszönjük!'
-    :hi+'\n\nKöszönjük, hogy minket választottatok! Ha elégedett voltál a munkánkkal, nagyon sokat segítene nekünk egy rövid Google-értékelés – egy perc az egész. Akár csak pár szóban leírhatod, mit csináltunk nálatok:\n'+REVIEW_URL+'\n\nKöszönjük!';
+  const txt=rem?hi+'\n\nNemrég kértünk tőled egy rövid Google-értékelést a(z) „'+(p.name||'projekt')+'” kapcsán. Tudom, hogy sok a dolgod – ha van egy perced, nagyon sokat segítene nekünk, ha leírnád néhány mondatban, mit csináltunk nálatok – az alábbi gombra kattintva.\n\nKöszönjük!'
+    :hi+'\n\nKöszönjük, hogy minket választottatok! Ha elégedett voltál a munkánkkal, nagyon sokat segítene nekünk egy rövid Google-értékelés – egy perc az egész. Akár csak pár szóban leírhatod, mit csináltunk nálatok – az alábbi gombra kattintva.\n\nKöszönjük!';
   const subj=rem?'Emlékeztető: egy perc a(z) '+(p.name||'projekt')+' kapcsán':'Egy kérés a(z) '+(p.name||'projekt')+' kapcsán';
   openModal((rem?'⏰ Emlékeztető – ':'⭐ Értékelés kérése – ')+(p.name||''),`
     ${p.reviewAt&&!rem?`<p class="hint warn-txt" style="margin:0 0 8px">Ennél a projektnél már kértünk értékelést (${esc(fmtDay(String(p.reviewAt).slice(0,10)))}).</p>`:''}
@@ -486,7 +486,7 @@ ACT['rv-send']=b=>{const p=S.projects.find(x=>x.id===b.dataset.pid);if(!p)return
     ${rvMailBox('rv',{toId:'m-rvTo',to:p.contactEmail,subjId:'m-rvSubj',subj})}
     <p class="hint" style="margin:6px 0 0">Kattints a levélbe és írd át – pontosan így kapja meg, alatta az aláírásoddal.</p>
     <textarea id="m-rvText" name="text" hidden data-no-keep maxlength="6000">${esc(txt)}</textarea>`,
-    {submitLabel:rem?'⏰ Emlékeztető küldése':'✉️ Levél küldése',noDraft:true,submit:async fd=>{const to=String(fd.get('to')||'').trim();if(!to){toast('Add meg a címzettet.',true);return;}const text=String(fd.get('text')||'');if(!text.includes(REVIEW_URL)&&!confirm('A levélből kimaradt az értékelés linkje. Így is elküldöd?'))return;
+    {submitLabel:rem?'⏰ Emlékeztető küldése':'✉️ Levél küldése',noDraft:true,submit:async fd=>{const to=String(fd.get('to')||'').trim();if(!to){toast('Add meg a címzettet.',true);return;}const text=String(fd.get('text')||'');
       try{const r=await call('reviewSend',{projectId:p.id,to,subject:String(fd.get('subject')||''),text,reminder:rem});if(rem)p.reviewRemAt=r.reviewAt;else p.reviewAt=r.reviewAt;{let M=p.reviewMail;if(typeof M==='string'){try{M=JSON.parse(M||'[]');}catch(e){M=[];}}M=(Array.isArray(M)?M:[]).concat([{at:r.reviewAt,by:(S.me&&S.me.name)||'',to,subject:String(fd.get('subject')||''),text,rem:rem?1:0}]);p.reviewMail=JSON.stringify(M);}closeModal();render(true);setTimeout(()=>{try{if(typeof bdRefresh==='function')bdRefresh();}catch(_){}},80);toast((rem?'Emlékeztető elküldve: ':'Elküldve: ')+to);   /* a videótábla (ha alatta volt) is frissüljön: „Értékelést kértünk” */}catch(e){handleErr(e);}}});
   rvMailWire('rv','m-rvText');};
 
@@ -576,19 +576,19 @@ function rvMailBody(pre,taId){const box=$(pre+'-pb'),ta=$(taId);if(!box||!ta)ret
   if(!ta._rte&&typeof rteAttach==='function'){ta.hidden=false;if(!(ta.parentElement&&ta.parentElement.classList.contains('vv-cm-new'))){const w=document.createElement('div');w.className='vv-cm-new dl-ed';ta.parentNode.insertBefore(w,ta);w.appendChild(ta);}
     try{rteAttach(ta,{cls:'vv-rte'});}catch(e){console.warn('Formázó:',e);}
     const host=ta.parentElement;if(host&&box.previousElementSibling!==host&&host.nextElementSibling!==box)box.parentNode.insertBefore(host,box);}
-  box.innerHTML='<div class="dl-sig rv-sig">'+(S._mySig||'<span style="color:#888">(az aláírásod)</span>')+'</div>';}
+  box.innerHTML='<div class="raw-prev">'+clBtnHtml('Google-értékelés írása')+'</div><div class="dl-sig rv-sig">'+(S._mySig||'<span style="color:#888">(az aláírásod)</span>')+'</div>';{const a=box.querySelector('[data-vbtn]');if(a)a.addEventListener('click',e=>{e.preventDefault();window.open(REVIEW_URL,'_blank','noopener');});}}   /* a levélben a link helyén egységes gomb (2026-12-13) */
 function rvMailWire(pre,taId){rvMailBody(pre,taId);
   {const mb=document.querySelector('#modalRoot .mbox');if(mb)mb.classList.add('mbox-wide');}
   if(S._mySig==null)call('mySignature').then(r=>{S._mySig=(r&&r.html)||'';}).catch(()=>{S._mySig='';}).then(()=>rvMailBody(pre,taId));}
 
 /* értékelés kérése e-mailben, projekt nélkül (Google-értékelések ablakból) */
-ACT['rev-mail']=()=>{const txt='Kedves …!\n\nKöszönjük, hogy minket választottatok! Ha elégedett voltál a munkánkkal, nagyon sokat segítene nekünk egy rövid Google-értékelés – egy perc az egész. Akár csak pár szóban leírhatod, mit csináltunk nálatok:\n'+REVIEW_URL+'\n\nKöszönjük!';
+ACT['rev-mail']=()=>{const txt='Kedves …!\n\nKöszönjük, hogy minket választottatok! Ha elégedett voltál a munkánkkal, nagyon sokat segítene nekünk egy rövid Google-értékelés – egy perc az egész. Akár csak pár szóban leírhatod, mit csináltunk nálatok – az alábbi gombra kattintva.\n\nKöszönjük!';
   window.MODAL_BEFORE_CLOSE=null;
   openModal('✉️ Értékelés kérése e-mailben',`${rvMailBox('rm',{toId:'m-rmTo',toPh:'Név, cég vagy e-mail – válassz ügyfelet vagy szereplőt',subjId:'m-rmSubj',subj:'Egy kérés: egy perc a Lumos Motionre'})}
     <p class="hint" style="margin:6px 0 0">Kattints a levélbe és írd át – így megy ki. A megszólítást („Kedves …!”) ne felejtsd el.</p>
     <textarea id="m-rmText" name="text" hidden data-no-keep maxlength="6000">${esc(txt)}</textarea>`,
     {submitLabel:'✉️ Levél küldése',noDraft:true,submit:async fd=>{const to=String(fd.get('to')||'').trim(),text=String(fd.get('text')||'');if(!to){toast('Add meg a címzettet.',true);const i=$('m-rmTo');if(i)i.focus();return;}
-      if(/Kedves …!/.test(text)&&!confirm('A megszólítás még „Kedves …!” – így küldöd el?'))return;if(!text.includes(REVIEW_URL)&&!confirm('A levélből kimaradt az értékelés linkje. Így is elküldöd?'))return;
+      if(/Kedves …!/.test(text)&&!confirm('A megszólítás még „Kedves …!” – így küldöd el?'))return;
       try{await call('reviewSend',{to,subject:String(fd.get('subject')||''),text});closeModal();toast('Elküldve: '+to);setTimeout(()=>{if(!$('mform'))ACT['gbp-open']();},50);}catch(e){handleErr(e);}}});
   rvMailWire('rm','m-rmText');const ti=$('m-rmTo');if(ti)ti.setAttribute('autocomplete','off');};
 

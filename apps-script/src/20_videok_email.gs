@@ -237,7 +237,7 @@ function videoCmDone_(u, a) {
   return { project: projectView_(fullProject_(p), u) };
 }
 /** Küldés az ügyfélnek jóváhagyásra: a videó „Ügyfél jóváhagyására vár” állapotba kerül, a kapcsolattartó e-mailt kap a linkkel (és a megjegyzéssel). a: {projectId, id, to, link, note, text} */
-let VC_FINAL_ = false, VC_QUIET_ = false, VC_DELIVER_ = false, VC_MD_ = false;   // VC_MD_: a vezető átírta (formázta) a levelet a kiküldő ablakban   // VC_DELIVER_: a már jóváhagyott videók végleges kiküldése (nem állít át, a jóváhagyást nem írja felül)   // videoAuto_ állítja: véglegesként (jóváhagyás nélkül) megy; a vágó saját kiküldésénél nincs „jóváhagyták” levél neki
+let VC_FINAL_ = false, VC_QUIET_ = false, VC_DELIVER_ = false, VC_MD_ = false, VC_DL_ = null;   // VC_MD_: a vezető átírta (formázta) a levelet a kiküldő ablakban   // VC_DELIVER_: a már jóváhagyott videók végleges kiküldése (nem állít át, a jóváhagyást nem írja felül)   // videoAuto_ állítja: véglegesként (jóváhagyás nélkül) megy; a vágó saját kiküldésénél nincs „jóváhagyták” levél neki
 function videoClient_(u, a) {
   a = a || {}; const fin = VC_FINAL_;
   { const lk = str_(a.link, 500).trim(), tl = str_(a.to, 600).trim().toLowerCase(), rep = vidRepeat_(str_(a.projectId, 64), str_(a.id, 40), v => v.st === (fin ? 'jovahagyva' : 'leadva') && v.link === lk && (v.cm || []).some(c => c && c.by === u.name && /^(Ügyfélnek elküldve|TESZT: az ügyfélnek)/.test(String(c.t || '')) && String(c.t || '').toLowerCase().indexOf(tl) >= 0 && sentAgo_(c.at) < 180000));
@@ -257,7 +257,7 @@ function videoClient_(u, a) {
   const live = clientMailLive_(), sendTo = live ? to : String(u.email || '');   // TESZT: amíg nincs élesítve, a levél a küldőhöz megy, nem az ügyfélhez
   if (!sendTo) throw new Error('Tesztüzemben a levél neked menne, de nincs e-mail címed.');
   const pageUrl = FRONTEND_URL + '/' + clCode;   // rövid link: /v/<kód> → jóváhagyó oldal   // egyetlen link: a jóváhagyó oldal (ott nézi meg a videót, és ott dönt)
-  text = text.split(link).join(pageUrl); if (text.indexOf(pageUrl) < 0 && !(VC_DELIVER_ && /https?:\/\/\S+/i.test(text))) text = text + '\n\n' + pageUrl;
+  text = text.split(link).join(pageUrl); if (text.indexOf(pageUrl) < 0 && !(VC_DELIVER_ && (VC_DL_ || /https?:\/\/\S+/i.test(text)))) text = text + '\n\n' + pageUrl;
   const mdN = VC_DELIVER_ ? 1e9 : (VC_MD_ || (a && a.md)) ? text.split('\n').length : 0;   // a.md: a kiküldő ablak formázó sávval írt levele (2026-12-10)   // ennyi sor formázott (a vezető szerkesztette); az utána fűzött továbbküldő linkek sima szövegek
   /* véglegesként (ügyfél-jóváhagyás nélkül): a videó saját linkje is a levélbe kerül, hogy az ügyfél csak kimásolja és továbbküldje (Ervin, 2026-12-04 – Szilvi kérése) */
   if (fin && !VC_DELIVER_) { const F = fwd.filter(x => /^https?:\/\/\S+$/i.test(x.l)).filter((x, i, l) => l.findIndex(y => y.l === x.l) === i);
@@ -268,8 +268,9 @@ function videoClient_(u, a) {
     + '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="display:inline-table;border-collapse:collapse;vertical-align:middle"><tr><td style="vertical-align:middle;font-size:15px;font-weight:600;color:#1d2a38;line-height:26px;white-space:nowrap">' + (clientEn_(p) ? (ids.length > 1 ? 'Watch the videos' : v && v.k === 'foto' ? 'View the photos' : 'Watch the video') : (ids.length > 1 ? 'Videók' : v && v.k === 'foto' ? 'Fotók' : 'Videó') + ' megtekintése') + '</td>'
     + '<td style="vertical-align:middle;padding-left:12px;line-height:0;font-size:0"><span style="display:inline-block;padding:7px 7px 7px 10px;border-radius:50%;background:#1d2a38;line-height:0;font-size:0"><span style="display:block;width:0;height:0;border-style:solid;border-width:6px 0 6px 10px;border-color:transparent transparent transparent #ffffff"></span></span></td></tr></table></span></a>';   // CSS-sel rajzolt lejátszás gomb (a ▶ jelet a Gmail sárga emojivá alakítja)   // Lumos postabélyegzős „levél” gomb (a pecsét kép: /mail/stamp.png)
   const btnCss = '<style>.lmbtn:hover{background:#efe3c6!important;border-color:#d4b97c!important;box-shadow:0 4px 12px rgba(29,42,56,.16)}.lmbtn:active{background:#e6d4ab!important;box-shadow:inset 0 2px 5px rgba(29,42,56,.18)}.lmbtn .lmstamp{transition:transform .2s}.lmbtn:hover .lmstamp{transform:rotate(-8deg) scale(1.06)}.lmbtn:active .lmstamp{transform:rotate(-8deg) scale(.96)}</style>';
-  const sig0 = signatureFor_(u), sig = sig0 && clientEn_(p) ? sigEn_(sig0, u.name) : sig0, html = text.split(/\n/).map((l, i) => l.trim() === pageUrl ? btn : i < mdN ? mdMailUrl_(l) : escapeHtml_(l).replace(/(https?:\/\/\S+)/g, '<a href="$1">$1</a>')).join('<br>');   /* a kiküldő ablak formázott szövege (félkövér, lista…) */
+  const sig0 = signatureFor_(u), sig = sig0 && clientEn_(p) ? sigEn_(sig0, u.name) : sig0, html = text.split(/\n/).map((l, i) => l.trim() === pageUrl ? btn : VC_DL_ && l.trim() === LMBTN_TOK_ ? lmMailBtn_(VC_DL_.url, VC_DL_.label) : i < mdN ? mdMailUrl_(l) : escapeHtml_(l).replace(/(https?:\/\/\S+)/g, '<a href="$1">$1</a>')).join('<br>');   /* a kiküldő ablak formázott szövege (félkövér, lista…) */
   const subj = (live ? '' : '[TESZT – valójában neki: ' + to + '] ') + (str_(a.subject, 200).trim() || (ids.length > 1 ? 'Elkészültek: ' + ids.length + ' db videó – ' + p.name : 'Elkészült: ' + (v ? vShort_(v.name) : 'videó') + ' – ' + p.name));
+  if (VC_DL_) text = mailBtnPlain_(text, VC_DL_.url);
   let mail = false; try { mail = gmailSend_(sendTo, subj, text + (sig ? '\n\n' + sig.text : ''), Object.assign(mailOptsFor_(u, btnCss + '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + html + '</div>' + (sig ? '<br>' + sig.html : '')), { name: u.name || 'Lumos Motion', __keepFrom: 1 })); } catch (e) { Logger.log('Ügyfél e-mail hiba: ' + e); }   /* ügyfélnek: a küldő saját címéről (álnév / domainszintű megbízás), nem az info@-ról és nem a telepítő címéről más nevével (Ervin, 2026-12-01) */
   const tpl = ids.length > 1 ? '' : str_(a.tpl, 4000).trim();   // a kiküldött levél sablonként megmarad az ügyfélnél ({video}, {projekt}, {link} helyőrzőkkel)
   if (tpl) { try { const cn = String(p.client || '').trim().toLowerCase(), csh = sheetFor_('clients'); withLock_(() => { const c = readAll_('clients').find(x => String(x.name || '').trim().toLowerCase() === cn); if (!c) return; const r = findRow_(csh, c.id); if (!r) return; const q = readRow_('clients', csh, r); q.vidMail = tpl; q.updatedAt = now_(); putRow_('clients', csh, q, r); dbFlush_(); }); } catch (e) { Logger.log('Sablon mentése: ' + e); } }
@@ -675,9 +676,10 @@ function reviewSend_(u, a) {
   const subject = str_(a && a.subject, 200).trim(), text = str_(a && a.text, 6000).trim(); if (!subject || !text) throw new Error('A tárgy és a szöveg nem lehet üres.');
   const p = pid ? readAll_('projects').find(x => x.id === pid) : null; if (pid && !p) throw new Error('A projekt nem található.');   // projekt nélkül is küldhető (Google-értékelések ablak)
   const sig = signatureFor_(u), esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const html = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#111;line-height:1.5">' + mailTextHtml_(text) + '</div>' + (sig ? '<br>' + sig.html : '');
+  const rvT = mailBtnText_(text, REVIEW_URL_), rvL = p && clientEn_(p) ? 'Write a Google review' : 'Google-értékelés írása';   // az értékelés linkje a levélben egységes Lumos-gomb (2026-12-13)
+  const html = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#111;line-height:1.5">' + mailBtnHtml_(mailTextHtml_(rvT), REVIEW_URL_, rvL) + '</div>' + (sig ? '<br>' + sig.html : '');
   const opts = mailOptsFor_(u, html); delete opts.__actor;
-  sendAs_(to.join(','), subj_(subject), mailTextPlain_(text) + (sig ? '\n\n' + sig.text : ''), opts);
+  sendAs_(to.join(','), subj_(subject), mailTextPlain_(mailBtnPlain_(rvT, REVIEW_URL_)) + (sig ? '\n\n' + sig.text : ''), opts);
   if (p) withLock_(() => { const sh = sheetFor_('projects'), row = findRow_(sh, pid); if (!row) return; const q = readRow_('projects', sh, row); if (a && a.reminder) q.reviewRemAt = now_(); else q.reviewAt = now_(); reviewMailPush_(q, { at: now_(), by: u.name, to: to.join(', '), subject: subject, text: text, rem: a && a.reminder ? 1 : 0 }); putRow_('projects', sh, q, row); dataBump_(); dbFlush_(); });
   logEvent_(u, a && a.reminder ? 'Google-értékelés emlékeztető (kézi)' : 'Google-értékelés kérése (kézi)', p ? p.name : 'projekt nélkül', to.join(', '));
   return { ok: true, reviewAt: now_(), reminder: !!(a && a.reminder) };
@@ -994,7 +996,7 @@ function clientSummary_(o, t) {
       + (r.msg ? '<div style="font-size:14px;color:#202124;margin-top:10px;padding-top:10px;border-top:1px solid ' + (r.ok ? '#cfe9d9' : '#f3d0cb') + '"><span style="font-size:12px;color:#6b7680">Az üzeneted:</span><br>' + mdMail_(r.msg) + '</div>' : '') + '</td></tr></table>';
     const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55;color:#202124"><p style="margin:0 0 12px">Kedves ' + escapeHtml_(nm) + '!</p><p style="margin:0 0 14px">' + escapeHtml_(lead) + '</p>'
       + rows.map(box).join('')   /* a projekt neve a tárgyban van */
-      + '<p style="margin:16px 0 14px">' + escapeHtml_(next) + '</p><p style="margin:0">A videókat itt bármikor visszanézheted: <a href="' + escapeHtml_(url) + '">jóváhagyó oldal</a></p>'
+      + '<p style="margin:16px 0 14px">' + escapeHtml_(next) + '</p><p style="margin:0 0 10px">A videókat bármikor visszanézheted:</p><p style="margin:0">' + lmMailBtn_(url, multi ? 'Videók megtekintése' : 'Videó megtekintése') + '</p>'
       + '<p style="margin:22px 0 0;font-size:12px;color:#80868b;font-style:italic">Ezt az értesítést a Lumos Motion Kft. Projekttervező szoftvere küldte.</p></div>';
     const text = 'Kedves ' + nm + '!\n\n' + lead + '\n' + rows.map(r => '\n' + (r.ok ? '✓ ' : '✎ ') + r.v.name + ' – ' + (r.ok ? 'jóváhagyva' : 'módosítást kértél') + (r.msg ? '\nAz üzeneted: ' + r.msg : '')).join('\n') + '\n\n' + next + '\n\nA jóváhagyó oldal: ' + url;
     const live = clientMailLive_(), to = live ? tos.join(', ') : String(o.s || ''); if (!to) return;
@@ -1012,6 +1014,17 @@ function lmMailBtn_(url, label) {
     + '<img src="' + FRONTEND_URL + '/mail/stamp.png" width="48" height="48" alt="Lumos Motion" style="vertical-align:middle;border:0;display:inline-block">'
     + '<span style="display:inline-block;vertical-align:middle;border-left:1px solid #e3d3b0;padding-left:14px;margin-left:12px;font-size:15px;font-weight:600;color:#1d2a38;line-height:26px;white-space:nowrap">' + escapeHtml_(label) + '</span></a>';
 }
+/** Egységes levélgomb (Ervin, 2026-12-13 – „mindenhol gomb, ne nyers link”): a szövegben a link saját sora (vagy ha nincs, a szöveg vége) a Lumos-gomb helye.
+ *  Visszaad: {text: a jelölővel, plain: a sima szöveges változat (ott a link marad), html(htmlOfText): a jelölő helyén a gomb}. */
+const LMBTN_TOK_ = '%%LMBTN%%';
+function mailBtnText_(text, url) {
+  const u = String(url || '').trim(); let hit = false;
+  const L = String(text || '').split('\n').map(l => { const y = l.trim(); if (u && (y === u || y === '{link}')) { if (hit) return null; hit = true; return LMBTN_TOK_; } return l; }).filter(l => l !== null);
+  let t = L.join('\n').replace(/\n{3,}/g, '\n\n').replace(/\s+$/, ''); if (!hit) t = t + '\n\n' + LMBTN_TOK_;
+  return t;
+}
+function mailBtnHtml_(html, url, label) { return String(html).split(LMBTN_TOK_).join(lmMailBtn_(url, label)); }
+function mailBtnPlain_(text, url) { return String(text).split(LMBTN_TOK_).join(String(url || '')); }
 function mailCard_(first, line, box, btnUrl, btnLabel, boxColor) {
   return '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#202124;max-width:520px">' + (first ? '<p style="margin:0 0 10px">Kedves ' + escapeHtml_(first) + '!</p>' : '') + '<p style="margin:0 0 14px">' + line + '</p>'
     + (box ? '<p style="margin:0 0 16px;padding:10px 12px;background:' + (boxColor || '#f3f6fb') + ';border-radius:8px;font-size:14px">' + mdMail_(box) + '</p>' : '')
@@ -1211,10 +1224,13 @@ function videoDeliver_(u, a) {
   const L = parseVideos_(p.videos).filter(v => v.st === 'jovahagyva' && /^https?:\/\/\S+$/i.test(String(v.link || '').trim()));
   if (!L.length) throw new Error('Nincs jóváhagyott, linkkel rendelkező videó.');
   const m = vidAutoText_(p, L, true, str_(a.to, 600), L[0].link);
-  a = Object.assign({}, a, { text: String(a.text || '').split('{link}').join(L[0].link) });   // a szerkesztőben {link} áll: a levélben a közös megtekintő oldal gombja lesz (mind a videó)
+  const dl = /^https?:\/\/\S+$/i.test(String(a.dl || '').trim()) ? String(a.dl).trim().slice(0, 500) : '';
+  if (dl) { const en = clientEn_(p); VC_DL_ = { url: dl, label: en ? (L.length > 1 ? 'Watch and download the videos' : (L[0].k === 'foto' ? 'View and download the photos' : 'Watch and download the video')) : (L.length > 1 ? 'Videók megtekintése és letöltése' : (L[0].k === 'foto' ? 'Fotók megtekintése és letöltése' : 'Videó megtekintése és letöltése')) };
+    a = Object.assign({}, a, { text: mailBtnText_(String(a.text || ''), dl) }); }   // a pCloud-mappa linkje a levélben egységes gomb (2026-12-13)
+  else a = Object.assign({}, a, { text: String(a.text || '').split('{link}').join(L[0].link) });   // a szerkesztőben {link} áll: a levélben a közös megtekintő oldal gombja lesz (mind a videó)
   VC_FINAL_ = true; VC_DELIVER_ = true;
   try { return videoClient_(u, Object.assign({ projectId: pid, id: L[0].id, to: a.to, link: L[0].link, text: str_(a.text, 6000).trim() || m.text, subject: str_(a.subject, 200).trim() || m.subject, note: '' }, L.length > 1 ? { ids: L.map(v => v.id) } : {})); }
-  finally { VC_FINAL_ = false; VC_DELIVER_ = false; }
+  finally { VC_FINAL_ = false; VC_DELIVER_ = false; VC_DL_ = null; }
 }
 /* Ha a projekt minden videója jóvá van hagyva, a korábbi verziók kikerülnek – csak a végleges marad (Ervin, 2026-12-07).
    A hozzászólások megmaradnak; csak a verzióváltó (Belső 1…, v1 ügyfél…) korábbi elemei tűnnek el. */
