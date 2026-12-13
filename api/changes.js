@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "7f97f0b686",
+"at": "2026-12-13T12:35:14+01:00",
+"msg": "Fekvő telefon: a videóablak nem húzható le (nincs frissítő lehúzás, nincs rugózás)"
+},
+{
 "id": "b4b6a1d078",
 "at": "2026-12-13T12:34:40+01:00",
 "msg": "Videóablak telefonon: a fejléc egy sorban (a link másolása 📋 ikon)"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "d9c6e519a5",
 "at": "2026-12-13T11:40:59+01:00",
 "msg": "Videótábla / videóablak: háttérmentés közben a teljes megnyitás várakozik – küldés után nem zsugorodik össze az ablak"
-},
-{
-"id": "09fa170cc7",
-"at": "2026-12-13T10:01:59Z",
-"msg": "pCloud: fájlt tartalmazó mappát a projekt törlése sem tesz a kukába; a kukába került podcast / eloadas_felvetel visszaállítva; shorts → 04-15-i forgatás; több forgatási napos és hasonló nevű kézi mappák összefésülése"
 }
 ];
 const allowed = require('./_auth.js');
