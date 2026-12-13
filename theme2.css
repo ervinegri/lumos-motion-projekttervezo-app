@@ -6041,3 +6041,8 @@ html.dark body #mform .vv-cm .vv-cm-top1 .vv-nav.vv-nav-cm{background:rgba(255,2
 html.dark body #mform .vv-cm .vv-cm-top1 .vv-nav.vv-nav-cm .vv-nb{background:rgba(255,255,255,.08)!important;color:#eef0f6!important}
 html.dark body #mform .vv-cm .vv-cm-top1 .vv-nav.vv-nav-cm .vv-nc>b{color:#eef0f6!important}
 @media (max-width:700px),(orientation:landscape) and (max-height:560px){html body #mform .vv-cm .vv-cm-top1 .vv-nav.vv-nav-cm .vv-nbl{max-width:90px}}
+/* fekvő telefon, videóablak: az ablak a teljes képernyő, csak a hozzászólások görgetődnek benne – alá nem lehet „legörgetni” a mögötte lévő lapra (Ervin, 2026-12-13) */
+@media (orientation:landscape) and (max-height:560px){
+  html body #modalRoot .modal:has(#mform.m-video){position:fixed!important;inset:0!important;overflow:hidden!important;overscroll-behavior:none!important;padding:0!important;align-items:stretch!important}
+  html body #modalRoot #mform.m-video{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;border-radius:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch;box-sizing:border-box!important;padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}
+}
