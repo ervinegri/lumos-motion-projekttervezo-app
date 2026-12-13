@@ -308,7 +308,7 @@ function crewModal(c){
     ${mf('nick','Becenév (nem kötelező)',{v:v.nick||'',max:40,ph:'pl. Nándi – a felületen így látszik'})}
     ${mselField('roles','Szerepek',CREW_ROLES,[...roles],'Válassz szerepet…')}
     ${mselField('skills','Részletek',CREW_SKILLS,v.skills||[],'Válassz részleteket…')}
-    ${ms('type','Jogviszony',CREW_TYPES,isEmployee(v)?CREW_TYPES[3]:v.type||'Belsős')}
+    ${ms('type','Jogviszony',CREW_TYPES,crewType(v))}
     ${isAdmin()?'':`${coEd?'':`<input type="hidden" name="company" value="${esc(v.company||'')}"><input type="hidden" name="tax" value="${esc(v.tax||'')}">`}<input type="hidden" name="vat" value="${v.vat==='afa'?'afa':'aam'}">`}${coEd?`<div class="field"><label for="m-company">Vállalkozás (számlázó cég)</label><input class="inp" id="m-company" name="company" value="${esc(v.company||'')}" autocomplete="off" maxlength="160"></div>`:''}
     <div id="f-dayRate">${moneyField('dayRate','Napidíj (nettó)',v.dayRate)}</div>
     ${coEd?`<div class="field"><label for="m-tax">Adószám (a számla NAV-os párosításához)</label><div class="tax-row"><input class="inp" id="m-tax" name="tax" value="${esc(v.tax||'')}" autocomplete="off" maxlength="20"><button class="btn outline small" type="button" data-action="crew-co-lookup" title="Cégnév betöltése az adószám alapján (NAV)">🔍</button></div></div>`:''}

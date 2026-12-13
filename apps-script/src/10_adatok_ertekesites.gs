@@ -108,12 +108,20 @@ function migrateEmployeesOnce_() {
     const sh = sheetFor_('crew');
     readAll_('crew').forEach(c => {
       if (!/^(egri ervin|lászló csanád|laszlo csanad)$/i.test(String(c.name || '').trim()) || isEmployee_(c)) return;
-      c.type = CREW_TYPES[3]; c.updatedAt = now_();
+      c.type = CREW_EMP_; c.updatedAt = now_();
       putRow_('crew', sh, c, findRow_(sh, c.id));
     });
     dbFlush_(); dataBump_();
   });
   P.setProperty('MIG_EMP_2026_11', now_());
+}
+/** Egyszeri (2026-12-13): az „Alkalmi freelancer” jogviszony megszűnt (redundáns volt) – ezek a szakemberek „Állandó külsős”-ök lesznek. */
+function migrateFreelancerOnce_() {
+  const P = PropertiesService.getScriptProperties(); if (P.getProperty('MIG_FREEL_2026_12')) return;
+  withLock_(() => { const sh = sheetFor_('crew'); let n = 0;
+    readAll_('crew').forEach(c => { if (String(c.type || '') !== 'Alkalmi freelancer') return; c.type = 'Állandó külsős'; c.updatedAt = now_(); putRow_('crew', sh, c, findRow_(sh, c.id)); n++; });
+    if (n) { dbFlush_(); dataBump_(); } });
+  P.setProperty('MIG_FREEL_2026_12', now_());
 }
 /** Egyszeri: a „Tárgyalás” szakasz megszűnt – az ott lévő lehetőségek az „Ajánlat kiküldve” szakaszba kerülnek (az esélyük és minden adatuk marad). */
 function noNegotiationOnce_() {
@@ -147,6 +155,7 @@ function bootstrap_(u, light) {   // light: nézetváltáskor a karbantartó lé
   if (!light) {
     // (a Jégvarázs egyszeri visszaállítása kikapcsolva – Ervin: „maradjon így, hadd dolgozzanak rajta”, 2026-11-25)
     try { migrateEmployeesOnce_(); } catch (e) {}
+    try { migrateFreelancerOnce_(); } catch (e) {}
     try { if (u.role === 'admin') dealNotesCleanupOnce_(); } catch (e) {} try { if (u.role === 'admin') crewMergeOnce_(); } catch (e) {} try { if (u.role === 'admin') erVideosOnce_(); } catch (e) {} try { if (u.role === 'admin') mailTypoFixOnce_(); } catch (e) {} try { if (u.role === 'admin') quoteChanceOnce_(); } catch (e) {} try { if (u.role === 'admin') noNegotiationOnce_(); } catch (e) {} try { if (u.role === 'admin') quoteStoreMigrateOnce_(); } catch (e) {} try { if (u.role === 'admin') loanDupMergeOnce_(); } catch (e) {} try { if (u.role === 'admin') loanFixOnce_(); } catch (e) {} try { if (u.role === 'admin') loanFixOnce2_(); } catch (e) {} try { if (u.role === 'admin') szDocCrewRetryOnce_(); } catch (e) {} try { if (u.role === 'admin') szDocExpDupOnce_(); } catch (e) {} try { if (u.role === 'admin') calAdminGuestCleanOnce_(); } catch (e) {} try { if (u.role === 'admin') quoteValueOnce_(); } catch (e) {} try { if (u.role === 'admin') orgFeeFixOnce_(); } catch (e) {} try { if (u.role === 'admin') doneBackfillOnce_(); } catch (e) {} try { if (u.role === 'admin') crewRoleFixOnce_(); } catch (e) {} try { if (u.role === 'admin') finFixSep2026Once_(); } catch (e) {} try { if (u.role === 'admin') fixQueensRefOnce_(); } catch (e) {} try { if (u.role === 'admin') hsDealImportOnce_(); } catch (e) { try { PropertiesService.getScriptProperties().setProperty('HS_SYNC_ERR', now_() + ' · HubSpot-deal áthozatal: ' + String(e && e.message || e).slice(0, 200)); } catch (x) {} }
     try { migrateFinalizedOnce_(); } catch (e) {}
     try { migrateEditOnlyOnce_(); } catch (e) {}

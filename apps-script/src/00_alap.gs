@@ -38,7 +38,7 @@ const EVENT_TYPES = ['Konferencia', 'Webinárium', 'Csoportos találkozó', 'Cé
 const ROLE_ALIAS_ = { 'Interjúsarok operatőr': 'Interjú operatőr' };   // átnevezett szerepkörök (2026-11-21): a régi név az új névre fordul
 const roleNorm_ = r => ROLE_ALIAS_[r] || r;
 const CREW_ROLES = ['Projektvezető', 'Értékesítő', 'Helyszíni értékesítő', 'Operatőr', 'Kreatív operatőr', 'Statív operatőr', 'Interjú operatőr', 'Vágó', 'Fotós', 'Drónpilóta', 'Hangtechnikus', 'Fénytechnikus', 'Vizuáltechnikus', 'Képkeverő / streaming', 'Sofőr / rakodó', 'Ajánlói jutalék', 'Statiszta', 'Key Account Manager', 'Szereplő'];
-const CREW_TYPES = ['Belsős', 'Állandó külsős', 'Alkalmi freelancer', 'Bérszámfejtett (munkaviszony / megbízás)'];
+const CREW_TYPES = ['Belsős', 'Állandó külsős', 'Bérszámfejtett (munkaviszony / megbízás)'], CREW_EMP_ = CREW_TYPES[2];   // az „Alkalmi freelancer” kikerült (2026-12-13) → „Állandó külsős”
 const isEmployee_ = c => /^(Alkalmazott|Bérszámfejtett)/.test(String(c && c.type || ''));   // bejelentett munkaviszony: munkabér, nincs számla / díjösszesítő
 const CREW_SKILLS = ['Statív', 'Gimbal', 'Előadásvágás', 'Kreatív vágás', 'Werk', 'Saját kamera', 'Eszközbérlés'];
 const INV_CATS = ['Kamera', 'Objektív', 'Hang', 'Fény', 'Drón', 'Képkeverés / stream', 'GoPro / akciókamera', 'Gimbal / állvány', 'Akku / powerbank / táp', 'Adathordozó', 'Laptop / tablet / telefon', 'Monitor / nyomtató', 'Kocsi / szállítás', 'Kábel', 'Egyéb'];

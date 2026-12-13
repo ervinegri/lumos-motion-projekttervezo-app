@@ -56,7 +56,8 @@ const opRoleFor=(k,role)=>{if(role!=='Operatőr')return role;k=String(k||'');if(
 const opDefault=p=>{p=p||{};const st=['er_total','er_close','er_crowd','er_slides'].some(k=>p[k])||(Array.isArray(p.recRooms)&&p.recRooms.length>0),iv=!!(p.i_sarok||p.i_stand),kr=!!p.er_creative;return kr||!(st||iv)?'Kreatív operatőr':st?'Statív operatőr':'Interjú operatőr';};
 const opFix=(p,r)=>r==='Operatőr'?opDefault(p):r;
 const CREW_ROLES=['Projektvezető','Értékesítő','Helyszíni értékesítő','Operatőr','Kreatív operatőr','Statív operatőr','Interjú operatőr','Vágó','Fotós','Drónpilóta','Hangtechnikus','Fénytechnikus','Vizuáltechnikus','Képkeverő / streaming','Sofőr / rakodó','Key Account Manager','Szereplő'];   // az ajánlói jutalék nem szerep: a projektnél opcióként adható meg
-const CREW_TYPES=['Belsős','Állandó külsős','Alkalmi freelancer','Bérszámfejtett (munkaviszony / megbízás)'];
+const CREW_TYPES=['Belsős','Állandó külsős','Bérszámfejtett (munkaviszony / megbízás)'],CREW_EMP=CREW_TYPES[2];   /* az „Alkalmi freelancer” kikerült (2026-12-13): az „Állandó külsős” lett belőle */
+const crewType=c=>{const t=String(c&&c.type||'');return isEmployee(c)?CREW_EMP:t==='Alkalmi freelancer'?'Állandó külsős':CREW_TYPES.includes(t)?t:'Belsős';};
 const isEmployee=c=>/^(Alkalmazott|Bérszámfejtett)/.test(String(c&&c.type||''));   // bejelentett munkaviszony: munkabér – nincs díjösszesítő, számla
 const CREW_SKILLS=['Statív','Gimbal','Előadásvágás','Kreatív vágás','Werk','Saját kamera','Eszközbérlés'];
 const PRIO_LABEL={1:'Elsődleges',2:'Másodlagos',3:'Tartalék'};
