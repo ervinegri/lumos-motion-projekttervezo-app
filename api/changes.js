@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b4b6a1d078",
+"at": "2026-12-13T12:34:40+01:00",
+"msg": "Videóablak telefonon: a fejléc egy sorban (a link másolása 📋 ikon)"
+},
+{
 "id": "1eb1461827",
 "at": "2026-12-13T12:34:15+01:00",
 "msg": "Videóablak: a „Vissza a projekttervezőbe” gomb kikerült (a ✕ ugyanezt teszi)"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "09fa170cc7",
 "at": "2026-12-13T10:01:59Z",
 "msg": "pCloud: fájlt tartalmazó mappát a projekt törlése sem tesz a kukába; a kukába került podcast / eloadas_felvetel visszaállítva; shorts → 04-15-i forgatás; több forgatási napos és hasonló nevű kézi mappák összefésülése"
-},
-{
-"id": "0ec758c6f8",
-"at": "2026-12-13T09:29:04Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
