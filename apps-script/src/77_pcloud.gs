@@ -498,11 +498,15 @@ function pcloudProjLinkSet0_(u, a) {
 function pcProjDirQueue_(name, date, pid) {
   if (typeof dbOn_ === 'function' && dbOn_()) { try { neonSql_([{ query: JOBS_DDL_ }, { query: 'INSERT INTO lpm_jobs (fn, args) VALUES ($1, $2::jsonb)', params: ['pcProjDirDelete_', JSON.stringify([name, date, pid])] }]); return; } catch (e) { Logger.log('pCloud-mappa törlés sorba: ' + e); } }
   pcProjDirDelete_(name, date, pid); }
+/* biztonság (2026-12-13): fájlt tartalmazó mappát (akár almappában) az app sosem tesz a kukába – csak a teljesen üres mappaszerkezetet */
+function pcHasFiles_(fid) { let any = false; const w = m => (m.contents || []).forEach(c => { if (any) return; if (c.isfolder) w(c); else any = true; });
+  try { w(pcApi_('listfolder', { folderid: Number(fid), recursive: 1 }).metadata || {}); } catch (e) { return true; } return any; }
 function pcProjDirDelete_(name, date, pid) {
   if (!pcTok_()) return 0;
   /* az app által létrehozott fő mappa (azonosító alapján – átnevezés után is megtalálja) a kukába kerül */
   const rec = pid ? pcProjRec_()[pid] : null; if (pid) try { pcProjRecSet_(pid, null); } catch (e) { }
   if (rec && rec.f) { let m = null; try { m = pcApi_('listfolder', { folderid: Number(rec.f), nofiles: 1 }).metadata || null; } catch (e) { }
+    if (m && !m.isdeleted && pcHasFiles_(rec.f)) { try { logEvent_({ name: 'Automatikus', role: 'admin' }, 'pCloud', String(name || ''), 'A törölt projekt mappája NEM került kukába, mert fájlok vannak benne: ' + String(m.name || '')); } catch (e) { } return 0; }
     if (m && !m.isdeleted) { pcApi_('deletefolderrecursive', { folderid: Number(rec.f) }); try { pcLinkPut_(pid, null); } catch (e) { }
       try { logEvent_({ name: 'Automatikus', role: 'admin' }, 'pCloud', String(name || ''), 'A törölt projekt mappája a pCloud kukájába került: ' + String(m.name || '')); } catch (e) { } return 1; } }
   const path = pcProjDir_({ name: name, date: date }), root = pcRoot_();
@@ -510,6 +514,7 @@ function pcProjDirDelete_(name, date, pid) {
   if (readAll_('projects').some(x => x.id !== pid && pcProjDir_(x) === path)) return 0;   // egy másik projekt is ezt a mappát használja
   let md; try { md = pcApi_('listfolder', { path: path, nofiles: 1 }).metadata || {}; } catch (e) { return 0; }   // nincs ilyen mappa: kész
   if (!md.folderid || md.isdeleted || String(md.name) !== path.split('/').pop()) return 0;
+  if (pcHasFiles_(md.folderid)) { try { logEvent_({ name: 'Automatikus', role: 'admin' }, 'pCloud', String(name || ''), 'A törölt projekt mappája NEM került kukába, mert fájlok vannak benne: ' + path); } catch (e) { } return 0; }
   pcApi_('deletefolderrecursive', { folderid: Number(md.folderid) });
   try { if (pid) pcLinkPut_(pid, null); } catch (e) { }
   try { logEvent_({ name: 'Automatikus', role: 'admin' }, 'pCloud', String(name || ''), 'A törölt projekt mappája a pCloud kukájába került: ' + path); } catch (e) { }
@@ -774,7 +779,7 @@ function pcProjTidy_(pid) {
   const fits = (q, x) => { const d = String(x.date || '').slice(5, 7) + String(x.date || '').slice(8, 10), ps = cmp(pcSlug_(x.name)); if (q.d && q.d !== d) return false; if (q.r.length < (q.d ? 4 : 8)) return false;
     if (ps.indexOf(q.r) === 0 || q.r.indexOf(ps) === 0) return true;
     /* azonos nap + a kézi név szavainak legalább 3/4-e a projekt nevében (pl. 0509_otodik_gorog_csaladi_nap.mp4 ↔ „V. görög családi nap”) */
-    if (!q.d || !q.t || q.t.length < 2) return false; const pt = pcSlug_(x.name).split('_'); return q.t.filter(w => pt.indexOf(w) >= 0).length >= Math.ceil(q.t.length * 0.75); };
+    if (!q.d || !q.t || q.t.length < 2) return false; const pt = pcSlug_(x.name).split('_'); return q.t.filter(w => pt.indexOf(w) >= 0).length >= Math.ceil(q.t.length * 0.6); };
   const live = all.filter(x => x.status !== 'lemondva' && String(x.date || '').slice(0, 4) === def.split('/').slice(-2)[0]);
   const cands = (pcApi_('listfolder', { folderid: yf, nofiles: 1 }).metadata.contents || []).filter(c => c.isfolder && Number(c.folderid) !== main && !recF[Number(c.folderid)])
     .filter(c => { const q = parse(c.name); if (!fits(q, p)) return false; const F = live.filter(x => fits(q, x)); if (F.length === 1) return true;
@@ -783,6 +788,8 @@ function pcProjTidy_(pid) {
       const S = F.map(x => ({ x: x, d: dd(x) })).sort((u, v) => u.d - v.d); return S[0].x.id === p.id && S[0].d <= 45 && (S.length < 2 || S[1].d - S[0].d >= 7); });
   /* ügyfélszintű gyűjtőmappa (benne több dátumos esemény, pl. ppkonferencia/0909, 1014_…): soha nem fésüljük egy projektbe */
   for (let i = cands.length - 1; i >= 0; i--) { let n = 0; try { n = (pcApi_('listfolder', { folderid: Number(cands[i].folderid), nofiles: 1 }).metadata.contents || []).filter(c => c.isfolder && /^\d{4}(\b|_|\s|$)/.test(String(c.name))).length; } catch (e) { n = 99; }
+    if (n) { const pd = [p.date, p.endDate].concat((() => { try { return (JSON.parse(p.days || '[]') || []).map(x => x && x.d); } catch (e) { return []; } })()).filter(Boolean).map(d => String(d).slice(5, 7) + String(d).slice(8, 10));
+      try { const own = (pcApi_('listfolder', { folderid: Number(cands[i].folderid), nofiles: 1 }).metadata.contents || []).filter(c => c.isfolder && /^\d{4}(\b|_|\s|$)/.test(String(c.name))).every(c => pd.indexOf(String(c.name).slice(0, 4)) >= 0); if (own) n = 0; } catch (e) { } }   // a dátumos almappák mind a projekt saját napjai (pl. 0726, 0727): ez a projekt mappája, nem ügyfélszintű
     if (n) { rep.left.push(String(cands[i].name) + ' (ügyfélszintű mappa több eseménnyel – nem fésültük össze)'); cands.splice(i, 1); } }
   if (cands.length) { const linkFid = Number((pcLinkGet_(pid) || {}).fid) || 0, keep = cands.length === 1 && linkFid !== main ? Number(cands[0].folderid) : main;
     [main].concat(cands.map(c => Number(c.folderid))).filter(id => id !== keep).forEach(id => { const lb = id === main ? def : String((cands.find(c => Number(c.folderid) === id) || {}).name);
@@ -959,5 +966,35 @@ function pcMigOnce8_() {
   if (!go) return 0;
   const rep = { at: now_(), mig: null, backfill: [], err: [] };
   try { rep.mig = pcSplitClient_(String(pcRoot_()) + '/2026', 'mlinarik_marton'); } catch (e) { rep.err.push(String(e && e.message || e)); }
+  pcRepSave_(rep); return 1;
+}
+
+/* 9. kör (2026-12-13): a kukába került „podcast” és „eloadas_felvetel” mappák visszaállítása az eredeti helyükre; mlinarik_marton/shorts → a 2026-04-15-i forgatás;
+   a hasonló nevű / több forgatási napos kézi mappák újabb összefésülése */
+function pcMigOnce9_() {
+  if (!pcTok_()) return 0;
+  const P = PropertiesService.getScriptProperties(); let go = false;
+  withLock_(() => { if (P.getProperty('PC_MIG9')) return; P.setProperty('PC_MIG9', 'done@' + Date.now()); go = true; });
+  if (!go) return 0;
+  const rep = { at: now_(), mig: { src: 'kuka', projects: [], moved: [], deleted: [], left: [], err: [] }, backfill: [], err: [] }, R = rep.mig;
+  try { (pcApi_('trash_list', { folderid: 0, nofiles: 1 }).metadata.contents || []).filter(c => c.isfolder && /^(podcast|eloadas_felvetel)$/i.test(String(c.name))).forEach(c => {
+      try { pcApi_('trash_restore', { folderid: Number(c.folderid) }); R.moved.push('visszaállítva a kukából: ' + c.name); } catch (e) { R.err.push('visszaállítás ' + c.name + ': ' + String(e && e.message || e)); } }); }
+  catch (e) { R.err.push('kuka: ' + String(e && e.message || e)); }
+  try { const root = String(pcRoot_()) + '/2026', src = pcApi_('listfolder', { path: root + '/mlinarik_marton', nofiles: 1 }).metadata || {};
+    const sh = (src.contents || []).find(c => c.isfolder && String(c.name) === 'shorts');
+    if (sh && !src.isdeleted) { const tk = s0 => pcSlug_(s0).replace(/_/g, '');
+      const F = readAll_('projects').filter(p => p.status !== 'lemondva' && String(p.date || '').slice(0, 10) === '2026-04-15'), F1 = F.filter(p => /mlinarik|marton/.test(tk(p.name + ' ' + p.client)));
+      const p = F1.length === 1 ? F1[0] : F.length === 1 ? F[0] : null, def = p ? pcProjDirDef_(p) : root + '/0415_mlinarik_marton';
+      let A = p && pcProjRec_()[p.id] && pcProjRec_()[p.id].f ? Number(pcProjRec_()[p.id].f) : 0; if (!A) A = pcFolder_(def);
+      const cat = p && pcCats_(p).find(c => /short/.test(c)) || 'short_video', ex = (pcApi_('listfolder', { folderid: A, nofiles: 1 }).metadata.contents || []).find(c => c.isfolder && String(c.name) === cat);
+      if (!ex) pcApi_('renamefolder', { folderid: Number(sh.folderid), tofolderid: A, toname: cat }); else pcApi_('renamefolder', { folderid: Number(sh.folderid), tofolderid: Number(ex.folderid) });
+      R.moved.push(root + '/mlinarik_marton/shorts → ' + def + '/' + cat + (ex ? '/shorts' : ''));
+      if (p) { pcProjRecSet_(p.id, { f: A, s: '' }); pcProjEnsure_(p.id, p.status === 'atadva' ? 0 : 1); }
+      pcDelEmpty_(Number(src.folderid), R, root + '/mlinarik_marton'); } }
+  catch (e) { R.err.push('mlinarik_marton/shorts: ' + String(e && e.message || e)); }
+  const rec = pcProjRec_();
+  readAll_('projects').filter(p => p && p.id && p.status !== 'lemondva' && rec[p.id] && String(p.date || '').slice(0, 4) >= '2026').forEach(p => {
+    if (typeof dbOn_ === 'function' && dbOn_()) { try { neonSql_([{ query: JOBS_DDL_ }, { query: 'INSERT INTO lpm_jobs (fn, args) VALUES ($1, $2::jsonb)', params: ['pcProjTidy_', JSON.stringify([p.id])] }]); return; } catch (e) { } }
+    try { pcProjTidy_(p.id); } catch (e) { rep.err.push(p.name + ': ' + String(e && e.message || e)); } });
   pcRepSave_(rep); return 1;
 }

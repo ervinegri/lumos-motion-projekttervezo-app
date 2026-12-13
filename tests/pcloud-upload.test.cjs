@@ -28,6 +28,8 @@ function pc(method, p0) { let p = p0;
   if (method === 'deleteuploadlink') return { result: 0 };
   if (method === 'listpublinks') return { result: 0, publinks: (ctx.__links || []).map(id => ({ metadata: { folderid: id, isfolder: true } })) };
   if (method === 'listshares') return { result: 0, shares: { outgoing: [] } };
+  if (method === 'trash_list') return { result: 0, metadata: { folderid: 0, contents: ctx.__trash || [] } };
+  if (method === 'trash_restore') { const i = (ctx.__trash || []).findIndex(x => x.folderid === Number(p.folderid)); if (i < 0) return { result: 2005, error: 'nincs' }; const f = ctx.__trash.splice(i, 1)[0]; fsys[f.parentfolderid].contents.push(f); fsys[f.folderid] = f; return { result: 0 }; }
   if (method === 'deletefolder') { const d = fsys[p.folderid]; if (!d || d.contents.length) return { result: 2006, error: 'Folder is not empty.' }; Object.values(fsys).forEach(x => { const i = x.contents.indexOf(d); if (i >= 0) x.contents.splice(i, 1); }); delete fsys[p.folderid]; return { result: 0 }; }
   if (method === 'showpublink') { const m = /^PUB(\d+)$/.exec(p.code); return m ? { result: 0, metadata: { fileid: Number(m[1]), isfolder: false } } : { result: 7001, error: 'Invalid link' }; }
   if (method === 'stat') { let f; Object.values(fsys).forEach(d => d.contents.forEach(c => { if (c.fileid === Number(p.fileid)) f = Object.assign({}, c, { parentfolderid: d.folderid }); })); return f ? { result: 0, metadata: f } : { result: 2009, error: 'File not found.' }; }
@@ -54,7 +56,7 @@ const ctx = {
   parseVideos_: v => JSON.parse(v),
   readAll_: t => (t === 'crewAssign' ? [{ projectId: 'p1', crewId: 'c-nora', role: 'Vágó' }, { projectId: 'p1', crewId: 'c-op', role: 'Operatőr' }] : [])
 };
-vm.createContext(ctx); vm.runInContext(src + '\n;this.API={pcMigOnce8_,pcMigOnce7_,pcMigOnce_,pcMigOnce2_,pcMigOnce5_,pcMigOnce6_,pcProjDir_,pcProjEnsure_,pcProjDirDelete_,pcCat_,pcFileBase_,pcSlug_,pcloudStatus_,pcloudSet_,pcloudAuthUrl_,pcloudAuthDone_,pcloudUpStart_,pcloudUpDone_,pcloudUpCancel_,pcUpsCleanup_,pcloudOn_};', ctx);
+vm.createContext(ctx); vm.runInContext(src + '\n;this.API={pcMigOnce9_,pcProjDirDelete_x:pcProjDirDelete_,pcMigOnce8_,pcMigOnce7_,pcMigOnce_,pcMigOnce2_,pcMigOnce5_,pcMigOnce6_,pcProjDir_,pcProjEnsure_,pcProjDirDelete_,pcCat_,pcFileBase_,pcSlug_,pcloudStatus_,pcloudSet_,pcloudAuthUrl_,pcloudAuthDone_,pcloudUpStart_,pcloudUpDone_,pcloudUpCancel_,pcUpsCleanup_,pcloudOn_};', ctx);
 const A = ctx.API;
 const admin = { id: 'u-admin', name: 'Egri Ervin', role: 'admin' }, nora = { id: 'u-nora', name: 'Nóra', role: 'crew', crewId: 'c-nora' }, op = { id: 'u-op', name: 'Op', role: 'crew', crewId: 'c-op' };
 
@@ -228,6 +230,14 @@ assert.ok(!stg.contents.some(c => c.fileid === 505), 'a 2 napnál régebbi átme
   const ai = yr.contents.find(c => c.name === '0427_ai_konferencia'); assert.ok(ai && sub(ai, 'raw_footage') === mAi && mAi.contents.includes(fAi), 'a nyersanyag-mappa maga lett a projekt raw_footage mappája');
   assert.ok(yr.contents.find(c => c.name === '0513_image_film') === mIf && mIf.contents.includes(mEd), 'a dátum nélküli edit mappa az eseményéhez került');
   assert.ok(ml.contents.length === 1 && ml.contents[0] === mSh, 'a nem egyértelmű mappa marad');
+  // 9. kör: a kukából visszaállítás; shorts → 0415; fájlt tartalmazó mappát a projekt törlése sem tesz a kukába
+  const pod = { folderid: nextId++, name: 'podcast', isfolder: true, contents: [], parentfolderid: ml.folderid }; fsys[pod.folderid] = pod; ctx.__trash = [pod];
+  const M2 = { id: 'm2', name: 'Mlinarik forgatás', client: 'Mlinarik Márton', date: '2026-04-15', status: 'atadva', videos: '[]' }; ctx.readAll_ = t => (t === 'projects' ? ra2(t).concat([M1, M2]) : ra2(t));
+  assert.equal(A.pcMigOnce9_(), 1);
+  assert.ok(ml.contents.includes(pod) && !ctx.__trash.length, 'a kukából visszaállítva az eredeti helyére');
+  const f15 = yr.contents.find(c => c.name === '0415_mlinarik_forgatas'); assert.ok(f15 && sub(f15, 'short_video') === mSh && mSh.contents.includes(fSh2), 'shorts → a 04-15-i forgatás short_video mappája');
+  const keepF = mk(yr, '0101_torolt'), kf = fl(mk(keepF, 'sub'), 'x.mp4'); props.PCLOUD_PROJ = JSON.stringify(Object.assign(JSON.parse(props.PCLOUD_PROJ), { del1: { f: keepF.folderid, s: '' } }));
+  assert.equal(A.pcProjDirDelete_x('Törölt', '2026-01-01', 'del1'), 0); assert.ok(yr.contents.includes(keepF), 'fájlt tartalmazó mappa nem kerül kukába');
   ctx.readAll_ = ra2;
   ctx.__links = [];
   ctx.readAll_ = ra; }
