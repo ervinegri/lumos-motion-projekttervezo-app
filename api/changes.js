@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "08e1c3709b",
+"at": "2026-12-13T12:11:16+01:00",
+"msg": "Videó teljes képernyő iPhone-on: eltűnt a középen látszó szürke négyzet (a koppintó réteg div, teljes felületen)"
+},
+{
 "id": "e8565b4639",
 "at": "2026-12-13T12:06:40+01:00",
 "msg": "Zárolt Alapadatok: a másoló ikonok ismét a mezőn belül (nem csúsznak szét)"
@@ -137,9 +142,9 @@ const ITEMS = [
 "msg": "Megszakadt / fel nem töltött felvétel ablak: Vissza helyett Törlés (megerősítéssel)"
 },
 {
-"id": "9880f52aec",
-"at": "2026-12-12T14:16:12+01:00",
-"msg": "Lehetőség ablak: az Értékesítő nem választható – aki felviszi, ő az értékesítő"
+"id": "03dd8d9757",
+"at": "2026-12-12T13:16:22Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
