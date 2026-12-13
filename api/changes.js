@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "42f0f688a6",
+"at": "2026-12-13T11:53:50+01:00",
+"msg": "Videóablak érintőképernyőn: saját vezérlés (nincs szürke takaró lejátszás közben), csúszka időkijelzéssel, teljes képernyő"
+},
+{
 "id": "cca6eb91de",
 "at": "2026-12-13T11:45:14+01:00",
 "msg": "Jogviszony: az „Alkalmi freelancer” kikerült (redundáns) – a meglévők „Állandó külsős”-ök lesznek (egyszeri átírás + mentéskor is)"
@@ -135,16 +140,6 @@ const ITEMS = [
 "id": "dc4a453265",
 "at": "2026-12-12T14:00:47+01:00",
 "msg": "Beszélgetés rögzítése: a hangszintmérő a gombnyomáskor feloldott hangkörnyezetet használja (iPad/iPhone/Safari: mozog a sáv), érintésre újraébreszti"
-},
-{
-"id": "c43c822964",
-"at": "2026-12-12T13:57:57+01:00",
-"msg": "Egymásra nyílt ablakok: az alsó ablak nem átlátszó"
-},
-{
-"id": "0b6cba9403",
-"at": "2026-12-12T12:55:28Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
