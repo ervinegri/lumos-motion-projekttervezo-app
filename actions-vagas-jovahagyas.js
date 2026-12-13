@@ -1705,7 +1705,7 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.targ
        Ha a lejátszás mégsem indul, visszakapcsol a böngésző saját vezérlője – sosem lehet rosszabb a korábbinál. */
     if(!v.getAttribute('preload')||v.getAttribute('preload')==='none'){v.setAttribute('preload','metadata');try{if(!v.readyState)v.load();}catch(_){}}
     const nat=()=>{try{ui.remove();tap.remove();}catch(_){}pl.classList.remove('vt-on','vt-paused','vt-show');v.controls=true;v.setAttribute('controls','');};
-    const tap=document.createElement('button');tap.type='button';tap.className='vt-tap';tap.setAttribute('aria-label','Lejátszás / megállítás');pl.appendChild(tap);
+    const tap=document.createElement('div');tap.className='vt-tap';tap.setAttribute('role','button');tap.setAttribute('aria-label','Lejátszás / megállítás');   /* div, nem gomb: az iPhone a gombot nem nyújtja ki a teljes felületre, és szürke kis négyzetként középre tette */pl.appendChild(tap);
     const toggle=()=>{if(v.paused){v.muted=false;const pr=v.play();if(pr&&pr.catch)pr.catch(()=>nat());let ok=false;const on=()=>{ok=true;};v.addEventListener('playing',on,{once:true});setTimeout(()=>{if(!ok&&v.paused&&!v.readyState)nat();},6000);}else v.pause();wake();};
     tap.addEventListener('click',e=>{if(pl.classList.contains('pin-mode'))return;e.preventDefault();e.stopPropagation();toggle();});
     v.addEventListener('error',nat);
