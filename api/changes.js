@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d9c6e519a5",
+"at": "2026-12-13T11:40:59+01:00",
+"msg": "Videótábla / videóablak: háttérmentés közben a teljes megnyitás várakozik – küldés után nem zsugorodik össze az ablak"
+},
+{
 "id": "09fa170cc7",
 "at": "2026-12-13T10:01:59Z",
 "msg": "pCloud: fájlt tartalmazó mappát a projekt törlése sem tesz a kukába; a kukába került podcast / eloadas_felvetel visszaállítva; shorts → 04-15-i forgatás; több forgatási napos és hasonló nevű kézi mappák összefésülése"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Zárolt Alapadatok: a telefonszám és az e-mail másolása, valamint a Névjegy gomb használható marad"
 },
 {
-"id": "4f53561afb",
-"at": "2026-12-12T13:53:16+01:00",
-"msg": "Ár-lakat: szerződött projektnél a pénzügyi mezők (érték, extrák, értékesítő/jutalék, keret, díjak) zárolva; a fejléc-lakat oldja fel és zárja vissza"
-},
-{
-"id": "5cddc23749",
-"at": "2026-12-12T12:38:05Z",
+"id": "3b3c19ebb4",
+"at": "2026-12-12T12:53:27Z",
 "msg": "Változásnapló frissítése"
 }
 ];
