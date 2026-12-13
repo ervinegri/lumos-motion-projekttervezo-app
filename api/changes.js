@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "cca6eb91de",
+"at": "2026-12-13T11:45:14+01:00",
+"msg": "Jogviszony: az „Alkalmi freelancer” kikerült (redundáns) – a meglévők „Állandó külsős”-ök lesznek (egyszeri átírás + mentéskor is)"
+},
+{
 "id": "d9c6e519a5",
 "at": "2026-12-13T11:40:59+01:00",
 "msg": "Videótábla / videóablak: háttérmentés közben a teljes megnyitás várakozik – küldés után nem zsugorodik össze az ablak"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Egymásra nyílt ablakok: az alsó ablak nem átlátszó"
 },
 {
-"id": "4bc8412eec",
-"at": "2026-12-12T13:55:18+01:00",
-"msg": "Zárolt Alapadatok: a telefonszám és az e-mail másolása, valamint a Névjegy gomb használható marad"
-},
-{
-"id": "3b3c19ebb4",
-"at": "2026-12-12T12:53:27Z",
+"id": "0b6cba9403",
+"at": "2026-12-12T12:55:28Z",
 "msg": "Változásnapló frissítése"
 }
 ];
