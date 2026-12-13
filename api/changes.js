@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "4f1766752f",
+"at": "2026-12-13T12:36:24+01:00",
+"msg": "Fekvő telefon, videóablak: a fejléc egy sorban, nincs üres sáv a hozzászólások fölött"
+},
+{
 "id": "7f97f0b686",
 "at": "2026-12-13T12:35:14+01:00",
 "msg": "Fekvő telefon: a videóablak nem húzható le (nincs frissítő lehúzás, nincs rugózás)"
@@ -142,9 +147,9 @@ const ITEMS = [
 "msg": "Jogviszony: az „Alkalmi freelancer” kikerült (redundáns) – a meglévők „Állandó külsős”-ök lesznek (egyszeri átírás + mentéskor is)"
 },
 {
-"id": "d9c6e519a5",
-"at": "2026-12-13T11:40:59+01:00",
-"msg": "Videótábla / videóablak: háttérmentés közben a teljes megnyitás várakozik – küldés után nem zsugorodik össze az ablak"
+"id": "6c5451f49b",
+"at": "2026-12-13T10:41:10Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
