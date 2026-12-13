@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "f47bc0ba93",
+"at": "2026-12-13T12:01:59+01:00",
+"msg": "Teljes képernyő iPhone-on: a kép kitölti a kijelzőt, fekete állapotsor"
+},
+{
 "id": "3c33d211e4",
 "at": "2026-12-13T12:00:01+01:00",
 "msg": "Videóablak iPhone-on: a teljes képernyőt az app tölti ki, így összecsípéssel (és a gombbal) ki is lehet lépni"
@@ -132,14 +137,9 @@ const ITEMS = [
 "msg": "Lehetőség ablak: Megnevezés és Cég egy sorban; Kapcsolattartó mellett a Honnan jött?"
 },
 {
-"id": "44093d4674",
-"at": "2026-12-12T14:09:57+01:00",
-"msg": "Felvétel törlése: piros törlés gomb a megerősítő ablakban"
-},
-{
-"id": "30888a6074",
-"at": "2026-12-12T14:09:51+01:00",
-"msg": "Felvétel törlése: arányos, kis megerősítő ablak (tableten is)"
+"id": "08e759d8e6",
+"at": "2026-12-12T13:10:16Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
