@@ -5941,3 +5941,8 @@ html body #modalRoot .vv-player .vt-tap{position:absolute!important;inset:0 0 56
 .vv-player.vt-on{touch-action:pan-y}   /* a két ujjas csípés a videón a teljes képernyőt kapcsolja, nem az oldalt nagyítja */
 .vv-player.vt-on:fullscreen{display:flex;align-items:center;justify-content:center;background:#000;border-radius:0}
 .vv-player.vt-on:fullscreen video{max-height:100vh!important;height:100%;width:100%}
+/* iPhone: az app által kitöltött teljes képernyő (összecsípéssel / a gombbal vissza) */
+html body .vv-player.vt-fsx{position:fixed!important;inset:0!important;z-index:2147483000!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;border-radius:0!important;background:#000!important;display:flex!important;align-items:center;justify-content:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+html body .vv-player.vt-fsx video{width:100%!important;height:100%!important;max-height:none!important;object-fit:contain!important}
+html body .vv-player.vt-fsx .vt-ui{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+html.vt-fsx-on,html.vt-fsx-on body{overflow:hidden!important}
