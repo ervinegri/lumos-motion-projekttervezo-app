@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "4f186310c6",
+"at": "2026-12-13T12:13:14+01:00",
+"msg": "Videóablak: vissza a böngésző saját lejátszójára (a saját érintős vezérlés kikerült); jóváhagyó oldal: a csípés-kezelés visszavonva. Lehetőség ablak: kiküldött szerződések listája (Gmail), kattintásra a szerződés"
+},
+{
 "id": "08e1c3709b",
 "at": "2026-12-13T12:11:16+01:00",
 "msg": "Videó teljes képernyő iPhone-on: eltűnt a középen látszó szürke négyzet (a koppintó réteg div, teljes felületen)"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Kiküldés az ügyfélnek jóváhagyásra: a szerkesztőben a nyers videólink helyett a jóváhagyó-oldal gomb jelölése látszik (a levélben is a gomb megy ki)"
 },
 {
-"id": "823c1ce870",
-"at": "2026-12-12T14:18:19+01:00",
-"msg": "Megszakadt / fel nem töltött felvétel ablak: Vissza helyett Törlés (megerősítéssel)"
-},
-{
-"id": "03dd8d9757",
-"at": "2026-12-12T13:16:22Z",
+"id": "27e4c376a3",
+"at": "2026-12-12T13:18:35Z",
 "msg": "Változásnapló frissítése"
 }
 ];
