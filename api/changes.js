@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b767f7f849",
+"at": "2026-12-14T10:24:09+01:00",
+"msg": "pCloud-link: a „Nincs lejárat” kikapcsolásakor a dátum alapból 1 hónap múlva (nem üres)"
+},
+{
 "id": "140f9328c7",
 "at": "2026-12-14T10:21:27+01:00",
 "msg": "pCloud-mappa beállításai: a „Letöltés” kapcsoló kikerült (a pCloud API nem engedi tiltani – nem kínáljuk fel); ha a pCloudon tiltották, csak egy jelzés látszik"
@@ -142,13 +147,8 @@ const ITEMS = [
 "msg": "Utómunka: a leadási határidő a ⚙️ menübe került (videók nélkül marad a helyén)"
 },
 {
-"id": "4f186310c6",
-"at": "2026-12-13T12:13:14+01:00",
-"msg": "Videóablak: vissza a böngésző saját lejátszójára (a saját érintős vezérlés kikerült); jóváhagyó oldal: a csípés-kezelés visszavonva. Lehetőség ablak: kiküldött szerződések listája (Gmail), kattintásra a szerződés"
-},
-{
-"id": "f89bd594e5",
-"at": "2026-12-13T11:11:25Z",
+"id": "8d96734f44",
+"at": "2026-12-13T11:13:24Z",
 "msg": "Változásnapló frissítése"
 }
 ];
