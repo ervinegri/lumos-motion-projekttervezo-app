@@ -526,6 +526,7 @@ function pcloudProjLinkMail0_(u, a) {
   if (!ok) throw new Error('A levél nem ment ki – próbáld újra.');
   cur.sentAt = now_(); cur.sentTo = to; cur.sentBy = u.name; cur.sentHash = sha256hex_(text).slice(0, 16); pcLinkPut_(T.key, cur);
   logEvent_(u, 'pCloud-megosztás elküldve', p.name, (live ? '' : 'TESZT · ') + to);
+  clientMailTplSave_(p, 'dirMail', a);   // ennek az ügyfélnek legközelebb ez a szöveg jön (2026-12-14)
   return { ok: true, test: !live, to: to };
 }
 /** a: {projectId, password (új jelszó, vagy ''), clearPass (1: jelszó törlése → új link), expire ('YYYY-MM-DD' vagy ''), maxdl (0 = korlátlan), create (1), remove (1: megosztás megszüntetése)} */

@@ -1218,6 +1218,17 @@ function mentionList_(u, a) {
 }
 /** Az összes jóváhagyott videó kiküldése az ügyfélnek egy levélben (Ervin, 2026-12-07): a jóváhagyó oldal linkje + a továbbküldhető videólinkek.
  *  a: {projectId, to, subject, text} – a videók állapota nem változik, a jóváhagyás adatai megmaradnak. */
+/* Ügyfelenként megjegyzett levélszöveg (Ervin, 2026-12-14): a sikeres küldés után a helyőrzős szöveg a clients[f] JSON-jába kerül.
+ *  f: 'dirMail' (proj / card – mappa-link levél) | 'dlMail' (one / many – videók kiküldése). Túl hosszú vagy hibás sablont nem mentünk (nem vágjuk le). */
+function clientMailTplSave_(p, f, a) {
+  if (['dirMail', 'dlMail'].indexOf(f) < 0 || !a) return; const k = String(a.tplKey || ''); if (!/^(proj|card|one|many)$/.test(k)) return;
+  const t = String(a.tplText || ''), s = String(a.tplSubj || ''); if (!t.trim() || t.length > 7000 || s.length > 300) return;
+  try { const cn = String(p.client || '').trim().toLowerCase(); if (!cn) return; const csh = sheetFor_('clients');
+    withLock_(() => { const c = readAll_('clients').find(x => String(x.name || '').trim().toLowerCase() === cn); if (!c) return; const r = findRow_(csh, c.id); if (!r) return;
+      const q = readRow_('clients', csh, r); let o = {}; try { o = JSON.parse(String(q[f] || '') || '{}') || {}; } catch (e) { o = {}; }
+      o[k] = { t: t, s: s, at: now_() }; q[f] = JSON.stringify(o); q.updatedAt = now_(); putRow_('clients', csh, q, r); dbFlush_(); });
+  } catch (e) { Logger.log('Levélsablon mentése: ' + e); }
+}
 function videoDeliver_(u, a) {
   a = a || {}; if (u.role !== 'admin' && u.role !== 'editor') throw new Error('FORBIDDEN: Az ügyfélnek a projektvezető küldheti el.');
   const pid = str_(a.projectId, 64), p = readAll_('projects').find(x => x.id === pid); if (!p) throw new Error('A projekt nem található.');
@@ -1229,7 +1240,7 @@ function videoDeliver_(u, a) {
     a = Object.assign({}, a, { text: mailBtnText_(String(a.text || ''), dl) }); }   // a pCloud-mappa linkje a levélben egységes gomb (2026-12-13)
   else a = Object.assign({}, a, { text: String(a.text || '').split('{link}').join(L[0].link) });   // a szerkesztőben {link} áll: a levélben a közös megtekintő oldal gombja lesz (mind a videó)
   VC_FINAL_ = true; VC_DELIVER_ = true;
-  try { return videoClient_(u, Object.assign({ projectId: pid, id: L[0].id, to: a.to, link: L[0].link, text: str_(a.text, 6000).trim() || m.text, subject: str_(a.subject, 200).trim() || m.subject, note: '' }, L.length > 1 ? { ids: L.map(v => v.id) } : {})); }
+  try { const res = videoClient_(u, Object.assign({ projectId: pid, id: L[0].id, to: a.to, link: L[0].link, text: str_(a.text, 6000).trim() || m.text, subject: str_(a.subject, 200).trim() || m.subject, note: '' }, L.length > 1 ? { ids: L.map(v => v.id) } : {})); clientMailTplSave_(p, 'dlMail', a); return res; }
   finally { VC_FINAL_ = false; VC_DELIVER_ = false; VC_DL_ = null; }
 }
 /* Ha a projekt minden videója jóvá van hagyva, a korábbi verziók kikerülnek – csak a végleges marad (Ervin, 2026-12-07).
