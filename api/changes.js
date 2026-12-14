@@ -140,11 +140,6 @@ const ITEMS = [
 "id": "ab1ad9511b",
 "at": "2026-12-13T12:22:35+01:00",
 "msg": "Fekvő telefon, videóablak: a hozzászólások a jobb szélig érnek"
-},
-{
-"id": "c74a256314",
-"at": "2026-12-13T12:22:23+01:00",
-"msg": "Fekvő telefon, álló videó: fekete sávok nélkül, a lejátszó pontosan a videó méretű, a kamera-sziget mellől"
 }
 ];
 const allowed = require('./_auth.js');
