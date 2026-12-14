@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d7bf74551f",
+"at": "2026-12-14T10:54:34+01:00",
+"msg": "pCloud-mappa beállításai kártyánként (☁️ a videóablakban: külön link, jelszó, lejárat, küldés); mappanév: az évszám megmarad (Reklámadó 2027 → reklamado_2027), a gazdátlan mappa önjavítással átnevez; látványos, mozgó „Mentés folyamatban” jelző"
+},
+{
 "id": "ec6eb8f54b",
 "at": "2026-12-14T10:50:48+01:00",
 "msg": "Új utómunka-kártya: a pCloud-mappája rögtön létrejön (a végleges névvel), nem az első feltöltéskor; projekt megnyitásakor a hiányzók is pótlódnak"
@@ -127,14 +132,9 @@ const ITEMS = [
 "msg": "Fekvő telefon, videóablak: a fejléc egy sorban, nincs üres sáv a hozzászólások fölött"
 },
 {
-"id": "7f97f0b686",
-"at": "2026-12-13T12:35:14+01:00",
-"msg": "Fekvő telefon: a videóablak nem húzható le (nincs frissítő lehúzás, nincs rugózás)"
-},
-{
-"id": "b4b6a1d078",
-"at": "2026-12-13T12:34:40+01:00",
-"msg": "Videóablak telefonon: a fejléc egy sorban (a link másolása 📋 ikon)"
+"id": "8e930ddb0d",
+"at": "2026-12-13T11:35:27Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
