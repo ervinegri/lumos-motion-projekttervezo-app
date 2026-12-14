@@ -1265,11 +1265,11 @@ function vidAutoPreview_(u, a) {
 }
 function videoRemove_(u, a) {
   if (!(u.role === 'admin' || u.role === 'editor')) throw new Error('FORBIDDEN: Kártyát csak az ügyvezető vagy a termelési vezető törölhet.');
-  a = a || {}; const pid = str_(a.projectId, 64), vid = str_(a.id, 40); let p, nm = '';
+  a = a || {}; const pid = str_(a.projectId, 64), vid = str_(a.id, 40); let p, nm = '', gone = null;
   withLock_(() => {
     const sh = sheetFor_('projects'), row = findRow_(sh, pid); if (!row) throw new Error('A projekt nem található.');
     p = readRow_('projects', sh, row); if (p.status === 'atadva' || p.status === 'lemondva') throw new Error('A projekt már le van zárva.');
-    let vids = parseVideos_(p.videos); const v = vids.find(x => x.id === vid); if (!v) throw new Error('A kártya nem található.'); nm = v.name || '';
+    let vids = parseVideos_(p.videos); const v = vids.find(x => x.id === vid); if (!v) throw new Error('A kártya nem található.'); nm = v.name || ''; gone = Object.assign({}, v);
     const et = parseEditTasks_(p.editTasks);
     if (v.k === 'foto') { vids = vids.filter(x => x.id !== vid); p.foto_db = 0; Object.keys(et).forEach(c => { et[c] = (et[c] || []).filter(k => k !== 'foto_db'); }); }
     else {
@@ -1288,8 +1288,10 @@ function videoRemove_(u, a) {
     putRow_('projects', sh, p, row); dbFlush_();
   });
   try { dataBump_(); } catch (e) { }
-  logEvent_(u, 'Kártya törölve', p.name, nm);
-  return { project: projectView_(fullProject_(p), u) };
+  /* a pCloudon is törlődik (Ervin, 2026-12-14): a videó mappája (ha más kártya nem használja), különben csak a saját fájljai – a pCloud kukájába kerülnek, onnan visszaállíthatók */
+  let pc = null; try { if (gone && pcTok_()) pc = pcVidDelete_(p, gone, parseVideos_(p.videos)); } catch (e) { pc = { err: String(e.message || e) }; Logger.log('pCloud törlés: ' + e); }
+  logEvent_(u, 'Kártya törölve', p.name, nm + (pc && pc.done ? ' · pCloud: ' + pc.done : ''));
+  return { project: projectView_(fullProject_(p), u), pc: pc };
 }
 function videoSet_(u, a) {
   a = a || {};

@@ -426,6 +426,17 @@ function pcRenameVid_(p, v, oldName, vids, strict) {
         const to = pcNextName_(dir, base, ext, fid); pcApi_('renamefile', { fileid: fid, tofolderid: dir, toname: to }); out.file = String(st.name) + ' → ' + to; } } }
     catch (e) { Logger.log('pcRenameVid_ fájl: ' + e); if (strict) throw e; }
   return out; }
+/** Törölt kártya a pCloudon: a saját mappája egészében (ha más kártya nem tartozik oda), különben csak a saját nevű fájljai és a linkjén lévő fájl. A pCloud kukájába kerülnek. */
+function pcVidDelete_(p, v, rest) {
+  const root = pcProjDir_(p), cat = pcCat_(v.name), look = path => { try { const md = pcApi_('listfolder', { path: path }).metadata || {}; return md.isdeleted ? null : md; } catch (e) { if (!/2005|not found/i.test(String(e))) throw e; return null; } };
+  const out = { done: '' }, f = look(root + '/' + cat);
+  if (f && !(rest || []).some(x => pcCat_(x.name) === cat)) { pcApi_('deletefolderrecursive', { folderid: Number(f.folderid) }); out.done = cat + ' mappa'; return out; }
+  const base = pcFileBase_(p, v.name), re = new RegExp('^' + base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(_v\\d+)?(_\\d+x\\d+)?\\.[a-z0-9]+$', 'i'), del = {};
+  if (f) (f.contents || []).forEach(c => { if (!c.isfolder && re.test(String(c.name))) del[c.fileid] = c.name; });
+  const m = /pcloud\.link\/publink\/show\?code=([A-Za-z0-9]+)/.exec(String(v.link || ''));
+  if (m) try { const pub = pcApi_('showpublink', { code: m[1] }).metadata || {}; if (pub.fileid && !pub.isfolder) del[pub.fileid] = pub.name || 'fájl'; } catch (e) { }
+  Object.keys(del).forEach(id => { try { pcApi_('deletefile', { fileid: Number(id) }); } catch (e) { Logger.log('pcVidDelete_: ' + e); } });
+  const n = Object.keys(del).length; out.done = n ? n + ' fájl' : ''; return out; }
 /** A kártya átnevezése után a pCloud-mappa / fájl átnevezése – külön, látható hívás (Ervin, 2026-12-14: „nem megy” – a hiba így kiderül). a: {projectId, id, old} */
 function pcVidRename_(u, a) {
   if (!(u.role === 'admin' || u.role === 'editor')) throw new Error('FORBIDDEN: Ezt a projektvezető teheti meg.');

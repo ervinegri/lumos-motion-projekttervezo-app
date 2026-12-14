@@ -17,3 +17,10 @@ vm.runInContext(`CALLS=[];pcApi_=function(m,p){CALLS.push(m+' '+JSON.stringify(p
 var p2={id:'p2',name:'PP Konferencia Eloadasrogzites',date:'2026-12-16'},v2={id:'v9',name:'Reklámadóó'};var R2=pcRenameVid_(p2,v2,'Reklámadó',[v2]);`, ctx);
 assert.ok(vm.runInContext('CALLS', ctx).some(c => /^renamefolder .*"folderid":77.*"toname":"reklamadoo"/.test(c)), 'gazdátlan mappa átnevezve: ' + vm.runInContext('CALLS', ctx).join(' | '));
 console.log('pc-rename önjavítás: rendben');
+/* törölt kártya: a saját mappája a pCloudon is törlődik; ha más kártya is oda tartozik, csak a saját fájljai */
+vm.runInContext(`CALLS=[];pcApi_=function(m,p){CALLS.push(m+' '+JSON.stringify(p));if(m==='listfolder'&&/reklamado$/.test(p.path))return {metadata:{folderid:88,contents:[{name:pcFileBase_(p3,'Reklámadó')+'.mp4',fileid:5},{name:'mas.mp4',fileid:6}]}};if(m==='listfolder')throw new Error('2005');return {};};
+var p3={id:'p3',name:'X',date:'2026-12-16'};pcVidDelete_(p3,{id:'a-1',name:'Reklámadó'},[]);`, ctx);
+assert.ok(vm.runInContext('CALLS', ctx).some(c => /^deletefolderrecursive .*88/.test(c)), 'mappa törölve');
+vm.runInContext(`CALLS=[];pcVidDelete_(p3,{id:'a-1',name:'Reklámadó'},[{id:'a-2',name:'Reklámadó 2'}]);`, ctx);
+const D = vm.runInContext('CALLS', ctx); assert.ok(D.some(c => /^deletefile .*"fileid":"?5/.test(c)) && !D.some(c => /deletefolder|"fileid":"?6/.test(c)), 'csak a saját fájl: ' + D.join(' | '));
+console.log('pc-delete: rendben');
