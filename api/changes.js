@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e7aa45bde1",
+"at": "2026-12-14T10:25:35+01:00",
+"msg": "Videóablak: a kártya neve átírható (✎), amíg utómunkára vár / utómunka alatt van; leadás után nem"
+},
+{
 "id": "b767f7f849",
 "at": "2026-12-14T10:24:09+01:00",
 "msg": "pCloud-link: a „Nincs lejárat” kikapcsolásakor a dátum alapból 1 hónap múlva (nem üres)"
@@ -145,11 +150,6 @@ const ITEMS = [
 "id": "339da8143c",
 "at": "2026-12-13T12:16:02+01:00",
 "msg": "Utómunka: a leadási határidő a ⚙️ menübe került (videók nélkül marad a helyén)"
-},
-{
-"id": "8d96734f44",
-"at": "2026-12-13T11:13:24Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
