@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "6075561f5c",
+"at": "2026-12-14T15:48:02+01:00",
+"msg": "Kiküldött ügyfél-levél megnyitása akkor is, ha egy kolléga a saját postafiókjából küldte: másolat küldéskor + keresés a küldő postafiókjában"
+},
+{
 "id": "b8447e90f8",
 "at": "2026-12-14T14:50:41+01:00",
 "msg": "Kiküldött ajánlat és szerződésminta: kijelölhető, másolható szöveg a PDF-oldalakon"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "pCloud-link: a „Nincs lejárat” kikapcsolásakor a dátum alapból 1 hónap múlva (nem üres)"
 },
 {
-"id": "140f9328c7",
-"at": "2026-12-14T10:21:27+01:00",
-"msg": "pCloud-mappa beállításai: a „Letöltés” kapcsoló kikerült (a pCloud API nem engedi tiltani – nem kínáljuk fel); ha a pCloudon tiltották, csak egy jelzés látszik"
-},
-{
-"id": "e03a2cdbf2",
-"at": "2026-12-14T09:20:36Z",
+"id": "ab4b3c604d",
+"at": "2026-12-14T09:21:38Z",
 "msg": "Változásnapló frissítése"
 }
 ];
