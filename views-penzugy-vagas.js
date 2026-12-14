@@ -494,7 +494,7 @@ function vidPreview(saved,d){const cur=Array.isArray(saved.videos)?saved.videos:
   const cut=[...new Set((d.crew||[]).filter(a=>a.role==='Vágó').map(a=>a.crewId))];if(cut.length===1)want.forEach(x=>{if(x._new&&!x.editor&&x.k!=='foto')x.editor=cut[0];});
   return want;}
 function boardCards(only){const me=boardMe(),f=S.boardCut||'';const out=[];   // only: egy projekt videói (a lezárt / Kész projekté is – pl. a naptárból megnyitva)
-  S.projects.forEach(p0=>{if(only&&p0.id!==only)return;const pv=only&&S.dirty&&S.draft&&S.draft.id===p0.id&&S.projectId===p0.id&&!ro(),p=pv?Object.assign({},p0,S.draft,{videos:vidPreview(p0,S.draft)}):p0;   /* mentés előtt is a piszkozat kiosztása (kártyán választott vágó) látszik */if(p.status==='lemondva'||(p.status==='atadva'&&!only)||!Array.isArray(p.videos))return;p.videos.forEach(v=>{const ow=vidOwner(p,v);if(me&&ow!==me)return;if(!me&&f&&ow!==f)return;out.push({p,v,ow});});});
+  S.projects.forEach(p0=>{if(only&&p0.id!==only)return;const pv=only&&(S.dirty||(typeof SAVE_PENDING!=='undefined'&&SAVE_PENDING[p0.id]>0))&&S.draft&&S.draft.id===p0.id&&S.projectId===p0.id&&!ro(),p=pv?Object.assign({},p0,S.draft,{videos:vidPreview(p0,S.draft)}):p0;   /* mentés előtt is a piszkozat kiosztása (kártyán választott vágó) látszik */if(p.status==='lemondva'||(p.status==='atadva'&&!only)||!Array.isArray(p.videos))return;p.videos.forEach(v=>{const ow=vidOwner(p,v);if(me&&ow!==me)return;if(!me&&f&&ow!==f)return;out.push({p,v,ow});});});
   return out;}
 /* Sávos tábla: soronként egy projekt (határidő szerint, mint az idővonalon), oszloponként a vágás állapotai */
 /* „Utómunkára vár” kártya a vágónál: nem nyílik meg ablak, csak ez a hint jelenik meg a kártyán (Ervin, 2026-12-01) */
