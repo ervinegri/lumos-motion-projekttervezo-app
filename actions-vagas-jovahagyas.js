@@ -184,8 +184,10 @@ const RV_EMAILS={david:'david.zajacz@lumosmotion.com',ervin:'ervin.egri@lumosmot
 const rvMine=()=>{const em=String((S.me&&S.me.email)||'').toLowerCase();return Object.keys(RV_EMAILS).find(k=>RV_EMAILS[k]===em)||'';};
 const rvMgr=()=>!ro()&&(isAdmin()||(S.me&&S.me.role==='editor'));
 function npPostFields(){if(!rvMgr())return '';const me=rvMine();
-  return `<div class="field full np-post"><label>Utómunka-felelős <span class="muted">(neki megy a belső jóváhagyás – ha lesz utómunka)</span></label><div class="rv-pick">${Object.keys(RV_NAMES).map(k=>`<label><input type="checkbox" name="npRv" value="${k}"${k===me?' checked':''}> <span>${esc(RV_NAMES[k])}</span></label>`).join('')}</div>
+  return `<div class="field full np-post"><div class="np-rv"><label>Utómunka-felelős <span class="muted">(neki megy a belső jóváhagyás – ha lesz utómunka)</span></label><div class="rv-pick">${Object.keys(RV_NAMES).map(k=>`<label><input type="checkbox" name="npRv" value="${k}"${k===me?' checked':''}> <span>${esc(RV_NAMES[k])}</span></label>`).join('')}</div></div>
     <label style="margin-top:8px">Jóváhagyás</label><div class="rv-pick"><label><input type="checkbox" name="npNeedInt" value="1" checked> <span>Belső jóváhagyás</span></label><label><input type="checkbox" name="npNeedCli" value="1" checked> <span>Ügyfél-jóváhagyás</span></label></div></div>`;}
+/* belső jóváhagyás nélkül nincs kinek átnézésre küldeni: az utómunka-felelős választó eltűnik (Ervin, 2026-12-14) */
+document.addEventListener('change',e=>{const t=e.target;if(!t||t.name!=='npNeedInt')return;const w=t.closest('.np-post'),r=w&&w.querySelector('.np-rv');if(r)r.hidden=!t.checked;});
 async function npPostApply(pid,fd,contactEmail){if(!rvMgr()||!fd)return;
   const rv=fd.getAll('npRv').join(','),ni=!fd.get('npNeedInt'),nc=!fd.get('npNeedCli');
   try{if(rv){const r=await call('vidReviewerSet',{projectId:pid,rv});vfApply(r);}

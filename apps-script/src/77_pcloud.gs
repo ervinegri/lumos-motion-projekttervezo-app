@@ -395,7 +395,15 @@ function pcPruneQueue_(pid, vid) {
   pcPruneOld_(pid, vid); }
 /** Átnevezett videó (Ervin, 2026-12-14): a pCloudon a jelenlegi fájlja is az új nevet kapja, és – ha a név miatt más kategóriába tartozik – átkerül a megfelelő mappába.
  *  A link nem változik (a pCloud a fájlhoz köti). Hibánál nem akad meg az átnevezés: naplózzuk, és a következő feltöltés / a jóváhagyás úgyis az új nevet adja. */
-function pcRenameVid_(p, v) {
+function pcRenameVid_(p, v, oldName, vids) {
+  /* a videó saját mappája (pl. eloadasok_utomunkaja) is az új nevet kapja – ha más videó nem használja; ha már van ilyen mappa, a tartalma átkerül, a régi üres mappa törlődik */
+  try { const oc = pcCat_(oldName || ''), nc = pcCat_(v.name); if (oldName && oc && nc && oc !== nc && !(vids || []).some(x => x !== v && x.id !== v.id && pcCat_(x.name) === oc)) {
+      const root = pcProjDir_(p), look = path => { try { const md = pcApi_('listfolder', { path: path }).metadata || {}; return md.isdeleted ? null : md; } catch (e) { return null; } };
+      const od = look(root + '/' + oc);
+      if (od) { const nd = look(root + '/' + nc);
+        if (!nd) pcApi_('renamefolder', { folderid: Number(od.folderid), toname: nc });
+        else { (od.contents || []).forEach(c => { try { if (c.isfolder) pcApi_('renamefolder', { folderid: c.folderid, tofolderid: nd.folderid }); else pcApi_('renamefile', { fileid: c.fileid, tofolderid: nd.folderid, toname: pcNextName_(nd.folderid, String(c.name).replace(/\.[^.]+$/, ''), (String(c.name).match(/\.([a-z0-9]+)$/i) || [, 'mp4'])[1], c.fileid) }); } catch (e) { Logger.log('pcRenameVid_ mozgatás: ' + e); } });
+          try { const left = look(root + '/' + oc); if (left && !(left.contents || []).length) pcApi_('deletefolder', { folderid: Number(od.folderid) }); } catch (e) { } } } } } catch (e) { Logger.log('pcRenameVid_ mappa: ' + e); }
   const m = /pcloud\.link\/publink\/show\?code=([A-Za-z0-9]+)/.exec(String(v && v.link || '')); if (!m) return '';
   try { const pub = pcApi_('showpublink', { code: m[1] }).metadata || {}; const fid = Number(pub.fileid) || 0; if (!fid || pub.isfolder) return '';
     const st = pcApi_('stat', { fileid: fid }).metadata || {}, ext = (String(st.name || '').match(/\.([a-z0-9]+)$/i) || [, 'mp4'])[1].toLowerCase();
