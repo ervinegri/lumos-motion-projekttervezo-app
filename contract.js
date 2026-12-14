@@ -118,7 +118,6 @@ async function ctBuild(){const c=S.ct,tp=ctTplOf(c.tpl),EN=ctEn();await ctLibs()
     const nt=ix.eu?'net amounts; VAT is to be accounted for by the Client under the reverse-charge mechanism':'net amounts; no Hungarian VAT is charged, as the place of supply is outside Hungary';
     if(tp.hat)x=x.replace('the following service fee:',`the following service fee (${nt}):`);
     x=x.replace('@@NOTE@@',X(' All fees are '+nt+'.'));}}   // külföldi ügyfélnél nincs magyar áfa: „net, reverse charge” / „net, no Hungarian VAT”
-  x=ctKeepSig(x);
   z.file('word/document.xml',x);
   const blob=await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
   const slug=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'_').replace(/^_|_$/g,'');
