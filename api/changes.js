@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "2915fbcf55",
+"at": "2026-12-14T14:44:44+01:00",
+"msg": "Bérkalkulátor: feliratok egyszerűsítése"
+},
+{
 "id": "6ede7e68be",
 "at": "2026-12-14T13:33:07+01:00",
 "msg": "Egységes ablakkezelés: ablakból nyitott ablak ✕ / Mégse után visszavisz az előzőhöz (többszintű), sikeres mentés/küldés után mind bezárul"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "Szerződés: a Kelt/aláírás együtt-tartása visszavonva (rosszabb lett a tördelés)"
 },
 {
-"id": "aa385d86c1",
-"at": "2026-12-14T10:20:00+01:00",
-"msg": "Egységes lakat: az ügyfél/stáb adatlap zárja, az eszközlista és a szolgáltatások feloldása is a projekt-szakaszok lakatja; Új szerződés: ügyfél és nyelv egy sorban"
-},
-{
-"id": "074b1f83c7",
-"at": "2026-12-14T09:18:40Z",
+"id": "e744e365af",
+"at": "2026-12-14T09:20:11Z",
 "msg": "Változásnapló frissítése"
 }
 ];
