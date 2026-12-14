@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "f13ad82368",
+"at": "2026-12-14T10:18:21+01:00",
+"msg": "Szerződés: a „Kelt” és az aláírások nem kerülnek egyedül új oldalra – a záró bekezdéssel együtt maradnak (keepNext / keepLines / cantSplit)"
+},
+{
 "id": "8ca37c403e",
 "at": "2026-12-14T10:13:20+01:00",
 "msg": "Új szerződés: keretszerződésnél nincs „Melyik ajánlathoz / lehetőséghez tartozik?” mező (és nem is kapcsolódik lehetőséghez)"
@@ -142,13 +147,8 @@ const ITEMS = [
 "msg": "Videó teljes képernyő: minden képarány helyesen (teljes kép, középen), széthúzás: kitöltés, összecsípés: vissza / kilépés; jóváhagyó oldal: széthúzással teljes képernyő. Ragadós projekt-címsáv: vissza gomb"
 },
 {
-"id": "897043b0cb",
-"at": "2026-12-13T12:03:11+01:00",
-"msg": "Stáb-kártyák: jól látható keret az állapot színében"
-},
-{
-"id": "dcd782dd2b",
-"at": "2026-12-13T11:03:01Z",
+"id": "00057ad95d",
+"at": "2026-12-13T11:03:20Z",
 "msg": "Változásnapló frissítése"
 }
 ];
