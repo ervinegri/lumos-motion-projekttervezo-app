@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "1a90b280e2",
+"at": "2026-12-14T11:15:30+01:00",
+"msg": "Szerződés-tervezet nem mentődik aláírtként és nem kerül a keretszerződés-nyilvántartásba (egyszeri javítás a mai hibás sorra); a minta fő gombja a Küldés az ügyfélnek; mentésjelzőből kivéve a „szerver lassan válaszol”"
+},
+{
 "id": "5789576d91",
 "at": "2026-12-14T11:12:08+01:00",
 "msg": "Ügyfelenként megjegyzett levélszöveg: mappa-link (projekt/kártya) és videó-kiküldés (egy/több); küldés után a pCloud-beállítás ablaka is bezárul"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "e2ec60805b",
 "at": "2026-12-13T12:51:16+01:00",
 "msg": "Fekvő telefon, videóablak: nincs fehér csík a hozzászólások alján (üres gombsor rejtve, a gombsor a legalján)"
-},
-{
-"id": "67fa630a73",
-"at": "2026-12-13T12:49:08+01:00",
-"msg": "Fekvő telefon, videóablak: teljes képernyős, csak a tartalma görgetődik – nem lehet a mögötte lévő lapra legörgetni"
 }
 ];
 const allowed = require('./_auth.js');
