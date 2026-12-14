@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "aa385d86c1",
+"at": "2026-12-14T10:20:00+01:00",
+"msg": "Egységes lakat: az ügyfél/stáb adatlap zárja, az eszközlista és a szolgáltatások feloldása is a projekt-szakaszok lakatja; Új szerződés: ügyfél és nyelv egy sorban"
+},
+{
 "id": "f13ad82368",
 "at": "2026-12-14T10:18:21+01:00",
 "msg": "Szerződés: a „Kelt” és az aláírások nem kerülnek egyedül új oldalra – a záró bekezdéssel együtt maradnak (keepNext / keepLines / cantSplit)"
@@ -142,13 +147,8 @@ const ITEMS = [
 "msg": "Zárolt Alapadatok: a másoló ikonok ismét a mezőn belül (nem csúsznak szét)"
 },
 {
-"id": "2285cb3708",
-"at": "2026-12-13T12:06:14+01:00",
-"msg": "Videó teljes képernyő: minden képarány helyesen (teljes kép, középen), széthúzás: kitöltés, összecsípés: vissza / kilépés; jóváhagyó oldal: széthúzással teljes képernyő. Ragadós projekt-címsáv: vissza gomb"
-},
-{
-"id": "00057ad95d",
-"at": "2026-12-13T11:03:20Z",
+"id": "7677d17fc0",
+"at": "2026-12-13T11:06:24Z",
 "msg": "Változásnapló frissítése"
 }
 ];
