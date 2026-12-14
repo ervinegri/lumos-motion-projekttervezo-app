@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "39e8a2c61f",
+"at": "2026-12-14T16:13:58+01:00",
+"msg": "Egyszeri: Vienna Forum 2027 lehetőség (ICF Next fotós ajánlatkérés)"
+},
+{
 "id": "6075561f5c",
 "at": "2026-12-14T15:48:02+01:00",
 "msg": "Kiküldött ügyfél-levél megnyitása akkor is, ha egy kolléga a saját postafiókjából küldte: másolat küldéskor + keresés a küldő postafiókjában"
@@ -120,16 +125,6 @@ const ITEMS = [
 "id": "e7aa45bde1",
 "at": "2026-12-14T10:25:35+01:00",
 "msg": "Videóablak: a kártya neve átírható (✎), amíg utómunkára vár / utómunka alatt van; leadás után nem"
-},
-{
-"id": "b767f7f849",
-"at": "2026-12-14T10:24:09+01:00",
-"msg": "pCloud-link: a „Nincs lejárat” kikapcsolásakor a dátum alapból 1 hónap múlva (nem üres)"
-},
-{
-"id": "ab4b3c604d",
-"at": "2026-12-14T09:21:38Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
