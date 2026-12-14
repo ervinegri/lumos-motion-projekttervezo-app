@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "66adfabf6f",
+"at": "2026-12-14T10:35:48+01:00",
+"msg": "Videóablak: a név jóváhagyásra várónál (és belső ellenőrzés alatt) is átírható"
+},
+{
 "id": "b3a373d718",
 "at": "2026-12-14T10:33:19+01:00",
 "msg": "Videó átnevezése: a pCloudon a videó mappája is átneveződik (pl. eloadasok_utomunkaja); új projekt: belső jóváhagyás nélkül az utómunka-felelős választó eltűnik"
@@ -140,16 +145,6 @@ const ITEMS = [
 "id": "c74a256314",
 "at": "2026-12-13T12:22:23+01:00",
 "msg": "Fekvő telefon, álló videó: fekete sávok nélkül, a lejátszó pontosan a videó méretű, a kamera-sziget mellől"
-},
-{
-"id": "cec1aa0b31",
-"at": "2026-12-13T12:20:49+01:00",
-"msg": "Fekvő telefon, álló videó: a lejátszó a videó valódi képarányához igazodik, és nem kerül a kamera-sziget alá (a kép széle látszik)"
-},
-{
-"id": "46379761ca",
-"at": "2026-12-13T11:19:34Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
