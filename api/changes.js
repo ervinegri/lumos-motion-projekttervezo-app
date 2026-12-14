@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "5f346e4bdf",
+"at": "2026-12-14T13:25:18+01:00",
+"msg": "Középső értesítés és a Dolgozom-jelzés nem kerül egymásra"
+},
+{
 "id": "d5eaa185dd",
 "at": "2026-12-14T13:23:50+01:00",
 "msg": "Új szerződés: az ügyfél kiválasztása a szerződés típusa elé kerül"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "Értesítések doboz: nagyobb betűk, szélesebb doboz"
 },
 {
-"id": "6040edf14a",
-"at": "2026-12-13T17:10:52+01:00",
-"msg": "Ügyfelek fekvő telefonon: egyforma, egysoros sorok, egymás alá igazított oszlopok (nem keveredik a széles táblázat stílusával)"
-},
-{
-"id": "a9da05b28d",
-"at": "2026-12-13T12:04:53Z",
+"id": "697191475e",
+"at": "2026-12-13T16:11:05Z",
 "msg": "Változásnapló frissítése"
 }
 ];
