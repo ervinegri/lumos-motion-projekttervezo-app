@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "391ccf224e",
+"at": "2026-12-14T13:26:58+01:00",
+"msg": "Kiállítói videós megbízásnál nincs „Melyik ajánlathoz tartozik?” mező"
+},
+{
 "id": "5f346e4bdf",
 "at": "2026-12-14T13:25:18+01:00",
 "msg": "Középső értesítés és a Dolgozom-jelzés nem kerül egymásra"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "Új szerződés: keretszerződésnél nincs „Melyik ajánlathoz / lehetőséghez tartozik?” mező (és nem is kapcsolódik lehetőséghez)"
 },
 {
-"id": "db8ebf9c92",
-"at": "2026-12-14T09:20:37+01:00",
-"msg": "Értesítések doboz: nagyobb betűk, szélesebb doboz"
-},
-{
-"id": "697191475e",
-"at": "2026-12-13T16:11:05Z",
+"id": "d0d6c9ee69",
+"at": "2026-12-14T08:20:49Z",
 "msg": "Változásnapló frissítése"
 }
 ];
