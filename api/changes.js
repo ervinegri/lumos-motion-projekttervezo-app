@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "badeeed9b8",
+"at": "2026-12-14T10:46:01+01:00",
+"msg": "Utómunka tábla: mentés közben is a piszkozat látszik – az új kártya nem tűnik el, majd jön vissza"
+},
+{
 "id": "aab48ed585",
 "at": "2026-12-14T10:42:44+01:00",
 "msg": "Projekt-mappa linkjének levele: a „…továbbküldheted” mondat kikerült; az előnézet sorrendje mint a levélben (szöveg → gomb → aláírás)"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Fekvő telefon, videóablak: a hozzászólások a jobb szélig"
 },
 {
-"id": "81471ec3be",
-"at": "2026-12-13T12:28:31+01:00",
-"msg": "Fekvő telefon, fekvő videó: a videó kiszámolt magasságot kap (iPhone-on betöltés előtt 0 magas lett – eltűnt), függőlegesen középen"
-},
-{
-"id": "852d180a1b",
-"at": "2026-12-13T11:25:30Z",
+"id": "55d2e3392b",
+"at": "2026-12-13T11:28:41Z",
 "msg": "Változásnapló frissítése"
 }
 ];
