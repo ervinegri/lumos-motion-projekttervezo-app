@@ -6114,3 +6114,5 @@ html body .pcl-to.pcl-to-off input[name="to"]{opacity:.55}
 html body .pcl-to.pcl-to-off{cursor:pointer}
 /* ablak fejlécében a lakat a címsorban marad, az ✕ mellett (nem csúszik rá) – 2026-12-14 */
 html body #mform .mhead .m-lock-btn.sec-lock{position:static!important;top:auto!important;right:auto!important;margin-left:auto;margin-right:10px;flex:none}
+/* középre úszó értesítés alatt a „Dolgozom…” jelzés nem látszik – egyszerre csak egy üzenet középen (2026-12-14) */
+html body:has(#toast.mid.show) #workPill,html body:has(#toast.center.show) #workPill{opacity:0!important;visibility:hidden!important}
