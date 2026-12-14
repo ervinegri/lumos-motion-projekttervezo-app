@@ -5,6 +5,8 @@ function foldInit(p){if(!p||FOLD._pid===p.id)return;Object.keys(FOLD).forEach(k=
 function openProject(id){if(isSales())return;   // az értékesítő nem nyithat meg projektet
 
   const p=projById(id);if(!p)return;S.crewDay='';
+  /* önjavítás: a projekt megnyitásakor (vezetőnek, munkamenetenként egyszer) a kártyák hiányzó pCloud-mappái is létrejönnek */
+  try{if((isAdmin()||(S.me&&S.me.role==='editor'))&&!S.me.viewAs&&(p.videos||[]).length&&!['lemondva','atadva'].includes(p.status)&&!(S._pcEns=S._pcEns||{})[id]){S._pcEns[id]=1;setTimeout(()=>{call('pcVidEnsure',{projectId:id,ids:[]}).catch(()=>{});},1500);}}catch(e){}
   if(S.projectId!==id)foldInit(p);delete FOLD._pid;   /* utómunkában lévő projektnél az Utómunka szakasz nyitva (Ervin, 2026-11-28) */   /* frissítés után a megjegyzett állapot marad */   /* projekt megnyitásakor minden szakasz csukva */
   if(!S.projectId){S._fromTab=S.tab!=='projektek'?S.tab:'';S._fromY=scrollY;}   /* a Vissza oda visz, ahonnan jöttél (pl. Naptár / idővonal) */
   S.tab='projektek';S.projectId=id;S.draft=prepDraft(p);S.draftBase=clone(S.draft);S.dirty=false;histReset();S.addCrew={person:'',role:''};S.addEq={item:'',qty:1};
@@ -298,6 +300,7 @@ function saveDraft(){
   const local=Object.assign({},prev||{},d,{updatedAt:prev?prev.updatedAt:''});
   if(i>=0)S.projects[i]=local;else S.projects.push(local);
   S.dirty=false;S.saving=(S.saving||0)+1;SAVE_PENDING[d.id]=(SAVE_PENDING[d.id]||0)+1;
+  const vidsBefore=new Set(((projById(d.id)||{}).videos||[]).map(v=>v.id));
   S.cal.events={};S.savedFlash=0;render(true);
   SAVE_Q=SAVE_Q.then(async()=>{
     const payload=Object.assign({},d,{baseUpdatedAt:(projById(d.id)||{}).updatedAt||'',mutationId:uuid(),deferCal:true,taskLabels:Object.assign({},window.SLOT_LABEL||{})},finalSkipped(d)?{crewFinalSkip:true}:{},S._autoStep===d.id?{autoStep:1}:{});S._autoStep='';   // „saját felelősségre” kihagyott véglegesítés
@@ -305,7 +308,7 @@ function saveDraft(){
       let saved;for(let k=0;;k++){try{saved=await call('saveProject',payload);break;}
         catch(e){if(k<2&&/Zárol|lock/i.test(errText(e))){toast('A szerver épp foglalt (más is ment) – újrapróbálom… ('+(k+1)+'/2)');await new Promise(r=>setTimeout(r,2000*(k+1)));continue;}throw e;}}   // foglalt szerver: pár másodperc múlva újrapróbáljuk (ugyanaz a mutationId, nem duplikál)
       normProj(saved);const current=projById(d.id);if(current)current.updatedAt=saved.updatedAt;
-      try{if(typeof pcNmApply==='function')setTimeout(()=>pcNmApply(saved),0);}catch(e){}
+      try{const nv=(saved.videos||[]).map(v=>v.id).filter(id=>!vidsBefore.has(id));if(typeof pcNmApply==='function')setTimeout(()=>{Promise.resolve(pcNmApply(saved)).catch(()=>{}).then(()=>{if(nv.length&&typeof pcNewDirs==='function'&&(isAdmin()||(S.me&&S.me.role==='editor')))pcNewDirs(saved.id,nv);});},0);}catch(e){}
       verifySavedFees(d,saved);
       const newer=--SAVE_PENDING[d.id]>0;   // közben újabb mentés is indult erre a projektre
       const k=S.projects.findIndex(x=>x.id===d.id||x.id===saved.id);

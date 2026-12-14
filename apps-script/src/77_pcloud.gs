@@ -437,6 +437,14 @@ function pcVidDelete_(p, v, rest) {
   if (m) try { const pub = pcApi_('showpublink', { code: m[1] }).metadata || {}; if (pub.fileid && !pub.isfolder) del[pub.fileid] = pub.name || 'fájl'; } catch (e) { }
   Object.keys(del).forEach(id => { try { pcApi_('deletefile', { fileid: Number(id) }); } catch (e) { Logger.log('pcVidDelete_: ' + e); } });
   const n = Object.keys(del).length; out.done = n ? n + ' fájl' : ''; return out; }
+/** Új kártyák pCloud-mappája azonnal (Ervin, 2026-12-14: „létrehozok egy kártyát és nem jelenik meg a pCloudban”). a: {projectId, ids} */
+function pcVidEnsure_(u, a) {
+  if (!(u.role === 'admin' || u.role === 'editor')) throw new Error('FORBIDDEN: Ezt a projektvezető teheti meg.');
+  const sh = sheetFor_('projects'), row = findRow_(sh, str_(a && a.projectId, 64)); if (!row) throw new Error('A projekt nem található.');
+  const p = readRow_('projects', sh, row), ids = (Array.isArray(a && a.ids) ? a.ids : []).map(x => str_(x, 40));
+  if (!pcTok_()) return { note: 'a pCloud nincs összekapcsolva' };
+  const made = [], seen = {}; parseVideos_(p.videos).filter(v => !ids.length || ids.indexOf(v.id) >= 0).forEach(v => { const c = pcCat_(v.name); if (!c || seen[c]) return; seen[c] = 1; pcVidDir_(p, v.name); made.push(c); });
+  return { made: made }; }
 /** A kártya átnevezése után a pCloud-mappa / fájl átnevezése – külön, látható hívás (Ervin, 2026-12-14: „nem megy” – a hiba így kiderül). a: {projectId, id, old} */
 function pcVidRename_(u, a) {
   if (!(u.role === 'admin' || u.role === 'editor')) throw new Error('FORBIDDEN: Ezt a projektvezető teheti meg.');
