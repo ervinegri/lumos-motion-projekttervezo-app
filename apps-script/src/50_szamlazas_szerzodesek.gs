@@ -1228,14 +1228,14 @@ function clientDocUpload_(u, a) {
     const f = folder.createFile(Utilities.newBlob(Utilities.base64Decode(b64), mime, uniqueName_(folder, name)));
     return { ok: true, url: f.getUrl(), id: f.getId(), name: f.getName() };
   }
-  if (a.kind === 'keret') {
+  if (a.kind === 'keret' && !a.draft) {
     fwSave_(u, { client: client, b64: b64, name: name, mime: a.mime });
     const r = readAll_('finFramework').find(x => String(x.client).trim().toLowerCase() === client.toLowerCase()); newId = r ? r.fileId : ''; newUrl = r ? r.url : '';
   } else {
     const mime = /^[\w.+-]+\/[\w.+-]+$/.test(String(a.mime || '')) ? String(a.mime) : 'application/octet-stream', ext = (/\.[a-z0-9]{2,5}$/i.exec(name) || ['.pdf'])[0];
     const cf = clientFolder_(client); if (!cf) throw new Error('Az ügyfél mappája nem található.');
     const folder = folderPath_(cf, 'Szerződések/' + today_().slice(0, 4), {});
-    const f = folder.createFile(Utilities.newBlob(Utilities.base64Decode(b64), mime, uniqueName_(folder, today_() + '_' + shortName_(client) + '_szerzodes_KFT' + ext)));
+    const f = folder.createFile(Utilities.newBlob(Utilities.base64Decode(b64), mime, uniqueName_(folder, today_() + '_' + shortName_(client) + (a.kind === 'keret' ? '_keretszerzodes_KFT' : '_szerzodes_KFT') + ext)));   // a.draft: aláíratlan tervezet (kiküldve / csak mentve) – nem „_alairt”, és nem kerül a keretszerződés-nyilvántartásba (2026-12-14)
     newId = f.getId(); newUrl = f.getUrl();
   }
   let trashed = false;

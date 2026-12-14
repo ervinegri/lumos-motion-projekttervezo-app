@@ -517,6 +517,21 @@ function cupFix1213_() {
   try { vupShare_(F.map(f => f[0]), vupEditorEmails_((readAll_('projects').find(x => /Una Terra Koncert/.test(String(x.name || ''))) || {}).id)); } catch (e) { }
   P.setProperty('CUP_FIX_1213', res + ' · ' + now_()); Logger.log('cupFix1213: ' + res);
 }
+/** Egyszeri javítás (2026-12-14): a szerződés-készítőből mentett / kiküldött, ALÁÍRATLAN keretszerződés-tervezet hibásan a keretszerződés-nyilvántartásba
+    került („_alairt” néven, és az ügyfél emiatt érvényes keretszerződésesnek látszott). A ma így létrejött, aláírás dátuma nélküli sorokat töröljük,
+    a fájlt „_alairt” nélkül nevezzük át (a Drive-on megmarad). A korábban már meglévő (régebbi) sorhoz nem nyúlunk – az naplóba kerül. */
+function fwDraftFix1214_() {
+  const P = PropertiesService.getScriptProperties(); if (P.getProperty('FW_DRAFT_FIX_1214')) return; const out = [];
+  withLock_(() => { const sh = sheetFor_('finFramework');
+    readAll_('finFramework').filter(r => r.mode !== 'nemkell' && !r.signedAt && r.fileId).forEach(r => {
+      let f = null; try { f = DriveApp.getFileById(r.fileId); } catch (e) { return; }
+      const nm = f.getName(); if (!/^2026-12-1[3-4]_.*_keretszerzodes_KFT_alairt\./.test(nm)) return;
+      try { f.setName(nm.replace('_KFT_alairt.', '_KFT.')); } catch (e) { }
+      if (String(r.createdAt || '').slice(0, 10) >= '2026-12-13') { const row = findRow_(sh, r.id); if (row) { sh.deleteRow(row); out.push(r.client + ': tervezet kivéve a nyilvántartásból'); } }
+      else out.push(r.client + ': régebbi sor, a fájl átnevezve – kézzel ellenőrizendő'); });
+    dbFlush_(); });
+  P.setProperty('FW_DRAFT_FIX_1214', (out.join(' · ') || 'nincs találat') + ' · ' + now_()); Logger.log('fwDraftFix1214: ' + out.join(' · '));
+}
 function ctTplFix71_() {
   const P = PropertiesService.getScriptProperties(); if (P.getProperty('CT_FIX_71')) return;
   const re = /<w:t>8<\/w:t>(<\/w:r><w:r[^>]*><w:rPr>(?:(?!<\/w:rPr>)[\s\S])*<\/w:rPr><w:t>\.1\. pont szerinti határi)/g;

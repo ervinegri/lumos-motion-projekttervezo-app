@@ -21,7 +21,7 @@ function contractSend_(u, a) {
   if (!ok) throw new Error('Az e-mail nem ment ki (az e-mailek szünetelnek?).');
   logEvent_(u, 'Szerződés elküldve', client, tos.join(', '));
   let status = null; if (live && (a.dealId || a.projectId)) { try { status = ctStatusSet_(u, { dealId: a.dealId, projectId: a.projectId, status: 'kikuldve' }); } catch (e) { Logger.log('Szerződés-állapot: ' + e); } }
-  let saved = null; if (a.save && client) { try { saved = clientDocUpload_(u, { client: client, b64: b64, name: fname, mime: 'application/pdf', kind: a.kind === 'keret' ? 'keret' : 'egyeb' });
+  let saved = null; if (a.save && client) { try { saved = clientDocUpload_(u, { client: client, b64: b64, name: fname, mime: 'application/pdf', kind: a.kind === 'keret' ? 'keret' : 'egyeb', draft: true });   // kiküldött tervezet – nem aláírt
     if (a.docx) { try { clientDocUpload_(u, { client: client, b64: String(a.docx), name: fname.replace(/\.pdf$/i, '') + '.docx', mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', plain: true }); } catch (e) { Logger.log('docx mentés: ' + e); } }
   } catch (e) { saved = { error: String(e && e.message || e) }; } }
   return { ok: true, test: !live, saved: saved, status: status };
