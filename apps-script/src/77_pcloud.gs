@@ -73,7 +73,7 @@ const PC_AUTO_FROM_ = '2026-12-11';   // ettől kezdve létrehozott projekteknek
 function pcProjRec_() { return pcJson_(PC_PROJ_PROP) || {}; }
 function pcProjRecSet_(pid, o) { withLock_(() => { const m = pcProjRec_(); if (o) m[pid] = o; else delete m[pid]; PropertiesService.getScriptProperties().setProperty(PC_PROJ_PROP, JSON.stringify(m)); }); }
 /* a videókártya kategóriája = mappaneve: a név a sorszám és a zárójeles rész nélkül (pl. „Short videó (40–60 mp) 2” → short_video) */
-function pcCat_(vname) { return pcVidSlug_(String(vname || '').replace(/\([^)]*\)/g, ' ').replace(/\s+\d+\s*$/, '')); }
+function pcCat_(vname) { return pcVidSlug_(String(vname || '').replace(/\([^)]*\)/g, ' ').replace(/\s+\d{1,2}\s*$/, '')); }   // csak a sorszám (1–99) esik le – az évszám (pl. „Reklámadó 2027”) a mappanév része (2026-12-14)
 function pcCats_(p) { const o = {}; parseVideos_(p.videos).forEach(v => { if (v.k !== 'foto' && v.name) o[pcCat_(v.name)] = 1; }); return Object.keys(o).sort(); }
 /** a projekt mentése után: ha a mappáknak változniuk kell (új projekt, új kategória, átnevezés), háttérfeladat indul – különben semmi (gyors) */
 function pcEnsureQueue_(p, isNew) {
@@ -443,7 +443,14 @@ function pcVidEnsure_(u, a) {
   const sh = sheetFor_('projects'), row = findRow_(sh, str_(a && a.projectId, 64)); if (!row) throw new Error('A projekt nem található.');
   const p = readRow_('projects', sh, row), ids = (Array.isArray(a && a.ids) ? a.ids : []).map(x => str_(x, 40));
   if (!pcTok_()) return { note: 'a pCloud nincs összekapcsolva' };
-  const made = [], seen = {}; parseVideos_(p.videos).filter(v => !ids.length || ids.indexOf(v.id) >= 0).forEach(v => { const c = pcCat_(v.name); if (!c || seen[c]) return; seen[c] = 1; pcVidDir_(p, v.name); made.push(c); });
+  const vids = parseVideos_(p.videos), made = [], seen = {};
+  /* önjavítás: ha egy kártya mappája hiányzik, és a projektmappában pontosan egy gazdátlan videómappa van (pl. a mappanév-szabály változása után), az kapja a nevet */
+  try { const root = pcProjDir_(p), md = (pcApi_('listfolder', { path: root }).metadata || {}), subs = (md.contents || []).filter(c => c.isfolder).map(c => String(c.name)), want = {};
+    vids.forEach(v => { want[pcCat_(v.name)] = 1; });
+    const missing = Object.keys(want).filter(c => c && subs.indexOf(c) < 0), orph = (md.contents || []).filter(c => c.isfolder && !want[String(c.name)] && !/^(nyers|raw|_|zene|music|export|ugyfel|client)/i.test(String(c.name)));
+    if (missing.length === 1 && orph.length === 1) { pcApi_('renamefolder', { folderid: Number(orph[0].folderid), toname: missing[0] }); made.push(orph[0].name + ' → ' + missing[0]); seen[missing[0]] = 1; }
+  } catch (e) { Logger.log('pcVidEnsure_ önjavítás: ' + e); }
+  vids.filter(v => !ids.length || ids.indexOf(v.id) >= 0).forEach(v => { const c = pcCat_(v.name); if (!c || seen[c]) return; seen[c] = 1; let had = true; try { pcApi_('listfolder', { path: pcProjDir_(p) + '/' + c, nofiles: 1 }); } catch (e) { had = false; } pcVidDir_(p, v.name); if (!had) made.push(c); });
   return { made: made }; }
 /** A kártya átnevezése után a pCloud-mappa / fájl átnevezése – külön, látható hívás (Ervin, 2026-12-14: „nem megy” – a hiba így kiderül). a: {projectId, id, old} */
 function pcVidRename_(u, a) {
@@ -481,13 +488,17 @@ function pcPruneOld_(pid, vid) {
 /* ===== Projekt-mappa megosztása: link, jelszó, lejárat, letöltési korlát (Ervin, 2026-12-04) – csak az ügyvezető és a termelési vezető =====
    A beállítás a projekthez (Script Property: pclink:<projekt>) tárolódik; a pCloud-link a projekt mappájára mutat (minden videó benne). */
 function pcLinkMgr_(u) { if (!u || (u.role !== 'admin' && u.role !== 'editor')) throw new Error('Ezt csak az ügyvezető vagy a termelési vezető állíthatja.'); }
+/** Megosztás célja: a projekt mappája, vagy (a.vid) egy kártya saját mappája – kártyánként külön link, jelszó, lejárat (Ervin, 2026-12-14) */
+function pcLinkTgt_(p, a) { const vid = str_(a && a.vid, 40); if (!vid) return { key: p.id, path: pcProjDir_(p), v: null };
+  const v = parseVideos_(p.videos).find(x => x.id === vid); if (!v) throw new Error('A kártya nem található.');
+  const c = pcCat_(v.name); return { key: p.id + '|' + c, path: pcProjDir_(p) + '/' + c, v: v }; }
 function pcLinkGet_(pid) { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('pclink:' + pid) || 'null'); } catch (e) { return null; } }
 function pcLinkPut_(pid, o) { const P = PropertiesService.getScriptProperties(); if (o) P.setProperty('pclink:' + pid, JSON.stringify(o)); else P.deleteProperty('pclink:' + pid); }
 function pcloudProjLink_(u, a) { return PC_PERF_ ? pcloudProjLink0_(u, a) : pcPerfRun_('link', () => pcloudProjLink0_(u, a)); }
 function pcloudProjLink0_(u, a) {
   pcLinkMgr_(u); const pid = str_(a && a.projectId, 64), p = readAll_('projects').find(x => x.id === pid); if (!p) throw new Error('A projekt nem található.');
   const tk = pcTok_(); if (!tk) throw new Error('A pCloud nincs összekapcsolva (Beállítások → pCloud).');
-  const path = pcProjDir_(p), cur = pcLinkGet_(pid); let exists = false, fid = 0;
+  const T = pcLinkTgt_(p, a), path = T.path, cur = pcLinkGet_(T.key); let exists = false, fid = 0;
   /* gyors út: a már ismert mappa-azonosító (a link mentésekor / feltöltéskor tárolt) – nincs pCloud-hívás, az ablak azonnal megnyílik (Ervin, 2026-12-04) */
   try { fid = Number(cur && cur.fid) || Number(CacheService.getScriptCache().get('pc_dir_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, path, Utilities.Charset.UTF_8)))) || 0; } catch (e) { fid = 0; }
   if (fid) exists = true;
@@ -498,13 +509,13 @@ function pcloudProjLink0_(u, a) {
 function pcloudProjLinkMail_(u, a) { return pcPerfRun_('mail', () => pcloudProjLinkMail0_(u, a)); }
 function pcloudProjLinkMail0_(u, a) {
   pcLinkMgr_(u); a = a || {}; const pid = str_(a.projectId, 64), p = readAll_('projects').find(x => x.id === pid); if (!p) throw new Error('A projekt nem található.');
-  const cur = pcLinkGet_(pid); if (!cur || !cur.link) throw new Error('Még nincs megosztó link – előbb hozd létre.');
+  const T = pcLinkTgt_(p, a), cur = pcLinkGet_(T.key); if (!cur || !cur.link) throw new Error('Még nincs megosztó link – előbb hozd létre.');
   const tos = str_(a.to, 600).split(/\s*[,;]\s*/).map(x => x.trim()).filter(Boolean).filter((x, i, l) => l.indexOf(x) === i).slice(0, 8);
   if (!tos.length) throw new Error('Add meg, kinek menjen a link (e-mail-cím).');
   const bad = tos.find(x => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)); if (bad) throw new Error('Érvénytelen e-mail-cím: ' + bad);
   let text = str_(a.text, 6000).trim(); if (!text) throw new Error('A levél szövege üres.');
   text = mailBtnText_(text, cur.link);   // a link a levélben egységes Lumos-gomb (a saját sora helyén, vagy a szöveg végén) – 2026-12-13
-  const subj0 = str_(a.subject, 200).trim() || ('A projekt anyagai – ' + p.name), live = clientMailLive_(), to = tos.join(', '), sendTo = live ? to : String(u.email || '');
+  const subj0 = str_(a.subject, 200).trim() || ('A projekt anyagai – ' + p.name + (T.v ? ' – ' + T.v.name : '')), live = clientMailLive_(), to = tos.join(', '), sendTo = live ? to : String(u.email || '');
   if (!sendTo) throw new Error('Tesztüzemben a levél neked menne, de nincs e-mail címed.');
   /* ugyanaz a küldés 10 percen belül újra (pl. „Nincs kapcsolat” után újrapróbálva, pedig kiment): nem megy ki kétszer */
   if (cur.sentAt && cur.sentTo === to && cur.sentHash === sha256hex_(text).slice(0, 16) && Date.now() - Date.parse(String(cur.sentAt).replace(' ', 'T')) < 600000) return { ok: true, test: !live, to: to, repeat: true };
@@ -513,7 +524,7 @@ function pcloudProjLinkMail0_(u, a) {
   pcPerfMark_('send…');
   const ok = gmailSend_(sendTo, subj, mailTextPlain_(mailBtnPlain_(text, cur.link)) + (sig ? '\n\n' + sig.text : ''), Object.assign(mailOptsFor_(u, html), { name: u.name || 'Lumos Motion', __keepFrom: 1 }));
   if (!ok) throw new Error('A levél nem ment ki – próbáld újra.');
-  cur.sentAt = now_(); cur.sentTo = to; cur.sentBy = u.name; cur.sentHash = sha256hex_(text).slice(0, 16); pcLinkPut_(pid, cur);
+  cur.sentAt = now_(); cur.sentTo = to; cur.sentBy = u.name; cur.sentHash = sha256hex_(text).slice(0, 16); pcLinkPut_(T.key, cur);
   logEvent_(u, 'pCloud-megosztás elküldve', p.name, (live ? '' : 'TESZT · ') + to);
   return { ok: true, test: !live, to: to };
 }
@@ -522,8 +533,8 @@ function pcloudProjLinkSet_(u, a) { return pcPerfRun_('linkset', () => pcloudPro
 function pcloudProjLinkSet0_(u, a) {
   pcLinkMgr_(u); a = a || {}; const pid = str_(a.projectId, 64), p = readAll_('projects').find(x => x.id === pid); if (!p) throw new Error('A projekt nem található.');
   const tk = pcTok_(); if (!tk) throw new Error('A pCloud nincs összekapcsolva (Beállítások → pCloud).');
-  let cur = pcLinkGet_(pid);
-  if (a.remove) { if (cur && cur.linkid) { try { pcApi_('deletepublink', { linkid: cur.linkid }); } catch (e) { } } pcLinkPut_(pid, null); logEvent_(u, 'pCloud-megosztás', p.name, 'megszüntetve'); return pcloudProjLink_(u, { projectId: pid }); }
+  const T = pcLinkTgt_(p, a); let cur = pcLinkGet_(T.key);
+  if (a.remove) { if (cur && cur.linkid) { try { pcApi_('deletepublink', { linkid: cur.linkid }); } catch (e) { } } pcLinkPut_(T.key, null); logEvent_(u, 'pCloud-megosztás', p.name, 'megszüntetve'); return pcloudProjLink_(u, { projectId: pid, vid: a.vid }); }
   const pass = String(a.password || ''); if (pass && pass.length < 6) throw new Error('A jelszó legalább 6 karakter legyen.');
   /* lejárat: nap + óra:perc (Ervin, 2026-12-07); csak nap esetén a nap vége. A pCloudnak Unix-időbélyegként adjuk át (budapesti idő szerint). */
   const em = /^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}):(\d{2}))?$/.exec(String(a.expire || '').trim()), maxdl = Math.max(0, Math.min(100000, Number(a.maxdl) || 0));
@@ -533,7 +544,7 @@ function pcloudProjLinkSet0_(u, a) {
   const expTs = expD ? Math.floor(expD.getTime() / 1000) : '';
   if (cur && cur.linkid && a.clearPass) { try { pcApi_('deletepublink', { linkid: cur.linkid }); } catch (e) { } cur = null; }   // jelszó eltávolítása: csak új linkkel lehet (a pCloud nem tudja levenni)
   if (!cur || !cur.linkid) {
-    const fid = pcFolder_(pcProjDir_(p)), prm = { folderid: fid }; if (pass) prm.linkpassword = pass; if (expTs) prm.expire = expTs; if (maxdl) prm.maxdownloads = maxdl;
+    const fid = pcFolder_(T.path), prm = { folderid: fid }; if (pass) prm.linkpassword = pass; if (expTs) prm.expire = expTs; if (maxdl) prm.maxdownloads = maxdl;
     const r = pcApi_('getfolderpublink', prm); cur = { linkid: r.linkid, code: r.code, link: pcPubUrl_(tk.host, r.code), pass: !!pass, pw: pass || '', exp: exp, maxdl: maxdl, fid: fid };
   } else {
     const prm = { linkid: cur.linkid }; let any = false;
@@ -546,11 +557,11 @@ function pcloudProjLinkSet0_(u, a) {
   if (a.dl !== undefined && a.dl !== null && a.dl !== '') { const want = Number(a.dl) ? 1 : 0;
     if (want !== (cur.nodl ? 0 : 1)) { let ok = false;
       try { pcApi_('changepublink', { linkid: cur.linkid, candownload: want }); const m = pcApi_('showpublink', { code: cur.code }) || {}; const v = m.candownload !== undefined ? m.candownload : (m.metadata || {}).candownload; ok = v !== undefined && !!Number(v) === !!want; } catch (e) { }
-      if (!ok) { cur.at = now_(); cur.by = u.name; pcLinkPut_(pid, cur); throw new Error('A letöltés tiltását a pCloud a programozott hozzáférésen (API) keresztül nem engedi – ezt a pCloud webes felületén lehet beállítani (Megosztás → Download). A többi beállítás elmentve.'); }
+      if (!ok) { cur.at = now_(); cur.by = u.name; pcLinkPut_(T.key, cur); throw new Error('A letöltés tiltását a pCloud a programozott hozzáférésen (API) keresztül nem engedi – ezt a pCloud webes felületén lehet beállítani (Megosztás → Download). A többi beállítás elmentve.'); }
       cur.nodl = !want; } }
-  cur.at = now_(); cur.by = u.name; pcLinkPut_(pid, cur);
+  cur.at = now_(); cur.by = u.name; pcLinkPut_(T.key, cur);
   logEvent_(u, 'pCloud-megosztás', p.name, [cur.pass ? 'jelszóval' : 'jelszó nélkül', cur.exp ? 'lejár: ' + cur.exp : 'nem jár le', cur.maxdl ? 'max. ' + cur.maxdl + ' letöltés' : 'korlátlan letöltés'].join(' · '));
-  return pcloudProjLink_(u, { projectId: pid });
+  return pcloudProjLink_(u, { projectId: pid, vid: a.vid });
 }
 
 /* ===== Törölt projekt pCloud-mappája (Ervin, 2026-12-07 – „amikor kitörlünk egy projektet, töröld ki a pcloud mappáját is”) =====

@@ -6101,3 +6101,12 @@ html body #bellPop .bell-it>small{font-size:14px!important;line-height:1.45!impo
 html body #bellPop .bell-it .bell-k{font-size:12.5px!important}
 html body #bellPop .bell-it :is(time,.bell-at,.bell-d){font-size:13px!important}
 html body #bellPop h4,html body #bellPop .bell-h{font-size:16px!important}
+/* „Mentés folyamatban” – mozgó jelző: forgó gyűrű, hullámzó csík a háttérben, finom lüktetés (Ervin, 2026-12-14) */
+html body #savingPill.on{display:inline-flex!important;align-items:center;gap:8px;padding:6px 14px 6px 10px!important;border-radius:999px!important;font-weight:700!important;color:#1d3b8f!important;border:1px solid #b9cdf7!important;
+  background:linear-gradient(110deg,#e8f0ff 0%,#e8f0ff 35%,#cfdffd 50%,#e8f0ff 65%,#e8f0ff 100%)!important;background-size:250% 100%!important;animation:spShine 1.6s linear infinite,spPulse 1.8s ease-in-out infinite;box-shadow:0 2px 10px rgba(47,111,223,.18)}
+html body #savingPill .sp-spin{width:15px;height:15px;flex:none;border-radius:50%;border:2.5px solid rgba(47,111,223,.25);border-top-color:#2f6fdf;animation:swSpin .75s linear infinite}
+html body #savingPill .sp-t{white-space:nowrap}
+@keyframes spShine{0%{background-position:150% 0}100%{background-position:-100% 0}}
+@keyframes spPulse{0%,100%{box-shadow:0 2px 10px rgba(47,111,223,.18)}50%{box-shadow:0 2px 16px rgba(47,111,223,.38)}}
+html.dark body #savingPill.on{color:#cfe0ff!important;border-color:#3a5694!important;background:linear-gradient(110deg,#1b2a4a 0%,#1b2a4a 35%,#2a4170 50%,#1b2a4a 65%,#1b2a4a 100%)!important;background-size:250% 100%!important}
+@media (prefers-reduced-motion:reduce){html body #savingPill.on,html body #savingPill .sp-spin{animation:none}}
