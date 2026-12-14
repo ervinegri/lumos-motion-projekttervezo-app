@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "f773867153",
+"at": "2026-12-14T13:23:06+01:00",
+"msg": "Ablak fejléc: a lakat nem csúszik az ✕-re"
+},
+{
 "id": "1a90b280e2",
 "at": "2026-12-14T11:15:30+01:00",
 "msg": "Szerződés-tervezet nem mentődik aláírtként és nem kerül a keretszerződés-nyilvántartásba (egyszeri javítás a mai hibás sorra); a minta fő gombja a Küldés az ügyfélnek; mentésjelzőből kivéve a „szerver lassan válaszol”"
@@ -122,14 +127,9 @@ const ITEMS = [
 "msg": "Ablakok telefonon: forgatás után a teljes képernyős ablak az új képernyőmagasságot kapja (nem ragad a régin, nem jön elő alatta a lap)"
 },
 {
-"id": "1b9d841aaa",
-"at": "2026-12-13T12:52:42+01:00",
-"msg": "Fekvő telefon, videóablak: nincsenek ragadós sávok (iPhone-on fehér csíkként jelentek meg a hozzászólások között)"
-},
-{
-"id": "e2ec60805b",
-"at": "2026-12-13T12:51:16+01:00",
-"msg": "Fekvő telefon, videóablak: nincs fehér csík a hozzászólások alján (üres gombsor rejtve, a gombsor a legalján)"
+"id": "4e33c7b227",
+"at": "2026-12-13T11:52:52Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
