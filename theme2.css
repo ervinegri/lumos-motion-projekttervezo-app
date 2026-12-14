@@ -6110,4 +6110,5 @@ html body #savingPill .sp-t{white-space:nowrap}
 @keyframes spPulse{0%,100%{box-shadow:0 2px 10px rgba(47,111,223,.18)}50%{box-shadow:0 2px 16px rgba(47,111,223,.38)}}
 html.dark body #savingPill.on{color:#cfe0ff!important;border-color:#3a5694!important;background:linear-gradient(110deg,#1b2a4a 0%,#1b2a4a 35%,#2a4170 50%,#1b2a4a 65%,#1b2a4a 100%)!important;background-size:250% 100%!important}
 @media (prefers-reduced-motion:reduce){html body #savingPill.on,html body #savingPill .sp-spin{animation:none}}
-html body .pcl-to.pcl-to-off input[name="to"]{opacity:.45;text-decoration:line-through}
+html body .pcl-to.pcl-to-off input[name="to"]{opacity:.55}
+html body .pcl-to.pcl-to-off{cursor:pointer}
