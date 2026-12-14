@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d5b41ff180",
+"at": "2026-12-14T10:47:01+01:00",
+"msg": "Kártya törlése: a pCloudon is törlődik (a saját mappája, vagy ha más kártya is oda tartozik, csak a saját fájljai) – a pCloud kukájába; a megerősítés és az üzenet jelzi; teszt"
+},
+{
 "id": "badeeed9b8",
 "at": "2026-12-14T10:46:01+01:00",
 "msg": "Utómunka tábla: mentés közben is a piszkozat látszik – az új kártya nem tűnik el, majd jön vissza"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Videóablak: a „Vissza a projekttervezőbe” gomb kikerült (a ✕ ugyanezt teszi)"
 },
 {
-"id": "58179ea48d",
-"at": "2026-12-13T12:32:20+01:00",
-"msg": "Fekvő telefon, videóablak: a hozzászólások a jobb szélig"
-},
-{
-"id": "55d2e3392b",
-"at": "2026-12-13T11:28:41Z",
+"id": "a1cdbcb9d5",
+"at": "2026-12-13T11:32:29Z",
 "msg": "Változásnapló frissítése"
 }
 ];
