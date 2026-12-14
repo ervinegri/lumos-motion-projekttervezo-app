@@ -6116,3 +6116,6 @@ html body .pcl-to.pcl-to-off{cursor:pointer}
 html body #mform .mhead .m-lock-btn.sec-lock{position:static!important;top:auto!important;right:auto!important;margin-left:auto;margin-right:10px;flex:none}
 /* középre úszó értesítés alatt a „Dolgozom…” jelzés nem látszik – egyszerre csak egy üzenet középen (2026-12-14) */
 html body:has(#toast.mid.show) #workPill,html body:has(#toast.center.show) #workPill{opacity:0!important;visibility:hidden!important}
+
+/* több félretett ablak: csak a legutóbbi látszik halványan a felső alatt (2026-12-14) */
+#modalStashBox>.modal:not(:last-child){display:none}

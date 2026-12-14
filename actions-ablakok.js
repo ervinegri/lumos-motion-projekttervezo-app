@@ -35,13 +35,17 @@ function modalRestore(){if(S._mrDone)return;S._mrDone=true;let o=null;try{o=JSON
 /* ===== Egymásra nyíló ablakok: az alsó ablak élő példánya (beírt adatokkal, eseménykezelőkkel) félrekerül, és a felső bezárásakor változatlanul visszajön =====
    Az alsó ablak halványan látszik a felső alatt; az azonosítói (#mform) átnevezve, hogy a felső ablak űrlapja legyen az elsődleges. */
 let MD_STASH=null,MD_UNSTASHED=null;
-function modalStash(){const root=$('modalRoot'),node=root&&root.firstElementChild;if(!node||MD_STASH)return false;
+/* Több szint is lehet (Ervin, 2026-12-14 – egységesen az egész appban): MD_STASH a legfelső félretett ablak, alatta MD_STK a korábbiak.
+   auto: az ablakból nyitott újabb ablak miatt került félre – ✕ / Mégse esetén visszajön, sikeres mentés/küldés utáni bezáráskor vele együtt bezárul. */
+let MD_STK=[];
+function modalStash(auto){const root=$('modalRoot'),node=root&&root.firstElementChild;if(!node)return false;if(MD_STASH)MD_STK.push(MD_STASH);
   let box=$('modalStashBox');if(!box){box=document.createElement('div');box.id='modalStashBox';root.parentNode.insertBefore(box,root.nextSibling);}
   const f=node.querySelector('#mform');if(f)f.id='mform-stash';node.setAttribute('aria-hidden','true');node.inert=true;
-  MD_STASH={node,submit:modalSubmit,key:MD_KEY,before:window.MODAL_BEFORE_CLOSE};box.appendChild(node);modalSubmit=null;MD_KEY='';window.MODAL_BEFORE_CLOSE=null;return true;}
-function modalUnstash(){const s=MD_STASH;if(!s)return false;MD_STASH=null;const root=$('modalRoot');root.innerHTML='';const f=s.node.querySelector('#mform-stash');if(f)f.id='mform';s.node.removeAttribute('aria-hidden');s.node.inert=false;
+  MD_STASH={node,submit:modalSubmit,key:MD_KEY,before:window.MODAL_BEFORE_CLOSE,auto:!!auto,title:((node.querySelector('.mhead h3')||{}).textContent||'').trim()};box.appendChild(node);modalSubmit=null;MD_KEY='';window.MODAL_BEFORE_CLOSE=null;return true;}
+function modalUnstash(){const s=MD_STASH;if(!s)return false;MD_STASH=MD_STK.pop()||null;const root=$('modalRoot');root.innerHTML='';const f=s.node.querySelector('#mform-stash');if(f)f.id='mform';s.node.removeAttribute('aria-hidden');s.node.inert=false;
   root.appendChild(s.node);modalSubmit=s.submit;MD_KEY=s.key;window.MODAL_BEFORE_CLOSE=s.before;document.documentElement.style.overflow='hidden';MD_UNSTASHED={node:s.node,t:Date.now()};try{if(typeof dealHeadRefresh==='function')dealHeadRefresh(s.node);}catch(e){}return true;}   /* a lehetőség ablaka a friss ajánlat-állapottal jön vissza */
-function modalStashDrop(){if(!MD_STASH)return;try{MD_STASH.node.remove();}catch(e){}MD_STASH=null;}
+function modalStashDrop(){if(!MD_STASH)return;try{MD_STASH.node.remove();}catch(e){}MD_STASH=MD_STK.pop()||null;}
+function modalStashDropAll(){while(MD_STASH)modalStashDrop();}
 /* a Mentés után nyitva maradó ablak bezáró gombja „Vissza” (mentés után a „Mégse” félrevezető – Ervin, 2026-12-08) */
 /* Háttérmentés közben az új ablak csak a mentés után nyílhat meg. Az olyan nyitó, amely a megnyitás után még alakít az ablakon (széles méret, fejléc –
    pl. a videótábla küldés után), egészében várakozik, különben a késleltetett ablak a régire tett beállítások nélkül, összezsugorodva jönne fel (2026-12-13). */
@@ -49,6 +53,13 @@ function mdBgDefer(fn){if(!$('modalRoot').classList.contains('md-bg'))return fal
 function openModal(title,body,{submit,submitLabel='Mentés',left='',cancelLabel,noDraft=false,danger,fresh=false,keep}={}){title=fixArt(title);if(typeof body==='string')body=fixArt(body);   /* „a(z)” → a/az a kiejtés szerint, az egész appban */try{toastHideInfo(700);}catch(_){}if($('modalRoot').classList.contains('md-bg')){const A=arguments;window._mdBgQ=()=>openModal.apply(null,A);toast('⏳ Az előző mentés még folyamatban – egy pillanat, utána megnyílik.');return;}   /* háttérmentés közben az új ablak a mentés után nyílik (különben a mentés vége bezárná) */const DNG=danger!==undefined?!!danger:/törl|levesz|lemond/i.test(submitLabel);   /* romboló művelet: piros gomb */mrNote();
   mdKeepFlush();   /* mentés után nyitva tartott ablak, amelynek a kezelője már bezárást kért: most tényleg bezárjuk (a saját bezárási teendőivel), mert másik ablak jön */
   {const u=MD_UNSTASHED,root=$('modalRoot');if(u&&!MD_STASH&&Date.now()-u.t<800&&root.firstElementChild===u.node)modalStash();MD_UNSTASHED=null;}   /* az épp visszahozott ablakot nem írjuk felül */
+  /* ablakból nyitott újabb ablak: az előző félrekerül, a ✕ / Mégse oda visz vissza (nem tűnik el az egész). Ugyanannak a folyamatnak a következő lépése
+     (azonos címkezdet, pl. „Új szerződés – 2/3”) a helyére lép; egy korábbi, félretett ablak újranyitásakor a köztes ablakok bezárulnak. */
+  {const root=$('modalRoot'),cur=root.firstElementChild,ia=window._actInModal;window._actInModal=null;
+    if(cur&&ia&&ia.n===cur&&Date.now()-ia.t<20000&&!/^modal-(close|cancel|bg)$/.test(ia.a||'')){const pre=t=>String(t||'').split(/ [–-] /)[0].trim(),curT=((cur.querySelector('.mhead h3')||{}).textContent||'').trim();
+      const all=MD_STK.concat(MD_STASH?[MD_STASH]:[]),bi=all.map(x=>x.title).lastIndexOf(title);
+      if(bi>=0){while(MD_STASH&&all.indexOf(MD_STASH)>=bi)modalStashDrop();}
+      else if(pre(curT)!==pre(title))modalStash(true);}}
   modalSubmit=submit||null;MD_KEY=submit&&!noDraft?mdKey(title):'';if(noDraft)try{mdClear(mdKey(title));}catch(e){}   // noDraft: mindig üres űrlap (a félbehagyott nem töltődik vissza)
   $('modalRoot').innerHTML=`<div class="modal" data-action="modal-bg"><form class="mbox" id="mform" role="dialog" aria-modal="true" aria-label="${esc(title)}" novalidate>
     <div class="mhead"><h3>${esc(title)}</h3><button type="button" class="x" data-action="modal-close" aria-label="Bezárás">×</button></div>
@@ -85,7 +96,7 @@ function confirmLayer(title,html,okLabel,onOk){title=fixArt(title);html=fixArt(h
   root.appendChild(d);d.querySelector('[data-cf=ok]').focus();}
 /* iframe tartalmának magassága: a body valós magassága + margók (a documentElement.scrollHeight a keretnél sosem kisebb, így minden gépeléskor nőne) */
 function ifrH(f){const d=f.contentDocument,b=d&&d.body;if(!b)return 0;if(b.style.display!=='flow-root')b.style.display='flow-root';const cs=d.defaultView.getComputedStyle(b);return Math.ceil(b.getBoundingClientRect().height+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0))+2;}
-function closeModal(force){if(!force&&MD_SAVE&&MD_SAVE.form&&MD_SAVE.form===$('mform')){MD_SAVE.close=true;return;}   /* mentés közben a kezelő bezárná az ablakot: csak megjegyezzük – a mentés után nyitva marad (mdKeep) */
+function closeModal(force){if(!force&&MD_SAVE&&MD_SAVE.form&&MD_SAVE.form===$('mform')){MD_SAVE.close=true;return;}const uc=window._mdUserClose;window._mdUserClose=0;if(!uc)while(MD_STASH&&MD_STASH.auto)modalStashDrop();   /* sikeres mentés / küldés után a közben félretett ablakok is bezárulnak; ✕ / Mégse: vissza az előzőhöz */   /* mentés közben a kezelő bezárná az ablakot: csak megjegyezzük – a mentés után nyitva marad (mdKeep) */
   if(MD_STASH)queueMicrotask(()=>{if(MD_STASH&&!$('modalRoot').firstElementChild)modalUnstash();});   /* mikrofeladat: még a következő képkocka előtt visszajön (nem villan üresre), de a bezárás után azonnal nyitott új ablak elsőbbséget kap */   /* félretett ablak (pl. lehetőség az ajánlatkészítés alatt): azonnal, változatlanul visszajön */{const mu=document.getElementById('modalUnder');if(mu)mu.innerHTML='';}let after=null;if(window.MODAL_BEFORE_CLOSE){const f=window.MODAL_BEFORE_CLOSE;window.MODAL_BEFORE_CLOSE=null;try{after=f();}catch(e){}}if(MD_KEY&&$('mform'))mdSave();$('modalRoot').innerHTML='';modalSubmit=null;MD_KEY='';document.documentElement.style.overflow='';if(typeof after==='function')try{after();}catch(e){}if(!$('mform'))mrClear();}   /* after: ugyanabban a lépésben nyíló következő ablak (nincs villanás) */
 /* ── Mentés után nyitva marad az ablak – az egész appban (Ervin, 2026-12-07) ──
    A „Mentés” gombos ablak kezelője mentéskor eddig bezárta az ablakot. Most a bezárást csak megjegyezzük (closeModal → MD_SAVE.close),

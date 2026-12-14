@@ -121,9 +121,9 @@ const ACT={
   'del-crew':b=>arm(b,async()=>{try{const old=S.crew.find(c=>c.id===b.dataset.id);const dr=await call('deleteCrew',{id:b.dataset.id});if(dr&&dr.deleted===false){S.crew=S.crew.filter(c=>c.id!==b.dataset.id);closeModal();await load(true);toast('Ez a munkatárs a szerveren már nem volt meg – frissítettem a listát.',true);return;}if(old)entRec('crew','munkatárs törlése: '+old.name,old.id,clone(old),null);S.crew=S.crew.filter(c=>c.id!==b.dataset.id);closeModal();await load(true);toast('Munkatárs törölve');}catch(e){handleErr(e);}}),
   'del-item':b=>arm(b,async()=>{try{const old=S.inventory.find(i=>i.id===b.dataset.id);await call('deleteItem',{id:b.dataset.id});if(old)entRec('item','eszköz törlése: '+old.name,old.id,clone(old),null);S.inventory=S.inventory.filter(i=>i.id!==b.dataset.id);closeModal();await load(true);toast('Eszköz törölve');}catch(e){handleErr(e);}}),
   'del-user':b=>arm(b,async()=>{try{S.users=await call('deleteUser',{id:b.dataset.id});refreshLog();closeModal();render(true);toast('Felhasználó törölve');}catch(e){handleErr(e);}}),
-  'modal-close':()=>closeModal(true),
+  'modal-close':()=>{window._mdUserClose=1;closeModal(true);},
   'modal-bg':()=>{},   // mellékattintásra nem zárul be (a tartalom megmarad)
-  'modal-cancel':()=>{const k=MD_KEY;MD_KEY='';mdClear(k);closeModal(true);},
+  'modal-cancel':()=>{const k=MD_KEY;MD_KEY='';mdClear(k);window._mdUserClose=1;closeModal(true);},
   save:()=>saveChecked(),
   'discard':()=>{histPush();discardDraft();render(true);toast('Módosítások elvetve');},
   'tpl-clear':()=>{const q=$('m-tplQ'),h=$('m-tplId'),x=document.querySelector('.tpl-clear');if(q)q.value='';if(h)h.value='';if(x)x.hidden=true;if(q)q.focus();},
@@ -476,7 +476,7 @@ const ACT={
 document.addEventListener('click',e=>{if(!e.target.closest('.eqdd'))document.querySelectorAll('.eqdd-pop').forEach(x=>x.remove());});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.eqdd-pop')){document.querySelectorAll('.eqdd-pop').forEach(x=>x.remove());e.stopPropagation();}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b||b.disabled||b.dataset.working)return;if(b.tagName==='TR'){const t=e.target.closest('a,input,label,select,textarea,button,[data-cldrop],.cl-drop,.cl-ctr');if(t&&b.contains(t)&&t!==b)return;const sel=window.getSelection&&String(window.getSelection());if(sel&&sel.trim())return;}const fn=ACT[b.dataset.action];if(fn&&b.tagName==='A'&&b.getAttribute('href'))e.preventDefault();if(fn&&b.tagName==='BUTTON'&&b.dataset.action!=='cal-busy-chip'){const now=Date.now();if(now-(+b.dataset.tap||0)<700)return;b.dataset.tap=now;b.classList.add('tapped');setTimeout(()=>b.classList.remove('tapped'),450);}   /* gombnyomás: azonnal szürke visszajelzés, és fél másodpercen belül a második nyomás nem fut le */
-  if(fn){window._lastAct={a:b.dataset.action,d:Object.assign({},b.dataset),t:Date.now()};const r=fn(b,e);if(r&&typeof r.then==='function')workBtn(b,r);}});
+  if(fn){window._lastAct={a:b.dataset.action,d:Object.assign({},b.dataset),t:Date.now()};{const mr=document.getElementById('modalRoot'),n=mr&&mr.firstElementChild;window._actInModal=n&&n.contains(b)?{n,t:Date.now(),a:b.dataset.action}:null;}   /* ablakból indított művelet: ha új ablakot nyit, az előző félrekerül (openModal) */const r=fn(b,e);if(r&&typeof r.then==='function')workBtn(b,r);}});
 /* Folyamatban lévő művelet: ha egy gomb mögötti munka nem azonnali, a gomb forog („…”), és fent egy „Dolgozom…” jelzés is látszik */
 let WORK_N=0,WORK_T=0;
 function workPill(){let w=$('workPill');if(!w){w=document.createElement('div');w.id='workPill';w.className='work-pill';w.setAttribute('role','status');w.setAttribute('aria-live','polite');w.innerHTML='<i></i>Dolgozom…';document.body.appendChild(w);}return w;}
