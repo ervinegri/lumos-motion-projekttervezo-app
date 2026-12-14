@@ -22,14 +22,13 @@ function viewBerkalk(){
   return `<div class="page-head"><div class="grow"><div class="ph-ttl"><h2>Bérkalkulátor</h2></div></div></div>
   <div class="bk-wrap">
     <div class="bk-hero">
-      <label for="bk-amt">Projekt összege (nettó)</label>
+      <label for="bk-amt">Projekt összege</label>
       <div class="bk-box"><input id="bk-amt" data-bk="amt" inputmode="decimal" autocomplete="off" maxlength="16" value="${esc(nf.format(a))}"><span>Ft</span></div>
       <input class="bk-rng" id="bk-rng" type="range" data-bk="rng" min="${BK_AMIN}" max="${BK_AMAX}" step="1000" value="${Math.max(BK_AMIN,Math.min(a,BK_AMAX))}" style="--p:${(Math.max(BK_AMIN,Math.min(a,BK_AMAX))-BK_AMIN)/(BK_AMAX-BK_AMIN)*100}%" aria-label="Projekt összege csúszkával">
     </div>
     <div class="bk-res bk-custom">
-      <label class="bk-lbl" for="bk-cv">Alkalmazotti bér (nettó)</label>
       <div class="bk-pair"><div class="bk-box bk-pbox"><input id="bk-cp" data-bk="pct" inputmode="decimal" autocomplete="off" maxlength="5" value="${esc(bkPctTxt(c))}" aria-label="Százalék"><span>%</span></div>
-      <div class="bk-box bk-wbox"><input id="bk-cv" data-bk="wage" inputmode="decimal" autocomplete="off" maxlength="16" value="${esc(nf.format(Math.round(cw)))}"><span>Ft</span></div></div>
+      <div class="bk-box bk-wbox"><input id="bk-cv" data-bk="wage" aria-label="Alkalmazotti bér" inputmode="decimal" autocomplete="off" maxlength="16" value="${esc(nf.format(Math.round(cw)))}"><span>Ft</span></div></div>
       <input class="bk-rng" id="bk-wr" type="range" data-bk="wrng" aria-label="Nettó bér csúszkával" min="${wmn}" max="${wmx}" step="${bkWStep(a)}" value="${wv}" style="--p:${wmx>wmn?(wv-wmn)/(wmx-wmn)*100:0}%">
     </div>
     <button class="btn primary w bk-copy" type="button" data-bk-copy="1">Eredmény másolása</button>
