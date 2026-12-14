@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "8c98caca78",
+"at": "2026-12-14T13:29:50+01:00",
+"msg": "Kiállítói videós megbízás: hiányzó rendezvényadat helyett általános megfogalmazás („…” helyett)"
+},
+{
 "id": "391ccf224e",
 "at": "2026-12-14T13:26:58+01:00",
 "msg": "Kiállítói videós megbízásnál nincs „Melyik ajánlathoz tartozik?” mező"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "Szerződés: a „Kelt” és az aláírások nem kerülnek egyedül új oldalra – a záró bekezdéssel együtt maradnak (keepNext / keepLines / cantSplit)"
 },
 {
-"id": "8ca37c403e",
-"at": "2026-12-14T10:13:20+01:00",
-"msg": "Új szerződés: keretszerződésnél nincs „Melyik ajánlathoz / lehetőséghez tartozik?” mező (és nem is kapcsolódik lehetőséghez)"
-},
-{
-"id": "d0d6c9ee69",
-"at": "2026-12-14T08:20:49Z",
+"id": "a12bd176cd",
+"at": "2026-12-14T09:13:35Z",
 "msg": "Változásnapló frissítése"
 }
 ];
