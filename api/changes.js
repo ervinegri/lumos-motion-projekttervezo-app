@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "db8ebf9c92",
+"at": "2026-12-14T09:20:37+01:00",
+"msg": "Értesítések doboz: nagyobb betűk, szélesebb doboz"
+},
+{
 "id": "6040edf14a",
 "at": "2026-12-13T17:10:52+01:00",
 "msg": "Ügyfelek fekvő telefonon: egyforma, egysoros sorok, egymás alá igazított oszlopok (nem keveredik a széles táblázat stílusával)"
@@ -142,13 +147,8 @@ const ITEMS = [
 "msg": "Naptár: a lemondott projekt csíkja szürke és olvasható (nem kék háttéren szürke szöveg)"
 },
 {
-"id": "f47bc0ba93",
-"at": "2026-12-13T12:01:59+01:00",
-"msg": "Teljes képernyő iPhone-on: a kép kitölti a kijelzőt, fekete állapotsor"
-},
-{
-"id": "c6c94a37b1",
-"at": "2026-12-13T11:00:16Z",
+"id": "993071daba",
+"at": "2026-12-13T11:02:14Z",
 "msg": "Változásnapló frissítése"
 }
 ];
