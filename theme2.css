@@ -6119,3 +6119,13 @@ html body:has(#toast.mid.show) #workPill,html body:has(#toast.center.show) #work
 
 /* több félretett ablak: csak a legutóbbi látszik halványan a felső alatt (2026-12-14) */
 #modalStashBox>.modal:not(:last-child){display:none}
+
+/* kiküldött ajánlat nézője: kijelölhető szövegréteg a PDF-oldalakon (2026-12-14) */
+html body .qs-pdf .qs-page{position:relative;container-type:inline-size;overflow:hidden}
+html body .qs-pdf .qs-page>canvas{display:block;width:100%;height:auto}
+html body .qs-pdf .qs-tl{position:absolute;inset:0;line-height:1;-webkit-user-select:text;user-select:text;font-family:Arial,Helvetica,sans-serif}
+html body .qs-pdf .qs-tl span{position:absolute;white-space:pre;color:transparent;transform-origin:0 0;cursor:text}
+html body .qs-pdf .qs-tl ::selection{background:rgba(37,99,235,.28);color:transparent}
+html body .ct-page.qs-page{position:relative;container-type:inline-size;overflow:hidden}html body .ct-page>img{display:block;width:100%;height:auto}
+html body .ct-page .qs-tl{position:absolute;inset:0;line-height:1;-webkit-user-select:text;user-select:text;font-family:Arial,Helvetica,sans-serif}
+html body .ct-page .qs-tl span{position:absolute;white-space:pre;color:transparent;transform-origin:0 0;cursor:text}html body .ct-page .qs-tl ::selection{background:rgba(37,99,235,.28);color:transparent}

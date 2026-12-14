@@ -186,12 +186,12 @@ async function ctStep3(keep){const c=S.ct,tp=ctTplOf(c.tpl);c.step=3;if(!keep&&c
        const d=await call('clientDocUpload',{client:c.client||c.c_name,b64,name:pdfName,mime:'application/pdf',kind:tp.hat||tp.sh?'egyeb':'keret',draft:true});   /* aláíratlan tervezet: nem „_alairt”, és nem számít érvényes keretszerződésnek */
        try{await call('clientDocUpload',{client:c.client||c.c_name,b64:await ctB64(r.blob),name:pdfName.replace(/\.pdf$/i,'')+'.docx',mime:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',plain:true});}catch(e){toast('A .docx változat mentése nem sikerült: '+(e.message||e),true);}   // a szerkeszthető változat is a mappába kerül
        closeModal();toast('Tervezet mentve az ügyfél mappájába (nincs kiküldve): '+(c.client||c.c_name));if(d)try{finApply(d);}catch(e){}S.ct=null;render(true);};
-  const show=pages=>{box.innerHTML=`<div class="ct-pages">${pages.map((u,i)=>`<div class="ct-page"><img src="${u}" alt="${i+1}. oldal"><span class="ct-pn">${i+1}/${pages.length}</span></div>`).join('')}</div>`;};
+  const show=pages=>{box.innerHTML=`<div class="ct-pages">${pages.map((u,i)=>`<div class="ct-page qs-page"><img src="${typeof u==='string'?u:u.img}" alt="${i+1}. oldal">${typeof u==='string'?'':u.tl||''}<span class="ct-pn">${i+1}/${pages.length}</span></div>`).join('')}</div>`;try{qsTextFit(box);}catch(e){}};   /* kijelölhető szöveg (mint a kiküldött ajánlatnál) */
   if(c._pdf&&c._pages){show(c._pages);return;}
   try{const sig=ctSig(),r=await ctBuild(),b64=c._pdf||await ctPdf(r.blob);c._pdf=b64;c._pdfSig=sig;if(!$('ctPrev'))return;   // a minta maga a PDF (oldalanként), pontosan ez kerül a mappába
     const lib=await pdfLib(),bin=atob(b64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
     const doc=await lib.getDocument({data:u8,isEvalSupported:false}).promise,pages=[];
-    for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i),vp=pg.getViewport({scale:1.6}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;pages.push(cv.toDataURL('image/jpeg',.88));}
+    for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i),vp=pg.getViewport({scale:1.6}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;let tl='';try{tl=(await qsTextLayer(lib,pg)).outerHTML;}catch(e){}pages.push({img:cv.toDataURL('image/jpeg',.88),tl});}
     c._pages=pages;show(pages);}
   catch(e){if(box)box.innerHTML=`<p class="bad-txt">A minta nem készíthető el: ${esc(errText(e))}</p>`;}}
 

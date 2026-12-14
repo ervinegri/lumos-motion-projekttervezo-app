@@ -551,12 +551,21 @@ document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.cl
 /* kiküldött ajánlat nézője: a PDF oldalait egyszer, nagy felbontással rajzoljuk ki (pdf.js); a nagyítás csak a méretet állítja
    (nincs újrarajzolás, ezért elengedéskor sem ugrik), és a két ujj közötti pont mindig az ujjak alatt marad */
 let QS_DOC=null;
+/* kijelölhető szöveg a PDF-oldalak fölött (Ervin, 2026-12-14): átlátszó szövegréteg, a helyek és a betűméret az oldal szélességéhez arányos
+   (cqw), így nagyításkor is a kép fölött marad; a szélességet egyszer, megjelenítés után igazítjuk a PDF-beli szélességhez */
+async function qsTextLayer(lib,pg){const v0=pg.getViewport({scale:1}),tc=await pg.getTextContent(),tl=document.createElement('div');tl.className='qs-tl';
+  tc.items.forEach(it=>{if(it.str==null)return;if(it.str!==''){const t=lib.Util.transform(v0.transform,it.transform),fh=Math.hypot(t[2],t[3]);if(fh>0&&Math.abs(t[1])<0.01*fh){
+      const sp=document.createElement('span');sp.textContent=it.str;sp.style.left=(t[4]/v0.width*100)+'%';sp.style.top=((t[5]-fh*0.82)/v0.height*100)+'%';sp.style.fontSize=(fh/v0.width*100)+'cqw';sp.dataset.w=it.width/v0.width;tl.appendChild(sp);}}
+    if(it.hasEOL)tl.appendChild(document.createElement('br'));});return tl;}
+function qsTextFit(wr){const S=[...wr.querySelectorAll('.qs-tl span')],M=S.map(sp=>[sp,sp.offsetWidth,sp.parentNode.clientWidth]);
+  M.forEach(([sp,w,pw])=>{const tw=(+sp.dataset.w||0)*pw;if(w>0&&tw>0)sp.style.transform='scaleX('+(tw/w).toFixed(4)+')';});}
 async function qsRender(){const box=$('qs-pdf'),D=QS_DOC;if(!box||!D)return;try{const lib=await pdfLib();D.doc=D.doc||await lib.getDocument({data:D.u8.slice(),isEvalSupported:false}).promise;const doc=D.doc;
     const mob=box.clientWidth<700,pad=mob?16:32,W=Math.max(200,box.clientWidth-pad),dpr=Math.min(3,window.devicePixelRatio||1),wr=document.createElement('div');wr.className='qs-pages';
     for(let n=1;n<=doc.numPages;n++){const pg=await doc.getPage(n),v1=pg.getViewport({scale:1}),vp=pg.getViewport({scale:Math.min(W/v1.width*dpr*2,4000/v1.width)}),c=document.createElement('canvas');
-      c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);c.className='qs-page';await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;wr.appendChild(c);}
+      c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+      const pw=document.createElement('div');pw.className='qs-page';pw.appendChild(c);try{pw.appendChild(await qsTextLayer(lib,pg));}catch(e){}wr.appendChild(pw);}
     if($('qs-pdf')!==box||QS_DOC!==D)return;   /* közben másik ajánlat nyílt meg */
-    D.W=W;D.z=100;wr.style.width=W+'px';box.innerHTML='';box.appendChild(wr);}catch(e){box.innerHTML='<p class="bad-txt" style="margin:20px">A PDF nem jeleníthető meg itt – nyisd meg új lapon vagy töltsd le.</p>';}}
+    D.W=W;D.z=100;wr.style.width=W+'px';box.innerHTML='';box.appendChild(wr);qsTextFit(wr);}catch(e){box.innerHTML='<p class="bad-txt" style="margin:20px">A PDF nem jeleníthető meg itt – nyisd meg új lapon vagy töltsd le.</p>';}}
 /* a függőlegesen ténylegesen görgető elem (telefonon a felugró ablak vagy a háttere) */
 function qsScroller(el){if(el&&/(auto|scroll)/.test(getComputedStyle(el).overflowY)&&el.scrollHeight>el.clientHeight+1)return el;let e=el&&el.parentElement;while(e&&e!==document.body){const cs=getComputedStyle(e);if(/(auto|scroll)/.test(cs.overflowY)&&e.scrollHeight>e.clientHeight+1)return e;e=e.parentElement;}return document.scrollingElement||document.documentElement;}
 /* nagyítás: a (cx,cy) képernyőpont alatti rész a helyén marad */
