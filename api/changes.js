@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b8447e90f8",
+"at": "2026-12-14T14:50:41+01:00",
+"msg": "Kiküldött ajánlat és szerződésminta: kijelölhető, másolható szöveg a PDF-oldalakon"
+},
+{
 "id": "2915fbcf55",
 "at": "2026-12-14T14:44:44+01:00",
 "msg": "Bérkalkulátor: feliratok egyszerűsítése"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "pCloud-mappa beállításai: a „Letöltés” kapcsoló kikerült (a pCloud API nem engedi tiltani – nem kínáljuk fel); ha a pCloudon tiltották, csak egy jelzés látszik"
 },
 {
-"id": "a6cd392379",
-"at": "2026-12-14T10:20:26+01:00",
-"msg": "Szerződés: a Kelt/aláírás együtt-tartása visszavonva (rosszabb lett a tördelés)"
-},
-{
-"id": "e744e365af",
-"at": "2026-12-14T09:20:11Z",
+"id": "e03a2cdbf2",
+"at": "2026-12-14T09:20:36Z",
 "msg": "Változásnapló frissítése"
 }
 ];
