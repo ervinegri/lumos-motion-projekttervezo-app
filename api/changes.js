@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "aab48ed585",
+"at": "2026-12-14T10:42:44+01:00",
+"msg": "Projekt-mappa linkjének levele: a „…továbbküldheted” mondat kikerült; az előnézet sorrendje mint a levélben (szöveg → gomb → aláírás)"
+},
+{
 "id": "9d1d56975f",
 "at": "2026-12-14T10:40:34+01:00",
 "msg": "pCloud átnevezés: külön, látható hívás (pcVidRename) – az eredmény / hiba üzenetben látszik; önjavítás: gazdátlan videómappa az új nevet kapja; teszt"
@@ -132,14 +137,9 @@ const ITEMS = [
 "msg": "Fekvő telefon, fekvő videó: a videó kiszámolt magasságot kap (iPhone-on betöltés előtt 0 magas lett – eltűnt), függőlegesen középen"
 },
 {
-"id": "a222cefdc5",
-"at": "2026-12-13T12:25:21+01:00",
-"msg": "Fekvő telefon, videóablak: minden képarányú videó (1:1, 16:9 is) nagyban a bal oldalon, a saját arányában, mellette a hozzászólások"
-},
-{
-"id": "57005fb41c",
-"at": "2026-12-13T12:23:41+01:00",
-"msg": "Fekvő telefon, videóablak: a hozzászólások teljes szélességben (nincs üres jobb oldali sáv)"
+"id": "852d180a1b",
+"at": "2026-12-13T11:25:30Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
