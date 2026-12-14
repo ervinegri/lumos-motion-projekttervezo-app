@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "9d1d56975f",
+"at": "2026-12-14T10:40:34+01:00",
+"msg": "pCloud átnevezés: külön, látható hívás (pcVidRename) – az eredmény / hiba üzenetben látszik; önjavítás: gazdátlan videómappa az új nevet kapja; teszt"
+},
+{
 "id": "66adfabf6f",
 "at": "2026-12-14T10:35:48+01:00",
 "msg": "Videóablak: a név jóváhagyásra várónál (és belső ellenőrzés alatt) is átírható"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "57005fb41c",
 "at": "2026-12-13T12:23:41+01:00",
 "msg": "Fekvő telefon, videóablak: a hozzászólások teljes szélességben (nincs üres jobb oldali sáv)"
-},
-{
-"id": "ab1ad9511b",
-"at": "2026-12-13T12:22:35+01:00",
-"msg": "Fekvő telefon, videóablak: a hozzászólások a jobb szélig érnek"
 }
 ];
 const allowed = require('./_auth.js');
