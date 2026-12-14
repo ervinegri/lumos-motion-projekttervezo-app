@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a6cd392379",
+"at": "2026-12-14T10:20:26+01:00",
+"msg": "Szerződés: a Kelt/aláírás együtt-tartása visszavonva (rosszabb lett a tördelés)"
+},
+{
 "id": "aa385d86c1",
 "at": "2026-12-14T10:20:00+01:00",
 "msg": "Egységes lakat: az ügyfél/stáb adatlap zárja, az eszközlista és a szolgáltatások feloldása is a projekt-szakaszok lakatja; Új szerződés: ügyfél és nyelv egy sorban"
@@ -142,13 +147,8 @@ const ITEMS = [
 "msg": "Videó teljes képernyő iPhone-on: eltűnt a középen látszó szürke négyzet (a koppintó réteg div, teljes felületen)"
 },
 {
-"id": "e8565b4639",
-"at": "2026-12-13T12:06:40+01:00",
-"msg": "Zárolt Alapadatok: a másoló ikonok ismét a mezőn belül (nem csúsznak szét)"
-},
-{
-"id": "7677d17fc0",
-"at": "2026-12-13T11:06:24Z",
+"id": "73bc967564",
+"at": "2026-12-13T11:06:49Z",
 "msg": "Változásnapló frissítése"
 }
 ];
