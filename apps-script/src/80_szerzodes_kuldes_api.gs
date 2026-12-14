@@ -624,6 +624,7 @@ function rpcInner_(token, name, arg) {
     case 'pcloudUpDelete': return pcloudUpDelete_(u, arg);
     case 'pcloudProjLink': return pcloudProjLink_(u, arg);
     case 'pcloudProjLinkSet': return pcloudProjLinkSet_(u, arg);
+    case 'pcVidRename': return pcVidRename_(u, arg);
     case 'pcloudProjCollect': return pcloudProjCollect_(u, arg);
     case 'pcloudProjTrFolders': return pcloudProjTrFolders_(u, arg);
     case 'pcLinkPw': return pcLinkPw_(u, arg);

@@ -977,8 +977,11 @@ ACT['vid-rename']=b=>{const sp=document.querySelector('#mform .vv-title');if(!sp
   const ok=document.createElement('button');ok.type='button';ok.className='btn primary small vv-name-ok';ok.textContent='✓ Mentés';const no=document.createElement('button');no.type='button';no.className='btn outline small vv-name-no';no.textContent='Mégse';
   [ok,no].forEach(x=>{x.addEventListener('mousedown',e=>e.preventDefault());sp.appendChild(x);});ok.addEventListener('click',e=>{e.stopPropagation();fin(true);});no.addEventListener('click',e=>{e.stopPropagation();fin(false);});
   b.hidden=true;inp.focus();inp.select();let done=false;
-  const fin=async ok=>{if(done)return;done=true;const nm=inp.value.trim();sp.textContent=''+(ok&&nm?nm:v.name);b.hidden=false;if(!ok||!nm||nm===v.name)return;
-    try{const r=await call('videoSet',{projectId:pid,id:vid,name:nm});const pr2=r&&r.project;if(pr2){const i=S.projects.findIndex(x=>x.id===pid);if(i>=0)S.projects[i]=normProj(pr2);[S.draft,S.draftBase].forEach(d=>{if(d&&d.id===pid)['videos','updatedAt','updatedBy'].forEach(f=>{d[f]=pr2[f];});});}toast('✏️ Átnevezve');try{bdRefresh();}catch(e){}}catch(e){sp.textContent=''+v.name;handleErr(e);}};
+  const fin=async ok=>{if(done)return;done=true;const nm=inp.value.trim(),oldNm=v.name;sp.textContent=''+(ok&&nm?nm:v.name);b.hidden=false;if(!ok||!nm||nm===v.name)return;
+    try{const r=await call('videoSet',{projectId:pid,id:vid,name:nm});const pr2=r&&r.project;if(pr2){const i=S.projects.findIndex(x=>x.id===pid);if(i>=0)S.projects[i]=normProj(pr2);[S.draft,S.draftBase].forEach(d=>{if(d&&d.id===pid)['videos','updatedAt','updatedBy'].forEach(f=>{d[f]=pr2[f];});});}toast('✏️ Átnevezve');try{bdRefresh();}catch(e){}
+      /* a pCloudon is – azonnal, feltöltés nélkül; az eredmény látszik (Ervin, 2026-12-14) */
+      try{const q=await call('pcVidRename',{projectId:pid,id:vid,old:oldNm});if(q&&(q.folder||q.file))toast('☁️ pCloud átnevezve: '+[q.folder,q.file].filter(Boolean).join(' · '));else if(q&&q.note&&!/nem változik|nincs régi/.test(q.note))toast('☁️ pCloud: '+q.note,true);}catch(e){toast('☁️ A pCloudon nem sikerült átnevezni: '+(e&&e.message||e),true);}
+    }catch(e){sp.textContent=''+v.name;handleErr(e);}};
   inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();fin(true);}else if(e.key==='Escape'){e.preventDefault();fin(false);}});inp.addEventListener('blur',()=>fin(true));};
 /* A videó linkjének cseréje (pl. a pCloud-link elérte a forgalmi limitet): a vezető vagy a videó vágója */
 /* pCloud fájlnevek: csak kisbetű, szám és alulvonás (_) lehet (a kiterjesztés előtti pont megengedett); a rejtett rendszerfájlok (.DS_Store) nem számítanak */

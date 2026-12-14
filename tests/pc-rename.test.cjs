@@ -12,3 +12,8 @@ assert.ok(C.some(c => /^renamefolder .*"folderid":55.*"toname":"eloadasok_vagasa
 vm.runInContext(`CALLS=[];var w={id:'v2',name:'Előadások utómunkája'};pcRenameVid_(p,v,'Előadások utómunkája',[v,w]);`, ctx);
 assert.ok(!vm.runInContext('CALLS', ctx).some(c => /^renamefolder/.test(c)), 'más videó is használja: nem nevezzük át');
 console.log('pc-rename: rendben');
+/* önjavítás: a korábbi néven nincs mappa, de egy gazdátlan videómappa van → az kapja az új nevet */
+vm.runInContext(`CALLS=[];pcApi_=function(m,p){CALLS.push(m+' '+JSON.stringify(p));if(m==='listfolder'&&/eloadasrogzites$/.test(p.path))return {metadata:{contents:[{isfolder:true,name:'eloadasok_utomunkaja',folderid:77}]}};if(m==='listfolder')throw new Error('2005');return {};};
+var p2={id:'p2',name:'PP Konferencia Eloadasrogzites',date:'2026-12-16'},v2={id:'v9',name:'Reklámadóó'};var R2=pcRenameVid_(p2,v2,'Reklámadó',[v2]);`, ctx);
+assert.ok(vm.runInContext('CALLS', ctx).some(c => /^renamefolder .*"folderid":77.*"toname":"reklamadoo"/.test(c)), 'gazdátlan mappa átnevezve: ' + vm.runInContext('CALLS', ctx).join(' | '));
+console.log('pc-rename önjavítás: rendben');

@@ -395,23 +395,46 @@ function pcPruneQueue_(pid, vid) {
   pcPruneOld_(pid, vid); }
 /** Átnevezett videó (Ervin, 2026-12-14): a pCloudon a jelenlegi fájlja is az új nevet kapja, és – ha a név miatt más kategóriába tartozik – átkerül a megfelelő mappába.
  *  A link nem változik (a pCloud a fájlhoz köti). Hibánál nem akad meg az átnevezés: naplózzuk, és a következő feltöltés / a jóváhagyás úgyis az új nevet adja. */
-function pcRenameVid_(p, v, oldName, vids) {
+function pcRenameVid_(p, v, oldName, vids, strict) {
+  const out = { folder: '', file: '', note: '' };
   /* a videó saját mappája (pl. eloadasok_utomunkaja) is az új nevet kapja – ha más videó nem használja; ha már van ilyen mappa, a tartalma átkerül, a régi üres mappa törlődik */
-  try { const oc = pcCat_(oldName || ''), nc = pcCat_(v.name); if (oldName && oc && nc && oc !== nc && !(vids || []).some(x => x !== v && x.id !== v.id && pcCat_(x.name) === oc)) {
-      const root = pcProjDir_(p), look = path => { try { const md = pcApi_('listfolder', { path: path }).metadata || {}; return md.isdeleted ? null : md; } catch (e) { return null; } };
+  try { const oc = pcCat_(oldName || ''), nc = pcCat_(v.name);
+    /* önjavítás: ha a régi névhez nincs mappa (pl. korábban többször átnevezték), de a projektmappában pontosan egy „gazdátlan” videómappa van, és az új néven még nincs, az kapja az új nevet */
+    const orphan = () => { if (!nc) return false; const root = pcProjDir_(p); let md; try { md = pcApi_('listfolder', { path: root }).metadata || {}; } catch (e) { return false; }
+      const used = {}; (vids || []).forEach(x => { used[pcCat_(x.name)] = 1; }); const subs = (md.contents || []).filter(c => c.isfolder);
+      if (subs.some(c => String(c.name) === nc)) return false;
+      const orph = subs.filter(c => !used[String(c.name)] && !/^(nyers|raw|_|zene|music|export|ugyfel|client)/i.test(String(c.name)));
+      if (orph.length !== 1) return false; pcApi_('renamefolder', { folderid: Number(orph[0].folderid), toname: nc }); out.folder = orph[0].name + ' → ' + nc; return true; };
+    if (!oldName || !oc || !nc) { if (!orphan()) out.note = 'nincs régi név'; }
+    else if (oc === nc) { if (!orphan()) out.note = 'a mappanév nem változik (' + nc + ')'; }
+    else if ((vids || []).some(x => x !== v && x.id !== v.id && pcCat_(x.name) === oc)) out.note = 'a(z) ' + oc + ' mappát más videó is használja';
+    else { const root = pcProjDir_(p), look = path => { try { const md = pcApi_('listfolder', { path: path }).metadata || {}; return md.isdeleted ? null : md; } catch (e) { if (!/2005|not found|nem található/i.test(String(e))) throw e; return null; } };
       const od = look(root + '/' + oc);
-      if (od) { const nd = look(root + '/' + nc);
-        if (!nd) pcApi_('renamefolder', { folderid: Number(od.folderid), toname: nc });
-        else { (od.contents || []).forEach(c => { try { if (c.isfolder) pcApi_('renamefolder', { folderid: c.folderid, tofolderid: nd.folderid }); else pcApi_('renamefile', { fileid: c.fileid, tofolderid: nd.folderid, toname: pcNextName_(nd.folderid, String(c.name).replace(/\.[^.]+$/, ''), (String(c.name).match(/\.([a-z0-9]+)$/i) || [, 'mp4'])[1], c.fileid) }); } catch (e) { Logger.log('pcRenameVid_ mozgatás: ' + e); } });
-          try { const left = look(root + '/' + oc); if (left && !(left.contents || []).length) pcApi_('deletefolder', { folderid: Number(od.folderid) }); } catch (e) { } } } } } catch (e) { Logger.log('pcRenameVid_ mappa: ' + e); }
-  const m = /pcloud\.link\/publink\/show\?code=([A-Za-z0-9]+)/.exec(String(v && v.link || '')); if (!m) return '';
-  try { const pub = pcApi_('showpublink', { code: m[1] }).metadata || {}; const fid = Number(pub.fileid) || 0; if (!fid || pub.isfolder) return '';
-    const st = pcApi_('stat', { fileid: fid }).metadata || {}, ext = (String(st.name || '').match(/\.([a-z0-9]+)$/i) || [, 'mp4'])[1].toLowerCase();
-    const dir = pcVidDir_(p, v.name), base = pcFileBase_(p, v.name);
-    if (new RegExp('^' + base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(_v\\d+)?\\.' + ext + '$', 'i').test(String(st.name)) && Number(st.parentfolderid) === Number(dir)) return String(st.name);
-    const to = pcNextName_(dir, base, ext, fid);
-    pcApi_('renamefile', { fileid: fid, tofolderid: dir, toname: to }); return to;
-  } catch (e) { Logger.log('pcRenameVid_: ' + e); return ''; } }
+      if (!od) { if (!orphan()) out.note = 'nincs ' + oc + ' mappa a pCloudon (' + root + ')'; }
+      else { const nd = look(root + '/' + nc);
+        if (!nd) { pcApi_('renamefolder', { folderid: Number(od.folderid), toname: nc }); out.folder = oc + ' → ' + nc; }
+        else { (od.contents || []).forEach(c => { if (c.isfolder) pcApi_('renamefolder', { folderid: c.folderid, tofolderid: nd.folderid }); else pcApi_('renamefile', { fileid: c.fileid, tofolderid: nd.folderid, toname: pcNextName_(nd.folderid, String(c.name).replace(/\.[^.]+$/, ''), (String(c.name).match(/\.([a-z0-9]+)$/i) || [, 'mp4'])[1], c.fileid) }); });
+          try { const left = look(root + '/' + oc); if (left && !(left.contents || []).length) pcApi_('deletefolder', { folderid: Number(od.folderid) }); } catch (e) { }
+          out.folder = oc + ' → ' + nc + ' (összevonva)'; } } }
+  } catch (e) { Logger.log('pcRenameVid_ mappa: ' + e); if (strict) throw e; out.note = String(e.message || e); }
+  /* a videó jelenlegi fájlja is az új nevet kapja (a link nem változik) */
+  const m = /pcloud\.link\/publink\/show\?code=([A-Za-z0-9]+)/.exec(String(v && v.link || ''));
+  if (m) try { const pub = pcApi_('showpublink', { code: m[1] }).metadata || {}; const fid = Number(pub.fileid) || 0;
+    if (fid && !pub.isfolder) { const st = pcApi_('stat', { fileid: fid }).metadata || {}, ext = (String(st.name || '').match(/\.([a-z0-9]+)$/i) || [, 'mp4'])[1].toLowerCase();
+      const dir = pcVidDir_(p, v.name), base = pcFileBase_(p, v.name);
+      if (!(new RegExp('^' + base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(_v\\d+)?\\.' + ext + '$', 'i').test(String(st.name)) && Number(st.parentfolderid) === Number(dir))) {
+        const to = pcNextName_(dir, base, ext, fid); pcApi_('renamefile', { fileid: fid, tofolderid: dir, toname: to }); out.file = String(st.name) + ' → ' + to; } } }
+    catch (e) { Logger.log('pcRenameVid_ fájl: ' + e); if (strict) throw e; }
+  return out; }
+/** A kártya átnevezése után a pCloud-mappa / fájl átnevezése – külön, látható hívás (Ervin, 2026-12-14: „nem megy” – a hiba így kiderül). a: {projectId, id, old} */
+function pcVidRename_(u, a) {
+  if (!(u.role === 'admin' || u.role === 'editor')) throw new Error('FORBIDDEN: Ezt a projektvezető teheti meg.');
+  const sh = sheetFor_('projects'), row = findRow_(sh, str_(a && a.projectId, 64)); if (!row) throw new Error('A projekt nem található.');
+  const p = readRow_('projects', sh, row), vids = parseVideos_(p.videos), v = vids.find(x => x.id === str_(a && a.id, 40)); if (!v) throw new Error('A videó nem található.');
+  if (!pcTok_()) return { note: 'a pCloud nincs összekapcsolva' };
+  const r = pcRenameVid_(p, v, str_(a && a.old, 120), vids, true);
+  if (r.folder || r.file) logEvent_(u, 'pCloud átnevezés', p.name, [r.folder, r.file].filter(Boolean).join(' · '));
+  return r; }
 /* jóváhagyott videó fájlja: verziószám nélküli, tiszta név (pl. margo_1_v5.mp4 → short_video_1.mp4) – Ervin, 2026-12-07. A link nem változik. */
 function pcCleanName_(fileid, vname, p) {
   try { const st = pcApi_('stat', { fileid: Number(fileid) }).metadata || {}; const ext = (String(st.name || '').match(/\.([a-z0-9]+)$/i) || [, 'mp4'])[1].toLowerCase(), want = (p ? pcFileBase_(p, vname) : pcVidSlug_(vname)) + '.' + ext;
