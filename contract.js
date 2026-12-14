@@ -84,6 +84,19 @@ Object.assign(ACT,{
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u8],{type:'application/pdf'}));a.download=r.name.replace(/\.docx$/i,'')+'.pdf';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}catch(e){handleErr(e);}finally{b.disabled=false;b.textContent=t;}},
   'ct-dl':async()=>{try{const r=await ctBuild();const a=document.createElement('a');a.href=URL.createObjectURL(r.blob);a.download=r.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}catch(e){handleErr(e);}}
 });
+/* A „Kelt” és az aláírások ne kerüljenek egyedül egy új oldal tetejére (Ervin, 2026-12-14): az utolsó szöveges bekezdéstől az aláírásokig minden
+   „a következővel együtt” marad (keepNext / keepLines, a táblázatsor nem törik) – ha nem fér az előző oldalra, az utolsó bekezdés is átkerül vele. */
+function ctKeepSig(x){try{const m=/Kelt\s*:|Dated?\s*:|Place and date/.exec(x);if(!m)return x;
+    const pStart=i=>Math.max(x.lastIndexOf('<w:p ',i),x.lastIndexOf('<w:p>',i));
+    let st=pStart(m.index);if(st<0)return x;
+    /* visszafelé: az üres bekezdéseken át az utolsó szöveges bekezdésig (a záró mondat a „Kelt”-tel együtt marad) */
+    for(let k=0,j=st;k<12;k++){const pj=pStart(j-1);if(pj<0)break;const seg=x.slice(pj,j);if(/<w:tbl[ >]/.test(seg)||/<\/w:tc>/.test(seg))break;st=pj;j=pj;if(/<w:t[^>]*>[^<]*\S[^<]*<\/w:t>/.test(seg))break;}
+    const end=x.lastIndexOf('<w:sectPr');const head=x.slice(0,st),body=x.slice(st,end<st?x.length:end),tail=end<st?'':x.slice(end);
+    const kn=body.replace(/<w:p( [^>]*)?>(?!<w:pPr)/g,(q)=>q+'<w:pPr><w:keepNext/><w:keepLines/></w:pPr>')
+      .replace(/<w:pPr>((?:<w:pStyle [^>]*\/>)?)(?!(?:(?!<\/w:pPr>)[\s\S])*<w:keepNext)/g,'<w:pPr>$1<w:keepNext/><w:keepLines/>')
+      .replace(/<w:tr( [^>]*)?>(?!<w:trPr)/g,(q)=>q+'<w:trPr><w:cantSplit/></w:trPr>')
+      .replace(/<w:trPr>(?!(?:(?!<\/w:trPr>)[\s\S])*<w:cantSplit)/g,'<w:trPr><w:cantSplit/>');
+    return head+kn+tail;}catch(e){console.warn('Aláírás-blokk:',e);return x;}}
 /* a docx kitöltése: {mező} helyőrzők; a helyszín- és szolgáltatássor annyiszor ismétlődik, ahány tétel van */
 async function ctBuild(){const c=S.ct,tp=ctTplOf(c.tpl),EN=ctEn();await ctLibs();
   const SH=ctShort(),tk=c.tpl+(SH?'_short':'')+(EN?'_en':''),t=CT_CACHE[tk]||(CT_CACHE[tk]=await call('contractTpl',{k:tk}));
@@ -105,6 +118,7 @@ async function ctBuild(){const c=S.ct,tp=ctTplOf(c.tpl),EN=ctEn();await ctLibs()
     const nt=ix.eu?'net amounts; VAT is to be accounted for by the Client under the reverse-charge mechanism':'net amounts; no Hungarian VAT is charged, as the place of supply is outside Hungary';
     if(tp.hat)x=x.replace('the following service fee:',`the following service fee (${nt}):`);
     x=x.replace('@@NOTE@@',X(' All fees are '+nt+'.'));}}   // külföldi ügyfélnél nincs magyar áfa: „net, reverse charge” / „net, no Hungarian VAT”
+  x=ctKeepSig(x);
   z.file('word/document.xml',x);
   const blob=await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
   const slug=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'_').replace(/^_|_$/g,'');
