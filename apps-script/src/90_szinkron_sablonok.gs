@@ -517,6 +517,21 @@ function cupFix1213_() {
   try { vupShare_(F.map(f => f[0]), vupEditorEmails_((readAll_('projects').find(x => /Una Terra Koncert/.test(String(x.name || ''))) || {}).id)); } catch (e) { }
   P.setProperty('CUP_FIX_1213', res + ' · ' + now_()); Logger.log('cupFix1213: ' + res);
 }
+/** Egyszeri (2026-12-14, Ervin kérése): „Vienna Forum 2027” lehetőség az ICF Next fotós ajánlatkéréséből (Camille Delugan levelezése).
+    Ha már van ilyen nevű lehetőség, nem hoz létre másikat. A kiküldött ajánlatot (A-20261209-DFEB) a „Kiküldött ajánlatok” a levelezésből megtalálja. */
+function dealViennaOnce_() {
+  const P = PropertiesService.getScriptProperties(); if (P.getProperty('DEAL_VIENNA_1214')) return;
+  if (readAll_('deals').some(d => /vienna forum 2027/i.test(String(d.title || '')))) { P.setProperty('DEAL_VIENNA_1214', 'már megvolt · ' + now_()); return; }
+  const me = loadUsers_().find(x => String(x.email || '').toLowerCase() === 'ervin.egri@lumosmotion.com' && x.role === 'admin') || loadUsers_().find(x => x.role === 'admin' && !x.disabled);
+  const cl = readAll_('clients').find(c => /\bicf\b/i.test(String(c.name || '')));
+  saveDeal_(me, { title: 'Vienna Forum 2027', client: cl ? cl.name : 'ICF NEXT SA', contactName: 'Camille Delugan', contactEmail: 'camille.delugan@icfnext.com', contactEmail2: 'anais.geerts@icfnext.com', contactPhone: '+32 471 17 64 71',
+    eventType: 'Konferencia', venue: 'Hofburg, Bécs (Ausztria)', eventDate: '2027-03-02', eventDays: ['2027-03-02', '2027-03-03'], value: 1097206, stage: 'ajanlat', chance: 40, source: 'Visszatérő ügyfél',
+    services: ['Fotózás', 'Aftermovie / összefoglaló videó'], nextStep: 'Rákérdezni a döntésre (az ajánlat 2027. jan. 9-ig érvényes)', nextDate: '2027-01-05',
+    note: 'Vienna Forum for Fundamental Rights and Democracy 2027 – ICF Next (az esemény operatív lebonyolítója). Fotós ajánlatkérés: márc. 2. délután 15:00-tól (regisztráció, nyitó, esti fogadás) + márc. 3. egész nap (plenáris és párhuzamos szekciók, VIP, networking, Marketplace of Connection).\n' +
+      'Ajánlat A-20261209-DFEB (2026-12-10, nettó, fordított ÁFA, HUF-ban fizetendő): 1 fotós 1 980 EUR (729 016 Ft) · 2 fotós 2 980 EUR (1 097 206 Ft) – ezt javasoltuk · opcionális aftermovie 1 490 EUR (548 603 Ft). Utazás, szállás benne.\n' +
+      'Camille 12-10: megkapták, belsőleg több ajánlatot néznek, jelentkeznek.' });
+  P.setProperty('DEAL_VIENNA_1214', 'létrehozva · ' + now_());
+}
 /** Egyszeri javítás (2026-12-14): a szerződés-készítőből mentett / kiküldött, ALÁÍRATLAN keretszerződés-tervezet hibásan a keretszerződés-nyilvántartásba
     került („_alairt” néven, és az ügyfél emiatt érvényes keretszerződésesnek látszott). A ma így létrejött, aláírás dátuma nélküli sorokat töröljük,
     a fájlt „_alairt” nélkül nevezzük át (a Drive-on megmarad). A korábban már meglévő (régebbi) sorhoz nem nyúlunk – az naplóba kerül. */
