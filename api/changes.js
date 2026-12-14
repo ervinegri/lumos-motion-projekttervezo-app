@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "6ede7e68be",
+"at": "2026-12-14T13:33:07+01:00",
+"msg": "Egységes ablakkezelés: ablakból nyitott ablak ✕ / Mégse után visszavisz az előzőhöz (többszintű), sikeres mentés/küldés után mind bezárul"
+},
+{
 "id": "8c98caca78",
 "at": "2026-12-14T13:29:50+01:00",
 "msg": "Kiállítói videós megbízás: hiányzó rendezvényadat helyett általános megfogalmazás („…” helyett)"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "Egységes lakat: az ügyfél/stáb adatlap zárja, az eszközlista és a szolgáltatások feloldása is a projekt-szakaszok lakatja; Új szerződés: ügyfél és nyelv egy sorban"
 },
 {
-"id": "f13ad82368",
-"at": "2026-12-14T10:18:21+01:00",
-"msg": "Szerződés: a „Kelt” és az aláírások nem kerülnek egyedül új oldalra – a záró bekezdéssel együtt maradnak (keepNext / keepLines / cantSplit)"
-},
-{
-"id": "a12bd176cd",
-"at": "2026-12-14T09:13:35Z",
+"id": "074b1f83c7",
+"at": "2026-12-14T09:18:40Z",
 "msg": "Változásnapló frissítése"
 }
 ];
