@@ -6092,3 +6092,12 @@ html.dark body #mform .vv-cm .vv-cm-top1 .vv-nav.vv-nav-cm .vv-nc>b{color:#eef0f
   html body #view .cl-wrap table.crew-tbl tr.cl-row>td:nth-child(4),html body #view .cl-wrap table.crew-tbl tr.cl-row>td:nth-child(4) button.copy{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;overflow-wrap:normal!important;word-break:keep-all!important;display:block!important;max-width:100%!important}
 }
 @media (orientation:landscape) and (max-height:560px){html body #view .cl-wrap tr.cl-row>td:nth-child(4) wbr{display:none}}
+/* 🔔 értesítések: nagyobb, jól olvasható betűk és szélesebb doboz (Ervin, 2026-12-14) */
+html body #bellPop{font-size:15px}
+@media (min-width:701px){html body #bellPop{width:min(460px,calc(100vw - 24px))!important}}
+html body #bellPop .bell-it{padding:12px 14px!important}
+html body #bellPop .bell-it>b{font-size:16.5px!important;line-height:1.3!important}
+html body #bellPop .bell-it>small{font-size:14px!important;line-height:1.45!important}
+html body #bellPop .bell-it .bell-k{font-size:12.5px!important}
+html body #bellPop .bell-it :is(time,.bell-at,.bell-d){font-size:13px!important}
+html body #bellPop h4,html body #bellPop .bell-h{font-size:16px!important}
