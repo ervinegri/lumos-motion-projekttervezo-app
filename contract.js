@@ -99,6 +99,17 @@ function ctKeepSig(x){try{const m=/Kelt\s*:|Dated?\s*:|Place and date/.exec(x);i
       .replace(/<w:trPr>(?!(?:(?!<\/w:trPr>)[\s\S])*<w:cantSplit)/g,'<w:trPr><w:cantSplit/>');
     return head+kn+tail;}catch(e){console.warn('Aláírás-blokk:',e);return x;}}
 /* a docx kitöltése: {mező} helyőrzők; a helyszín- és szolgáltatássor annyiszor ismétlődik, ahány tétel van */
+/* 1.1. pont: a rendezvény leírása a meglévő adatokból – ami nincs megadva, kimarad (nem „…”); a Word-sorok közötti címkék megmaradnak */
+function ctShPhrase(x,EN){const c=S.ct,ev=String(c.ev_name||'').trim(),pl=String(c.ev_place||'').trim(),T=EN?ctShTokensEn():ctShTokens(),wh=T.ev_when,G='((?:<[^>]*>)*)';
+  const rx=L=>new RegExp(L.map(z=>z.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join(G));
+  const art=z=>/^[aáeéiíoóöőuúüűAÁEÉIÍOÓÖŐUÚÜŰ5]/.test(z)?'az':'a';
+  const ph=EN?(ev?`the ${ev} event`:'the event organised by the Client')+(wh?', held on '+wh+(pl?' at '+pl:''):pl?', held at '+pl:'')
+    :(wh||pl)?`${wh?'a '+wh+(pl?', '+pl:''):art(pl)+' '+pl} megrendezésre kerülő ${ev?ev+' ':''}rendezvény`:ev?`${art(ev)} ${ev} rendezvény`:'a Megrendelő által szervezett rendezvény';
+  const L=EN?['the ','{ev_name}',' event, held on ','{ev_when}',' at ','{ev_place}']:['a ','{ev_when}',', ','{ev_place}',' megrendezésre kerülő ','{ev_name}',' rendezvény'];
+  const X=z=>String(z).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  x=x.replace(rx(L),(...a)=>X(ph)+a.slice(1,L.length).join(''));
+  if(!ev)x=x.replace(new RegExp('(?: –| …| -)? ?'+G+'\\{ev_name\\}'),'$1');   /* címsor: rendezvény neve nélkül */
+  return x;}
 async function ctBuild(){const c=S.ct,tp=ctTplOf(c.tpl),EN=ctEn();await ctLibs();
   const SH=ctShort(),tk=c.tpl+(SH?'_short':'')+(EN?'_en':''),t=CT_CACHE[tk]||(CT_CACHE[tk]=await call('contractTpl',{k:tk}));
   const z=await window.JSZip.loadAsync(t.zip,{base64:true});if(!t.full)z.file('word/media/image1.png',t.img,{base64:true});   // a Drive-os (Wordben szerkesztett) sablon a saját képeivel jön
@@ -111,6 +122,7 @@ async function ctBuild(){const c=S.ct,tp=ctTplOf(c.tpl),EN=ctEn();await ctLibs()
   if(tp.hat){const L=c.locs.filter(l=>l.place||l.date),V=c.svcs.filter(s=>s.name);
     x=rep(x,'{l_place}',(L.length?L:[{place:'',date:''}]).map((l,i)=>({l_n:(i+1)+'.',l_place:l.place,l_date:dd(l.date)})));
     x=rep(x,'{s_name}',(V.length?V:[{name:'',qty:'',ext:''}]).map(s=>({s_name:s.name,s_qty:s.qty,s_ext:s.ext})));}
+  if(tp.sh)x=ctShPhrase(x,EN);
   if(tp.sh)x=fill(x,EN?Object.assign(ctShTokensEn(),{p31:ctShTokensEn().p31+ctNoteMk()}):ctShTokens());
   x=x.replace(/<w:p[ >](?:(?!<w:p[ >])[\s\S])*?@@DEL@@(?:(?!<w:p[ >])[\s\S])*?<\/w:p>/g,'');   // kihagyott (opcionális) bekezdések
   x=fill(x,{deliv:SH?'':EN?ctDlvTextEn(tp)+ctNoteMk():ctDlvText(tp),raw_buy:EN?ctRawTextEn('rb',tp):ctRawText('rb',tp),raw_keep:EN?ctRawTextEn('rk',tp):ctRawText('rk',tp),c_name:c.c_name,c_addr:c.c_addr,c_tax:c.c_tax,c_phone:c.c_phone,c_email:c.c_email,c_rep:c.c_rep,sig_name:c.sig_name||c.c_name,sig_rep:c.sig_rep||c.c_rep,date:dd(c.date),fee_dep:Ft(dep),fee_fin:Ft(fee-dep),fee_tot:Ft(fee)});
@@ -259,17 +271,17 @@ function ctShFields(){const c=S.ct;if(c.sh_base===undefined){Object.assign(c,{sh
 document.addEventListener('input',e=>{const t=e.target;if(!t||!/^sh_(price|comm)$/.test(t.name||''))return;const f=$('mform'),h=$('ct-sh-lfee');if(!f||!h)return;const n=k=>num(String(f.querySelector(`[name="${k}"]`).value||'').replace(/\D/g,''));h.textContent='Lumos díja: '+ctFt(Math.max(0,n('sh_price')-n('sh_comm')))+' Ft + ÁFA / videó';});
 const CT_DAYSUF=['','jén','án','án','én','én','án','én','án','én','én','én','én','án','én','én','án','én','án','én','án','én','én','án','én','én','án','én','án','én','án','én'];
 const CT_MONTHS=['január','február','március','április','május','június','július','augusztus','szeptember','október','november','december'];
-function ctShTokens(){const c=S.ct,ev=String(c.ev_name||'').trim()||'…',art=x=>/^[aáeéiíoóöőuúüűAÁEÉIÍOÓÖŐUÚÜŰ]/.test(x)?'az':'a',A=art(ev),D='@@DEL@@';
-  const iso=String(c.ev_date||''),m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(iso),when=m?`${m[1]}. ${CT_MONTHS[+m[2]-1]} ${+m[3]}-${CT_DAYSUF[+m[3]]}`:'…';
+function ctShTokens(){const c=S.ct,ev=String(c.ev_name||'').trim(),art=x=>/^[aáeéiíoóöőuúüűAÁEÉIÍOÓÖŐUÚÜŰ]/.test(x)?'az':'a',A=art(ev),D='@@DEL@@';
+  const iso=String(c.ev_date||''),m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(iso),when=m?`${m[1]}. ${CT_MONTHS[+m[2]-1]} ${+m[3]}-${CT_DAYSUF[+m[3]]}`:'',evR=ev?`${A} ${ev} rendezvény`:'a Megrendelő által szervezett rendezvény';   /* hiányzó adat: általános megfogalmazás, nem „…” (Ervin, 2026-12-14) */
   const n=k=>num(String(c[k]||'').replace(/\D/g,'')),price=n('sh_price'),comm=n('sh_comm');
   const st=c.sh_settle||'choose';
   const p33=st==='credit'&&c.sh_base?'3.3. A Megrendelői jutalékot a Szolgáltató az alapmegbízás végszámlájával szemben, jóváírásként érvényesíti.'
     :st==='shorts'?'3.3. A Megrendelői jutalék ellenértékeként a Szolgáltató a Megrendelő számára videókat készít, külön írásos specifikáció alapján.'
     :st==='invoice'?'3.3. A Megrendelői jutalékot a Szolgáltató a végleges elszámolást követően, a Megrendelő által kiállított számla alapján, 15 naptári napon belül banki átutalással fizeti meg.'
     :`3.3. A Megrendelői jutalék elszámolásának módját a Felek írásban választják ki: (a) ${c.sh_base?'jóváírás az alapmegbízás végszámlájával szemben':'kifizetés a Megrendelő által kiállított számla alapján, banki átutalással'}; vagy (b) a Megrendelő számára készülő videók megrendelése, külön írásos specifikációval.`;
-  return {ev_name:ev,ev_when:when,ev_place:String(c.ev_place||'').trim()||'…',
-    p12:`1.2. Jelen megállapodás ${A} ${ev} rendezvényhez kapcsolódó egyszeri megbízás.`+(c.sh_kf?' A Felek a jövőbeli együttműködés feltételeit külön keretszerződésben tervezik rendezni.':''),
-    p13:c.sh_base?`1.3. A Felek között korábban megkötött, ${A} ${ev} alap videós szolgáltatásait tartalmazó megbízási szerződés teljesítése és ellenértéke változatlan. Jelen megállapodás kizárólag a kiegészítő, kiállítók által külön megrendelt videókra vonatkozik.`:D,
+  return {ev_name:ev,ev_when:when,ev_place:String(c.ev_place||'').trim(),
+    p12:`1.2. Jelen megállapodás ${evR}hez kapcsolódó egyszeri megbízás.`+(c.sh_kf?' A Felek a jövőbeli együttműködés feltételeit külön keretszerződésben tervezik rendezni.':''),
+    p13:c.sh_base?`1.3. A Felek között korábban megkötött, ${ev?A+' '+ev:'a rendezvény'} alap videós szolgáltatásait tartalmazó megbízási szerződés teljesítése és ellenértéke változatlan. Jelen megállapodás kizárólag a kiegészítő, kiállítók által külön megrendelt videókra vonatkozik.`:D,
     p21:c.sh_base?'2.1. A Szolgáltató az alapmegbízásban vállalt feladatokat az eredeti stábbal, az ott rögzített tartalommal és feltételekkel teljesíti. A kiállítói videókhoz saját költségére további operatőrt biztosít, és gondoskodik az értékesítésről, a forgatásról, az utómunkáról és az átadásról.'
       :'2.1. A Szolgáltató a kiállítói videókhoz saját költségére operatőrt biztosít, és gondoskodik az értékesítésről, a forgatásról, az utómunkáról és az átadásról.',
     p22:'2.2. A kiegészítő szolgáltatás a Megrendelő számára sem külön személyzeti, technikai vagy szervezési díjjal, sem további kötelező szervezési feladattal nem jár.'+(c.sh_promo?' A Megrendelő a lehetőséget a kiállítóknak szóló általános tájékoztató körlevelekben megemlíti.':''),
@@ -402,16 +414,16 @@ function ctRawTextEn(p,tp){const c=S.ct,m=c[p+'_mode']||'pct',v=' + VAT',n=x=>nu
 function ctDlvTextEn(tp){const c=S.ct,paid='once the full fee has been credited to the Service Provider\'s bank account';
   return c.dlv==='wm'?`The Service Provider delivers the post-produced video materials created within the project to the Client with a watermark; it removes the watermark ${paid} and makes the final, watermark-free version available to the Client.`
     :`The post-produced video materials created within the project are delivered ${paid}.`;}
-function ctShTokensEn(){const c=S.ct,ev=String(c.ev_name||'').trim()||'…',D='@@DEL@@';
-  const iso=String(c.ev_date||''),m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(iso),when=m?`${+m[3]} ${CT_MONTHS_EN[+m[2]-1]} ${m[1]}`:'…';
+function ctShTokensEn(){const c=S.ct,ev=String(c.ev_name||'').trim(),D='@@DEL@@';
+  const iso=String(c.ev_date||''),m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(iso),when=m?`${+m[3]} ${CT_MONTHS_EN[+m[2]-1]} ${m[1]}`:'',evR=ev?`the ${ev} event`:'the event organised by the Client';
   const n=k=>num(String(c[k]||'').replace(/\D/g,'')),price=n('sh_price'),comm=n('sh_comm'),st=c.sh_settle||'choose';
   const p33=st==='credit'&&c.sh_base?'3.3. The Service Provider settles the Client commission as a credit against the final invoice of the base engagement.'
     :st==='shorts'?'3.3. In return for the Client commission, the Service Provider produces videos for the Client based on a separate written specification.'
     :st==='invoice'?'3.3. After the final settlement, the Service Provider pays the Client commission by bank transfer within 15 calendar days, based on an invoice issued by the Client.'
     :`3.3. The Parties choose the method of settling the Client commission in writing: (a) ${c.sh_base?'a credit against the final invoice of the base engagement':'payment by bank transfer based on an invoice issued by the Client'}; or (b) an order of videos produced for the Client, with a separate written specification.`;
-  return {ev_name:ev,ev_when:when,ev_place:String(c.ev_place||'').trim()||'…',
-    p12:`1.2. This agreement is a one-off engagement relating to the ${ev} event.`+(c.sh_kf?' The Parties intend to set out the terms of their future cooperation in a separate framework agreement.':''),
-    p13:c.sh_base?`1.3. The performance and fee of the service agreement previously concluded between the Parties for the basic video services of the ${ev} event remain unchanged. This agreement covers only the additional videos ordered separately by exhibitors.`:D,
+  return {ev_name:ev,ev_when:when,ev_place:String(c.ev_place||'').trim(),
+    p12:`1.2. This agreement is a one-off engagement relating to ${evR}.`+(c.sh_kf?' The Parties intend to set out the terms of their future cooperation in a separate framework agreement.':''),
+    p13:c.sh_base?`1.3. The performance and fee of the service agreement previously concluded between the Parties for the basic video services of ${ev?'the '+ev+' event':'the event'} remain unchanged. This agreement covers only the additional videos ordered separately by exhibitors.`:D,
     p21:c.sh_base?'2.1. The Service Provider performs the tasks undertaken in the base engagement with the original crew, with the content and under the conditions set out there. For the exhibitor videos it provides an additional camera operator at its own cost and takes care of sales, filming, post-production and delivery.'
       :'2.1. For the exhibitor videos, the Service Provider provides a camera operator at its own cost and takes care of sales, filming, post-production and delivery.',
     p22:'2.2. The additional service involves no separate staffing, technical or organisational fee and no further mandatory organisational task for the Client.'+(c.sh_promo?' The Client mentions the opportunity in its general information newsletters to exhibitors.':''),
