@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "168dde5538",
+"at": "2026-12-14T11:08:09+01:00",
+"msg": "Küldéskor kézzel megadott új címzett a ⚙️ „Címzett” beállításba is bekerül (pCloud-link és ügyfél-jóváhagyás küldése)"
+},
+{
 "id": "509ff2ca53",
 "at": "2026-12-14T11:07:03+01:00",
 "msg": "pCloud-link küldése: a felkínált címzettek alapból nincsenek kipipálva; kijelölés nélkül figyelmeztet"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "c63be957dd",
 "at": "2026-12-13T12:45:42+01:00",
 "msg": "Egységes Lumos-gomb a levelekben nyers link helyett: videók végleges kiküldése (pCloud-mappa), projekt-mappa linkjének küldése, értékelés kérése, ügyfél-összegző, nyersanyag-értesítő; az ablakokban a gomb előnézete; teszt"
-},
-{
-"id": "d9f9267790",
-"at": "2026-12-13T12:41:46+01:00",
-"msg": "Videóablak: világos, nagyobb lapozó a szomszéd videó címével, közvetlenül a hozzászólások fölött középen; a név nem szerkeszthető (✎ kikerült); jóváhagyott videónál nincs verziószám"
 }
 ];
 const allowed = require('./_auth.js');
