@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "3abecbd9eb",
+"at": "2026-12-14T11:03:52+01:00",
+"msg": "pCloud-link küldése: a címzettek pipálhatók – csak a kipipáltak kapják a levelet"
+},
+{
 "id": "d7bf74551f",
 "at": "2026-12-14T10:54:34+01:00",
 "msg": "pCloud-mappa beállításai kártyánként (☁️ a videóablakban: külön link, jelszó, lejárat, küldés); mappanév: az évszám megmarad (Reklámadó 2027 → reklamado_2027), a gazdátlan mappa önjavítással átnevez; látványos, mozgó „Mentés folyamatban” jelző"
@@ -125,16 +130,6 @@ const ITEMS = [
 "id": "a1d0829cd4",
 "at": "2026-12-13T12:39:27+01:00",
 "msg": "Videóablak: lezárt projektnél nincs állapotjelvény a fejlécben; fekvő telefonon nincs üres hely a fejléc és a hozzászólások között"
-},
-{
-"id": "4f1766752f",
-"at": "2026-12-13T12:36:24+01:00",
-"msg": "Fekvő telefon, videóablak: a fejléc egy sorban, nincs üres sáv a hozzászólások fölött"
-},
-{
-"id": "8e930ddb0d",
-"at": "2026-12-13T11:35:27Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
