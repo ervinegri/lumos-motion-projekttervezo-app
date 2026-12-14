@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "fa6bd3477b",
+"at": "2026-12-14T10:26:32+01:00",
+"msg": "Videó átnevezése: a pCloudon a jelenlegi fájl is az új nevet kapja (és a megfelelő kategória-mappába kerül), a link nem változik"
+},
+{
 "id": "e7aa45bde1",
 "at": "2026-12-14T10:25:35+01:00",
 "msg": "Videóablak: a kártya neve átírható (✎), amíg utómunkára vár / utómunka alatt van; leadás után nem"
@@ -145,11 +150,6 @@ const ITEMS = [
 "id": "13dcf36027",
 "at": "2026-12-13T12:17:35+01:00",
 "msg": "Instrukció-doboz telefonon: címzettek felül teljes szélességben, alatta egy sorban Fájl csatolása és Hozzáadás"
-},
-{
-"id": "339da8143c",
-"at": "2026-12-13T12:16:02+01:00",
-"msg": "Utómunka: a leadási határidő a ⚙️ menübe került (videók nélkül marad a helyén)"
 }
 ];
 const allowed = require('./_auth.js');
