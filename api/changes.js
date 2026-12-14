@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d5eaa185dd",
+"at": "2026-12-14T13:23:50+01:00",
+"msg": "Új szerződés: az ügyfél kiválasztása a szerződés típusa elé kerül"
+},
+{
 "id": "f773867153",
 "at": "2026-12-14T13:23:06+01:00",
 "msg": "Ablak fejléc: a lakat nem csúszik az ✕-re"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "Ügyfelek fekvő telefonon: egyforma, egysoros sorok, egymás alá igazított oszlopok (nem keveredik a széles táblázat stílusával)"
 },
 {
-"id": "2d8cc9063e",
-"at": "2026-12-13T13:04:43+01:00",
-"msg": "Ablakok telefonon: forgatás után a teljes képernyős ablak az új képernyőmagasságot kapja (nem ragad a régin, nem jön elő alatta a lap)"
-},
-{
-"id": "4e33c7b227",
-"at": "2026-12-13T11:52:52Z",
+"id": "a9da05b28d",
+"at": "2026-12-13T12:04:53Z",
 "msg": "Változásnapló frissítése"
 }
 ];
