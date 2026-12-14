@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "8dfe27ca60",
+"at": "2026-12-14T16:30:43+01:00",
+"msg": "Amazon Business: a számla-PDF nem megy az OpenAI-hoz (az Amazon API-kérdőívben vállaltak szerint), az adatok a Reconciliation API-ból"
+},
+{
 "id": "39e8a2c61f",
 "at": "2026-12-14T16:13:58+01:00",
 "msg": "Egyszeri: Vienna Forum 2027 lehetőség (ICF Next fotós ajánlatkérés)"
@@ -117,14 +122,9 @@ const ITEMS = [
 "msg": "Videó átnevezése: a pCloudon a videó mappája is átneveződik (pl. eloadasok_utomunkaja); új projekt: belső jóváhagyás nélkül az utómunka-felelős választó eltűnik"
 },
 {
-"id": "fa6bd3477b",
-"at": "2026-12-14T10:26:32+01:00",
-"msg": "Videó átnevezése: a pCloudon a jelenlegi fájl is az új nevet kapja (és a megfelelő kategória-mappába kerül), a link nem változik"
-},
-{
-"id": "e7aa45bde1",
-"at": "2026-12-14T10:25:35+01:00",
-"msg": "Videóablak: a kártya neve átírható (✎), amíg utómunkára vár / utómunka alatt van; leadás után nem"
+"id": "8f99a8d1a0",
+"at": "2026-12-14T09:26:44Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
