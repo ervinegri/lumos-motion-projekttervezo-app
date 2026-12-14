@@ -249,10 +249,10 @@ function videoClient_(u, a) {
   const ids = (Array.isArray(a.ids) && a.ids.length > 1 ? a.ids : [vid]).map(x => str_(x, 40)).filter(Boolean).slice(0, 30);   // több videó egy levélben (közös jóváhagyó oldal)
   let apprOk = false; if (!VC_DELIVER_) ids.forEach(id => { const r0 = videoSet_(u, Object.assign({ projectId: pid, id: id, st: fin ? 'jovahagyva' : 'leadva', _via: 'client' }, VC_QUIET_ ? { _quiet: 1 } : {}, id === vid && a.apprNote ? { apprNote: a.apprNote } : {})); if (r0 && r0.apprNote) apprOk = true; });   /* a belső jóváhagyás megjegyzése a vágónak szóló EGY levélben megy (Ervin, 2026-11-26) */
   const clCode = clientShort_(clientToken_(Object.assign({ p: pid, v: vid, s: String(u.email || ''), c: to }, ids.length > 1 ? { vs: ids } : {}, fin ? { f: 1 } : {}))), clX = Date.now() + 59 * 864e5;   // a jóváhagyó link kódja a videón is megmarad (azonnal másolható újra – Ervin, 2026-12-10)
-  let p, v, names = [], fwd = [];
+  let p, v, names = [], fwd = []; const cmAt = now_();
   withLock_(() => { const sh = sheetFor_('projects'), row = findRow_(sh, pid); p = readRow_('projects', sh, row); const vids = parseVideos_(p.videos); v = vids.find(x => x.id === vid);
     ids.forEach(id => { const w = vids.find(x => x.id === id); if (!w) return; names.push(w.name); if (id === vid || ids.length === 1) w.link = link; fwd.push({ n: w.name, l: String(w.link || '').trim() }); w.cl = clCode; w.clX = clX; w.seenAt = ''; w.seenLast = ''; w.seenN = 0; if (fin && !VC_DELIVER_) { w.okBy = 'auto'; w.okAt = w.okAt || now_(); }   // jóváhagyás nélkül, véglegesként átadva
-      w.cm = (w.cm || []).concat([{ by: u.name, at: now_(), t: (clientMailLive_() ? (VC_DELIVER_ ? 'Végleges anyagok elküldve (' + to + ')' : 'Ügyfélnek elküldve (' + to + ')') : 'TESZT: az ügyfélnek szóló levél (' + to + ') csak neked ment ki') + (ids.length > 1 ? ' – ' + ids.length + ' videó egy levélben' : '') + (fin && !VC_DELIVER_ ? ' – véglegesként, jóváhagyás nélkül' : '') + (note ? ': ' + note : ''), ts: '' }]).slice(-100); });
+      w.cm = (w.cm || []).concat([{ by: u.name, at: cmAt, t: (clientMailLive_() ? (VC_DELIVER_ ? 'Végleges anyagok elküldve (' + to + ')' : 'Ügyfélnek elküldve (' + to + ')') : 'TESZT: az ügyfélnek szóló levél (' + to + ') csak neked ment ki') + (ids.length > 1 ? ' – ' + ids.length + ' videó egy levélben' : '') + (fin && !VC_DELIVER_ ? ' – véglegesként, jóváhagyás nélkül' : '') + (note ? ': ' + note : ''), ts: '' }]).slice(-100); });
     p.videos = JSON.stringify(vids); p.updatedAt = now_(); p.updatedBy = u.name; putRow_('projects', sh, p, row); dataBump_(); dbFlush_(); });
   const live = clientMailLive_(), sendTo = live ? to : String(u.email || '');   // TESZT: amíg nincs élesítve, a levél a küldőhöz megy, nem az ügyfélhez
   if (!sendTo) throw new Error('Tesztüzemben a levél neked menne, de nincs e-mail címed.');
@@ -271,7 +271,9 @@ function videoClient_(u, a) {
   const sig0 = signatureFor_(u), sig = sig0 && clientEn_(p) ? sigEn_(sig0, u.name) : sig0, html = text.split(/\n/).map((l, i) => l.trim() === pageUrl ? btn : VC_DL_ && l.trim() === LMBTN_TOK_ ? lmMailBtn_(VC_DL_.url, VC_DL_.label) : i < mdN ? mdMailUrl_(l) : escapeHtml_(l).replace(/(https?:\/\/\S+)/g, '<a href="$1">$1</a>')).join('<br>');   /* a kiküldő ablak formázott szövege (félkövér, lista…) */
   const subj = (live ? '' : '[TESZT – valójában neki: ' + to + '] ') + (str_(a.subject, 200).trim() || (ids.length > 1 ? 'Elkészültek: ' + ids.length + ' db videó – ' + p.name : 'Elkészült: ' + (v ? vShort_(v.name) : 'videó') + ' – ' + p.name));
   if (VC_DL_) text = mailBtnPlain_(text, VC_DL_.url);
+  MAIL_CAP_ = [];
   let mail = false; try { mail = gmailSend_(sendTo, subj, text + (sig ? '\n\n' + sig.text : ''), Object.assign(mailOptsFor_(u, btnCss + '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + html + '</div>' + (sig ? '<br>' + sig.html : '')), { name: u.name || 'Lumos Motion', __keepFrom: 1 })); } catch (e) { Logger.log('Ügyfél e-mail hiba: ' + e); }   /* ügyfélnek: a küldő saját címéről (álnév / domainszintű megbízás), nem az info@-ról és nem a telepítő címéről más nevével (Ervin, 2026-12-01) */
+  { const cap = MAIL_CAP_; MAIL_CAP_ = null; if (mail && cap && cap.length) mailCopyPut_(ids.map(id => pid + '|' + id + '|' + String(cmAt).replace('T', ' ').slice(0, 16)), cap[cap.length - 1]); }   // a kiküldött levél másolata – bárki küldte, a vezető később megnézheti (2026-12-14)
   const tpl = ids.length > 1 ? '' : str_(a.tpl, 4000).trim();   // a kiküldött levél sablonként megmarad az ügyfélnél ({video}, {projekt}, {link} helyőrzőkkel)
   if (tpl) { try { const cn = String(p.client || '').trim().toLowerCase(), csh = sheetFor_('clients'); withLock_(() => { const c = readAll_('clients').find(x => String(x.name || '').trim().toLowerCase() === cn); if (!c) return; const r = findRow_(csh, c.id); if (!r) return; const q = readRow_('clients', csh, r); q.vidMail = tpl; q.updatedAt = now_(); putRow_('clients', csh, q, r); dbFlush_(); }); } catch (e) { Logger.log('Sablon mentése: ' + e); } }
   logEvent_(u, fin ? 'Kész videó elküldve az ügyfélnek (jóváhagyás nélkül)' : 'Videó ügyfélnek elküldve', p.name, (ids.length > 1 ? names.join(', ') : (v ? v.name : '')) + ' → ' + to);
@@ -409,6 +411,30 @@ function videoAuto_(u, a) {
   const pz = readAll_('projects').find(x => x.id === pid);
   return { project: projectView_(fullProject_(pz), u), mail: !!(r && r.mail), test: !!(r && r.test), fin: !!fin, done: !!pz && pz.status === 'atadva' };
 }
+/* ===== Kiküldött ügyfél-levelek másolata (Ervin, 2026-12-14 – „ezt Dávid küldte ki, akkor most hogy látom?”) =====
+   A kolléga a saját postafiókjából küld (domainszintű megbízás), így a levél a központi fiók „Elküldött” mappájában nincs meg.
+   Ezért küldéskor a levél másolata a Drive-ra kerül (a szkript tulajdonosának „Projekttervező – kiküldött levelek” mappájába), kulcs: projekt|videó|időpont. */
+let MAIL_CAP_ = null;
+function mailCopyDir_() { const P = PropertiesService.getScriptProperties(), id = P.getProperty('MAILCOPY_DIR');
+  if (id) try { const f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (e) { }
+  const f = DriveApp.createFolder('Projekttervező – kiküldött levelek (másolat)'); P.setProperty('MAILCOPY_DIR', f.getId()); return f; }
+const mailCopyName_ = k => 'cm_' + sha256hex_(k).slice(0, 40) + '.json';
+function mailCopyPut_(keys, m) { try { const d = mailCopyDir_(), js = JSON.stringify(m); keys.forEach(k => d.createFile(mailCopyName_(k), js, 'application/json')); } catch (e) { Logger.log('Levélmásolat mentése: ' + e); } }
+function mailCopyGet_(k) { try { const it = mailCopyDir_().getFilesByName(mailCopyName_(k)); if (it.hasNext()) return JSON.parse(it.next().getBlob().getDataAsString('UTF-8')); } catch (e) { Logger.log('Levélmásolat: ' + e); } return null; }
+/** régebbi levél a küldő kolléga saját postafiókjából (Gmail API, domainszintű megbízás gmail.readonly jogosultsággal – ha az adminban engedélyezve van) */
+const DWD_READ_SCOPE = 'https://www.googleapis.com/auth/gmail.readonly';
+function dwdMailFind_(email, q, t0) {
+  const tok = dwdToken_(email, DWD_READ_SCOPE), H = { Authorization: 'Bearer ' + tok }, G = 'https://gmail.googleapis.com/gmail/v1/users/me/messages';
+  const r = UrlFetchApp.fetch(G + '?maxResults=30&q=' + encodeURIComponent(q), { headers: H, muteHttpExceptions: true }); if (r.getResponseCode() >= 300) throw new Error('Gmail ' + r.getResponseCode());
+  let best = null, bd = Infinity; (JSON.parse(r.getContentText() || '{}').messages || []).forEach(x => {
+    const g = UrlFetchApp.fetch(G + '/' + x.id + '?format=full', { headers: H, muteHttpExceptions: true }); if (g.getResponseCode() >= 300) return; const m = JSON.parse(g.getContentText() || '{}');
+    const d = Math.abs(+m.internalDate - t0); if (d < bd && d <= 20 * 60000) { bd = d; best = m; } });
+  if (!best) return null;
+  const hd = n => ((best.payload && best.payload.headers) || []).filter(h => String(h.name).toLowerCase() === n).map(h => h.value)[0] || '';
+  const dec = b => Utilities.newBlob(Utilities.base64DecodeWebSafe(String(b).replace(/=+$/, '') + '==='.slice((String(b).replace(/=+$/, '').length + 3) % 4))).getDataAsString('UTF-8');
+  let html = '', txt = ''; (function walk(pt) { if (!pt) return; const mt = String(pt.mimeType || ''); if (pt.body && pt.body.data) { if (mt === 'text/html' && !html) html = dec(pt.body.data); else if (mt === 'text/plain' && !txt) txt = dec(pt.body.data); } (pt.parts || []).forEach(walk); })(best.payload);
+  return { subject: hd('subject'), from: hd('from'), to: hd('to'), date: Utilities.formatDate(new Date(+best.internalDate), SHEET_TZ, 'yyyy-MM-dd HH:mm'), html: html || ('<pre style="white-space:pre-wrap;font-family:Arial,sans-serif">' + txt.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</pre>') };
+}
 /** A kiküldött ügyfél-levél előkeresése a hozzászólás-bejegyzéshez (Ervin, 2026-11-28): a levelek a szkript tulajdonosának postafiókjából mennek ki (álnévvel is),
  *  így az „Elküldött” mappában a címzett + időpont alapján megtalálható – a régebbi küldéseknél is. Csak projektvezető / ügyvezető. */
 function clientMailGet_(u, a) {
@@ -426,10 +452,17 @@ function clientMailGet_(u, a) {
   if (!/^\S+@\S+$/.test(to) && !/^TESZT/.test(String(c.t))) throw new Error('A küldés címzettje nem állapítható meg.');
   const t0 = Utilities.parseDate(nrm(at), SHEET_TZ, 'yyyy-MM-dd HH:mm').getTime(), day = ms => Utilities.formatDate(new Date(ms), SHEET_TZ, 'yyyy/MM/dd');
   const q = 'in:sent ' + (to && !/^TESZT/.test(String(c.t)) ? 'to:' + to + ' ' : '') + 'after:' + day(t0 - 864e5) + ' before:' + day(t0 + 2 * 864e5);
-  let best = null, bd = Infinity;
-  GmailApp.search(q, 0, 30).forEach(th => th.getMessages().forEach(msg => { const d = Math.abs(msg.getDate().getTime() - t0); if (d < bd && d <= 20 * 60000) { bd = d; best = msg; } }));
-  if (!best) throw new Error('A levél nem található az elküldött levelek között (lehet, hogy törölték).');
-  const out = { subject: best.getSubject(), from: best.getFrom(), to: best.getTo(), date: Utilities.formatDate(best.getDate(), SHEET_TZ, 'yyyy-MM-dd HH:mm'), html: best.getBody() };
+  let out = mailCopyGet_(pid + '|' + vid + '|' + nrm(c.at || at));   // küldéskor eltett másolat (2026-12-14 óta)
+  if (!out) { let best = null, bd = Infinity;
+    GmailApp.search(q, 0, 30).forEach(th => th.getMessages().forEach(msg => { const d = Math.abs(msg.getDate().getTime() - t0); if (d < bd && d <= 20 * 60000) { bd = d; best = msg; } }));
+    if (best) out = { subject: best.getSubject(), from: best.getFrom(), to: best.getTo(), date: Utilities.formatDate(best.getDate(), SHEET_TZ, 'yyyy-MM-dd HH:mm'), html: best.getBody() }; }
+  if (!out) {   /* a kolléga a saját postafiókjából küldte: ott keressük (ha az adminban engedélyezve van az olvasás) */
+    const by = String(c.by || ''), us = loadUsers_().filter(x => x && String(x.email || '').trim()), su = us.find(x => x.name === by) || us.find(x => nick_(x.name, x.email) === by);
+    const se = su ? String(su.email).trim() : '';
+    if (se && dwdOn_() && dwdDomainOk_(se)) { try { out = dwdMailFind_(se, q.replace(/^in:sent /, 'in:sent '), t0); }
+      catch (e) { if (/unauthorized_client|not authorized|engedélyezve/i.test(String(e))) throw new Error('A levelet ' + by + ' a saját postafiókjából küldte. A régebbi levél csak akkor nyitható meg innen, ha a Google Workspace adminban (Biztonság → API-hozzáférés → Domainszintű delegálás) a szolgáltatásfiókhoz hozzáadod ezt a jogosultságot is: ' + DWD_READ_SCOPE + '. Az újonnan kiküldött levelek másolatát az app már magánál tárolja.');
+        throw e; } }
+    if (!out) throw new Error(se && se.toLowerCase() !== String(Session.getEffectiveUser().getEmail() || '').toLowerCase() ? 'A levél nem található ' + by + ' elküldött levelei között (lehet, hogy törölte).' : 'A levél nem található az elküldött levelek között (lehet, hogy törölték).'); }
   try { const js = JSON.stringify(out); if (js.length < 95000) C.put(ck, js, 21600); } catch (e) { }
   return out;
 }
@@ -1782,6 +1815,7 @@ function sendAs_(to, subject, text, opts) {
 /** a védőháló utáni tényleges küldés */
 function sendAsRaw_(to, subject, text, opts) {
   const dwd = opts.__dwd; delete opts.__dwd; delete opts.__actor;
+  if (MAIL_CAP_) try { MAIL_CAP_.push({ subject: String(subject || ''), from: (opts.name ? opts.name + ' ' : '') + '<' + (dwd || opts.from || Session.getEffectiveUser().getEmail()) + '>', to: String(to || '') + (opts.cc ? ', ' + opts.cc : ''), date: Utilities.formatDate(new Date(), SHEET_TZ, 'yyyy-MM-dd HH:mm'), html: String(opts.htmlBody || '') || ('<pre style="white-space:pre-wrap;font-family:Arial,sans-serif">' + String(text || '').replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</pre>') }); } catch (e) { }   // az ügyfél-levél másolata (clientMailGet_)
   if (dwd && !opts.inlineImages) { try { dwdSend_(dwd, to, subject, text, opts); return true; } catch (e) { Logger.log('Domainszintű küldés sikertelen (' + dwd + '), a központi fiókról megy: ' + e); try { PropertiesService.getScriptProperties().setProperty('DWD_LASTERR', JSON.stringify({ at: now_(), email: String(dwd), err: String(e && e.message || e).slice(0, 300) })); } catch (_) {} try { CacheService.getScriptCache().put('dwdfail:' + String(dwd).toLowerCase(), '1', 21600); } catch (_) {} } }
   GmailApp.sendEmail(to, subject, text, opts); return true;
 }
@@ -1796,16 +1830,16 @@ function dwdKey_() { try { const o = JSON.parse(PropertiesService.getScriptPrope
 function dwdOn_() { return !!dwdKey_(); }
 function dwdDomainOk_(email) { const d = String(email || '').toLowerCase().split('@')[1] || ''; return !!d && d === String(Session.getEffectiveUser().getEmail() || '').toLowerCase().split('@')[1]; }
 const b64url_ = bytes => Utilities.base64EncodeWebSafe(bytes).replace(/=+$/, '');
-function dwdToken_(email) {
-  const k = dwdKey_(); if (!k) throw new Error('Nincs beállítva szolgáltatásfiók.');
-  const ck = 'dwd_' + Utilities.base64EncodeWebSafe(email).slice(0, 200), c = CacheService.getScriptCache(), hit = c.get(ck); if (hit) return hit;
+function dwdToken_(email, scope) {
+  scope = scope || DWD_SCOPE; const k = dwdKey_(); if (!k) throw new Error('Nincs beállítva szolgáltatásfiók.');
+  const ck = 'dwd_' + (scope === DWD_SCOPE ? '' : 'r_') + Utilities.base64EncodeWebSafe(email).slice(0, 200), c = CacheService.getScriptCache(), hit = c.get(ck); if (hit) return hit;
   const now = Math.floor(Date.now() / 1000);
   const head = b64url_(Utilities.newBlob(JSON.stringify({ alg: 'RS256', typ: 'JWT' })).getBytes());
-  const body = b64url_(Utilities.newBlob(JSON.stringify({ iss: k.client_email, scope: DWD_SCOPE, aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600, sub: email })).getBytes());
+  const body = b64url_(Utilities.newBlob(JSON.stringify({ iss: k.client_email, scope: scope, aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600, sub: email })).getBytes());
   const sig = b64url_(Utilities.computeRsaSha256Signature(head + '.' + body, k.private_key));
   const r = UrlFetchApp.fetch('https://oauth2.googleapis.com/token', { method: 'post', muteHttpExceptions: true, payload: { grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: head + '.' + body + '.' + sig } });
   const j = JSON.parse(r.getContentText() || '{}');
-  if (r.getResponseCode() !== 200 || !j.access_token) throw new Error(dwdErr_(j));
+  if (r.getResponseCode() !== 200 || !j.access_token) throw new Error(scope === DWD_SCOPE ? dwdErr_(j) : 'unauthorized_client: ' + String(j.error_description || j.error || ''));
   c.put(ck, j.access_token, 3000); return j.access_token;
 }
 function dwdErr_(j) {
