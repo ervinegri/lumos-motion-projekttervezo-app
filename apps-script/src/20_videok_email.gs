@@ -1320,7 +1320,7 @@ function videoSet_(u, a) {
       v.editor = ed; changed += 'vágó: ' + ed;
     }
     if (a.pr !== undefined) { if (!mgr) throw new Error('FORBIDDEN: A prioritást a projektvezető állítja.'); const n = Number(a.pr); v.pr = [1, 2, 3].indexOf(n) >= 0 ? n : 0; changed += (changed ? ', ' : '') + 'prioritás: ' + (v.pr || '–'); }   // utómunka-prioritás: 1 (legsürgősebb) – 3
-    if (a.name !== undefined) { if (!mgr) throw new Error('FORBIDDEN: A videó nevét a projektvezető módosíthatja.'); const nm = str_(a.name, 120).trim(); if (!nm) throw new Error('Adj nevet a videónak.'); v.name = nm; v.cn = 1; changed += (changed ? ', ' : '') + 'név: ' + nm; }
+    if (a.name !== undefined) { if (!mgr) throw new Error('FORBIDDEN: A videó nevét a projektvezető módosíthatja.'); const nm = str_(a.name, 120).trim(); if (!nm) throw new Error('Adj nevet a videónak.'); const was = v.name; v.name = nm; v.cn = 1; changed += (changed ? ', ' : '') + 'név: ' + nm; if (was !== nm) { try { pcRenameVid_(p, v); } catch (e) { Logger.log('átnevezés pCloud: ' + e); } } }   // a pCloudon is (2026-12-14)
     if (a.link !== undefined && a.st === undefined) {   // új link (pl. lejárt / forgalmi limites pCloud-link helyett): a vezető vagy a videó vágója
       if (!mgr && !(assignedEditor && assignedEditor === u.crewId)) throw new Error('FORBIDDEN: A linket a vezető vagy a videó vágója cserélheti.');
       if (v.st !== 'vagas' && v.st !== 'ellen' && !mgr) throw new Error('Linket csak „Utómunka alatt” állapotban lehet beilleszteni (vagy belső ellenőrzésre küldéskor).');   // a vezető a hiányzó linket bármikor pótolhatja

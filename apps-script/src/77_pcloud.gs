@@ -393,6 +393,17 @@ var PC_PRUNE_ = [];
 function pcPruneQueue_(pid, vid) {
   if (typeof dbOn_ === 'function' && dbOn_()) { try { neonSql_([{ query: JOBS_DDL_ }, { query: 'INSERT INTO lpm_jobs (fn, args) VALUES ($1, $2::jsonb)', params: ['pcPruneOld_', JSON.stringify([pid, vid])] }]); return; } catch (e) { Logger.log('Régi verziók – sorba tétel: ' + e); } }
   pcPruneOld_(pid, vid); }
+/** Átnevezett videó (Ervin, 2026-12-14): a pCloudon a jelenlegi fájlja is az új nevet kapja, és – ha a név miatt más kategóriába tartozik – átkerül a megfelelő mappába.
+ *  A link nem változik (a pCloud a fájlhoz köti). Hibánál nem akad meg az átnevezés: naplózzuk, és a következő feltöltés / a jóváhagyás úgyis az új nevet adja. */
+function pcRenameVid_(p, v) {
+  const m = /pcloud\.link\/publink\/show\?code=([A-Za-z0-9]+)/.exec(String(v && v.link || '')); if (!m) return '';
+  try { const pub = pcApi_('showpublink', { code: m[1] }).metadata || {}; const fid = Number(pub.fileid) || 0; if (!fid || pub.isfolder) return '';
+    const st = pcApi_('stat', { fileid: fid }).metadata || {}, ext = (String(st.name || '').match(/\.([a-z0-9]+)$/i) || [, 'mp4'])[1].toLowerCase();
+    const dir = pcVidDir_(p, v.name), base = pcFileBase_(p, v.name);
+    if (new RegExp('^' + base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(_v\\d+)?\\.' + ext + '$', 'i').test(String(st.name)) && Number(st.parentfolderid) === Number(dir)) return String(st.name);
+    const to = pcNextName_(dir, base, ext, fid);
+    pcApi_('renamefile', { fileid: fid, tofolderid: dir, toname: to }); return to;
+  } catch (e) { Logger.log('pcRenameVid_: ' + e); return ''; } }
 /* jóváhagyott videó fájlja: verziószám nélküli, tiszta név (pl. margo_1_v5.mp4 → short_video_1.mp4) – Ervin, 2026-12-07. A link nem változik. */
 function pcCleanName_(fileid, vname, p) {
   try { const st = pcApi_('stat', { fileid: Number(fileid) }).metadata || {}; const ext = (String(st.name || '').match(/\.([a-z0-9]+)$/i) || [, 'mp4'])[1].toLowerCase(), want = (p ? pcFileBase_(p, vname) : pcVidSlug_(vname)) + '.' + ext;
