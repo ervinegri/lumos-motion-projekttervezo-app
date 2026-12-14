@@ -204,7 +204,7 @@ async function ctSendPrev(){const c=S.ct,tp=ctTplOf(c.tpl);if(!c)return;
      submit:async fd=>{m.to=String(fd.get('ctm_to')||'').trim();m.cc=String(fd.get('ctm_cc')||'').trim();m.subject=String(fd.get('ctm_subj')||'').trim();m.save=fd.has('ctm_save');
        if(!/@/.test(m.to)){toast('Add meg a címzett e-mail-címét.',true);return;}
        const b64=c._pdf||await ctPdf((await ctBuild()).blob);
-       const r=await call('contractSend',{client:c.client||c.c_name,to:m.to,cc:m.cc,subject:m.subject,body:m.body,pdf:b64,fileName:fname,save:m.save,kind:tp.hat||tp.sh?'egyeb':'keret',dealId:(tp.hat||tp.sh)?(c.dealId||''):'',projectId:tp.hat?c.pid||'':'',docx:m.save?await ctB64((await ctBuild()).blob):''});
+       const r=await call('contractSend',{client:c.client||c.c_name,to:m.to,cc:m.cc,subject:m.subject,body:m.body,pdf:b64,fileName:fname,save:m.save,kind:tp.hat||tp.sh?'egyeb':'keret',dealId:(tp.hat&&!tp.sh)?(c.dealId||''):'',projectId:tp.hat?c.pid||'':'',docx:m.save?await ctB64((await ctBuild()).blob):''});
        closeModal();toast(r.test?'Teszt üzemmód: a levél hozzád ment ki.':'✅ Szerződés elküldve: '+m.to+(m.save&&r.saved&&!r.saved.error?' · mentve az ügyfél mappájába':''));
        if(r.status){if(r.status.deals)S.deals=r.status.deals;if(r.status.billing&&S.fin)S.fin.billing=r.status.billing;try{render(true);}catch(e){}}
        if(r.saved&&r.saved.error)toast('A mentés nem sikerült: '+r.saved.error,true);else if(r.saved)try{finApply(r.saved);}catch(e){}
@@ -281,7 +281,7 @@ document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('[
 
 /* Kapcsolódó értékesítési lehetőség: kiküldéskor a lehetőségen (és a projekten) „Szerződés kiküldve” lesz */
 const ctDealsOpen=()=>(S.deals||[]).filter(d=>d.stage!=='elveszett').sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
-function ctDealField(){const ds=ctDealsOpen(),c=S.ct;{const tp=ctTplOf(c.tpl);if(tp&&!tp.hat&&!tp.sh){c.dealId='';return '';}}   /* keretszerződés nem egy ajánlathoz tartozik – nincs ilyen mező (Ervin, 2026-12-14) */if(!ds.length)return '';
+function ctDealField(){const ds=ctDealsOpen(),c=S.ct;{const tp=ctTplOf(c.tpl);if(tp&&(!tp.hat||tp.sh)){c.dealId='';return '';}}   /* keretszerződésnél és kiállítói videós megbízásnál nincs ilyen mező (Ervin, 2026-12-14) */if(!ds.length)return '';
   return `<div class="field full"><label for="ct-deal">Melyik ajánlathoz / lehetőséghez tartozik? <span class="muted" style="font-weight:500;font-size:12px">(nem kötelező)</span></label><select class="inp" id="ct-deal" name="dealId" data-cmb="Lehetőség kiválasztása…"><option value="">– nincs –</option>${ds.map(d=>`<option value="${esc(d.id)}"${c.dealId===d.id?' selected':''}>${esc(d.title)}${d.client&&!String(d.title).includes(d.client)?' · '+esc(d.client):''}</option>`).join('')}</select><span class="hint">Ha kiválasztod, a kiküldés után az Értékesítés táblán (és a projekten) látszik: „Szerződés kiküldve”, majd jelölheted, ha visszaküldték vagy aláírták.</span></div>`;}
 
 /* Word-ben szerkesztett sablon: a {mező} jelölőket a Word több részre bonthatja (helyesírás, formázás) – ezeket egybe kell fűzni */
