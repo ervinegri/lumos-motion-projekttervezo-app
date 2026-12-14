@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "8ca37c403e",
+"at": "2026-12-14T10:13:20+01:00",
+"msg": "Új szerződés: keretszerződésnél nincs „Melyik ajánlathoz / lehetőséghez tartozik?” mező (és nem is kapcsolódik lehetőséghez)"
+},
+{
 "id": "db8ebf9c92",
 "at": "2026-12-14T09:20:37+01:00",
 "msg": "Értesítések doboz: nagyobb betűk, szélesebb doboz"
@@ -142,13 +147,8 @@ const ITEMS = [
 "msg": "Stáb-kártyák: jól látható keret az állapot színében"
 },
 {
-"id": "70ebcdbbba",
-"at": "2026-12-13T12:02:50+01:00",
-"msg": "Naptár: a lemondott projekt csíkja szürke és olvasható (nem kék háttéren szürke szöveg)"
-},
-{
-"id": "993071daba",
-"at": "2026-12-13T11:02:14Z",
+"id": "dcd782dd2b",
+"at": "2026-12-13T11:03:01Z",
 "msg": "Változásnapló frissítése"
 }
 ];
