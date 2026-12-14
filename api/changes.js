@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "140f9328c7",
+"at": "2026-12-14T10:21:27+01:00",
+"msg": "pCloud-mappa beállításai: a „Letöltés” kapcsoló kikerült (a pCloud API nem engedi tiltani – nem kínáljuk fel); ha a pCloudon tiltották, csak egy jelzés látszik"
+},
+{
 "id": "a6cd392379",
 "at": "2026-12-14T10:20:26+01:00",
 "msg": "Szerződés: a Kelt/aláírás együtt-tartása visszavonva (rosszabb lett a tördelés)"
@@ -142,13 +147,8 @@ const ITEMS = [
 "msg": "Videóablak: vissza a böngésző saját lejátszójára (a saját érintős vezérlés kikerült); jóváhagyó oldal: a csípés-kezelés visszavonva. Lehetőség ablak: kiküldött szerződések listája (Gmail), kattintásra a szerződés"
 },
 {
-"id": "08e1c3709b",
-"at": "2026-12-13T12:11:16+01:00",
-"msg": "Videó teljes képernyő iPhone-on: eltűnt a középen látszó szürke négyzet (a koppintó réteg div, teljes felületen)"
-},
-{
-"id": "73bc967564",
-"at": "2026-12-13T11:06:49Z",
+"id": "f89bd594e5",
+"at": "2026-12-13T11:11:25Z",
 "msg": "Változásnapló frissítése"
 }
 ];
