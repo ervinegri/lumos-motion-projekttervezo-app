@@ -3,8 +3,8 @@
    Ez a modul az Amazon Business API-val hozza be őket:
      1) Reconciliation API: a cég rendelései / terhelései (rendelésszám, dátum, összeg, eladó),
      2) Document API (Reports API, GET_AB_INVOICE_PDF): rendelésenként a számla PDF-je,
-     3) a PDF a Drive „Bejövő” mappájába kerül, az adatai (számlaszám, eladó, nettó / ÁFA / bruttó, deviza) az OpenAI-jal
-        a PDF-ből olvasva (ha nincs OpenAI-kulcs: a Reconciliation adataiból), devizásnál MNB-árfolyammal forintra váltva,
+     3) a PDF a Drive „Bejövő” mappájába kerül, az adatai (számlaszám, eladó, nettó / ÁFA / bruttó, deviza) a Reconciliation adataiból
+        (AI nélkül – 2026-12-14 óta az Amazon-adat nem megy az OpenAI-hoz), devizásnál MNB-árfolyammal forintra váltva,
      4) a számla a többi bejövő számla mellé kerül (szDocs, kind 'be', azonosító be_amz_…): a Bevétel és kiadás oldalon
         egy kattintással kiadásként rögzíthető; ha a kártyás terhelést már rögzítették, ahhoz kapcsolódik.
    Futás: óránként (amazonTick – csak ha van függő számla, vagy 6 óra eltelt), az éjszakai karbantartásban, és kézzel.
@@ -174,7 +174,11 @@ const AMZ_FIELDS_ = { invoiceNo: 'A számla (vagy jóváíró számla) száma, p
   net: 'Nettó végösszeg számként, pont tizedesjellel, ezres elválasztó nélkül', vat: 'Az ÁFA összesen számként (0, ha fordított adózás / nincs ÁFA)', gross: 'Bruttó végösszeg (fizetendő) számként',
   vatRate: 'Az ÁFA-kulcs százalékban számként (pl. 27, 19, 0); több kulcsnál a legnagyobb', creditNote: '"igen", ha ez jóváíró számla / credit note, különben "nem"', items: 'A tételek rövid felsorolása magyarul, legfeljebb 150 karakter' };
 /** A PDF adatai az OpenAI-jal (ha van kulcs). Hibánál null – ilyenkor a Reconciliation adatai maradnak. */
+/* 2026-12-14 (Ervin döntése): az Amazon Business-adat NEM mehet külső AI-hoz (OpenAI) – az Amazon API-hozzáférési kérdőívben is így vállaltuk.
+   Ezért a PDF-et nem olvastatjuk AI-jal: a számla adatai a Reconciliation API-ból jönnek. Visszakapcsolni csak az Amazon felé tett bejelentés után szabad. */
+const AMZ_AI_OFF_ = true;
 function amzPdfData_(pdf) {
+  if (AMZ_AI_OFF_) return null;
   if (typeof openaiKey_ !== 'function' || !openaiKey_()) return null;
   try {
     const schema = { type: 'object', properties: {}, required: Object.keys(AMZ_FIELDS_), additionalProperties: false };
