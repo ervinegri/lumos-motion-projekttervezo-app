@@ -6112,3 +6112,5 @@ html.dark body #savingPill.on{color:#cfe0ff!important;border-color:#3a5694!impor
 @media (prefers-reduced-motion:reduce){html body #savingPill.on,html body #savingPill .sp-spin{animation:none}}
 html body .pcl-to.pcl-to-off input[name="to"]{opacity:.55}
 html body .pcl-to.pcl-to-off{cursor:pointer}
+/* ablak fejlécében a lakat a címsorban marad, az ✕ mellett (nem csúszik rá) – 2026-12-14 */
+html body #mform .mhead .m-lock-btn.sec-lock{position:static!important;top:auto!important;right:auto!important;margin-left:auto;margin-right:10px;flex:none}
