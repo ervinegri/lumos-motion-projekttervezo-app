@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "bb973e0d8c",
+"at": "2026-12-15T17:16:50Z",
+"msg": "Ügyfélportál: rövid belépési szöveg („Lépj be a Google fiókoddal.”)"
+},
+{
 "id": "b9412f9463",
 "at": "2026-12-15T17:14:13Z",
 "msg": "Ügyfélportál előnézet: a választott ügyfél (?c=) eljut a háttérhez – eddig elveszett, ezért mindig az első (Aromadoki) jött fel; nem talált ügyfélnél nincs csendes váltás"
@@ -115,16 +120,6 @@ const ITEMS = [
 "id": "39e8a2c61f",
 "at": "2026-12-14T16:13:58+01:00",
 "msg": "Egyszeri: Vienna Forum 2027 lehetőség (ICF Next fotós ajánlatkérés)"
-},
-{
-"id": "6075561f5c",
-"at": "2026-12-14T15:48:02+01:00",
-"msg": "Kiküldött ügyfél-levél megnyitása akkor is, ha egy kolléga a saját postafiókjából küldte: másolat küldéskor + keresés a küldő postafiókjában"
-},
-{
-"id": "4c7197c43c",
-"at": "2026-12-14T13:50:52Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
