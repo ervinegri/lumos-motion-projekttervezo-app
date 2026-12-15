@@ -7,14 +7,14 @@
   let cur='',ccid='',pin=false;try{const q=new URLSearchParams(location.search);cur=q.get('p')||'';ccid=q.get('c')||'';pin=!!cur;}catch(e){}
   const sid=x=>/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(String(x||''))?String(x).slice(0,8):String(x||'');   /* rövid webcím: az azonosító első 8 karaktere is elég (79_ugyfelportal portalIdEq_) */
   async function api(fn,args){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),40000);let r;try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args}),redirect:'follow',signal:ac.signal});}catch(e){throw new Error(e&&e.name==='AbortError'?'A szerver most lassan válaszol – próbáld újra.':'Nincs kapcsolat – próbáld újra.');}finally{clearTimeout(t);}const j=await r.json();if(!j.ok)throw new Error(j.error||'Hiba');return j.data;}
-  function showLogin(err){$('who').innerHTML='';$('ttl').textContent='Ügyfélportál';$('sub').textContent='';
+  function showLogin(err){$('who').innerHTML='';$('ttl').textContent='';$('sub').textContent='';
     $('main').innerHTML=`<div class="login"><p>Lépj be a Google fiókoddal.</p><div id="gbtn"></div>${err?`<div class="err">${esc(err)}</div>`:''}</div>`;
     const go=()=>{if(!window.google||!google.accounts||!google.accounts.id){setTimeout(go,200);return;}
       google.accounts.id.initialize({client_id:GID,callback:async r=>{try{$('gbtn').innerHTML='<p class="note">Belépés…</p>';const d=await api('portalLogin',[r.credential]);tok=d.token;try{localStorage.setItem(KEY,tok);}catch(e){}load();}catch(e){showLogin(String(e.message||e));}},ux_mode:'popup'});
       google.accounts.id.renderButton($('gbtn'),{theme:'outline',size:'large',text:'signin_with',shape:'pill',locale:'hu'});};go();}
   function render(d){
     $('who').innerHTML=`${esc(d.email)}<br><button type="button" id="out">Kilépés</button>`;$('out').onclick=async()=>{try{await api('portalLogout',[tok]);}catch(e){}try{localStorage.removeItem(KEY);}catch(e){}tok='';showLogin('');};
-    $('ttl').textContent=d.clients.join(', ')||'Ügyfélportál';
+    $('ttl').textContent=d.clients.join(', ');
     const sbar=d.staff?`<div class="staff">👁️ <b>Belső előnézet</b> – így látja az ügyfél. A jóváhagyó gombok itt nem küldenek semmit. <span>Ügyfél:</span> <input id="cpick" list="clist" placeholder="Ügyfél neve vagy e-mail-címe…" value="${esc((d.all.find(c=>c.id===d.cid)||{}).name||d.miss||'')}"><datalist id="clist">${d.all.map(c=>`<option value="${esc(c.name)}">${c.on?c.on+' fő beléphet':'még senki nem léphet be'}</option>`).join('')}</datalist>${d.miss?`<div style="flex-basis:100%;color:#a4520b">${d.missWhy==='nov'?`„${esc(d.miss)}” alapján ${esc(d.missName)} jön fel, de neki nincs videós projektje (vagy a projektjein más ügyfélnév szerepel).`:`„${esc(d.miss)}” nevű / című ügyfelet nem találtam.`} Írd be a cég nevét vagy egy e-mail-címét.</div>`:''}</div>`:'';
     const wire=()=>{const i=$('cpick');if(!i)return;i.onchange=()=>{const v=i.value.trim();if(!v)return;const c=d.all.find(x=>x.name===v);if(c&&c.id===d.cid)return;ccid=c?c.id:v;cur='';pin=false;load();};i.onfocus=()=>i.select();};
     if(!d.board){$('sub').textContent='';$('main').innerHTML=sbar+(d.staff&&d.miss?'':'<div class="login"><p>Jelenleg nincs folyamatban lévő anyagotok.</p></div>');wire();return;}
