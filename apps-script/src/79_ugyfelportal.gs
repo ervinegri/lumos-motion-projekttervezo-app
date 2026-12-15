@@ -82,10 +82,11 @@ function portalBoard_(tok, pid, cid) {
   const now = Date.now(), mk = x => { const p = x.p, bd = { id: p.id, name: String(p.name || ''), date: String(p.date || ''), due: String(p.dueAt || ''), cols: PORTAL_COLS_.map(c => ({ k: c.k, l: c.l, you: !!c.you, cards: [] })) };
     x.vids.forEach(v => {
       const ci = PORTAL_COLS_.findIndex(c => c.st.indexOf(v.st) >= 0); if (ci < 0) return;
-      const ver = Array.isArray(v.vers) ? v.vers.length + 1 : 1, fix = Math.max(0, ver - 1);
+      /* belső verziószám SOHA nem megy ki (Ervin, 2026-12-15): csak az ügyfél javítási köre, ugyanúgy, mint a jóváhagyó oldal címében („– javítás N”) */
+      let fix = 0; try { fix = typeof vidClientRounds_ === 'function' ? Number(vidClientRounds_(v)) || 0 : 0; } catch (e) { fix = 0; }
       const lk = v.st === 'leadva' || v.st === 'jovahagyva' ? (A.staff ? portalPreviewLink_(p.id, v.id) : portalVidLink_(A.email, p.id, v.id)) : '';   // a jóváhagyott is megnézhető (a portál saját ablakában nyílik)
       bd.cols[ci].cards.push({ n: String(v.name || '').replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim(),   // „Short videó 3”: hossz-jelölés nélkül
-        foto: v.k === 'foto', ver: ver, fix: (v.st === 'modositas' || (ci === 1 && fix > 0)) ? fix : 0, lk: lk });
+        foto: v.k === 'foto', fix: fix, lk: lk });
     });
     return bd; };
   const boards = P.map(mk), board = cur ? boards[P.indexOf(cur)] : null;
