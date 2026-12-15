@@ -155,6 +155,8 @@ const pcPick=(L,name)=>pcHits(L,name).f;
     (async()=>{await idle();for(const x of order){try{const inf=INFO[x.id]||(INFO[x.id]=await api('clientInfo',[t,'preview',x.id]));const r=inf.link?await pcResolve(inf.link,inf.video):null;const src=r?r.src:(/\.(mp4|webm|mov|m4v)(\?|$)/i.test(inf.link||'')?inf.link:'');
         if(src)full(src);   /* a link és az adatok mindig előre megvannak; maga a fájl csak gépen, ráérő vonalon töltődik */}catch(e){}}})();}
   const vd=()=>document.querySelector('#player video');
+  /* időkód megjelenítése (Ervin, 2026-12-15): „▶ 0:30” – a képkocka nem látszik (óra:percnek tűnt), de a szövegben és ugráskor megmarad */
+  const tcLbl=(a,b)=>'▶ '+a+':'+b,tcRaw=c=>{const q=String(c&&c.dataset&&c.dataset.tc||'').split('|');return q.length>1?'['+q[0]+':'+q[1]+(q[2]?q[2]+(q[3]||''):'')+']':String(c&&c.textContent||'');};
   /* Vízjel (amíg nincs kifizetve): áttetsző felirat a lejátszó fölött, letöltés gomb nélkül */
   function wmAdd(name){noDl=true;{const w=document.getElementById('dlWrap'),a=document.getElementById('dl');if(w)w.hidden=true;if(a){a.removeAttribute('href');a.removeAttribute('download');}}const pl=$('player');const t=['LUMOS MOTION','JÓVÁHAGYÁSRA – NEM VÉGLEGES'].concat(name?[name]:[]);const w=document.createElement('div');w.className='wm';
     const fill=n=>{w.innerHTML='<div class="wm-tile">'+Array.from({length:n},(_,k)=>'<span>'+esc(t[k%t.length])+'</span>').join('')+'</div>';w._n=n;};fill(60);pl.appendChild(w);
@@ -223,7 +225,7 @@ const pcPick=(L,name)=>pcHits(L,name).f;
     spdMark(w);}
   function spdMark(w){const b=w&&w.querySelector('.pspd');if(b){b.textContent=String(RATE).replace('.',',')+'×';b.classList.toggle('on',RATE!==1);}}
   function videoReady(){const v=vd();if(!v)return;spdRow(v);touchCtl(v);localCur(v);{const pl=$('player');const clr=()=>{pl.style.minHeight='';};if(v.readyState>=1)setTimeout(clr,50);else v.addEventListener('loadedmetadata',()=>setTimeout(clr,50),{once:true});}if(window._vSwitch){window._vSwitch=false;v.play().catch(()=>{});}taHl();seekBar(v);if(introDone&&document.body.classList.contains('ready'))setTimeout(autoPlay,200);$('bTc').hidden=false;$('tcHint').innerHTML='Minden munkára két díjmentes javítási kört biztosítunk. Írd le, hogy mit változtatnál – egy elküldött üzenet egy javítási kört jelent. Ha konkrét pillanatra gondolsz, megállíthatod ott a videót, és az „Időkód beszúrása” gombbal az időpontot is beteheted. Ha mindent leírtál, kattints az „Elküldöm a módosítást” gombra.';
-    const upd=()=>{$('tcNow').textContent=tcFmt(v.currentTime);};['timeupdate','seeked','loadedmetadata'].forEach(e=>v.addEventListener(e,upd));
+    const upd=()=>{$('tcNow').textContent=String(tcFmt(v.currentTime)).replace(/^(\d+:\d{2})[.,:]\d+$/,'$1');};['timeupdate','seeked','loadedmetadata'].forEach(e=>v.addEventListener(e,upd));
     const asp=()=>{const p=$('player');if(v.videoWidth&&v.videoHeight>v.videoWidth){p.classList.add('vert');p.style.setProperty('--ar',v.videoWidth+'/'+v.videoHeight);$('main').classList.add('vside');}else if(v.videoWidth){p.classList.remove('vert');$('main').classList.remove('vside');}};if(v.videoWidth)asp();else v.addEventListener('loadedmetadata',asp,{once:true});}
   function insTc(){const v=vd(),ta=$('fb');if(!v)return;v.pause();const s='['+tcFmt(v.currentTime)+'] ';
     {const ed=window._rteOf&&window._rteOf('fb');if(ed&&ed._insTc){ed._insTc(s);return;}}
@@ -350,7 +352,7 @@ function bbLine(L){L=String(L);let al='',ind=0,m;while((m=/^\[(center|right|just
 function bbStrip(t){return String(t||'').replace(/\[(\/?(u|s|color|font|size)(=[^\]]*)?|center|right|justify|indent=\d)\]/g,'');}
     const URL_RE=/(https?:\/\/[^\s<"]+)/g;
     const inl=(h,tc)=>h.split(URL_RE).map((part,k)=>k%2?part:bbInl(part.replace(/\*\*(?=\S)([\s\S]*?\S)\*\*/g,'<b>$1</b>').replace(/_(?=\S)([^_\n]*?\S)_/g,'<i>$1</i>'))
-        .replace(tc?TC_RE:/$^/g,(m,a,b,sep,c)=>`<span class="tcc" contenteditable="false" data-tc="${a}|${b}|${sep||''}|${c||''}">${m}</span>`)).join('');
+        .replace(tc?TC_RE:/$^/g,(m,a,b,sep,c)=>`<span class="tcc" contenteditable="false" data-tc="${a}|${b}|${sep||''}|${c||''}">${tcLbl(a,b)}</span>`)).join('');
     window.mdLiteHtml=t=>{let out='',lt='';const close=()=>{if(lt){out+='</'+lt+'>';lt='';}};
       String(t||'').split('\n').forEach(L=>{const b=/^\s*[-•*]\s+(.*)$/.exec(L),n=/^\s*(\d{1,2})[.)]\s+(.*)$/.exec(L);
         if(b){if(lt!=='ul'){close();out+='<ul>';lt='ul';}out+='<li>'+inl(esc(b[1]),1)+'</li>';}
@@ -369,7 +371,7 @@ function bbStrip(t){return String(t||'').replace(/\[(\/?(u|s|color|font|size)(=[
     const mkPre=(al,lv)=>(al?'['+al+']':'')+(lv>0?'[indent='+Math.min(6,lv)+']':'');
     const BOLD=c=>c.tagName==='B'||c.tagName==='STRONG'||(c.style&&/^(bold|[6-9]00)$/.test(c.style.fontWeight)),ITAL=c=>c.tagName==='I'||c.tagName==='EM'||(c.style&&c.style.fontStyle==='italic');
     const inS=n=>{let s='';n.childNodes.forEach(c=>{if(c.nodeType===3){s+=c.nodeValue.replace(/ /g,' ');return;}if(c.nodeType!==1)return;
-      if(c.tagName==='BR'){s+='\n';return;}if(c.classList&&c.classList.contains('tcc')){s+=c.textContent;return;}
+      if(c.tagName==='BR'){s+='\n';return;}if(c.classList&&c.classList.contains('tcc')){s+=tcRaw(c);return;}
       if(c.tagName==='DIV'||c.tagName==='P'){if(s&&!s.endsWith('\n'))s+='\n';s+=inS(c).replace(/\n$/,'')+'\n';return;}
       let x=inS(c);const st=c.style||{},td=String(st.textDecoration||st.textDecorationLine||''),tg=c.tagName;
       if(BOLD(c))x=wrapM(x,'**');if(ITAL(c))x=wrapM(x,'_');if(tg==='U'||/underline/.test(td))x=wrapT(x,'[u]','[/u]');if(tg==='S'||tg==='STRIKE'||tg==='DEL'||/line-through/.test(td))x=wrapT(x,'[s]','[/s]');
@@ -404,12 +406,12 @@ function bbStrip(t){return String(t||'').replace(/\[(\/?(u|s|color|font|size)(=[
       const rechip=()=>{const w=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT),hits=[];let n;const R1=new RegExp(TC_RE.source);while((n=w.nextNode())){const pe=n.parentNode;if(pe&&pe.closest&&pe.closest('.tcc'))continue;if(R1.test(n.nodeValue))hits.push(n);}
         if(!hits.length)return false;const g=getSelection();let caretAfter=null;
         hits.forEach(n=>{const caretHere=g.rangeCount&&g.anchorNode===n,co=caretHere?g.anchorOffset:-1,frag=document.createDocumentFragment(),tx=n.nodeValue,RG=new RegExp(TC_RE.source,'g');let last=0,m;
-          while((m=RG.exec(tx))){if(m.index>last)frag.appendChild(document.createTextNode(tx.slice(last,m.index)));const sp=document.createElement('span');sp.className='tcc';sp.contentEditable='false';sp.dataset.tc=m[1]+'|'+m[2]+'|'+(m[3]||'')+'|'+(m[4]||'');sp.textContent=m[0];frag.appendChild(sp);if(caretHere&&co>=m.index&&co<=RG.lastIndex)caretAfter=sp;last=RG.lastIndex;}
+          while((m=RG.exec(tx))){if(m.index>last)frag.appendChild(document.createTextNode(tx.slice(last,m.index)));const sp=document.createElement('span');sp.className='tcc';sp.contentEditable='false';sp.dataset.tc=m[1]+'|'+m[2]+'|'+(m[3]||'')+'|'+(m[4]||'');sp.textContent=tcLbl(m[1],m[2]);frag.appendChild(sp);if(caretHere&&co>=m.index&&co<=RG.lastIndex)caretAfter=sp;last=RG.lastIndex;}
           let tail=null;if(last<tx.length){tail=document.createTextNode(tx.slice(last));frag.appendChild(tail);}if(caretHere&&!caretAfter&&tail&&co>last){caretAfter={node:tail,off:co-last};}n.parentNode.replaceChild(frag,n);});
         if(caretAfter){const r=document.createRange();if(caretAfter.node){r.setStart(caretAfter.node,caretAfter.off);}else{const nx=caretAfter.nextSibling;if(nx&&nx.nodeType===3){r.setStart(nx,0);}else{const sp=document.createTextNode('\u200b');caretAfter.after(sp);r.setStart(sp,1);}}r.collapse(true);g.removeAllRanges();g.addRange(r);}
         return true;};
       ed.addEventListener('input',()=>{rechip();sync();});
-      ed.addEventListener('dblclick',e=>{const c=e.target.closest&&e.target.closest('.tcc');if(!c||!ed.contains(c))return;e.preventDefault();const tx=document.createTextNode(c.textContent);c.replaceWith(tx);const r=document.createRange();r.setStart(tx,1);r.setEnd(tx,Math.max(1,tx.length-1));const g=getSelection();g.removeAllRanges();g.addRange(r);sync();});   /* dupla kattintás az időkódon: átírható szöveggé válik (a számjegyek kijelölve) */
+      ed.addEventListener('dblclick',e=>{const c=e.target.closest&&e.target.closest('.tcc');if(!c||!ed.contains(c))return;e.preventDefault();const tx=document.createTextNode(tcRaw(c));c.replaceWith(tx);const r=document.createRange();r.setStart(tx,1);r.setEnd(tx,Math.max(1,tx.length-1));const g=getSelection();g.removeAllRanges();g.addRange(r);sync();});   /* dupla kattintás az időkódon: átírható szöveggé válik (a számjegyek kijelölve) */
       const tooLong=add=>{if(ser(ed).length+add<=max)return false;const e2=$(id==='fb'?'err2':id==='note'?'err3':'err2');if(e2){e2.hidden=false;e2.textContent='Az üzenet legfeljebb '+max+' karakter lehet – kérlek, rövidítsd.';}return true;};
       ed.addEventListener('beforeinput',e=>{if(/^insert/.test(e.inputType)&&e.inputType!=='insertFromPaste'&&tooLong(1))e.preventDefault();});
       ed.addEventListener('paste',e=>{e.preventDefault();const cd=e.clipboardData;if(!cd)return;let txt=cd.getData('text/plain')||'';const h=cd.getData('text/html');if(h&&typeof htmlPasteText==='function'){const t2=htmlPasteText(h);if(t2)txt=t2;}
@@ -433,11 +435,11 @@ function bbStrip(t){return String(t||'').replace(/\[(\/?(u|s|color|font|size)(=[
       /* időkód a kurzor helyére (vagy időrendi helyére) – a szerkesztőben kék címkeként */
       ed._insTc=s=>{const v=vd();const cur=ta.value;const L=cur.split('\n'),re=/^\s*\[(\d{1,3}):(\d{2})(?:([.,:])(\d{1,3}))?\]/,sec=x=>{const m=re.exec(x);return m?tcSec(m[1],m[2],m[4],m[3]):null;},now=v?v.currentTime:0;
         if(L.some(x=>sec(x)!=null)){let at=L.findIndex(x=>{const q=sec(x);return q!=null&&q>now+0.001;});if(at>=0)L.splice(at,0,s.trimEnd());else{while(L.length&&!L[L.length-1].trim())L.pop();L.push(s.trimEnd());at=L.length-1;}
-          ta.value=L.join('\n');const chips=[...ed.querySelectorAll('.tcc')].filter(x=>x.textContent===s.trim()),nb=L.slice(0,at).join('\n').split(s.trim()).length-1;const c=chips[nb]||chips[chips.length-1];   /* az épp beszúrt időkód mögé áll a kurzor (azonos időkódnál sem az elsőhöz) */ed.focus();if(c){const r=document.createRange();r.setStartAfter(c);r.collapse(true);const g=getSelection();g.removeAllRanges();g.addRange(r);document.execCommand('insertText',false,' ');}sync();return;}
+          ta.value=L.join('\n');const chips=[...ed.querySelectorAll('.tcc')].filter(x=>tcRaw(x)===s.trim()),nb=L.slice(0,at).join('\n').split(s.trim()).length-1;const c=chips[nb]||chips[chips.length-1];   /* az épp beszúrt időkód mögé áll a kurzor (azonos időkódnál sem az elsőhöz) */ed.focus();if(c){const r=document.createRange();r.setStartAfter(c);r.collapse(true);const g=getSelection();g.removeAllRanges();g.addRange(r);document.execCommand('insertText',false,' ');}sync();return;}
         if(!ed.contains(document.getSelection().anchorNode))placeEnd();else ed.focus();
         {const g=getSelection();if(g.rangeCount){const r=g.getRangeAt(0);let blk=r.startContainer;while(blk&&blk!==ed&&!(blk.nodeType===1&&/^(DIV|P|LI)$/.test(blk.tagName)))blk=blk.parentNode;const pre=document.createRange();pre.setStart(blk||ed,0);pre.setEnd(r.startContainer,r.startOffset);
           if(pre.toString().replace(/\u00a0/g,' ').trim())document.execCommand('insertParagraph');}}   /* ha a sorban már van szöveg, az időkód új sorba kerül */
-        const m=/^\[(\d{1,3}):(\d{2})(?:([.,:])(\d{1,3}))?\]/.exec(s.trim());const chip=m?`<span class="tcc" contenteditable="false" data-tc="${m[1]}|${m[2]}|${m[3]||''}|${m[4]||''}">${esc(s.trim())}</span>&nbsp;`:esc(s);
+        const m=/^\[(\d{1,3}):(\d{2})(?:([.,:])(\d{1,3}))?\]/.exec(s.trim());const chip=m?`<span class="tcc" contenteditable="false" data-tc="${m[1]}|${m[2]}|${m[3]||''}|${m[4]||''}">${tcLbl(m[1],m[2])}</span>&nbsp;`:esc(s);
         document.execCommand('insertHTML',false,chip);rechip();sync();};});}
   /* Fájlfeltöltés (logó, grafika, arculat, segédlet): darabokban a szerveren át a projekt Drive-mappájába; fájlonként folyamatjelző, hibánál újrapróbálás */
   {const box=$('upBox'),inp=$('upIn'),list=$('upList');
