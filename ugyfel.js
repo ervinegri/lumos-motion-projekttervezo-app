@@ -45,7 +45,12 @@
   /* előtöltés: a rájuk várók elöl, egyszerre egy, hogy a portál maga ne lassuljon */
   let PQ=[];function preload(lks){PQ=lks.filter(l=>!PFR[l]);Object.keys(PFR).forEach(l=>{if(lks.indexOf(l)<0&&l!==OPEN){PFR[l].remove();delete PFR[l];}});next();next();next();}   /* egyszerre 3 */
   function next(){const l=PQ.shift();if(!l)return;const f=frame(l);if(!f){next();return;}let done=false;const go=()=>{if(done)return;done=true;setTimeout(next,300);};f.addEventListener('load',go,{once:true});setTimeout(go,8000);}
-  function openVid(lk){const f=frame(lk);if(!f)return;ov();Object.values(PFR).forEach(x=>{x.hidden=x!==f;});OPEN=lk;OV.hidden=false;document.body.style.overflow='hidden';
+  /* billentyűk a megnyitott videóhoz (Ervin, 2026-12-15 – „space indít és megállít”): ha a fókusz a portálon van, a keretbe továbbítjuk (szóköz, F, ←/→) */
+  const KF=e=>{if(!OV||OV.hidden||!OPEN)return;const k=e.key,ok=k===' '||e.code==='Space'||k==='f'||k==='F'||k==='ArrowLeft'||k==='ArrowRight';if(!ok||e.metaKey||e.ctrlKey||e.altKey)return;
+    const a=document.activeElement;if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'))return;const f=PFR[OPEN];if(!f||!f.contentWindow)return;e.preventDefault();e.stopPropagation();
+    try{f.contentWindow.dispatchEvent(new f.contentWindow.KeyboardEvent(e.type,{key:k,code:e.code,shiftKey:e.shiftKey,repeat:e.repeat,bubbles:true,cancelable:true}));if(e.type==='keydown'&&(k==='f'||k==='F'))f.contentDocument.dispatchEvent(new f.contentWindow.KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}));}catch(_){}};
+  window.addEventListener('keydown',KF,true);window.addEventListener('keyup',KF,true);
+  function openVid(lk){const f=frame(lk);if(!f)return;ov();Object.values(PFR).forEach(x=>{x.hidden=x!==f;});OPEN=lk;setTimeout(()=>{try{if(OPEN===lk)f.contentWindow.focus();}catch(_){}},60);OV.hidden=false;document.body.style.overflow='hidden';
     try{f.contentWindow.postMessage('lm-show',location.origin);}catch(e){}f.addEventListener('load',()=>{if(OPEN===lk)try{f.contentWindow.postMessage('lm-show',location.origin);}catch(e){}},{once:true});}
   function closeVid(){if(!OV||OV.hidden)return;OV.hidden=true;document.body.style.overflow='';const f=PFR[OPEN];
     /* a keret bezáráskor MEGMARAD (Ervin, 2026-12-15: újranyitáskor ne kelljen újra várni): csak a lejátszás áll meg,
