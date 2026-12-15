@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "13e0b152ad",
+"at": "2026-12-15T22:32:21+01:00",
+"msg": "Ügyfélportál: minden címnél jelzi, hogy Google-fiók-e (lista és meghívó)"
+},
+{
 "id": "c701283fe5",
 "at": "2026-12-15T22:29:53+01:00",
 "msg": "Portál-meghívó: Ervin alapszövege"
@@ -122,14 +127,9 @@ const ITEMS = [
 "msg": "Ügyfélportál: logó zöld pipával (a jóváhagyásé mintájára); „Ti jöttök” kivéve; a videónevekben nincs hossz-jelölés az ügyfél felé (portál, jóváhagyó oldal)"
 },
 {
-"id": "8b59578625",
-"at": "2026-12-15T18:14:08Z",
-"msg": "Ügyfélportál: a videók a háttérben előre betöltődnek (kattintásra azonnal látszanak; az előtöltés nem számít megnyitásnak); a portál ablakában nincs Vissza gomb és logó, a videó középen, a gombok alatta; teljes képernyőn nincs kék keret"
-},
-{
-"id": "c55f64c2be",
-"at": "2026-12-15T18:08:30Z",
-"msg": "Ügyfélportál: a portál oldal beágyazhatja a saját jóváhagyó oldalát (CSP frame-src 'self') – eddig a portál saját szabálya tiltotta"
+"id": "1fa57bde03",
+"at": "2026-12-15T18:14:20Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
