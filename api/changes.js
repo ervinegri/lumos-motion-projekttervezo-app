@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "32f089a145",
+"at": "2026-12-15T23:27:29+01:00",
+"msg": "Videó ablak: »Küldés az ügyfélnek« csak ha a módosítási kérés óta új változat van"
+},
+{
 "id": "769bd102b5",
 "at": "2026-12-15T23:25:21+01:00",
 "msg": "Briefre vár csak az Utómunkára vár oszlopban (utómunka kezdetekor megszűnik)"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "06e90e0251",
 "at": "2026-12-15T22:46:07+01:00",
 "msg": "Ügyfélportál: oszlopok egy sorban; jóváhagyó ablak: a gombok közvetlenül a videó alatt"
-},
-{
-"id": "b84039ef97",
-"at": "2026-12-15T22:44:48+01:00",
-"msg": "Ügyfélportál javítás-ablak: kattintható időkódok, álló videónál a kérések oldalt"
 }
 ];
 const allowed = require('./_auth.js');
