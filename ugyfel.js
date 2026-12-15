@@ -119,7 +119,9 @@ const pcPick=(L,name)=>pcHits(L,name).f;
     if((mm=/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([\w-]{10,})/.exec(l)))return ifr('https://drive.google.com/file/d/'+mm[1]+'/preview');
     if((mm=/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([\w-]{6,})/.exec(l)))return ifr('https://www.youtube.com/embed/'+mm[1]);
     if((mm=/vimeo\.com\/(?:video\/)?(\d+)/.exec(l)))return ifr('https://player.vimeo.com/video/'+mm[1]);
-    let src=cv.pvl?await pcDirect(cv.pvl):'',orig='';const getOrig=async()=>orig||(orig=/pcloud\.link/i.test(l)?await pcResolve(l,box.dataset.vn||''):'');if(!src)src=await getOrig();if(!src&&/\.(mp4|webm|mov|m4v)(\?|$)/i.test(l))src=l;
+    let src=cv.pvl?await pcDirect(cv.pvl):'',orig='';const getOrig=async()=>orig||(orig=/pcloud\.link/i.test(l)?await pcResolve(l,box.dataset.vn||''):'');if(!src)src=await getOrig();
+    /* belső előnézetben látszik, honnan játszik (hibakereséshez – Ervin, 2026-12-16 „miért tölt lassan?”) */
+    try{if(D&&D.staff){const m=box.closest('.fbc');let n=m&&m.querySelector('.fbsrc');if(m&&!n){n=document.createElement('p');n.className='fbs fbsrc';n.style.cssText='font-size:11.5px;color:#8a96a3;margin:6px 0 0';box.after(n);}if(n)n.textContent='👁️ Belső: '+(cv.pvl&&src&&src!==orig?'könnyített előnézetből játszik':cv.pvl?'az előnézet nem érhető el – az eredeti fájlból játszik':'még nincs könnyített előnézet – az eredeti fájlból játszik (készül)');}}catch(_){}if(!src&&/\.(mp4|webm|mov|m4v)(\?|$)/i.test(l))src=l;
     if(!box.isConnected)return;
     if(src){box.innerHTML=`<video controls playsinline preload="metadata" controlslist="nofullscreen nodownload" src="${esc(src)}"></video>`;const v=box.querySelector('video');pPlayer(box,v);
       /* nem játszható forrás (pl. törölt előnézet): az eredetire vált, ha az sem megy, link */
