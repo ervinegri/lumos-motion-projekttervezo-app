@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "06e90e0251",
+"at": "2026-12-15T22:46:07+01:00",
+"msg": "Ügyfélportál: oszlopok egy sorban; jóváhagyó ablak: a gombok közvetlenül a videó alatt"
+},
+{
 "id": "b84039ef97",
 "at": "2026-12-15T22:44:48+01:00",
 "msg": "Ügyfélportál javítás-ablak: kattintható időkódok, álló videónál a kérések oldalt"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "Jóváhagyó oldal a portál ablakában: a tartalom függőlegesen középen"
 },
 {
-"id": "d012978179",
-"at": "2026-12-15T18:40:33Z",
-"msg": "Ügyfélportál: a videók tényleg előre betöltődnek (láthatatlanul kirajzolt keretek, egyszerre 3), a portál ablakában nincs nyitókép, a lejátszás csak megnyitáskor indul"
-},
-{
-"id": "2878e8d017",
-"at": "2026-12-15T18:37:38Z",
+"id": "3dfdcca7ae",
+"at": "2026-12-15T18:40:45Z",
 "msg": "Változásnapló frissítése"
 }
 ];
