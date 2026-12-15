@@ -45,12 +45,12 @@
   let PQ=[];function preload(lks){PQ=lks.filter(l=>!PFR[l]);Object.keys(PFR).forEach(l=>{if(lks.indexOf(l)<0&&l!==OPEN){PFR[l].remove();delete PFR[l];}});next();next();next();}   /* egyszerre 3 */
   function next(){const l=PQ.shift();if(!l)return;const f=frame(l);if(!f){next();return;}let done=false;const go=()=>{if(done)return;done=true;setTimeout(next,300);};f.addEventListener('load',go,{once:true});setTimeout(go,8000);}
   function openVid(lk){const f=frame(lk);if(!f)return;ov();Object.values(PFR).forEach(x=>{x.hidden=x!==f;});OPEN=lk;OV.hidden=false;document.body.style.overflow='hidden';
-    if(f._wp){f._wp=false;try{const v=f.contentDocument.querySelector('video');if(v)v.play().catch(()=>{});}catch(e){}}   /* újranyitáskor ott folytatja, ahol bezárta */
+    if(f._seen){try{const v=f.contentDocument.querySelector('video');if(v){v.currentTime=0;v.play().catch(()=>{});}}catch(e){}}f._seen=true;   /* újranyitáskor azonnal ott van, és az elejéről indul (Ervin, 2026-12-15) */
     try{f.contentWindow.postMessage('lm-show',location.origin);}catch(e){}f.addEventListener('load',()=>{if(OPEN===lk)try{f.contentWindow.postMessage('lm-show',location.origin);}catch(e){}},{once:true});}
   function closeVid(){if(!OV||OV.hidden)return;OV.hidden=true;document.body.style.overflow='';const f=PFR[OPEN];
     /* a keret bezáráskor MEGMARAD (Ervin, 2026-12-15: újranyitáskor ne kelljen újra várni): csak a lejátszás áll meg,
-       a betöltött videó, a pozíció és a beírt szöveg megmarad; döntés után a keret maga mutatja a friss állapotot */
-    if(f){try{const v=f.contentDocument&&f.contentDocument.querySelector('video');if(v){f._wp=!v.paused&&!v.ended;v.pause();}}catch(e){}}OPEN='';load();}
+       a betöltött videó és a beírt szöveg megmarad, a videó az elejére áll; döntés után a keret maga mutatja a friss állapotot */
+    if(f){try{const v=f.contentDocument&&f.contentDocument.querySelector('video');if(v){v.pause();try{v.currentTime=0;}catch(_){}}}catch(e){}}OPEN='';load();}
   const CK='lm_portal_last';   /* gyorsítótár: belépéskor azonnal a legutóbbi állapot látszik, közben frissül */
   async function load(){if(!tok){showLogin('');return;}
     if(!D){try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c&&c.t===tok.slice(-12)&&(!ccid||c.c===ccid)&&c.d){AT='';render(c.d);}}catch(e){}}

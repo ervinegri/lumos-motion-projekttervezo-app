@@ -238,6 +238,14 @@ html,body{overflow-x:clip}
 <link rel="preload" href="logo-jovahagyas.png" as="image">
 <style>html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}.cplink{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}.cplink:hover{opacity:.8}</style>
 <style>:root{color-scheme:only light}</style>
+<style>/* sebesség + teljes képernyő a lejátszóban (2026-12-15) */
+.player.own-fs video::-webkit-media-controls-fullscreen-button{display:none!important}
+.pctl{position:absolute;top:10px;right:10px;z-index:6;display:flex;gap:6px;opacity:.85;transition:opacity .2s}
+.pctl button{display:flex;align-items:center;justify-content:center;height:34px;min-width:34px;padding:0 10px;border:0;border-radius:9px;background:rgba(0,0,0,.55);color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.pctl button:hover{background:rgba(0,0,0,.75)}.pctl .pspd.on{background:#4f9d69}.pctl .pfs{padding:0}
+.player:hover .pctl{opacity:1}.player:fullscreen .pctl{top:18px;right:18px;opacity:0}.player:fullscreen.mv .pctl,.player:fullscreen .pctl:hover{opacity:1}
+.player.wm-on .pctl{z-index:7}
+</style>
 <style>/* az ügyfélportál ablakában (html.emb, jovahagyas.js): logó nélkül, a videó középen, a gombok alatta (Ervin, 2026-12-15) */
 html.emb body{padding:0!important;background:#fff!important}
 html.emb body>.card{border:0!important;box-shadow:none!important;border-radius:0!important;margin:0 auto!important;max-width:980px!important;padding:16px 20px 24px!important}
