@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "c55f64c2be",
+"at": "2026-12-15T18:08:30Z",
+"msg": "Ügyfélportál: a portál oldal beágyazhatja a saját jóváhagyó oldalát (CSP frame-src 'self') – eddig a portál saját szabálya tiltotta"
+},
+{
 "id": "7ac12be9ad",
 "at": "2026-12-15T18:05:44Z",
 "msg": "Ügyfélportál: összesítő sor kivéve; a projektfülek helyett legördülő (elöl a rájuk várók, alapból az nyílik meg)"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "1bffb70768",
 "at": "2026-12-15T17:17:33+01:00",
 "msg": "Ügyfélportál: jóváhagyás a portálról is (személyre szóló link); belső előnézet az ügyvezetőnek / termelési vezetőnek ügyfélválasztóval (csak előnézeti linkek)"
-},
-{
-"id": "955e34b675",
-"at": "2026-12-15T16:15:50Z",
-"msg": "Videó: a saját módosításkérésedről nem jön értesítés; a jóváhagyás visszavonása nem számít belső javítási körnek"
 }
 ];
 const allowed = require('./_auth.js');
