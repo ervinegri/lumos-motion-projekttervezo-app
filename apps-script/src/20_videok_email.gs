@@ -991,7 +991,7 @@ function clientDecide_(t, d, fb, vid) { PAID_Q_ = false;
         const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55;color:#202124"><p style="margin:0 0 12px">Kedves ' + escapeHtml_(fn || 'Kolléga') + '!</p><table cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 14px"><tr><td style="background:#eaf7ef;border-left:4px solid #2e9e62;padding:12px 16px;border-radius:0 8px 8px 0;color:#1e6b43">✓ Jó hír: a videót <b>jóváhagyták</b>.</td></tr></table>'   /* zöldes kiemelés (Ervin, 2026-11-30) */   /* a videó és a projekt neve a tárgyban van */
           + '<p style="margin:0 0 18px">Köszönjük a munkádat!</p><p style="margin:22px 0 0;font-size:12px;color:#80868b;font-style:italic">Ezt az értesítést a Lumos Motion Kft. Projekttervező szoftvere küldte.</p></div>';
         gmailSend_(em, subj, 'Kedves ' + (fn || 'Kolléga') + '!\n\nJó hír: a videót jóváhagyták.\n\nKöszönjük a munkádat!', { htmlBody: html, name: 'Lumos Motion Projekttervező', __nk: 'vidOk' }); } } catch (e) { Logger.log('Vágó értesítés (jóváhagyás): ' + e); } }
-  try { if (o.s) { const ok = d === 'ok', vs = vShort_(r.v.name) || r.v.name, subj = vs + (ok ? ' ✓ Jóváhagyva' : PAID_Q_ ? ' 💰 Fizetős javítást kér' : ' ✎ Módosítást kér') + (who.name ? ' · ' + who.name : ''), url = appUrl_() + '#p=' + o.p + '&v=' + encodeURIComponent(o.v);   /* a címben elöl a lényeg (Ervin, 2026-12-09): „Interjú ✓ Jóváhagyva · Andi” – alatta a projekt neve és az ügyfél szövege (a telefonos értesítés és a csengő is így mutatja) */
+  try { if (o.s) { const ok = d === 'ok', vs = vShort_(r.v.name) || r.v.name, subj = (who.name || 'Az ügyfél') + (ok ? ' jóváhagyta' : PAID_Q_ ? ' fizetős javítást kér' : ' módosítást kér') + ': ' + vs, url = appUrl_() + '#p=' + o.p + '&v=' + encodeURIComponent(o.v);   /* sorrend (Ervin, 2026-12-15): „Enikő módosítást kér: Short videó 3” / „Enikő jóváhagyta: Interjú” – alatta a projekt neve és az ügyfél szövege (a telefonos értesítés és a csengő is így mutatja) */
       const msg = fb ? pinStrip_(fb) : '';
       const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55;color:#202124">'
         + '<div style="font-size:16px;font-weight:bold;color:' + (ok ? '#1e7a46' : '#b3261e') + ';margin:0 0 8px">' + (ok ? '✓ ' : '✎ ') + escapeHtml_(r.v.name) + '</div>'
@@ -1572,7 +1572,9 @@ function ntfFeed_(email) { try { const lim = Utilities.formatDate(new Date(Date.
 function ntfKey_(subject, cat) {
   const s = String(subject || '').replace(/^\[TESZT[^\]]*\]\s*/, '');
   if (cat === 'eqlist') return 'eqlist'; if (cat === 'penalty') return 'penalty'; if (cat === 'payStatement' || cat === 'invite' || cat === 'invoice' || cat === 'penAdmin') return '';
-  if (/ [✓✎] (Jóváhagyva|Módosítást kér)( · |$)/.test(s)) return 'cliDec';   // ügyfél döntése: „Interjú ✓ Jóváhagyva · Andi” (2026-12-09) – a videó neve elöl áll, ezért ez előbb jön
+  if (/^[^:]{1,60} (jóváhagyta|módosítást kér): /.test(s)) return 'cliDec';   // ügyfél döntése: „Enikő módosítást kér: Short videó 3” (2026-12-15)
+  if (/^[^:]{1,60} fizetős javítást kér: /.test(s)) return 'quote';
+  if (/ [✓✎] (Jóváhagyva|Módosítást kér)( · |$)/.test(s)) return 'cliDec';   // régi formátum: „Interjú ✓ Jóváhagyva · Andi” (2026-12-09) – a videó neve elöl áll, ezért ez előbb jön
   if (/ 💰 Fizetős javítást kér( · |$)/.test(s)) return 'quote';
   if (/^Jóváhagyásra vár:/.test(s)) return 'rev';
   if (/^Kérlek, javítsd:/.test(s)) return 'vidMod';
