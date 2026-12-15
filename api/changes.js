@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b84039ef97",
+"at": "2026-12-15T22:44:48+01:00",
+"msg": "Ügyfélportál javítás-ablak: kattintható időkódok, álló videónál a kérések oldalt"
+},
+{
 "id": "1775814db4",
 "at": "2026-12-15T22:42:14+01:00",
 "msg": "Briefre vár: a videó kártyáján jelölhető (vezető / vágó), a vágás-táblán címke, az ügyfélportálon külön oszlop az Utómunkára vár előtt"
@@ -122,14 +127,9 @@ const ITEMS = [
 "msg": "Ügyfélportál: a videók tényleg előre betöltődnek (láthatatlanul kirajzolt keretek, egyszerre 3), a portál ablakában nincs nyitókép, a lejátszás csak megnyitáskor indul"
 },
 {
-"id": "cc1b64c86f",
-"at": "2026-12-15T18:37:27Z",
-"msg": "Ügyfélportál: az összes projekt egyszerre, külön blokkban (elöl a visszajelzésre várók); sok kártyánál az oszlop görgethető; legördülő kivéve"
-},
-{
-"id": "ae73a8479a",
-"at": "2026-12-15T18:34:27Z",
-"msg": "Ügyfélportál: „rátok vár” helyett „visszajelzésre vár”"
+"id": "2878e8d017",
+"at": "2026-12-15T18:37:38Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
