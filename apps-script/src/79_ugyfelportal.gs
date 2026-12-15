@@ -138,12 +138,12 @@ function portalInvite_(u, a) {
   let cur = []; try { cur = (JSON.parse(c0.portal || '{}').emails || []).map(x => String(x).toLowerCase()); } catch (e) { cur = []; }
   const to = (Array.isArray(a.to) ? a.to : []).map(x => ({ e: String(x && x.e || '').trim().toLowerCase(), n: str_(x && x.n, 120).trim() })).filter((x, i, l) => MAIL_RE_.test(x.e) && l.findIndex(y => y.e === x.e) === i).slice(0, 30);
   if (!to.length) throw new Error('Pipáld ki, kinek menjen meghívó.');
-  const miss = to.filter(x => cur.indexOf(x.e) < 0); if (miss.length) throw new Error('Előbb mentsd a hozzáférést (Hozzáférés mentése) – ' + miss.map(x => x.e).join(', ') + ' még nem léphet be.');
+  const miss = to.filter(x => cur.indexOf(x.e) < 0); if (miss.length && !a.preview) throw new Error('Előbb mentsd a hozzáférést (Hozzáférés mentése) – ' + miss.map(x => x.e).join(', ') + ' még nem léphet be.');
   const en = clientEn_({ client: c0.name }), live = clientMailLive_(), sig0 = signatureFor_(u), sig = sig0 && en ? sigEn_(sig0, u.name) : sig0;
   const btn = '<a class="lmbtn" href="' + escapeHtml_(CLIENT_URL) + '" style="display:inline-block;background:#f6efe1;border:1px solid #e3d3b0;border-radius:10px;padding:6px 22px 6px 10px;text-decoration:none;color:#1d2a38;font-family:Montserrat,Arial,sans-serif;line-height:1.2">'
     + '<img src="' + FRONTEND_URL + '/mail/stamp.png" width="48" height="48" alt="Lumos Motion" style="vertical-align:middle;border:0;display:inline-block">'
     + '<span style="display:inline-block;vertical-align:middle;border-left:1px solid #e3d3b0;padding-left:14px;margin-left:12px;font-size:15px;font-weight:600;color:#1d2a38;line-height:26px;white-space:nowrap">' + (en ? 'Open the client portal' : 'Ügyfélportál megnyitása') + '</span></a>';
-  const sent = [], fail = [];
+  const sent = [], fail = [], prev = [];   // a.preview: kiküldés előtti előnézet – ugyanaz a levél, ami kimegy (Ervin: „mindig mutasd az emailt”)
   to.forEach(x => {
     const first = clientFirst_({ contactName: x.n, contactEmail: x.e }, x.e);
     const text = en
@@ -152,9 +152,11 @@ function portalInvite_(u, a) {
     const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + text.split('\n').map(l => escapeHtml_(l)).join('<br>') + '<br><br>' + btn + '</div>' + (sig ? '<br>' + sig.html : '');
     const plain = text + '\n\n' + CLIENT_URL + (sig ? '\n\n' + sig.text : '');
     const sendTo = live ? x.e : String(u.email || ''), subj = (live ? '' : '[TESZT – valójában neki: ' + x.e + '] ') + (en ? 'Your Lumos Motion client portal' : 'Lumos Motion ügyfélportál – meghívó');
+    if (a.preview) { prev.push({ to: x.n ? x.n + ' <' + x.e + '>' : x.e, subject: subj, html: html, from: (u.name || '') + ' <' + (u.email || '') + '>' }); return; }
     let ok = false; try { ok = !!sendTo && gmailSend_(sendTo, subj, plain, Object.assign(mailOptsFor_(u, html), { name: u.name || 'Lumos Motion', __keepFrom: 1 })); } catch (e) { Logger.log('Portál-meghívó hiba: ' + e); }   // a küldő saját címéről
     (ok ? sent : fail).push(x.e);
   });
+  if (a.preview) return { list: prev, test: !live };
   let out = null;
   if (sent.length && live) withLock_(() => { const sh = sheetFor_('clients'), row = findRow_(sh, cid); if (!row) return; const c = readRow_('clients', sh, row);
     let o = {}; try { o = JSON.parse(c.portal || '{}') || {}; } catch (e) { o = {}; } o.inv = o.inv || {}; sent.forEach(e => { o.inv[e] = { at: now_(), by: String(u.name || '') }; });

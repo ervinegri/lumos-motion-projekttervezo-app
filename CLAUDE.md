@@ -37,3 +37,6 @@ Telepítés után a `backend-status.json` (`ok`) és a futás naplója (`gh run 
 ## Szakember-adatvédelem (2026-11-25) – SZIGORÚ
 A szakember (és a szakember-nézet) soha nem láthat másra vonatkozó adatot vagy figyelmeztetést: más díját, díjcsökkentését, jegyzetét, meghívását, e-mail-címét, más projektjeit vagy „X-nek nincs …” típusú jelzést.
 Új figyelmeztetés / jelzés csak `!ro()` mellett jelenhet meg; a háttér `projectView_` / `bootstrap_` szűrését ne lazítsd. A `tests/crew-privacy.test.cjs` ezt őrzi.
+
+## E-mail előnézet – szabály (2026-12-15)
+Ervin: „mindig mutasd az emailt mielőtt kiküldenéd, ez legyen egységes az egész appban.” Minden gombbal indított kiküldés előtt látszódjon maga a levél (feladó, címzett, tárgy, szöveg – ahogy kimegy), és csak utána a Küldés gomb. Háttérben: a backend függvény `a.preview`-ra ugyanazt a levelet adja vissza küldés nélkül (`{to, subject, html}`), a felület `mailPrevShow`-val mutatja; vagy szerkeszthető szövegdoboz + előnézet. Puszta „biztosan elküldöd?” megerősítés nem elég.
