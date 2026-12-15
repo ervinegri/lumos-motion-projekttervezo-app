@@ -984,15 +984,18 @@ ACT['portal-save']=async b=>{const box=$('cl-portal');if(!box)return;const cid=b
 ACT['portal-invite']=b=>{const box=$('cl-portal');if(!box)return;const cid=box.dataset.cid,ch=[...box.querySelectorAll('[name=portalTo]:checked')],nw=String(($('portal-new')||{}).value||'').trim();
   const to=ch.map(x=>({e:x.value,n:((x.closest('label')||{}).querySelector&&x.closest('label').querySelector('b')||{}).textContent||''})).map(x=>({e:x.e,n:x.n===x.e?'':x.n}));if(nw){if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nw)){toast('Érvénytelen e-mail cím.',true);return;}to.push({e:nw,n:''});}
   if(!to.length){toast('Pipáld ki, kinek menjen meghívó.',true);return;}
-  /* kiküldés előtt mindig a levél maga (Ervin, 2026-12-15: „mindig mutasd az emailt mielőtt kiküldenéd”) */
-  const send=async()=>{b.disabled=true;try{await call('portalSet',{clientId:cid,emails:[...new Set(ch.map(x=>x.value).concat(nw?[nw]:[]))]});
-      const r=await call('portalInvite',{clientId:cid,to});const i=(S.clients||[]).findIndex(x=>x.id===cid);if(i>=0&&r.client)S.clients[i]=r.client;const nb=$('cl-portal');if(nb&&r.client)nb.outerHTML=portalHtml(r.client.name);
+  /* kiküldés előtt mindig a levél maga, szerkeszthetően (Ervin, 2026-12-15: „mindig mutasd az emailt”, „legyen szerkeszthető”) */
+  const one=to.length===1,fill=(t,m)=>one?String(t).replace(/\{nev\}/g,(m.firsts||[])[0]||'').replace(/\{email\}/g,to[0].e):t;
+  const send=async(subject,text)=>{b.disabled=true;try{await call('portalSet',{clientId:cid,emails:[...new Set(ch.map(x=>x.value).concat(nw?[nw]:[]))]});
+      const r=await call('portalInvite',{clientId:cid,to,subject,text});try{txtMarkSent([$('m-pinvText')].filter(Boolean));}catch(_){}closeModal();const i=(S.clients||[]).findIndex(x=>x.id===cid);if(i>=0&&r.client)S.clients[i]=r.client;const nb=$('cl-portal');if(nb&&r.client)nb.outerHTML=portalHtml(r.client.name);
       toast(r.test?'🧪 Tesztüzem: a meghívó csak neked ment ki':'✉️ Meghívó elküldve: '+r.sent.join(', ')+(r.fail&&r.fail.length?' · nem ment ki: '+r.fail.join(', '):''),!!(r.fail&&r.fail.length));}catch(e){handleErr(e);}b.disabled=false;};
-  openModal('Meghívó kiküldése – ügyfélportál',`<p class="hint" style="margin:0 0 8px">${to.length>1?`Címzettenként külön levél megy ki (${to.length} db), a te e-mail-címedről. Így néz ki:`:'Ez a levél megy ki, a te e-mail-címedről:'}</p><div id="pinvPrev"><p class="hint">Előnézet betöltése…</p></div>`,
-    {submitLabel:to.length>1?`Meghívók kiküldése (${to.length})`:'Meghívó kiküldése',cancelLabel:'Vissza',noDraft:true,submit:async()=>{closeModal();await send();}});
-  (async()=>{const box=$('pinvPrev');try{const r=await call('portalInvite',{clientId:cid,to,preview:1});if($('pinvPrev')!==box)return;box.innerHTML='';
-    (r.list||[]).forEach((m,k)=>{const d=document.createElement('div');d.style.marginBottom='12px';box.appendChild(d);mailPrevShow(d,m);});
-    if(r.test)box.insertAdjacentHTML('afterbegin','<p class="hint">🧪 Tesztüzem: valójában csak neked megy ki.</p>');}catch(e){if($('pinvPrev')===box)box.innerHTML='<p class="hint red">Az előnézet most nem tölthető be: '+esc(String(e.message||e))+'</p>';}})();};
+  (async()=>{let m;try{m=await call('portalInvite',{clientId:cid,to,preview:1,tpl:1});}catch(e){handleErr(e);return;}
+    openModal('Meghívó kiküldése – ügyfélportál',`<div class="cl-prev-box"><div class="inv-h pe-head mail-head"><div><span>Feladó:</span> ${esc(m.from||'')}</div><div><span>Címzett:</span> ${to.map(x=>esc(x.n?x.n+' <'+x.e+'>':x.e)).join(', ')}${one?'':` <span class="muted">(címzettenként külön levél)</span>`}</div></div></div>
+      ${m.test?'<p class="hint" style="margin:6px 0">🧪 Tesztüzem: valójában csak neked megy ki.</p>':''}
+      <div class="field full"><label for="m-pinvSubj">Tárgy</label><input class="inp" id="m-pinvSubj" name="subject" maxlength="200" value="${esc(m.tpl.subject)}"></div>
+      <div class="field full"><label for="m-pinvText">A levél <span class="muted">– így megy ki, kattints bele és írd át${one?'':'; {nev} helyére a címzett keresztneve, {email} helyére a címe kerül'}</span></label>
+        <div class="q-mail sz-mail"><div class="q-mb"><textarea class="sz-mtext" id="m-pinvText" data-mail-rte name="text" rows="8" maxlength="4000">${esc(fill(m.tpl.text,m))}</textarea><div style="margin:14px 0 4px">${m.btn||''}</div><div class="sz-sig">${m.sig||''}</div></div></div></div>`,
+      {submitLabel:one?'Meghívó kiküldése':`Meghívók kiküldése (${to.length})`,cancelLabel:'Vissza',noDraft:true,submit:async fd=>{const t=String(fd.get('text')||'').trim(),sj=String(fd.get('subject')||'').trim();if(!t){toast('Írd meg a levelet.',true);return;}if(!sj){toast('Add meg a tárgyat.',true);return;}await send(sj,t);}});})();};
 ACT['portal-copy']=()=>{try{navigator.clipboard.writeText(PORTAL_URL);}catch(e){}toast('📋 A portál linkje a vágólapon: '+PORTAL_URL);};
 /* Beállítások: könnyített ügyfél-előnézet indítása feltöltéskor (GitHub-kulcs) – csak az ügyvezető (2026-12-15) */
 function pvGhPanel(){if(!isAdmin()||!S.pvgh)return '';const g=S.pvgh;

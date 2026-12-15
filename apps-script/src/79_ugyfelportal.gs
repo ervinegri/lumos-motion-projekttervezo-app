@@ -140,18 +140,23 @@ function portalInvite_(u, a) {
   if (!to.length) throw new Error('Pipáld ki, kinek menjen meghívó.');
   const miss = to.filter(x => cur.indexOf(x.e) < 0); if (miss.length && !a.preview) throw new Error('Előbb mentsd a hozzáférést (Hozzáférés mentése) – ' + miss.map(x => x.e).join(', ') + ' még nem léphet be.');
   const en = clientEn_({ client: c0.name }), live = clientMailLive_(), sig0 = signatureFor_(u), sig = sig0 && en ? sigEn_(sig0, u.name) : sig0;
-  const btn = '<a class="lmbtn" href="' + escapeHtml_(CLIENT_URL) + '" style="display:inline-block;background:#f6efe1;border:1px solid #e3d3b0;border-radius:10px;padding:6px 22px 6px 10px;text-decoration:none;color:#1d2a38;font-family:Montserrat,Arial,sans-serif;line-height:1.2">'
-    + '<img src="' + FRONTEND_URL + '/mail/stamp.png" width="48" height="48" alt="Lumos Motion" style="vertical-align:middle;border:0;display:inline-block">'
-    + '<span style="display:inline-block;vertical-align:middle;border-left:1px solid #e3d3b0;padding-left:14px;margin-left:12px;font-size:15px;font-weight:600;color:#1d2a38;line-height:26px;white-space:nowrap">' + (en ? 'Open the client portal' : 'Ügyfélportál megnyitása') + '</span></a>';
+  /* saját gomb a meghívóhoz (nem a jóváhagyó pecsétes gomb) – Ervin, 2026-12-15 */
+  const btn = '<a href="' + escapeHtml_(CLIENT_URL) + '" style="display:inline-block;background:#1d2a38;border-radius:10px;padding:13px 26px;text-decoration:none;color:#ffffff;font-family:Montserrat,Arial,sans-serif;font-size:15px;font-weight:700;line-height:1.2;white-space:nowrap">'
+    + (en ? '🔑&nbsp; Sign in to the client portal &nbsp;→' : '🔑&nbsp; Belépés az ügyfélportálra &nbsp;→') + '</a>';
+  /* a levél szövege szerkeszthető ({nev} = a címzett keresztneve, {email} = a címe); üresen az alapszöveg */
+  const T0 = en
+    ? 'Dear {nev},\n\nWe would like to warmly invite you to the Lumos Motion client portal. There you can see all your videos in one place – where each one is and which ones are waiting for your feedback – and you can watch and approve them right there.\n\nPlease sign in with your Google account ({email}).'
+    : 'Kedves {nev}!\n\nSzeretettel meghívunk benneteket a Lumos Motion ügyfélportáljára. Itt egy helyen láthatjátok a videóitokat – melyik hol tart, melyik vár a visszajelzésetekre –, és ott meg is nézhetitek, jóvá is hagyhatjátok őket.\n\nA belépéshez a Google-fiókodat használd ({email}).';
+  const S0 = en ? 'Invitation to the Lumos Motion client portal' : 'Meghívó a Lumos Motion ügyfélportáljára';
+  const tplT = String(a.text || '').trim() ? str_(a.text, 4000) : T0, tplS = String(a.subject || '').trim() ? str_(a.subject, 200) : S0;
+  if (a.preview && a.tpl) return { tpl: { text: T0, subject: S0 }, firsts: to.map(x => clientFirst_({ contactName: x.n, contactEmail: x.e }, x.e)), btn: btn, sig: sig ? sig.html : '', from: (u.name || '') + ' · Lumos Motion <' + (u.email || '') + '>', test: !live, en: !!en };
   const sent = [], fail = [], prev = [];   // a.preview: kiküldés előtti előnézet – ugyanaz a levél, ami kimegy (Ervin: „mindig mutasd az emailt”)
   to.forEach(x => {
     const first = clientFirst_({ contactName: x.n, contactEmail: x.e }, x.e);
-    const text = en
-      ? 'Dear ' + first + ',\n\nWe have set up a client portal for ' + sval_(c0.name) + ': all your videos in one place – you can see where each one is, which ones are waiting for your feedback, and you can watch and approve them right there.\n\nSign in with your Google account (' + x.e + ').'
-      : 'Kedves ' + first + '!\n\nLétrehoztunk nektek egy ügyfélportált: egy helyen látjátok a videóitokat – melyik hol tart, melyik vár a visszajelzésetekre –, és ott meg is nézhetitek, jóvá is hagyhatjátok őket.\n\nA belépéshez a Google-fiókodat használd (' + x.e + ').';
-    const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + text.split('\n').map(l => escapeHtml_(l)).join('<br>') + '<br><br>' + btn + '</div>' + (sig ? '<br>' + sig.html : '');
-    const plain = text + '\n\n' + CLIENT_URL + (sig ? '\n\n' + sig.text : '');
-    const sendTo = live ? x.e : String(u.email || ''), subj = (live ? '' : '[TESZT – valójában neki: ' + x.e + '] ') + (en ? 'Your Lumos Motion client portal' : 'Lumos Motion ügyfélportál – meghívó');
+    const text = tplT.replace(/\{nev\}/g, first).replace(/\{email\}/g, x.e);
+    const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + mailTextHtml_(text) + '<br><br>' + btn + '</div>' + (sig ? '<br>' + sig.html : '');
+    const plain = mailTextPlain_(text) + '\n\n' + CLIENT_URL + (sig ? '\n\n' + sig.text : '');
+    const sendTo = live ? x.e : String(u.email || ''), subj = (live ? '' : '[TESZT – valójában neki: ' + x.e + '] ') + tplS;
     if (a.preview) { prev.push({ to: x.n ? x.n + ' <' + x.e + '>' : x.e, subject: subj, html: html, from: (u.name || '') + ' <' + (u.email || '') + '>' }); return; }
     let ok = false; try { ok = !!sendTo && gmailSend_(sendTo, subj, plain, Object.assign(mailOptsFor_(u, html), { name: u.name || 'Lumos Motion', __keepFrom: 1 })); } catch (e) { Logger.log('Portál-meghívó hiba: ' + e); }   // a küldő saját címéről
     (ok ? sent : fail).push(x.e);
