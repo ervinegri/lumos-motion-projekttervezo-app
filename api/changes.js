@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "c675c9ad44",
+"at": "2026-12-15T17:13:14+01:00",
+"msg": "Ügyfélportál: Google-belépéssel az ügyfél a saját cége projektjeinek kanbanját látja (projektváltó, kinél a labda, jóváhagyó link); hozzáférés az ügyfél adatlapján; adatvédelmi teszt"
+},
+{
 "id": "5bb8dbad5f",
 "at": "2026-12-15T16:35:53+01:00",
 "msg": "NAV-ból behúzott számla: az app saját ablakában nyílik (bezárható, nyomtatható), nem új lapon – telefonon a kezdőképernyős appból nem lehetett kilépni"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "5789576d91",
 "at": "2026-12-14T11:12:08+01:00",
 "msg": "Ügyfelenként megjegyzett levélszöveg: mappa-link (projekt/kártya) és videó-kiküldés (egy/több); küldés után a pCloud-beállítás ablaka is bezárul"
-},
-{
-"id": "168dde5538",
-"at": "2026-12-14T11:08:09+01:00",
-"msg": "Küldéskor kézzel megadott új címzett a ⚙️ „Címzett” beállításba is bekerül (pCloud-link és ügyfél-jóváhagyás küldése)"
 }
 ];
 const allowed = require('./_auth.js');
