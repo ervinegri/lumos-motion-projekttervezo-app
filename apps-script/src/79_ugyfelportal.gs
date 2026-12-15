@@ -83,7 +83,7 @@ function portalBoard_(tok, pid, cid) {
   const now = Date.now(), mk = x => { const p = x.p, bd = { id: p.id, name: String(p.name || ''), date: String(p.date || ''), due: String(p.dueAt || ''), cols: PORTAL_COLS_.map(c => ({ k: c.k, l: c.l, you: !!c.you, cards: [] })) };
     let wmC = null; const wmOf = () => { if (wmC === null) { try { wmC = typeof wmActive_ === 'function' && !!wmActive_(p); } catch (e) { wmC = false; } } return wmC; };   // vízjel: projektenként egyszer
     x.vids.forEach(v => {
-      const ci = v.bw && (v.st === 'vagasra' || v.st === 'vagas') ? 0 : PORTAL_COLS_.findIndex(c => c.st.indexOf(v.st) >= 0); if (ci < 0) return;
+      const ci = v.bw && v.st === 'vagasra' ? 0 : PORTAL_COLS_.findIndex(c => c.st.indexOf(v.st) >= 0); if (ci < 0) return;
       /* belső verziószám SOHA nem megy ki (Ervin, 2026-12-15): csak az ügyfél javítási köre, ugyanúgy, mint a jóváhagyó oldal címében („– javítás N”) */
       let fix = 0; try { fix = typeof vidClientRounds_ === 'function' ? Number(vidClientRounds_(v)) || 0 : 0; } catch (e) { fix = 0; }
       const lk = v.st === 'leadva' || v.st === 'jovahagyva' ? (A.staff ? portalPreviewLink_(p.id, v.id) : portalVidLink_(A.email, p.id, v.id)) : '';   // a jóváhagyott is megnézhető (a portál saját ablakában nyílik)
