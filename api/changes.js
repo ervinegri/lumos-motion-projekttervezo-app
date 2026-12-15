@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "854453c978",
+"at": "2026-12-15T08:37:22+01:00",
+"msg": "Értesítések: a cím fölötti fajta-címke elmarad, ha a cím már kimondja; a cím egy mérettel kisebb"
+},
+{
 "id": "8dfe27ca60",
 "at": "2026-12-14T16:30:43+01:00",
 "msg": "Amazon Business: a számla-PDF nem megy az OpenAI-hoz (az Amazon API-kérdőívben vállaltak szerint), az adatok a Reconciliation API-ból"
@@ -117,13 +122,8 @@ const ITEMS = [
 "msg": "Videóablak: a név jóváhagyásra várónál (és belső ellenőrzés alatt) is átírható"
 },
 {
-"id": "b3a373d718",
-"at": "2026-12-14T10:33:19+01:00",
-"msg": "Videó átnevezése: a pCloudon a videó mappája is átneveződik (pl. eloadasok_utomunkaja); új projekt: belső jóváhagyás nélkül az utómunka-felelős választó eltűnik"
-},
-{
-"id": "8f99a8d1a0",
-"at": "2026-12-14T09:26:44Z",
+"id": "ae5cfde478",
+"at": "2026-12-14T09:33:29Z",
 "msg": "Változásnapló frissítése"
 }
 ];
