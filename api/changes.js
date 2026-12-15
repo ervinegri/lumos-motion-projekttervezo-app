@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "fd45f59b2e",
+"at": "2026-12-15T22:34:12+01:00",
+"msg": "Ügyfélportál: Google-fiók jelzés jól látható címkeként, a névsorban közvetlenül az e-mail-cím után"
+},
+{
 "id": "13e0b152ad",
 "at": "2026-12-15T22:32:21+01:00",
 "msg": "Ügyfélportál: minden címnél jelzi, hogy Google-fiók-e (lista és meghívó)"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "Jóváhagyó oldal a portál ablakában: a gombok körül nincs túl magas, üres keret"
 },
 {
-"id": "b288308e72",
-"at": "2026-12-15T18:17:22Z",
-"msg": "Ügyfélportál: logó zöld pipával (a jóváhagyásé mintájára); „Ti jöttök” kivéve; a videónevekben nincs hossz-jelölés az ügyfél felé (portál, jóváhagyó oldal)"
-},
-{
-"id": "1fa57bde03",
-"at": "2026-12-15T18:14:20Z",
+"id": "a2f5925039",
+"at": "2026-12-15T18:17:33Z",
 "msg": "Változásnapló frissítése"
 }
 ];
