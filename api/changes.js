@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "2645d56124",
+"at": "2026-12-15T23:09:12+01:00",
+"msg": "Ügyfélportál: a Briefre vár kártyán az ügyfél megírja a briefet (hozzászólásként a videóhoz, a jelzés lekerül, vágó + ügyvezető értesítést kap)"
+},
+{
 "id": "af001775d4",
 "at": "2026-12-15T23:07:47+01:00",
 "msg": "Ügyfélportál előnézet: az ügyfél nem kerül a címsorba (régi ?c= címek ne hozzák vissza a korábbi ügyfelet)"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "451c2e7667",
 "at": "2026-12-15T19:06:13Z",
 "msg": "Jóváhagyó oldal: a portál ablakában a videó kitölti a teljes magasságot (gombok alul); sebesség és teljes képernyő a vezérlősor jobb alsó sarkában a hangerő mellett; kattintás a videóra megállít / elindít"
-},
-{
-"id": "1933ad65f8",
-"at": "2026-12-15T19:02:50Z",
-"msg": "Jóváhagyó oldal: a sebesség a lejátszóban (jobb felső sarok, 1× → 1,5× → 2×, teljes képernyőn is) a saját teljes képernyő gomb mellett; a lejátszó alatti Sebesség sor megszűnt. Portál: újranyitáskor a videó azonnal ott van és az elejéről indul"
 }
 ];
 const allowed = require('./_auth.js');
