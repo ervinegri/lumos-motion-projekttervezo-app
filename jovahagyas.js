@@ -13,7 +13,7 @@
   const CUR0=CUR;
   const PF=q.get('pf')==='1'&&window!==window.top;let PFSEEN=false;
   let PFSHOWN=false;
-  if(PF)window.addEventListener('message',e=>{if(e.origin!==location.origin||e.data!=='lm-show')return;if(!PFSHOWN){PFSHOWN=true;setTimeout(()=>{try{autoPlay();}catch(_){}},150);}if(PFSEEN||CUR0)return;PFSEEN=true;api('clientInfo',[t,'','',''],).catch(()=>{});});
+  if(PF)window.addEventListener('message',e=>{if(e.origin!==location.origin||e.data!=='lm-show')return;if(!PFSHOWN){PFSHOWN=true;setTimeout(()=>{try{autoPlay();}catch(_){}},150);}else{try{const v=vd();if(v&&!document.querySelector('.bigplay')){v.pause();v.currentTime=0;played=false;autoPlay();}}catch(_){}}   /* újranyitás: elölről, mindig a ▶ Lejátszás gombbal (magától soha nem indul) */if(PFSEEN||CUR0)return;PFSEEN=true;api('clientInfo',[t,'','',''],).catch(()=>{});});
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const PVL={};   /* könnyített előnézet (2026-12-15): eredeti link → a háttérben készült ~6 Mbit/s-os változat nyilvános linkje */
   const apiReal=(fn,args)=>fetch(window.LUMOS_API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args}),redirect:'follow'}).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error||'Hiba');try{const d=j.data;if(d&&d.link&&d.pvl)PVL[d.link]=d.pvl;}catch(_){}return j.data;});
@@ -171,7 +171,7 @@ const pcPick=(L,name)=>pcHits(L,name).f;
     ['timeupdate','loadedmetadata','progress','seeked'].forEach(t=>v.addEventListener(t,upd));(function loop(){if(!v.paused)upd();requestAnimationFrame(loop);})();
     {let t=0;pl.addEventListener('mousemove',()=>{pl.classList.add('mv');clearTimeout(t);t=setTimeout(()=>pl.classList.remove('mv'),2500);});}   /* a teljes képernyős lejátszóban egérmozgásra előjön a csúszka */
     let drag=false;const seek=e=>{const r=tr.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));if(v.duration)v.currentTime=x*v.duration;upd();};
-    b.addEventListener('pointerdown',e=>{drag=true;b.classList.add('drag');b.setPointerCapture(e.pointerId);try{v.pause();}catch(_){}seek(e);e.stopPropagation();});   /* a csúszkára kattintva a videó megáll az adott pontnál (pl. időkód beszúrásához) */
+    b.addEventListener('pointerdown',e=>{drag=true;b.classList.add('drag');b.setPointerCapture(e.pointerId);seek(e);e.stopPropagation();});   /* a csúszkára kattintva a videó NEM áll meg, csak odaugrik (Ervin, 2026-12-15) */
     b.addEventListener('pointermove',e=>{if(drag)seek(e);});['pointerup','pointercancel'].forEach(t=>b.addEventListener(t,()=>{drag=false;b.classList.remove('drag');}));upd();}
   /* érintőképernyőn (telefon, tablet) a böngésző saját vezérlője elsötétíti a videót és nem tűnik el: helyette egyszerű saját vezérlés
      (koppintás = lejátszás / megállítás, megállítva középen ▶, jobb alul teljes képernyő; a csúszka a sajátunk) */

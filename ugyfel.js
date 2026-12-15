@@ -45,7 +45,6 @@
   let PQ=[];function preload(lks){PQ=lks.filter(l=>!PFR[l]);Object.keys(PFR).forEach(l=>{if(lks.indexOf(l)<0&&l!==OPEN){PFR[l].remove();delete PFR[l];}});next();next();next();}   /* egyszerre 3 */
   function next(){const l=PQ.shift();if(!l)return;const f=frame(l);if(!f){next();return;}let done=false;const go=()=>{if(done)return;done=true;setTimeout(next,300);};f.addEventListener('load',go,{once:true});setTimeout(go,8000);}
   function openVid(lk){const f=frame(lk);if(!f)return;ov();Object.values(PFR).forEach(x=>{x.hidden=x!==f;});OPEN=lk;OV.hidden=false;document.body.style.overflow='hidden';
-    if(f._seen){try{const v=f.contentDocument.querySelector('video');if(v){v.currentTime=0;v.play().catch(()=>{});}}catch(e){}}f._seen=true;   /* újranyitáskor azonnal ott van, és az elejéről indul (Ervin, 2026-12-15) */
     try{f.contentWindow.postMessage('lm-show',location.origin);}catch(e){}f.addEventListener('load',()=>{if(OPEN===lk)try{f.contentWindow.postMessage('lm-show',location.origin);}catch(e){}},{once:true});}
   function closeVid(){if(!OV||OV.hidden)return;OV.hidden=true;document.body.style.overflow='';const f=PFR[OPEN];
     /* a keret bezáráskor MEGMARAD (Ervin, 2026-12-15: újranyitáskor ne kelljen újra várni): csak a lejátszás áll meg,

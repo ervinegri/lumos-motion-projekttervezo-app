@@ -42,6 +42,7 @@ h1{font-size:20px;margin:0;line-height:1.25}
 .sum span{background:#f3f6f8;border-radius:10px;padding:6px 10px}
 .sum .yy{background:var(--you);color:#a4520b;font-weight:700}
 .kb{display:grid;grid-template-columns:repeat(4,minmax(200px,1fr));gap:10px;overflow-x:auto;padding:2px}
+@media (max-width:900px){.kb{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:480px){.kb{grid-template-columns:minmax(0,1fr)}}   /* keskeny ablakban / nagyításnál 2×2, telefonon egymás alatt – nincs levágott oszlop (Ervin, 2026-12-15) */
 .col{background:#eef2f5;border:2px solid transparent;border-radius:14px;padding:8px;min-height:120px}
 .col.you,.col.k-ugyfel{background:var(--you);border-color:var(--youb)}.col.k-ugyfel h3{color:#a4520b}
 .col.k-kesz{background:#e7f6ec;border-color:#7cc597}.col.k-kesz h3{color:#14633a}
@@ -67,7 +68,7 @@ h1{font-size:20px;margin:0;line-height:1.25}
 .err{color:#b3261e;font-size:14px;margin-top:14px}
 #gbtn{display:flex;justify-content:center;margin-top:18px;min-height:44px}
 .note{color:var(--mut);font-size:12px;margin-top:16px}
-@media (max-width:760px){body{padding:10px}.card{padding:16px}.kb{grid-template-columns:repeat(4,78vw);scroll-snap-type:x mandatory}.col{scroll-snap-align:start}}
+@media (max-width:760px){body{padding:10px}.card{padding:16px}}
 </style>
 </head>
 <body>

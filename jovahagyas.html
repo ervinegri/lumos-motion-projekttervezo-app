@@ -238,6 +238,13 @@ html,body{overflow-x:clip}
 <link rel="preload" href="logo-jovahagyas.png" as="image">
 <style>html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}.cplink{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}.cplink:hover{opacity:.8}</style>
 <style>:root{color-scheme:only light}</style>
+<style>/* jóváhagyás után a „Köszönjük…” és a „Videó letöltése” egy sorban, elválasztó vonal nélkül (Ervin, 2026-12-15) */
+.side:has(>#doneOk:not([hidden])):has(>#dlWrap:not([hidden])){display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.side:has(>#doneOk:not([hidden])):has(>#dlWrap:not([hidden]))>*{flex:1 1 100%}
+.side:has(>#doneOk:not([hidden])):has(>#dlWrap:not([hidden]))>#doneOk,.side:has(>#doneOk:not([hidden])):has(>#dlWrap:not([hidden]))>#dlWrap{flex:1 1 240px;margin:0;padding:0;border:0}
+.side:has(>#doneOk:not([hidden])):has(>#dlWrap:not([hidden]))>[hidden]{display:none!important}
+#doneOk>.done{display:flex;align-items:center;min-height:44px;box-sizing:border-box}#dlWrap>.dl-big{height:100%;min-height:44px}
+</style>
 <style>/* sebesség + teljes képernyő a lejátszóban (2026-12-15) */
 .player.own-fs video::-webkit-media-controls-fullscreen-button{display:none!important}
 /* a jobb alsó sarokban, a hangerő mellett (Ervin): a böngésző vezérlősora jobbról helyet hagy nekik; lejátszás közben a vezérlőkkel együtt eltűnnek */
@@ -256,9 +263,9 @@ html.emb .body,html.emb .body.vside{display:block!important}
 html.emb .body>div:first-child{max-width:900px;margin:0 auto}
 html.emb .body>.ttl,html.emb .body>div>.ttl{text-align:center;justify-content:center;padding-right:90px;padding-left:90px}
 html.emb .body>.side{max-width:640px;margin:14px auto 0!important;width:auto!important;min-height:0!important;border:0!important;background:none!important;padding:0!important}   /* a gombok alatt nincs üres keret (a JS magasság-rögzítése itt nem kell) */
-html.emb .player.vert,html.emb .body.vside .player.vert{height:max(320px,calc(100vh - 170px))!important;width:auto!important;margin:0 auto!important}   /* a videó kitölti a cím és a gombok közti teljes magasságot (Ervin, 2026-12-15) */
-html.emb .player:not(.vert){width:min(100%,calc((100vh - 170px)*16/9))!important;margin:0 auto!important}
-html.emb body>.card{max-width:none!important}html.emb .body>div:first-child{max-width:none!important}
+html.emb .player.vert,html.emb .body.vside .player.vert{height:max(320px,calc(100vh - 150px))!important;width:auto!important;margin:0 auto!important}   /* a videó kitölti a cím és a gombok közti teljes magasságot (Ervin, 2026-12-15) */
+html.emb .player:not(.vert){width:min(100%,calc((100vh - 150px)*16/9))!important;margin:0 auto!important}
+html.emb body>.card{max-width:none!important}html.emb #main.body{display:flex!important;flex-direction:column!important;justify-content:center!important}html.emb #main.body>*{width:100%}html.emb #main.body>.side{width:auto;align-self:center;min-width:min(640px,100%)}   /* fent és lent egyforma hely */html.emb .body>div:first-child{max-width:none!important}
 html.emb #main.vside .varr{display:none!important}
 html.emb #pv-back{display:none!important}
 html.emb #intro{display:none!important}
