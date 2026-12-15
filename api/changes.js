@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "711a5ec733",
+"at": "2026-12-15T18:52:49Z",
+"msg": "Ügyfélportál: Escape bezárja a videóablakot (a beágyazott oldalból is; szövegmezőben először csak kilép, a beírt szöveg megmarad); a lejátszás a könnyített előnézetből megy az előtöltött ablakban is"
+},
+{
 "id": "f165f3e63b",
 "at": "2026-12-15T18:52:12Z",
 "msg": "Jóváhagyó oldal a portál ablakában: álló videónál is a cím felül, a sebesség a videó alatt középen"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "602c60509e",
 "at": "2026-12-15T17:30:52Z",
 "msg": "Háttérkód telepítési állapota: rendben"
-},
-{
-"id": "c826aa4ec8",
-"at": "2026-12-15T17:29:24Z",
-"msg": "Ügyfélportál saját címen: ugyfelportal.lumosmotion.hu → ugyfel.html"
 }
 ];
 const allowed = require('./_auth.js');
