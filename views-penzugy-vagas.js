@@ -961,7 +961,7 @@ function projBoardPanel(p){if(ro()||!projById(p.id)||typeof laneModalBody!=='fun
 const PR_RANK=v=>[1,2,3].includes(+v.pr)?+v.pr:9;
 const prCmp=(a,b)=>PR_RANK(a.v)-PR_RANK(b.v);
 const prLane=L=>Math.min(9,...L.filter(c=>c.v.st!=='leadva'&&c.v.st!=='jovahagyva').map(c=>PR_RANK(c.v)));
-function prChip(p,v,mgr){const n=[1,2,3].includes(+v.pr)?+v.pr:0,done=v.st==='leadva'||v.st==='jovahagyva';if(!n&&(!mgr||done))return '';
+function prChip(p,v,mgr){const n=[1,2,3].includes(+v.pr)?+v.pr:0;if(!n)return '';   /* prioritás nélkül nincs jel a kártyán – beállítani a kártya ⚙️ menüjében lehet (Ervin, 2026-12-15) */
   const t=n?n+'. prioritás'+(mgr?' – kattints a módosításhoz':''):'Prioritás megadása';
   if(v.st==='jovahagyva'||p.status==='atadva')return '';   /* lezárt munkánál nincs prioritás-jelzés */
   return mgr?`<button type="button" class="bd-pr pr-${n||'0'}" data-action="vid-prio" data-pid="${esc(p.id)}" data-vid="${esc(v.id)}" title="${t}" aria-label="${t}">${n?n+'.':'P'}</button>`:`<span class="bd-pr pr-${n}" title="${t}">${n}.</span>`;}
