@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "dc1d2a1ba5",
+"at": "2026-12-15T17:58:08Z",
+"msg": "Nagy hangfelvétel átirata: tömörítés a böngészőben (16 kHz mono MP3), szakaszos OpenAI-átirat, az „Átirat folytatása” tömörít és folytat"
+},
+{
 "id": "629066a579",
 "at": "2026-12-15T17:57:01Z",
 "msg": "Ügyfélportál: nincs külön Megnézem gomb, az egész kártya kattintható; az ügyfélnek küldött linkek az ugyfelportal.lumosmotion.hu címen (a régiek is működnek)"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "815c03594d",
 "at": "2026-12-15T15:31:49+01:00",
 "msg": "Kiküldés az ügyfélnek (belső ellenőrzés nélkül): a vezető választhat az összes felvett címzett közül; új cím a ⚙️ címzettek közé kerül"
-},
-{
-"id": "0eb998cb32",
-"at": "2026-12-15T12:58:57Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
