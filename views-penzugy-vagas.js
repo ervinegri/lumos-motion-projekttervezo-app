@@ -460,8 +460,9 @@ function bdDelBtn(c,isNew){try{const d=S.draft,v=c.v;if(ro()||!d||d.id!==c.p.id|
   const idx=Number(String(v.id).split('-').pop())||1;if(!pcItem(v.k)||idx!==pcCount(d,v.k))return '';
   return `<button type="button" class="bd-del" data-action="bd-del" data-k="${esc(v.k)}" data-nm="${esc(v.name||'')}" aria-label="Törlés" data-tip="Kártya törlése">×</button>`;}catch(e){return '';}}
 /* Jóváhagyott kártya ⚙️ menüje (Ervin, 2026-12-09): az ügyvezető kiveheti a Jóváhagyva oszlopból (a háttér is csak neki engedi) */
-function bdGearBtn(c){if(!c||!c.v||c.v.st!=='jovahagyva'||ro()||!isAdmin()||!c.p||c.p.status==='lemondva')return '';
-  return `<button type="button" class="bd-gear" data-action="bd-gear" data-pid="${esc(c.p.id)}" data-vid="${esc(c.v.id)}" aria-label="Kártya műveletei" aria-haspopup="menu" data-tip="Kivétel a Jóváhagyva oszlopból">⚙️</button>`;}
+/* minden kártyán ⚙️ (Ervin, 2026-12-15): pCloud-mappa, kártya törlése, jóváhagyottnál a kivétel – a vezetőknek (ügyvezető / termelési vezető) */
+function bdGearBtn(c){if(!c||!c.v||!c.p||c.v._new||ro()||!(isAdmin()||(S.me&&S.me.role==='editor'))||c.p.status==='lemondva')return '';
+  return `<button type="button" class="bd-gear" data-action="bd-gear" data-pid="${esc(c.p.id)}" data-vid="${esc(c.v.id)}" aria-label="Kártya műveletei" aria-haspopup="menu" data-tip="Kártya műveletei">⚙️</button>`;}
 function bdAllowed(p,v,to){if(v&&(v.pq==='wait'||v.pq==='sent'))return false;   /* fizetős javítás: az árajánlat elfogadásáig zárolva */if(!p||!v||p.status==='atadva'||p.status==='lemondva'||v.st==='jovahagyva')return false;if(v.st==='vagasra'&&typeof rawWait==='function'&&rawWait(p,v))return false;
   const mgr=!ro()&&(isAdmin()||(S.me&&S.me.role==='editor')),me=ro()?boardMe():String(S.me&&S.me.crewId||''),ow=vidOwner(p,v),mine=!ow||(!!me&&ow===me);
   if(['vagasra','vagas','modositas'].includes(v.st)&&to==='leadva'&&mgr)return true;   /* a saját utómunkáját az ügyvezető / termelési vezető belső ellenőrzés nélkül, egyenesen az ügyfélnek adhatja */
