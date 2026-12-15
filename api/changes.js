@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "05c17495cf",
+"at": "2026-12-15T22:55:20+01:00",
+"msg": "Dupla kattintásnál nem áll meg a videó; javítás-ablakban szóköz és dupla kattintás; Briefre vár halványabb"
+},
+{
 "id": "f74d0b0132",
 "at": "2026-12-15T22:52:46+01:00",
 "msg": "Könnyített előnézet a javítás alatti videó ügyfél által látott változatából is (portál)"
@@ -122,14 +127,9 @@ const ITEMS = [
 "msg": "Ügyfélportál: a videóablak bezáráskor megmarad (újranyitáskor azonnal ott van, nem tölt újra; ha ment, folytatódik); a portál ablakában a jóváhagyó oldal nyitóképe soha nem villan fel; a kártyáknak jól látható kerete van"
 },
 {
-"id": "711a5ec733",
-"at": "2026-12-15T18:52:49Z",
-"msg": "Ügyfélportál: Escape bezárja a videóablakot (a beágyazott oldalból is; szövegmezőben először csak kilép, a beírt szöveg megmarad); a lejátszás a könnyített előnézetből megy az előtöltött ablakban is"
-},
-{
-"id": "f165f3e63b",
-"at": "2026-12-15T18:52:12Z",
-"msg": "Jóváhagyó oldal a portál ablakában: álló videónál is a cím felül, a sebesség a videó alatt középen"
+"id": "b662a980e0",
+"at": "2026-12-15T18:53:00Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
