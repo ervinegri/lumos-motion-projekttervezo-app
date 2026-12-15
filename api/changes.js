@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "6afa754b59",
+"at": "2026-12-15T23:35:50+01:00",
+"msg": "Ügyfélportál: a Megnézem jelzés kikerült (az egész kártya kattintható)"
+},
+{
 "id": "5a9eb9a51f",
 "at": "2026-12-15T23:34:58+01:00",
 "msg": "Ügyfélportál: a tábla a fejléccel egy szélességben ér véget"
@@ -142,9 +147,9 @@ const ITEMS = [
 "msg": "Ügyfélportál: fehér kártyák oszlopszínű bal csíkkal, Megnézem ▸ a rájuk várónál, ✓ a jóváhagyottnál; jóváhagyó oldal: időkód gomb a fájlcsatolás mellett"
 },
 {
-"id": "05c17495cf",
-"at": "2026-12-15T22:55:20+01:00",
-"msg": "Dupla kattintásnál nem áll meg a videó; javítás-ablakban szóköz és dupla kattintás; Briefre vár halványabb"
+"id": "92781fc70c",
+"at": "2026-12-15T21:55:32Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
