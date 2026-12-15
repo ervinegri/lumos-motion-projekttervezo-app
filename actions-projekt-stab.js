@@ -33,7 +33,7 @@ function postAssign(d,k,i,id){const crew=clone(d.crew||[]),et=etWithField(d),str
   Object.keys(et).forEach(x=>{if(!et[x].length)delete et[x];});return {crew,editTasks:et,dropped};}
 document.addEventListener('change',e=>{const t=e.target,d=S.draft;if(!t.dataset||!d||ro()||projLocked())return;let k,i=1;
   if(t.dataset.osUnit!==undefined){k=t.dataset.osUnit;i=Number(t.dataset.i)||1;}else if(t.dataset.osNyers!==undefined)k='x_nyersVetel';else return;
-  const id=t.value,r=postAssign(d,k,i,id),y0=scrollY;setDraft({crew:r.crew,editTasks:r.editTasks});requestAnimationFrame(()=>scrollTo(0,y0));const c=crewById(id);
+  const id=t.value,r=postAssign(d,k,i,id),y0=scrollY;setDraft({crew:r.crew,editTasks:r.editTasks});if(id){const sv=(projById(d.id)||{}).videos||[],vv=sv.find(x=>x.id===k+'-'+i);if(vv&&vv.nl){delete vv.nl;call('videoSet',{projectId:d.id,id:vv.id,nl:false}).catch(()=>{});}}requestAnimationFrame(()=>scrollTo(0,y0));const c=crewById(id);
   toast(id?(c?c.name:'')+(k==='x_nyersVetel'?' adja át a nyersanyagot':' vágja ezt a videót'):'A kártyáról lekerült a szakember'+(r.dropped.length?' – '+r.dropped.map(x=>(crewById(x)||{}).name||'').join(', ')+' Vágó szerepköre is (nincs más vágnivalója)':''));});
 
 /* Ajánlói jutalék: projektopció – ki kap ajánlói jutalékot (külön sor az Egyéb költségek között) */
@@ -136,7 +136,7 @@ ACT['pc-rename']=b=>{const d=S.draft;if(!d||ro())return;const card=b.closest('.p
     catch(e){delete S._pcNm[key];render(true);handleErr(e);}};
   inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();fin(true);}else if(e.key==='Escape'){e.preventDefault();fin(false);}});inp.addEventListener('blur',()=>fin(true));inp.addEventListener('click',e=>e.stopPropagation());};
 /* mentés után: az új kártyákra adott nevek rákerülnek a létrejött videókra */
-function pcNmApply(saved){const N=S._pcNm||{},P=[];Object.keys(N).forEach(k=>{const [pid,vid]=k.split('|');if(pid!==saved.id)return;const v=(saved.videos||[]).find(x=>x.id===vid);if(!v)return;const nm=N[k];delete N[k];if(v.name===nm)return;
+function pcNmApply(saved){const N=S._pcNm||{},P=[];{const L=S._pcLater||{};Object.keys(L).forEach(k=>{const [pid,vid]=k.split('|');if(pid!==saved.id)return;if(!(saved.videos||[]).some(x=>x.id===vid))return;delete L[k];P.push(call('videoSet',{projectId:pid,id:vid,nl:true}).then(r=>{const pr2=r&&r.project;if(pr2){const i=S.projects.findIndex(x=>x.id===pid);if(i>=0)S.projects[i]=normProj(pr2);[S.draft,S.draftBase].forEach(x=>{if(x&&x.id===pid)['videos','updatedAt','updatedBy'].forEach(f=>{x[f]=pr2[f];});});render(true);}}).catch(handleErr));});}Object.keys(N).forEach(k=>{const [pid,vid]=k.split('|');if(pid!==saved.id)return;const v=(saved.videos||[]).find(x=>x.id===vid);if(!v)return;const nm=N[k];delete N[k];if(v.name===nm)return;
   P.push(call('videoSet',{projectId:pid,id:vid,name:nm}).then(r=>{const pr2=r&&r.project;if(pr2){const i=S.projects.findIndex(x=>x.id===pid);if(i>=0)S.projects[i]=normProj(pr2);[S.draft,S.draftBase].forEach(x=>{if(x&&x.id===pid)['videos','updatedAt','updatedBy'].forEach(f=>{x[f]=pr2[f];});});render(true);}}).catch(handleErr));});return Promise.all(P);}
 /* új kártya: a pCloud-mappája rögtön létrejön (a végleges névvel), nem csak az első feltöltéskor (Ervin, 2026-12-14) */
 function pcNewDirs(pid,ids){if(!ids||!ids.length||ro())return;call('pcVidEnsure',{projectId:pid,ids}).then(r=>{if(r&&r.made&&r.made.length)toast('☁️ pCloud-mappa létrehozva: '+r.made.join(', '));else if(r&&r.note)toast('☁️ pCloud: '+r.note,true);}).catch(e=>toast('☁️ A pCloud-mappát nem sikerült létrehozni: '+((e&&e.message)||e),true));}
@@ -160,6 +160,7 @@ function pcAddDo(k,who){const d=S.draft;if(!k||!d||ro()||projLocked())return;{co
   const i=pcItem(k)&&k!=='er_subs'?pcCount(Object.assign({},d,pt),k):1;
   {const nm=String((S.pcAdd0&&S.pcAdd0.nm)||'').trim();S.pcAdd0=null;if(nm&&pcItem(k)&&k!=='er_subs')(S._pcNm=S._pcNm||{})[d.id+'|'+k+'-'+i]=nm;}   /* létrehozáskor adott név (Ervin, 2026-12-04) – mentés után kerül a videóra */
   if(who){const r=postAssign(Object.assign({},d,pt),k,i,who);pt=Object.assign({},pt,{crew:r.crew,editTasks:r.editTasks});}
+  else if(k!=='x_nyersVetel'&&k!=='x_nyersTarolas'&&k!=='foto_db'&&k!=='er_subs')(S._pcLater=S._pcLater||{})[d.id+'|'+k+'-'+i]=1;   /* „Később választok”: ne kapja meg magától senki (Ervin, 2026-12-15) */
   setDraft(pt);const c=crewById(who);
   if(pt.i_sarok)toast('🎤 Az „Interjúsarok” felvétel is bekerült a helyszíni munkák közé (a vágáshoz rögzítés kell).');else if(pt.x_foto_n&&!fotoN(d))toast('📷 A „Fotós a helyszínen” is bekerült a terepi feladatok közé (a fotó utómunkájához fotózás kell).');else if(pt.er_creative)toast('🎥 A „Kreatív kamera” is bekerült a helyszíni munkák közé (az aftermovie-hoz felvétel kell).');else if(c)toast(pcLabel(k)+' – '+c.name);}
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.pcNm!==undefined&&S.pcAdd)S.pcAdd.nm=t.value;});

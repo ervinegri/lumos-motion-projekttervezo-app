@@ -475,6 +475,7 @@ function bdAllowed(p,v,to){if(v&&(v.pq==='wait'||v.pq==='sent'))return false;   
   return false;}
 /* A fotógaléria a fotók utómunkájára kijelölt fotóshoz tartozik; a videók a vágóikhoz. */
 const vidOwner=(p,v)=>{
+  if(v.nl&&v.k!=='foto'){const i=Number(String(v.id).split('-').pop())||1;return v.k==='er_post_n'?(erSplit(p)?(taskOwners(p,erKey(i))[0]||''):''):(unitOv(p,v.k,i)||'');}   /* „Később választok”: csak a kifejezetten erre a kártyára választott vágó */
   if(v.k==='foto')return taskOwners(p,'foto_db')[0]||'';
   {const i=Number(String(v.id).split('-').pop())||1;if(unitIsKind(v.k)){const o=unitOwner(p,v.k,i);if(o)return o;}else if(v.k==='er_post_n'){const o=unitOwner(p,'er_post_n',i);if(o)return o;}}   // kártyánkénti kiosztás (Ervin, 2026-12-02)
   if(v.editor&&(p.crew||[]).some(a=>a.crewId===v.editor))return v.editor;   // a projektről levett vágó (régi bejegyzés) nem számít
@@ -492,7 +493,7 @@ function vidPreview(saved,d){const cur=Array.isArray(saved.videos)?saved.videos:
   VK_FE.forEach(([k,lbl])=>{const n=Math.max(0,Math.min(40,Math.floor(Number(d[k])||0)));for(let i=1;i<=n;i++){const id=k+'-'+i,x=byId[id]||{id,k,editor:'',st:'vagasra',at:'',_new:1};const y=Object.assign({},x);if(!y.cn)y.name=lbl+(n>1?' '+i:'');want.push(y);}});
   if((fl(d.x_foto)||Number(d.x_foto_n)>0)&&!(String(d.foto_db==null?'':d.foto_db).trim()!==''&&Number(d.foto_db)===0))want.push(byId['foto-1']||{id:'foto-1',k:'foto',name:'Fotók',editor:'',st:'vagasra',at:'',_new:1});
   const ids={};want.forEach(x=>{ids[x.id]=1;});cur.forEach(x=>{if(!ids[x.id]&&(x.st!=='vagasra'||x.link||(x.cm||[]).length||(x.vers||[]).length||x.fb||x.rvAt||x.okAt))want.push(x);});
-  const cut=[...new Set((d.crew||[]).filter(a=>a.role==='Vágó').map(a=>a.crewId))];if(cut.length===1)want.forEach(x=>{if(x._new&&!x.editor&&x.k!=='foto')x.editor=cut[0];});
+  const cut=[...new Set((d.crew||[]).filter(a=>a.role==='Vágó').map(a=>a.crewId))];{const L=S._pcLater||{};want.forEach(x=>{if(L[d.id+'|'+x.id])x.nl=1;});}if(cut.length===1)want.forEach(x=>{if(x._new&&!x.editor&&x.k!=='foto'&&!x.nl)x.editor=cut[0];});
   return want;}
 function boardCards(only){const me=boardMe(),f=S.boardCut||'';const out=[];   // only: egy projekt videói (a lezárt / Kész projekté is – pl. a naptárból megnyitva)
   S.projects.forEach(p0=>{if(only&&p0.id!==only)return;const pv=only&&(S.dirty||(typeof SAVE_PENDING!=='undefined'&&SAVE_PENDING[p0.id]>0))&&S.draft&&S.draft.id===p0.id&&S.projectId===p0.id&&!ro(),p=pv?Object.assign({},p0,S.draft,{videos:vidPreview(p0,S.draft)}):p0;   /* mentés előtt is a piszkozat kiosztása (kártyán választott vágó) látszik */if(p.status==='lemondva'||(p.status==='atadva'&&!only)||!Array.isArray(p.videos))return;p.videos.forEach(v=>{const ow=vidOwner(p,v);if(me&&ow!==me)return;if(!me&&f&&ow!==f)return;out.push({p,v,ow});});});

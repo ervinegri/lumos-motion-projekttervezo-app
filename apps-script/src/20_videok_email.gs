@@ -17,7 +17,7 @@ function vidLinkKey_(l) { l = String(l || '').trim(); var m = l.match(/drive\.go
 function vidRoundFb_(v) { const vs = v.vers || [], b = vs.length ? vs[vs.length - 1].at : ''; return (v.cm || []).some(c => c.at > b && c.k !== 'note' && !/^(Ügyfélnek elküldve|TESZT:|👁️|💧|📄)/.test(String(c.t || ''))); }
 function vidSetLink_(v, link) { link = String(link || ''); if (v.link && link && vidLinkKey_(v.link) !== vidLinkKey_(link) && vidRoundFb_(v)) { v.vers = (v.vers || []).concat([{ at: now_(), link: v.link }]).slice(-30); v.seenAt = ''; v.seenLast = ''; v.seenN = 0; } v.link = link; }   // új verzió: a megnyitás újra számít
 function parseVideos_(v) { let l = v; if (typeof v === 'string') { try { l = JSON.parse(v || '[]'); } catch (e) { l = []; } }
-  return (Array.isArray(l) ? l : []).slice(0, 120).map(x => ({ ...(x && x.extD === true ? { extD: true } : {}), ...(x && x.bw && (x.st === 'vagasra' || !x.st) ? { bw: 1 } : {}),   /* bw: az ügyfél briefjére vár (Ervin, 2026-12-15) – utómunka előtt / alatt; leadáskor magától megszűnik */ id: str_(x && x.id, 40), k: str_(x && x.k, 30), name: str_(x && x.name, 120), editor: str_(x && x.editor, 64),
+  return (Array.isArray(l) ? l : []).slice(0, 120).map(x => ({ ...(x && x.extD === true ? { extD: true } : {}), ...(x && x.bw && (x.st === 'vagasra' || !x.st) ? { bw: 1 } : {}), ...(x && x.nl ? { nl: 1 } : {}),   /* nl: „Később választok” – nincs automatikus vágó */   /* bw: az ügyfél briefjére vár (Ervin, 2026-12-15) – utómunka előtt / alatt; leadáskor magától megszűnik */ id: str_(x && x.id, 40), k: str_(x && x.k, 30), name: str_(x && x.name, 120), editor: str_(x && x.editor, 64),
     st: x && x.st === 'modositas' ? 'vagas' : VIDEO_STATES_.indexOf(x && x.st) >= 0 ? x.st : 'vagasra', at: str_(x && x.at, 30),
     link: str_(x && x.link, 500), cl: /^[A-Za-z0-9]{6,16}$/.test(String(x && x.cl || '')) ? String(x.cl) : '', clX: Number(x && x.clX) || 0, note: str_(x && x.note, 6000), rvTo: str_(x && x.rvTo, 300), rvBy: str_(x && x.rvBy, 120), rvAt: str_(x && x.rvAt, 30),
     fb: str_(x && x.fb, 6000), fbBy: str_(x && x.fbBy, 120), fbAt: str_(x && x.fbAt, 30), okAt: str_(x && x.okAt, 30), okBy: ['client', 'team', 'auto'].indexOf(x && x.okBy) >= 0 ? x.okBy : '', pq: ['wait', 'sent', 'ok', 'no'].indexOf(x && x.pq) >= 0 ? x.pq : '', pqAt: str_(x && x.pqAt, 30), pqSent: str_(x && x.pqSent, 30), pqOk: str_(x && x.pqOk, 30), pqNo: str_(x && x.pqNo, 40), pqTo: str_(x && x.pqTo, 300), pqTotal: Math.max(0, Math.round(Number(x && x.pqTotal) || 0)), pqItems: (Array.isArray(x && x.pqItems) ? x.pqItems : []).slice(0, 20).map(r => ({ name: str_(r && r.name, 200), net: Math.max(0, Math.round(Number(r && r.net) || 0)) })).filter(r => r.name), pqDec: str_(x && x.pqDec, 30), pqNote: str_(x && x.pqNote, 2000), pqReq: str_(x && x.pqReq, 6000), vers: (Array.isArray(x && x.vers) ? x.vers : []).slice(-30).map(r => ({ at: str_(r && r.at, 30), link: str_(r && r.link, 500) })).filter(r => r.at), cn: x && x.cn ? 1 : 0, pr: [1, 2, 3].indexOf(Number(x && x.pr)) >= 0 ? Number(x.pr) : 0, seenAt: str_(x && x.seenAt, 30), remAt: str_(x && x.remAt, 30), seenLast: str_(x && x.seenLast, 30), seenN: Math.max(0, Math.round(Number(x && x.seenN) || 0)),
@@ -37,7 +37,7 @@ function videosEnsure_(p, cutters) {
   const ids = {}; want.forEach(x => { ids[x.id] = 1; });
   cur.forEach(x => { if (!ids[x.id] && (x.st !== 'vagasra' || x.link || (x.cm || []).length || (x.vers || []).length || x.fb || x.rvAt || x.okAt)) want.push(x); });   // a ténylegesen megkezdett munka megmarad; önmagában a kijelölt vágó nem tart fenn megszűnt feladatot
   const one = cutters && cutters.length === 1 ? cutters[0] : '';
-  if (one) want.forEach(x => { if (!x.editor && x.k !== 'foto') x.editor = one; });   // a fotók nem a vágóé
+  if (one) want.forEach(x => { if (!x.editor && x.k !== 'foto' && !x.nl) x.editor = one; });   // a fotók nem a vágóé
   vidNamesFix_(want);
   return want;
 }
@@ -49,7 +49,9 @@ function unitOwner_(et, vg, k, i) {
 }
 /** A videók vágója a kiosztásból (editTasks) – így a kártyán választott vágó kapja meg a videót (a szakember is csak a sajátját látja). */
 function videosOwnerSync_(vids, et, vg) {
-  return vids.map(x => { if (!x || x.k === 'foto' || !VIDEO_KINDS_.some(kn => kn[0] === x.k)) return x; const o = unitOwner_(et, vg, x.k, Number(String(x.id).split('-').pop()) || 1); return o && o !== x.editor ? Object.assign({}, x, { editor: o }) : x; });
+  return vids.map(x => { if (!x || x.k === 'foto' || !VIDEO_KINDS_.some(kn => kn[0] === x.k)) return x; const ix = Number(String(x.id).split('-').pop()) || 1;
+    if (x.nl) { const has = key => Object.keys(et).find(id => vg.indexOf(id) >= 0 && (et[id] || []).indexOf(key) >= 0) || ''; const ov = x.k === 'er_post_n' ? has('er_post_n_r' + ix) : has('v_' + x.k + '_' + ix); if (!ov) return x.editor ? Object.assign({}, x, { editor: '' }) : x; const y = Object.assign({}, x, { editor: ov }); delete y.nl; return y; }   /* „Később választok”: csak a kifejezetten erre a kártyára választott vágó */
+    const o = unitOwner_(et, vg, x.k, ix); return o && o !== x.editor ? Object.assign({}, x, { editor: o }) : x; });
 }
 /** Videónevek rendbetétele (Ervin, 2026-11-28): ha egy fajtából csak egy videó maradt (pl. csökkentett darabszám után a „… 2”), sorszám nélküli nevet kap; ha több van, mindegyik a saját sorszámát (az azonosítóból). A kézzel átnevezett (cn) nevek nem változnak. */
 function vidNamesFix_(list) { const lbl = {}; VIDEO_KINDS_.forEach(k => { lbl[k[0]] = k[1]; }); const cnt = {}; list.forEach(x => { if (lbl[x.k]) cnt[x.k] = (cnt[x.k] || 0) + 1; });
@@ -1373,9 +1375,10 @@ function videoSet_(u, a) {
     if (a.editor !== undefined) {
       if (!mgr) throw new Error('FORBIDDEN: A vágót a projektvezető jelöli ki.');
       const ed = str_(a.editor, 64); if (ed && !readAll_('crew').some(c => c.id === ed)) throw new Error('Ismeretlen szakember.');
-      v.editor = ed; changed += 'vágó: ' + ed;
+      v.editor = ed; if (ed) delete v.nl; changed += 'vágó: ' + ed;
     }
     if (a.pr !== undefined) { if (!mgr) throw new Error('FORBIDDEN: A prioritást a projektvezető állítja.'); const n = Number(a.pr); v.pr = [1, 2, 3].indexOf(n) >= 0 ? n : 0; changed += (changed ? ', ' : '') + 'prioritás: ' + (v.pr || '–'); }   // utómunka-prioritás: 1 (legsürgősebb) – 3
+    if (a.nl !== undefined) { if (!mgr) throw new Error('FORBIDDEN: A vágót a projektvezető jelöli ki.'); if (a.nl) { v.nl = 1; v.editor = ''; } else delete v.nl; changed += (changed ? ', ' : '') + (a.nl ? 'vágó később' : 'vágó választható'); }
     if (a.bw !== undefined) { if (a.bw && v.st !== 'vagasra') throw new Error('Briefre csak az utómunka megkezdése előtt várhat a videó.'); if (a.bw) v.bw = 1; else delete v.bw; changed += (changed ? ', ' : '') + (a.bw ? 'briefre vár' : 'brief megérkezett'); }   // a vezető vagy a videó vágója jelöli (Ervin, 2026-12-15)
     if (a.name !== undefined) { if (!mgr) throw new Error('FORBIDDEN: A videó nevét a projektvezető módosíthatja.'); const nm = str_(a.name, 120).trim(); if (!nm) throw new Error('Adj nevet a videónak.'); v.name = nm; v.cn = 1; changed += (changed ? ', ' : '') + 'név: ' + nm; }   // a pCloud-mappa / fájl átnevezése külön hívásban (pcVidRename) – a felület azonnal utána kéri, és jelzi az eredményt
     if (a.link !== undefined && a.st === undefined) {   // új link (pl. lejárt / forgalmi limites pCloud-link helyett): a vezető vagy a videó vágója
