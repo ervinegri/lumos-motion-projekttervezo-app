@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "5a9eb9a51f",
+"at": "2026-12-15T23:34:58+01:00",
+"msg": "Ügyfélportál: a tábla a fejléccel egy szélességben ér véget"
+},
+{
 "id": "623511e946",
 "at": "2026-12-15T23:34:40+01:00",
 "msg": "Lejátszó: kurzor el – a sebesség-szám és a csúszka azonnal, a vezérlőkkel együtt tűnik el"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "05c17495cf",
 "at": "2026-12-15T22:55:20+01:00",
 "msg": "Dupla kattintásnál nem áll meg a videó; javítás-ablakban szóköz és dupla kattintás; Briefre vár halványabb"
-},
-{
-"id": "f74d0b0132",
-"at": "2026-12-15T22:52:46+01:00",
-"msg": "Könnyített előnézet a javítás alatti videó ügyfél által látott változatából is (portál)"
 }
 ];
 const allowed = require('./_auth.js');
