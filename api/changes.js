@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a2842d4b19",
+"at": "2026-12-15T19:21:23Z",
+"msg": "pCloud párosítás (Ervin: Aftermovie): ha a megnyitott videó pCloud-linkje nem játszható le, a háttér a videó saját mappájában megkeresi a legfrissebb fájlját, új nyilvános linket kér rá és a kártyára menti (csak az adott videóra, semmit nem töröl / mozgat)"
+},
+{
 "id": "ef926e10f7",
 "at": "2026-12-15T19:21:00Z",
 "msg": "Ügyfélportál: a Lejátszás gomb az ablakkal együtt jelenik meg; kurzor el a videóról: a vezérlők és a csúszka azonnal eltűnnek; a Kilépés gomb kattintásra jelez"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "629066a579",
 "at": "2026-12-15T17:57:01Z",
 "msg": "Ügyfélportál: nincs külön Megnézem gomb, az egész kártya kattintható; az ügyfélnek küldött linkek az ugyfelportal.lumosmotion.hu címen (a régiek is működnek)"
-},
-{
-"id": "5b55639740",
-"at": "2026-12-15T17:54:05Z",
-"msg": "Ügyfélportál: a videókártyák kattinthatók, a jóváhagyó oldal a portál saját ablakában nyílik (bezáráskor frissül); a jóváhagyott videó is megnézhető; a jóváhagyó oldalt azonos címről be lehet ágyazni"
 }
 ];
 const allowed = require('./_auth.js');
