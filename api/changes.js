@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b9fb2c8e75",
+"at": "2026-12-15T23:58:49+01:00",
+"msg": "Könnyített előnézet: a könnyű, de lassan induló (moov a végén) videókat újrakódolás nélkül gyorsan indulóvá alakítja; a régi kihagyásokat újranézi"
+},
+{
 "id": "b98d4fb137",
 "at": "2026-12-15T23:53:06+01:00",
 "msg": "Jóváhagyó oldal: fájlcsatolás + időkód egy sorban, a magyarázat ráhúzva jelenik meg; Mégse gomb a küldés mellett"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Ügyfélportál: a tartalom középen"
 },
 {
-"id": "3159abe4ed",
-"at": "2026-12-15T23:14:52+01:00",
-"msg": "Utómunka ⚙️: »Utómunka-felelős« magyarázat nélkül"
-},
-{
-"id": "98e91200ad",
-"at": "2026-12-15T22:14:33Z",
+"id": "50afd37126",
+"at": "2026-12-15T22:15:03Z",
 "msg": "Változásnapló frissítése"
 }
 ];
