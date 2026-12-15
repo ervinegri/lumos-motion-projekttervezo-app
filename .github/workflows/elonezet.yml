@@ -1,0 +1,26 @@
+name: Könnyített ügyfél-előnézet
+# A nagy (pl. 20 Mbit/s-os) videókból kb. 6 Mbit/s-os előnézet a jóváhagyó oldalnak – a vágónak nincs vele dolga (Ervin, 2026-12-15).
+# Titok nélkül: a háttér (Apps Script) a GitHub OIDC-tokent a Vercel /api/ghoidc végponttal ellenőrzi (csak ez a munkafolyamat, main ág).
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch: {}
+permissions:
+  id-token: write
+  contents: read
+concurrency:
+  group: elonezet
+  cancel-in-progress: false
+jobs:
+  elonezet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "config.js\nscripts/elonezet.mjs", sparse-checkout-cone-mode: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: ffmpeg
+        run: command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
+      - name: Előnézetek
+        run: node scripts/elonezet.mjs

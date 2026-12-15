@@ -5,7 +5,8 @@
   const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),DEMO=q.has('demo'),t=q.get('t')||(DEMO?'demo':'')||(/^\/(?:v\/)?([A-Za-z0-9]{6,16})\/?$/.exec(location.pathname)||[])[1]||'',d=q.get('d')||'';
   let CUR=q.get('v')||'';   /* több videó egy linken: a kiválasztott videó */
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const apiReal=(fn,args)=>fetch(window.LUMOS_API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args}),redirect:'follow'}).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error||'Hiba');return j.data;});
+  const PVL={};   /* könnyített előnézet (2026-12-15): eredeti link → a háttérben készült ~6 Mbit/s-os változat nyilvános linkje */
+  const apiReal=(fn,args)=>fetch(window.LUMOS_API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args}),redirect:'follow'}).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error||'Hiba');try{const d=j.data;if(d&&d.link&&d.pvl)PVL[d.link]=d.pvl;}catch(_){}return j.data;});
   /* Bemutató (sandbox): ?demo=1 – az ügyfél felülete valódi működéssel, de semmi nem megy a háttérbe. Több javításkérés is kipróbálható (a 2. kérésnél és a 3.-tól a figyelmeztetésekkel). */
   const DS={state:'wait',rounds:0};try{Object.assign(DS,JSON.parse(sessionStorage.getItem('lumos_demo')||'{}'));}catch(e){}
   const dInfo=()=>({wm:false,project:'Bemutató projekt',video:'Aftermovie (bemutató)',k:'aftermovie',link:'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',state:DS.state,rounds:DS.rounds,fbLast:DS.state==='mod'?(DS.fb||''):'',demo:true,review:'https://g.page/r/CTVRfe8K1Q20EBM/review'});
@@ -92,7 +93,11 @@ const pcPick=(L,name)=>pcHits(L,name).f;
     return PC[K]=(async()=>{for(const h of hosts){try{const sj=await (await fetch(`https://${h}.pcloud.com/showpublink?code=${encodeURIComponent(code)}`,{referrerPolicy:'no-referrer'})).json();if(!sj||sj.result!==0)continue;
         const f=vidOf(sj.metadata);if(!f)break;const alts=(()=>{if(!sj.metadata.isfolder)return [];const L=[];(function w(c){(c||[]).forEach(y=>{if(y.isfolder)w(y.contents);else if(/^video\//.test(y.contenttype||'')||/\.(mp4|mov|m4v|webm)$/i.test(y.name||''))L.push(y);});})(sj.metadata.contents);return pcHits(L,name).alts.map(y=>({id:y.fileid,name:y.name}));})();const fid=f.fileid&&sj.metadata.isfolder?'&fileid='+f.fileid:'';
         const [j,jd,jv]=await Promise.all([0,1].map(fd=>fetch(`https://${h}.pcloud.com/getpublinkdownload?code=${encodeURIComponent(code)}&forcedownload=${fd}${fid}`,{referrerPolicy:'no-referrer'}).then(r=>r.json()).catch(()=>null)).concat([pcVar(h,code,fid)]));
-        if(j&&j.result===0&&j.hosts&&j.hosts.length&&j.path)return PCV[K]={h,code,cur:f.fileid,alts,src:jv||'https://'+j.hosts[0]+j.path,dl:jd&&jd.result===0&&jd.hosts&&jd.hosts.length?'https://'+jd.hosts[0]+jd.path:''};}catch(e){}}PC[K]=null;return null;})();}
+        if(j&&j.result===0&&j.hosts&&j.hosts.length&&j.path){const o={h,code,cur:f.fileid,alts,src:jv||'https://'+j.hosts[0]+j.path,dl:jd&&jd.result===0&&jd.hosts&&jd.hosts.length?'https://'+jd.hosts[0]+jd.path:''};
+          if(PVL[link]){const ps=await pvSrc(PVL[link]);if(ps){o.src=ps;o.pv=1;}}   /* lejátszás a könnyített előnézetből, a letöltés gomb marad az eredeti */
+          return PCV[K]=o;}}catch(e){}}PC[K]=null;return null;})();}
+  /* az előnézet (egyetlen fájl nyilvános linkje) közvetlen lejátszási címe */
+  async function pvSrc(pl){const m=/code=([\w-]+)/.exec(String(pl||''));if(!m)return '';for(const h of ['eapi','api']){try{const j=await fetch(`https://${h}.pcloud.com/getpublinkdownload?code=${encodeURIComponent(m[1])}&forcedownload=0`,{referrerPolicy:'no-referrer'}).then(r=>r.json());if(j&&j.result===0&&j.hosts&&j.hosts.length&&j.path)return 'https://'+j.hosts[0]+j.path;}catch(e){}}return '';}
   /* Könnyített lejátszás (Ervin, 2026-12-11: az ügyfeleknek nagyon lassan töltött be, a pCloud saját lejátszója viszont szépen ment): a pCloud a feltöltött
      videóból kisebb felbontású / bitrátájú változatokat is készít – telefonon / gyenge neten max. 720p kb. 5 Mbps, gépen max. 1080p kb. 12 Mbps változatot
      játszunk le; ha az eredeti ennél kisebb, vagy nincs változat, marad az eredeti. A letöltés gomb mindig az eredeti fájlt adja. */

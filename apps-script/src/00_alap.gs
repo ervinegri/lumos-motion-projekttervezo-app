@@ -186,6 +186,8 @@ function api_(raw) {
     else if (fn === 'googleLogin') return googleLogin(args[0]);
     else if (fn === 'clientReview') return clientReview_(args[0]);
     else if (fn === 'clientInfo') return clientInfo_(args[0], args[1] !== 'preview' && !staffTok_(args[3]), args[2]);   // bejelentkezett csapattag megnyitása nem számít az ügyfél megnyitásának   // nyilvános: az ügyfél jóváhagyó oldala (aláírt kulccsal)
+    else if (fn === 'pvJobs') return pvJobs_(args[0]);   // nyilvános, de GitHub OIDC-tokennel: a könnyített előnézet készítőjének teendői (78_elonezet)
+    else if (fn === 'pvDone') return pvDone_(args[0], args[1]);
     else if (fn === 'clientTrFolders') return clientTrFolders_(args[0], args[1]);   // nyilvános (aláírt kulccsal): angol ügyfélnél a galéria mappacímei angolul
     else if (fn === 'clientDecide') return pubOnce_(fn, args, () => clientDecide_(args[0], args[1], args[2], args[3]));   // párhuzamos másodpéldány (dupla kérés) megvárja az elsőt, utána az állapot alapján már nem dönt újra
     else if (fn === 'clientUpDel') return clientUpDel_(args[0], args[1], args[2]);

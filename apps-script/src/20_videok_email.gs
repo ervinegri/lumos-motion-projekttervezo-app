@@ -880,7 +880,7 @@ function gbpPushInfo_(u) { const P = gbpProps_(); let cur = null; try { cur = gb
   return { account: String(gbpLocation_()).split('/').slice(0, 2).join('/'), setting: cur, pushUrl: GBP_PUSH_URL_ + '?t=' + gbpPushToken_(), last: P.getProperty('GBP_PUSH_LAST') || '' }; }
 /** Ügyfelek, akik már írtak értékelést (kisbetűs cégnév) – nekik nem megy emlékeztető. */
 function gbpReviewed_() { const o = {}; try { readAll_('gReviews').forEach(x => { if (x.client) o[String(x.client).trim().toLowerCase()] = 1; }); } catch (e) {} return o; }
-function clientInfo_(t, seen, vid) { CI_ON_ = true; CI_PROJ_ = null; try { return clientInfoRun_(t, seen, vid); } finally { CI_ON_ = false; CI_PROJ_ = null; } }
+function clientInfo_(t, seen, vid) { CI_ON_ = true; CI_PROJ_ = null; try { const r = clientInfoRun_(t, seen, vid); try { if (r && r.link && typeof pvLinkOf_ === 'function') { const pv = pvLinkOf_(r.link); if (pv) r.pvl = pv; } } catch (e) { } return r; } finally { CI_ON_ = false; CI_PROJ_ = null; } }   // pvl: könnyített előnézet (78_elonezet)
 function clientInfoRun_(t, seen, vid) { { const o0 = clientTokenRead_(t); if (o0.r) return rawClientInfo_(o0, seen); }   // nyersanyag-link: megnyitás feljegyzése, az oldal továbbvisz a mappába
   const r = clientInfoCore_(t, seen, vid);
   try { if (r && !r.preview && clientTokenRead_(t).f) r.fin = true; } catch (e) {}
