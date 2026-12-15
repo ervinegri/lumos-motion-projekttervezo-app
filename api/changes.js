@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "15cbef1584",
+"at": "2026-12-15T17:45:28Z",
+"msg": "Ügyfélportál: a projekt az ügyfélé akkor is, ha más néven szerepel, de a kapcsolattartója az ügyfél portálos címe; belső előnézetben kapcsolattartó nevével (pl. Tóth Enikő) is kereshető, a legutóbb nézett ügyfél megmarad"
+},
+{
 "id": "ad993bb600",
 "at": "2026-12-15T17:42:22Z",
 "msg": "Ügyfélportál: a cím mellett nem ismétli az „Ügyfélportál” szót (a logó kimondja)"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "pcvar: a vizsgálati ág kivéve"
 },
 {
-"id": "2ea04dcef0",
-"at": "2026-12-15T08:44:40+01:00",
-"msg": "Könnyített ügyfél-előnézet: GitHub-munkafolyamat (OIDC, titok nélkül) a nagy videókból ~6 Mbit/s-os előnézetet készít, a jóváhagyó oldal azt játssza le (a letöltés marad az eredeti)"
-},
-{
-"id": "8f639fcca3",
-"at": "2026-12-15T07:40:24Z",
+"id": "5608f91f1e",
+"at": "2026-12-15T07:44:51Z",
 "msg": "Változásnapló frissítése"
 }
 ];
