@@ -2,6 +2,16 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "7999bc6665",
+"at": "2026-12-15T17:38:25Z",
+"msg": "Ügyfélportál linkje: ugyfelportal.lumosmotion.hu"
+},
+{
+"id": "602c60509e",
+"at": "2026-12-15T17:30:52Z",
+"msg": "Háttérkód telepítési állapota: rendben"
+},
+{
 "id": "c826aa4ec8",
 "at": "2026-12-15T17:29:24Z",
 "msg": "Ügyfélportál saját címen: ugyfelportal.lumosmotion.hu → ugyfel.html"
@@ -117,14 +127,9 @@ const ITEMS = [
 "msg": "pcvar: pCloud HLS / átkódolt változat lekérésének vizsgálata (op=page, op=vlink)"
 },
 {
-"id": "854453c978",
-"at": "2026-12-15T08:37:22+01:00",
-"msg": "Értesítések: a cím fölötti fajta-címke elmarad, ha a cím már kimondja; a cím egy mérettel kisebb"
-},
-{
-"id": "8dfe27ca60",
-"at": "2026-12-14T16:30:43+01:00",
-"msg": "Amazon Business: a számla-PDF nem megy az OpenAI-hoz (az Amazon API-kérdőívben vállaltak szerint), az adatok a Reconciliation API-ból"
+"id": "8d9a314823",
+"at": "2026-12-15T07:37:33Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
