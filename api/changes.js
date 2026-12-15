@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "2792933a0b",
+"at": "2026-12-15T21:12:37Z",
+"msg": "Ügyfélportál: Meghívó kiküldése az ügyfél adatlapjáról (címzettenként külön levél a küldő saját címéről, külföldi ügyfélnek angolul, a meghívás ideje a név mellett); a portál gombjai a Vissza sorában"
+},
+{
 "id": "ce5cfe5896",
 "at": "2026-12-15T19:24:22Z",
 "msg": "Ügyfélportál: a javítás alatt lévő kártyára kattintva az ügyfél saját módosítási kérései (körönként, csak olvasható; belső megjegyzés nem)"
@@ -130,16 +135,6 @@ const ITEMS = [
 "id": "02b81c0cd7",
 "at": "2026-12-15T18:00:20Z",
 "msg": "Háttérkód telepítési állapota: rendben"
-},
-{
-"id": "04737f103c",
-"at": "2026-12-15T17:58:33Z",
-"msg": "Háttérkód telepítési állapota: HIBA"
-},
-{
-"id": "dc1d2a1ba5",
-"at": "2026-12-15T17:58:08Z",
-"msg": "Nagy hangfelvétel átirata: tömörítés a böngészőben (16 kHz mono MP3), szakaszos OpenAI-átirat, az „Átirat folytatása” tömörít és folytat"
 }
 ];
 const allowed = require('./_auth.js');
