@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "1f9ecb67ef",
+"at": "2026-12-15T17:23:04+01:00",
+"msg": "Ügyfélportál: »Visszajelzésre vár« narancs, »Jóváhagyva« zöld; belső előnézetben ?c= ügyfélnévvel / e-maillel is választható"
+},
+{
 "id": "af1aacc581",
 "at": "2026-12-15T17:20:05+01:00",
 "msg": "Ügyfélportál: alcím kivéve"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "5f346e4bdf",
 "at": "2026-12-14T13:25:18+01:00",
 "msg": "Középső értesítés és a Dolgozom-jelzés nem kerül egymásra"
-},
-{
-"id": "d5eaa185dd",
-"at": "2026-12-14T13:23:50+01:00",
-"msg": "Új szerződés: az ügyfél kiválasztása a szerződés típusa elé kerül"
 }
 ];
 const allowed = require('./_auth.js');
