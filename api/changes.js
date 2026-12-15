@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "2ea04dcef0",
+"at": "2026-12-15T08:44:40+01:00",
+"msg": "Könnyített ügyfél-előnézet: GitHub-munkafolyamat (OIDC, titok nélkül) a nagy videókból ~6 Mbit/s-os előnézetet készít, a jóváhagyó oldal azt játssza le (a letöltés marad az eredeti)"
+},
+{
 "id": "7e9619573e",
 "at": "2026-12-15T08:40:14+01:00",
 "msg": "Értesítések listája: üzenet / értékelés / összefoglaló szövege nélkül – csak cím, projekt, ki, mikor"
