@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "955e34b675",
+"at": "2026-12-15T16:15:50Z",
+"msg": "Videó: a saját módosításkérésedről nem jön értesítés; a jóváhagyás visszavonása nem számít belső javítási körnek"
+},
+{
 "id": "c675c9ad44",
 "at": "2026-12-15T17:13:14+01:00",
 "msg": "Ügyfélportál: Google-belépéssel az ügyfél a saját cége projektjeinek kanbanját látja (projektváltó, kinél a labda, jóváhagyó link); hozzáférés az ügyfél adatlapján; adatvédelmi teszt"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "1a90b280e2",
 "at": "2026-12-14T11:15:30+01:00",
 "msg": "Szerződés-tervezet nem mentődik aláírtként és nem kerül a keretszerződés-nyilvántartásba (egyszeri javítás a mai hibás sorra); a minta fő gombja a Küldés az ügyfélnek; mentésjelzőből kivéve a „szerver lassan válaszol”"
-},
-{
-"id": "5789576d91",
-"at": "2026-12-14T11:12:08+01:00",
-"msg": "Ügyfelenként megjegyzett levélszöveg: mappa-link (projekt/kártya) és videó-kiküldés (egy/több); küldés után a pCloud-beállítás ablaka is bezárul"
 }
 ];
 const allowed = require('./_auth.js');
