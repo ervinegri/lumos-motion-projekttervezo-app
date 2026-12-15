@@ -75,6 +75,27 @@ h1{font-size:14px;font-weight:600;color:#56656f;margin:0;line-height:1.3}   /* a
 #fbov h3{margin:0 100px 4px 0;font-size:18px}#fbov .fbs{margin:0 0 14px;color:var(--mut);font-size:13px}
 #fbov .tc{font:inherit;font-weight:700;color:#1f4a85;background:#e6eefb;border:1px solid #c3d4f0;border-radius:6px;padding:0 6px;cursor:pointer}#fbov .tc:hover{background:#d3e2f8}
 #fbov .fbx.vert{width:min(1000px,100%)}#fbov .fbx.vert .fbg{display:grid;grid-template-columns:minmax(260px,360px) 1fr;gap:20px;align-items:start}#fbov .fbx.vert .fbv{aspect-ratio:9/16;max-height:72vh}#fbov .fbx.vert .fbr{max-height:76vh;overflow:auto}@media (max-width:700px){#fbov .fbx.vert .fbg{display:block}#fbov .fbx.vert .fbv{max-height:60vh;margin:0 auto 8px}}
+/* a javítás-ablak lejátszója ugyanaz, mint a jóváhagyó oldalé (Ervin, 2026-12-15): zöld ▶, saját csúszka, sebesség, teljes képernyő */
+#fbov .fbv.has-sbar video::-webkit-media-controls-timeline{display:none!important}
+#fbov .fbv.has-sbar video::-webkit-media-controls-panel{padding-bottom:22px}
+#fbov .sbar{position:absolute;left:14px;right:14px;bottom:8px;height:22px;z-index:4;cursor:pointer;display:flex;align-items:center;touch-action:none}
+#fbov .strack{position:relative;width:100%;height:8px;border-radius:999px;background:rgba(255,255,255,.28)}
+#fbov .sbuf{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:rgba(255,255,255,.35);width:0}
+#fbov .sfill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,#5fcf8f,#2e9e62);width:0}
+#fbov .shead{position:absolute;top:50%;left:0;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#fff;border:3px solid #2e9e62;box-shadow:0 2px 8px rgba(0,0,0,.4);transition:transform .12s}
+#fbov .sbar:hover .strack,.sbar.drag .strack{height:10px}.sbar:hover .shead,.sbar.drag .shead{transform:scale(1.15)}
+#fbov .bigplay{position:absolute;inset:0;z-index:5;border:0;background:rgba(14,22,32,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer;color:#fff;font-family:inherit}
+#fbov .bigplay .bp-i{width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,#5fcf8f,#2e9e62);color:#fff;font-size:34px;display:flex;align-items:center;justify-content:center;padding-left:6px;box-sizing:border-box;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .15s}
+#fbov .bigplay .bp-t{font-size:16px;font-weight:600;letter-spacing:.04em;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+#fbov .bigplay:hover .bp-i{transform:scale(1.07)}.bigplay:active .bp-i{transform:scale(.96)}
+#fbov .fbv.own-fs video::-webkit-media-controls-fullscreen-button{display:none!important}
+#fbov .fbv.own-fs video::-webkit-media-controls-panel{padding-right:84px}
+#fbov .pctl{position:absolute;right:12px;bottom:32px;z-index:6;display:flex;gap:4px;align-items:center;transition:opacity .25s}
+#fbov .pctl button{display:flex;align-items:center;justify-content:center;height:30px;min-width:30px;padding:0 6px;border:0;border-radius:8px;background:none;color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+#fbov .pctl button:hover{background:rgba(255,255,255,.18)}.pctl .pspd.on{color:#7ee2a0}.pctl .pfs{padding:0}
+#fbov .fbv.pp:not(.mv) .pctl,#fbov .fbv.own-fs.pp:not(.mv) .sbar{opacity:0;pointer-events:none}#fbov .fbv.own-fs .sbar{transition:opacity .2s}#fbov .fbv:fullscreen .pctl{right:20px;bottom:40px}
+#fbov .fbv.wm-on .pctl{z-index:7}
+#fbov .fbv{position:relative}
 #fbov .fbv{background:#0d1117;border-radius:12px;overflow:hidden;margin:6px 0 8px;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center}#fbov .fbv video,#fbov .fbv iframe{width:100%;height:100%;border:0;display:block;background:#000}#fbov .fbvl{color:#aab4bd;font-size:13px}#fbov .fbvo{color:#fff;font-weight:700;text-decoration:none;padding:12px 18px;border:1px solid #445;border-radius:10px}
 #fbov .fbi{background:#f6f8fa;border-radius:12px;padding:12px 14px;margin-bottom:10px}#fbov .fbh{font-size:12px;color:var(--mut);margin-bottom:6px}#fbov .fbh b{color:#7a5600}#fbov .fbt{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
 @media (max-width:760px){#vov{padding:0}#vov .vbox{border-radius:0;height:100%}}
