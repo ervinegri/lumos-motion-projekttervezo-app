@@ -957,7 +957,7 @@ function laneToUnder(){const lm=document.querySelector('#modalRoot .bd-modal');i
   const m=lm.closest('.modal');if(m){mu.innerHTML=m.outerHTML;mu.querySelectorAll('[id]').forEach(x=>x.id=x.id+'-u');}return lm.dataset.pid||'';}
 /* Kijelölt videók egymás után: ‹ › a címsorban, jóváhagyás / visszadobás után a következő jön; „Mind jóváhagyása” egyszerre */
 function vvGo(i){const VL=window._vvList;if(!VL||i<0||i>=VL.items.length)return false;const box=document.querySelector('.vv-cm');if(box){const f=window.MODAL_BEFORE_CLOSE;window.MODAL_BEFORE_CLOSE=null;}   /* másik videóra lépve sem megy el a beírt szöveg – videónként piszkozat marad */
-  const x=VL.items[i];ACT['vid-view']({dataset:{pid:x.pid,vid:x.vid,list:'1',lane:VL.lane?'1':''}});return true;}
+  const x=VL.items[i];window._actInModal=null;   /* lapozás: a következő videó a helyére lép, nem rakódik az előző fölé (Ervin, 2026-12-15 – „megnyitja az összeset, de nem zárja be”) */ACT['vid-view']({dataset:{pid:x.pid,vid:x.vid,list:'1',lane:VL.lane?'1':''}});return true;}
 /* a ‹ › lapozó a verzióváltó sorában – a hozzászólás-oszlop része (vidCmHtml), így minden újrarajzoláskor benne van */
 function vvNavHtml(v){const VL=window._vvList;if(!VL||!VL.items||VL.items.length<2||!v)return '';const i=VL.items.findIndex(x=>x.vid===v.id);if(i<0)return '';const n=VL.items.length;
   const arr=d=>`<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
