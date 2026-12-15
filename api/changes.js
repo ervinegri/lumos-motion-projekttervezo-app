@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "af001775d4",
+"at": "2026-12-15T23:07:47+01:00",
+"msg": "Ügyfélportál előnézet: az ügyfél nem kerül a címsorba (régi ?c= címek ne hozzák vissza a korábbi ügyfelet)"
+},
+{
 "id": "339e702748",
 "at": "2026-12-15T23:03:40+01:00",
 "msg": "Időkód megjelenítése »▶ 0:30« (képkocka nélkül) a jóváhagyó oldalon és a portálon; a szöveg és az ugrás képkockapontos marad"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "1933ad65f8",
 "at": "2026-12-15T19:02:50Z",
 "msg": "Jóváhagyó oldal: a sebesség a lejátszóban (jobb felső sarok, 1× → 1,5× → 2×, teljes képernyőn is) a saját teljes képernyő gomb mellett; a lejátszó alatti Sebesség sor megszűnt. Portál: újranyitáskor a videó azonnal ott van és az elejéről indul"
-},
-{
-"id": "bfa3fbd411",
-"at": "2026-12-15T19:01:32Z",
-"msg": "Jóváhagyó oldal: a „A projektet lezártuk. Köszönjük a közös munkát!” sor törölve (angolul is)"
 }
 ];
 const allowed = require('./_auth.js');
