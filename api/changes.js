@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "4c510d3ee7",
+"at": "2026-12-15T13:58:28+01:00",
+"msg": "Gombok mögötti váratlan hiba nem marad néma (üzenet + Napló); beragadt háttérmentés 15 mp után nem tartja vissza az új ablakot"
+},
+{
 "id": "93da40ac98",
 "at": "2026-12-15T11:29:45+01:00",
 "msg": "Jóváhagyó oldal: a böngésző sötét módja ne fordítsa át (color-scheme: only light) – a logó és a szöveg olvasható marad"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "ec6eb8f54b",
 "at": "2026-12-14T10:50:48+01:00",
 "msg": "Új utómunka-kártya: a pCloud-mappája rögtön létrejön (a végleges névvel), nem az első feltöltéskor; projekt megnyitásakor a hiányzók is pótlódnak"
-},
-{
-"id": "5bd9881735",
-"at": "2026-12-14T09:47:13Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
