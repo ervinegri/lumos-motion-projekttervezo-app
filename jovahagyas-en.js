@@ -79,7 +79,6 @@
     '⭐ Elégedett voltál a munkánkkal?':'⭐ Were you happy with our work?',
     'Nagyon sokat segítene nekünk egy rövid Google-értékelés – egy perc az egész.':'A short Google review would help us a lot – it only takes a minute.',
     '⭐ Értékelés írása':'⭐ Write a review',
-    '🎬 A projektet lezártuk. Köszönjük a közös munkát!':'🎬 The project is complete. Thank you for working with us!',
     '🎬 Elkészültek a fotók – jó nézelődést!':'🎬 The photos are ready – enjoy!',
     '🎬 Elkészült a videó – jó nézést!':'🎬 The video is ready – enjoy watching!',
     'Hiányzó vagy hibás link.':'Missing or invalid link.',
