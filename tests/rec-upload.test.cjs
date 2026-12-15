@@ -4,7 +4,7 @@ const R=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 const src=R('sales.js');
 const x=/function recXhr\([\s\S]*?\n  x\.send\(body\);\}\);\}/.exec(src);assert(x,'recXhr hiányzik');
 assert(!/upload\.onprogress|upload\.addEventListener/.test(x[0]),'az Apps Script felé menő XHR-en nem lehet feltöltés-figyelő (CORS-előkérést kényszerít, a kérés elbukik)');
-assert((src.match(/call\('recUpStart',\{[^}]*origin:location\.origin/g)||[]).length===2,'mindkét feltöltés kérje a közvetlen Drive-munkamenetet');
+assert((src.match(/call\('recUpStart',\{[^}]*origin:location\.origin/g)||[]).length===3,'minden feltöltés (felvétel, fájl, tömörített másolat) kérje a közvetlen Drive-munkamenetet');
 const a=src.indexOf('const recMB='),b=src.indexOf('async function recUpload');assert(a>0&&b>a);
 const calls=[];const ctx={console:{warn(){}},Math,window:{},FileReader:class{readAsDataURL(){setTimeout(()=>{this.result='data:x;base64,QUJD';this.onload();},0);}},
   call:async n=>{calls.push(n);return {done:true}},recXhr:async(n,a,f)=>{f&&f(0.5);calls.push(n+'@'+a.offset);return a.offset+3>=10?{done:true}:{next:a.offset+3};}};

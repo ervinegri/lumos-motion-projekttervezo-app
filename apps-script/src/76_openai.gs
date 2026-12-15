@@ -45,7 +45,7 @@ function oaiChatModel_() {
   try { C.put('oai_chat', m, 6 * 3600); } catch (e) { } return m;
 }
 /** Átirat: a lehető legjobb beállítással kezd (gpt-transcribe, magyar, beszélők szerint), és ha a modell valamelyik paramétert nem ismeri (400), egyszerűsít. */
-function oaiTranscribe_(blob, mime, name, ctx) {
+function oaiTranscribe_(blob, mime, name, ctx, off) {
   const ext = /mp4|m4a|aac/.test(mime) ? 'm4a' : /ogg/.test(mime) ? 'ogg' : /mpeg|mp3/.test(mime) ? 'mp3' : /wav/.test(mime) ? 'wav' : 'webm';
   const file = blob.copyBlob().setName(String(name || 'beszelgetes').replace(/\.\w+$/, '') + '.' + ext).setContentType(mime || 'audio/webm');
   const prompt = 'Magyar nyelvű üzleti beszélgetés (Lumos Motion – rendezvény- és videógyártás, értékesítés).' + (ctx ? ' ' + ctx : '');
@@ -60,13 +60,13 @@ function oaiTranscribe_(blob, mime, name, ctx) {
     try {
       const r = oaiFetch_('audio/transcriptions', { method: 'post', payload: Object.assign({ file: file }, t) });
       const j = JSON.parse(r.getContentText()); CacheService.getScriptCache().put('oai_tr', t.model + (t.response_format ? ' / ' + t.response_format : ''), 6 * 3600);
-      return oaiTrText_(j);
+      return oaiTrText_(j, off);
     } catch (e) { last = e; if (!(e.gCode === 400 || e.gCode === 404)) throw e; }   // csak a paraméter / modell nem ismert → egyszerűbb beállítás
   }
   throw last || new Error('Az átirat nem készült el.');
 }
-function oaiTrText_(j) {
-  const mmss = s => { s = Math.max(0, Math.round(Number(s) || 0)); return ('0' + Math.floor(s / 60)).slice(-2) + ':' + ('0' + s % 60).slice(-2); };
+function oaiTrText_(j, off) {
+  const mmss = s => { s = Math.max(0, Math.round((Number(s) || 0) + (Number(off) || 0))); return ('0' + Math.floor(s / 60)).slice(-2) + ':' + ('0' + s % 60).slice(-2); };
   const segs = Array.isArray(j.segments) ? j.segments : [];
   if (segs.length && segs.some(s => s.speaker != null)) {   // beszélők szerint: az egymás utáni azonos beszélő egy sorba
     const names = {}, out = []; let cur = null;
@@ -93,11 +93,40 @@ function oaiJson_(prompt, props) {
   }
   throw last;
 }
+/** MP3-felvétel átirata szakaszonként (2026-12-15): a fájlból csak az adott ~10 perces bájttartomány töltődik le (nincs 25 / 50 MB-os korlát),
+    a szakaszok átirata a Drive-on lévő átirat-fájlhoz fűződik, az időbélyegek a teljes felvételhez igazodnak. Minden szakasz külön kérés. */
+const OAI_SEG = 600;
+function recOaiMp3Step_(did, rid, d, r0, f, size) {
+  let m = r0.mp3, segs = r0.segs || 0;
+  if (!m || !segs) {
+    m = recMp3Info_(recRange_(r0.fileId, 0, Math.min(size, 262144) - 1), size, Number(r0.dur) || 0);
+    let sb = Math.min(OAI_SEG * m.bps, 20 * 1024 * 1024); if (m.frame) sb = Math.max(m.frame, Math.floor(sb / m.frame) * m.frame); m.sb = Math.max(65536, Math.floor(sb));
+    segs = Math.max(1, Math.ceil((size - m.start) / m.sb));
+    const r = recEdit_(did, rid, x => { x.mp3 = m; x.segs = segs; x.seg = 0; x.trTail = ''; x.prov = 'openai'; x.st = 'átirat készül'; x.err = ''; x.retries = 0; x.retryAt = ''; });
+    return { rec: recPub_(r), more: true };
+  }
+  const i = r0.seg || 0, from = m.start + i * m.sb, to = Math.min(size, from + m.sb) - 1;
+  const part = Utilities.newBlob(recRange_(r0.fileId, from, to), 'audio/mpeg', 'resz' + (i + 1) + '.mp3');
+  const ctx = (d && d.client ? 'Ügyfél: ' + d.client + '. ' : '') + (r0.trTail ? 'Az előző rész vége: „' + r0.trTail + '”' : '');
+  const txt = oaiTranscribe_(part, 'audio/mpeg', f.getName() + ' ' + (i + 1), ctx, Math.round((from - m.start) / m.bps));
+  const nm = f.getName().replace(/\.\w+$/, '').replace(/ \(tömörített\)$/, '') + ' – átirat.txt';
+  let trId = r0.trId || '', prev = '';
+  if (trId && i > 0) { try { prev = DriveApp.getFileById(trId).getBlob().getDataAsString('UTF-8'); } catch (e) { trId = ''; } }
+  const all = (prev ? prev.replace(/\s+$/, '') + '\n' : '') + String(txt || '').trim();
+  try { if (trId) DriveApp.getFileById(trId).setContent(all || '(nincs érthető beszéd)'); else trId = recFolder_().createFile(Utilities.newBlob(all || '(nincs érthető beszéd)', 'text/plain', nm)).getId(); }
+  catch (e) { trId = recFolder_().createFile(Utilities.newBlob(all || '(nincs érthető beszéd)', 'text/plain', nm)).getId(); }
+  const last = i + 1 >= segs, tail = String(txt || '').replace(/\s+/g, ' ').trim().slice(-300);
+  const r = recEdit_(did, rid, x => { x.retries = 0; x.retryAt = ''; x.trId = trId; x.seg = i + 1; x.trTail = tail; x.err = '';
+    if (last) { x.trRaw = 1; x.st = 'összefoglaló készül'; delete x.trTail; } else x.st = 'átirat készül'; });
+  return { rec: recPub_(r), more: true };
+}
 /** A felvétel feldolgozása OpenAI-jal (a recProcess_ hívja, a hibakezelés – várakozás, újrapróbálás – ott van). */
 function recProcessOai_(u, did, rid, d, r0) {
   if (!r0.trRaw) {   // 1) átirat
-    const f = DriveApp.getFileById(r0.fileId), blob = f.getBlob(), size = blob.getBytes().length;
-    if (size > OAI_MAX) throw new Error('A felvétel túl hosszú az OpenAI-átirathoz (legfeljebb 25 MB, kb. 100 perc).');
+    const f0 = DriveApp.getFileById(r0.fileId), size0 = f0.getSize(), mime0 = r0.mime || f0.getMimeType() || '';
+    if (/mpeg|mp3/.test(mime0)) return recOaiMp3Step_(did, rid, d, r0, f0, size0);   // MP3 (a nagy felvételek tömörített másolata is): 10 perces szakaszokban
+    if (size0 > OAI_MAX) throw recTooBig_();
+    const f = f0, blob = f.getBlob();
     const txt = oaiTranscribe_(blob, r0.mime || blob.getContentType() || 'audio/webm', f.getName(), d && d.client ? 'Ügyfél: ' + d.client + '.' : '');
     const nm = f.getName().replace(/\.\w+$/, '') + ' – átirat.txt';
     let trId = r0.trId || ''; try { if (trId) DriveApp.getFileById(trId).setContent(txt); else trId = recFolder_().createFile(Utilities.newBlob(txt || '(nincs érthető beszéd)', 'text/plain', nm)).getId(); } catch (e) { trId = recFolder_().createFile(Utilities.newBlob(txt || '(nincs érthető beszéd)', 'text/plain', nm)).getId(); }

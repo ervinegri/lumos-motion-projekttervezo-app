@@ -682,10 +682,17 @@ function recDropWire(L,did){const dz=L.querySelector('[data-rec-drop]');let dept
 function recFilePick(did,lay){const ok=lay&&lay.querySelector('#rec-ok');if(ok&&!ok.checked){toast('A feltöltéshez a partner hozzájárulása kell – pipáld be, ha megkérdezted.',true);return;}
   const inp=document.createElement('input');inp.type='file';inp.accept='audio/*,video/*,.m4a,.mp3,.wav,.ogg,.oga,.opus,.aac,.flac,.amr,.webm,.mp4,.m4v,.mov,.3gp';
   inp.onchange=()=>{const f=inp.files&&inp.files[0];if(f)recFileGo(did,lay&&lay.isConnected?lay:null,f);};inp.click();}
-async function recFileUpload(did,file){if(file.size>120*1024*1024){toast('A fájl túl nagy (legfeljebb 120 MB).',true);return;}
-  const mime=file.type||(/\.m4a$/i.test(file.name)?'audio/mp4':/\.mp3$/i.test(file.name)?'audio/mpeg':/\.wav$/i.test(file.name)?'audio/wav':'audio/webm');
-  const dur=await new Promise(ok=>{try{const a=document.createElement('audio');a.preload='metadata';a.onloadedmetadata=()=>{const d=a.duration;URL.revokeObjectURL(a.src);ok(isFinite(d)?d:0);};a.onerror=()=>ok(0);a.src=URL.createObjectURL(file);setTimeout(()=>ok(0),5000);}catch(e){ok(0);}});
-  const tst=t=>toast(t);tst('📁 Feltöltés indul: '+file.name);
+async function recFileUpload(did,file){
+  let mime=file.type||(/\.m4a$/i.test(file.name)?'audio/mp4':/\.mp3$/i.test(file.name)?'audio/mpeg':/\.wav$/i.test(file.name)?'audio/wav':'audio/webm');
+  let dur=await new Promise(ok=>{try{const a=document.createElement('audio');a.preload='metadata';a.onloadedmetadata=()=>{const d=a.duration;URL.revokeObjectURL(a.src);ok(isFinite(d)?d:0);};a.onerror=()=>ok(0);a.src=URL.createObjectURL(file);setTimeout(()=>ok(0),5000);}catch(e){ok(0);}});
+  const tst=t=>toast(t);
+  /* nagy fájl (pl. telefonos diktafon, videó): a böngésző beszédhez elég minőségre tömöríti (16 kHz mono MP3) – gyorsabb feltöltés, és az átirat sem akad el a méretkorláton (2026-12-15) */
+  if(file.size>REC_CMP_MIN){let lastC=-1;tst('🗜️ A felvétel tömörítése indul: '+file.name);
+    try{const c=await recCompact(file,(pc,t)=>{if(pc>=lastC+20){lastC=pc;tst('🗜️ '+t+' '+pc+'%');}});file=new File([c.blob],file.name.replace(/\.\w+$/,'')+'.mp3',{type:'audio/mpeg'});mime='audio/mpeg';if(c.dur)dur=c.dur;}
+    catch(e){console.warn('Tömörítés:',e);if(file.size>REC_BIG_UP){toast('A felvételt nem sikerült tömöríteni ('+errText(e)+'), az eredeti pedig túl nagy (legfeljebb 120 MB). Próbáld Chrome-ban, vagy vágd kisebb részekre.',true);return;}
+      tst('A tömörítés nem sikerült ('+errText(e)+') – az eredeti fájlt töltöm fel.');}}
+  if(file.size>REC_BIG_UP){toast('A fájl túl nagy (legfeljebb 120 MB).',true);return;}
+  tst('📁 Feltöltés indul: '+file.name);
   try{const st=await call('recUpStart',{dealId:did,size:file.size,mime,kind:'file',dur:Math.round(dur||0),consent:true,origin:location.origin});let lastPc=-1;
     const res=await recSend(st,file,(pc,t)=>{if(pc>=lastPc+25||pc>=100){lastPc=pc;tst('📁 '+t);}});
     if(res&&res.deals)S.deals=res.deals;recLoadIf(did);if(res&&res.ai&&res.rec){recStatus('✓ Feltöltve · átirat készül…');recRun(did,res.rec.id);}else toast('✓ A felvétel feltöltve');}
@@ -839,9 +846,39 @@ function recLoadIf(did){const b=document.getElementById('rec-list');if(b&&b.data
 /* az átirat állapota százalékkal (Ervin, 2026-12-10): feltöltés a Geminibe → szakaszonkénti átirat → összefoglaló */
 function recPctTxt(r){const segs=Number(r&&r.segs)||0,seg=Number(r&&r.seg)||0,sum=/összefoglal/.test(r&&r.st||'')||(segs&&seg>=segs);
   const pct=sum?95:segs?Math.round(8+Math.min(seg,segs)/segs*84):r&&r.gName?6:3;return (sum?'Összefoglaló készül…':'Átirat készül…')+' '+pct+'%'+(segs&&!sum?' ('+seg+'/'+segs+' szakasz)':'');}
+/* Túl nagy felvétel tömörítése (2026-12-15): az Apps Script 50 MB-nál nagyobb fájlt nem tud beolvasni, az OpenAI 25 MB-ot fogad.
+   A böngésző dekódolja a hangot (16 kHz, mono), és külön szálakon 32 kbit/s-os MP3-ba kódolja (~14 MB / óra) – beszédhez bőven elég. */
+const REC_CMP_MIN=20*1024*1024,REC_BIG_UP=120*1024*1024;
+async function recCompact(blob,onPct){const C=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  if(!C||!window.Worker)throw new Error('ez a böngésző nem tud hangot tömöríteni');
+  onPct(0,'Hang beolvasása…');const ab=await blob.arrayBuffer(),SR=16000;
+  const buf=await new Promise((ok,no)=>{try{const p=new C(1,SR,SR).decodeAudioData(ab,ok,e=>no(e||new Error('dekódolás')));if(p&&p.then)p.then(ok,no);}catch(e){no(e);}})
+    .catch(e=>{throw new Error('a böngésző nem tudja beolvasni ezt a hangfájlt'+(e&&e.message?' ('+e.message+')':''));});
+  const ch=buf.numberOfChannels,cs=[];for(let c=0;c<ch;c++)cs.push(buf.getChannelData(c));
+  const ratio=buf.sampleRate/SR,n=Math.floor(buf.length/ratio),pcm=new Int16Array(n);   /* a dekódolás már 16 kHz-re hoz; ha a böngésző mégsem, itt igazítjuk */
+  for(let i=0;i<n;i++){const j=ratio===1?i:Math.min(buf.length-1,Math.round(i*ratio));let v=0;for(let c=0;c<ch;c++)v+=cs[c][j];v/=ch;pcm[i]=v<=-1?-32768:v>=1?32767:v*32767;}
+  if(!n)throw new Error('a felvételben nincs hang');
+  const W=Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1)),FR=576*100,per=Math.ceil(n/W/FR)*FR,parts=[],prog=new Array(W).fill(0);
+  onPct(0,'Tömörítés…');
+  await Promise.all([...Array(W)].map((_,k)=>new Promise((ok,no)=>{const a=k*per,b=Math.min(n,a+per);if(a>=b){parts[k]=new Uint8Array(0);return ok();}
+    const w=new Worker('vendor/lamejs/mp3-worker.js'),sl=pcm.slice(a,b);
+    w.onmessage=e=>{const m=e.data||{};if(m.p!=null){prog[k]=m.p*(b-a);onPct(Math.min(99,Math.round(prog.reduce((x,y)=>x+y,0)/n*100)),'Tömörítés…');return;}
+      w.terminate();if(m.err)no(new Error(m.err));else{parts[k]=m.mp3;ok();}};
+    w.onerror=e=>{w.terminate();no(new Error(e&&e.message||'a tömörítés nem sikerült'));};
+    w.postMessage({pcm:sl,sr:SR,kbps:32},[sl.buffer]);})));
+  onPct(100,'Tömörítés…');return {blob:new Blob(parts,{type:'audio/mpeg'}),dur:n/SR};}
+/* a már feltöltött, túl nagy felvétel: letöltés (a visszahallgatás gyorsítótárát használja) → tömörítés → feltöltés ugyanahhoz a bejegyzéshez */
+async function recCompactReplace(did,rid){
+  const t0=setInterval(()=>{const P=REC_PROG[rid];recStatus('A felvétel betöltése a tömörítéshez… '+(P&&P.n?Math.round(P.d/P.n*100):0)+'%');},500);
+  let src;try{const url=await recAudioLoad(did,rid);src=await (await fetch(url)).blob();}finally{clearInterval(t0);}
+  const c=await recCompact(src,(pc,t)=>recStatus('🗜️ '+t+' '+pc+'%'));
+  const st=await call('recUpStart',{dealId:did,size:c.blob.size,mime:'audio/mpeg',kind:'file',dur:Math.round(c.dur||0),consent:true,origin:location.origin,replaceId:rid});
+  const res=await recSend(st,c.blob,(pc,t)=>recStatus('🗜️ Tömörített '+t.charAt(0).toLowerCase()+t.slice(1)));
+  if(!(res&&res.done))throw new Error('a tömörített felvétel feltöltése nem fejeződött be');recLoadIf(did);}
 /* átirat lépésenként (a háttér minden lépést külön kérésben végez) */
 async function recRun(did,rid){if(S._recRun)return;S._recRun=rid;let last=null;
-  try{let wait=null;recStatus('Átirat készül… 0%');for(let n=0;n<200;n++){const r=await call('recProcess',{dealId:did,id:rid});last=r.rec;recLoadIf(did);if(r.more&&last)recStatus(recPctTxt(last));if(!r.more){if(r.deals)S.deals=r.deals;if(r.wait)wait=r.retryAt||'';break;}}
+  try{let wait=null,cmp=0;recStatus('Átirat készül… 0%');for(let n=0;n<200;n++){const r=await call('recProcess',{dealId:did,id:rid});last=r.rec;recLoadIf(did);
+    if(r.compact){if(cmp++)throw new Error((last&&last.err)||'a felvétel túl nagy');await recCompactReplace(did,rid);recStatus('Átirat készül…');continue;}if(r.more&&last)recStatus(recPctTxt(last));if(!r.more){if(r.deals)S.deals=r.deals;if(r.wait)wait=r.retryAt||'';break;}}
     if(wait!==null){toast('⏳ A Google Gemini most túlterhelt – az átiratot automatikusan folytatom'+(wait?' '+wait.slice(11)+' körül':'')+', nem kell semmit tenned.');}   /* átmeneti hiba: nem hiba, a háttér magától újrapróbálja */
     else if(last&&last.st==='kész'){recResult(did,last);}   /* az összefoglaló ablaka maga a jelzés – külön értesítés nem kell */}
   catch(e){toast('Az átirat most nem készült el: '+errText(e)+' – a „Átirat folytatása” gombbal később folytatható.',true);recLoadIf(did);}

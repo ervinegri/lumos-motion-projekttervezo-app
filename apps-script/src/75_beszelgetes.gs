@@ -20,7 +20,7 @@ function recList_(u, a) { const did = str_(a && a.dealId, 64), d = recDeal_(u, d
   return out; }
 function recPub_(r) { return { id: r.id, at: r.at, by: r.by, kind: r.kind, kindTxt: REC_KIND[r.kind] || '', dur: r.dur || 0, size: r.size || 0, url: r.fileId ? 'https://drive.google.com/file/d/' + r.fileId + '/view' : '',
   st: r.st || 'felvéve', seg: r.seg || 0, segs: r.segs || 0, summary: r.summary || '', needs: r.needs || '', next: r.next || '', nextDate: r.nextDate || '', err: r.err || '', retryAt: r.retryAt || '',
-  trUrl: r.trId ? 'https://drive.google.com/file/d/' + r.trId + '/view' : '' }; }
+  trUrl: r.trId ? 'https://drive.google.com/file/d/' + r.trId + '/view' : '', mime: r.mime || '' }; }
 function recEdit_(did, rid, fn) { let out = null; withLock_(() => { const o = qGet_('REC_' + did) || { list: [] }, r = (o.list || []).find(x => x.id === rid); if (!r) throw new Error('A felvétel nem található.'); fn(r, o); qPut_('REC_' + did, o); out = r; }); return out; }
 function recNote_(u, did, txt) {   // a lehetőség jegyzetének elejére (mint az ajánlatküldésnél)
   withLock_(() => { const sh = sheetFor_('deals'), row = findRow_(sh, did); if (!row) return; const x = readRow_('deals', sh, row);
@@ -38,12 +38,17 @@ function recUpStart_(u, a) {
   if (/^video\//.test(mime)) mime = mime === 'video/webm' ? 'audio/webm' : 'audio/mp4';   // feltöltött videófájl (pl. telefonos felvétel): a hangja kell
   if (mime === 'audio/x-m4a') mime = 'audio/mp4';
   const ext = /mp4|m4a|aac/.test(mime) ? 'm4a' : /ogg/.test(mime) ? 'ogg' : /mpeg|mp3/.test(mime) ? 'mp3' : /wav/.test(mime) ? 'wav' : 'webm';
-  const fname = Utilities.formatDate(new Date(), SHEET_TZ, 'yyyy-MM-dd HH.mm') + ' – ' + String(d.title || 'Lehetőség').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-').slice(0, 90) + ' – ' + (REC_KIND[kind] || '') + '.' + ext;
-  const meta = { name: fname, parents: [recFolder_().getId()], mimeType: mime, description: u.name + ' rögzítette · ' + (d.title || '') + ' · a partner hozzájárult' };
+  /* a túl nagy felvétel tömörített másolata (2026-12-15): ugyanahhoz a bejegyzéshez kerül, az eredeti fájl megmarad (origId) */
+  const repId = a.replaceId ? str_(a.replaceId, 64) : '', rep0 = repId ? ((qGet_('REC_' + did) || {}).list || []).find(x => x.id === repId) : null;
+  if (repId && !rep0) throw new Error('A felvétel nem található.');
+  if (rep0 && u.role !== 'admin' && rep0.uid !== u.id) throw new Error('FORBIDDEN: csak a saját felvételedet dolgozhatod fel újra.');
+  let fname = Utilities.formatDate(new Date(), SHEET_TZ, 'yyyy-MM-dd HH.mm') + ' – ' + String(d.title || 'Lehetőség').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-').slice(0, 90) + ' – ' + (REC_KIND[kind] || '') + '.' + ext;
+  if (rep0) { kind = rep0.kind; try { fname = DriveApp.getFileById(rep0.origId || rep0.fileId).getName().replace(/\.\w+$/, '') + ' (tömörített).' + ext; } catch (e) { } }
+  const meta = { name: fname, parents: [recFolder_().getId()], mimeType: mime, description: u.name + ' rögzítette · ' + (d.title || '') + ' · a partner hozzájárult' + (rep0 ? ' · tömörített másolat az átirathoz' : '') };
   /* közvetlen feltöltés a böngészőből a Drive-ba, valós százalékkal (mint a videók mellékleteinél); ha a munkamenet nem nyílik meg, a darabolós út marad (2026-12-08) */
   const og = upOrigin_(a.origin); let dErr = og ? '' : 'origin: ' + String(a.origin || '').slice(0, 80);
   const dloc = og ? (() => { try { return upSession_(meta, mime, size, og); } catch (e) { dErr = String(e.message || e).slice(0, 200); return ''; } })() : '', loc = dloc ? '' : upSession_(meta, mime, size, '');
-  const id = Utilities.getUuid(); CacheService.getScriptCache().put('rec_' + id, JSON.stringify({ loc: loc, meta: meta, did: did, size: size, uid: u.id, mime: mime, kind: kind, dur: Math.round(Number(a.dur) || 0), name: fname }), 21600);
+  const id = Utilities.getUuid(); CacheService.getScriptCache().put('rec_' + id, JSON.stringify({ loc: loc, meta: meta, did: did, size: size, uid: u.id, mime: mime, kind: kind, dur: Math.round(Number(a.dur) || 0), name: fname, rep: rep0 ? repId : '' }), 21600);
   return { upId: id, chunk: REC_CHUNK, direct: dloc, dErr: dErr };
 }
 /** Darab feltöltése: a: {upId, offset, b64}. Az utolsó darab után a felvétel bekerül a lehetőséghez. */
@@ -70,6 +75,14 @@ function recUpDone_(u, a) {
 }
 function recUpFinish_(u, r, fileId, upId) {
   const C = CacheService.getScriptCache(), f = { id: fileId }; C.remove('rec_' + upId);
+  if (r.rep) {   // tömörített másolat: a meglévő bejegyzés új hangfájlt kap, az átirat elölről indul (a régi fájl origId-ként megmarad, törléskor az is a kukába kerül)
+    const x = recEdit_(r.did, r.rep, x => { if (!x.origId) x.origId = x.fileId; else if (x.fileId && x.fileId !== x.origId) { try { DriveApp.getFileById(x.fileId).setTrashed(true); } catch (e) { } }
+      x.fileId = f.id; x.mime = r.mime; x.size = r.size; if (r.dur) x.dur = r.dur; x.st = 'felvéve'; x.err = ''; x.retries = 0; x.retryAt = '';
+      ['trRaw', 'mp3', 'trTail', 'gUri', 'gName', 'gMime', 'gReady', 'tr'].forEach(k => { delete x[k]; }); x.seg = 0; x.segs = 0; });
+    logEvent_(u, 'Beszélgetés-felvétel tömörítve', r.name, recDurTxt_(x.dur));
+    const out = { done: true, rec: recPub_(x), ai: !!(geminiKey_() || openaiKey_()) }; try { C.put('recdone_' + upId, JSON.stringify({ rec: out.rec, ai: out.ai }), 3600); } catch (e) {}
+    return out;
+  }
   const rec = { id: Utilities.getUuid(), at: now_(), by: u.name, uid: u.id, kind: r.kind, dur: r.dur, size: r.size, mime: r.mime, fileId: f.id, st: 'felvéve', consent: true };
   withLock_(() => { const o = qGet_('REC_' + r.did) || { list: [] }; o.list = [rec].concat(o.list || []).slice(0, 200); qPut_('REC_' + r.did, o); });
   /* ha lesz összefoglaló, az kerül a jegyzetbe – a külön „rögzítve” bejegyzés felesleges lenne (Ervin, 2026-12-10) */
@@ -83,7 +96,7 @@ function recUpFinish_(u, r, fileId, upId) {
 function recDel_(u, a) {
   const did = str_(a && a.dealId, 64), rid = str_(a && a.id, 64); recDeal_(u, did);
   withLock_(() => { const o = qGet_('REC_' + did) || { list: [] }, r = (o.list || []).find(x => x.id === rid); if (!r) return; if (u.role !== 'admin' && r.uid !== u.id) throw new Error('FORBIDDEN: csak a saját felvételedet törölheted.');
-    [r.fileId, r.trId].forEach(id => { if (id) try { DriveApp.getFileById(id).setTrashed(true); } catch (e) {} }); o.list = o.list.filter(x => x.id !== rid); qPut_('REC_' + did, o); });
+    [r.fileId, r.trId, r.origId].forEach(id => { if (id) try { DriveApp.getFileById(id).setTrashed(true); } catch (e) {} }); o.list = o.list.filter(x => x.id !== rid); qPut_('REC_' + did, o); });
   logEvent_(u, 'Beszélgetés-felvétel törölve', did, ''); return recList_(u, { dealId: did });
 }
 
@@ -193,6 +206,7 @@ function recProcess_(u, a) {
   try {
     if (openaiKey_()) return recProcessOai_(u, did, rid, d, r0);   // OpenAI-kulccsal az OpenAI készíti (a félig Geminivel feldolgozott felvétel is átvált)
     if (!r0.gUri) {   // 1) a hangfájl a Gemini Files API-ba
+      if (DriveApp.getFileById(r0.fileId).getSize() > REC_BIG) throw recTooBig_();
       const blob = DriveApp.getFileById(r0.fileId).getBlob(), bytes = blob.getBytes(), mime = r0.mime || blob.getContentType() || 'audio/webm';
       const st = gemFetch_('https://generativelanguage.googleapis.com/upload/v1beta/files', { method: 'post', contentType: 'application/json',
         headers: { 'X-Goog-Upload-Protocol': 'resumable', 'X-Goog-Upload-Command': 'start', 'X-Goog-Upload-Header-Content-Length': String(bytes.length), 'X-Goog-Upload-Header-Content-Type': mime },
@@ -225,6 +239,10 @@ function recProcess_(u, a) {
     try { gemFetch_('https://generativelanguage.googleapis.com/v1beta/' + r0.gName, { method: 'delete' }); } catch (e) {}   // a Gemini-példány törlése (a felvétel a Drive-on marad)
     return recFinish_(u, did, rid, d, r0, full, sum, r0.trId || '');
   } catch (e) {
+    if (e.compact) {   // túl nagy fájl: a böngésző tömöríti (16 kHz mono MP3), és ugyanehhez a bejegyzéshez tölti fel – utána innen folytatódik
+      let r = null; try { r = recEdit_(did, rid, x => { x.st = 'hiba'; x.retryAt = ''; x.err = String(e.message).slice(0, 300); }); } catch (_) {}
+      return { rec: recPub_(r || r0), more: false, compact: true };
+    }
     /* átmeneti Gemini-hiba (túlterhelés, keret, szerverhiba): nem hiba, hanem várakozás – a háttér magától újrapróbálja (2, 5, 10, 20, 40, 60 perc múlva) */
     const tries = (Number(r0.retries) || 0) + 1;
     if ((e.gCode === 429 || e.gCode >= 500) && tries <= REC_RETRY_MIN.length) {
@@ -237,6 +255,34 @@ function recProcess_(u, a) {
     throw e;
   }
 }
+/* Az Apps Script legfeljebb 50 MB-os fájlt tud egyben beolvasni, az OpenAI 25 MB-ot fogad: a nagyobb felvételt a böngésző tömöríti (2026-12-15). */
+const REC_BIG = 45 * 1024 * 1024;
+function recTooBig_() { const e = new Error('A felvétel túl nagy az átirathoz – az „Átirat folytatása” gomb előbb tömöríti (beszédhez elég minőségre), utána elkészül az átirat.'); e.compact = true; return e; }
+/** A Drive-fájl egy bájttartománya (a getBlob 50 MB-os korlátja nélkül). */
+function recRange_(fileId, from, to) {
+  const res = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(fileId) + '?alt=media&supportsAllDrives=true', { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), Range: 'bytes=' + from + '-' + to }, muteHttpExceptions: true });
+  if (res.getResponseCode() >= 300) throw new Error('A hangfájl most nem olvasható (' + res.getResponseCode() + ').');
+  return res.getContent();
+}
+/** MP3: az első keret helye, mérete és a bájtsebesség (CBR-nél pontos; különben a hosszból becsülve). */
+function recMp3Info_(head, size, dur) {
+  const b = i => head[i] & 255; let p = 0;
+  if (b(0) === 0x49 && b(1) === 0x44 && b(2) === 0x33) p = 10 + ((b(6) & 127) << 21 | (b(7) & 127) << 14 | (b(8) & 127) << 7 | (b(9) & 127));
+  const BR1 = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320], BR2 = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160];
+  const SR = { 3: [44100, 48000, 32000], 2: [22050, 24000, 16000], 0: [11025, 12000, 8000] };
+  for (; p + 4 <= head.length; p++) {
+    if (b(p) !== 255 || (b(p + 1) & 0xE0) !== 0xE0) continue;
+    const v = (b(p + 1) >> 3) & 3, l = (b(p + 1) >> 1) & 3, bi = b(p + 2) >> 4, si = (b(p + 2) >> 2) & 3;
+    if (v === 1 || l !== 1 || bi === 0 || bi === 15 || si === 3) continue;
+    const br = (v === 3 ? BR1 : BR2)[bi], sr = SR[v][si], frame = Math.floor((v === 3 ? 144 : 72) * br * 1000 / sr);
+    const n = p + frame; if (n + 2 <= head.length && !(b(n) === 255 && (b(n + 1) & 0xE0) === 0xE0)) continue;   // a következő keret is ott kell kezdődjön
+    const cbrBps = br * 1000 / 8, estBps = dur > 0 ? (size - p) / dur : 0;
+    const cbr = !estBps || Math.abs(estBps - cbrBps) / cbrBps < 0.1;
+    return { start: p, frame: cbr ? frame : 0, bps: cbr ? cbrBps : estBps };
+  }
+  return { start: 0, frame: 0, bps: dur > 0 ? size / dur : 16000 };
+}
+
 /* ---- automatikus újrapróbálás (2026-11-26): átmeneti Gemini-hibánál a háttér magától folytatja, nem kell gombot nyomni ---- */
 const REC_RETRY_MIN = [2, 5, 10, 20, 40, 60];
 function recRetryList_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('REC_RETRY') || '[]'); } catch (e) { return []; } }
