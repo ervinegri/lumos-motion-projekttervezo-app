@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "5f4efd4d75",
+"at": "2026-12-15T09:04:55+01:00",
+"msg": "Könnyített előnézet: feltöltéskor / pCloud-link beírásakor azonnal indul (GitHub workflow_dispatch, kulcs a Beállításokban); tartalékként óránként egyszer"
+},
+{
 "id": "b725cc13f6",
 "at": "2026-12-15T09:01:15+01:00",
 "msg": "pcvar: a vizsgálati ág kivéve"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "badeeed9b8",
 "at": "2026-12-14T10:46:01+01:00",
 "msg": "Utómunka tábla: mentés közben is a piszkozat látszik – az új kártya nem tűnik el, majd jön vissza"
-},
-{
-"id": "aab48ed585",
-"at": "2026-12-14T10:42:44+01:00",
-"msg": "Projekt-mappa linkjének levele: a „…továbbküldheted” mondat kikerült; az előnézet sorrendje mint a levélben (szöveg → gomb → aláírás)"
 }
 ];
 const allowed = require('./_auth.js');
