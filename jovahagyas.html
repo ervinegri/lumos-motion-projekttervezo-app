@@ -240,10 +240,12 @@ html,body{overflow-x:clip}
 <style>:root{color-scheme:only light}</style>
 <style>/* sebesség + teljes képernyő a lejátszóban (2026-12-15) */
 .player.own-fs video::-webkit-media-controls-fullscreen-button{display:none!important}
-.pctl{position:absolute;top:10px;right:10px;z-index:6;display:flex;gap:6px;opacity:.85;transition:opacity .2s}
-.pctl button{display:flex;align-items:center;justify-content:center;height:34px;min-width:34px;padding:0 10px;border:0;border-radius:9px;background:rgba(0,0,0,.55);color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
-.pctl button:hover{background:rgba(0,0,0,.75)}.pctl .pspd.on{background:#4f9d69}.pctl .pfs{padding:0}
-.player:hover .pctl{opacity:1}.player:fullscreen .pctl{top:18px;right:18px;opacity:0}.player:fullscreen.mv .pctl,.player:fullscreen .pctl:hover{opacity:1}
+/* a jobb alsó sarokban, a hangerő mellett (Ervin): a böngésző vezérlősora jobbról helyet hagy nekik; lejátszás közben a vezérlőkkel együtt eltűnnek */
+.player.own-fs video::-webkit-media-controls-panel{padding-right:84px}
+.pctl{position:absolute;right:12px;bottom:32px;z-index:6;display:flex;gap:4px;align-items:center;transition:opacity .25s}
+.pctl button{display:flex;align-items:center;justify-content:center;height:30px;min-width:30px;padding:0 6px;border:0;border-radius:8px;background:none;color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.pctl button:hover{background:rgba(255,255,255,.18)}.pctl .pspd.on{color:#7ee2a0}.pctl .pfs{padding:0}
+.player.pp:not(.mv) .pctl{opacity:0;pointer-events:none}.player:fullscreen .pctl{right:20px;bottom:40px}
 .player.wm-on .pctl{z-index:7}
 </style>
 <style>/* az ügyfélportál ablakában (html.emb, jovahagyas.js): logó nélkül, a videó középen, a gombok alatta (Ervin, 2026-12-15) */
@@ -254,7 +256,9 @@ html.emb .body,html.emb .body.vside{display:block!important}
 html.emb .body>div:first-child{max-width:900px;margin:0 auto}
 html.emb .body>.ttl,html.emb .body>div>.ttl{text-align:center;justify-content:center;padding-right:90px;padding-left:90px}
 html.emb .body>.side{max-width:640px;margin:14px auto 0!important;width:auto!important;min-height:0!important;border:0!important;background:none!important;padding:0!important}   /* a gombok alatt nincs üres keret (a JS magasság-rögzítése itt nem kell) */
-html.emb .player.vert,html.emb .body.vside .player.vert{height:min(70vh,720px)!important;width:auto!important;margin:0 auto!important}
+html.emb .player.vert,html.emb .body.vside .player.vert{height:max(320px,calc(100vh - 170px))!important;width:auto!important;margin:0 auto!important}   /* a videó kitölti a cím és a gombok közti teljes magasságot (Ervin, 2026-12-15) */
+html.emb .player:not(.vert){width:min(100%,calc((100vh - 170px)*16/9))!important;margin:0 auto!important}
+html.emb body>.card{max-width:none!important}html.emb .body>div:first-child{max-width:none!important}
 html.emb #main.vside .varr{display:none!important}
 html.emb #pv-back{display:none!important}
 html.emb #intro{display:none!important}
