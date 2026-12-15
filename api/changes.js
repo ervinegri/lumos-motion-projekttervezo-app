@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "79cb93f00f",
+"at": "2026-12-15T18:07:31+01:00",
+"msg": "Ügyfélportál előnézet: ügyfél e-mail-címével is választható, nem talált ügyfélnél jelzés, az URL az ugyfel oldalon marad"
+},
+{
 "id": "09972452df",
 "at": "2026-12-15T18:07:02+01:00",
 "msg": "Ügyfélportál: belső előnézet gyorsítása (egy menet a projekteken), betöltési időkorlát és Újra gomb"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "Egységes ablakkezelés: ablakból nyitott ablak ✕ / Mégse után visszavisz az előzőhöz (többszintű), sikeres mentés/küldés után mind bezárul"
 },
 {
-"id": "8c98caca78",
-"at": "2026-12-14T13:29:50+01:00",
-"msg": "Kiállítói videós megbízás: hiányzó rendezvényadat helyett általános megfogalmazás („…” helyett)"
-},
-{
-"id": "1af555f058",
-"at": "2026-12-14T12:27:09Z",
+"id": "cb8acdb8f2",
+"at": "2026-12-14T12:30:05Z",
 "msg": "Változásnapló frissítése"
 }
 ];
