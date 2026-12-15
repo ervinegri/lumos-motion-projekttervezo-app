@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "4807298e48",
+"at": "2026-12-15T15:39:19+01:00",
+"msg": "Videóablak: a kiküldött ügyfél-levél a bejegyzés alatt magától látszik (a nagy nézet gombja megmarad)"
+},
+{
 "id": "815c03594d",
 "at": "2026-12-15T15:31:49+01:00",
 "msg": "Kiküldés az ügyfélnek (belső ellenőrzés nélkül): a vezető választhat az összes felvett címzett közül; új cím a ⚙️ címzettek közé kerül"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "509ff2ca53",
 "at": "2026-12-14T11:07:03+01:00",
 "msg": "pCloud-link küldése: a felkínált címzettek alapból nincsenek kipipálva; kijelölés nélkül figyelmeztet"
-},
-{
-"id": "3abecbd9eb",
-"at": "2026-12-14T11:03:52+01:00",
-"msg": "pCloud-link küldése: a címzettek pipálhatók – csak a kipipáltak kapják a levelet"
 }
 ];
 const allowed = require('./_auth.js');
