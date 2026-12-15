@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b288308e72",
+"at": "2026-12-15T18:17:22Z",
+"msg": "Ügyfélportál: logó zöld pipával (a jóváhagyásé mintájára); „Ti jöttök” kivéve; a videónevekben nincs hossz-jelölés az ügyfél felé (portál, jóváhagyó oldal)"
+},
+{
 "id": "8b59578625",
 "at": "2026-12-15T18:14:08Z",
 "msg": "Ügyfélportál: a videók a háttérben előre betöltődnek (kattintásra azonnal látszanak; az előtöltés nem számít megnyitásnak); a portál ablakában nincs Vissza gomb és logó, a videó középen, a gombok alatta; teljes képernyőn nincs kék keret"
@@ -132,9 +137,9 @@ const ITEMS = [
 "msg": "Ügyfélportál: »Visszajelzésre vár« narancs, »Jóváhagyva« zöld; belső előnézetben ?c= ügyfélnévvel / e-maillel is választható"
 },
 {
-"id": "af1aacc581",
-"at": "2026-12-15T17:20:05+01:00",
-"msg": "Ügyfélportál: alcím kivéve"
+"id": "7a4d2307e7",
+"at": "2026-12-15T16:20:17Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
