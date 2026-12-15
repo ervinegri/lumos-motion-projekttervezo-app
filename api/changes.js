@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "bcc1c02bec",
+"at": "2026-12-15T22:36:11+01:00",
+"msg": "Ügyfél-ablak: az ügyfélportál rész saját kék kártyán, a portál-gombok egy csoportban"
+},
+{
 "id": "fd45f59b2e",
 "at": "2026-12-15T22:34:12+01:00",
 "msg": "Ügyfélportál: Google-fiók jelzés jól látható címkeként, a névsorban közvetlenül az e-mail-cím után"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "4e0f202728",
 "at": "2026-12-15T18:30:22Z",
 "msg": "Jóváhagyó oldal a portál ablakában: a gombok körül nincs túl magas, üres keret"
-},
-{
-"id": "a2f5925039",
-"at": "2026-12-15T18:17:33Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
