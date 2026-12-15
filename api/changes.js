@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "607b508af3",
+"at": "2026-12-15T23:12:45+01:00",
+"msg": "Ügyfélportál: oszlopok legfeljebb 280 px szélesek"
+},
+{
 "id": "02aa0a1c30",
 "at": "2026-12-15T23:12:25+01:00",
 "msg": "Utómunka tábla: minden kártyán ⚙️ (pCloud-mappa, kártya törlése; jóváhagyottnál kivétel)"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "pCloud párosítás (Ervin: Aftermovie): ha a megnyitott videó pCloud-linkje nem játszható le, a háttér a videó saját mappájában megkeresi a legfrissebb fájlját, új nyilvános linket kér rá és a kártyára menti (csak az adott videóra, semmit nem töröl / mozgat)"
 },
 {
-"id": "ef926e10f7",
-"at": "2026-12-15T19:21:00Z",
-"msg": "Ügyfélportál: a Lejátszás gomb az ablakkal együtt jelenik meg; kurzor el a videóról: a vezérlők és a csúszka azonnal eltűnnek; a Kilépés gomb kattintásra jelez"
-},
-{
-"id": "3f4267cd34",
-"at": "2026-12-15T19:18:08Z",
+"id": "14fdde37a4",
+"at": "2026-12-15T19:21:10Z",
 "msg": "Változásnapló frissítése"
 }
 ];
