@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "981e0f066a",
+"at": "2026-12-15T23:13:16+01:00",
+"msg": "Utómunka tábla: a ⚙️ minden kártya jobb alsó sarkában"
+},
+{
 "id": "607b508af3",
 "at": "2026-12-15T23:12:45+01:00",
 "msg": "Ügyfélportál: oszlopok legfeljebb 280 px szélesek"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "Ügyfélportál: a javítás alatt lévő kártyára kattintva az ügyfél saját módosítási kérései (körönként, csak olvasható; belső megjegyzés nem)"
 },
 {
-"id": "a2842d4b19",
-"at": "2026-12-15T19:21:23Z",
-"msg": "pCloud párosítás (Ervin: Aftermovie): ha a megnyitott videó pCloud-linkje nem játszható le, a háttér a videó saját mappájában megkeresi a legfrissebb fájlját, új nyilvános linket kér rá és a kártyára menti (csak az adott videóra, semmit nem töröl / mozgat)"
-},
-{
-"id": "14fdde37a4",
-"at": "2026-12-15T19:21:10Z",
+"id": "8a32aa6435",
+"at": "2026-12-15T19:21:33Z",
 "msg": "Változásnapló frissítése"
 }
 ];
