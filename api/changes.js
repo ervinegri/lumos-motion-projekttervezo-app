@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "0a1ed0ef72",
+"at": "2026-12-15T18:04:50Z",
+"msg": "Ügyfélportál: a kártyák egyforma magasak (a verziójelzés nem növeli őket)"
+},
+{
 "id": "2fa30e53f1",
 "at": "2026-12-15T18:01:18Z",
 "msg": "Ügyfélportál: az oszlopok széle nem vágódik le (keret a körvonal helyett); a kártyák a belső kanban méretével"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "c675c9ad44",
 "at": "2026-12-15T17:13:14+01:00",
 "msg": "Ügyfélportál: Google-belépéssel az ügyfél a saját cége projektjeinek kanbanját látja (projektváltó, kinél a labda, jóváhagyó link); hozzáférés az ügyfél adatlapján; adatvédelmi teszt"
-},
-{
-"id": "5bb8dbad5f",
-"at": "2026-12-15T16:35:53+01:00",
-"msg": "NAV-ból behúzott számla: az app saját ablakában nyílik (bezárható, nyomtatható), nem új lapon – telefonon a kezdőképernyős appból nem lehetett kilépni"
 }
 ];
 const allowed = require('./_auth.js');
