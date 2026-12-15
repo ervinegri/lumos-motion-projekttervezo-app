@@ -26,11 +26,12 @@
     const nYou=b=>(b.cols.find(c=>c.k==='ugyfel')||{cards:[]}).cards.length,nOk=b=>(b.cols.find(c=>c.k==='kesz')||{cards:[]}).cards.length,nAll=b=>b.cols.reduce((x,c)=>x+c.cards.length,0);
     const ORD=BS.slice().sort((x,y)=>(nYou(y)>0)-(nYou(x)>0)||String(y.date||'').localeCompare(String(x.date||'')));
     ORD.forEach(b=>b.cols.forEach(c=>c.cards.forEach(x=>{if(x.lk&&x.i)LKI[x.lk]=x.i;})));
-    const card=c=>`<div class="kc${c.lk?' go':''}"${c.lk?` data-lk="${esc(c.lk)}"`:''}>${c.foto?'📷 ':''}${esc(c.n)}<div class="m">${c.fix?`<span class="b fix">${c.fix}. javítás</span>`:''}</div></div>`;   /* nincs külön gomb: az egész kártya kattintható */
+    const FB=[];const card=c=>{const fi=!c.lk&&c.fb&&c.fb.length?FB.push(c)-1:-1;return `<div class="kc${c.lk||fi>=0?' go':''}"${c.lk?` data-lk="${esc(c.lk)}"`:''}${fi>=0?` data-fb="${fi}"`:''}>${c.foto?'📷 ':''}${esc(c.n)}<div class="m">${c.fix?`<span class="b fix">${c.fix}. javítás</span>`:''}</div></div>`;};   /* nincs külön gomb: az egész kártya kattintható; javítás alatt: az ügyfél kérései */
     const sec=b=>`<section class="pj"><h2><span class="pn">${esc(b.name)}</span><small>${nOk(b)}/${nAll(b)} kész</small>${nYou(b)?`<span class="y">${nYou(b)} visszajelzésre vár</span>`:''}</h2><div class="kb">${b.cols.map(c=>`<div class="col k-${esc(c.k)}${c.you?' you':''}"><h3>${esc(c.l)} <i>${c.cards.length}</i></h3><div class="cc">${c.cards.map(card).join('')||'<div class="empty">–</div>'}</div></div>`).join('')}</div></section>`;
     $('main').innerHTML=sbar+ORD.map(sec).join('');
     {const L=[];ORD.forEach(b=>b.cols.filter(c=>c.k==='ugyfel').forEach(c=>c.cards.forEach(x=>{if(x.lk)L.push(x.lk);})));ORD.forEach(b=>b.cols.filter(c=>c.k!=='ugyfel').forEach(c=>c.cards.forEach(x=>{if(x.lk&&L.indexOf(x.lk)<0)L.push(x.lk);})));preload(L.slice(0,24));}
-    document.querySelectorAll('.kc.go').forEach(el=>el.onclick=ev=>{if(ev.metaKey||ev.ctrlKey){window.open(el.dataset.lk,'_blank','noopener');return;}openVid(el.dataset.lk);});
+    document.querySelectorAll('.kc[data-fb]').forEach(el=>el.onclick=()=>fbShow(FB[+el.dataset.fb]));
+    document.querySelectorAll('.kc.go[data-lk]').forEach(el=>el.onclick=ev=>{if(ev.metaKey||ev.ctrlKey){window.open(el.dataset.lk,'_blank','noopener');return;}openVid(el.dataset.lk);});
     wire();}
   /* a jóváhagyó oldal a portál saját ablakában (Ervin, 2026-12-15): ugyanarról a címről (/KÓD), a háttérben ELŐRE betöltve (?pf=1),
      így kattintásra azonnal látszik. Az előtöltés nem számít megnyitásnak: a megnyitást 'lm-show' üzenettel jelezzük a keretnek. */
@@ -50,6 +51,12 @@
     /* a keret bezáráskor MEGMARAD (Ervin, 2026-12-15: újranyitáskor ne kelljen újra várni): csak a lejátszás áll meg,
        a betöltött videó és a beírt szöveg megmarad, a videó az elejére áll; döntés után a keret maga mutatja a friss állapotot */
     if(f){try{const v=f.contentDocument&&f.contentDocument.querySelector('video');if(v){v.pause();try{v.currentTime=0;}catch(_){}}}catch(e){}}OPEN='';load();}
+  /* javítás alatt lévő videó: rákattintva az ügyfél saját módosítási kérései (Ervin, 2026-12-15) – csak olvasható */
+  function fbShow(c){if(!c)return;let m=$('fbov');if(!m){m=document.createElement('div');m.id='fbov';m.hidden=true;m.innerHTML='<div class="fbx" role="dialog" aria-modal="true"><button type="button" class="vx">✕ Bezárás</button><div class="fbc"></div></div>';document.body.appendChild(m);
+      const cl=()=>{m.hidden=true;document.body.style.overflow='';};m.querySelector('.vx').onclick=cl;m.onclick=e=>{if(e.target===m)cl();};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden)cl();});}
+    const dt=a=>{const f=fmt(a);return f?f+(String(a).length>11?' '+String(a).slice(11,16):''):'';};
+    m.querySelector('.fbc').innerHTML=`<h3>${esc(c.n)}</h3><p class="fbs">A videó most javítás alatt van. Ezeket a kéréseket küldtétek:</p>`+c.fb.slice().reverse().map(f=>`<div class="fbi"><div class="fbh"><b>${f.r}. javítás</b>${dt(f.at)?' · '+esc(dt(f.at)):''}</div><div class="fbt">${esc(f.t).replace(/\n/g,'<br>')}</div></div>`).join('');
+    m.hidden=false;document.body.style.overflow='hidden';}
   const CK='lm_portal_last';   /* gyorsítótár: belépéskor azonnal a legutóbbi állapot látszik, közben frissül */
   async function load(){if(!tok){showLogin('');return;}
     if(!D){try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c&&c.t===tok.slice(-12)&&(!ccid||c.c===ccid)&&c.d){AT='';render(c.d);}}catch(e){}}

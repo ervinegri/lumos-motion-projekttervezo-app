@@ -87,7 +87,8 @@ function portalBoard_(tok, pid, cid) {
       let fix = 0; try { fix = typeof vidClientRounds_ === 'function' ? Number(vidClientRounds_(v)) || 0 : 0; } catch (e) { fix = 0; }
       const lk = v.st === 'leadva' || v.st === 'jovahagyva' ? (A.staff ? portalPreviewLink_(p.id, v.id) : portalVidLink_(A.email, p.id, v.id)) : '';   // a jóváhagyott is megnézhető (a portál saját ablakában nyílik)
       bd.cols[ci].cards.push({ n: String(v.name || '').replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim(),   // „Short videó 3”: hossz-jelölés nélkül
-        foto: v.k === 'foto', fix: fix, lk: lk, i: lk ? portalInfo_(p, v, A.staff, fix, wmOf()) : null });
+        foto: v.k === 'foto', fix: fix, lk: lk, i: lk ? portalInfo_(p, v, A.staff, fix, wmOf()) : null,
+        fb: !lk && fix && typeof vidClientFbs_ === 'function' ? vidClientFbs_(v) : undefined });   // javítás alatt: rákattintva az ügyfél saját kérései (Ervin, 2026-12-15)
     });
     return bd; };
   const boards = P.map(mk), board = cur ? boards[P.indexOf(cur)] : null;

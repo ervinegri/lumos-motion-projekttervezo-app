@@ -665,6 +665,9 @@ let VCST_ = null, VCSTAT_ = 0;
 function vidStaffNames_() { if (VCST_ && Date.now() - VCSTAT_ < 60000) return VCST_; const st = {}; try { readAll_('crew').concat(loadUsers_()).forEach(x => { const n = String(x && x.name || '').trim().toLowerCase(); if (n) { st[n] = 1; n.split(/\s+/).forEach(w => { st[w] = 1; }); } }); } catch (e) {} VCST_ = st; VCSTAT_ = Date.now(); return st; }
 function vidClientLastFb_(v) { const st = vidStaffNames_();
   const L = (v && v.cm || []).filter(c => /^↩/.test(String(c.t || '')) && !st[String(c.by || '').trim().toLowerCase()]); return L.length ? String(L[L.length - 1].t).replace(/^↩\s*/, '') : ''; }
+/** az ügyfél saját módosítási kérései körönként (ügyfélportál, Ervin 2026-12-15) – csak az ügyfél írása: belső megjegyzés / csapattag hozzászólása soha */
+function vidClientFbs_(v) { const st = vidStaffNames_();
+  return (v && v.cm || []).filter(c => /^↩/.test(String(c.t || '')) && !st[String(c.by || '').trim().toLowerCase()]).map((c, i) => ({ r: i + 1, at: String(c.at || '').slice(0, 16), t: String(c.t).replace(/^↩\s*/, '').slice(0, 6000) })); }
 function vidClientRounds_(v) { const st = vidStaffNames_();
   return (v && v.cm || []).filter(c => /^↩/.test(String(c.t || '')) && !st[String(c.by || '').trim().toLowerCase()]).length; }
 /** A jóváhagyó oldal adatai + hány videó vár még a projektben ezen a linken kívül (a „projektet lezártuk” csak akkor jelenik meg, ha mind jóvá van hagyva). */
