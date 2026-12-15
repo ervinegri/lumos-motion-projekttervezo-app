@@ -49,7 +49,10 @@
   const KF=e=>{if(!OV||OV.hidden||!OPEN)return;const k=e.key,ok=k===' '||e.code==='Space'||k==='f'||k==='F'||k==='ArrowLeft'||k==='ArrowRight';if(!ok||e.metaKey||e.ctrlKey||e.altKey)return;
     const a=document.activeElement;if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'))return;const f=PFR[OPEN];if(!f||!f.contentWindow)return;e.preventDefault();e.stopPropagation();
     try{f.contentWindow.dispatchEvent(new f.contentWindow.KeyboardEvent(e.type,{key:k,code:e.code,shiftKey:e.shiftKey,repeat:e.repeat,bubbles:true,cancelable:true}));if(e.type==='keydown'&&(k==='f'||k==='F'))f.contentDocument.dispatchEvent(new f.contentWindow.KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}));}catch(_){}};
-  window.addEventListener('keydown',KF,true);window.addEventListener('keyup',KF,true);
+  window.addEventListener('keydown',KF,true);
+  /* a javítás-ablak videója: szóköz = indít / megállít (Ervin, 2026-12-15) */
+  window.addEventListener('keydown',e=>{const m=$('fbov');if(!m||m.hidden||(e.key!==' '&&e.code!=='Space')||e.metaKey||e.ctrlKey||e.altKey)return;const a=document.activeElement;if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.isContentEditable))return;
+    const v=m.querySelector('.fbv video');if(!v)return;e.preventDefault();e.stopPropagation();if(e.repeat)return;if(v.paused)v.play().catch(()=>{});else v.pause();},true);window.addEventListener('keyup',KF,true);
   function openVid(lk){const f=frame(lk);if(!f)return;ov();Object.values(PFR).forEach(x=>{x.hidden=x!==f;});OPEN=lk;setTimeout(()=>{try{if(OPEN===lk)f.contentWindow.focus();}catch(_){}},60);OV.hidden=false;document.body.style.overflow='hidden';
     try{f.contentWindow.postMessage('lm-show',location.origin);}catch(e){}f.addEventListener('load',()=>{if(OPEN===lk)try{f.contentWindow.postMessage('lm-show',location.origin);}catch(e){}},{once:true});}
   function closeVid(){if(!OV||OV.hidden)return;OV.hidden=true;document.body.style.overflow='';const f=PFR[OPEN];
@@ -75,7 +78,8 @@
     if((mm=/vimeo\.com\/(?:video\/)?(\d+)/.exec(l)))return ifr('https://player.vimeo.com/video/'+mm[1]);
     let src=cv.pvl?await pcDirect(cv.pvl):'';if(!src&&/pcloud\.link/i.test(l))src=await pcDirect(l);if(!src&&/\.(mp4|webm|mov|m4v)(\?|$)/i.test(l))src=l;
     if(!box.isConnected)return;
-    if(src){box.innerHTML=`<video controls playsinline preload="metadata" src="${esc(src)}"></video>`;const v=box.querySelector('video');v.addEventListener('loadedmetadata',()=>{const x=box.closest('.fbx');if(x&&v.videoHeight>v.videoWidth*1.1)x.classList.add('vert');},{once:true});return;}
+    if(src){box.innerHTML=`<video controls playsinline preload="metadata" src="${esc(src)}"></video>`;const v=box.querySelector('video');let was=null,t0=0;v.addEventListener('pointerdown',()=>{if(Date.now()-t0>400)was=!v.paused;t0=Date.now();});
+      v.addEventListener('dblclick',e=>{e.preventDefault();if(was!==null){if(was&&v.paused)v.play().catch(()=>{});else if(!was&&!v.paused)v.pause();}if(document.fullscreenElement)document.exitFullscreen();else if(v.requestFullscreen)v.requestFullscreen();else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();});v.addEventListener('loadedmetadata',()=>{const x=box.closest('.fbx');if(x&&v.videoHeight>v.videoWidth*1.1)x.classList.add('vert');},{once:true});return;}
     box.innerHTML=`<a class="fbvo" href="${esc(l)}" target="_blank" rel="noopener">▶ A videó megnyitása ↗</a>`;}
   const CK='lm_portal_last';   /* gyorsítótár: belépéskor azonnal a legutóbbi állapot látszik, közben frissül */
   async function load(){if(!tok){showLogin('');return;}

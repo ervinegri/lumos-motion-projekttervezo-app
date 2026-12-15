@@ -483,7 +483,9 @@ function bbStrip(t){return String(t||'').replace(/\[(\/?(u|s|color|font|size)(=[
     document.addEventListener('keydown',e=>{if((e.key!=='f'&&e.key!=='F')||e.metaKey||e.ctrlKey||e.altKey||typing())return;const pl=$('player');if(!pl||!vd())return;e.preventDefault();   /* F: teljes képernyő ki / be */
       if(document.fullscreenElement)document.exitFullscreen();else if(pl.requestFullscreen)pl.requestFullscreen();else{const v=vd();if(v&&v.webkitEnterFullscreen)v.webkitEnterFullscreen();}});
     /* dupla kattintás a videón: teljes képernyő ki / be (Ervin, 2026-12-15) */
-    document.addEventListener('dblclick',e=>{const pl=$('player');if(!pl||!vd()||!pl.contains(e.target))return;if(e.target.closest&&e.target.closest('button,a,input,textarea'))return;e.preventDefault();e.stopPropagation();
+    /* a dupla kattintás első kattintása ne állítsa meg / indítsa el a videót: a lenyomás előtti állapotot visszaállítjuk */
+    let dcWas=null,dcT=0;document.addEventListener('pointerdown',e=>{const pl=$('player'),v=vd();if(!pl||!v||!pl.contains(e.target))return;if(Date.now()-dcT>400){dcWas=!v.paused;}dcT=Date.now();},true);
+    document.addEventListener('dblclick',e=>{const pl=$('player');if(!pl||!vd()||!pl.contains(e.target))return;if(e.target.closest&&e.target.closest('button,a,input,textarea'))return;e.preventDefault();e.stopPropagation();const v0=vd();if(v0&&dcWas!==null){if(dcWas&&v0.paused)v0.play().catch(()=>{});else if(!dcWas&&!v0.paused)v0.pause();}
       if(document.fullscreenElement)document.exitFullscreen();else if(pl.requestFullscreen)pl.requestFullscreen();else{const v=vd();if(v&&v.webkitEnterFullscreen)v.webkitEnterFullscreen();}},true);
     const typ2=()=>{const a=document.activeElement;return a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'||a.isContentEditable);};   /* szóköz: gombon / a videón állva is lejátszás–megállítás (a böngésző saját kezelése nélkül, különben kétszer váltana) */
     window.addEventListener('keypress',e=>{if((e.code==='Space'||e.key===' ')&&!typ2()&&vd()){e.preventDefault();e.stopPropagation();}},true);
