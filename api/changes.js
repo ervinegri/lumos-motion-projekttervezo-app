@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "1bffb70768",
+"at": "2026-12-15T17:17:33+01:00",
+"msg": "Ügyfélportál: jóváhagyás a portálról is (személyre szóló link); belső előnézet az ügyvezetőnek / termelési vezetőnek ügyfélválasztóval (csak előnézeti linkek)"
+},
+{
 "id": "955e34b675",
 "at": "2026-12-15T16:15:50Z",
 "msg": "Videó: a saját módosításkérésedről nem jön értesítés; a jóváhagyás visszavonása nem számít belső javítási körnek"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "f773867153",
 "at": "2026-12-14T13:23:06+01:00",
 "msg": "Ablak fejléc: a lakat nem csúszik az ✕-re"
-},
-{
-"id": "1a90b280e2",
-"at": "2026-12-14T11:15:30+01:00",
-"msg": "Szerződés-tervezet nem mentődik aláírtként és nem kerül a keretszerződés-nyilvántartásba (egyszeri javítás a mai hibás sorra); a minta fő gombja a Küldés az ügyfélnek; mentésjelzőből kivéve a „szerver lassan válaszol”"
 }
 ];
 const allowed = require('./_auth.js');
