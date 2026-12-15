@@ -48,14 +48,15 @@ function portalLogout_(tok) { try { if (/^[0-9a-f]{64}$/.test(String(tok || ''))
 const PORTAL_COLS_ = [
   { k: 'var', l: 'Utómunkára vár', st: ['vagasra'] },
   { k: 'vagas', l: 'Utómunka alatt', st: ['vagas', 'modositas', 'ellen'] },
-  { k: 'ugyfel', l: 'Visszajelzésetekre vár', st: ['leadva'], you: true },
+  { k: 'ugyfel', l: 'Visszajelzésre vár', st: ['leadva'], you: true },
   { k: 'kesz', l: 'Jóváhagyva', st: ['jovahagyva'] }];
 function portalBoard_(tok, pid, cid) {
   const A = portalAuth_(tok);
   let all = null;
   if (A.staff) { const PR = readAll_('projects'), has = n => PR.some(p => String(p.client || '').trim().toLowerCase() === n && p.status !== 'lemondva' && parseVideos_(p.videos).length);
     all = readAll_('clients').filter(c => has(String(c.name || '').trim().toLowerCase())).sort((a, b) => String(a.name).localeCompare(String(b.name), 'hu'));
-    const pick = all.find(c => c.id === cid) || (pid && all.find(c => PR.some(p => p.id === pid && String(p.client || '').trim().toLowerCase() === String(c.name || '').trim().toLowerCase()))) || all[0];
+    const lc = String(cid || '').trim().toLowerCase(), byName = lc && (all.find(c => String(c.name || '').trim().toLowerCase() === lc) || all.find(c => String(c.name || '').toLowerCase().indexOf(lc) >= 0) || all.find(c => portalEmails_(c).some(e => e.indexOf(lc) >= 0)));
+    const pick = all.find(c => c.id === cid) || byName || (pid && all.find(c => PR.some(p => p.id === pid && String(p.client || '').trim().toLowerCase() === String(c.name || '').trim().toLowerCase()))) || all[0];
     A.clients = pick ? [pick] : []; }
   const names = A.clients.map(c => String(c.name || '').trim().toLowerCase());
   const P = readAll_('projects').filter(p => names.indexOf(String(p.client || '').trim().toLowerCase()) >= 0 && p.status !== 'lemondva')
