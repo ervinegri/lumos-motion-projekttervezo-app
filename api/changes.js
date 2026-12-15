@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e983233a0e",
+"at": "2026-12-15T23:38:32+01:00",
+"msg": "Kártya ⚙️: Leadás az ügyfél saját tárhelyére videónként"
+},
+{
 "id": "4c20b859fb",
 "at": "2026-12-15T23:36:44+01:00",
 "msg": "Javítás-ablak: egy magyarázó sor a cím alatt, a kérések a videóval egy magasságban kezdődnek"
@@ -142,13 +147,8 @@ const ITEMS = [
 "msg": "Ügyfélportál előnézet: az ügyfél nem kerül a címsorba (régi ?c= címek ne hozzák vissza a korábbi ügyfelet)"
 },
 {
-"id": "339e702748",
-"at": "2026-12-15T23:03:40+01:00",
-"msg": "Időkód megjelenítése »▶ 0:30« (képkocka nélkül) a jóváhagyó oldalon és a portálon; a szöveg és az ugrás képkockapontos marad"
-},
-{
-"id": "80427051e2",
-"at": "2026-12-15T21:58:57Z",
+"id": "1d3cfc40a5",
+"at": "2026-12-15T22:03:57Z",
 "msg": "Változásnapló frissítése"
 }
 ];
