@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e39b103b60",
+"at": "2026-12-15T17:51:39Z",
+"msg": "Jóváhagyó oldal: a „ha azokat is jóváhagyod, a projektet lezárjuk” mondatrész törölve (magyar és angol)"
+},
+{
 "id": "f8809e0a88",
 "at": "2026-12-15T17:50:35Z",
 "msg": "Ügyfélportál gyorsítása: minden projekt táblája egy válaszban, a fülváltás azonnali (kérés nélkül); belépéskor a legutóbbi állapot azonnal látszik, a frissítés a háttérben fut"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "93da40ac98",
 "at": "2026-12-15T11:29:45+01:00",
 "msg": "Jóváhagyó oldal: a böngésző sötét módja ne fordítsa át (color-scheme: only light) – a logó és a szöveg olvasható marad"
-},
-{
-"id": "5f4efd4d75",
-"at": "2026-12-15T09:04:55+01:00",
-"msg": "Könnyített előnézet: feltöltéskor / pCloud-link beírásakor azonnal indul (GitHub workflow_dispatch, kulcs a Beállításokban); tartalékként óránként egyszer"
 }
 ];
 const allowed = require('./_auth.js');
