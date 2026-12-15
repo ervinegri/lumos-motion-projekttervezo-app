@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "bfa3fbd411",
+"at": "2026-12-15T19:01:32Z",
+"msg": "Jóváhagyó oldal: a „A projektet lezártuk. Köszönjük a közös munkát!” sor törölve (angolul is)"
+},
+{
 "id": "2e13e97fed",
 "at": "2026-12-15T18:59:46Z",
 "msg": "Ügyfélportál: a videóablak bezáráskor megmarad (újranyitáskor azonnal ott van, nem tölt újra; ha ment, folytatódik); a portál ablakában a jóváhagyó oldal nyitóképe soha nem villan fel; a kártyáknak jól látható kerete van"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Ügyfélportál: a cím mellett nem ismétli az „Ügyfélportál” szót (a logó kimondja)"
 },
 {
-"id": "01584e0a08",
-"at": "2026-12-15T17:40:20Z",
-"msg": "Ügyfélportál: saját logó (LUMOS MOTION ÜGYFÉLPORTÁL); az ugyfelportal.lumosmotion.hu főoldala middleware-rel az ugyfel.html (a rewrite-ot az index.html megelőzte, ezért a fő app nyílt meg)"
-},
-{
-"id": "5ecf9c1278",
-"at": "2026-12-15T17:38:35Z",
+"id": "7fd07d042c",
+"at": "2026-12-15T17:40:32Z",
 "msg": "Változásnapló frissítése"
 }
 ];
