@@ -1123,3 +1123,35 @@ function clientRelink_(t, vid) {
   if (r.ok && r.link) { try { const pv = typeof pvLinkOf_ === 'function' ? pvLinkOf_(r.link) : ''; if (pv) r.pvl = pv; } catch (e) { } }
   return { ok: !!r.ok, link: r.ok ? r.link : '', pvl: r.pvl || '', changed: !!(r.ok && !r.same) };
 }
+/** A videó fájlja a kártya saját pCloud-mappájába (Ervin, 2026-12-15 – „itt miért nincs semmi, hozd be”): ha a kártya mappája üres, a linken lévő
+ *  fájlt átrakjuk oda (saját fiókban: áthelyezés – a megosztó link ugyanaz marad; más fiókjából: másolat). Mappalinknél a mappa videóit hozza. */
+function pcAdoptVid_(p, v) {
+  const code = pcCodeOf_(v && v.link); if (!code || !pvIsPcloud_(v.link)) return 'nincs pCloud-link';
+  const dir = pcVidDir_(p, v.name), cur = (pcApi_('listfolder', { folderid: dir }).metadata || {}).contents || [];
+  if (cur.some(c => !c.isfolder)) return 'már van benne fájl';
+  const pub = pcApi_('showpublink', { code: code }).metadata || {}; let files = [];
+  if (pub.isfolder) { if (Number(pub.folderid) === Number(dir)) return 'a link maga ez a mappa'; (function w(c) { (c || []).forEach(y => { if (y.isfolder) w(y.contents); else if (/^video\//.test(y.contenttype || '') || /\.(mp4|mov|m4v|webm)$/i.test(y.name || '')) files.push(y); }); })(pub.contents); }
+  else if (pub.fileid) files = [pub];
+  if (!files.length) return 'a linken nincs videó';
+  if (files.length > 1) {   // mappalinknél csak a videó nevéhez illő EGY fájl jöhet (a többi más kártyáé lehet)
+    const ns = String(v.name || '').match(/\d+/g), nn = ns ? String(Number(ns[ns.length - 1])) : '', re = nn ? new RegExp('(^|\\D)0*' + nn + '(\\D|$)') : null;
+    const hit = re ? files.filter(f => re.test(String(f.name || '').replace(/\.[^.]+$/, ''))) : [];
+    if (hit.length !== 1) return 'a linken több videó van – nem egyértelmű, melyik ez'; files = hit; }
+  let n = 0; files.slice(0, 10).forEach(f => { const ext = (String(f.name || '').match(/\.([a-z0-9]+)$/i) || [, 'mp4'])[1].toLowerCase(), to = pcNextName_(dir, pcFileBase_(p, v.name), ext, f.fileid);
+    try { pcApi_('renamefile', { fileid: Number(f.fileid), tofolderid: dir, toname: to }); n++; }
+    catch (e) { try { pcApi_('copypubfile', { code: code, fileid: Number(f.fileid), tofolderid: dir, toname: to }); n++; } catch (e2) { Logger.log('pcAdoptVid_ ' + f.name + ': ' + e + ' / ' + e2); } } });
+  return n ? n + ' fájl a kártya mappájába került' : 'nem sikerült';
+}
+/** a kártya ⚙️ menüjéből (vezetők): a: {projectId, id} */
+function pcAdopt_(u, a) {
+  pcLinkMgr_(u); const pid = str_(a && a.projectId, 64), vid = str_(a && a.id, 40), p = readAll_('projects').find(x => x.id === pid); if (!p) throw new Error('A projekt nem található.');
+  const v = parseVideos_(p.videos).find(x => x.id === vid); if (!v) throw new Error('A videó nem található.');
+  const r = pcAdoptVid_(p, v); logEvent_(u, 'pCloud: videó a kártya mappájába', p.name + ' – ' + v.name, r); return { msg: r };
+}
+/** egyszeri (2026-12-15): a Vegan Summit 2026 kártyáinak üres mappáiba a videók behozása */
+function pcAdoptOnce1215_() {
+  const P = PropertiesService.getScriptProperties(); if (P.getProperty('PC_ADOPT_1215') || !pcTok_()) return;
+  P.setProperty('PC_ADOPT_1215', '1');
+  readAll_('projects').filter(p => /vegan summit 2026/i.test(String(p.name || '')) && p.status !== 'lemondva').forEach(p => parseVideos_(p.videos).forEach(v => {
+    if (v.k === 'foto' || !v.link) return; try { Logger.log('pcAdoptOnce1215 ' + v.name + ': ' + pcAdoptVid_(p, v)); } catch (e) { Logger.log('pcAdoptOnce1215 ' + v.name + ': ' + e); } }));
+}
