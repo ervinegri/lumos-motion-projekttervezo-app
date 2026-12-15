@@ -2,6 +2,21 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "2fa30e53f1",
+"at": "2026-12-15T18:01:18Z",
+"msg": "Ügyfélportál: az oszlopok széle nem vágódik le (keret a körvonal helyett); a kártyák a belső kanban méretével"
+},
+{
+"id": "02b81c0cd7",
+"at": "2026-12-15T18:00:20Z",
+"msg": "Háttérkód telepítési állapota: rendben"
+},
+{
+"id": "04737f103c",
+"at": "2026-12-15T17:58:33Z",
+"msg": "Háttérkód telepítési állapota: HIBA"
+},
+{
 "id": "dc1d2a1ba5",
 "at": "2026-12-15T17:58:08Z",
 "msg": "Nagy hangfelvétel átirata: tömörítés a böngészőben (16 kHz mono MP3), szakaszos OpenAI-átirat, az „Átirat folytatása” tömörít és folytat"
@@ -120,16 +135,6 @@ const ITEMS = [
 "id": "5bb8dbad5f",
 "at": "2026-12-15T16:35:53+01:00",
 "msg": "NAV-ból behúzott számla: az app saját ablakában nyílik (bezárható, nyomtatható), nem új lapon – telefonon a kezdőképernyős appból nem lehetett kilépni"
-},
-{
-"id": "4807298e48",
-"at": "2026-12-15T15:39:19+01:00",
-"msg": "Videóablak: a kiküldött ügyfél-levél a bejegyzés alatt magától látszik (a nagy nézet gombja megmarad)"
-},
-{
-"id": "815c03594d",
-"at": "2026-12-15T15:31:49+01:00",
-"msg": "Kiküldés az ügyfélnek (belső ellenőrzés nélkül): a vezető választhat az összes felvett címzett közül; új cím a ⚙️ címzettek közé kerül"
 }
 ];
 const allowed = require('./_auth.js');
