@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "1d4f5a0cd6",
+"at": "2026-12-15T23:47:52+01:00",
+"msg": "Utómunka hozzáadása: a vágó-listában csak nevek"
+},
+{
 "id": "a36d5b60ed",
 "at": "2026-12-15T23:47:42+01:00",
 "msg": "Utómunka hozzáadása a sávablakból is működik (megnyitja a projektet és a hozzáadó kártyát); kártya ⚙️: a behozás pont kikerült"
@@ -142,9 +147,9 @@ const ITEMS = [
 "msg": "Utómunka tábla: a ⚙️ minden kártya jobb alsó sarkában"
 },
 {
-"id": "607b508af3",
-"at": "2026-12-15T23:12:45+01:00",
-"msg": "Ügyfélportál: oszlopok legfeljebb 280 px szélesek"
+"id": "b63aa3e853",
+"at": "2026-12-15T22:12:55Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
