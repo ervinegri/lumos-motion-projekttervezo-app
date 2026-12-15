@@ -78,7 +78,7 @@ const TABLES = {
     ['location', 'Tárolási hely'], ['format', 'Szenzorméret (FF / Crop)']] },
   clients: { tab: 'Ügyfelek', cols: [
     ['id', 'Azonosító (ne módosítsd)'], ['name', 'Cégnév'], ['tax', 'Adószám'], ['address', 'Székhely'], ['contactName', 'Kapcsolattartó'],
-    ['contactPhone', 'Telefon'], ['contactEmail', 'E-mail'], ['note', 'Megjegyzés'], ['createdAt', 'Létrehozva'], ['updatedAt', 'Módosítva'], ['rep', 'Cég képviselője (aláíró)'], ['repPhone', 'Képviselő telefonszáma'], ['repEmail', 'Képviselő e-mail-címe'], ['contactTitle', 'Kapcsolattartó titulusa'], ['repTitle', 'Képviselő titulusa'], ['tigMail', 'TIG e-mail sablon (JSON)'], ['billEmail', 'Pénzügyi e-mail (számla másolat)'], ['vidMail', 'Videó jóváhagyás e-mail sablon'], ['country', 'Ország (külföldi cégnél, ISO kód)'], ['finName', 'Pénzügyi kapcsolattartó'], ['finPhone', 'Pénzügyi kapcsolattartó telefonszáma'], ['finTitle', 'Pénzügyi kapcsolattartó titulusa'], ['remindMail', 'Fizetési emlékeztető e-mail sablon (JSON)'], ['dirMail', 'Mappa-link e-mail sablon (JSON)'], ['dlMail', 'Videó-kiküldés e-mail sablon (JSON)']] },
+    ['contactPhone', 'Telefon'], ['contactEmail', 'E-mail'], ['note', 'Megjegyzés'], ['createdAt', 'Létrehozva'], ['updatedAt', 'Módosítva'], ['rep', 'Cég képviselője (aláíró)'], ['repPhone', 'Képviselő telefonszáma'], ['repEmail', 'Képviselő e-mail-címe'], ['contactTitle', 'Kapcsolattartó titulusa'], ['repTitle', 'Képviselő titulusa'], ['tigMail', 'TIG e-mail sablon (JSON)'], ['billEmail', 'Pénzügyi e-mail (számla másolat)'], ['vidMail', 'Videó jóváhagyás e-mail sablon'], ['country', 'Ország (külföldi cégnél, ISO kód)'], ['finName', 'Pénzügyi kapcsolattartó'], ['finPhone', 'Pénzügyi kapcsolattartó telefonszáma'], ['finTitle', 'Pénzügyi kapcsolattartó titulusa'], ['remindMail', 'Fizetési emlékeztető e-mail sablon (JSON)'], ['dirMail', 'Mappa-link e-mail sablon (JSON)'], ['dlMail', 'Videó-kiküldés e-mail sablon (JSON)'], ['portal', 'Ügyfélportál hozzáférés (JSON)']] },
   finIncome: { tab: 'Bevételek', cols: [
     ['id', 'Azonosító (ne módosítsd)'], ['month', 'Hónap'], ['day', 'Nap'], ['name', 'Megnevezés'], ['payStatus', 'Fizetési állapot'], ['amount', 'Díjazás (nettó Ft)'],
     ['prod', 'Termelési költség (Ft)'], ['profit', 'Nyereség (Ft)'], ['ceo', 'Ügyvezető (Ft)'], ['rezsi', 'Eszköz, rezsi (Ft)'], ['marketing', 'Marketing (Ft)'],
@@ -186,6 +186,9 @@ function api_(raw) {
     else if (fn === 'googleLogin') return googleLogin(args[0]);
     else if (fn === 'clientReview') return clientReview_(args[0]);
     else if (fn === 'clientInfo') return clientInfo_(args[0], args[1] !== 'preview' && !staffTok_(args[3]), args[2]);   // bejelentkezett csapattag megnyitása nem számít az ügyfél megnyitásának   // nyilvános: az ügyfél jóváhagyó oldala (aláírt kulccsal)
+    else if (fn === 'portalLogin') return portalLogin_(args[0]);   // ügyfélportál (79_ugyfelportal): saját munkamenet, csak a szűrt kanban
+    else if (fn === 'portalBoard') return portalBoard_(args[0], args[1]);
+    else if (fn === 'portalLogout') return portalLogout_(args[0]);
     else if (fn === 'pvJobs') return pvJobs_(args[0]);   // nyilvános, de GitHub OIDC-tokennel: a könnyített előnézet készítőjének teendői (78_elonezet)
     else if (fn === 'pvDone') return pvDone_(args[0], args[1]);
     else if (fn === 'clientTrFolders') return clientTrFolders_(args[0], args[1]);   // nyilvános (aláírt kulccsal): angol ügyfélnél a galéria mappacímei angolul
