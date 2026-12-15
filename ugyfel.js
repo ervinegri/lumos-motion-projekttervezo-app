@@ -25,6 +25,7 @@
     const BS=(d.boards&&d.boards.length?d.boards:[d.board]),LI={};(d.list||[]).forEach(p=>{LI[p.id]=p;});
     const nYou=b=>(b.cols.find(c=>c.k==='ugyfel')||{cards:[]}).cards.length,nOk=b=>(b.cols.find(c=>c.k==='kesz')||{cards:[]}).cards.length,nAll=b=>b.cols.reduce((x,c)=>x+c.cards.length,0);
     const ORD=BS.slice().sort((x,y)=>(nYou(y)>0)-(nYou(x)>0)||String(y.date||'').localeCompare(String(x.date||'')));
+    ORD.forEach(b=>b.cols.forEach(c=>c.cards.forEach(x=>{if(x.lk&&x.i)LKI[x.lk]=x.i;})));
     const card=c=>`<div class="kc${c.lk?' go':''}"${c.lk?` data-lk="${esc(c.lk)}"`:''}>${c.foto?'📷 ':''}${esc(c.n)}<div class="m">${c.fix?`<span class="b fix">${c.fix}. javítás</span>`:''}</div></div>`;   /* nincs külön gomb: az egész kártya kattintható */
     const sec=b=>`<section class="pj"><h2><span class="pn">${esc(b.name)}</span><small>${nOk(b)}/${nAll(b)} kész</small>${nYou(b)?`<span class="y">${nYou(b)} visszajelzésre vár</span>`:''}</h2><div class="kb">${b.cols.map(c=>`<div class="col k-${esc(c.k)}${c.you?' you':''}"><h3>${esc(c.l)} <i>${c.cards.length}</i></h3><div class="cc">${c.cards.map(card).join('')||'<div class="empty">–</div>'}</div></div>`).join('')}</div></section>`;
     $('main').innerHTML=sbar+ORD.map(sec).join('');
@@ -37,7 +38,9 @@
   const srcOf=lk=>{try{const u=new URL(lk,location.href);return u.pathname+(u.search?u.search+'&':'?')+'pf=1';}catch(e){return '';}};
   function ov(){if(OV)return OV;OV=document.createElement('div');OV.id='vov';OV.hidden=true;OV.innerHTML='<div class="vbox"><button type="button" class="vx" aria-label="Bezárás">✕ Bezárás</button><div class="vfr"></div></div>';document.body.appendChild(OV);
     OV.querySelector('.vx').onclick=closeVid;OV.onclick=e=>{if(e.target===OV)closeVid();};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!OV.hidden)closeVid();});return OV;}
-  function frame(lk){const src=srcOf(lk);if(!src)return null;if(PFR[lk])return PFR[lk];const f=document.createElement('iframe');f.src=src;f.title='Videó';f.setAttribute('allow','autoplay; fullscreen; clipboard-write');f.setAttribute('allowfullscreen','');f.hidden=true;ov().querySelector('.vfr').appendChild(f);PFR[lk]=f;return f;}
+  const LKI={};
+  function frame(lk){const src=srcOf(lk);if(!src)return null;if(PFR[lk])return PFR[lk];try{const code=(/\/([A-Za-z0-9]{6,16})(?:\?|$)/.exec(src)||[])[1];if(code&&LKI[lk])localStorage.setItem('lpm_pfi_'+code,JSON.stringify({i:LKI[lk],at:Date.now()}));}catch(e){}   /* az adatok előre a keretnek */
+  const f=document.createElement('iframe');f.src=src;f.title='Videó';f.setAttribute('allow','autoplay; fullscreen; clipboard-write');f.setAttribute('allowfullscreen','');f.hidden=true;ov().querySelector('.vfr').appendChild(f);PFR[lk]=f;return f;}
   /* előtöltés: a rájuk várók elöl, egyszerre egy, hogy a portál maga ne lassuljon */
   let PQ=[];function preload(lks){PQ=lks.filter(l=>!PFR[l]);Object.keys(PFR).forEach(l=>{if(lks.indexOf(l)<0&&l!==OPEN){PFR[l].remove();delete PFR[l];}});next();next();next();}   /* egyszerre 3 */
   function next(){const l=PQ.shift();if(!l)return;const f=frame(l);if(!f){next();return;}let done=false;const go=()=>{if(done)return;done=true;setTimeout(next,300);};f.addEventListener('load',go,{once:true});setTimeout(go,8000);}

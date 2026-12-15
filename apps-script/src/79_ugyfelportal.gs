@@ -80,17 +80,26 @@ function portalBoard_(tok, pid, cid) {
   const cur = P.find(x => portalIdEq_(x.p.id, pid)) || P.find(x => x.vids.some(v => v.st === 'leadva')) || P.find(x => x.p.status !== 'atadva') || P[0];   // alapból az, amelyik rájuk vár
   /* az összes projekt táblája egy válaszban (Ervin, 2026-12-15 – „nagyon lassan frissül”): a fülváltás a böngészőben, kérés nélkül történik */
   const now = Date.now(), mk = x => { const p = x.p, bd = { id: p.id, name: String(p.name || ''), date: String(p.date || ''), due: String(p.dueAt || ''), cols: PORTAL_COLS_.map(c => ({ k: c.k, l: c.l, you: !!c.you, cards: [] })) };
+    let wmC = null; const wmOf = () => { if (wmC === null) { try { wmC = typeof wmActive_ === 'function' && !!wmActive_(p); } catch (e) { wmC = false; } } return wmC; };   // vízjel: projektenként egyszer
     x.vids.forEach(v => {
       const ci = PORTAL_COLS_.findIndex(c => c.st.indexOf(v.st) >= 0); if (ci < 0) return;
       /* belső verziószám SOHA nem megy ki (Ervin, 2026-12-15): csak az ügyfél javítási köre, ugyanúgy, mint a jóváhagyó oldal címében („– javítás N”) */
       let fix = 0; try { fix = typeof vidClientRounds_ === 'function' ? Number(vidClientRounds_(v)) || 0 : 0; } catch (e) { fix = 0; }
       const lk = v.st === 'leadva' || v.st === 'jovahagyva' ? (A.staff ? portalPreviewLink_(p.id, v.id) : portalVidLink_(A.email, p.id, v.id)) : '';   // a jóváhagyott is megnézhető (a portál saját ablakában nyílik)
       bd.cols[ci].cards.push({ n: String(v.name || '').replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim(),   // „Short videó 3”: hossz-jelölés nélkül
-        foto: v.k === 'foto', fix: fix, lk: lk });
+        foto: v.k === 'foto', fix: fix, lk: lk, i: lk ? portalInfo_(p, v, A.staff, fix, wmOf()) : null });
     });
     return bd; };
   const boards = P.map(mk), board = cur ? boards[P.indexOf(cur)] : null;
   return Object.assign({ email: A.email, clients: A.clients.map(c => String(c.name || '')), list: list, board: board, boards: boards }, A.staff ? { staff: true, miss: A.miss || '', missWhy: A.missWhy || '', missName: A.missName || '', cid: A.clients[0] ? A.clients[0].id || String(A.clients[0].name || '') : '', all: all.map(c => ({ id: c.id || String(c.name || ''), name: String(c.name || ''), on: portalEmails_(c).length })) } : {});
+}
+/** a jóváhagyó oldal adatai előre (Ervin, 2026-12-15 – „egyből töltse be”): a portál átadja a keretnek, így nem kell rá várni.
+    Ugyanaz, mint a clientInfo_ egy videós linknél; belső előnézetben a valódi állapot látszik (a jóváhagyott videón nincs gomb), dönteni ott sem lehet. */
+function portalInfo_(p, v, staff, rounds, wm) {
+  const stOf = st => st === 'jovahagyva' ? 'ok' : st === 'leadva' ? 'wait' : 'mod';
+  const o = { wm: !!wm, wmName: wm ? String(p.client || '').trim() : '', project: String(p.name || '').trim(), video: String(v.name || ''), k: v.k || '', link: v.link || '', state: stOf(v.st), rounds: rounds };
+  if (staff) o.preview = true; else { try { o.up = typeof cupPendList_ === 'function' ? cupPendList_(v) : []; } catch (e) { o.up = []; } }
+  return o;
 }
 /** A portálról is jóváhagyhat (Ervin, 2026-12-15): a rá váró videóhoz saját jóváhagyó link – a döntés az ő nevén (e-mail) kerül a videóhoz.
     Személyenként és videónként egy kód (PL_…), amíg él, újra azt adjuk. */

@@ -660,9 +660,12 @@ function clientSeen_(o) {
 function staffTok_(tok) { if (!tok) return false; try { authUser_(tok); return true; } catch (e) { return false; } }
 /** Hányszor kért már javítást az ügyfél ennél a videónál (↩ megjegyzés, amit nem a csapat írt). */
 /** az ügyfél utolsó módosítási kérésének szövege (a köszönő üzenet alatt visszaigazolásként) */
-function vidClientLastFb_(v) { const st = {}; try { readAll_('crew').concat(loadUsers_()).forEach(x => { const n = String(x && x.name || '').trim().toLowerCase(); if (n) { st[n] = 1; n.split(/\s+/).forEach(w => { st[w] = 1; }); } }); } catch (e) {}
+/** a csapat neveinek halmaza (a csapat hozzászólása nem ügyfél-kör) – egy futáson belül egyszer olvassuk (a portál sok videónál hívja) */
+let VCST_ = null, VCSTAT_ = 0;
+function vidStaffNames_() { if (VCST_ && Date.now() - VCSTAT_ < 60000) return VCST_; const st = {}; try { readAll_('crew').concat(loadUsers_()).forEach(x => { const n = String(x && x.name || '').trim().toLowerCase(); if (n) { st[n] = 1; n.split(/\s+/).forEach(w => { st[w] = 1; }); } }); } catch (e) {} VCST_ = st; VCSTAT_ = Date.now(); return st; }
+function vidClientLastFb_(v) { const st = vidStaffNames_();
   const L = (v && v.cm || []).filter(c => /^↩/.test(String(c.t || '')) && !st[String(c.by || '').trim().toLowerCase()]); return L.length ? String(L[L.length - 1].t).replace(/^↩\s*/, '') : ''; }
-function vidClientRounds_(v) { const st = {}; try { readAll_('crew').concat(loadUsers_()).forEach(x => { const n = String(x && x.name || '').trim().toLowerCase(); if (n) { st[n] = 1; n.split(/\s+/).forEach(w => { st[w] = 1; }); } }); } catch (e) {}
+function vidClientRounds_(v) { const st = vidStaffNames_();
   return (v && v.cm || []).filter(c => /^↩/.test(String(c.t || '')) && !st[String(c.by || '').trim().toLowerCase()]).length; }
 /** A jóváhagyó oldal adatai + hány videó vár még a projektben ezen a linken kívül (a „projektet lezártuk” csak akkor jelenik meg, ha mind jóvá van hagyva). */
 /* ===== Google-értékelés: a jóváhagyó oldalon (ha a projekt minden videója jóváhagyva) és egyszeri emlékeztető levélben az átadás után ===== */
@@ -932,7 +935,7 @@ function clientInfoCore_(t, seen, vid) { const o = clientTokenRead_(t); if (seen
     return { preview: !!o.pv, items: items.map(x => o.pv ? Object.assign({}, x, { state: 'wait' }) : x), cur: cur.id, wm: wm2, wmName: wm2 ? sval_(r2.p.client) : '', project: sval_(r2.p.name), video: r2.v.name, k: r2.v.k, link: r2.v.link, state: o.pv ? 'wait' : stOf(r2.v.st), rounds: vidClientRounds_(r2.v), fbLast: !o.pv && stOf(r2.v.st) === 'mod' ? vidClientLastFb_(r2.v) : '', up: o.pv ? [] : cupPendList_(r2.v) };
   }
   const r = clientVideo_(o); let wm = false; try { wm = wmActive_(r.p); } catch (e) { }
-  if (o.pv) return { preview: true, wm: wm, wmName: wm ? sval_(r.p.client) : '', project: sval_(r.p.name), video: r.v.name, k: r.v.k, link: o.l || r.v.link, state: 'wait', rounds: vidClientRounds_(r.v) };   // belső előnézet: nem számít megnyitásnak, döntés nincs
+  if (o.pv) return { preview: true, wm: wm, wmName: wm ? sval_(r.p.client) : '', project: sval_(r.p.name), video: r.v.name, k: r.v.k, link: o.l || r.v.link, state: o.s === 'portal' ? (r.v.st === 'jovahagyva' ? 'ok' : r.v.st === 'leadva' ? 'wait' : 'mod') : 'wait', rounds: vidClientRounds_(r.v) };   // a portál belső előnézetében a valódi állapot (a jóváhagyotton nincs gomb)   // belső előnézet: nem számít megnyitásnak, döntés nincs
   return { wm: wm, wmName: wm ? sval_(r.p.client) : '', project: sval_(r.p.name), video: r.v.name, k: r.v.k, link: r.v.link, state: r.v.st === 'jovahagyva' ? 'ok' : r.v.st === 'leadva' ? 'wait' : 'mod', rounds: vidClientRounds_(r.v), fbLast: r.v.st !== 'jovahagyva' && r.v.st !== 'leadva' ? vidClientLastFb_(r.v) : '', up: cupPendList_(r.v) }; }
 /** Belső előnézet a küldő ablakból: ugyanaz az oldal, amit az ügyfél kap – megnyitásnak nem számít, dönteni nem lehet. */
 function clientPreview_(u, a) {
