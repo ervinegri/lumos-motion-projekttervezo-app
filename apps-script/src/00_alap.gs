@@ -192,6 +192,7 @@ function api_(raw) {
     else if (fn === 'portalLogout') return portalLogout_(args[0]);
     else if (fn === 'pvJobs') return pvJobs_(args[0]);   // nyilvános, de GitHub OIDC-tokennel: a könnyített előnézet készítőjének teendői (78_elonezet)
     else if (fn === 'pvDone') return pvDone_(args[0], args[1]);
+    else if (fn === 'clientRelink') return clientRelink_(args[0], args[1]);   // nyilvános (aláírt kulccsal): nem lejátszható pCloud-videó önjavító párosítása (77_pcloud)
     else if (fn === 'clientTrFolders') return clientTrFolders_(args[0], args[1]);   // nyilvános (aláírt kulccsal): angol ügyfélnél a galéria mappacímei angolul
     else if (fn === 'clientDecide') return pubOnce_(fn, args, () => clientDecide_(args[0], args[1], args[2], args[3]));   // párhuzamos másodpéldány (dupla kérés) megvárja az elsőt, utána az állapot alapján már nem dönt újra
     else if (fn === 'clientUpDel') return clientUpDel_(args[0], args[1], args[2]);

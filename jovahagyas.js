@@ -127,7 +127,9 @@ const pcPick=(L,name)=>pcHits(L,name).f;
     w.onclick=async e=>{const b=e.target.closest('[data-f]');if(!b||b.getAttribute('aria-pressed')==='true')return;w.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
       try{const g=fd=>fetch(`https://${r.h}.pcloud.com/getpublinkdownload?code=${encodeURIComponent(r.code)}&forcedownload=${fd}&fileid=${encodeURIComponent(b.dataset.f)}`,{referrerPolicy:'no-referrer'}).then(x=>x.json());const [j,jd]=await Promise.all([g(0),g(1)]);
         if(j&&j.result===0&&j.hosts&&j.hosts.length){const v=vd();if(v){v.src=ff('https://'+j.hosts[0]+j.path);v.load();}r.cur=Number(b.dataset.f);if(jd&&jd.result===0&&jd.hosts&&jd.hosts.length)dlSet('https://'+jd.hosts[0]+jd.path);}}catch(_){}};}
-  async function pcloud(link,name){const el=document.querySelector('[data-pc-code]');if(!el)return;const r=await pcResolve(link,name);if(!el.isConnected)return;
+  async function pcloud(link,name){const el=document.querySelector('[data-pc-code]');if(!el)return;let r=await pcResolve(link,name);if(!el.isConnected)return;
+    if(!r&&!DEMO&&t){   /* önjavítás (Ervin, 2026-12-15): ha a pCloud-link nem játszható le (a fájl a kukába került / áthelyezték), a háttér megkeresi és újrapárosítja */
+      try{const x=await api('clientRelink',[t,CUR||'']);if(x&&x.ok&&x.link){if(x.pvl)PVL[x.link]=x.pvl;delete PC[link+'|'+(name||'')];delete PC[x.link+'|'+(name||'')];link=x.link;r=await pcResolve(link,name);if(!el.isConnected)return;if(r)dlSet(link,true);}}catch(_){}}
     if(r){el.outerHTML=vTag(r.src);videoReady();if(r.dl)dlSet(r.dl);pcAlts(r);return;}el.outerHTML=noEmbed(link);}
   /* előtöltés: a többi videó adatai és fájl-linkje a háttérben, a szomszédos videók eleje a böngésző gyorsítótárába */
   const INFO={},WARM={};

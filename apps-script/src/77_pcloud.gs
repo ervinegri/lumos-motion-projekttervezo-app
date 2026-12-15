@@ -1072,3 +1072,54 @@ function pcMigOnce9_() {
     try { pcProjTidy_(p.id); } catch (e) { rep.err.push(p.name + ': ' + String(e && e.message || e)); } });
   pcRepSave_(rep); return 1;
 }
+
+/* ---------- Önjavító párosítás (Ervin, 2026-12-15: „keresd meg az aftermoviet … párosítsd”) ----------
+   Ha egy videó pCloud-linkje nem játszható le (a fájl a kukába került, a link megszűnt, rendrakás / áthelyezés után),
+   a videó saját pCloud-mappájában (projekt / kategória) megkeressük a legfrissebb fájlját, új nyilvános linket kérünk rá, és a kártyára mentjük.
+   Csak az épp megnyitott videóra fut: a jóváhagyó oldal kéri, ha nem tudja lejátszani (clientRelink). Semmit nem töröl, nem mozgat. */
+function pcLinkPlayable_(link) {
+  const code = pcCodeOf_(link); if (!code) return true;   // nem pCloud-link: nem a mi dolgunk
+  let j; try { j = pcApi_('showpublink', { code: code }); } catch (e) { if (/pCloud-hiba \((7001|7002|7003|7004|7005|2009)\)/.test(String(e && e.message || e))) return false; throw e; }
+  const m = j && j.metadata; if (!m) return false;
+  const isVid = x => !x.isfolder && (PC_VID_EXT_.test(String(x.name || '')) || /^video\//.test(String(x.contenttype || '')));
+  let any = false; (function w(x) { if (any || !x) return; if (isVid(x)) { any = true; return; } (x.contents || []).forEach(w); })(m);
+  return any;
+}
+function pcRelinkFind_(p, v) {
+  const isVid = x => !x.isfolder && PC_VID_EXT_.test(String(x.name || '')), base = pcFileBase_(p, v.name), vs = pcVidSlug_(v.name), cat = pcCat_(v.name);
+  let L = [];
+  const walk = (x, d) => { (x.contents || []).forEach(c => { if (c.isfolder) { if (d < 3 && !/^(raw_footage|nyers)/i.test(String(c.name))) walk(c, d + 1); } else if (isVid(c)) L.push(c); }); };
+  try { walk(pcApi_('listfolder', { path: pcProjDir_(p) + '/' + cat, recursive: 1, timeformat: 'timestamp' }).metadata || {}, 0); } catch (e) { }
+  if (!L.length) { try { walk(pcApi_('listfolder', { path: pcProjDir_(p), recursive: 1, timeformat: 'timestamp' }).metadata || {}, 0); } catch (e) { } }
+  const nm = c => pcSlug_(String(c.name).replace(/\.[a-z0-9]+$/i, '')), newest = A => A.slice().sort((a, b) => Number(b.modified || 0) - Number(a.modified || 0))[0] || null;
+  const own = L.filter(c => nm(c).indexOf(base) === 0);
+  if (own.length) return newest(own);
+  const re = new RegExp('(^|_)' + vs.replace(/[^a-z0-9_]/g, '') + '(?![0-9])'), bySlug = vs ? L.filter(c => re.test(nm(c))) : [];   // short_video_1 ne találja el a short_video_10-et
+  if (bySlug.length) return newest(bySlug);
+  /* a kategória mappájában egyetlen videó van, és a kategóriában csak ez az egy kártya: az az övé */
+  const same = parseVideos_(p.videos).filter(x => x.k !== 'foto' && pcCat_(x.name) === cat).length;
+  if (same === 1 && L.length === 1) return L[0];
+  return null;
+}
+function pcRelinkVid_(pid, vid, why) {
+  if (!pcTok_()) return { ok: false, why: 'nincs pCloud-kapcsolat' };
+  const p = readAll_('projects').find(x => x.id === pid); if (!p) return { ok: false, why: 'nincs projekt' };
+  const v = parseVideos_(p.videos).find(x => x.id === vid); if (!v || !v.link) return { ok: false, why: 'nincs videó / link' };
+  if (pcLinkPlayable_(v.link)) return { ok: true, link: v.link, same: true };
+  /* a videó mappájában a legfrissebb fájlja → új link a kártyára */
+  const f = pcRelinkFind_(p, v); if (!f) { logEvent_(null, 'pCloud-párosítás', String(p.name || ''), String(v.name || '') + ' – nem található fájl a mappában (' + why + ')'); return { ok: false, why: 'nincs fájl' }; }
+  const tk = pcTok_(), pub = pcApi_('getfilepublink', { fileid: f.fileid }), link = pcPubUrl_(tk.host, pub.code);
+  withLock_(() => { const sh = sheetFor_('projects'), row = findRow_(sh, pid); if (!row) return; const p2 = readRow_('projects', sh, row), vids = parseVideos_(p2.videos), v2 = vids.find(x => x.id === vid); if (!v2 || v2.link !== v.link) return;
+    v2.link = link; p2.videos = JSON.stringify(vids); putRow_('projects', sh, p2, row); dataBump_(); dbFlush_(); });
+  logEvent_(null, 'pCloud-párosítás', String(p.name || ''), String(v.name || '') + ' → ' + String(f.name || '') + ' (új link, ' + why + ')');
+  try { if (typeof pvKick_ === 'function') pvKick_('párosítás'); } catch (e) { }
+  return { ok: true, link: link, file: String(f.name || '') };
+}
+/** nyilvános (aláírt kulccsal): a jóváhagyó oldal kéri, ha a videót nem tudja lejátszani. Videónként 10 percenként legfeljebb egyszer. */
+function clientRelink_(t, vid) {
+  const o = clientTokenRead_(t), id = str_(vid, 40) || o.v; if (id !== o.v && !(o.vs || []).some(x => x === id)) throw new Error('Érvénytelen link.');
+  const C = CacheService.getScriptCache(), k = 'RLK_' + o.p.slice(0, 20) + '_' + id; if (C.get(k)) return { ok: false, why: 'nemrég próbáltuk' }; C.put(k, '1', 600);
+  const r = pcRelinkVid_(o.p, id, 'a jóváhagyó oldal jelezte');
+  if (r.ok && r.link) { try { const pv = typeof pvLinkOf_ === 'function' ? pvLinkOf_(r.link) : ''; if (pv) r.pvl = pv; } catch (e) { } }
+  return { ok: !!r.ok, link: r.ok ? r.link : '', pvl: r.pvl || '', changed: !!(r.ok && !r.same) };
+}
