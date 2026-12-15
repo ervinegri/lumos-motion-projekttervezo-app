@@ -95,14 +95,14 @@ function portalBoard_(tok, pid, cid) {
 function portalVidLink_(email, pid, vid) {
   try { const P = PropertiesService.getScriptProperties(), k = 'PL_' + sha256hex_(email + '|' + pid + '|' + vid).slice(0, 24);
     let o = null; try { o = JSON.parse(P.getProperty(k) || 'null'); } catch (e) { }
-    if (o && o.c && o.x > Date.now() + 864e5 && P.getProperty('CS_' + o.c)) return FRONTEND_URL + '/' + o.c;
+    if (o && o.c && o.x > Date.now() + 864e5 && P.getProperty('CS_' + o.c)) return CLIENT_URL + '/' + o.c;
     const code = clientShort_(clientToken_({ p: pid, v: vid, s: 'portal', c: email })); P.setProperty(k, JSON.stringify({ c: code, x: Date.now() + 59 * 864e5 }));
-    return FRONTEND_URL + '/' + code;
+    return CLIENT_URL + '/' + code;
   } catch (e) { Logger.log('Portál jóváhagyó link: ' + e); return ''; }
 }
 function portalPreviewLink_(pid, vid) { try { const P = PropertiesService.getScriptProperties(), k = 'PLV_' + sha256hex_(pid + '|' + vid).slice(0, 24); let o = null; try { o = JSON.parse(P.getProperty(k) || 'null'); } catch (e) { }
-  if (o && o.c && o.x > Date.now() + 3600e3 && P.getProperty('CS_' + o.c)) return FRONTEND_URL + '/' + o.c;
-  const code = clientShort_(clientToken_({ p: pid, v: vid, s: 'portal', pv: 1 })); P.setProperty(k, JSON.stringify({ c: code, x: Date.now() + 2.5 * 864e5 })); return FRONTEND_URL + '/' + code; } catch (e) { return ''; } }
+  if (o && o.c && o.x > Date.now() + 3600e3 && P.getProperty('CS_' + o.c)) return CLIENT_URL + '/' + o.c;
+  const code = clientShort_(clientToken_({ p: pid, v: vid, s: 'portal', pv: 1 })); P.setProperty(k, JSON.stringify({ c: code, x: Date.now() + 2.5 * 864e5 })); return CLIENT_URL + '/' + code; } catch (e) { return ''; } }
 /** az ügyfél adatlapján: kik léphetnek be (csak ügyvezető / termelési vezető) */
 function portalSet_(u, a) {
   if (u.role !== 'admin' && u.role !== 'editor') throw new Error('FORBIDDEN');

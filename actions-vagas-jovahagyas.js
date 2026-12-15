@@ -575,7 +575,7 @@ function vidEmbed(u,name){u=String(u||'').trim();let m;
   return '';}
 /* Jóváhagyó link újra (Ervin, 2026-12-10): friss, 60 napig érvényes link az ügyfél jóváhagyó oldalához – a vezető maga küldi el (pl. ha az ügyfél nem találja a levelet) */
 /* Azonnal: a kiküldéskor kapott link kódja a videón van, így nem kell a szerverre várni. Csak régebbi (kód nélküli) vagy 1 napon belül lejáró linknél kér újat. */
-const CL_BASE='https://projekttervezo.lumosmotion.hu/';
+const CL_BASE='https://ugyfelportal.lumosmotion.hu/';   /* az ügyfélnek szóló linkek címe (Ervin, 2026-12-15); a régi projekttervezős linkek is működnek */
 ACT['vv-client-link']=async b=>{if(b.disabled)return;const pid=b.dataset.pid,vid=b.dataset.vid,p=projById(pid),v=p&&(p.videos||[]).find(x=>x.id===vid);
   if(v&&v.cl&&Number(v.clX)>Date.now()+864e5){const u=CL_BASE+v.cl,ok=()=>toast('📋 Jóváhagyó link másolva – '+u);try{navigator.clipboard.writeText(u).then(ok,()=>clManual(u));}catch(e){clManual(u);}return;}
   const t0=b.textContent;b.disabled=true;b.textContent='⏳ Link készül…';

@@ -13,7 +13,8 @@
 const SPREADSHEET_ID = '1Jf9nELuauhFEaAxAnfg_dSDG1MudeqfmftqYPqCdif8';   // Projektek / „Lumos Projektkezelő – adatbázis”
 const PROJECTS_FOLDER_ID = '1qxSBbudO4atHkdOsfH6ur6oXc_tc9OnB';          // Projektek mappa (alatta évszámos almappák)
 const APP_TITLE = 'Lumos Motion Projekttervező';
-const FRONTEND_URL = 'https://projekttervezo.lumosmotion.hu';   // a Vercelen futó felület címe (ez kerül a meghívó e-mailekbe)
+const FRONTEND_URL = 'https://projekttervezo.lumosmotion.hu';
+const CLIENT_URL = 'https://ugyfelportal.lumosmotion.hu';   // az ügyfélnek küldött jóváhagyó / átadó linkek címe (Ervin, 2026-12-15); a régi projekttervezős linkek is működnek   // a Vercelen futó felület címe (ez kerül a meghívó e-mailekbe)
 /* Google-fiókos belépés: a Google Cloud OAuth „Web application” ügyfél azonosítója (nem titkos adat).
    Felülírható a GOOGLE_CLIENT_ID Script Propertyvel. Üresen a Google-belépés ki van kapcsolva. */
 const GOOGLE_CLIENT_ID = '236393101415-be2dql04j8msn834o5afad87vib0n54v.apps.googleusercontent.com';

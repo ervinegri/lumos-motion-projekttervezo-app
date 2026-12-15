@@ -256,7 +256,7 @@ function videoClient_(u, a) {
     p.videos = JSON.stringify(vids); p.updatedAt = now_(); p.updatedBy = u.name; putRow_('projects', sh, p, row); dataBump_(); dbFlush_(); });
   const live = clientMailLive_(), sendTo = live ? to : String(u.email || '');   // TESZT: amíg nincs élesítve, a levél a küldőhöz megy, nem az ügyfélhez
   if (!sendTo) throw new Error('Tesztüzemben a levél neked menne, de nincs e-mail címed.');
-  const pageUrl = FRONTEND_URL + '/' + clCode;   // rövid link: /v/<kód> → jóváhagyó oldal   // egyetlen link: a jóváhagyó oldal (ott nézi meg a videót, és ott dönt)
+  const pageUrl = CLIENT_URL + '/' + clCode;   // rövid link: /v/<kód> → jóváhagyó oldal   // egyetlen link: a jóváhagyó oldal (ott nézi meg a videót, és ott dönt)
   text = text.split(link).join(pageUrl); if (text.indexOf(pageUrl) < 0 && !(VC_DELIVER_ && (VC_DL_ || /https?:\/\/\S+/i.test(text)))) text = text + '\n\n' + pageUrl;
   const mdN = VC_DELIVER_ ? 1e9 : (VC_MD_ || (a && a.md)) ? text.split('\n').length : 0;   // a.md: a kiküldő ablak formázó sávval írt levele (2026-12-10)   // ennyi sor formázott (a vezető szerkesztette); az utána fűzött továbbküldő linkek sima szövegek
   /* véglegesként (ügyfél-jóváhagyás nélkül): a videó saját linkje is a levélbe kerül, hogy az ügyfél csak kimásolja és továbbküldje (Ervin, 2026-12-04 – Szilvi kérése) */
@@ -508,7 +508,7 @@ function wmPaidMail_(pid) {
   vids.forEach(v => (v.cm || []).forEach(c => { const m = /^Ügyfélnek elküldve \(([^)]+)\)/.exec(String(c.t || '')); if (m && String(c.at) >= String((to && to.at) || '')) { to = { list: m[1], at: c.at }; by = c.by; } }));
   const tos = (to ? to.list : String(p.contactEmail || '')).split(/\s*,\s*/).filter(x => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)); if (!tos.length) return 'nincs címzett';
   const users = loadUsers_(), sender = users.find(x => x.name === by && x.email) || users.find(x => x.role === 'admin' && x.email && !x.disabled) || { name: 'Lumos Motion', email: '' };
-  const ids = vids.map(v => v.id), url = FRONTEND_URL + '/' + clientShort_(clientToken_(Object.assign({ p: pid, v: ids[0], s: String(sender.email || ''), c: tos.join(', ') }, ids.length > 1 ? { vs: ids } : {})));
+  const ids = vids.map(v => v.id), url = CLIENT_URL + '/' + clientShort_(clientToken_(Object.assign({ p: pid, v: ids[0], s: String(sender.email || ''), c: tos.join(', ') }, ids.length > 1 ? { vs: ids } : {})));
   const fn = clientFirst_(p, tos[0]), multi = ids.length > 1, live = clientMailLive_();
   const btn = '<a href="' + escapeHtml_(url) + '" style="display:inline-block;background:#f6efe1;border:1px solid #e3d3b0;border-radius:10px;padding:6px 22px 6px 10px;text-decoration:none;color:#1d2a38;font-family:Montserrat,Arial,sans-serif;line-height:1.2"><img src="' + FRONTEND_URL + '/mail/stamp.png" width="48" height="48" alt="Lumos Motion" style="vertical-align:middle;border:0;display:inline-block"><span style="display:inline-block;vertical-align:middle;border-left:1px solid #e3d3b0;padding-left:14px;margin-left:12px"><table role="presentation" cellpadding="0" cellspacing="0" border="0" style="display:inline-table;border-collapse:collapse;vertical-align:middle"><tr><td style="vertical-align:middle;font-size:15px;font-weight:600;color:#1d2a38;line-height:26px;white-space:nowrap">' + (multi ? 'Végleges videók' : 'Végleges videó') + '</td><td style="vertical-align:middle;padding-left:12px;line-height:0;font-size:0"><span style="display:inline-block;padding:7px 7px 7px 10px;border-radius:50%;background:#1d2a38;line-height:0;font-size:0"><span style="display:block;width:0;height:0;border-style:solid;border-width:6px 0 6px 10px;border-color:transparent transparent transparent #ffffff"></span></span></td></tr></table></span></a>';
   const lines = ['Kedves ' + fn + '!', '', 'Köszönjük a kiegyenlítést! ' + (multi ? 'A videókról' : 'A videóról') + ' levettük a vízjelet – a végleges ' + (multi ? 'változatokat' : 'változatot') + ' itt nézheted meg és töltheted le:'];
@@ -613,7 +613,7 @@ function clientRemindRun_() {
 function clientRemindSend_(p, code, g, users, live) {
   const tos = String(g.last.to).split(/\s*,\s*/).filter(x => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)); if (!tos.length) return 'nincs címzett';
   const sender = users.find(x => x.name === g.last.by && x.email && !x.disabled) || users.find(x => x.role === 'admin' && x.email && !x.disabled); if (!sender) return 'nincs küldő';
-  const en = clientEn_(p), multi = g.vs.length > 1, foto = !multi && g.vs[0].k === 'foto', url = FRONTEND_URL + '/' + code, pname = sval_(p.name), vname = vShort_(g.vs[0].name);
+  const en = clientEn_(p), multi = g.vs.length > 1, foto = !multi && g.vs[0].k === 'foto', url = CLIENT_URL + '/' + code, pname = sval_(p.name), vname = vShort_(g.vs[0].name);
   const T = g.dlK ? clientRemindTexts_(en, clientFirst_(p, tos[0]), multi, foto, pname, vname, g.last.at, g.dlK) : clientRemindTextsOld_(en, clientFirst_(p, tos[0]), multi, foto, pname, vname);
   const btn = '<a href="' + escapeHtml_(url) + '" style="display:inline-block;background:#f6efe1;border:1px solid #e3d3b0;border-radius:10px;padding:6px 22px 6px 10px;text-decoration:none;color:#1d2a38;font-family:Montserrat,Arial,sans-serif;line-height:1.2"><img src="' + FRONTEND_URL + '/mail/stamp.png" width="48" height="48" alt="Lumos Motion" style="vertical-align:middle;border:0;display:inline-block"><span style="display:inline-block;vertical-align:middle;border-left:1px solid #e3d3b0;padding-left:14px;margin-left:12px;font-size:15px;font-weight:600;color:#1d2a38;line-height:26px;white-space:nowrap">'
     + (en ? (multi ? 'Watch the videos' : foto ? 'View the photos' : 'Watch the video') : (multi ? 'Videók' : foto ? 'Fotók' : 'Videó') + ' megtekintése') + '</span></a>';
@@ -944,7 +944,7 @@ function clientPreview_(u, a) {
   let code = cc.get(ck); if (code && !PropertiesService.getScriptProperties().getProperty('CS_' + code)) code = '';
   if (!code) { code = clientShort_(clientToken_(Object.assign({ p: pid, v: vid, s: String(u.email || ''), c: '', pv: 1, l: /^https?:\/\/\S+$/i.test(l) ? l : '' }, Array.isArray(a.ids) && a.ids.length > 1 ? { vs: a.ids.map(x => str_(x, 40)).slice(0, 30) } : {}))); cc.put(ck, code, 6 * 3600); }
   let info = null; try { info = clientInfo_(code, false, ''); } catch (e) { }   // az oldal adatai is: a megnyíló lap azonnal kirajzolja (nem kell újra a szerverhez fordulnia)
-  return { url: FRONTEND_URL + '/' + code, info: info };
+  return { url: CLIENT_URL + '/' + code, info: info };
 }
 /** Jóváhagyó link újra (Ervin, 2026-12-10): ha az ügyfél nem találja a levelet, a vezető friss, 60 napig érvényes linket kér, és maga küldi el.
    A címzett (a döntő neve a jóváhagyó oldalon) az utolsó „Ügyfélnek elküldve (…)” bejegyzésből jön; ugyanarra a videóra egy napig ugyanazt a kódot adja. */
@@ -958,7 +958,7 @@ function clientLink_(u, a) {
   if (!code) { code = clientShort_(clientToken_({ p: pid, v: vid, s: String(u.email || ''), c: to }));
     withLock_(() => { const sh = sheetFor_('projects'), row = findRow_(sh, pid); if (!row) return; const p = readRow_('projects', sh, row), vids = parseVideos_(p.videos), w = vids.find(x => x.id === vid); if (!w) return; w.cl = code; w.clX = Date.now() + 59 * 864e5; p.videos = JSON.stringify(vids); putRow_('projects', sh, p, row); dataBump_(); dbFlush_(); }); }
   logEvent_(u, 'Jóváhagyó link kérve', r.p.name, r.v.name);
-  return { url: FRONTEND_URL + '/' + code, code: code, clX: Date.now() + 59 * 864e5, to: to, st: r.v.st };
+  return { url: CLIENT_URL + '/' + code, code: code, clX: Date.now() + 59 * 864e5, to: to, st: r.v.st };
 }
 /* Az ügyfél megjelenő neve: csak a keresztneve (a kapcsolattartó nevéből, ha az e-mail egyezik; különben az e-mail cím elejéből) – e-mail cím nem látszik */
 function clientFirst_(p, em) { em = String(em || '').trim().toLowerCase(); const cn = String(p && p.contactName || '').trim();
@@ -1023,7 +1023,7 @@ function clientSummary_(o, t) {
       return { v: v, ok: ok, msg: pinStrip_(msg).trim() }; }).filter(Boolean);
     if (!rows.length) return;
     const nOk = rows.filter(r => r.ok).length, nMod = rows.length - nOk, multi = rows.length > 1;
-    const code = /^[A-Za-z0-9]{6,16}$/.test(String(t || '')) ? String(t) : clientShort_(String(t)), url = FRONTEND_URL + '/' + code;
+    const code = /^[A-Za-z0-9]{6,16}$/.test(String(t || '')) ? String(t) : clientShort_(String(t)), url = CLIENT_URL + '/' + code;
     const art = w => /^[aáeéiíoóöőuúüű]/i.test(String(w || '').replace(/^[\s„"'(]+/, '')) ? 'az' : 'a', vn = rows[0].v.name;
     const lead = multi ? 'Köszönjük a visszajelzésedet: ' + [nOk ? nOk + ' videót jóváhagytál' : '', nMod ? nMod + ' videóhoz módosítást kértél' : ''].filter(Boolean).join(', ') + '.'
       : nOk ? 'Köszönjük, rögzítettük, hogy jóváhagytad ' + art(vn) + ' „' + vn + '” videót.' : 'Köszönjük, rögzítettük a módosítási kérésedet ' + art(vn) + ' „' + vn + '” videóhoz.';
@@ -1807,7 +1807,8 @@ function mailGuard_(to, subject, text) {
   let c = null; try { c = CacheService.getScriptCache(); } catch (e) { return ''; }
   const rc = String(to || '').toLowerCase().split(',').map(x => x.trim()).filter(Boolean).sort().join(',');
   /* az app saját linkjei (pl. az ügyfél jóváhagyó oldalának minden küldéskor új rövid kódja) nem számítanak – különben az újraküldött kérés „más” levélnek látszana (2026-12-02: 9 azonos levél) */
-  const body = String(text || '').replace(new RegExp(FRONTEND_URL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\/[^\\s"\'<>)]*', 'g'), FRONTEND_URL + '/…');
+  const body = String(text || '').replace(new RegExp(FRONTEND_URL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\/[^\\s"\'<>)]*', 'g'), FRONTEND_URL + '/…')
+    .replace(new RegExp(CLIENT_URL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\/[^\\s"\'<>)]*', 'g'), CLIENT_URL + '/…');   // az ügyfélportál címén küldött linkek is
   const kd = 'mdup_' + mailHash_(rc + '\n' + subject + '\n' + body.replace(/\s+/g, ' ').trim());
   let lk = null; try { if (!(typeof SC_ !== 'undefined' && SC_.lock)) { lk = LockService.getScriptLock(); if (!lk.tryLock(5000)) lk = null; } } catch (e) { lk = null; }   /* már zárolt futásban nem zárolunk újra (és nem is oldjuk fel a külsőt) */   // két egyszerre futó kérés se küldje ki kétszer
   try { if (c.get(kd)) return 'dup'; c.put(kd, '1', 900); } catch (e) { } finally { try { if (lk) lk.releaseLock(); } catch (e) { } }
@@ -2475,7 +2476,7 @@ function rawHandSend_(u, a) {
   if (!tos.length || !tos.every(x => MAIL_RE_.test(x))) throw new Error('Adj meg érvényes e-mail-címet.');
   const p0 = readAll_('projects').find(x => x.id === pid); if (!p0) throw new Error('A projekt nem található.'); if (!rawOf_(p0).some(x => x.id === id)) throw new Error('A kártya már nem létezik – frissítsd az oldalt.');
   const en = clientEn_(p0), live = clientMailLive_(), sendTo = live ? to : String(u.email || ''); if (!sendTo) throw new Error('Tesztüzemben a levél neked menne, de nincs e-mail címed.');
-  const pageUrl = FRONTEND_URL + '/' + clientShort_(clientToken_({ p: pid, v: 'raw', r: id, s: String(u.email || ''), c: to }));
+  const pageUrl = CLIENT_URL + '/' + clientShort_(clientToken_({ p: pid, v: 'raw', r: id, s: String(u.email || ''), c: to }));
   const btn = '<a class="lmbtn" href="' + escapeHtml_(pageUrl) + '" style="display:inline-block;background:#f6efe1;border:1px solid #e3d3b0;border-radius:10px;padding:6px 22px 6px 10px;text-decoration:none;color:#1d2a38;font-family:Montserrat,Arial,sans-serif;line-height:1.2">'
     + '<img src="' + FRONTEND_URL + '/mail/stamp.png" width="48" height="48" alt="Lumos Motion" style="vertical-align:middle;border:0;display:inline-block">'
     + '<span style="display:inline-block;vertical-align:middle;border-left:1px solid #e3d3b0;padding-left:14px;margin-left:12px;font-size:15px;font-weight:600;color:#1d2a38;line-height:26px;white-space:nowrap">' + (en ? 'Open the raw footage' : 'Nyersanyag megnyitása') + '</span></a>';

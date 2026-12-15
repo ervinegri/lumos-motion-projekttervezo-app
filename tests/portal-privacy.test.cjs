@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm');const props={};
-const ctx={console,JSON,Date,Math,MAIL_RE_:/^[^\s@]+@[^\s@]+\.[^\s@]+$/,FRONTEND_URL:'https://x',COMPANY_DOMAIN:'lumosmotion.com',
+const ctx={console,JSON,Date,Math,MAIL_RE_:/^[^\s@]+@[^\s@]+\.[^\s@]+$/,FRONTEND_URL:'https://x',CLIENT_URL:'https://x',COMPANY_DOMAIN:'lumosmotion.com',
  PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]||null,setProperty:(k,v)=>{props[k]=v},deleteProperty:k=>{delete props[k]},getProperties:()=>props})},
  sha256hex_:s=>require('crypto').createHash('sha256').update(s).digest('hex'),
  parseVideos_:v=>JSON.parse(v||'[]'),
