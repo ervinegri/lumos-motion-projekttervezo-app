@@ -6,7 +6,9 @@
   let CUR=q.get('v')||'';   /* több videó egy linken: a kiválasztott videó */
   /* ügyfélportál előtöltés (Ervin, 2026-12-15): a portál a háttérben előre betölti (?pf=1) – ez még nem számít megnyitásnak;
      a megnyitást a portál jelzi (postMessage 'lm-show'), akkor jegyezzük fel */
-  if(window!==window.top)document.documentElement.classList.add('emb');   /* az ügyfélportál ablakában (jovahagyas.html html.emb) */
+  if(window!==window.top)document.documentElement.classList.add('emb');
+  /* Escape a portál ablakában: bezárja (Ervin, 2026-12-15); szövegmezőben először csak kilép a mezőből – a beírt szöveg megmarad */
+  if(window!==window.top)document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented)return;const a=document.activeElement;if(a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'||a.isContentEditable)){a.blur();return;}try{window.parent.postMessage('lm-esc',location.origin);}catch(_){}});   /* az ügyfélportál ablakában (jovahagyas.html html.emb) */
   const vDisp=n=>String(n||'').replace(/\s*\([^)]*\)/g,'').replace(/\s+/g,' ').trim();   /* az ügyfél felé a hossz-jelölés („(30–40 mp)”) nélkül (Ervin, 2026-12-15) */
   const CUR0=CUR;
   const PF=q.get('pf')==='1'&&window!==window.top;let PFSEEN=false;
@@ -285,6 +287,7 @@ const pcPick=(L,name)=>pcHits(L,name).f;
   {let pv=null;try{const k='lpm_pvi_'+t,o=JSON.parse(localStorage.getItem(k)||'null');localStorage.removeItem(k);if(o&&o.i&&o.i.preview&&Date.now()-o.at<15*60e3)pv=o.i;}catch(e){}   /* a projekttervezőből nyitott belső előnézet: az adatokat a küldő ablak már lekérte – azonnal kirajzoljuk */
   /* ügyfélportál: a portál előre átadta az adatokat (lpm_pfi_KÓD) – azonnal kirajzoljuk, szerverhívás nélkül */
   if(!pv&&PF&&!CUR){try{const k='lpm_pfi_'+t,o=JSON.parse(localStorage.getItem(k)||'null');localStorage.removeItem(k);if(o&&o.i&&Date.now()-o.at<30*60e3)pv=o.i;}catch(e){}}
+  try{if(pv&&pv.link&&pv.pvl)PVL[pv.link]=pv.pvl;}catch(e){}   /* előre kapott adatnál is a könnyített előnézet játszódik */
   if(pv&&!CUR){show(pv);}else
   api('clientInfo',[t,CUR||PF?'preview':'',CUR,(()=>{try{return localStorage.getItem('lumos_pm_token_v1')||'';}catch(e){return '';}})()]).then(i=>{if(i&&i.raw&&/^https:\/\//i.test(i.link||'')){location.replace(i.link);return;}   /* nyersanyag-link (Ervin, 2026-12-09): a megnyitást a háttér feljegyezte, innen egyenesen a mappába */show(i);if(d==='mod'&&i.state==='wait')$('fb').focus();}).catch(e=>err(e.message));}
   addEventListener('beforeunload',e=>{if(!LAST||LAST.preview)return;const its=LAST.items||[],typed=['fb','okNote','note'].some(id=>{const x=$(id);return x&&!x.closest('[hidden]')&&x.value.trim();}),half=its.length>1&&its.some(x=>x.state==='wait')&&its.some(x=>x.state!=='wait');if(typed||half){e.preventDefault();e.returnValue='';}});   /* kilépéskor figyelmeztet: félbehagyott átnézés (van még döntésre váró videó) vagy el nem küldött szöveg */

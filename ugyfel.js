@@ -37,7 +37,7 @@
   const PFR={};let OV=null,OPEN='',DIRTY=false;
   const srcOf=lk=>{try{const u=new URL(lk,location.href);return u.pathname+(u.search?u.search+'&':'?')+'pf=1';}catch(e){return '';}};
   function ov(){if(OV)return OV;OV=document.createElement('div');OV.id='vov';OV.hidden=true;OV.innerHTML='<div class="vbox"><button type="button" class="vx" aria-label="Bezárás">✕ Bezárás</button><div class="vfr"></div></div>';document.body.appendChild(OV);
-    OV.querySelector('.vx').onclick=closeVid;OV.onclick=e=>{if(e.target===OV)closeVid();};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!OV.hidden)closeVid();});return OV;}
+    OV.querySelector('.vx').onclick=closeVid;window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data==='lm-esc'&&!OV.hidden)closeVid();});OV.onclick=e=>{if(e.target===OV)closeVid();};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!OV.hidden)closeVid();});return OV;}
   const LKI={};
   function frame(lk){const src=srcOf(lk);if(!src)return null;if(PFR[lk])return PFR[lk];try{const code=(/\/([A-Za-z0-9]{6,16})(?:\?|$)/.exec(src)||[])[1];if(code&&LKI[lk])localStorage.setItem('lpm_pfi_'+code,JSON.stringify({i:LKI[lk],at:Date.now()}));}catch(e){}   /* az adatok előre a keretnek */
   const f=document.createElement('iframe');f.src=src;f.title='Videó';f.setAttribute('allow','autoplay; fullscreen; clipboard-write');f.setAttribute('allowfullscreen','');f.hidden=true;ov().querySelector('.vfr').appendChild(f);PFR[lk]=f;return f;}
@@ -48,7 +48,9 @@
     try{f.contentWindow.postMessage('lm-show',location.origin);}catch(e){}f.addEventListener('load',()=>{if(OPEN===lk)try{f.contentWindow.postMessage('lm-show',location.origin);}catch(e){}},{once:true});}
   function closeVid(){if(!OV||OV.hidden)return;OV.hidden=true;document.body.style.overflow='';const f=PFR[OPEN];
     /* a megnézett videó kerete újratöltődik (döntés után friss állapot, a lejátszás is megáll) */
-    if(f){f.remove();delete PFR[OPEN];}OPEN='';load();}
+    /* ha a keretben beírt (még el nem küldött) szöveg van, a keret megmarad – a szöveg nem veszhet el */
+    let typed=false;try{const d=f&&f.contentDocument;if(d)typed=[...d.querySelectorAll('textarea')].some(x=>x.value.trim())||[...d.querySelectorAll('[contenteditable=true]')].some(x=>x.textContent.trim());}catch(e){}
+    if(f){try{const v=f.contentDocument&&f.contentDocument.querySelector('video');if(v)v.pause();}catch(e){}if(!typed){f.remove();delete PFR[OPEN];}}OPEN='';load();}
   const CK='lm_portal_last';   /* gyorsítótár: belépéskor azonnal a legutóbbi állapot látszik, közben frissül */
   async function load(){if(!tok){showLogin('');return;}
     if(!D){try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c&&c.t===tok.slice(-12)&&(!ccid||c.c===ccid)&&c.d){AT='';render(c.d);}}catch(e){}}
