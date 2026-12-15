@@ -187,7 +187,7 @@ function api_(raw) {
     else if (fn === 'clientReview') return clientReview_(args[0]);
     else if (fn === 'clientInfo') return clientInfo_(args[0], args[1] !== 'preview' && !staffTok_(args[3]), args[2]);   // bejelentkezett csapattag megnyitása nem számít az ügyfél megnyitásának   // nyilvános: az ügyfél jóváhagyó oldala (aláírt kulccsal)
     else if (fn === 'portalLogin') return portalLogin_(args[0]);   // ügyfélportál (79_ugyfelportal): saját munkamenet, csak a szűrt kanban
-    else if (fn === 'portalBoard') return portalBoard_(args[0], args[1]);
+    else if (fn === 'portalBoard') return portalBoard_(args[0], args[1], args[2]);   // a 3. (belső előnézet: ügyfél azonosító / név / e-mail) nélkül mindig az első ügyfél jött fel
     else if (fn === 'portalLogout') return portalLogout_(args[0]);
     else if (fn === 'pvJobs') return pvJobs_(args[0]);   // nyilvános, de GitHub OIDC-tokennel: a könnyített előnézet készítőjének teendői (78_elonezet)
     else if (fn === 'pvDone') return pvDone_(args[0], args[1]);

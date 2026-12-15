@@ -17,4 +17,7 @@ ctx.portalGoogleEmail_=()=>'idegen@x.hu';assert.throws(()=>ctx.portalLogin_('x')
 /* belső előnézet: csak a választott ügyfél, a jóváhagyó link csak előnézet */
 {ctx.portalGoogleEmail_=()=>'ervin@lumosmotion.com';const S2=ctx.portalLogin_('x'),B2=ctx.portalBoard_(S2.token,'','c2');
  assert(B2.staff&&B2.list.every(x=>x.id==='p3'),'belső előnézet: csak a választott ügyfél projektjei');
+ const B3=ctx.portalBoard_(S2.token,'','prove.hu');assert(B3.list.length&&B3.list.every(x=>x.id==='p1'||x.id==='p2'),'belső előnézet: e-mail-domain alapján a Prove jöjjön fel');
+ const B4=ctx.portalBoard_(S2.token,'','nincs ilyen ügyfél');assert(B4.miss&&!B4.list.length&&!B4.board,'nem talált ügyfélnél nem válthat szó nélkül másik ügyfélre');
+ assert(/portalBoard_\(args\[0\], args\[1\], args\[2\]\)/.test(fs.readFileSync(require('path').join(__dirname,'..','apps-script','src','00_alap.gs'),'utf8')),'a portalBoard hívás a 3. (ügyfél) paramétert is továbbadja');
  const T=[];ctx.clientToken_=o=>{T.push(o);return JSON.stringify(o);};ctx.portalBoard_(S2.token,'p1','c1');assert(T.every(o=>o.pv===1),'belső előnézetben csak előnézeti link készülhet');console.log('✓ ügyfélportál: belső előnézet');}

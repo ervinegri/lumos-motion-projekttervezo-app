@@ -57,8 +57,11 @@ function portalBoard_(tok, pid, cid) {
     PR.forEach(p => { const n = nm(p.client); if (!n || vidN[n] || p.status === 'lemondva') return; const vs = String(p.videos || ''); if (vs.length > 2 && parseVideos_(vs).length) vidN[n] = 1; });
     all = readAll_('clients').filter(c => vidN[nm(c.name)]).sort((a, b) => String(a.name).localeCompare(String(b.name), 'hu'));
     const lc = String(cid || '').trim().toLowerCase(), byName = lc && (all.find(c => String(c.name || '').trim().toLowerCase() === lc) || all.find(c => String(c.name || '').toLowerCase().indexOf(lc) >= 0) || all.find(c => portalEmails_(c).concat([c.contactEmail, c.repEmail, c.billEmail].map(e => String(e || '').toLowerCase())).some(e => e && e.indexOf(lc) >= 0)));
-    const pick = all.find(c => c.id === cid) || byName || (pid && all.find(c => PR.some(p => p.id === pid && String(p.client || '').trim().toLowerCase() === String(c.name || '').trim().toLowerCase()))) || all[0];
-    A.clients = pick ? [pick] : []; A.miss = !!(lc && !byName && !all.find(c => c.id === cid)) ? String(cid).slice(0, 80) : ''; }
+    const byId = cid ? all.find(c => c.id === cid) : null, found = byId || byName;
+    /* keresett ügyfél nincs a videósok között: NEM váltunk szó nélkül másik ügyfélre (Ervin, 2026-12-15 – „Prove” helyett Aromadoki jött fel) */
+    if (lc && !found) { const any = readAll_('clients').find(c => c.id === cid || nm(c.name) === lc || nm(c.name).indexOf(lc) >= 0 || portalEmails_(c).concat([c.contactEmail, c.repEmail, c.billEmail].map(e => String(e || '').toLowerCase())).some(e => e && e.indexOf(lc) >= 0));
+      A.clients = []; A.miss = String(cid).slice(0, 80); A.missWhy = any ? 'nov' : 'none'; A.missName = any ? String(any.name || '') : ''; }
+    else { const pick = found || (pid && all.find(c => PR.some(p => p.id === pid && nm(p.client) === nm(c.name)))) || all[0]; A.clients = pick ? [pick] : []; A.miss = ''; } }
   const names = A.clients.map(c => String(c.name || '').trim().toLowerCase());
   const P = PR.filter(p => names.indexOf(String(p.client || '').trim().toLowerCase()) >= 0 && p.status !== 'lemondva')
     .map(p => ({ p: p, vids: parseVideos_(p.videos).filter(v => v && v.st && v.st !== 'torolve') })).filter(x => x.vids.length)
@@ -77,7 +80,7 @@ function portalBoard_(tok, pid, cid) {
       board.cols[ci].cards.push({ n: String(v.name || ''), foto: v.k === 'foto', ver: ver, fix: (v.st === 'modositas' || (ci === 1 && fix > 0)) ? fix : 0, lk: lk });
     });
   }
-  return Object.assign({ email: A.email, clients: A.clients.map(c => String(c.name || '')), list: list, board: board }, A.staff ? { staff: true, miss: A.miss || '', cid: A.clients[0] ? A.clients[0].id : '', all: all.map(c => ({ id: c.id, name: String(c.name || ''), on: portalEmails_(c).length })) } : {});
+  return Object.assign({ email: A.email, clients: A.clients.map(c => String(c.name || '')), list: list, board: board }, A.staff ? { staff: true, miss: A.miss || '', missWhy: A.missWhy || '', missName: A.missName || '', cid: A.clients[0] ? A.clients[0].id : '', all: all.map(c => ({ id: c.id, name: String(c.name || ''), on: portalEmails_(c).length })) } : {});
 }
 /** A portálról is jóváhagyhat (Ervin, 2026-12-15): a rá váró videóhoz saját jóváhagyó link – a döntés az ő nevén (e-mail) kerül a videóhoz.
     Személyenként és videónként egy kód (PL_…), amíg él, újra azt adjuk. */
