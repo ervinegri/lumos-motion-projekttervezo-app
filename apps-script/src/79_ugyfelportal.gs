@@ -54,18 +54,25 @@ const PORTAL_COLS_ = [
   { k: 'kesz', l: 'Jóváhagyva', st: ['jovahagyva'] }];
 function portalBoard_(tok, pid, cid) {
   const A = portalAuth_(tok);
-  let all = null; const PR = readAll_('projects'), nm = x => String(x || '').trim().toLowerCase();
-  if (A.staff) { const vidN = {};   // egyszer végigmegyünk a projekteken (gyors): melyik ügyfélnek van videója
-    PR.forEach(p => { const n = nm(p.client); if (!n || vidN[n] || p.status === 'lemondva') return; const vs = String(p.videos || ''); if (vs.length > 2 && parseVideos_(vs).length) vidN[n] = 1; });
-    all = readAll_('clients').filter(c => vidN[nm(c.name)]).sort((a, b) => String(a.name).localeCompare(String(b.name), 'hu'));
-    const lc = String(cid || '').trim().toLowerCase(), byName = lc && (all.find(c => String(c.name || '').trim().toLowerCase() === lc) || all.find(c => String(c.name || '').toLowerCase().indexOf(lc) >= 0) || all.find(c => portalEmails_(c).concat([c.contactEmail, c.repEmail, c.billEmail].map(e => String(e || '').toLowerCase())).some(e => e && e.indexOf(lc) >= 0)));
-    const byId = cid ? all.find(c => portalIdEq_(c.id, cid)) : null, found = byId || byName;
+  let all = null; const PR = readAll_('projects'), nm = x => String(x || '').trim().toLowerCase(), ems = x => String(x || '').toLowerCase().split(/[\s,;]+/).filter(Boolean);
+  /* melyik projekt kié (Ervin, 2026-12-15 – Tóth Enikő / Prove): az ügyfélnév egyezése VAGY a projekt kapcsolattartója az ügyfél portálos címe */
+  const owns = (c, p, mails) => nm(p.client) === nm(c.name) || ems(p.contactEmail).some(e => mails.indexOf(e) >= 0);
+  if (A.staff) {
+    const VP = PR.filter(p => p.status !== 'lemondva' && String(p.videos || '').length > 2 && parseVideos_(p.videos).length), CL = readAll_('clients');
+    all = CL.filter(c => VP.some(p => owns(c, p, portalEmails_(c))));
+    const seen = {}; all.forEach(c => { seen[nm(c.name)] = 1; });   // videós projekt olyan ügyfélnévvel, amely nincs az ügyfelek között: névvel választható
+    VP.forEach(p => { const n = nm(p.client); if (n && !seen[n] && !all.some(c => owns(c, p, portalEmails_(c)))) { seen[n] = 1; all.push({ id: '', name: String(p.client).trim(), portal: '' }); } });
+    all.sort((a, b) => String(a.name).localeCompare(String(b.name), 'hu'));
+    const lc = nm(cid), hay = c => [c.name, c.contactName, c.rep, c.finName, c.contactEmail, c.repEmail, c.billEmail].concat(portalEmails_(c), VP.filter(p => owns(c, p, portalEmails_(c))).reduce((x, p) => x.concat([p.contactName, p.contactEmail]), [])).map(nm).filter(Boolean);
+    const byId = cid ? all.find(c => c.id && portalIdEq_(c.id, cid)) : null;
+    const found = byId || (lc && (all.find(c => nm(c.name) === lc) || all.find(c => hay(c).some(h => h.indexOf(lc) >= 0))));
     /* keresett ügyfél nincs a videósok között: NEM váltunk szó nélkül másik ügyfélre (Ervin, 2026-12-15 – „Prove” helyett Aromadoki jött fel) */
-    if (lc && !found) { const any = readAll_('clients').find(c => portalIdEq_(c.id, cid) || nm(c.name) === lc || nm(c.name).indexOf(lc) >= 0 || portalEmails_(c).concat([c.contactEmail, c.repEmail, c.billEmail].map(e => String(e || '').toLowerCase())).some(e => e && e.indexOf(lc) >= 0));
+    if (lc && !found) { const any = CL.find(c => portalIdEq_(c.id, cid) || [c.name, c.contactName, c.rep, c.finName, c.contactEmail, c.repEmail, c.billEmail].concat(portalEmails_(c)).map(nm).some(h => h && h.indexOf(lc) >= 0));
       A.clients = []; A.miss = String(cid).slice(0, 80); A.missWhy = any ? 'nov' : 'none'; A.missName = any ? String(any.name || '') : ''; }
-    else { const pick = found || (pid && all.find(c => PR.some(p => portalIdEq_(p.id, pid) && nm(p.client) === nm(c.name)))) || all[0]; A.clients = pick ? [pick] : []; A.miss = ''; } }
-  const names = A.clients.map(c => String(c.name || '').trim().toLowerCase());
-  const P = PR.filter(p => names.indexOf(String(p.client || '').trim().toLowerCase()) >= 0 && p.status !== 'lemondva')
+    else { const pick = found || (pid && all.find(c => VP.some(p => portalIdEq_(p.id, pid) && owns(c, p, portalEmails_(c))))) || all[0]; A.clients = pick ? [pick] : []; A.miss = ''; }
+    A.mails = A.clients[0] ? portalEmails_(A.clients[0]) : [];
+  } else A.mails = [nm(A.email)];
+  const P = PR.filter(p => p.status !== 'lemondva' && A.clients.some(c => owns(c, p, A.mails)))
     .map(p => ({ p: p, vids: parseVideos_(p.videos).filter(v => v && v.st && v.st !== 'torolve') })).filter(x => x.vids.length)
     .sort((a, b) => String(b.p.date || '').localeCompare(String(a.p.date || '')));
   const list = P.map(x => { const n = { tot: x.vids.length, kesz: x.vids.filter(v => v.st === 'jovahagyva').length, you: x.vids.filter(v => v.st === 'leadva').length };
@@ -82,7 +89,7 @@ function portalBoard_(tok, pid, cid) {
       board.cols[ci].cards.push({ n: String(v.name || ''), foto: v.k === 'foto', ver: ver, fix: (v.st === 'modositas' || (ci === 1 && fix > 0)) ? fix : 0, lk: lk });
     });
   }
-  return Object.assign({ email: A.email, clients: A.clients.map(c => String(c.name || '')), list: list, board: board }, A.staff ? { staff: true, miss: A.miss || '', missWhy: A.missWhy || '', missName: A.missName || '', cid: A.clients[0] ? A.clients[0].id : '', all: all.map(c => ({ id: c.id, name: String(c.name || ''), on: portalEmails_(c).length })) } : {});
+  return Object.assign({ email: A.email, clients: A.clients.map(c => String(c.name || '')), list: list, board: board }, A.staff ? { staff: true, miss: A.miss || '', missWhy: A.missWhy || '', missName: A.missName || '', cid: A.clients[0] ? A.clients[0].id || String(A.clients[0].name || '') : '', all: all.map(c => ({ id: c.id || String(c.name || ''), name: String(c.name || ''), on: portalEmails_(c).length })) } : {});
 }
 /** A portálról is jóváhagyhat (Ervin, 2026-12-15): a rá váró videóhoz saját jóváhagyó link – a döntés az ő nevén (e-mail) kerül a videóhoz.
     Személyenként és videónként egy kód (PL_…), amíg él, újra azt adjuk. */
