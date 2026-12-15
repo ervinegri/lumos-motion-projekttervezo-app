@@ -171,7 +171,7 @@ $('modalRoot').addEventListener('submit',async e=>{
   /* Egymásra nyílt ablakoknál (alatta félretett ablak) nincs háttérmentés: a felső ablak látható marad a forgó gombbal, különben az alsó halványan, „félig átlátszón” maradna egyedül (Ervin, 2026-12-08) */
   let hid=false,mo=null;const unhide=()=>{if(!hid)return;hid=false;root.classList.remove('md-bg');document.documentElement.classList.remove('md-bg-on');S.saving=Math.max(0,(S.saving||0)-1);if(mo)mo.disconnect();try{renderChrome();}catch(_){}};
   const ht=setTimeout(()=>{if(!form.isConnected||form.dataset.noBg==='1'||MD_STASH||root.querySelector('.cf-layer')||!((S._mutLive||0)>0))return;
-    hid=true;root.classList.add('md-bg');document.documentElement.classList.add('md-bg-on');S.saving=(S.saving||0)+1;try{renderChrome();}catch(_){}
+    hid=true;root.dataset.bgT=String(Date.now());root.classList.add('md-bg');document.documentElement.classList.add('md-bg-on');S.saving=(S.saving||0)+1;try{renderChrome();}catch(_){}
     mo=new MutationObserver(()=>{if(root.querySelector('.cf-layer')||!form.isConnected)unhide();});mo.observe(root,{childList:true,subtree:true});},250);
   const ks=form._keep&&!MD_STASH?{form,close:false,ids:mdIds()}:null;MD_SAVE=ks;let saved=false;   /* „Mentés” után nyitva marad: a kezelő bezárását csak megjegyezzük (closeModal) */
   try{await workTrack(modalSubmit(new FormData(form),form));saved=true;if(MD_KEY!==k||!$('mform'))mdClear(k);}   // sikeres mentés: a piszkozat törlődik

@@ -610,6 +610,7 @@ function rpcInner_(token, name, arg) {
     case 'geminiSet': adminOnly(); return geminiSet_(u, arg);
     case 'openaiSet': adminOnly(); return openaiSet_(u, arg);
     case 'pvGhSet': adminOnly(); return pvGhSet_(u, arg);
+    case 'feErr': { const x = arg || {}; logEvent_(u, 'Felületi hiba', String(x.a || '').slice(0, 60), (String(x.m || '').slice(0, 200) + ' · ' + String(x.tab || '') + ' · ' + String(x.st || '').replace(/\s+/g, ' ').slice(0, 300))); return { ok: true }; }   // a felület váratlan hibái (actErr) – a Naplóban látszik (2026-12-15)
     case 'pcloudStatus': adminOnly(); return pcloudStatus_(arg && arg.full ? 'full' : true);   // full: a feltöltés lépéseinek próbája is   // közvetlen pCloud-feltöltés: beállítás (csak ügyvezető)
     case 'pcloudSet': adminOnly(); return pcloudSet_(u, arg);
     case 'pcloudAuthUrl': adminOnly(); return pcloudAuthUrl_(u, arg);
