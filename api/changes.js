@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a69ec2fb37",
+"at": "2026-12-16T00:03:43+01:00",
+"msg": "Portál belső előnézet: a javítás-ablakban látszik, honnan játszik a videó"
+},
+{
 "id": "b9fb2c8e75",
 "at": "2026-12-15T23:58:49+01:00",
 "msg": "Könnyített előnézet: a könnyű, de lassan induló (moov a végén) videókat újrakódolás nélkül gyorsan indulóvá alakítja; a régi kihagyásokat újranézi"
@@ -135,16 +140,6 @@ const ITEMS = [
 "id": "e7ef61e003",
 "at": "2026-12-15T23:17:31+01:00",
 "msg": "Ügyfélportál javítás-ablak: ugyanaz a lejátszó, mint a jóváhagyó oldalon (zöld ▶, zöld csúszka, sebesség, teljes képernyő)"
-},
-{
-"id": "084ff33c40",
-"at": "2026-12-15T23:15:17+01:00",
-"msg": "Ügyfélportál: a tartalom középen"
-},
-{
-"id": "50afd37126",
-"at": "2026-12-15T22:15:03Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
