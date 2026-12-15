@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "c826aa4ec8",
+"at": "2026-12-15T17:29:24Z",
+"msg": "Ügyfélportál saját címen: ugyfelportal.lumosmotion.hu → ugyfel.html"
+},
+{
 "id": "2ce75800c6",
 "at": "2026-12-15T17:28:55Z",
 "msg": "Ügyfélportál: rövid webcím – a ?p= csak kiválasztott projektnél, a ?c= / ?p= az azonosító első 8 karakterével"
@@ -120,11 +125,6 @@ const ITEMS = [
 "id": "8dfe27ca60",
 "at": "2026-12-14T16:30:43+01:00",
 "msg": "Amazon Business: a számla-PDF nem megy az OpenAI-hoz (az Amazon API-kérdőívben vállaltak szerint), az adatok a Reconciliation API-ból"
-},
-{
-"id": "3c8d1e3dac",
-"at": "2026-12-14T15:14:09Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
