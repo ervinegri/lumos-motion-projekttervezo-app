@@ -926,7 +926,7 @@ function openaiPanel(){if(!isAdmin()||!S.openai)return '';const g=S.openai;
 ACT['oai-save']=async b=>{const t=document.getElementById('oai-key'),v=t?t.value.trim():'';if(!v){toast('Másold be a kulcsot.',true);return;}b.disabled=true;try{S.openai=await call('openaiSet',{key:v});render(true);toast('✓ A kulcs működik – mostantól az OpenAI készíti az átiratot');}catch(e){handleErr(e);}finally{b.disabled=false;}};
 ACT['oai-clear']=async()=>{try{S.openai=await call('openaiSet',{clear:true});render(true);toast('Kikapcsolva');}catch(e){handleErr(e);}};
 /* Ügyfélportál hozzáférés az ügyfél adatlapján (2026-12-15): kik léphetnek be Google-lel az ugyfel.html-re (a cég projektjeinek kanbanja, csak olvasás) */
-const PORTAL_URL=location.origin+'/ugyfel.html';
+const PORTAL_URL='https://ugyfelportal.lumosmotion.hu';   /* saját cím (vercel.json: / → ugyfel.html) */
 function portalHtml(name){const nm=String(name||'').trim().toLowerCase(),c=(S.clients||[]).find(x=>String(x.name||'').trim().toLowerCase()===nm);if(!c||!c.id)return '';
   let cur=[];try{cur=(JSON.parse(c.portal||'{}').emails||[]).map(x=>String(x).toLowerCase());}catch(e){cur=[];}
   const L=[];const add=(e,n,t)=>{e=String(e||'').trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)||L.some(x=>x.e.toLowerCase()===e.toLowerCase()))return;L.push({e,n:n||'',t:t||''});};
