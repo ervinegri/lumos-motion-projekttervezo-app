@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "119774614c",
+"at": "2026-12-15T08:38:33+01:00",
+"msg": "pcvar: pCloud HLS / átkódolt változat lekérésének vizsgálata (op=page, op=vlink)"
+},
+{
 "id": "854453c978",
 "at": "2026-12-15T08:37:22+01:00",
 "msg": "Értesítések: a cím fölötti fajta-címke elmarad, ha a cím már kimondja; a cím egy mérettel kisebb"
@@ -120,11 +125,6 @@ const ITEMS = [
 "id": "66adfabf6f",
 "at": "2026-12-14T10:35:48+01:00",
 "msg": "Videóablak: a név jóváhagyásra várónál (és belső ellenőrzés alatt) is átírható"
-},
-{
-"id": "ae5cfde478",
-"at": "2026-12-14T09:33:29Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
