@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a4ffeb4e97",
+"at": "2026-12-15T19:17:04Z",
+"msg": "Ügyfélportál: idővonalra kattintva nem áll meg a videó; újranyitáskor elölről, mindig a Lejátszás gombbal (magától nem indul); a videóablak tartalma függőlegesen középen; jóváhagyás után a köszönet és a letöltés egy sorban; keskeny ablakban 2×2 oszlop, telefonon egymás alatt"
+},
+{
 "id": "451c2e7667",
 "at": "2026-12-15T19:06:13Z",
 "msg": "Jóváhagyó oldal: a portál ablakában a videó kitölti a teljes magasságot (gombok alul); sebesség és teljes képernyő a vezérlősor jobb alsó sarkában a hangerő mellett; kattintás a videóra megállít / elindít"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "8955f87b1a",
 "at": "2026-12-15T17:47:18Z",
 "msg": "Háttérkód telepítési állapota: rendben"
-},
-{
-"id": "26a648b087",
-"at": "2026-12-15T17:45:39Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
