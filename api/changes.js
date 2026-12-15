@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "4bd7b5772c",
+"at": "2026-12-15T22:50:45+01:00",
+"msg": "Jóváhagyó oldal: dupla kattintás = teljes képernyő; a portál ablakában a szóköz / F / nyilak a videót vezérlik"
+},
+{
 "id": "06e90e0251",
 "at": "2026-12-15T22:46:07+01:00",
 "msg": "Ügyfélportál: oszlopok egy sorban; jóváhagyó ablak: a gombok közvetlenül a videó alatt"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "Ügyfélportál: a videóablak adatai a portál táblájával együtt érkeznek, a keret szerverhívás nélkül, azonnal kirajzol; belső előnézetben a jóváhagyott videón nincs döntőgomb; a csapatnevek egy futáson belül egyszer olvasódnak"
 },
 {
-"id": "1c47e69b14",
-"at": "2026-12-15T18:42:40Z",
-"msg": "Jóváhagyó oldal a portál ablakában: a tartalom függőlegesen középen"
-},
-{
-"id": "3dfdcca7ae",
-"at": "2026-12-15T18:40:45Z",
+"id": "241b551ba9",
+"at": "2026-12-15T18:42:50Z",
 "msg": "Változásnapló frissítése"
 }
 ];
