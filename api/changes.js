@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "7dfe799ceb",
+"at": "2026-12-15T23:21:02+01:00",
+"msg": "Briefre vár ⚙️: a kártyán látott állapot szerint kapcsol (levétel működik), helyi állapot azonnal frissül"
+},
+{
 "id": "038ced8df9",
 "at": "2026-12-15T23:18:31+01:00",
 "msg": "Videó ablak: a pCloud-mappa gomb kikerült (a kártya ⚙️ menüjében van)"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "13e0b152ad",
 "at": "2026-12-15T22:32:21+01:00",
 "msg": "Ügyfélportál: minden címnél jelzi, hogy Google-fiók-e (lista és meghívó)"
-},
-{
-"id": "c701283fe5",
-"at": "2026-12-15T22:29:53+01:00",
-"msg": "Portál-meghívó: Ervin alapszövege"
 }
 ];
 const allowed = require('./_auth.js');
