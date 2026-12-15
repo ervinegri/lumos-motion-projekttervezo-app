@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "4c20b859fb",
+"at": "2026-12-15T23:36:44+01:00",
+"msg": "Javítás-ablak: egy magyarázó sor a cím alatt, a kérések a videóval egy magasságban kezdődnek"
+},
+{
 "id": "6afa754b59",
 "at": "2026-12-15T23:35:50+01:00",
 "msg": "Ügyfélportál: a Megnézem jelzés kikerült (az egész kártya kattintható)"
@@ -142,13 +147,8 @@ const ITEMS = [
 "msg": "Időkód megjelenítése »▶ 0:30« (képkocka nélkül) a jóváhagyó oldalon és a portálon; a szöveg és az ugrás képkockapontos marad"
 },
 {
-"id": "4e024f08b7",
-"at": "2026-12-15T22:58:47+01:00",
-"msg": "Ügyfélportál: fehér kártyák oszlopszínű bal csíkkal, Megnézem ▸ a rájuk várónál, ✓ a jóváhagyottnál; jóváhagyó oldal: időkód gomb a fájlcsatolás mellett"
-},
-{
-"id": "92781fc70c",
-"at": "2026-12-15T21:55:32Z",
+"id": "80427051e2",
+"at": "2026-12-15T21:58:57Z",
 "msg": "Változásnapló frissítése"
 }
 ];
