@@ -28,15 +28,25 @@
     const sum='';   /* az összesítő sor kivéve (Ervin, 2026-12-15) – a projekt neve a fülön látszik */
     const card=(c,k)=>`<div class="kc${c.lk?' go':''}"${c.lk?` data-lk="${esc(c.lk)}"`:''}>${c.foto?'📷 ':''}${esc(c.n)}<div class="m">${c.ver>1?`<span class="b">v${c.ver}</span>`:''}${c.fix?`<span class="b fix">${c.fix}. javítás</span>`:''}</div></div>`;   /* nincs külön gomb: az egész kártya kattintható (Ervin, 2026-12-15) */
     $('main').innerHTML=sbar+tabs+sum+`<div class="kb">${B.cols.map(c=>`<div class="col k-${esc(c.k)}${c.you?' you':''}"><h3>${esc(c.l)} <i>${c.cards.length}</i>${c.you&&c.cards.length?'<em>Ti jöttök</em>':''}</h3>${c.cards.map(x=>card(x,c.k)).join('')||'<div class="empty">–</div>'}</div>`).join('')}</div>`;
+    {const L=[];B.cols.filter(c=>c.k==='ugyfel').concat(B.cols.filter(c=>c.k!=='ugyfel')).forEach(c=>c.cards.forEach(x=>{if(x.lk)L.push(x.lk);}));preload(L);}
     document.querySelectorAll('.kc.go').forEach(el=>el.onclick=ev=>{if(ev.metaKey||ev.ctrlKey){window.open(el.dataset.lk,'_blank','noopener');return;}openVid(el.dataset.lk);});
     {const bt=document.querySelector('.pdd-b'),ls=document.querySelector('.pdd-l');if(bt&&ls){const tg=o=>{ls.hidden=!o;bt.setAttribute('aria-expanded',o?'true':'false');};bt.onclick=e=>{e.stopPropagation();tg(ls.hidden);};document.onclick=()=>tg(false);document.onkeydown=e=>{if(e.key==='Escape')tg(false);};
       ls.querySelectorAll('.pdd-o').forEach(o=>o.onclick=()=>{cur=o.dataset.p;pin=true;render(D);});}}wire();}
-  /* a jóváhagyó oldal a portál saját ablakában (Ervin, 2026-12-15): ugyanarról a címről töltődik (/KÓD), bezáráskor a tábla frissül */
-  function openVid(lk){let u;try{u=new URL(lk,location.href);}catch(e){return;}const src=u.pathname+u.search;
-    const o=document.createElement('div');o.id='vov';o.innerHTML=`<div class="vbox"><button type="button" class="vx" aria-label="Bezárás">✕ Bezárás</button><iframe src="${esc(src)}" title="Videó" allow="autoplay; fullscreen; clipboard-write" allowfullscreen></iframe></div>`;
-    document.body.appendChild(o);document.body.style.overflow='hidden';
-    const close=()=>{o.remove();document.body.style.overflow='';document.removeEventListener('keydown',esc_);load();};const esc_=e=>{if(e.key==='Escape')close();};
-    o.querySelector('.vx').onclick=close;o.onclick=e=>{if(e.target===o)close();};document.addEventListener('keydown',esc_);}
+  /* a jóváhagyó oldal a portál saját ablakában (Ervin, 2026-12-15): ugyanarról a címről (/KÓD), a háttérben ELŐRE betöltve (?pf=1),
+     így kattintásra azonnal látszik. Az előtöltés nem számít megnyitásnak: a megnyitást 'lm-show' üzenettel jelezzük a keretnek. */
+  const PFR={};let OV=null,OPEN='',DIRTY=false;
+  const srcOf=lk=>{try{const u=new URL(lk,location.href);return u.pathname+(u.search?u.search+'&':'?')+'pf=1';}catch(e){return '';}};
+  function ov(){if(OV)return OV;OV=document.createElement('div');OV.id='vov';OV.hidden=true;OV.innerHTML='<div class="vbox"><button type="button" class="vx" aria-label="Bezárás">✕ Bezárás</button><div class="vfr"></div></div>';document.body.appendChild(OV);
+    OV.querySelector('.vx').onclick=closeVid;OV.onclick=e=>{if(e.target===OV)closeVid();};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!OV.hidden)closeVid();});return OV;}
+  function frame(lk){const src=srcOf(lk);if(!src)return null;if(PFR[lk])return PFR[lk];const f=document.createElement('iframe');f.src=src;f.title='Videó';f.setAttribute('allow','autoplay; fullscreen; clipboard-write');f.setAttribute('allowfullscreen','');f.hidden=true;ov().querySelector('.vfr').appendChild(f);PFR[lk]=f;return f;}
+  /* előtöltés: a rájuk várók elöl, egyszerre egy, hogy a portál maga ne lassuljon */
+  let PQ=[];function preload(lks){PQ=lks.filter(l=>!PFR[l]);Object.keys(PFR).forEach(l=>{if(lks.indexOf(l)<0&&l!==OPEN){PFR[l].remove();delete PFR[l];}});next();}
+  function next(){const l=PQ.shift();if(!l)return;const f=frame(l);if(!f){next();return;}let done=false;const go=()=>{if(done)return;done=true;setTimeout(next,300);};f.addEventListener('load',go,{once:true});setTimeout(go,8000);}
+  function openVid(lk){const f=frame(lk);if(!f)return;ov();Object.values(PFR).forEach(x=>{x.hidden=x!==f;});OPEN=lk;OV.hidden=false;document.body.style.overflow='hidden';
+    try{f.contentWindow.postMessage('lm-show',location.origin);}catch(e){}f.addEventListener('load',()=>{if(OPEN===lk)try{f.contentWindow.postMessage('lm-show',location.origin);}catch(e){}},{once:true});}
+  function closeVid(){if(!OV||OV.hidden)return;OV.hidden=true;document.body.style.overflow='';const f=PFR[OPEN];
+    /* a megnézett videó kerete újratöltődik (döntés után friss állapot, a lejátszás is megáll) */
+    if(f){f.remove();delete PFR[OPEN];}OPEN='';load();}
   const CK='lm_portal_last';   /* gyorsítótár: belépéskor azonnal a legutóbbi állapot látszik, közben frissül */
   async function load(){if(!tok){showLogin('');return;}
     if(!D){try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c&&c.t===tok.slice(-12)&&(!ccid||c.c===ccid)&&c.d){AT='';render(c.d);}}catch(e){}}

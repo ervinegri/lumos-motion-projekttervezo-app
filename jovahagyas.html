@@ -237,6 +237,20 @@ html,body{overflow-x:clip}
 <link rel="preload" href="logo-jovahagyas.png" as="image">
 <style>html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}.cplink{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}.cplink:hover{opacity:.8}</style>
 <style>:root{color-scheme:only light}</style>
+<style>/* az ügyfélportál ablakában (html.emb, jovahagyas.js): logó nélkül, a videó középen, a gombok alatta (Ervin, 2026-12-15) */
+html.emb body{padding:0!important;background:#fff!important}
+html.emb body>.card{border:0!important;box-shadow:none!important;border-radius:0!important;margin:0 auto!important;max-width:980px!important;padding:16px 20px 24px!important}
+html.emb .card>.head{display:none!important}
+html.emb .body,html.emb .body.vside{display:block!important}
+html.emb .body>div:first-child{max-width:900px;margin:0 auto}
+html.emb .body>.ttl,html.emb .body>div>.ttl{text-align:center;justify-content:center;padding-right:90px;padding-left:90px}
+html.emb .body>.side{max-width:640px;margin:14px auto 0!important;width:auto!important}
+html.emb .player.vert,html.emb .body.vside .player.vert{height:min(70vh,720px)!important;width:auto!important;margin:0 auto!important}
+html.emb #main.vside .varr{display:none!important}
+html.emb #pv-back{display:none!important}</style>
+<style>/* teljes képernyőn nincs kék fókuszkeret a szélén (Ervin, 2026-12-15) */
+video:focus,video:focus-visible,:fullscreen,:fullscreen:focus,:fullscreen:focus-visible,:fullscreen video,.player:focus,.player:focus-visible{outline:none!important;border:0!important;box-shadow:none!important}
+:-webkit-full-screen{outline:none!important;border:0!important}</style>
 </head>
 <body>
 <div id="intro" aria-hidden="true"><img src="logo-jovahagyas.png" width="1316" height="373" alt=""><div class="ibar"><i></i></div></div>
