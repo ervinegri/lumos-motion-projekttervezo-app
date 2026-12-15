@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d5123ecdc0",
+"at": "2026-12-15T23:24:18+01:00",
+"msg": "Kártya: prioritás nélkül nincs P jel"
+},
+{
 "id": "0c378e1bd7",
 "at": "2026-12-15T23:23:21+01:00",
 "msg": "Kártya ⚙️: Prioritás – Nincs gomb"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Briefre vár: a videó kártyáján jelölhető (vezető / vágó), a vágás-táblán címke, az ügyfélportálon külön oszlop az Utómunkára vár előtt"
 },
 {
-"id": "39b78fe116",
-"at": "2026-12-15T22:37:52+01:00",
-"msg": "Ügyfélportál: javítás alatti videónál a kérések fölött a jelenlegi (az ügyfél által látott) változat lejátszható"
-},
-{
-"id": "516743923d",
-"at": "2026-12-15T21:36:22Z",
+"id": "cf4532465f",
+"at": "2026-12-15T21:38:03Z",
 "msg": "Változásnapló frissítése"
 }
 ];
