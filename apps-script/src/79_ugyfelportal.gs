@@ -45,6 +45,8 @@ function portalAuth_(tok) {
 function portalStaff_(email) { email = String(email || '').toLowerCase(); const u = loadUsers_().find(x => String(x.email || '').toLowerCase() === email && !x.disabled); return !!(u && (u.role === 'admin' || u.role === 'editor')); }
 function portalLogout_(tok) { try { if (/^[0-9a-f]{64}$/.test(String(tok || ''))) PropertiesService.getScriptProperties().deleteProperty(PSESS_PREFIX_ + sha256hex_(String(tok))); } catch (e) { } return { ok: true }; }
 /** Az ügyfél felé mutatott oszlopok (a belső ellenőrzés és a vágói állapotok összevonva) */
+/** rövid webcím (Ervin, 2026-12-15 – „túl hosszú”): a ?p= / ?c= az azonosító első 8 karaktere is lehet */
+function portalIdEq_(id, q) { id = String(id || ''); q = String(q || '').trim().toLowerCase(); return !!q && (id.toLowerCase() === q || (q.length >= 6 && /^[0-9a-f-]+$/.test(q) && id.toLowerCase().indexOf(q) === 0)); }
 const PORTAL_COLS_ = [
   { k: 'var', l: 'Utómunkára vár', st: ['vagasra'] },
   { k: 'vagas', l: 'Utómunka alatt', st: ['vagas', 'modositas', 'ellen'] },
@@ -57,18 +59,18 @@ function portalBoard_(tok, pid, cid) {
     PR.forEach(p => { const n = nm(p.client); if (!n || vidN[n] || p.status === 'lemondva') return; const vs = String(p.videos || ''); if (vs.length > 2 && parseVideos_(vs).length) vidN[n] = 1; });
     all = readAll_('clients').filter(c => vidN[nm(c.name)]).sort((a, b) => String(a.name).localeCompare(String(b.name), 'hu'));
     const lc = String(cid || '').trim().toLowerCase(), byName = lc && (all.find(c => String(c.name || '').trim().toLowerCase() === lc) || all.find(c => String(c.name || '').toLowerCase().indexOf(lc) >= 0) || all.find(c => portalEmails_(c).concat([c.contactEmail, c.repEmail, c.billEmail].map(e => String(e || '').toLowerCase())).some(e => e && e.indexOf(lc) >= 0)));
-    const byId = cid ? all.find(c => c.id === cid) : null, found = byId || byName;
+    const byId = cid ? all.find(c => portalIdEq_(c.id, cid)) : null, found = byId || byName;
     /* keresett ügyfél nincs a videósok között: NEM váltunk szó nélkül másik ügyfélre (Ervin, 2026-12-15 – „Prove” helyett Aromadoki jött fel) */
-    if (lc && !found) { const any = readAll_('clients').find(c => c.id === cid || nm(c.name) === lc || nm(c.name).indexOf(lc) >= 0 || portalEmails_(c).concat([c.contactEmail, c.repEmail, c.billEmail].map(e => String(e || '').toLowerCase())).some(e => e && e.indexOf(lc) >= 0));
+    if (lc && !found) { const any = readAll_('clients').find(c => portalIdEq_(c.id, cid) || nm(c.name) === lc || nm(c.name).indexOf(lc) >= 0 || portalEmails_(c).concat([c.contactEmail, c.repEmail, c.billEmail].map(e => String(e || '').toLowerCase())).some(e => e && e.indexOf(lc) >= 0));
       A.clients = []; A.miss = String(cid).slice(0, 80); A.missWhy = any ? 'nov' : 'none'; A.missName = any ? String(any.name || '') : ''; }
-    else { const pick = found || (pid && all.find(c => PR.some(p => p.id === pid && nm(p.client) === nm(c.name)))) || all[0]; A.clients = pick ? [pick] : []; A.miss = ''; } }
+    else { const pick = found || (pid && all.find(c => PR.some(p => portalIdEq_(p.id, pid) && nm(p.client) === nm(c.name)))) || all[0]; A.clients = pick ? [pick] : []; A.miss = ''; } }
   const names = A.clients.map(c => String(c.name || '').trim().toLowerCase());
   const P = PR.filter(p => names.indexOf(String(p.client || '').trim().toLowerCase()) >= 0 && p.status !== 'lemondva')
     .map(p => ({ p: p, vids: parseVideos_(p.videos).filter(v => v && v.st && v.st !== 'torolve') })).filter(x => x.vids.length)
     .sort((a, b) => String(b.p.date || '').localeCompare(String(a.p.date || '')));
   const list = P.map(x => { const n = { tot: x.vids.length, kesz: x.vids.filter(v => v.st === 'jovahagyva').length, you: x.vids.filter(v => v.st === 'leadva').length };
     return { id: x.p.id, name: String(x.p.name || ''), date: String(x.p.date || ''), done: x.p.status === 'atadva', n: n }; });
-  const cur = P.find(x => x.p.id === pid) || P.find(x => x.p.status !== 'atadva') || P[0];
+  const cur = P.find(x => portalIdEq_(x.p.id, pid)) || P.find(x => x.p.status !== 'atadva') || P[0];
   let board = null;
   if (cur) {
     const now = Date.now(), p = cur.p;
