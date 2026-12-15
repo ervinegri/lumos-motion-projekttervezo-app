@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "761774ce01",
+"at": "2026-12-15T23:21:45+01:00",
+"msg": "Videó ablak: Briefre vár és Projekt megnyitása gomb kikerült; prioritás a kártya ⚙️ menüjébe került"
+},
+{
 "id": "7dfe799ceb",
 "at": "2026-12-15T23:21:02+01:00",
 "msg": "Briefre vár ⚙️: a kártyán látott állapot szerint kapcsol (levétel működik), helyi állapot azonnal frissül"
@@ -137,9 +142,9 @@ const ITEMS = [
 "msg": "Ügyfélportál: Google-fiók jelzés jól látható címkeként, a névsorban közvetlenül az e-mail-cím után"
 },
 {
-"id": "13e0b152ad",
-"at": "2026-12-15T22:32:21+01:00",
-"msg": "Ügyfélportál: minden címnél jelzi, hogy Google-fiók-e (lista és meghívó)"
+"id": "b69d188f48",
+"at": "2026-12-15T21:32:32Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
