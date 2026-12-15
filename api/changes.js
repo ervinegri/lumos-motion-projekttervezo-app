@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "cc1b64c86f",
+"at": "2026-12-15T18:37:27Z",
+"msg": "Ügyfélportál: az összes projekt egyszerre, külön blokkban (elöl a visszajelzésre várók); sok kártyánál az oszlop görgethető; legördülő kivéve"
+},
+{
 "id": "ae73a8479a",
 "at": "2026-12-15T18:34:27Z",
 "msg": "Ügyfélportál: „rátok vár” helyett „visszajelzésre vár”"
@@ -132,9 +137,9 @@ const ITEMS = [
 "msg": "Ügyfélportál előnézet: a választott ügyfél (?c=) eljut a háttérhez – eddig elveszett, ezért mindig az első (Aromadoki) jött fel; nem talált ügyfélnél nincs csendes váltás"
 },
 {
-"id": "3df7eba0d4",
-"at": "2026-12-15T17:10:29Z",
-"msg": "Ügyfél-döntés értesítés: „Enikő módosítást kér: Short videó 3” sorrend"
+"id": "8ded7f1d71",
+"at": "2026-12-15T17:10:43Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
