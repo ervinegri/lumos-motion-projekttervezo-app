@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "93da40ac98",
+"at": "2026-12-15T11:29:45+01:00",
+"msg": "Jóváhagyó oldal: a böngésző sötét módja ne fordítsa át (color-scheme: only light) – a logó és a szöveg olvasható marad"
+},
+{
 "id": "5f4efd4d75",
 "at": "2026-12-15T09:04:55+01:00",
 "msg": "Könnyített előnézet: feltöltéskor / pCloud-link beírásakor azonnal indul (GitHub workflow_dispatch, kulcs a Beállításokban); tartalékként óránként egyszer"
@@ -122,14 +127,9 @@ const ITEMS = [
 "msg": "Új utómunka-kártya: a pCloud-mappája rögtön létrejön (a végleges névvel), nem az első feltöltéskor; projekt megnyitásakor a hiányzók is pótlódnak"
 },
 {
-"id": "d5b41ff180",
-"at": "2026-12-14T10:47:01+01:00",
-"msg": "Kártya törlése: a pCloudon is törlődik (a saját mappája, vagy ha más kártya is oda tartozik, csak a saját fájljai) – a pCloud kukájába; a megerősítés és az üzenet jelzi; teszt"
-},
-{
-"id": "badeeed9b8",
-"at": "2026-12-14T10:46:01+01:00",
-"msg": "Utómunka tábla: mentés közben is a piszkozat látszik – az új kártya nem tűnik el, majd jön vissza"
+"id": "5bd9881735",
+"at": "2026-12-14T09:47:13Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
