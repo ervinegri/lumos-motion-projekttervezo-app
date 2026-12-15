@@ -6129,3 +6129,9 @@ html body .qs-pdf .qs-tl ::selection{background:rgba(37,99,235,.28);color:transp
 html body .ct-page.qs-page{position:relative;container-type:inline-size;overflow:hidden}html body .ct-page>img{display:block;width:100%;height:auto}
 html body .ct-page .qs-tl{position:absolute;inset:0;line-height:1;-webkit-user-select:text;user-select:text;font-family:Arial,Helvetica,sans-serif}
 html body .ct-page .qs-tl span{position:absolute;white-space:pre;color:transparent;transform-origin:0 0;cursor:text}html body .ct-page .qs-tl ::selection{background:rgba(37,99,235,.28);color:transparent}
+
+/* kiküldött ügyfél-levél a bejegyzés alatt (2026-12-15) */
+html body .vv-mail-inl{margin:8px 0 4px;border:1px solid var(--line,#e3e6ea);border-radius:10px;background:#fff;overflow:hidden}
+html body .vv-mail-inl>.muted{padding:10px 12px;font-size:13px}
+html body .vv-mail-inl .vv-mail-h{padding:8px 12px;border-bottom:1px solid var(--line,#e3e6ea);background:#f7f8fa;display:flex;flex-direction:column;gap:2px;font-size:13px}
+html body .vv-mail-inl .vv-mail-f{display:block;width:100%;height:200px;border:0;background:#fff}
