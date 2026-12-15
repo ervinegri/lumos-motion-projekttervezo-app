@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a0f0e6102a",
+"at": "2026-12-15T23:14:23+01:00",
+"msg": "Utómunka ⚙️: a »Kártyák törlése« kikerült (a kártyák saját ⚙️ menüjében van)"
+},
+{
 "id": "cb338e71b6",
 "at": "2026-12-15T23:13:47+01:00",
 "msg": "Kártya ⚙️: »pCloud almappa beállításai«"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "2792933a0b",
 "at": "2026-12-15T21:12:37Z",
 "msg": "Ügyfélportál: Meghívó kiküldése az ügyfél adatlapjáról (címzettenként külön levél a küldő saját címéről, külföldi ügyfélnek angolul, a meghívás ideje a név mellett); a portál gombjai a Vissza sorában"
-},
-{
-"id": "ce5cfe5896",
-"at": "2026-12-15T19:24:22Z",
-"msg": "Ügyfélportál: a javítás alatt lévő kártyára kattintva az ügyfél saját módosítási kérései (körönként, csak olvasható; belső megjegyzés nem)"
 }
 ];
 const allowed = require('./_auth.js');
