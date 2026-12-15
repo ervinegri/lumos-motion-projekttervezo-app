@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "9827af9757",
+"at": "2026-12-15T23:40:10+01:00",
+"msg": "Utómunka ⚙️: »pCloud gyökér mappa beállításai«"
+},
+{
 "id": "e983233a0e",
 "at": "2026-12-15T23:38:32+01:00",
 "msg": "Kártya ⚙️: Leadás az ügyfél saját tárhelyére videónként"
@@ -142,13 +147,8 @@ const ITEMS = [
 "msg": "Ügyfélportál: a Briefre vár kártyán az ügyfél megírja a briefet (hozzászólásként a videóhoz, a jelzés lekerül, vágó + ügyvezető értesítést kap)"
 },
 {
-"id": "af001775d4",
-"at": "2026-12-15T23:07:47+01:00",
-"msg": "Ügyfélportál előnézet: az ügyfél nem kerül a címsorba (régi ?c= címek ne hozzák vissza a korábbi ügyfelet)"
-},
-{
-"id": "1d3cfc40a5",
-"at": "2026-12-15T22:03:57Z",
+"id": "96b203b696",
+"at": "2026-12-15T22:08:05Z",
 "msg": "Változásnapló frissítése"
 }
 ];
