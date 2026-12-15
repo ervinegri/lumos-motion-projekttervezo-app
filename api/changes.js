@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b9412f9463",
+"at": "2026-12-15T17:14:13Z",
+"msg": "Ügyfélportál előnézet: a választott ügyfél (?c=) eljut a háttérhez – eddig elveszett, ezért mindig az első (Aromadoki) jött fel; nem talált ügyfélnél nincs csendes váltás"
+},
+{
 "id": "3df7eba0d4",
 "at": "2026-12-15T17:10:29Z",
 "msg": "Ügyfél-döntés értesítés: „Enikő módosítást kér: Short videó 3” sorrend"
@@ -117,14 +122,9 @@ const ITEMS = [
 "msg": "Kiküldött ügyfél-levél megnyitása akkor is, ha egy kolléga a saját postafiókjából küldte: másolat küldéskor + keresés a küldő postafiókjában"
 },
 {
-"id": "b8447e90f8",
-"at": "2026-12-14T14:50:41+01:00",
-"msg": "Kiküldött ajánlat és szerződésminta: kijelölhető, másolható szöveg a PDF-oldalakon"
-},
-{
-"id": "2915fbcf55",
-"at": "2026-12-14T14:44:44+01:00",
-"msg": "Bérkalkulátor: feliratok egyszerűsítése"
+"id": "4c7197c43c",
+"at": "2026-12-14T13:50:52Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
