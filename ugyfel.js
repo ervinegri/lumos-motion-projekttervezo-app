@@ -83,8 +83,17 @@
     m.querySelector('.fbx').classList.remove('vert');
     m.querySelector('.fbc').innerHTML=`<h3>${esc(c.n)}</h3><div class="fbg">${c.cv?'<div class="fbl"><div class="fbv"><div class="fbvl">Betöltés…</div></div><p class="fbs">Ez a változat, amelyre a kéréseiteket küldtétek. A javított változat hamarosan érkezik.</p></div>':''}<div class="fbr"><p class="fbs">${c.cv?'A kéréseitek'+(c.fb.some(f=>/\[\d{1,3}:\d{2}/.test(f.t))?' – az időkódra kattintva oda ugrik a videó':''):'A videó most javítás alatt van. Ezeket a kéréseket küldtétek'}:</p>`+c.fb.slice().reverse().map(f=>`<div class="fbi"><div class="fbh"><b>${f.r}. javítás</b>${dt(f.at)?' · '+esc(dt(f.at)):''}</div><div class="fbt">${tcT(f.t)}</div></div>`).join('')+'</div></div>';
     m.querySelectorAll('.fbc .tc').forEach(b=>b.onclick=()=>{const v=m.querySelector('.fbv video');if(!v){return;}try{v.currentTime=Number(b.dataset.t)||0;v.play().catch(()=>{});}catch(e){}});
-    m.hidden=false;document.body.style.overflow='hidden';if(c.cv)fbVid(m.querySelector('.fbv'),c.cv);}
+    m.hidden=false;document.body.style.overflow='hidden';if(c.cv){const fb=m.querySelector('.fbv');if(fb)fb.dataset.vn=c.n||'';fbVid(fb,c.cv);}}
   /* a jelenlegi (az ügyfél által látott) változat lejátszása: könnyített előnézet, ha van; pCloud közvetlen fájl; Drive / YouTube / Vimeo beágyazva; különben link */
+  /* pCloud: mappalinknél (a kártya mappája) a videó kiválasztása a mappából – ugyanúgy, mint a jóváhagyó oldalon */
+const pcHits=(L,name)=>{L=L.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'hu',{numeric:true}));if(L.length<2)return {f:L[0]||null,alts:[]};const ns=String(name||'').match(/\d+/g),n=ns?String(Number(ns[ns.length-1])):'',re=n?new RegExp('(^|\\D)0*'+n+'(\\D|$)'):null;
+  const hit=re?L.filter(f=>re.test(String(f.name||'').replace(/\.[^.]+$/,'').replace(/(^|[_\-\s.(])v(?:er(?:zi[oó])?)?[\s_\-]*\d+/gi,'$1').replace(/\d+\s*[x:×]\s*\d+|(^|\D)(?:1[-_]1|16[-_]9|9[-_]16|4[-_]5|5[-_]4|21[-_]9)(?!\d)|\d{3,4}p\b|\b[48]k\b/gi,'$1 '))):[],tm=f=>Date.parse(f.modified||f.created||'')||0;
+  if(hit.length===1)return {f:hit[0],alts:[]};if(hit.length>1){const nw=hit.slice().sort((a,b)=>tm(b)-tm(a)||String(b.name).localeCompare(String(a.name),'hu',{numeric:true}))[0];return {f:nw,alts:hit};}return {f:L[0],alts:L};};
+const pcPick=(L,name)=>pcHits(L,name).f;
+  async function pcResolve(l,name){const m=/(?:^|\/\/)(e\.)?(?:u\.)?pcloud\.link\/publink\/show\?code=([\w-]+)/i.exec(String(l||''));if(!m)return '';const code=m[2],hosts=m[1]?['eapi','api']:['api','eapi'];
+    for(const h of hosts){try{const sj=await (await fetch(`https://${h}.pcloud.com/showpublink?code=${encodeURIComponent(code)}`,{referrerPolicy:'no-referrer'})).json();if(!sj||sj.result!==0)continue;
+      let fid='';if(sj.metadata&&sj.metadata.isfolder){const L=[];(function w(c){(c||[]).forEach(y=>{if(y.isfolder)w(y.contents);else if(/^video\//.test(y.contenttype||'')||/\.(mp4|mov|m4v|webm)$/i.test(y.name||''))L.push(y);});})(sj.metadata.contents);const f=pcPick(L,name);if(!f)return '';fid='&fileid='+f.fileid;}
+      const r=await fetch(`https://${h}.pcloud.com/getpublinkdownload?code=${encodeURIComponent(code)}&forcedownload=0${fid}`,{referrerPolicy:'no-referrer'}).then(x=>x.json());if(r&&r.result===0&&r.hosts&&r.hosts.length&&r.path)return 'https://'+r.hosts[0]+r.path;}catch(e){}}return '';}
   async function pcDirect(l){const mm=/code=([\w-]+)/.exec(String(l||''));if(!mm)return '';for(const h of ['eapi','api']){try{const j=await fetch(`https://${h}.pcloud.com/getpublinkdownload?code=${encodeURIComponent(mm[1])}&forcedownload=0`,{referrerPolicy:'no-referrer'}).then(r=>r.json());if(j&&j.result===0&&j.hosts&&j.hosts.length&&j.path)return 'https://'+j.hosts[0]+j.path;}catch(e){}}return '';}
   /* ugyanaz a lejátszó, mint a jóváhagyó oldalon: zöld ▶ Lejátszás, zöld csúszka (kattintásra nem áll meg), sebesség (1× / 1,5× / 2×), saját teljes képernyő, kattintás = indít / megállít */
   function pPlayer(pl,v){let RATE=1;try{RATE=Number(localStorage.getItem('jvSpeed'))||1;}catch(e){}v.defaultPlaybackRate=RATE;v.playbackRate=RATE;v.addEventListener('loadedmetadata',()=>{v.playbackRate=RATE;});
@@ -110,9 +119,11 @@
     if((mm=/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([\w-]{10,})/.exec(l)))return ifr('https://drive.google.com/file/d/'+mm[1]+'/preview');
     if((mm=/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([\w-]{6,})/.exec(l)))return ifr('https://www.youtube.com/embed/'+mm[1]);
     if((mm=/vimeo\.com\/(?:video\/)?(\d+)/.exec(l)))return ifr('https://player.vimeo.com/video/'+mm[1]);
-    let src=cv.pvl?await pcDirect(cv.pvl):'';if(!src&&/pcloud\.link/i.test(l))src=await pcDirect(l);if(!src&&/\.(mp4|webm|mov|m4v)(\?|$)/i.test(l))src=l;
+    let src=cv.pvl?await pcDirect(cv.pvl):'',orig='';const getOrig=async()=>orig||(orig=/pcloud\.link/i.test(l)?await pcResolve(l,box.dataset.vn||''):'');if(!src)src=await getOrig();if(!src&&/\.(mp4|webm|mov|m4v)(\?|$)/i.test(l))src=l;
     if(!box.isConnected)return;
-    if(src){box.innerHTML=`<video controls playsinline preload="metadata" controlslist="nofullscreen nodownload" src="${esc(src)}"></video>`;const v=box.querySelector('video');pPlayer(box,v);let was=null,t0=0;v.addEventListener('pointerdown',()=>{if(Date.now()-t0>400)was=!v.paused;t0=Date.now();});
+    if(src){box.innerHTML=`<video controls playsinline preload="metadata" controlslist="nofullscreen nodownload" src="${esc(src)}"></video>`;const v=box.querySelector('video');pPlayer(box,v);
+      /* nem játszható forrás (pl. törölt előnézet): az eredetire vált, ha az sem megy, link */
+      let tried=false;v.addEventListener('error',async()=>{if(!tried&&cv.pvl){tried=true;const o=await getOrig();if(o&&o!==v.src){v.src=o;v.load();return;}}if(box.isConnected)box.innerHTML=`<a class="fbvo" href="${esc(l)}" target="_blank" rel="noopener">▶ A videó megnyitása ↗</a>`;});let was=null,t0=0;v.addEventListener('pointerdown',()=>{if(Date.now()-t0>400)was=!v.paused;t0=Date.now();});
       v.addEventListener('dblclick',e=>{e.preventDefault();if(was!==null){if(was&&v.paused)v.play().catch(()=>{});else if(!was&&!v.paused)v.pause();}if(box._fs)box._fs();});v.addEventListener('loadedmetadata',()=>{const x=box.closest('.fbx');if(x&&v.videoHeight>v.videoWidth*1.1)x.classList.add('vert');},{once:true});return;}
     box.innerHTML=`<a class="fbvo" href="${esc(l)}" target="_blank" rel="noopener">▶ A videó megnyitása ↗</a>`;}
   const CK='lm_portal_last';   /* gyorsítótár: belépéskor azonnal a legutóbbi állapot látszik, közben frissül */
