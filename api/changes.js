@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "7ac12be9ad",
+"at": "2026-12-15T18:05:44Z",
+"msg": "Ügyfélportál: összesítő sor kivéve; a projektfülek helyett legördülő (elöl a rájuk várók, alapból az nyílik meg)"
+},
+{
 "id": "0a1ed0ef72",
 "at": "2026-12-15T18:04:50Z",
 "msg": "Ügyfélportál: a kártyák egyforma magasak (a verziójelzés nem növeli őket)"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "955e34b675",
 "at": "2026-12-15T16:15:50Z",
 "msg": "Videó: a saját módosításkérésedről nem jön értesítés; a jóváhagyás visszavonása nem számít belső javítási körnek"
-},
-{
-"id": "c675c9ad44",
-"at": "2026-12-15T17:13:14+01:00",
-"msg": "Ügyfélportál: Google-belépéssel az ügyfél a saját cége projektjeinek kanbanját látja (projektváltó, kinél a labda, jóváhagyó link); hozzáférés az ügyfél adatlapján; adatvédelmi teszt"
 }
 ];
 const allowed = require('./_auth.js');
