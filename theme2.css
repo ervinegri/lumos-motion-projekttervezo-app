@@ -6157,3 +6157,4 @@ html body .bd-card .bd-m:has(>button.bd-gear){padding-right:30px}
 /* prioritás a kártya ⚙️ menüjében (2026-12-15) */
 html body .cg-menu .cg-prio{display:flex;gap:6px;padding:4px 10px 8px}html body .cg-menu .cg-prio .bd-pr{width:34px;height:28px;font-weight:700;cursor:pointer;opacity:.45}html body .cg-menu .cg-prio .bd-pr.on{opacity:1;outline:2px solid currentColor}
 html body .cg-menu .cg-prio{align-items:center;padding:8px 10px}html body .cg-menu .cg-prio .cg-prl{font-size:13px;font-weight:600;margin-right:4px}
+html body .cg-menu .cg-prio .cg-prn{height:28px;padding:0 10px;border:1px solid #d5dbe2;border-radius:8px;background:#fff;font:inherit;font-size:12px;font-weight:600;color:#56656f;cursor:pointer}html body .cg-menu .cg-prio .cg-prn.on{background:#eef2f5;color:#101923;border-color:#9aa6b2}
