@@ -84,7 +84,8 @@ function portalBoard_(tok, pid, cid) {
       const ci = PORTAL_COLS_.findIndex(c => c.st.indexOf(v.st) >= 0); if (ci < 0) return;
       const ver = Array.isArray(v.vers) ? v.vers.length + 1 : 1, fix = Math.max(0, ver - 1);
       const lk = v.st === 'leadva' || v.st === 'jovahagyva' ? (A.staff ? portalPreviewLink_(p.id, v.id) : portalVidLink_(A.email, p.id, v.id)) : '';   // a jóváhagyott is megnézhető (a portál saját ablakában nyílik)
-      bd.cols[ci].cards.push({ n: String(v.name || ''), foto: v.k === 'foto', ver: ver, fix: (v.st === 'modositas' || (ci === 1 && fix > 0)) ? fix : 0, lk: lk });
+      bd.cols[ci].cards.push({ n: String(v.name || '').replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim(),   // „Short videó 3”: hossz-jelölés nélkül
+        foto: v.k === 'foto', ver: ver, fix: (v.st === 'modositas' || (ci === 1 && fix > 0)) ? fix : 0, lk: lk });
     });
     return bd; };
   const boards = P.map(mk), board = cur ? boards[P.indexOf(cur)] : null;

@@ -27,7 +27,7 @@
     const cnt=k=>(B.cols.find(c=>c.k===k)||{cards:[]}).cards.length,you=cnt('ugyfel');
     const sum='';   /* az összesítő sor kivéve (Ervin, 2026-12-15) – a projekt neve a fülön látszik */
     const card=(c,k)=>`<div class="kc${c.lk?' go':''}"${c.lk?` data-lk="${esc(c.lk)}"`:''}>${c.foto?'📷 ':''}${esc(c.n)}<div class="m">${c.ver>1?`<span class="b">v${c.ver}</span>`:''}${c.fix?`<span class="b fix">${c.fix}. javítás</span>`:''}</div></div>`;   /* nincs külön gomb: az egész kártya kattintható (Ervin, 2026-12-15) */
-    $('main').innerHTML=sbar+tabs+sum+`<div class="kb">${B.cols.map(c=>`<div class="col k-${esc(c.k)}${c.you?' you':''}"><h3>${esc(c.l)} <i>${c.cards.length}</i>${c.you&&c.cards.length?'<em>Ti jöttök</em>':''}</h3>${c.cards.map(x=>card(x,c.k)).join('')||'<div class="empty">–</div>'}</div>`).join('')}</div>`;
+    $('main').innerHTML=sbar+tabs+sum+`<div class="kb">${B.cols.map(c=>`<div class="col k-${esc(c.k)}${c.you?' you':''}"><h3>${esc(c.l)} <i>${c.cards.length}</i></h3>${c.cards.map(x=>card(x,c.k)).join('')||'<div class="empty">–</div>'}</div>`).join('')}</div>`;
     {const L=[];B.cols.filter(c=>c.k==='ugyfel').concat(B.cols.filter(c=>c.k!=='ugyfel')).forEach(c=>c.cards.forEach(x=>{if(x.lk)L.push(x.lk);}));preload(L);}
     document.querySelectorAll('.kc.go').forEach(el=>el.onclick=ev=>{if(ev.metaKey||ev.ctrlKey){window.open(el.dataset.lk,'_blank','noopener');return;}openVid(el.dataset.lk);});
     {const bt=document.querySelector('.pdd-b'),ls=document.querySelector('.pdd-l');if(bt&&ls){const tg=o=>{ls.hidden=!o;bt.setAttribute('aria-expanded',o?'true':'false');};bt.onclick=e=>{e.stopPropagation();tg(ls.hidden);};document.onclick=()=>tg(false);document.onkeydown=e=>{if(e.key==='Escape')tg(false);};
