@@ -223,13 +223,13 @@ ACT['bd-gear']=b=>{const was=document.getElementById('bdGearMenu');bdGearClose()
   const it=(act,lbl,tip)=>`<button type="button" class="cg-it" data-bg="${act}" data-tip="${esc(tip)}">${lbl}</button>`;
   const m=document.createElement('div');m.id='bdGearMenu';m.className='cg-menu';m.dataset.vid=vid;m.setAttribute('role','menu');
   const pcl=v.k!=='foto'&&typeof pcLinkModal==='function',full=vidStarted(v)||v.link||(v.cm||[]).length||(v.vers||[]).length;
-  const brOk=(v.st==='vagasra'||v.st==='vagas')&&p.status!=='atadva';
-  m.innerHTML=(brOk?it('brief',v.bw?'✓ 📝 Briefre vár – megjött a brief':'📝 Briefre vár',v.bw?'Levesszük a jelzést: megjött az ügyfél briefje':'Az ügyfél briefjére vár – az ügyfélportálon „Briefre vár” oszlopban látszik, ott meg is írhatja'):'')+(pcl?it('pcl','☁️ pCloud almappa beállításai','A kártya pCloud-almappája: megosztó link, jelszó, lejárat, küldés'):'')
+  const brOk=(v.st==='vagasra'||v.st==='vagas')&&p.status!=='atadva',bwOn=!!v.bw||!!(b.closest&&b.closest('.bd-card')&&b.closest('.bd-card').querySelector('.bd-brief'));   /* amit a kártyán látsz, az számít */
+  m.innerHTML=(brOk?it('brief',bwOn?'✓ Megjött a brief – jelzés levétele':'📝 Briefre vár',bwOn?'Levesszük a jelzést: megjött az ügyfél briefje':'Az ügyfél briefjére vár – az ügyfélportálon „Briefre vár” oszlopban látszik, ott meg is írhatja'):'')+(pcl?it('pcl','☁️ pCloud almappa beállításai','A kártya pCloud-almappája: megosztó link, jelszó, lejárat, küldés'):'')
     +(okCard?'<div class="vf-own-h">Kivétel a Jóváhagyva oszlopból</div>'+(v.link?it('leadva','📤 Vissza: Jóváhagyásra vár','Újra az ügyfél jóváhagyására vár – az ügyfél nem kap új levelet'):'')+it('vago','✂️ Vissza a vágóhoz (módosítás)','A vágó újra dolgozik rajta – leírhatod, mit kell javítani'):'')
     +(p.status!=='atadva'?'<div class="vf-own-h"></div>'+it('del','🗑️ Kártya törlése','A kártya és a rajta lévő munka törlése (a megrendelt darabszám eggyel csökken)'):'');
   document.body.appendChild(m);const r=b.getBoundingClientRect();m.style.top=(window.scrollY+r.bottom+4)+'px';m.style.left=Math.max(8,window.scrollX+r.right-m.offsetWidth)+'px';
   m.addEventListener('click',e=>{const x=e.target.closest('[data-bg]');if(!x)return;e.stopPropagation();bdGearClose();const reo=p.status==='atadva'?' A projekt újra megnyílik.':'';
-    if(x.dataset.bg==='brief'){const t=document.createElement('button');t.dataset.pid=pid;t.dataset.vid=vid;ACT['vid-brief'](t);return;}
+    if(x.dataset.bg==='brief'){const t=document.createElement('button');t.dataset.pid=pid;t.dataset.vid=vid;t.dataset.set=bwOn?'0':'1';ACT['vid-brief'](t);return;}
     if(x.dataset.bg==='pcl'){setTimeout(()=>pcLinkModal(pid+'::'+vid),30);return;}
     if(x.dataset.bg==='del'){const t=document.createElement('button');t.dataset.vid=vid;t.dataset.pid=pid;t.dataset.nm=v.k==='foto'&&/^Fotók?$/i.test(String(v.name||'').trim())?'Fotó utómunkája':(v.name||'');if(full)t.dataset.full='1';ACT['bd-del'](t);return;}
     if(x.dataset.bg==='leadva'){confirmLayer('📤 Vissza jóváhagyásra?','<p style="margin:0 16px">„'+esc(v.name||'Videó')+'” kikerül a Jóváhagyva oszlopból, és újra az ügyfél jóváhagyására vár. Az ügyfél nem kap új levelet.'+esc(reo)+'</p>','Vissza jóváhagyásra',(bt,d)=>{if(d&&d.remove)d.remove();bdMove(pid,vid,'leadva',{noMail:true,link:v.link});});return;}
@@ -1765,6 +1765,7 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.targ
 /* (2026-12-13) a saját érintős videóvezérlés kikerült – Ervin kérésére a böngésző saját (alapértelmezett) lejátszója marad */
 
 /* az ügyfél briefjére vár (Ervin, 2026-12-15): a vezető vagy a videó vágója jelöli; az ügyfélportálon külön oszlop */
-ACT['vid-brief']=async b=>{const pid=b.dataset.pid,vid=b.dataset.vid,p=projById(pid),v=p&&(p.videos||[]).find(x=>x.id===vid);if(!v)return;const nx=!v.bw;b.disabled=true;
+ACT['vid-brief']=async b=>{const pid=b.dataset.pid,vid=b.dataset.vid,p=projById(pid),v=p&&(p.videos||[]).find(x=>x.id===vid);if(!v)return;const nx=b.dataset.set?b.dataset.set==='1':!(v.bw||b.classList.contains('on'));b.disabled=true;
   try{const r=await call('videoSet',{projectId:pid,id:vid,bw:nx});const pr2=r&&r.project;if(pr2){const i=S.projects.findIndex(x=>x.id===pid);if(i>=0)S.projects[i]=normProj(pr2);[S.draft,S.draftBase].forEach(d=>{if(d&&d.id===pid)d.videos=normProj(pr2).videos;});}else{if(nx)v.bw=1;else delete v.bw;}
+    {const setBw=L=>(Array.isArray(L)?L:[]).forEach(x=>{if(x&&x.id===vid){if(nx)x.bw=1;else delete x.bw;}});const p3=projById(pid);if(p3)setBw(p3.videos);[S.draft,S.draftBase].forEach(d=>{if(d&&d.id===pid)setBw(d.videos);});}   /* a helyi állapot biztosan a beállított legyen */
     b.classList.toggle('on',nx);b.setAttribute('aria-pressed',nx?'true':'false');b.textContent=nx?'📝 Briefre vár':'📝 Briefre vár?';toast(nx?'📝 Jelölve: az ügyfél briefjére vár':'✓ A brief megérkezett – jelzés levéve');render(true);}catch(e){handleErr(e);}b.disabled=false;};
