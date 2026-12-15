@@ -24,9 +24,16 @@
     const tabs=d.list.length>1?`<div class="tabs">${d.list.map(p=>`<button type="button" class="tab${p.id===B.id?' on':''}" data-p="${esc(p.id)}">${esc(p.name)}<small>${p.n.kesz}/${p.n.tot}</small>${p.n.you?`<span class="y">${p.n.you} rátok vár</span>`:''}</button>`).join('')}</div>`:'';
     const cnt=k=>(B.cols.find(c=>c.k===k)||{cards:[]}).cards.length,you=cnt('ugyfel');
     const sum=`<div class="sum"><span><b>${esc(B.name)}</b>${B.date?' · '+esc(fmt(B.date)):''}</span>${you?`<span class="yy">🟢 ${you} anyag a visszajelzésetekre vár</span>`:''}<span>🔵 ${cnt('var')+cnt('vagas')} nálunk</span><span>✅ ${cnt('kesz')} jóváhagyva</span>${B.due?`<span>Leadási határidő: ${esc(fmt(B.due))}</span>`:''}</div>`;
-    const card=c=>`<div class="kc">${c.foto?'📷 ':''}${esc(c.n)}<div class="m">${c.ver>1?`<span class="b">v${c.ver}</span>`:''}${c.fix?`<span class="b fix">${c.fix}. javítás</span>`:''}</div>${c.lk?`<a href="${esc(c.lk)}" target="_blank" rel="noopener">${c.foto?'Megnézem':'Megnézem és jóváhagyom'} ↗</a>`:''}</div>`;
-    $('main').innerHTML=sbar+tabs+sum+`<div class="kb">${B.cols.map(c=>`<div class="col k-${esc(c.k)}${c.you?' you':''}"><h3>${esc(c.l)} <i>${c.cards.length}</i>${c.you&&c.cards.length?'<em>Ti jöttök</em>':''}</h3>${c.cards.map(card).join('')||'<div class="empty">–</div>'}</div>`).join('')}</div>`;
+    const card=(c,k)=>`<div class="kc${c.lk?' go':''}"${c.lk?` data-lk="${esc(c.lk)}"`:''}>${c.foto?'📷 ':''}${esc(c.n)}<div class="m">${c.ver>1?`<span class="b">v${c.ver}</span>`:''}${c.fix?`<span class="b fix">${c.fix}. javítás</span>`:''}</div>${c.lk?`<a href="${esc(c.lk)}" target="_blank" rel="noopener">${k==='ugyfel'&&!c.foto?'Megnézem és jóváhagyom':'Megnézem'}</a>`:''}</div>`;
+    $('main').innerHTML=sbar+tabs+sum+`<div class="kb">${B.cols.map(c=>`<div class="col k-${esc(c.k)}${c.you?' you':''}"><h3>${esc(c.l)} <i>${c.cards.length}</i>${c.you&&c.cards.length?'<em>Ti jöttök</em>':''}</h3>${c.cards.map(x=>card(x,c.k)).join('')||'<div class="empty">–</div>'}</div>`).join('')}</div>`;
+    document.querySelectorAll('.kc.go').forEach(el=>el.onclick=ev=>{if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.button===1)return;ev.preventDefault();openVid(el.dataset.lk);});
     document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{cur=b.dataset.p;pin=true;render(D);});wire();}
+  /* a jóváhagyó oldal a portál saját ablakában (Ervin, 2026-12-15): ugyanarról a címről töltődik (/KÓD), bezáráskor a tábla frissül */
+  function openVid(lk){let u;try{u=new URL(lk,location.href);}catch(e){return;}const src=u.pathname+u.search;
+    const o=document.createElement('div');o.id='vov';o.innerHTML=`<div class="vbox"><button type="button" class="vx" aria-label="Bezárás">✕ Bezárás</button><iframe src="${esc(src)}" title="Videó" allow="autoplay; fullscreen; clipboard-write" allowfullscreen></iframe></div>`;
+    document.body.appendChild(o);document.body.style.overflow='hidden';
+    const close=()=>{o.remove();document.body.style.overflow='';document.removeEventListener('keydown',esc_);load();};const esc_=e=>{if(e.key==='Escape')close();};
+    o.querySelector('.vx').onclick=close;o.onclick=e=>{if(e.target===o)close();};document.addEventListener('keydown',esc_);}
   const CK='lm_portal_last';   /* gyorsítótár: belépéskor azonnal a legutóbbi állapot látszik, közben frissül */
   async function load(){if(!tok){showLogin('');return;}
     if(!D){try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c&&c.t===tok.slice(-12)&&(!ccid||c.c===ccid)&&c.d){AT='';render(c.d);}}catch(e){}}
