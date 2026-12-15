@@ -10,7 +10,8 @@
   const vDisp=n=>String(n||'').replace(/\s*\([^)]*\)/g,'').replace(/\s+/g,' ').trim();   /* az ügyfél felé a hossz-jelölés („(30–40 mp)”) nélkül (Ervin, 2026-12-15) */
   const CUR0=CUR;
   const PF=q.get('pf')==='1'&&window!==window.top;let PFSEEN=false;
-  if(PF)window.addEventListener('message',e=>{if(e.origin!==location.origin||e.data!=='lm-show'||PFSEEN||CUR0)return;PFSEEN=true;api('clientInfo',[t,'','',''],).catch(()=>{});});
+  let PFSHOWN=false;
+  if(PF)window.addEventListener('message',e=>{if(e.origin!==location.origin||e.data!=='lm-show')return;if(!PFSHOWN){PFSHOWN=true;setTimeout(()=>{try{autoPlay();}catch(_){}},150);}if(PFSEEN||CUR0)return;PFSEEN=true;api('clientInfo',[t,'','',''],).catch(()=>{});});
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const PVL={};   /* könnyített előnézet (2026-12-15): eredeti link → a háttérben készült ~6 Mbit/s-os változat nyilvános linkje */
   const apiReal=(fn,args)=>fetch(window.LUMOS_API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args}),redirect:'follow'}).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error||'Hiba');try{const d=j.data;if(d&&d.link&&d.pvl)PVL[d.link]=d.pvl;}catch(_){}return j.data;});
@@ -22,8 +23,9 @@
     const re=()=>location.reload();$('demoNew').onclick=()=>{DS.state='wait';try{sessionStorage.setItem('lumos_demo',JSON.stringify(DS));}catch(e){}re();};$('demoReset').onclick=()=>{DS.state='wait';DS.rounds=0;try{sessionStorage.setItem('lumos_demo',JSON.stringify(DS));}catch(e){}re();};
     const st=document.createElement('style');st.textContent='.demo-bar{position:sticky;top:0;z-index:50;background:#fff4d6;border-bottom:1px solid #f0d48a;padding:8px 14px;font:13px/1.4 Montserrat,Arial,sans-serif;color:#5a4300;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.demo-bar button{font:inherit;font-weight:600;padding:4px 10px;border-radius:8px;border:1px solid #e0c27a;background:#fff;cursor:pointer}';document.head.appendChild(st);});
   const T0=Date.now();let introDone=false;setTimeout(()=>{try{introOut();}catch(e){}},12000);   /* biztonsági háló: a nyitókép legkésőbb 12 mp után eltűnik */const introOut=()=>{if(introDone)return;introDone=true;setTimeout(()=>{const i=$('intro');if(i)i.classList.add('lgo');setTimeout(()=>{if(i)i.classList.add('out');document.body.classList.add('ready');setTimeout(autoPlay,350);},380);},Math.max(0,700-(Date.now()-T0)));};
+  if(window!==window.top)introOut();   /* a portál ablakában nincs nyitókép: azonnal a tartalom (Ervin, 2026-12-15) */
   /* a nyitókép eltűnése után a videó magától indul (ha a böngésző hanggal nem engedi, némítva indul, és megjelenik egy „hang bekapcsolása” gomb) */
-  let played=false;const autoPlay=()=>{if(played)return;const pl=$('player');if(!pl)return;const v=pl.querySelector('video');
+  let played=false;const autoPlay=()=>{if(played||(PF&&!PFSHOWN))return;   /* előtöltve (portál): csak megnyitáskor indul */const pl=$('player');if(!pl)return;const v=pl.querySelector('video');
     if(v){played=true;   // nagy ▶ Lejátszás gomb a videón: egy kattintás, és rögtön hanggal indul (kattintás nélkül a böngésző csak némítva engedné)
       if(!v.paused)return;const b=document.createElement('button');b.type='button';b.className='bigplay';b.setAttribute('aria-label','Videó lejátszása');b.innerHTML='<span class="bp-i">▶</span><span class="bp-t">Lejátszás</span>';
       const go=e=>{if(e){e.preventDefault();e.stopPropagation();}v.muted=false;if(!v.readyState)try{v.load();}catch(x){}const p=v.play();b.remove();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(()=>{});});};/* ha a hangos indítást mégsem engedi, némítva indul */b.onclick=go;pl.appendChild(b);v.addEventListener('play',()=>b.remove(),{once:true});return;}
