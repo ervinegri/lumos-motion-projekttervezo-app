@@ -88,11 +88,20 @@ function portalBoard_(tok, pid, cid) {
       const lk = v.st === 'leadva' || v.st === 'jovahagyva' ? (A.staff ? portalPreviewLink_(p.id, v.id) : portalVidLink_(A.email, p.id, v.id)) : '';   // a jóváhagyott is megnézhető (a portál saját ablakában nyílik)
       bd.cols[ci].cards.push({ n: String(v.name || '').replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim(),   // „Short videó 3”: hossz-jelölés nélkül
         foto: v.k === 'foto', fix: fix, lk: lk, i: lk ? portalInfo_(p, v, A.staff, fix, wmOf()) : null,
-        fb: !lk && fix && typeof vidClientFbs_ === 'function' ? vidClientFbs_(v) : undefined });   // javítás alatt: rákattintva az ügyfél saját kérései (Ervin, 2026-12-15)
+        fb: !lk && fix && typeof vidClientFbs_ === 'function' ? vidClientFbs_(v) : undefined, cv: !lk && fix ? portalSeenVid_(v) : undefined });   // javítás alatt: rákattintva az ügyfél saját kérései (Ervin, 2026-12-15)
     });
     return bd; };
   const boards = P.map(mk), board = cur ? boards[P.indexOf(cur)] : null;
   return Object.assign({ email: A.email, clients: A.clients.map(c => String(c.name || '')), list: list, board: board, boards: boards }, A.staff ? { staff: true, miss: A.miss || '', missWhy: A.missWhy || '', missName: A.missName || '', cid: A.clients[0] ? A.clients[0].id || String(A.clients[0].name || '') : '', all: all.map(c => ({ id: c.id || String(c.name || ''), name: String(c.name || ''), on: portalEmails_(c).length })) } : {});
+}
+/** javítás alatt: az a változat, amelyre az ügyfél a legutóbbi kérését írta (Ervin, 2026-12-15 – „ide be tudod tenni a jelenlegi videót?”).
+    A belső, még át nem nézett új feltöltés SOHA nem látszik: ha a kérés óta új link került fel, a régit (vers) adjuk. */
+function portalSeenVid_(v) {
+  try { const fb = typeof vidClientFbs_ === 'function' ? vidClientFbs_(v) : [], F = fb.length ? String(fb[fb.length - 1].at || '') : '';
+    const old = (v.vers || []).find(x => F && String(x.at || '').slice(0, 16) > F), link = String((old ? old.link : v.link) || '');
+    if (!/^https:\/\//i.test(link)) return undefined;
+    const o = { link: link }; try { if (typeof pvLinkOf_ === 'function') { const pv = pvLinkOf_(link); if (pv) o.pvl = pv; } } catch (e) { }
+    return o; } catch (e) { return undefined; }
 }
 /** a jóváhagyó oldal adatai előre (Ervin, 2026-12-15 – „egyből töltse be”): a portál átadja a keretnek, így nem kell rá várni.
     Ugyanaz, mint a clientInfo_ egy videós linknél; belső előnézetben a valódi állapot látszik (a jóváhagyott videón nincs gomb), dönteni ott sem lehet. */

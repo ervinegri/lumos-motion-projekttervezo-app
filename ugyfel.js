@@ -53,10 +53,21 @@
     if(f){try{const v=f.contentDocument&&f.contentDocument.querySelector('video');if(v){v.pause();try{v.currentTime=0;}catch(_){}}}catch(e){}}OPEN='';load();}
   /* javítás alatt lévő videó: rákattintva az ügyfél saját módosítási kérései (Ervin, 2026-12-15) – csak olvasható */
   function fbShow(c){if(!c)return;let m=$('fbov');if(!m){m=document.createElement('div');m.id='fbov';m.hidden=true;m.innerHTML='<div class="fbx" role="dialog" aria-modal="true"><button type="button" class="vx">✕ Bezárás</button><div class="fbc"></div></div>';document.body.appendChild(m);
-      const cl=()=>{m.hidden=true;document.body.style.overflow='';};m.querySelector('.vx').onclick=cl;m.onclick=e=>{if(e.target===m)cl();};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden)cl();});}
+      const cl=()=>{m.hidden=true;document.body.style.overflow='';const vv=m.querySelector('video');if(vv)vv.pause();const fi=m.querySelector('.fbv iframe');if(fi)fi.remove();};m.querySelector('.vx').onclick=cl;m.onclick=e=>{if(e.target===m)cl();};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden)cl();});}
     const dt=a=>{const f=fmt(a);return f?f+(String(a).length>11?' '+String(a).slice(11,16):''):'';};
-    m.querySelector('.fbc').innerHTML=`<h3>${esc(c.n)}</h3><p class="fbs">A videó most javítás alatt van. Ezeket a kéréseket küldtétek:</p>`+c.fb.slice().reverse().map(f=>`<div class="fbi"><div class="fbh"><b>${f.r}. javítás</b>${dt(f.at)?' · '+esc(dt(f.at)):''}</div><div class="fbt">${esc(f.t).replace(/\n/g,'<br>')}</div></div>`).join('');
-    m.hidden=false;document.body.style.overflow='hidden';}
+    m.querySelector('.fbc').innerHTML=`<h3>${esc(c.n)}</h3>${c.cv?'<div class="fbv"><div class="fbvl">Betöltés…</div></div><p class="fbs">Ez a változat, amelyre a kéréseiteket küldtétek. A javított változat hamarosan érkezik.</p>':''}<p class="fbs">${c.cv?'A kéréseitek':'A videó most javítás alatt van. Ezeket a kéréseket küldtétek'}:</p>`+c.fb.slice().reverse().map(f=>`<div class="fbi"><div class="fbh"><b>${f.r}. javítás</b>${dt(f.at)?' · '+esc(dt(f.at)):''}</div><div class="fbt">${esc(f.t).replace(/\n/g,'<br>')}</div></div>`).join('');
+    m.hidden=false;document.body.style.overflow='hidden';if(c.cv)fbVid(m.querySelector('.fbv'),c.cv);}
+  /* a jelenlegi (az ügyfél által látott) változat lejátszása: könnyített előnézet, ha van; pCloud közvetlen fájl; Drive / YouTube / Vimeo beágyazva; különben link */
+  async function pcDirect(l){const mm=/code=([\w-]+)/.exec(String(l||''));if(!mm)return '';for(const h of ['eapi','api']){try{const j=await fetch(`https://${h}.pcloud.com/getpublinkdownload?code=${encodeURIComponent(mm[1])}&forcedownload=0`,{referrerPolicy:'no-referrer'}).then(r=>r.json());if(j&&j.result===0&&j.hosts&&j.hosts.length&&j.path)return 'https://'+j.hosts[0]+j.path;}catch(e){}}return '';}
+  async function fbVid(box,cv){if(!box)return;const l=String(cv.link||'');let mm;
+    const ifr=src=>{box.innerHTML=`<iframe src="${esc(src)}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;};
+    if((mm=/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([\w-]{10,})/.exec(l)))return ifr('https://drive.google.com/file/d/'+mm[1]+'/preview');
+    if((mm=/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([\w-]{6,})/.exec(l)))return ifr('https://www.youtube.com/embed/'+mm[1]);
+    if((mm=/vimeo\.com\/(?:video\/)?(\d+)/.exec(l)))return ifr('https://player.vimeo.com/video/'+mm[1]);
+    let src=cv.pvl?await pcDirect(cv.pvl):'';if(!src&&/pcloud\.link/i.test(l))src=await pcDirect(l);if(!src&&/\.(mp4|webm|mov|m4v)(\?|$)/i.test(l))src=l;
+    if(!box.isConnected)return;
+    if(src){box.innerHTML=`<video controls playsinline preload="metadata" src="${esc(src)}"></video>`;return;}
+    box.innerHTML=`<a class="fbvo" href="${esc(l)}" target="_blank" rel="noopener">▶ A videó megnyitása ↗</a>`;}
   const CK='lm_portal_last';   /* gyorsítótár: belépéskor azonnal a legutóbbi állapot látszik, közben frissül */
   async function load(){if(!tok){showLogin('');return;}
     if(!D){try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c&&c.t===tok.slice(-12)&&(!ccid||c.c===ccid)&&c.d){AT='';render(c.d);}}catch(e){}}
