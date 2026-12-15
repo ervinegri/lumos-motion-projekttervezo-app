@@ -190,6 +190,7 @@ function api_(raw) {
     else if (fn === 'portalLogin') return portalLogin_(args[0]);   // ügyfélportál (79_ugyfelportal): saját munkamenet, csak a szűrt kanban
     else if (fn === 'portalBoard') return portalBoard_(args[0], args[1], args[2]);   // a 3. (belső előnézet: ügyfél azonosító / név / e-mail) nélkül mindig az első ügyfél jött fel
     else if (fn === 'portalLogout') return portalLogout_(args[0]);
+    else if (fn === 'portalBrief') return portalBrief_(args[0], args[1], args[2], args[3]);   // az ügyfél briefje a portálról (79_ugyfelportal)
     else if (fn === 'pvJobs') return pvJobs_(args[0]);   // nyilvános, de GitHub OIDC-tokennel: a könnyített előnézet készítőjének teendői (78_elonezet)
     else if (fn === 'pvDone') return pvDone_(args[0], args[1]);
     else if (fn === 'clientRelink') return clientRelink_(args[0], args[1]);   // nyilvános (aláírt kulccsal): nem lejátszható pCloud-videó önjavító párosítása (77_pcloud)

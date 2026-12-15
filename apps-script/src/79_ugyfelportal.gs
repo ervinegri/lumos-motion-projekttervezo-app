@@ -87,7 +87,7 @@ function portalBoard_(tok, pid, cid) {
       /* belső verziószám SOHA nem megy ki (Ervin, 2026-12-15): csak az ügyfél javítási köre, ugyanúgy, mint a jóváhagyó oldal címében („– javítás N”) */
       let fix = 0; try { fix = typeof vidClientRounds_ === 'function' ? Number(vidClientRounds_(v)) || 0 : 0; } catch (e) { fix = 0; }
       const lk = v.st === 'leadva' || v.st === 'jovahagyva' ? (A.staff ? portalPreviewLink_(p.id, v.id) : portalVidLink_(A.email, p.id, v.id)) : '';   // a jóváhagyott is megnézhető (a portál saját ablakában nyílik)
-      bd.cols[ci].cards.push({ n: String(v.name || '').replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim(),   // „Short videó 3”: hossz-jelölés nélkül
+      bd.cols[ci].cards.push({ ...(ci === 0 ? { vid: v.id } : {}), n: String(v.name || '').replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim(),   // „Short videó 3”: hossz-jelölés nélkül
         foto: v.k === 'foto', fix: fix, lk: lk, i: lk ? portalInfo_(p, v, A.staff, fix, wmOf()) : null,
         fb: !lk && fix && typeof vidClientFbs_ === 'function' ? vidClientFbs_(v) : undefined, cv: !lk && fix ? portalSeenVid_(v) : undefined });   // javítás alatt: rákattintva az ügyfél saját kérései (Ervin, 2026-12-15)
     });
@@ -179,4 +179,29 @@ function portalInvite_(u, a) {
   logEvent_(u, live ? 'Ügyfélportál meghívó' : 'Ügyfélportál meghívó (TESZT, csak a küldőnek)', String(c0.name || ''), sent.join(', ') + (fail.length ? ' · nem ment ki: ' + fail.join(', ') : ''));
   if (!sent.length) throw new Error('A meghívó nem ment ki – próbáld újra pár perc múlva.');
   return { client: out || readAll_('clients').find(x => x.id === cid), sent: sent, fail: fail, test: !live };
+}
+
+/** Brief az ügyfélportálról (Ervin, 2026-12-15 – „ha briefre vár, akkor az ügyfél kell megadja a briefet”):
+ *  a „Briefre vár” kártyán az ügyfél megírja, a videó hozzászólásai közé kerül (📝 Brief), a jelzés lekerül, a vágó és az ügyvezető levelet kap.
+ *  Belső előnézetben nem küldhető. */
+function portalBrief_(tok, pid, vid, text) {
+  const A = portalAuth_(tok); if (A.staff) throw new Error('Belső előnézetben a brief nem küldhető el – ezt az ügyfél írja meg.');
+  pid = String(pid || '').slice(0, 64); vid = String(vid || '').slice(0, 40); const t = str_(text, 6000).trim();
+  if (!t) throw new Error('Írd meg a briefet.');
+  const B = portalBoard_(tok, pid, ''), ok = (B.boards || []).some(b => b.id === pid && b.cols[0] && b.cols[0].cards.some(c => c.vid === vid));
+  if (!ok) throw new Error('Ehhez a videóhoz most nem vár briefet a csapat.');
+  let p = null, v = null; const who = String(A.email || '').trim();
+  withLock_(() => { const sh = sheetFor_('projects'), row = findRow_(sh, pid); if (!row) throw new Error('A projekt nem található.');
+    p = readRow_('projects', sh, row); const vids = parseVideos_(p.videos); v = vids.find(x => x.id === vid); if (!v) throw new Error('A videó nem található.');
+    let nm = who; try { nm = clientFirst_(p, who) || who; } catch (e) { }
+    v.cm = (v.cm || []).concat([{ by: nm, at: now_(), t: '📝 Brief: ' + t, ts: '' }]).slice(-100); delete v.bw;
+    p.videos = JSON.stringify(vids); putRow_('projects', sh, p, row); dataBump_(); dbFlush_(); });
+  const vs = vShort_(v.name), url = appUrl_() + '#p=' + pid + '&v=' + encodeURIComponent(vid), subj = '📝 Megjött a brief: ' + vs + ' · ' + (p.name || '');
+  const body = who + ' megírta a briefet az ügyfélportálon:\n\n' + t + '\n\n' + url;
+  const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55"><b>' + escapeHtml_(who) + '</b> megírta a briefet az ügyfélportálon:<br><br>' + escapeHtml_(t).replace(/\n/g, '<br>') + '<br><br><a href="' + escapeHtml_(url) + '">A videó megnyitása a Projekttervezőben</a></div>';
+  try { const c = v.editor && readAll_('crewAssign').some(z => z.projectId === pid && z.crewId === v.editor) ? readAll_('crew').find(x => x.id === v.editor) : null, em = c && String(c.email || '').trim();
+    if (em && /@/.test(em)) gmailSend_(em, subj, body, { htmlBody: html, name: 'Lumos Motion Projekttervező', __nk: 'vidBrief' }); } catch (e) { Logger.log('Brief – vágó értesítése: ' + e); }
+  try { adminNtf_('vidBrief', subj, body); } catch (e) { }
+  try { logEvent_({ name: who }, 'Ügyfélportál: brief', String(p.name || '') + ' – ' + vs, t.slice(0, 200)); } catch (e) { }
+  return { ok: true };
 }
