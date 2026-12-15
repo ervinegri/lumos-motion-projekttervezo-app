@@ -2,6 +2,16 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "f8809e0a88",
+"at": "2026-12-15T17:50:35Z",
+"msg": "Ügyfélportál gyorsítása: minden projekt táblája egy válaszban, a fülváltás azonnali (kérés nélkül); belépéskor a legutóbbi állapot azonnal látszik, a frissítés a háttérben fut"
+},
+{
+"id": "8955f87b1a",
+"at": "2026-12-15T17:47:18Z",
+"msg": "Háttérkód telepítési állapota: rendben"
+},
+{
 "id": "15cbef1584",
 "at": "2026-12-15T17:45:28Z",
 "msg": "Ügyfélportál: a projekt az ügyfélé akkor is, ha más néven szerepel, de a kapcsolattartója az ügyfél portálos címe; belső előnézetben kapcsolattartó nevével (pl. Tóth Enikő) is kereshető, a legutóbb nézett ügyfél megmarad"
@@ -120,16 +130,6 @@ const ITEMS = [
 "id": "5f4efd4d75",
 "at": "2026-12-15T09:04:55+01:00",
 "msg": "Könnyített előnézet: feltöltéskor / pCloud-link beírásakor azonnal indul (GitHub workflow_dispatch, kulcs a Beállításokban); tartalékként óránként egyszer"
-},
-{
-"id": "b725cc13f6",
-"at": "2026-12-15T09:01:15+01:00",
-"msg": "pcvar: a vizsgálati ág kivéve"
-},
-{
-"id": "5608f91f1e",
-"at": "2026-12-15T07:44:51Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
