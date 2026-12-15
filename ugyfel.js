@@ -6,7 +6,7 @@
   let tok='';try{tok=localStorage.getItem(KEY)||'';}catch(e){}
   let cur='',ccid='';try{const q=new URLSearchParams(location.search);cur=q.get('p')||'';ccid=q.get('c')||'';}catch(e){}
   async function api(fn,args){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args}),redirect:'follow'});const j=await r.json();if(!j.ok)throw new Error(j.error||'Hiba');return j.data;}
-  function showLogin(err){$('who').innerHTML='';$('ttl').textContent='Ügyfélportál';$('sub').textContent='A megrendelt anyagok állása egy helyen';
+  function showLogin(err){$('who').innerHTML='';$('ttl').textContent='Ügyfélportál';$('sub').textContent='';
     $('main').innerHTML=`<div class="login"><p>Lépj be azzal a Google-fiókkal, amelynek a címét a Lumos Motion-nél megadtad. Itt látod a projektjeitek összes anyagát: melyik hol tart, mikor vár valami rátok – és a rátok váró videókat itt is jóváhagyhatjátok, vagy módosítást kérhettek.</p><div id="gbtn"></div>${err?`<div class="err">${esc(err)}</div>`:''}</div>`;
     const go=()=>{if(!window.google||!google.accounts||!google.accounts.id){setTimeout(go,200);return;}
       google.accounts.id.initialize({client_id:GID,callback:async r=>{try{$('gbtn').innerHTML='<p class="note">Belépés…</p>';const d=await api('portalLogin',[r.credential]);tok=d.token;try{localStorage.setItem(KEY,tok);}catch(e){}load();}catch(e){showLogin(String(e.message||e));}},ux_mode:'popup'});
@@ -18,7 +18,7 @@
     const wire=()=>{const i=$('cpick');if(!i)return;i.onchange=()=>{const c=d.all.find(x=>x.name===i.value);if(c&&c.id!==d.cid){ccid=c.id;cur='';load();}};i.onfocus=()=>i.select();};
     if(!d.board){$('sub').textContent='';$('main').innerHTML=sbar+'<div class="login"><p>Jelenleg nincs folyamatban lévő anyagotok.</p></div>';wire();return;}
     const B=d.board;cur=B.id;if(d.staff)ccid=d.cid;try{history.replaceState(null,'','?p='+encodeURIComponent(cur)+(d.staff?'&c='+encodeURIComponent(ccid):''));}catch(e){}
-    $('sub').textContent='A megrendelt anyagok állása · frissítve: '+new Date().toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'});
+    $('sub').textContent='Frissítve: '+new Date().toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'});
     const tabs=d.list.length>1?`<div class="tabs">${d.list.map(p=>`<button type="button" class="tab${p.id===B.id?' on':''}" data-p="${esc(p.id)}">${esc(p.name)}<small>${p.n.kesz}/${p.n.tot}</small>${p.n.you?`<span class="y">${p.n.you} rátok vár</span>`:''}</button>`).join('')}</div>`:'';
     const cnt=k=>(B.cols.find(c=>c.k===k)||{cards:[]}).cards.length,you=cnt('ugyfel');
     const sum=`<div class="sum"><span><b>${esc(B.name)}</b>${B.date?' · '+esc(fmt(B.date)):''}</span>${you?`<span class="yy">🟢 ${you} anyag a visszajelzésetekre vár</span>`:''}<span>🔵 ${cnt('var')+cnt('vagas')} nálunk</span><span>✅ ${cnt('kesz')} jóváhagyva</span>${B.due?`<span>Leadási határidő: ${esc(fmt(B.due))}</span>`:''}</div>`;
