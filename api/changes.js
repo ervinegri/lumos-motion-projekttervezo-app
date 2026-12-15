@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "24ff56f4cc",
+"at": "2026-12-15T23:24:32+01:00",
+"msg": "Kártya ⚙️: tömörebb prioritás-sor"
+},
+{
 "id": "d5123ecdc0",
 "at": "2026-12-15T23:24:18+01:00",
 "msg": "Kártya: prioritás nélkül nincs P jel"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "1775814db4",
 "at": "2026-12-15T22:42:14+01:00",
 "msg": "Briefre vár: a videó kártyáján jelölhető (vezető / vágó), a vágás-táblán címke, az ügyfélportálon külön oszlop az Utómunkára vár előtt"
-},
-{
-"id": "cf4532465f",
-"at": "2026-12-15T21:38:03Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
