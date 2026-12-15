@@ -77,7 +77,7 @@ function portalBoard_(tok, pid, cid) {
     .sort((a, b) => String(b.p.date || '').localeCompare(String(a.p.date || '')));
   const list = P.map(x => { const n = { tot: x.vids.length, kesz: x.vids.filter(v => v.st === 'jovahagyva').length, you: x.vids.filter(v => v.st === 'leadva').length };
     return { id: x.p.id, name: String(x.p.name || ''), date: String(x.p.date || ''), done: x.p.status === 'atadva', n: n }; });
-  const cur = P.find(x => portalIdEq_(x.p.id, pid)) || P.find(x => x.p.status !== 'atadva') || P[0];
+  const cur = P.find(x => portalIdEq_(x.p.id, pid)) || P.find(x => x.vids.some(v => v.st === 'leadva')) || P.find(x => x.p.status !== 'atadva') || P[0];   // alapból az, amelyik rájuk vár
   /* az összes projekt táblája egy válaszban (Ervin, 2026-12-15 – „nagyon lassan frissül”): a fülváltás a böngészőben, kérés nélkül történik */
   const now = Date.now(), mk = x => { const p = x.p, bd = { id: p.id, name: String(p.name || ''), date: String(p.date || ''), due: String(p.dueAt || ''), cols: PORTAL_COLS_.map(c => ({ k: c.k, l: c.l, you: !!c.you, cards: [] })) };
     x.vids.forEach(v => {
