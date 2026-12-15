@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ca7a060721",
+"at": "2026-12-15T23:11:15+01:00",
+"msg": "Ügyfélportál: teljes szélesség, szürke szegély és keret nélkül"
+},
+{
 "id": "2645d56124",
 "at": "2026-12-15T23:09:12+01:00",
 "msg": "Ügyfélportál: a Briefre vár kártyán az ügyfél megírja a briefet (hozzászólásként a videóhoz, a jelzés lekerül, vágó + ügyvezető értesítést kap)"
@@ -120,16 +125,6 @@ const ITEMS = [
 "id": "083b881c13",
 "at": "2026-12-15T19:17:10Z",
 "msg": "Ügyfélportál: a cégnév kisebb a fejlécben"
-},
-{
-"id": "a4ffeb4e97",
-"at": "2026-12-15T19:17:04Z",
-"msg": "Ügyfélportál: idővonalra kattintva nem áll meg a videó; újranyitáskor elölről, mindig a Lejátszás gombbal (magától nem indul); a videóablak tartalma függőlegesen középen; jóváhagyás után a köszönet és a letöltés egy sorban; keskeny ablakban 2×2 oszlop, telefonon egymás alatt"
-},
-{
-"id": "451c2e7667",
-"at": "2026-12-15T19:06:13Z",
-"msg": "Jóváhagyó oldal: a portál ablakában a videó kitölti a teljes magasságot (gombok alul); sebesség és teljes képernyő a vezérlősor jobb alsó sarkában a hangerő mellett; kattintás a videóra megállít / elindít"
 }
 ];
 const allowed = require('./_auth.js');
