@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ded6cf68a4",
+"at": "2026-12-15T13:58:46+01:00",
+"msg": "mdBgDefer: beragadt háttérmentésnél sem vár örökké"
+},
+{
 "id": "4c510d3ee7",
 "at": "2026-12-15T13:58:28+01:00",
 "msg": "Gombok mögötti váratlan hiba nem marad néma (üzenet + Napló); beragadt háttérmentés 15 mp után nem tartja vissza az új ablakot"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "d7bf74551f",
 "at": "2026-12-14T10:54:34+01:00",
 "msg": "pCloud-mappa beállításai kártyánként (☁️ a videóablakban: külön link, jelszó, lejárat, küldés); mappanév: az évszám megmarad (Reklámadó 2027 → reklamado_2027), a gazdátlan mappa önjavítással átnevez; látványos, mozgó „Mentés folyamatban” jelző"
-},
-{
-"id": "ec6eb8f54b",
-"at": "2026-12-14T10:50:48+01:00",
-"msg": "Új utómunka-kártya: a pCloud-mappája rögtön létrejön (a végleges névvel), nem az első feltöltéskor; projekt megnyitásakor a hiányzók is pótlódnak"
 }
 ];
 const allowed = require('./_auth.js');
