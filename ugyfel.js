@@ -5,7 +5,7 @@
   const fmt=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(d||''));return m?`${m[1]}. ${['jan.','febr.','márc.','ápr.','máj.','jún.','júl.','aug.','szept.','okt.','nov.','dec.'][+m[2]-1]} ${+m[3]}.`:'';};
   let tok='';try{tok=localStorage.getItem(KEY)||'';}catch(e){}
   let cur='',ccid='';try{const q=new URLSearchParams(location.search);cur=q.get('p')||'';ccid=q.get('c')||'';}catch(e){}
-  async function api(fn,args){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args}),redirect:'follow'});const j=await r.json();if(!j.ok)throw new Error(j.error||'Hiba');return j.data;}
+  async function api(fn,args){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),40000);let r;try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args}),redirect:'follow',signal:ac.signal});}catch(e){throw new Error(e&&e.name==='AbortError'?'A szerver most lassan válaszol – próbáld újra.':'Nincs kapcsolat – próbáld újra.');}finally{clearTimeout(t);}const j=await r.json();if(!j.ok)throw new Error(j.error||'Hiba');return j.data;}
   function showLogin(err){$('who').innerHTML='';$('ttl').textContent='Ügyfélportál';$('sub').textContent='';
     $('main').innerHTML=`<div class="login"><p>Lépj be azzal a Google-fiókkal, amelynek a címét a Lumos Motion-nél megadtad. Itt látod a projektjeitek összes anyagát: melyik hol tart, mikor vár valami rátok – és a rátok váró videókat itt is jóváhagyhatjátok, vagy módosítást kérhettek.</p><div id="gbtn"></div>${err?`<div class="err">${esc(err)}</div>`:''}</div>`;
     const go=()=>{if(!window.google||!google.accounts||!google.accounts.id){setTimeout(go,200);return;}
@@ -25,8 +25,8 @@
     const card=c=>`<div class="kc">${c.foto?'📷 ':''}${esc(c.n)}<div class="m">${c.ver>1?`<span class="b">v${c.ver}</span>`:''}${c.fix?`<span class="b fix">${c.fix}. javítás</span>`:''}</div>${c.lk?`<a href="${esc(c.lk)}" target="_blank" rel="noopener">${c.foto?'Megnézem':'Megnézem és jóváhagyom'} ↗</a>`:''}</div>`;
     $('main').innerHTML=sbar+tabs+sum+`<div class="kb">${B.cols.map(c=>`<div class="col k-${esc(c.k)}${c.you?' you':''}"><h3>${esc(c.l)} <i>${c.cards.length}</i>${c.you&&c.cards.length?'<em>Ti jöttök</em>':''}</h3>${c.cards.map(card).join('')||'<div class="empty">–</div>'}</div>`).join('')}</div>`;
     document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{cur=b.dataset.p;load();});wire();}
-  async function load(){if(!tok){showLogin('');return;}
-    try{render(await api('portalBoard',[tok,cur,ccid]));}catch(e){const m=String(e.message||e);if(/PORTAL_AUTH/.test(m)){try{localStorage.removeItem(KEY);}catch(_){}tok='';showLogin('');}else{$('main').innerHTML=`<div class="login"><p class="err">${esc(m)}</p><p><button type="button" class="tab" id="re">Újra</button></p></div>`;$('re').onclick=load;}}}
+  async function load(){if(!tok){showLogin('');return;}const bt=setTimeout(()=>{const m=$('main');if(m&&!m.querySelector('.kb,.err'))m.innerHTML='<div class="login"><p>Betöltés…</p></div>';},400);
+    try{const d=await api('portalBoard',[tok,cur,ccid]);clearTimeout(bt);render(d);}catch(e){clearTimeout(bt);const m=String(e.message||e);if(/PORTAL_AUTH/.test(m)){try{localStorage.removeItem(KEY);}catch(_){}tok='';showLogin('');}else{$('main').innerHTML=`<div class="login"><p class="err">${esc(m)}</p><p><button type="button" class="tab" id="re">Újra</button></p></div>`;$('re').onclick=load;}}}
   load();
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&tok)load();});   /* visszatéréskor friss állapot */
 })();

@@ -52,14 +52,15 @@ const PORTAL_COLS_ = [
   { k: 'kesz', l: 'Jóváhagyva', st: ['jovahagyva'] }];
 function portalBoard_(tok, pid, cid) {
   const A = portalAuth_(tok);
-  let all = null;
-  if (A.staff) { const PR = readAll_('projects'), has = n => PR.some(p => String(p.client || '').trim().toLowerCase() === n && p.status !== 'lemondva' && parseVideos_(p.videos).length);
-    all = readAll_('clients').filter(c => has(String(c.name || '').trim().toLowerCase())).sort((a, b) => String(a.name).localeCompare(String(b.name), 'hu'));
+  let all = null; const PR = readAll_('projects'), nm = x => String(x || '').trim().toLowerCase();
+  if (A.staff) { const vidN = {};   // egyszer végigmegyünk a projekteken (gyors): melyik ügyfélnek van videója
+    PR.forEach(p => { const n = nm(p.client); if (!n || vidN[n] || p.status === 'lemondva') return; const vs = String(p.videos || ''); if (vs.length > 2 && parseVideos_(vs).length) vidN[n] = 1; });
+    all = readAll_('clients').filter(c => vidN[nm(c.name)]).sort((a, b) => String(a.name).localeCompare(String(b.name), 'hu'));
     const lc = String(cid || '').trim().toLowerCase(), byName = lc && (all.find(c => String(c.name || '').trim().toLowerCase() === lc) || all.find(c => String(c.name || '').toLowerCase().indexOf(lc) >= 0) || all.find(c => portalEmails_(c).some(e => e.indexOf(lc) >= 0)));
     const pick = all.find(c => c.id === cid) || byName || (pid && all.find(c => PR.some(p => p.id === pid && String(p.client || '').trim().toLowerCase() === String(c.name || '').trim().toLowerCase()))) || all[0];
     A.clients = pick ? [pick] : []; }
   const names = A.clients.map(c => String(c.name || '').trim().toLowerCase());
-  const P = readAll_('projects').filter(p => names.indexOf(String(p.client || '').trim().toLowerCase()) >= 0 && p.status !== 'lemondva')
+  const P = PR.filter(p => names.indexOf(String(p.client || '').trim().toLowerCase()) >= 0 && p.status !== 'lemondva')
     .map(p => ({ p: p, vids: parseVideos_(p.videos).filter(v => v && v.st && v.st !== 'torolve') })).filter(x => x.vids.length)
     .sort((a, b) => String(b.p.date || '').localeCompare(String(a.p.date || '')));
   const list = P.map(x => { const n = { tot: x.vids.length, kesz: x.vids.filter(v => v.st === 'jovahagyva').length, you: x.vids.filter(v => v.st === 'leadva').length };
