@@ -159,7 +159,7 @@
     [/^(.*) – javítás (\d+)$/,'$1 – revision $2'],
     [/^(\d)\. javítási kör$/,'Revision round $1'],
     [/^A többi videóra \((\d+) db\) is várjuk a visszajelzésedet – ha mindet jóváhagytad, a projektet lezárjuk\.$/,'We are also waiting for your feedback on the other videos ($1) – once you have approved them all, we will close the project.'],
-    [/^A projekt további (\d+) videóját külön küldjük jóváhagyásra – ha azokat is jóváhagyod, a projektet lezárjuk\.$/,'We will send the remaining $1 videos of the project for approval separately – once you approve those too, we will close the project.'],
+    [/^A projekt további (\d+) videóját külön küldjük jóváhagyásra\.$/,'We will send the remaining $1 videos of the project for approval separately.'],
     [/^Köszönjük! Megkaptuk a módosítási kérésedet\. Ez már a (\d+)\. javítási kör, amely nem része a csomagnak – hamarosan jelentkezünk az ajánlattal\.$/,'Thank you! We have received your change request. This is revision round $1, which is not included in the package – we will be in touch soon with a quote.'],
     [/^A beillesztett szöveg túl hosszú \(legfeljebb 6000 karakter fér el, ez (\d+) lenne\) – kérlek, rövidítsd\.$/,'The pasted text is too long (the limit is 6,000 characters, this would be $1) – please shorten it.'],
     [/^Az üzenet legfeljebb (\d+) karakter lehet – kérlek, rövidítsd\.$/,'The message can be at most $1 characters – please shorten it.'],
