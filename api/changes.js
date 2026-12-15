@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "8f037a6fa7",
+"at": "2026-12-15T23:11:36+01:00",
+"msg": "Ügyfélportál: telefonon kisebb belső margó"
+},
+{
 "id": "ca7a060721",
 "at": "2026-12-15T23:11:15+01:00",
 "msg": "Ügyfélportál: teljes szélesség, szürke szegély és keret nélkül"
@@ -122,9 +127,9 @@ const ITEMS = [
 "msg": "Ügyfélportál: a Frissítve idő a jobb felső sarokban, a Kilépés sorában"
 },
 {
-"id": "083b881c13",
-"at": "2026-12-15T19:17:10Z",
-"msg": "Ügyfélportál: a cégnév kisebb a fejlécben"
+"id": "86a57a1d4b",
+"at": "2026-12-15T19:17:46Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
