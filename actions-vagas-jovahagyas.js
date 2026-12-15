@@ -223,7 +223,7 @@ ACT['bd-gear']=b=>{const was=document.getElementById('bdGearMenu');bdGearClose()
   const it=(act,lbl,tip)=>`<button type="button" class="cg-it" data-bg="${act}" data-tip="${esc(tip)}">${lbl}</button>`;
   const m=document.createElement('div');m.id='bdGearMenu';m.className='cg-menu';m.dataset.vid=vid;m.setAttribute('role','menu');
   const pcl=v.k!=='foto'&&typeof pcLinkModal==='function',full=vidStarted(v)||v.link||(v.cm||[]).length||(v.vers||[]).length;
-  m.innerHTML=(pcl?it('pcl','☁️ pCloud-mappa','A kártya pCloud-mappája: megosztó link, jelszó, lejárat, küldés'):'')
+  m.innerHTML=(pcl?it('pcl','☁️ pCloud almappa beállításai','A kártya pCloud-almappája: megosztó link, jelszó, lejárat, küldés'):'')
     +(okCard?'<div class="vf-own-h">Kivétel a Jóváhagyva oszlopból</div>'+(v.link?it('leadva','📤 Vissza: Jóváhagyásra vár','Újra az ügyfél jóváhagyására vár – az ügyfél nem kap új levelet'):'')+it('vago','✂️ Vissza a vágóhoz (módosítás)','A vágó újra dolgozik rajta – leírhatod, mit kell javítani'):'')
     +(p.status!=='atadva'?'<div class="vf-own-h"></div>'+it('del','🗑️ Kártya törlése','A kártya és a rajta lévő munka törlése (a megrendelt darabszám eggyel csökken)'):'');
   document.body.appendChild(m);const r=b.getBoundingClientRect();m.style.top=(window.scrollY+r.bottom+4)+'px';m.style.left=Math.max(8,window.scrollX+r.right-m.offsetWidth)+'px';
