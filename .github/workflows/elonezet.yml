@@ -1,9 +1,10 @@
 name: Könnyített ügyfél-előnézet
 # A nagy (pl. 20 Mbit/s-os) videókból kb. 6 Mbit/s-os előnézet a jóváhagyó oldalnak – a vágónak nincs vele dolga (Ervin, 2026-12-15).
 # Titok nélkül: a háttér (Apps Script) a GitHub OIDC-tokent a Vercel /api/ghoidc végponttal ellenőrzi (csak ez a munkafolyamat, main ág).
+# Indítás: a háttér feltöltéskor / pCloud-link beírásakor azonnal indítja (workflow_dispatch). Tartalékként óránként egyszer magától is lefut.
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '23 * * * *'
   workflow_dispatch: {}
 permissions:
   id-token: write

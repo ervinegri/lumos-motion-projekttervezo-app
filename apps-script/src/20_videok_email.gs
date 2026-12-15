@@ -1431,6 +1431,7 @@ function videoSet_(u, a) {
     if (em) { const url = appUrl_() + '#p=' + pid + '&v=' + encodeURIComponent(fm.v.id), first = nick_(c.name, c.email);
       gmailSend_(em, 'Kérlek, javítsd: ' + vShort_(fm.v.name) + ' · ' + p.name, 'Kedves ' + first + '!\n\n' + fm.by + ' átnézte, és módosítást kér' + (vShort_(fm.v.name) !== fm.v.name ? ': ' + fm.v.name : '.') + (fm.v.fb ? '\n\n' + pinStrip_(fm.v.fb) : '') + '\n\n' + url,
         { htmlBody: '<p>Kedves ' + escapeHtml_(first) + '!</p><p><b>' + escapeHtml_(fm.by) + '</b> átnézte, és módosítást kér' + (vShort_(fm.v.name) !== fm.v.name ? ': <b>' + escapeHtml_(fm.v.name) + '</b>' : '.') + '</p>' + (fm.v.fb ? '<p style="padding:10px 12px;background:#fff4f2;border-left:4px solid #d93025">' + mdMail_(pinStrip_(fm.v.fb)) + '</p>' : '') + '<p><a href="' + escapeHtml_(url) + '">A videó megnyitása</a></p>', name: 'Lumos Motion Projekttervező', __nk: 'vidMod' }); } } catch (e) { Logger.log('Visszadobás e-mail hiba: ' + e); } }
+  try { if (a.link !== undefined && typeof pvKick_ === 'function' && pvIsPcloud_(a.link)) pvKick_('link'); } catch (e) { }   // új pCloud-link: könnyített ügyfél-előnézet (78_elonezet)
   return Object.assign({ project: projectView_(fullProject_(p), u) }, APPR_NOTE_OK_ ? { apprNote: true } : {});
 }
 function projectView_(p, u) {

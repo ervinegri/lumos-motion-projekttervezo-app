@@ -71,3 +71,35 @@ function pvDone_(jwt, a) {
   try { logEvent_({ name: 'Előnézet-készítő' }, 'Könnyített előnézet elkészült', p ? String(p.name || '') : '', (v ? String(v.name || '') : '') + (info ? ' · ' + info : '')); } catch (e) { }
   return { ok: true };
 }
+
+/* ── Indítás feltöltéskor (Ervin, 2026-12-15: „ne 5 percenként fusson, hanem amikor a vágó feltölti a videót”) ──
+   A háttér a feltöltés lezárásakor (és pCloud-link beírásakor) azonnal elindítja a GitHub-munkafolyamatot (workflow_dispatch).
+   Ehhez egy GitHub-kulcs kell (finomhangolt token, csak erre a repóra, „Actions: Read and write” joggal) – az ügyvezető a Beállításokban adja meg.
+   Tartalék: a munkafolyamat óránként egyszer magától is lefut (ha egy indítás elveszne), de akkor is csak dolgozik, ha van teendő. */
+const PV_GH_PROP_ = 'GH_PV_TOKEN', PV_GH_REPO_ = 'ervinegri/lumos-motion-projekttervezo-app', PV_GH_WF_ = 'elonezet.yml';
+function pvGhTok_() { return String(PropertiesService.getScriptProperties().getProperty(PV_GH_PROP_) || '').trim(); }
+function pvGhStatus_() { const P = PropertiesService.getScriptProperties(), t = pvGhTok_(); return { on: !!t, tail: t ? t.slice(-4) : '', last: P.getProperty('PV_KICK_LAST') || '', err: P.getProperty('PV_KICK_ERR') || '' }; }
+function pvGhCall_(tok, method, path, body) {
+  return UrlFetchApp.fetch('https://api.github.com/repos/' + PV_GH_REPO_ + path, { method: method, muteHttpExceptions: true, contentType: 'application/json', payload: body ? JSON.stringify(body) : undefined,
+    headers: { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'LumosMotion-Projekttervezo' } });
+}
+function pvGhSet_(u, a) {
+  a = a || {}; const P = PropertiesService.getScriptProperties();
+  if (a.clear) { P.deleteProperty(PV_GH_PROP_); logEvent_(u, 'Előnézet-készítő (GitHub)', '', 'kulcs törölve'); return pvGhStatus_(); }
+  const k = String(a.key || '').trim();
+  if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,300}$/.test(k)) throw new Error('Ez nem tűnik GitHub-kulcsnak („github_pat_” kezdetű, szóköz nélkül másold be).');
+  const r = pvGhCall_(k, 'get', '/actions/workflows/' + PV_GH_WF_);
+  if (r.getResponseCode() !== 200) throw new Error('A kulcs nem működik ehhez a repóhoz (' + r.getResponseCode() + '). Ellenőrizd: csak a „lumos-motion-projekttervezo-app” repó, „Actions: Read and write” jog.');
+  P.setProperty(PV_GH_PROP_, k); P.deleteProperty('PV_KICK_ERR');
+  logEvent_(u, 'Előnézet-készítő (GitHub)', '', 'kulcs mentve'); pvKick_('beállítás', true); return pvGhStatus_();
+}
+/** a munkafolyamat indítása (rövid időn belül többször hívva csak egyszer indít) */
+function pvKick_(why, force) {
+  try {
+    const tok = pvGhTok_(); if (!tok) return false;
+    const C = CacheService.getScriptCache(); if (!force && C.get('pv_kick')) return true; C.put('pv_kick', '1', 45);
+    const r = pvGhCall_(tok, 'post', '/actions/workflows/' + PV_GH_WF_ + '/dispatches', { ref: 'main' }), P = PropertiesService.getScriptProperties();
+    if (r.getResponseCode() === 204) { P.setProperty('PV_KICK_LAST', now_() + ' · ' + String(why || '')); P.deleteProperty('PV_KICK_ERR'); return true; }
+    P.setProperty('PV_KICK_ERR', now_() + ' · HTTP ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 120)); return false;
+  } catch (e) { try { PropertiesService.getScriptProperties().setProperty('PV_KICK_ERR', now_() + ' · ' + String(e).slice(0, 160)); } catch (_) { } return false; }
+}

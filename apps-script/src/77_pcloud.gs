@@ -367,6 +367,7 @@ function pcloudUpDone_0(u, a) {
   /* nem felejtjük el azonnal: az eredményt a rekordban tartjuk (a takarítás a szokásos idő után törli), így egy ismételt lezárás is a linket kapja */
   pcPerfMark_('access+link'); withLock_(() => { const m = pcUps_(); if (m[up]) { m[up] = { done: res, by: x.by, t: Date.now() }; pcUpsSave_(m); } });
   pcPerfMark_('saved'); logEvent_(u, 'pCloud-feltöltés', String(acc.p.name || ''), String(acc.v.name || '') + ' → ' + target + ' (' + (Math.round(x.size / 1048576 * 10) / 10).toLocaleString('hu-HU') + ' MB)');
+  try { if (typeof pvKick_ === 'function') pvKick_('feltöltés'); } catch (e) { }   // könnyített ügyfél-előnézet indítása (78_elonezet)
   return res;
 }
 /** A frissen feltöltött (még el nem küldött) fájl törlése – csak a videó saját pCloud-mappájából (Ervin, 2026-12-03). a: {projectId, id, fileid} */
