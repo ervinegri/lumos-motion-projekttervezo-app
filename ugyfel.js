@@ -4,27 +4,29 @@
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fmt=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(d||''));return m?`${m[1]}. ${['jan.','febr.','márc.','ápr.','máj.','jún.','júl.','aug.','szept.','okt.','nov.','dec.'][+m[2]-1]} ${+m[3]}.`:'';};
   let tok='';try{tok=localStorage.getItem(KEY)||'';}catch(e){}
-  let cur='';try{cur=new URLSearchParams(location.search).get('p')||'';}catch(e){}
+  let cur='',ccid='';try{const q=new URLSearchParams(location.search);cur=q.get('p')||'';ccid=q.get('c')||'';}catch(e){}
   async function api(fn,args){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args}),redirect:'follow'});const j=await r.json();if(!j.ok)throw new Error(j.error||'Hiba');return j.data;}
   function showLogin(err){$('who').innerHTML='';$('ttl').textContent='Ügyfélportál';$('sub').textContent='A megrendelt anyagok állása egy helyen';
-    $('main').innerHTML=`<div class="login"><p>Lépj be azzal a Google-fiókkal, amelynek a címét a Lumos Motion-nél megadtad. Itt látod a projektjeitek összes anyagát: melyik hol tart, és mikor vár valami rátok.</p><div id="gbtn"></div>${err?`<div class="err">${esc(err)}</div>`:''}<p class="note">A videók jóváhagyása továbbra is az e-mailben kapott linken történik.</p></div>`;
+    $('main').innerHTML=`<div class="login"><p>Lépj be azzal a Google-fiókkal, amelynek a címét a Lumos Motion-nél megadtad. Itt látod a projektjeitek összes anyagát: melyik hol tart, mikor vár valami rátok – és a rátok váró videókat itt is jóváhagyhatjátok, vagy módosítást kérhettek.</p><div id="gbtn"></div>${err?`<div class="err">${esc(err)}</div>`:''}</div>`;
     const go=()=>{if(!window.google||!google.accounts||!google.accounts.id){setTimeout(go,200);return;}
       google.accounts.id.initialize({client_id:GID,callback:async r=>{try{$('gbtn').innerHTML='<p class="note">Belépés…</p>';const d=await api('portalLogin',[r.credential]);tok=d.token;try{localStorage.setItem(KEY,tok);}catch(e){}load();}catch(e){showLogin(String(e.message||e));}},ux_mode:'popup'});
       google.accounts.id.renderButton($('gbtn'),{theme:'outline',size:'large',text:'signin_with',shape:'pill',locale:'hu'});};go();}
   function render(d){
     $('who').innerHTML=`${esc(d.email)}<br><button type="button" id="out">Kilépés</button>`;$('out').onclick=async()=>{try{await api('portalLogout',[tok]);}catch(e){}try{localStorage.removeItem(KEY);}catch(e){}tok='';showLogin('');};
     $('ttl').textContent=d.clients.join(', ')||'Ügyfélportál';
-    if(!d.board){$('sub').textContent='';$('main').innerHTML='<div class="login"><p>Jelenleg nincs folyamatban lévő anyagotok.</p></div>';return;}
-    const B=d.board;cur=B.id;try{history.replaceState(null,'','?p='+encodeURIComponent(cur));}catch(e){}
+    const sbar=d.staff?`<div class="staff">👁️ <b>Belső előnézet</b> – így látja az ügyfél. A jóváhagyó gombok itt nem küldenek semmit. <span>Ügyfél:</span> <input id="cpick" list="clist" placeholder="Ügyfél keresése…" value="${esc((d.all.find(c=>c.id===d.cid)||{}).name||'')}"><datalist id="clist">${d.all.map(c=>`<option value="${esc(c.name)}">${c.on?c.on+' fő beléphet':'még senki nem léphet be'}</option>`).join('')}</datalist></div>`:'';
+    const wire=()=>{const i=$('cpick');if(!i)return;i.onchange=()=>{const c=d.all.find(x=>x.name===i.value);if(c&&c.id!==d.cid){ccid=c.id;cur='';load();}};i.onfocus=()=>i.select();};
+    if(!d.board){$('sub').textContent='';$('main').innerHTML=sbar+'<div class="login"><p>Jelenleg nincs folyamatban lévő anyagotok.</p></div>';wire();return;}
+    const B=d.board;cur=B.id;if(d.staff)ccid=d.cid;try{history.replaceState(null,'','?p='+encodeURIComponent(cur)+(d.staff?'&c='+encodeURIComponent(ccid):''));}catch(e){}
     $('sub').textContent='A megrendelt anyagok állása · frissítve: '+new Date().toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'});
     const tabs=d.list.length>1?`<div class="tabs">${d.list.map(p=>`<button type="button" class="tab${p.id===B.id?' on':''}" data-p="${esc(p.id)}">${esc(p.name)}<small>${p.n.kesz}/${p.n.tot}</small>${p.n.you?`<span class="y">${p.n.you} rátok vár</span>`:''}</button>`).join('')}</div>`:'';
     const cnt=k=>(B.cols.find(c=>c.k===k)||{cards:[]}).cards.length,you=cnt('ugyfel');
     const sum=`<div class="sum"><span><b>${esc(B.name)}</b>${B.date?' · '+esc(fmt(B.date)):''}</span>${you?`<span class="yy">🟢 ${you} anyag a visszajelzésetekre vár</span>`:''}<span>🔵 ${cnt('var')+cnt('vagas')} nálunk</span><span>✅ ${cnt('kesz')} jóváhagyva</span>${B.due?`<span>Leadási határidő: ${esc(fmt(B.due))}</span>`:''}</div>`;
-    const card=c=>`<div class="kc">${c.foto?'📷 ':''}${esc(c.n)}<div class="m">${c.ver>1?`<span class="b">v${c.ver}</span>`:''}${c.fix?`<span class="b fix">${c.fix}. javítás</span>`:''}</div>${c.lk?`<a href="${esc(c.lk)}" target="_blank" rel="noopener">${c.foto?'Megnézem':'Megnézem és döntök'} ↗</a>`:''}</div>`;
-    $('main').innerHTML=tabs+sum+`<div class="kb">${B.cols.map(c=>`<div class="col${c.you?' you':''}"><h3>${esc(c.l)} <i>${c.cards.length}</i>${c.you&&c.cards.length?'<em>Ti jöttök</em>':''}</h3>${c.cards.map(card).join('')||'<div class="empty">–</div>'}</div>`).join('')}</div>`;
-    document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{cur=b.dataset.p;load();});}
+    const card=c=>`<div class="kc">${c.foto?'📷 ':''}${esc(c.n)}<div class="m">${c.ver>1?`<span class="b">v${c.ver}</span>`:''}${c.fix?`<span class="b fix">${c.fix}. javítás</span>`:''}</div>${c.lk?`<a href="${esc(c.lk)}" target="_blank" rel="noopener">${c.foto?'Megnézem':'Megnézem és jóváhagyom'} ↗</a>`:''}</div>`;
+    $('main').innerHTML=sbar+tabs+sum+`<div class="kb">${B.cols.map(c=>`<div class="col${c.you?' you':''}"><h3>${esc(c.l)} <i>${c.cards.length}</i>${c.you&&c.cards.length?'<em>Ti jöttök</em>':''}</h3>${c.cards.map(card).join('')||'<div class="empty">–</div>'}</div>`).join('')}</div>`;
+    document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{cur=b.dataset.p;load();});wire();}
   async function load(){if(!tok){showLogin('');return;}
-    try{render(await api('portalBoard',[tok,cur]));}catch(e){const m=String(e.message||e);if(/PORTAL_AUTH/.test(m)){try{localStorage.removeItem(KEY);}catch(_){}tok='';showLogin('');}else{$('main').innerHTML=`<div class="login"><p class="err">${esc(m)}</p><p><button type="button" class="tab" id="re">Újra</button></p></div>`;$('re').onclick=load;}}}
+    try{render(await api('portalBoard',[tok,cur,ccid]));}catch(e){const m=String(e.message||e);if(/PORTAL_AUTH/.test(m)){try{localStorage.removeItem(KEY);}catch(_){}tok='';showLogin('');}else{$('main').innerHTML=`<div class="login"><p class="err">${esc(m)}</p><p><button type="button" class="tab" id="re">Újra</button></p></div>`;$('re').onclick=load;}}}
   load();
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&tok)load();});   /* visszatéréskor friss állapot */
 })();
