@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "757b96e08d",
+"at": "2026-12-15T23:45:20+01:00",
+"msg": "Portál: javítás alatti videó előnézete azonnal készül; a javítás-címke csak a javítás alattinál sárga"
+},
+{
 "id": "88878d1485",
 "at": "2026-12-15T23:43:11+01:00",
 "msg": "pCloud: a videó fájlja a kártya üres mappájába (kártya ⚙️ + egyszeri behozás a Vegan Summit 2026-nál)"
@@ -142,14 +147,9 @@ const ITEMS = [
 "msg": "Utómunka tábla: minden kártyán ⚙️ (pCloud-mappa, kártya törlése; jóváhagyottnál kivétel)"
 },
 {
-"id": "8f037a6fa7",
-"at": "2026-12-15T23:11:36+01:00",
-"msg": "Ügyfélportál: telefonon kisebb belső margó"
-},
-{
-"id": "ca7a060721",
-"at": "2026-12-15T23:11:15+01:00",
-"msg": "Ügyfélportál: teljes szélesség, szürke szegély és keret nélkül"
+"id": "e86d3c7582",
+"at": "2026-12-15T22:11:47Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
