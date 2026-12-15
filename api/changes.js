@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d073911956",
+"at": "2026-12-15T19:17:52Z",
+"msg": "Ügyfélportál: a Frissítve idő a jobb felső sarokban, a Kilépés sorában"
+},
+{
 "id": "083b881c13",
 "at": "2026-12-15T19:17:10Z",
 "msg": "Ügyfélportál: a cégnév kisebb a fejlécben"
@@ -132,14 +137,9 @@ const ITEMS = [
 "msg": "Ügyfélportál: a videókártyák kattinthatók, a jóváhagyó oldal a portál saját ablakában nyílik (bezáráskor frissül); a jóváhagyott videó is megnézhető; a jóváhagyó oldalt azonos címről be lehet ágyazni"
 },
 {
-"id": "e39b103b60",
-"at": "2026-12-15T17:51:39Z",
-"msg": "Jóváhagyó oldal: a „ha azokat is jóváhagyod, a projektet lezárjuk” mondatrész törölve (magyar és angol)"
-},
-{
-"id": "f8809e0a88",
-"at": "2026-12-15T17:50:35Z",
-"msg": "Ügyfélportál gyorsítása: minden projekt táblája egy válaszban, a fülváltás azonnali (kérés nélkül); belépéskor a legutóbbi állapot azonnal látszik, a frissítés a háttérben fut"
+"id": "5a8fb5b7c2",
+"at": "2026-12-15T17:51:51Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
