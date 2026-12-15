@@ -276,6 +276,10 @@ html.emb body{min-height:100vh!important;display:flex!important;flex-direction:c
 <style>/* teljes képernyőn nincs kék fókuszkeret a szélén (Ervin, 2026-12-15) */
 video:focus,video:focus-visible,:fullscreen,:fullscreen:focus,:fullscreen:focus-visible,:fullscreen video,.player:focus,.player:focus-visible{outline:none!important;border:0!important;box-shadow:none!important}
 :-webkit-full-screen{outline:none!important;border:0!important}</style>
+
+<style>/* kurzor el a videóról: a sebesség (1×) és a csúszka a böngésző vezérlőivel EGYSZERRE tűnik el, késleltetés nélkül (Ervin, 2026-12-15) */
+.player.pp:not(.mv) .pctl,.player.own-fs.pp:not(.mv) .sbar{transition:none!important}
+</style>
 </head>
 <body>
 <div id="intro" aria-hidden="true"><img src="logo-jovahagyas.png" width="1316" height="373" alt=""><div class="ibar"><i></i></div></div>
