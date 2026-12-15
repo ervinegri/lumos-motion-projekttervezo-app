@@ -357,6 +357,10 @@ function videoAuto_(u, a) {
   const p0 = readAll_('projects').find(x => x.id === pid); if (!p0) throw new Error('A projekt nem található.');
   if (p0.status === 'atadva' || p0.status === 'lemondva') throw new Error('A projekt már le van zárva.');
   const fl = vidFlowOf_(p0); if (!fl.ni && !fl.nc) throw new Error('Ennél a projektnél nincs bekapcsolva a jóváhagyás nélküli átadás – frissítsd az oldalt.');
+  /* a vezető a küldőablakban választhat a felvett címzettek közül (Ervin, 2026-12-15) – csak érvényes címek; üresen a beállított címzett megy */
+  const toPick = mgr && a.to ? String(a.to).split(/\s*[,;]\s*/).map(x => x.trim()).filter(x => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)).filter((x, i, arr) => arr.findIndex(y => y.toLowerCase() === x.toLowerCase()) === i).slice(0, 10).join(', ') : '';
+  if (mgr && a.to !== undefined && String(a.to).trim() && !toPick) throw new Error('Válassz legalább egy érvényes címzettet.');
+  if (toPick) fl.to = toPick;
   if (!fl.to) throw new Error('Nincs megadva, kinek menjen a kész videó – a termelési vezető az Utómunka táblán állíthatja be.');
   const all = parseVideos_(p0.videos), vs = ids.map(id => all.find(x => x.id === id)); if (vs.some(x => !x)) throw new Error('A videó nem található.');
   const PRE = ['vagasra', 'vagas', 'modositas'], asg = readAll_('crewAssign').filter(r => r.projectId === pid && r.crewId === u.crewId), et = parseEditTasks_(p0.editTasks);
