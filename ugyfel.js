@@ -55,7 +55,11 @@
   function fbShow(c){if(!c)return;let m=$('fbov');if(!m){m=document.createElement('div');m.id='fbov';m.hidden=true;m.innerHTML='<div class="fbx" role="dialog" aria-modal="true"><button type="button" class="vx">✕ Bezárás</button><div class="fbc"></div></div>';document.body.appendChild(m);
       const cl=()=>{m.hidden=true;document.body.style.overflow='';const vv=m.querySelector('video');if(vv)vv.pause();const fi=m.querySelector('.fbv iframe');if(fi)fi.remove();};m.querySelector('.vx').onclick=cl;m.onclick=e=>{if(e.target===m)cl();};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden)cl();});}
     const dt=a=>{const f=fmt(a);return f?f+(String(a).length>11?' '+String(a).slice(11,16):''):'';};
-    m.querySelector('.fbc').innerHTML=`<h3>${esc(c.n)}</h3>${c.cv?'<div class="fbv"><div class="fbvl">Betöltés…</div></div><p class="fbs">Ez a változat, amelyre a kéréseiteket küldtétek. A javított változat hamarosan érkezik.</p>':''}<p class="fbs">${c.cv?'A kéréseitek':'A videó most javítás alatt van. Ezeket a kéréseket küldtétek'}:</p>`+c.fb.slice().reverse().map(f=>`<div class="fbi"><div class="fbh"><b>${f.r}. javítás</b>${dt(f.at)?' · '+esc(dt(f.at)):''}</div><div class="fbt">${esc(f.t).replace(/\n/g,'<br>')}</div></div>`).join('');
+    /* időkódok kattinthatók ([perc:mp] / [perc:mp:képkocka] – ahogy a jóváhagyó oldalon írták); álló videónál a kérések oldalt (Ervin, 2026-12-15) */
+    const tcT=t=>esc(t).replace(/\[(\d{1,3}):(\d{2})(?:[.,:](\d{1,3}))?\]/g,(x,mi,se,fr)=>`<button type="button" class="tc" data-t="${(+mi)*60+(+se)+(fr?Math.min(+fr,29)/25:0)}">${x.slice(1,-1)}</button>`).replace(/\n/g,'<br>');
+    m.querySelector('.fbx').classList.remove('vert');
+    m.querySelector('.fbc').innerHTML=`<h3>${esc(c.n)}</h3><div class="fbg">${c.cv?'<div class="fbl"><div class="fbv"><div class="fbvl">Betöltés…</div></div><p class="fbs">Ez a változat, amelyre a kéréseiteket küldtétek. A javított változat hamarosan érkezik.</p></div>':''}<div class="fbr"><p class="fbs">${c.cv?'A kéréseitek'+(c.fb.some(f=>/\[\d{1,3}:\d{2}/.test(f.t))?' – az időkódra kattintva oda ugrik a videó':''):'A videó most javítás alatt van. Ezeket a kéréseket küldtétek'}:</p>`+c.fb.slice().reverse().map(f=>`<div class="fbi"><div class="fbh"><b>${f.r}. javítás</b>${dt(f.at)?' · '+esc(dt(f.at)):''}</div><div class="fbt">${tcT(f.t)}</div></div>`).join('')+'</div></div>';
+    m.querySelectorAll('.fbc .tc').forEach(b=>b.onclick=()=>{const v=m.querySelector('.fbv video');if(!v){return;}try{v.currentTime=Number(b.dataset.t)||0;v.play().catch(()=>{});}catch(e){}});
     m.hidden=false;document.body.style.overflow='hidden';if(c.cv)fbVid(m.querySelector('.fbv'),c.cv);}
   /* a jelenlegi (az ügyfél által látott) változat lejátszása: könnyített előnézet, ha van; pCloud közvetlen fájl; Drive / YouTube / Vimeo beágyazva; különben link */
   async function pcDirect(l){const mm=/code=([\w-]+)/.exec(String(l||''));if(!mm)return '';for(const h of ['eapi','api']){try{const j=await fetch(`https://${h}.pcloud.com/getpublinkdownload?code=${encodeURIComponent(mm[1])}&forcedownload=0`,{referrerPolicy:'no-referrer'}).then(r=>r.json());if(j&&j.result===0&&j.hosts&&j.hosts.length&&j.path)return 'https://'+j.hosts[0]+j.path;}catch(e){}}return '';}
@@ -66,7 +70,7 @@
     if((mm=/vimeo\.com\/(?:video\/)?(\d+)/.exec(l)))return ifr('https://player.vimeo.com/video/'+mm[1]);
     let src=cv.pvl?await pcDirect(cv.pvl):'';if(!src&&/pcloud\.link/i.test(l))src=await pcDirect(l);if(!src&&/\.(mp4|webm|mov|m4v)(\?|$)/i.test(l))src=l;
     if(!box.isConnected)return;
-    if(src){box.innerHTML=`<video controls playsinline preload="metadata" src="${esc(src)}"></video>`;return;}
+    if(src){box.innerHTML=`<video controls playsinline preload="metadata" src="${esc(src)}"></video>`;const v=box.querySelector('video');v.addEventListener('loadedmetadata',()=>{const x=box.closest('.fbx');if(x&&v.videoHeight>v.videoWidth*1.1)x.classList.add('vert');},{once:true});return;}
     box.innerHTML=`<a class="fbvo" href="${esc(l)}" target="_blank" rel="noopener">▶ A videó megnyitása ↗</a>`;}
   const CK='lm_portal_last';   /* gyorsítótár: belépéskor azonnal a legutóbbi állapot látszik, közben frissül */
   async function load(){if(!tok){showLogin('');return;}
