@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a36d5b60ed",
+"at": "2026-12-15T23:47:42+01:00",
+"msg": "Utómunka hozzáadása a sávablakból is működik (megnyitja a projektet és a hozzáadó kártyát); kártya ⚙️: a behozás pont kikerült"
+},
+{
 "id": "757b96e08d",
 "at": "2026-12-15T23:45:20+01:00",
 "msg": "Portál: javítás alatti videó előnézete azonnal készül; a javítás-címke csak a javítás alattinál sárga"
@@ -140,16 +145,6 @@ const ITEMS = [
 "id": "607b508af3",
 "at": "2026-12-15T23:12:45+01:00",
 "msg": "Ügyfélportál: oszlopok legfeljebb 280 px szélesek"
-},
-{
-"id": "02aa0a1c30",
-"at": "2026-12-15T23:12:25+01:00",
-"msg": "Utómunka tábla: minden kártyán ⚙️ (pCloud-mappa, kártya törlése; jóváhagyottnál kivétel)"
-},
-{
-"id": "e86d3c7582",
-"at": "2026-12-15T22:11:47Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
