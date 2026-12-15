@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "451c2e7667",
+"at": "2026-12-15T19:06:13Z",
+"msg": "Jóváhagyó oldal: a portál ablakában a videó kitölti a teljes magasságot (gombok alul); sebesség és teljes képernyő a vezérlősor jobb alsó sarkában a hangerő mellett; kattintás a videóra megállít / elindít"
+},
+{
 "id": "1933ad65f8",
 "at": "2026-12-15T19:02:50Z",
 "msg": "Jóváhagyó oldal: a sebesség a lejátszóban (jobb felső sarok, 1× → 1,5× → 2×, teljes képernyőn is) a saját teljes képernyő gomb mellett; a lejátszó alatti Sebesség sor megszűnt. Portál: újranyitáskor a videó azonnal ott van és az elejéről indul"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Háttérkód telepítési állapota: rendben"
 },
 {
-"id": "15cbef1584",
-"at": "2026-12-15T17:45:28Z",
-"msg": "Ügyfélportál: a projekt az ügyfélé akkor is, ha más néven szerepel, de a kapcsolattartója az ügyfél portálos címe; belső előnézetben kapcsolattartó nevével (pl. Tóth Enikő) is kereshető, a legutóbb nézett ügyfél megmarad"
-},
-{
-"id": "0908592e37",
-"at": "2026-12-15T17:42:32Z",
+"id": "26a648b087",
+"at": "2026-12-15T17:45:39Z",
 "msg": "Változásnapló frissítése"
 }
 ];
