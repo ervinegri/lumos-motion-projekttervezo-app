@@ -144,9 +144,9 @@ function portalInvite_(u, a) {
   const btn = '<a href="' + escapeHtml_(CLIENT_URL) + '" style="display:inline-block;background:#1d2a38;border-radius:10px;padding:13px 26px;text-decoration:none;color:#ffffff;font-family:Montserrat,Arial,sans-serif;font-size:15px;font-weight:700;line-height:1.2;white-space:nowrap">'
     + (en ? '🔑&nbsp; Sign in to the client portal &nbsp;→' : '🔑&nbsp; Belépés az ügyfélportálra &nbsp;→') + '</a>';
   /* a levél szövege szerkeszthető ({nev} = a címzett keresztneve, {email} = a címe); üresen az alapszöveg */
-  const T0 = en
-    ? 'Dear {nev},\n\nWe would like to warmly invite you to the Lumos Motion client portal. There you can see all your videos in one place – where each one is and which ones are waiting for your feedback – and you can watch and approve them right there.\n\nPlease sign in with your Google account ({email}).'
-    : 'Kedves {nev}!\n\nSzeretettel meghívunk benneteket a Lumos Motion ügyfélportáljára. Itt egy helyen láthatjátok a videóitokat – melyik hol tart, melyik vár a visszajelzésetekre –, és ott meg is nézhetitek, jóvá is hagyhatjátok őket.\n\nA belépéshez a Google-fiókodat használd ({email}).';
+  const T0 = en   // Ervin szövege (2026-12-15)
+    ? 'Dear {nev},\n\nI would like to warmly invite you to the Lumos Motion client portal. Here you can see your videos in one place – where each one is and which ones are waiting for your feedback.\n\nPlease sign in with your Google account ({email}).'
+    : 'Kedves {nev}!\n\nSzeretettel meghívlak Téged a Lumos Motion ügyfélportáljára. Itt egy helyen láthatod a videókat – melyik hol tart, melyik vár a visszajelzésetekre.\n\nA belépéshez a Google-fiókodat használd ({email}).';
   const S0 = en ? 'Invitation to the Lumos Motion client portal' : 'Meghívó a Lumos Motion ügyfélportáljára';
   const tplT = String(a.text || '').trim() ? str_(a.text, 4000) : T0, tplS = String(a.subject || '').trim() ? str_(a.subject, 200) : S0;
   if (a.preview && a.tpl) return { tpl: { text: T0, subject: S0 }, firsts: to.map(x => clientFirst_({ contactName: x.n, contactEmail: x.e }, x.e)), btn: btn, sig: sig ? sig.html : '', from: (u.name || '') + ' · Lumos Motion <' + (u.email || '') + '>', test: !live, en: !!en };
