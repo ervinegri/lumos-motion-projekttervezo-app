@@ -78,18 +78,17 @@ function portalBoard_(tok, pid, cid) {
   const list = P.map(x => { const n = { tot: x.vids.length, kesz: x.vids.filter(v => v.st === 'jovahagyva').length, you: x.vids.filter(v => v.st === 'leadva').length };
     return { id: x.p.id, name: String(x.p.name || ''), date: String(x.p.date || ''), done: x.p.status === 'atadva', n: n }; });
   const cur = P.find(x => portalIdEq_(x.p.id, pid)) || P.find(x => x.p.status !== 'atadva') || P[0];
-  let board = null;
-  if (cur) {
-    const now = Date.now(), p = cur.p;
-    board = { id: p.id, name: String(p.name || ''), date: String(p.date || ''), due: String(p.dueAt || ''), cols: PORTAL_COLS_.map(c => ({ k: c.k, l: c.l, you: !!c.you, cards: [] })) };
-    cur.vids.forEach(v => {
+  /* az összes projekt táblája egy válaszban (Ervin, 2026-12-15 – „nagyon lassan frissül”): a fülváltás a böngészőben, kérés nélkül történik */
+  const now = Date.now(), mk = x => { const p = x.p, bd = { id: p.id, name: String(p.name || ''), date: String(p.date || ''), due: String(p.dueAt || ''), cols: PORTAL_COLS_.map(c => ({ k: c.k, l: c.l, you: !!c.you, cards: [] })) };
+    x.vids.forEach(v => {
       const ci = PORTAL_COLS_.findIndex(c => c.st.indexOf(v.st) >= 0); if (ci < 0) return;
       const ver = Array.isArray(v.vers) ? v.vers.length + 1 : 1, fix = Math.max(0, ver - 1);
       const lk = v.st === 'leadva' ? (A.staff ? portalPreviewLink_(p.id, v.id) : portalVidLink_(A.email, p.id, v.id)) : v.st === 'jovahagyva' && v.cl && Number(v.clX || 0) > now ? FRONTEND_URL + '/' + v.cl : '';
-      board.cols[ci].cards.push({ n: String(v.name || ''), foto: v.k === 'foto', ver: ver, fix: (v.st === 'modositas' || (ci === 1 && fix > 0)) ? fix : 0, lk: lk });
+      bd.cols[ci].cards.push({ n: String(v.name || ''), foto: v.k === 'foto', ver: ver, fix: (v.st === 'modositas' || (ci === 1 && fix > 0)) ? fix : 0, lk: lk });
     });
-  }
-  return Object.assign({ email: A.email, clients: A.clients.map(c => String(c.name || '')), list: list, board: board }, A.staff ? { staff: true, miss: A.miss || '', missWhy: A.missWhy || '', missName: A.missName || '', cid: A.clients[0] ? A.clients[0].id || String(A.clients[0].name || '') : '', all: all.map(c => ({ id: c.id || String(c.name || ''), name: String(c.name || ''), on: portalEmails_(c).length })) } : {});
+    return bd; };
+  const boards = P.map(mk), board = cur ? boards[P.indexOf(cur)] : null;
+  return Object.assign({ email: A.email, clients: A.clients.map(c => String(c.name || '')), list: list, board: board, boards: boards }, A.staff ? { staff: true, miss: A.miss || '', missWhy: A.missWhy || '', missName: A.missName || '', cid: A.clients[0] ? A.clients[0].id || String(A.clients[0].name || '') : '', all: all.map(c => ({ id: c.id || String(c.name || ''), name: String(c.name || ''), on: portalEmails_(c).length })) } : {});
 }
 /** A portálról is jóváhagyhat (Ervin, 2026-12-15): a rá váró videóhoz saját jóváhagyó link – a döntés az ő nevén (e-mail) kerül a videóhoz.
     Személyenként és videónként egy kód (PL_…), amíg él, újra azt adjuk. */
