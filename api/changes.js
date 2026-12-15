@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "02aa0a1c30",
+"at": "2026-12-15T23:12:25+01:00",
+"msg": "Utómunka tábla: minden kártyán ⚙️ (pCloud-mappa, kártya törlése; jóváhagyottnál kivétel)"
+},
+{
 "id": "8f037a6fa7",
 "at": "2026-12-15T23:11:36+01:00",
 "msg": "Ügyfélportál: telefonon kisebb belső margó"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "Ügyfélportál: a Lejátszás gomb az ablakkal együtt jelenik meg; kurzor el a videóról: a vezérlők és a csúszka azonnal eltűnnek; a Kilépés gomb kattintásra jelez"
 },
 {
-"id": "d073911956",
-"at": "2026-12-15T19:17:52Z",
-"msg": "Ügyfélportál: a Frissítve idő a jobb felső sarokban, a Kilépés sorában"
-},
-{
-"id": "86a57a1d4b",
-"at": "2026-12-15T19:17:46Z",
+"id": "3f4267cd34",
+"at": "2026-12-15T19:18:08Z",
 "msg": "Változásnapló frissítése"
 }
 ];
