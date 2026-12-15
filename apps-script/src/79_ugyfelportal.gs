@@ -102,6 +102,8 @@ function portalSeenVid_(v) {
     const old = (v.vers || []).find(x => F && String(x.at || '').slice(0, 16) > F), link = String((old ? old.link : v.link) || '');
     if (!/^https:\/\//i.test(link)) return undefined;
     const o = { link: link }; try { if (typeof pvLinkOf_ === 'function') { const pv = pvLinkOf_(link); if (pv) o.pvl = pv; } } catch (e) { }
+    /* nincs még könnyített előnézet ehhez a változathoz: most rögtön elindítjuk az elkészítését (Ervin, 2026-12-15 – „csak lassan tölt be”), linkenként félóránként legfeljebb egyszer */
+    try { if (!o.pvl && typeof pvKick_ === 'function' && pvIsPcloud_(link)) { const r = pvGet_(link); if (!(r && (r.st === 'skip' || (r.st === 'hiba' && (Number(r.n) || 0) >= PV_MAX_TRY_)))) { const C = CacheService.getScriptCache(), k = 'pvp_' + pvKey_(link); if (!C.get(k)) { C.put(k, '1', 1800); pvKick_('portál'); } } } } catch (e) { }
     return o; } catch (e) { return undefined; }
 }
 /** a jóváhagyó oldal adatai előre (Ervin, 2026-12-15 – „egyből töltse be”): a portál átadja a keretnek, így nem kell rá várni.
