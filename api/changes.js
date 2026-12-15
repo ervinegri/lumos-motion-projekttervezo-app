@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "769bd102b5",
+"at": "2026-12-15T23:25:21+01:00",
+"msg": "Briefre vár csak az Utómunkára vár oszlopban (utómunka kezdetekor megszűnik)"
+},
+{
 "id": "24ff56f4cc",
 "at": "2026-12-15T23:24:32+01:00",
 "msg": "Kártya ⚙️: tömörebb prioritás-sor"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "b84039ef97",
 "at": "2026-12-15T22:44:48+01:00",
 "msg": "Ügyfélportál javítás-ablak: kattintható időkódok, álló videónál a kérések oldalt"
-},
-{
-"id": "1775814db4",
-"at": "2026-12-15T22:42:14+01:00",
-"msg": "Briefre vár: a videó kártyáján jelölhető (vezető / vágó), a vágás-táblán címke, az ügyfélportálon külön oszlop az Utómunkára vár előtt"
 }
 ];
 const allowed = require('./_auth.js');
