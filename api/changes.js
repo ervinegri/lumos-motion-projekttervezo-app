@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e007cbe5fa",
+"at": "2026-12-15T18:31:16Z",
+"msg": "Ügyfélportál: belső verziószám (v3, v9) nem látszik; csak az ügyfél javítási köre („N. javítás”), mint a jóváhagyó oldalon"
+},
+{
 "id": "4e0f202728",
 "at": "2026-12-15T18:30:22Z",
 "msg": "Jóváhagyó oldal a portál ablakában: a gombok körül nincs túl magas, üres keret"
@@ -132,9 +137,9 @@ const ITEMS = [
 "msg": "Ügyfélportál előnézet: ügyfél e-mail-címével is választható, nem talált ügyfélnél jelzés, az URL az ugyfel oldalon marad"
 },
 {
-"id": "09972452df",
-"at": "2026-12-15T18:07:02+01:00",
-"msg": "Ügyfélportál: belső előnézet gyorsítása (egy menet a projekteken), betöltési időkorlát és Újra gomb"
+"id": "73a39e9e06",
+"at": "2026-12-15T17:07:14Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
