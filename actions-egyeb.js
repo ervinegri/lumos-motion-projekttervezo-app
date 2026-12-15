@@ -268,7 +268,10 @@ document.addEventListener('auxclick',e=>{if(e.button===1)openNewTab(e);},true);
 document.addEventListener('mousedown',e=>{if(e.button===1&&actHref(e.target.closest&&e.target.closest('[data-action]')))e.preventDefault();},true);   // középső gombnál ne induljon görgetés
 
 /* NAV-ból párosított bejövő számla megnyitása új lapon (a NAV-ban tárolt számlaadatokból) */
-ACT['nav-inv']=async b=>{const w=window.open('about:blank','_blank');const H=h=>{if(w){w.document.open();w.document.write(h);w.document.close();}};
+/* 2026-12-15 (Ervin, iPhone: „nem tudok kilépni innen”): a kezdőképernyőre tett appban az új lapnak nincs vissza / bezárás gombja – ezért az app saját ablakában nyílik (✕-szel zárható), a nyomtatás gombbal */
+ACT['nav-inv']=async b=>{let fr=null;const H=h=>{if(fr&&fr.isConnected)fr.srcdoc='<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+h;};
+  openModal('🧾 Bejövő számla (NAV)','<iframe class="nav-inv-f" title="Számla" sandbox="allow-same-origin allow-modals" style="width:100%;height:min(75vh,900px);border:0;background:#fff;border-radius:10px"></iframe>',{noDraft:true,cancelLabel:'Bezárás',left:'<button type="button" class="btn outline" data-action="nav-inv-print">🖨️ Nyomtatás</button>'});
+  fr=document.querySelector('#mform .nav-inv-f');const mb=document.querySelector('#mform');if(mb)mb.classList.add('m-wide');
   const css='body{font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:#1d2b36;max-width:860px;margin:24px auto;padding:0 20px}h1{font-size:24px;margin:0 0 2px}.muted{color:#6b7782}.box{border:1px solid #dfe4e7;border-radius:10px;padding:12px 14px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{padding:7px 8px;border-bottom:1px solid #eceff1;text-align:left}th{font-size:11px;text-transform:uppercase;color:#6b7782;background:#f5f7f8}.r{text-align:right}.tot{margin-left:auto;width:300px;margin-top:10px}.tot div{display:flex;justify-content:space-between;padding:3px 0}.tot .g{font-size:18px;font-weight:800;border-top:2px solid #1d2b36;margin-top:6px;padding-top:8px}.inv{page-break-after:always;margin-bottom:40px}.lbl{font-size:11px;text-transform:uppercase;color:#6b7782;margin-bottom:4px}.meta{display:flex;gap:28px;flex-wrap:wrap}.meta b{display:block}';
   H(`<title>Számla betöltése…</title><style>${css}</style><p class="muted">Számla betöltése a NAV-ból…</p>`);
   try{const list=await call('navInvoices',{nos:b.dataset.nos,tax:b.dataset.tax});const F=n=>ftFmt(Math.round(num(n)));const PM={TRANSFER:'Átutalás',CASH:'Készpénz',CARD:'Bankkártya',VOUCHER:'Utalvány',OTHER:'Egyéb'};
@@ -277,7 +280,8 @@ ACT['nav-inv']=async b=>{const w=window.open('about:blank','_blank');const H=h=>
       <div class="meta"><div>Kelt<b>${esc(x.issueDate)}</b></div><div>Teljesítés<b>${esc(x.deliveryDate)}</b></div><div>Fizetési határidő<b>${esc(x.dueDate||'–')}</b></div><div>Fizetési mód<b>${esc(PM[x.payMethod]||x.payMethod||'–')}</b></div></div>
       <table><thead><tr><th>Megnevezés</th><th class="r">Menny.</th><th class="r">Egységár</th><th class="r">Nettó</th><th class="r">ÁFA</th><th class="r">Bruttó</th></tr></thead><tbody>${x.lines.map(l=>`<tr><td>${esc(l.name)}</td><td class="r">${esc(String(l.qty))} ${esc(l.unit||'')}</td><td class="r">${F(l.price)}</td><td class="r">${F(l.net)}</td><td class="r">${esc(l.vat||'')}</td><td class="r">${F(l.gross||l.net)}</td></tr>`).join('')}</tbody></table>
       <div class="tot"><div><span>Nettó</span><b>${F(x.net)}</b></div><div><span>ÁFA</span><b>${F(x.vat)}</b></div><div class="g"><span>Bruttó</span><span>${F(x.gross)}</span></div></div></div>`).join(''));}
-  catch(e){if(w)w.close();handleErr(e);}};
+  catch(e){closeModal(true);handleErr(e);}};
+ACT['nav-inv-print']=()=>{const f=document.querySelector('#mform .nav-inv-f');try{f.contentWindow.focus();f.contentWindow.print();}catch(e){toast('A nyomtatás itt nem indítható.',true);}};
 
 ACT['pay-sent-open']=b=>{const c=crewById(b.dataset.cid);openModal('📧 Kiküldött díjösszesítő'+(c?' – '+c.name:''),'<div id="payPrev"></div>',{cancelLabel:'Bezárás'});
   const mb=document.querySelector('#modalRoot .mbox');if(mb)mb.classList.add('mbox-wide');ACT['pay-sent-view'](b);};
