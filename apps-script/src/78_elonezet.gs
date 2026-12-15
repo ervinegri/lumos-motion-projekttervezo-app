@@ -30,7 +30,10 @@ function pvJobs_(jwt) {
   const jobs = [], now = Date.now(), seen = {};
   readAll_('projects').filter(p => ['lemondva', 'atadva'].indexOf(String(p.status || '')) < 0).forEach(p => {
     if (jobs.length >= 2) return;
-    parseVideos_(p.videos).forEach(v => {
+    parseVideos_(p.videos).forEach(v0 => {
+      /* javítás alatt az ügyfélportál a korábbi (az ügyfél által látott) változatot játssza le – abból is készül könnyített előnézet (Ervin, 2026-12-15 – „miért tölt be nehezen?”) */
+      const sv = (v0.st === 'vagas' || v0.st === 'ellen') && typeof portalSeenVid_ === 'function' ? portalSeenVid_(v0) : null;
+      [v0.link].concat(sv && sv.link && sv.link !== v0.link ? [sv.link] : []).forEach(lnk => { const v = Object.assign({}, v0, { link: lnk });
       if (jobs.length >= 2 || v.k === 'foto' || PV_STATES_.indexOf(v.st) < 0 || !pvIsPcloud_(v.link)) return;
       const key = pvKey_(v.link); if (seen[key]) return; seen[key] = 1;
       const r = pvGet_(v.link);
@@ -38,6 +41,7 @@ function pvJobs_(jwt) {
       if (r && r.st === 'fut' && now - Number(r.t || 0) < PV_RUN_MS_) return;
       if (r && r.st === 'hiba' && (Number(r.n) || 0) >= PV_MAX_TRY_) return;
       jobs.push({ key: key, pid: p.id, vid: v.id, link: String(v.link), name: String(v.name || '') });
+      });
     });
   });
   if (!jobs.length) return { jobs: [] };
