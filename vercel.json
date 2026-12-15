@@ -54,6 +54,16 @@
   ],
   "rewrites": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "ugyfelportal.lumosmotion.hu"
+        }
+      ],
+      "destination": "/ugyfel.html"
+    },
+    {
       "source": "/v/:code",
       "destination": "/jovahagyas.html"
     },
