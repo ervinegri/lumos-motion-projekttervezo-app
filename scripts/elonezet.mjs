@@ -54,6 +54,11 @@ const tok = await oidc();
 const { jobs = [], off } = await gas('pvJobs', [tok]);
 if (off) { console.log('A pCloud-kapcsolat nincs beállítva – nincs teendő.'); process.exit(0); }
 console.log('Teendő:', jobs.length);
+/* a legfelső szintű MP4-dobozok sorrendje: a moov az mdat előtt van-e (gyors indulás) */
+function fastStart(f) { const fd = fs.openSync(f, 'r'), st = fs.fstatSync(fd), b = Buffer.alloc(16); let pos = 0, moov = -1, mdat = -1;
+  try { while (pos + 8 <= st.size) { fs.readSync(fd, b, 0, 16, pos); let sz = b.readUInt32BE(0); const ty = b.toString('latin1', 4, 8); if (sz === 1) sz = Number(b.readBigUInt64BE(8)); else if (sz === 0) sz = st.size - pos;
+      if (ty === 'moov' && moov < 0) moov = pos; if (ty === 'mdat' && mdat < 0) mdat = pos; if (sz < 8) break; pos += sz; } } finally { fs.closeSync(fd); }
+  return moov >= 0 && (mdat < 0 || moov < mdat); }
 for (const [i, job] of jobs.entries()) {
   mask(job.link); mask(job.up && job.up.token);
   const tag = `#${i + 1}`;
@@ -63,7 +68,12 @@ for (const [i, job] of jobs.entries()) {
     await download(src.url, 'in.mp4');
     const p = probe('in.mp4'), info = `${p.w}x${p.h}, ${Math.round(p.dur)} mp, ${p.kbps} kbit/s`;
     console.log(tag, info);
-    if (p.kbps && p.kbps <= MAX_KBPS && Math.max(p.w, p.h) <= MAX_PX) { await gas('pvDone', [tok, { key: job.key, skip: 1, info }]); console.log(tag, 'elég könnyű – nem kell előnézet'); continue; }
+    if (p.kbps && p.kbps <= MAX_KBPS && Math.max(p.w, p.h) <= MAX_PX) {
+      /* elég könnyű – de ha a fájl végén van a tartalomjegyzék (moov), a böngésző csak a teljes letöltés után indítja: ilyenkor újrakódolás nélkül átrendezzük */
+      if (fastStart('in.mp4')) { await gas('pvDone', [tok, { key: job.key, skip: 1, info }]); console.log(tag, 'elég könnyű és gyorsan indul – nem kell előnézet'); continue; }
+      execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', 'in.mp4', '-map', '0', '-c', 'copy', '-movflags', '+faststart', 'out.mp4'], { stdio: 'inherit' });
+      const info3 = info + ' → gyorsan induló (faststart), újrakódolás nélkül';console.log(tag, info3);
+      const fid3 = await upload(job.up, 'out.mp4'); await gas('pvDone', [tok, { key: job.key, fileid: fid3, info: info3 }]); console.log(tag, 'kész'); continue; }
     const vf = `scale='if(gte(iw,ih),min(${MAX_PX},iw),-2)':'if(gte(iw,ih),-2,min(${MAX_PX},ih))'`;
     execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', 'in.mp4', '-map', '0:v:0', ...(p.audio ? ['-map', '0:a:0'] : []), '-vf', vf,
       '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-maxrate', '6M', '-bufsize', '12M', '-pix_fmt', 'yuv420p',

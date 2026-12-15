@@ -37,7 +37,7 @@ function pvJobs_(jwt) {
       if (jobs.length >= 2 || v.k === 'foto' || PV_STATES_.indexOf(v.st) < 0 || !pvIsPcloud_(v.link)) return;
       const key = pvKey_(v.link); if (seen[key]) return; seen[key] = 1;
       const r = pvGet_(v.link);
-      if (r && (r.st === 'kesz' || r.st === 'skip')) return;
+      if (r && (r.st === 'kesz' || (r.st === 'skip' && r.fs))) return;   /* a régi „elég könnyű” döntéseket újranézzük: gyorsan indul-e (Ervin, 2026-12-15 – „csak lassan tölt be”) */
       if (r && r.st === 'fut' && now - Number(r.t || 0) < PV_RUN_MS_) return;
       if (r && r.st === 'hiba' && (Number(r.n) || 0) >= PV_MAX_TRY_) return;
       jobs.push({ key: key, pid: p.id, vid: v.id, link: String(v.link), name: String(v.name || '') });
@@ -59,7 +59,7 @@ function pvDone_(jwt, a) {
   let r = null; try { r = JSON.parse(P.getProperty(PV_PREFIX_ + key) || 'null'); } catch (e) { }
   if (!key || !r) throw new Error('Ismeretlen előnézet-feladat.');
   const info = String(a.info || '').slice(0, 200);
-  if (a.skip) { pvPut_(key, { st: 'skip', t: Date.now(), link: r.link, info: info }); return { ok: true }; }
+  if (a.skip) { pvPut_(key, { st: 'skip', t: Date.now(), link: r.link, info: info, fs: 1 }); return { ok: true }; }   // fs: a „gyorsan induló” (faststart) ellenőrzés is megvolt
   if (a.err) { pvPut_(key, { st: 'hiba', t: Date.now(), n: (Number(r.n) || 0) + 1, pid: r.pid, vid: r.vid, link: r.link, err: String(a.err).slice(0, 300) }); return { ok: true }; }
   const sd = pcUpDir_(), fid0 = Number(a.fileid) || 0, name = 'pv_' + key + '.mp4';
   let f = null;
