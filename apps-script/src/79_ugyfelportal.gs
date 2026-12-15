@@ -48,6 +48,7 @@ function portalLogout_(tok) { try { if (/^[0-9a-f]{64}$/.test(String(tok || ''))
 /** rövid webcím (Ervin, 2026-12-15 – „túl hosszú”): a ?p= / ?c= az azonosító első 8 karaktere is lehet */
 function portalIdEq_(id, q) { id = String(id || ''); q = String(q || '').trim().toLowerCase(); return !!q && (id.toLowerCase() === q || (q.length >= 6 && /^[0-9a-f-]+$/.test(q) && id.toLowerCase().indexOf(q) === 0)); }
 const PORTAL_COLS_ = [
+  { k: 'brief', l: 'Briefre vár', st: [], you: true },   // Ervin, 2026-12-15: a vágó az ügyfél briefjére vár (v.bw)
   { k: 'var', l: 'Utómunkára vár', st: ['vagasra'] },
   { k: 'vagas', l: 'Utómunka alatt', st: ['vagas', 'modositas', 'ellen'] },
   { k: 'ugyfel', l: 'Visszajelzésre vár', st: ['leadva'], you: true },
@@ -75,14 +76,14 @@ function portalBoard_(tok, pid, cid) {
   const P = PR.filter(p => p.status !== 'lemondva' && A.clients.some(c => owns(c, p, A.mails)))
     .map(p => ({ p: p, vids: parseVideos_(p.videos).filter(v => v && v.st && v.st !== 'torolve') })).filter(x => x.vids.length)
     .sort((a, b) => String(b.p.date || '').localeCompare(String(a.p.date || '')));
-  const list = P.map(x => { const n = { tot: x.vids.length, kesz: x.vids.filter(v => v.st === 'jovahagyva').length, you: x.vids.filter(v => v.st === 'leadva').length };
+  const list = P.map(x => { const n = { tot: x.vids.length, kesz: x.vids.filter(v => v.st === 'jovahagyva').length, you: x.vids.filter(v => v.st === 'leadva').length, brief: x.vids.filter(v => v.bw).length };
     return { id: x.p.id, name: String(x.p.name || ''), date: String(x.p.date || ''), done: x.p.status === 'atadva', n: n }; });
   const cur = P.find(x => portalIdEq_(x.p.id, pid)) || P.find(x => x.vids.some(v => v.st === 'leadva')) || P.find(x => x.p.status !== 'atadva') || P[0];   // alapból az, amelyik rájuk vár
   /* az összes projekt táblája egy válaszban (Ervin, 2026-12-15 – „nagyon lassan frissül”): a fülváltás a böngészőben, kérés nélkül történik */
   const now = Date.now(), mk = x => { const p = x.p, bd = { id: p.id, name: String(p.name || ''), date: String(p.date || ''), due: String(p.dueAt || ''), cols: PORTAL_COLS_.map(c => ({ k: c.k, l: c.l, you: !!c.you, cards: [] })) };
     let wmC = null; const wmOf = () => { if (wmC === null) { try { wmC = typeof wmActive_ === 'function' && !!wmActive_(p); } catch (e) { wmC = false; } } return wmC; };   // vízjel: projektenként egyszer
     x.vids.forEach(v => {
-      const ci = PORTAL_COLS_.findIndex(c => c.st.indexOf(v.st) >= 0); if (ci < 0) return;
+      const ci = v.bw && (v.st === 'vagasra' || v.st === 'vagas') ? 0 : PORTAL_COLS_.findIndex(c => c.st.indexOf(v.st) >= 0); if (ci < 0) return;
       /* belső verziószám SOHA nem megy ki (Ervin, 2026-12-15): csak az ügyfél javítási köre, ugyanúgy, mint a jóváhagyó oldal címében („– javítás N”) */
       let fix = 0; try { fix = typeof vidClientRounds_ === 'function' ? Number(vidClientRounds_(v)) || 0 : 0; } catch (e) { fix = 0; }
       const lk = v.st === 'leadva' || v.st === 'jovahagyva' ? (A.staff ? portalPreviewLink_(p.id, v.id) : portalVidLink_(A.email, p.id, v.id)) : '';   // a jóváhagyott is megnézhető (a portál saját ablakában nyílik)

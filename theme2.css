@@ -6145,3 +6145,6 @@ html body .cl-work.portal-card h4{color:#1f4a85}
 html body .cl-work.portal-card .cl-opt{background:#fff}
 html body .portal-btns{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;background:#f3f7fd;border:1px solid #cfdcf0;border-radius:12px;padding:4px 6px 4px 10px;margin-left:4px}
 html body .portal-btns .pb-l{font-size:12px;font-weight:700;color:#1f4a85;white-space:nowrap}
+
+/* briefre vár (2026-12-15) */
+html body .vv-brief{opacity:.85}html body .vv-brief.on{background:#fff1e0!important;color:#a4520b!important;border-color:#f0a24a!important;font-weight:700;opacity:1}html body .bd-brief{display:inline-block;font-size:11px;font-weight:700;background:#fff1e0;color:#a4520b;border:1px solid #f0c48a;border-radius:999px;padding:0 7px;margin:3px 0 0}

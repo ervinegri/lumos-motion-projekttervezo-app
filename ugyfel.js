@@ -23,11 +23,11 @@
     $('sub').textContent=AT?'Frissítve: '+AT:'Frissítés…';
     /* az összes projekt egyszerre, külön blokkban (Ervin, 2026-12-15): elöl a visszajelzésre várók, aztán a legfrissebb; sok kártyánál az oszlop görgethető */
     const BS=(d.boards&&d.boards.length?d.boards:[d.board]),LI={};(d.list||[]).forEach(p=>{LI[p.id]=p;});
-    const nYou=b=>(b.cols.find(c=>c.k==='ugyfel')||{cards:[]}).cards.length,nOk=b=>(b.cols.find(c=>c.k==='kesz')||{cards:[]}).cards.length,nAll=b=>b.cols.reduce((x,c)=>x+c.cards.length,0);
-    const ORD=BS.slice().sort((x,y)=>(nYou(y)>0)-(nYou(x)>0)||String(y.date||'').localeCompare(String(x.date||'')));
+    const nYou=b=>(b.cols.find(c=>c.k==='ugyfel')||{cards:[]}).cards.length,nBr=b=>(b.cols.find(c=>c.k==='brief')||{cards:[]}).cards.length,nOk=b=>(b.cols.find(c=>c.k==='kesz')||{cards:[]}).cards.length,nAll=b=>b.cols.reduce((x,c)=>x+c.cards.length,0);
+    const ORD=BS.slice().sort((x,y)=>(nYou(y)+nBr(y)>0)-(nYou(x)+nBr(x)>0)||String(y.date||'').localeCompare(String(x.date||'')));
     ORD.forEach(b=>b.cols.forEach(c=>c.cards.forEach(x=>{if(x.lk&&x.i)LKI[x.lk]=x.i;})));
     const FB=[];const card=c=>{const fi=!c.lk&&c.fb&&c.fb.length?FB.push(c)-1:-1;return `<div class="kc${c.lk||fi>=0?' go':''}"${c.lk?` data-lk="${esc(c.lk)}"`:''}${fi>=0?` data-fb="${fi}"`:''}>${c.foto?'📷 ':''}${esc(c.n)}<div class="m">${c.fix?`<span class="b fix">${c.fix}. javítás</span>`:''}</div></div>`;};   /* nincs külön gomb: az egész kártya kattintható; javítás alatt: az ügyfél kérései */
-    const sec=b=>`<section class="pj"><h2><span class="pn">${esc(b.name)}</span><small>${nOk(b)}/${nAll(b)} kész</small>${nYou(b)?`<span class="y">${nYou(b)} visszajelzésre vár</span>`:''}</h2><div class="kb">${b.cols.map(c=>`<div class="col k-${esc(c.k)}${c.you?' you':''}"><h3>${esc(c.l)} <i>${c.cards.length}</i></h3><div class="cc">${c.cards.map(card).join('')||'<div class="empty">–</div>'}</div></div>`).join('')}</div></section>`;
+    const sec=b=>`<section class="pj"><h2><span class="pn">${esc(b.name)}</span><small>${nOk(b)}/${nAll(b)} kész</small>${nBr(b)?`<span class="y">${nBr(b)} briefre vár</span>`:''}${nYou(b)?`<span class="y">${nYou(b)} visszajelzésre vár</span>`:''}</h2><div class="kb">${b.cols.map(c=>`<div class="col k-${esc(c.k)}${c.you?' you':''}"><h3>${esc(c.l)} <i>${c.cards.length}</i></h3><div class="cc">${c.cards.map(card).join('')||'<div class="empty">–</div>'}</div></div>`).join('')}</div></section>`;
     $('main').innerHTML=sbar+ORD.map(sec).join('');
     {const L=[];ORD.forEach(b=>b.cols.filter(c=>c.k==='ugyfel').forEach(c=>c.cards.forEach(x=>{if(x.lk)L.push(x.lk);})));ORD.forEach(b=>b.cols.filter(c=>c.k!=='ugyfel').forEach(c=>c.cards.forEach(x=>{if(x.lk&&L.indexOf(x.lk)<0)L.push(x.lk);})));preload(L.slice(0,24));}
     document.querySelectorAll('.kc[data-fb]').forEach(el=>el.onclick=()=>fbShow(FB[+el.dataset.fb]));

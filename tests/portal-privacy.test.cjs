@@ -14,7 +14,7 @@ vm.createContext(ctx);vm.runInContext(fs.readFileSync(require('path').join(__dir
 ctx.portalGoogleEmail_=()=>'eniko@prove.hu';
 const L=ctx.portalLogin_('x');const B=ctx.portalBoard_(L.token,'p1');
 
-const assert=require('assert');assert(!/BELSŐ|Titkos|Kata|"ver"/.test(JSON.stringify(B)),'Az ügyfélportál belső / más ügyfélhez tartozó adatot ad ki');assert.deepStrictEqual(B.list.map(x=>x.id).sort(),['p1','p2','p4']);assert.strictEqual(B.board.cols[2].cards[0].n,'Short 8');assert(B.board.cols[1].cards.some(k=>k.n==='Short 9'),'a belső ellenőrzés az ügyfélnek utómunka alatt');
+const assert=require('assert');assert(!/BELSŐ|Titkos|Kata|"ver"/.test(JSON.stringify(B)),'Az ügyfélportál belső / más ügyfélhez tartozó adatot ad ki');assert.deepStrictEqual(B.list.map(x=>x.id).sort(),['p1','p2','p4']);assert.strictEqual(B.board.cols[3].cards[0].n,'Short 8');assert(B.board.cols[2].cards.some(k=>k.n==='Short 9'),'a belső ellenőrzés az ügyfélnek utómunka alatt');
 ctx.portalGoogleEmail_=()=>'idegen@x.hu';assert.throws(()=>ctx.portalLogin_('x'),/nincs hozzáférés/);console.log('✓ ügyfélportál: csak a saját cég, belső adat nélkül');
 /* belső előnézet: csak a választott ügyfél, a jóváhagyó link csak előnézet */
 {ctx.portalGoogleEmail_=()=>'ervin@lumosmotion.com';const S2=ctx.portalLogin_('x'),B2=ctx.portalBoard_(S2.token,'','c2');
