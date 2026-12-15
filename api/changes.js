@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "629066a579",
+"at": "2026-12-15T17:57:01Z",
+"msg": "Ügyfélportál: nincs külön Megnézem gomb, az egész kártya kattintható; az ügyfélnek küldött linkek az ugyfelportal.lumosmotion.hu címen (a régiek is működnek)"
+},
+{
 "id": "5b55639740",
 "at": "2026-12-15T17:54:05Z",
 "msg": "Ügyfélportál: a videókártyák kattinthatók, a jóváhagyó oldal a portál saját ablakában nyílik (bezáráskor frissül); a jóváhagyott videó is megnézhető; a jóváhagyó oldalt azonos címről be lehet ágyazni"
@@ -122,14 +127,9 @@ const ITEMS = [
 "msg": "Kiküldés az ügyfélnek (belső ellenőrzés nélkül): a vezető választhat az összes felvett címzett közül; új cím a ⚙️ címzettek közé kerül"
 },
 {
-"id": "ded6cf68a4",
-"at": "2026-12-15T13:58:46+01:00",
-"msg": "mdBgDefer: beragadt háttérmentésnél sem vár örökké"
-},
-{
-"id": "4c510d3ee7",
-"at": "2026-12-15T13:58:28+01:00",
-"msg": "Gombok mögötti váratlan hiba nem marad néma (üzenet + Napló); beragadt háttérmentés 15 mp után nem tartja vissza az új ablakot"
+"id": "0eb998cb32",
+"at": "2026-12-15T12:58:57Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
