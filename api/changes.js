@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "38be045119",
+"at": "2026-12-15T22:17:44+01:00",
+"msg": "Ügyfélportál meghívó: kiküldés előtt a levél előnézete (címzettenként); szabály: minden kiküldés előtt látszik a levél"
+},
+{
 "id": "2792933a0b",
 "at": "2026-12-15T21:12:37Z",
 "msg": "Ügyfélportál: Meghívó kiküldése az ügyfél adatlapjáról (címzettenként külön levél a küldő saját címéről, külföldi ügyfélnek angolul, a meghívás ideje a név mellett); a portál gombjai a Vissza sorában"
@@ -127,14 +132,9 @@ const ITEMS = [
 "msg": "Ügyfélportál: a kártyák egyforma magasak (a verziójelzés nem növeli őket)"
 },
 {
-"id": "2fa30e53f1",
-"at": "2026-12-15T18:01:18Z",
-"msg": "Ügyfélportál: az oszlopok széle nem vágódik le (keret a körvonal helyett); a kártyák a belső kanban méretével"
-},
-{
-"id": "02b81c0cd7",
-"at": "2026-12-15T18:00:20Z",
-"msg": "Háttérkód telepítési állapota: rendben"
+"id": "e83d5d2f74",
+"at": "2026-12-15T18:01:29Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
