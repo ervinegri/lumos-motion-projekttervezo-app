@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "0c378e1bd7",
+"at": "2026-12-15T23:23:21+01:00",
+"msg": "Kártya ⚙️: Prioritás – Nincs gomb"
+},
+{
 "id": "66caa207f5",
 "at": "2026-12-15T23:22:49+01:00",
 "msg": "Kártya ⚙️: Prioritás egy sorban"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Ügyfélportál: javítás alatti videónál a kérések fölött a jelenlegi (az ügyfél által látott) változat lejátszható"
 },
 {
-"id": "bcc1c02bec",
-"at": "2026-12-15T22:36:11+01:00",
-"msg": "Ügyfél-ablak: az ügyfélportál rész saját kék kártyán, a portál-gombok egy csoportban"
-},
-{
-"id": "c0e8756415",
-"at": "2026-12-15T21:34:23Z",
+"id": "516743923d",
+"at": "2026-12-15T21:36:22Z",
 "msg": "Változásnapló frissítése"
 }
 ];
