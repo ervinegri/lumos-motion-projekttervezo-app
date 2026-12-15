@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "53e417ed10",
+"at": "2026-12-15T23:49:59+01:00",
+"msg": "»Később választok«: az új kártya nem kap automatikusan vágót (nl jelző); portál: a javítás-címke újra sárga"
+},
+{
 "id": "1d4f5a0cd6",
 "at": "2026-12-15T23:47:52+01:00",
 "msg": "Utómunka hozzáadása: a vágó-listában csak nevek"
@@ -140,16 +145,6 @@ const ITEMS = [
 "id": "cb338e71b6",
 "at": "2026-12-15T23:13:47+01:00",
 "msg": "Kártya ⚙️: »pCloud almappa beállításai«"
-},
-{
-"id": "981e0f066a",
-"at": "2026-12-15T23:13:16+01:00",
-"msg": "Utómunka tábla: a ⚙️ minden kártya jobb alsó sarkában"
-},
-{
-"id": "b63aa3e853",
-"at": "2026-12-15T22:12:55Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
