@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "9d6cc94675",
+"at": "2026-12-15T22:51:59+01:00",
+"msg": "Ügyfélportál: javítás alatti kártya sárga"
+},
+{
 "id": "4bd7b5772c",
 "at": "2026-12-15T22:50:45+01:00",
 "msg": "Jóváhagyó oldal: dupla kattintás = teljes képernyő; a portál ablakában a szóköz / F / nyilak a videót vezérlik"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "Jóváhagyó oldal a portál ablakában: álló videónál is a cím felül, a sebesség a videó alatt középen"
 },
 {
-"id": "5ab6fd3341",
-"at": "2026-12-15T18:45:46Z",
-"msg": "Ügyfélportál: a videóablak adatai a portál táblájával együtt érkeznek, a keret szerverhívás nélkül, azonnal kirajzol; belső előnézetben a jóváhagyott videón nincs döntőgomb; a csapatnevek egy futáson belül egyszer olvasódnak"
-},
-{
-"id": "241b551ba9",
-"at": "2026-12-15T18:42:50Z",
+"id": "959cb81d86",
+"at": "2026-12-15T18:45:57Z",
 "msg": "Változásnapló frissítése"
 }
 ];
