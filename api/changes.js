@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "01584e0a08",
+"at": "2026-12-15T17:40:20Z",
+"msg": "Ügyfélportál: saját logó (LUMOS MOTION ÜGYFÉLPORTÁL); az ugyfelportal.lumosmotion.hu főoldala middleware-rel az ugyfel.html (a rewrite-ot az index.html megelőzte, ezért a fő app nyílt meg)"
+},
+{
 "id": "7999bc6665",
 "at": "2026-12-15T17:38:25Z",
 "msg": "Ügyfélportál linkje: ugyfelportal.lumosmotion.hu"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "Értesítések listája: üzenet / értékelés / összefoglaló szövege nélkül – csak cím, projekt, ki, mikor"
 },
 {
-"id": "119774614c",
-"at": "2026-12-15T08:38:33+01:00",
-"msg": "pcvar: pCloud HLS / átkódolt változat lekérésének vizsgálata (op=page, op=vlink)"
-},
-{
-"id": "8d9a314823",
-"at": "2026-12-15T07:37:33Z",
+"id": "e89beb2998",
+"at": "2026-12-15T07:38:45Z",
 "msg": "Változásnapló frissítése"
 }
 ];
