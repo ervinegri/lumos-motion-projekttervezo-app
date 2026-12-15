@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ef926e10f7",
+"at": "2026-12-15T19:21:00Z",
+"msg": "Ügyfélportál: a Lejátszás gomb az ablakkal együtt jelenik meg; kurzor el a videóról: a vezérlők és a csúszka azonnal eltűnnek; a Kilépés gomb kattintásra jelez"
+},
+{
 "id": "d073911956",
 "at": "2026-12-15T19:17:52Z",
 "msg": "Ügyfélportál: a Frissítve idő a jobb felső sarokban, a Kilépés sorában"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "5b55639740",
 "at": "2026-12-15T17:54:05Z",
 "msg": "Ügyfélportál: a videókártyák kattinthatók, a jóváhagyó oldal a portál saját ablakában nyílik (bezáráskor frissül); a jóváhagyott videó is megnézhető; a jóváhagyó oldalt azonos címről be lehet ágyazni"
-},
-{
-"id": "5a8fb5b7c2",
-"at": "2026-12-15T17:51:51Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
