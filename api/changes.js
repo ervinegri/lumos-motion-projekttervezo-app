@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "16bd92ef63",
+"at": "2026-12-16T09:44:23+01:00",
+"msg": "Portál: belső előnézetben a legutóbb nézett / legaktívabb ügyfél jön fel (eszközfüggetlenül); telefonon az oszlopok egymás mellett, húzhatók"
+},
+{
 "id": "4105b2a381",
 "at": "2026-12-16T09:42:58+01:00",
 "msg": "Ügyfélportál: látványosabb belépő oldal"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Kártya ⚙️: Prioritás egy sorban"
 },
 {
-"id": "761774ce01",
-"at": "2026-12-15T23:21:45+01:00",
-"msg": "Videó ablak: Briefre vár és Projekt megnyitása gomb kikerült; prioritás a kártya ⚙️ menüjébe került"
-},
-{
-"id": "80f8d627ec",
-"at": "2026-12-15T22:21:14Z",
+"id": "2bbd90697d",
+"at": "2026-12-15T22:21:55Z",
 "msg": "Változásnapló frissítése"
 }
 ];
