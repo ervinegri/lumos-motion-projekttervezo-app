@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "bfe4183744",
+"at": "2026-12-16T09:46:35+01:00",
+"msg": "Portál előnézet: a legutóbbi ügyfelet a háttér jegyzi meg, nem a böngésző"
+},
+{
 "id": "16bd92ef63",
 "at": "2026-12-16T09:44:23+01:00",
 "msg": "Portál: belső előnézetben a legutóbb nézett / legaktívabb ügyfél jön fel (eszközfüggetlenül); telefonon az oszlopok egymás mellett, húzhatók"
@@ -130,16 +135,6 @@ const ITEMS = [
 "id": "0c378e1bd7",
 "at": "2026-12-15T23:23:21+01:00",
 "msg": "Kártya ⚙️: Prioritás – Nincs gomb"
-},
-{
-"id": "66caa207f5",
-"at": "2026-12-15T23:22:49+01:00",
-"msg": "Kártya ⚙️: Prioritás egy sorban"
-},
-{
-"id": "2bbd90697d",
-"at": "2026-12-15T22:21:55Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
