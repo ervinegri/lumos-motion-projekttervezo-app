@@ -80,7 +80,7 @@
     const dt=a=>{const f=fmt(a);return f?f+(String(a).length>11?' '+String(a).slice(11,16):''):'';};
     /* időkódok kattinthatók ([perc:mp] / [perc:mp:képkocka] – ahogy a jóváhagyó oldalon írták); álló videónál a kérések oldalt (Ervin, 2026-12-15) */
     const tcT=t=>esc(t).replace(/\[(\d{1,3}):(\d{2})(?:[.,:](\d{1,3}))?\]/g,(x,mi,se,fr)=>`<button type="button" class="tc" data-t="${(+mi)*60+(+se)+(fr?Math.min(+fr,29)/25:0)}">▶ ${mi}:${se}</button>`).replace(/\n/g,'<br>');
-    m.querySelector('.fbx').classList.remove('vert');
+    m.querySelector('.fbx').classList.toggle('vert',!!(c.cv&&c.cv.vert));   /* álló videó: rögtön álló elrendezés (ha még nem tudjuk, a pCloud adataiból / betöltéskor dől el) */
     m.querySelector('.fbc').innerHTML=`<h3>${esc(c.n)}</h3><p class="fbs fbtop">${c.cv?'Ez a változat, amelyre a kéréseiteket küldtétek'+(c.fb.some(f=>/\[\d{1,3}:\d{2}/.test(f.t))?' – az időkódra kattintva oda ugrik a videó':'')+'. A javított változat hamarosan érkezik.':'A videó most javítás alatt van. Ezeket a kéréseket küldtétek:'}</p><div class="fbg">${c.cv?'<div class="fbl"><div class="fbv"><div class="fbvl">Betöltés…</div></div></div>':''}<div class="fbr">`+c.fb.slice().reverse().map(f=>`<div class="fbi"><div class="fbh"><b>${f.r}. javítás</b>${dt(f.at)?' · '+esc(dt(f.at)):''}</div><div class="fbt">${tcT(f.t)}</div></div>`).join('')+'</div></div>';
     m.querySelectorAll('.fbc .tc').forEach(b=>b.onclick=()=>{const v=m.querySelector('.fbv video');if(!v){return;}try{v.currentTime=Number(b.dataset.t)||0;v.play().catch(()=>{});}catch(e){}});
     m.hidden=false;document.body.style.overflow='hidden';if(c.cv){const fb=m.querySelector('.fbv');if(fb)fb.dataset.vn=c.n||'';fbVid(fb,c.cv);}}
@@ -90,9 +90,10 @@ const pcHits=(L,name)=>{L=L.slice().sort((a,b)=>String(a.name).localeCompare(Str
   const hit=re?L.filter(f=>re.test(String(f.name||'').replace(/\.[^.]+$/,'').replace(/(^|[_\-\s.(])v(?:er(?:zi[oó])?)?[\s_\-]*\d+/gi,'$1').replace(/\d+\s*[x:×]\s*\d+|(^|\D)(?:1[-_]1|16[-_]9|9[-_]16|4[-_]5|5[-_]4|21[-_]9)(?!\d)|\d{3,4}p\b|\b[48]k\b/gi,'$1 '))):[],tm=f=>Date.parse(f.modified||f.created||'')||0;
   if(hit.length===1)return {f:hit[0],alts:[]};if(hit.length>1){const nw=hit.slice().sort((a,b)=>tm(b)-tm(a)||String(b.name).localeCompare(String(a.name),'hu',{numeric:true}))[0];return {f:nw,alts:hit};}return {f:L[0],alts:L};};
 const pcPick=(L,name)=>pcHits(L,name).f;
+  let pcDimCb=null;const pcDim=md=>{try{const w=Number(md&&md.width),h=Number(md&&md.height);if(w&&h&&pcDimCb)pcDimCb(h>w*1.1);}catch(e){}};
   async function pcResolve(l,name){const m=/(?:^|\/\/)(e\.)?(?:u\.)?pcloud\.link\/publink\/show\?code=([\w-]+)/i.exec(String(l||''));if(!m)return '';const code=m[2],hosts=m[1]?['eapi','api']:['api','eapi'];
     for(const h of hosts){try{const sj=await (await fetch(`https://${h}.pcloud.com/showpublink?code=${encodeURIComponent(code)}`,{referrerPolicy:'no-referrer'})).json();if(!sj||sj.result!==0)continue;
-      let fid='';if(sj.metadata&&sj.metadata.isfolder){const L=[];(function w(c){(c||[]).forEach(y=>{if(y.isfolder)w(y.contents);else if(/^video\//.test(y.contenttype||'')||/\.(mp4|mov|m4v|webm)$/i.test(y.name||''))L.push(y);});})(sj.metadata.contents);const f=pcPick(L,name);if(!f)return '';fid='&fileid='+f.fileid;}
+      let fid='';if(sj.metadata&&sj.metadata.isfolder){const L=[];(function w(c){(c||[]).forEach(y=>{if(y.isfolder)w(y.contents);else if(/^video\//.test(y.contenttype||'')||/\.(mp4|mov|m4v|webm)$/i.test(y.name||''))L.push(y);});})(sj.metadata.contents);const f=pcPick(L,name);if(!f)return '';fid='&fileid='+f.fileid;pcDim(f);}else pcDim(sj.metadata);
       const r=await fetch(`https://${h}.pcloud.com/getpublinkdownload?code=${encodeURIComponent(code)}&forcedownload=0${fid}`,{referrerPolicy:'no-referrer'}).then(x=>x.json());if(r&&r.result===0&&r.hosts&&r.hosts.length&&r.path)return 'https://'+r.hosts[0]+r.path;}catch(e){}}return '';}
   async function pcDirect(l){const mm=/code=([\w-]+)/.exec(String(l||''));if(!mm)return '';for(const h of ['eapi','api']){try{const j=await fetch(`https://${h}.pcloud.com/getpublinkdownload?code=${encodeURIComponent(mm[1])}&forcedownload=0`,{referrerPolicy:'no-referrer'}).then(r=>r.json());if(j&&j.result===0&&j.hosts&&j.hosts.length&&j.path)return 'https://'+j.hosts[0]+j.path;}catch(e){}}return '';}
   /* ugyanaz a lejátszó, mint a jóváhagyó oldalon: zöld ▶ Lejátszás, zöld csúszka (kattintásra nem áll meg), sebesség (1× / 1,5× / 2×), saját teljes képernyő, kattintás = indít / megállít */
@@ -114,7 +115,7 @@ const pcPick=(L,name)=>pcHits(L,name).f;
     {let t=0;const mv=()=>{pl.classList.add('mv');clearTimeout(t);t=setTimeout(()=>pl.classList.remove('mv'),2000);};['mousemove','touchstart','pointerdown'].forEach(e=>pl.addEventListener(e,mv,{passive:true}));pl.addEventListener('mouseleave',()=>{clearTimeout(t);pl.classList.remove('mv');});}
     v.addEventListener('click',e=>{const r=v.getBoundingClientRect();if(e.clientY>r.bottom-64)return;e.preventDefault();if(v.paused||v.ended)v.play().catch(()=>{});else v.pause();});
     const pp=()=>pl.classList.toggle('pp',!v.paused&&!v.ended);['play','pause','ended'].forEach(e=>v.addEventListener(e,pp));pp();}
-  async function fbVid(box,cv){if(!box)return;const l=String(cv.link||'');let mm;
+  async function fbVid(box,cv){if(!box)return;pcDimCb=vt=>{const x=box.closest('.fbx');if(x&&box.isConnected)x.classList.toggle('vert',vt);};const l=String(cv.link||'');let mm;
     const ifr=src=>{box.innerHTML=`<iframe src="${esc(src)}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;};
     if((mm=/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([\w-]{10,})/.exec(l)))return ifr('https://drive.google.com/file/d/'+mm[1]+'/preview');
     if((mm=/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([\w-]{6,})/.exec(l)))return ifr('https://www.youtube.com/embed/'+mm[1]);

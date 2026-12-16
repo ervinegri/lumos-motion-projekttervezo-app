@@ -102,6 +102,7 @@ function portalSeenVid_(v) {
     const old = (v.vers || []).find(x => F && String(x.at || '').slice(0, 16) > F), link = String((old ? old.link : v.link) || '');
     if (!/^https:\/\//i.test(link)) return undefined;
     const o = { link: link }; try { if (typeof pvLinkOf_ === 'function') { const pv = pvLinkOf_(link); if (pv) o.pvl = pv; } } catch (e) { }
+    try { const r0 = pvGet_(link), m = /(\d{3,5})x(\d{3,5})/.exec(String(r0 && r0.info || '')); if (m) o.vert = Number(m[2]) > Number(m[1]) * 1.1 ? 1 : 0; } catch (e) { }   /* álló-e – az ablak rögtön jó alakban nyílik (Ervin, 2026-12-16) */
     /* nincs még könnyített előnézet ehhez a változathoz: most rögtön elindítjuk az elkészítését (Ervin, 2026-12-15 – „csak lassan tölt be”), linkenként félóránként legfeljebb egyszer */
     try { if (!o.pvl && typeof pvKick_ === 'function' && pvIsPcloud_(link)) { const r = pvGet_(link); if (!(r && (r.st === 'skip' || (r.st === 'hiba' && (Number(r.n) || 0) >= PV_MAX_TRY_)))) { const C = CacheService.getScriptCache(), k = 'pvp_' + pvKey_(link); if (!C.get(k)) { C.put(k, '1', 1800); pvKick_('portál'); } } } } catch (e) { }
     return o; } catch (e) { return undefined; }
