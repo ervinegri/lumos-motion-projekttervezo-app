@@ -15,9 +15,18 @@ async function oidc() {
   const j = await (await fetch(u + '&audience=lumos-elonezet', { headers: { Authorization: 'Bearer ' + t } })).json();
   mask(j.value); return j.value;
 }
+/* rövid adatbázis-kiesésnél (Neon) várunk és újrapróbáljuk; ha tartós, a futás csendben véget ér (a következő úgyis felveszi) – ne menjen hibalevél (Ervin, 2026-12-16) */
+const DBDOWN = /adatbázis most nem érhető el|Adatbázis-hiba/i;
 async function gas(fn, args) {
-  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }), redirect: 'follow' });
-  const j = await r.json(); if (!j.ok) throw new Error(fn + ': ' + String(j.error || 'hiba').slice(0, 120)); return j.data;
+  for (let n = 0; ; n++) {
+    let j; try { const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }), redirect: 'follow' }); j = await r.json(); }
+    catch (e) { j = { ok: false, error: 'hálózat: ' + e.message }; }
+    if (j.ok) return j.data;
+    const msg = String(j.error || 'hiba');
+    if ((DBDOWN.test(msg) || /^hálózat/.test(msg)) && n < 4) { console.log(fn + ': az adatbázis most nem érhető el – újrapróbálás ' + (n + 1) + '/4'); await new Promise(r => setTimeout(r, 20000 * (n + 1))); continue; }
+    if (DBDOWN.test(msg) && fn === 'pvJobs') { console.log('Az adatbázis tartósan nem érhető el – ez a futás kimarad, a következő pótolja.'); process.exit(0); }
+    throw new Error(fn + ': ' + msg.slice(0, 120));
+  }
 }
 /** a nyilvános linkből a videó közvetlen letöltési címe (fájl-link: maga a fájl; mappa-link: a legújabb videó) */
 async function srcOf(link) {
