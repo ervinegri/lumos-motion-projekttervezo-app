@@ -6159,3 +6159,13 @@ html body .cg-menu .cg-prio{display:flex;gap:6px;padding:4px 10px 8px}html body 
 html body .cg-menu .cg-prio{align-items:center;padding:8px 10px}html body .cg-menu .cg-prio .cg-prl{font-size:13px;font-weight:600;margin-right:4px}
 html body .cg-menu .cg-prio .cg-prn{height:28px;padding:0 10px;border:1px solid #d5dbe2;border-radius:8px;background:#fff;font:inherit;font-size:12px;font-weight:600;color:#56656f;cursor:pointer}html body .cg-menu .cg-prio .cg-prn.on{background:#eef2f5;color:#101923;border-color:#9aa6b2}
 html body .cg-menu .cg-prio{gap:4px;padding:6px 10px}html body .cg-menu .cg-prio .bd-pr{width:28px;height:24px;font-size:12px}html body .cg-menu .cg-prio .cg-prn{height:24px;width:28px;padding:0;font-size:13px}
+
+/* Stábkártya telefonon (Ervin, 2026-12-16 – „szét van esve”): név az avatar mellett, a meghívás-állapot és a gomb külön sorban, semmi nem lóg ki */
+@media (max-width:600px){
+  html body #view .pcrew.pcrew .pcrew-top.pcrew-top{display:flex!important;flex-wrap:wrap!important;align-items:center!important;row-gap:8px!important}
+  html body #view .pcrew.pcrew .pcrew-top.pcrew-top>.who{flex:1 1 0!important;min-width:0!important;padding-right:34px!important}
+  html body #view .pcrew.pcrew .pcrew-top.pcrew-top>.who b{white-space:normal!important;overflow-wrap:anywhere}
+  html body #view .pcrew.pcrew .pcrew-top.pcrew-top>.pcrew-inv-slot{flex:1 1 100%!important;max-width:100%!important;margin:0!important;justify-content:flex-start!important}
+  html body #view .pcrew.pcrew .pcrew-top.pcrew-top .pcrew-inv{display:flex!important;flex-wrap:wrap!important;gap:6px!important;align-items:center!important;width:100%}
+  html body #view .pcrew.pcrew .pcrew-top.pcrew-top .pcrew-inv>*{max-width:100%!important;white-space:normal!important}
+}
