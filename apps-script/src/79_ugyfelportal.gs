@@ -70,7 +70,15 @@ function portalBoard_(tok, pid, cid) {
     /* keresett ügyfél nincs a videósok között: NEM váltunk szó nélkül másik ügyfélre (Ervin, 2026-12-15 – „Prove” helyett Aromadoki jött fel) */
     if (lc && !found) { const any = CL.find(c => portalIdEq_(c.id, cid) || [c.name, c.contactName, c.rep, c.finName, c.contactEmail, c.repEmail, c.billEmail].concat(portalEmails_(c)).map(nm).some(h => h && h.indexOf(lc) >= 0));
       A.clients = []; A.miss = String(cid).slice(0, 80); A.missWhy = any ? 'nov' : 'none'; A.missName = any ? String(any.name || '') : ''; }
-    else { const pick = found || (pid && all.find(c => VP.some(p => portalIdEq_(p.id, pid) && owns(c, p, portalEmails_(c))))) || all[0]; A.clients = pick ? [pick] : []; A.miss = ''; }
+    else {
+      /* ha nincs kiválasztva: a legutóbb nézett ügyfél (eszközfüggetlenül, a háttérben megjegyezve), különben a legtöbb folyamatban lévő videójú – nem az ábécé eleje (Ervin, 2026-12-16 – „többet nem akarom látni az Aromadokit”) */
+      const SP = PropertiesService.getScriptProperties(), sk = 'PSTAFF_' + String(A.email || '').toLowerCase().slice(0, 80);
+      let last = null; if (!found && !pid) { const lid = SP.getProperty(sk) || ''; if (lid) last = all.find(c => (c.id && portalIdEq_(c.id, lid)) || nm(c.name) === nm(lid)) || null; }
+      const act = c => VP.filter(p => owns(c, p, portalEmails_(c)) && p.status !== 'atadva').reduce((s, p) => s + parseVideos_(p.videos).filter(v => v.st !== 'jovahagyva').length, 0);
+      const busiest = () => all.slice().sort((a, b) => act(b) - act(a))[0];
+      const pick = found || (pid && all.find(c => VP.some(p => portalIdEq_(p.id, pid) && owns(c, p, portalEmails_(c))))) || last || busiest() || all[0];
+      A.clients = pick ? [pick] : []; A.miss = '';
+      try { if (pick && (found || pid)) SP.setProperty(sk, pick.id || String(pick.name || '')); } catch (e) { } }
     A.mails = A.clients[0] ? portalEmails_(A.clients[0]) : [];
   } else A.mails = [nm(A.email)];
   const P = PR.filter(p => p.status !== 'lemondva' && A.clients.some(c => owns(c, p, A.mails)))
