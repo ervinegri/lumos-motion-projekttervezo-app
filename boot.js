@@ -256,3 +256,10 @@ Object.getOwnPropertyNames(window).filter(n=>/Modal$/.test(n)&&!/^(openModal|clo
 try{if('scrollRestoration' in history)history.scrollRestoration='manual';
   const fixX=()=>{if(window.scrollX)window.scrollTo(0,window.scrollY);};window.addEventListener('load',()=>{fixX();setTimeout(fixX,300);setTimeout(fixX,1500);});
   window.addEventListener('scroll',()=>{if(window.scrollX&&matchMedia('(pointer:coarse)').matches)fixX();},{passive:true});window.addEventListener('orientationchange',()=>setTimeout(fixX,400));}catch(e){}
+
+/* Érintőképernyőn a húzható (draggable) naptársávok / kártyák koppintása néha nem ad „click”-et (iOS Safari): ha a koppintás után
+   nem jön kattintás, mi indítjuk el (Ervin, 2026-12-16 – „nem tudok a projektekre lépni, nem hozza be, amikor érintem”). */
+(()=>{let T=null;document.addEventListener('touchstart',e=>{const el=e.target.closest&&e.target.closest('[draggable="true"][data-action]');if(!el||e.touches.length!==1){T=null;return;}const t=e.touches[0];T={el,x:t.clientX,y:t.clientY,at:Date.now(),clicked:false};},{passive:true,capture:true});
+  document.addEventListener('touchmove',e=>{if(!T)return;const t=e.touches[0];if(t&&Math.hypot(t.clientX-T.x,t.clientY-T.y)>10)T=null;},{passive:true,capture:true});
+  document.addEventListener('click',e=>{if(T&&e.target.closest&&e.target.closest('[data-action]')===T.el)T.clicked=true;},true);
+  document.addEventListener('touchend',e=>{if(!T)return;const t0=T;if(Date.now()-t0.at>600){T=null;return;}setTimeout(()=>{if(!t0.clicked&&t0.el.isConnected&&T===t0){T=null;t0.el.click();}},380);},{passive:true,capture:true});})();
