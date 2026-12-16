@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ad4825fc20",
+"at": "2026-12-16T08:29:46+01:00",
+"msg": "Portál javítás-ablak: posztorkép (pCloud bélyegkép) és első képkocka azonnal"
+},
+{
 "id": "c1fdec6dde",
 "at": "2026-12-16T08:12:54+01:00",
 "msg": "Portál javítás-ablak: álló videónál rögtön álló elrendezés (előnézet adataiból / pCloud méretből)"
@@ -132,14 +137,9 @@ const ITEMS = [
 "msg": "Briefre vár ⚙️: a kártyán látott állapot szerint kapcsol (levétel működik), helyi állapot azonnal frissül"
 },
 {
-"id": "038ced8df9",
-"at": "2026-12-15T23:18:31+01:00",
-"msg": "Videó ablak: a pCloud-mappa gomb kikerült (a kártya ⚙️ menüjében van)"
-},
-{
-"id": "7c02e43755",
-"at": "2026-12-15T23:18:02+01:00",
-"msg": "Kártya ⚙️: Briefre vár be / ki"
+"id": "46585fe459",
+"at": "2026-12-15T22:18:46Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
