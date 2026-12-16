@@ -136,7 +136,7 @@ const pcPick=(L,name)=>pcHits(L,name).f;
     box.innerHTML=`<a class="fbvo" href="${esc(l)}" target="_blank" rel="noopener">▶ A videó megnyitása ↗</a>`;}
   const CK='lm_portal_last';   /* gyorsítótár: belépéskor azonnal a legutóbbi állapot látszik, közben frissül */
   async function load(){if(!tok){showLogin('');return;}
-    if(!D){try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c&&c.t===tok.slice(-12)&&(!ccid||c.c===ccid)&&c.d){AT='';render(c.d);}}catch(e){}}
+    if(!D){try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c&&c.t===tok.slice(-12)&&(c.c?(ccid&&c.c===ccid):!ccid)&&c.d){AT='';render(c.d);}   /* belső előnézetben a gyorsítótár nem dönthet az ügyfélről (Ervin, 2026-12-16 – megint az Aromadoki jött be) */}catch(e){}}
     const bt=setTimeout(()=>{const m=$('main');if(m&&!m.querySelector('.kb,.err'))m.innerHTML='<div class="login"><p>Betöltés…</p></div>';},400);
     if(D)$('sub').textContent='Frissítés…';
     try{const d=await api('portalBoard',[tok,cur,ccid]);clearTimeout(bt);AT=new Date().toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'});render(d);try{localStorage.setItem(CK,JSON.stringify({t:tok.slice(-12),c:d.staff?d.cid:'',d}));}catch(e){}}
