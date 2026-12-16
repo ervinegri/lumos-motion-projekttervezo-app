@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d3fb60a978",
+"at": "2026-12-16T10:19:54+01:00",
+"msg": "Portál belépő: Lumos Motion logó, egyes számú megszólítás"
+},
+{
 "id": "854160e170",
 "at": "2026-12-16T10:17:25+01:00",
 "msg": "Portál: telefonon fele olyan széles oszlopok; az előnézet ügyfél-emléke újraindul"
@@ -127,14 +132,9 @@ const ITEMS = [
 "msg": "Videó ablak: »Küldés az ügyfélnek« csak ha a módosítási kérés óta új változat van"
 },
 {
-"id": "769bd102b5",
-"at": "2026-12-15T23:25:21+01:00",
-"msg": "Briefre vár csak az Utómunkára vár oszlopban (utómunka kezdetekor megszűnik)"
-},
-{
-"id": "24ff56f4cc",
-"at": "2026-12-15T23:24:32+01:00",
-"msg": "Kártya ⚙️: tömörebb prioritás-sor"
+"id": "129c657f89",
+"at": "2026-12-15T22:25:34Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
