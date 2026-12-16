@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "2be4837811",
+"at": "2026-12-16T10:25:38+01:00",
+"msg": "Portál belépő: a vágó nem szerepel"
+},
+{
 "id": "7788883740",
 "at": "2026-12-16T10:25:05+01:00",
 "msg": "Portál belépő: kisebb üdvözlő szöveg"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "623511e946",
 "at": "2026-12-15T23:34:40+01:00",
 "msg": "Lejátszó: kurzor el – a sebesség-szám és a csúszka azonnal, a vezérlőkkel együtt tűnik el"
-},
-{
-"id": "49b742de83",
-"at": "2026-12-15T23:31:15+01:00",
-"msg": "Ügyfélportál javítás-ablak: pCloud mappalinkből is a videót játssza (mint a jóváhagyó oldal), hibánál az eredetire / linkre vált"
 }
 ];
 const allowed = require('./_auth.js');
