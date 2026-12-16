@@ -72,7 +72,7 @@ function portalBoard_(tok, pid, cid) {
       A.clients = []; A.miss = String(cid).slice(0, 80); A.missWhy = any ? 'nov' : 'none'; A.missName = any ? String(any.name || '') : ''; }
     else {
       /* ha nincs kiválasztva: a legutóbb nézett ügyfél (eszközfüggetlenül, a háttérben megjegyezve), különben a legtöbb folyamatban lévő videójú – nem az ábécé eleje (Ervin, 2026-12-16 – „többet nem akarom látni az Aromadokit”) */
-      const SP = PropertiesService.getScriptProperties(), sk = 'PSTAFF_' + String(A.email || '').toLowerCase().slice(0, 80);
+      const SP = PropertiesService.getScriptProperties(), sk = 'PSTAFF2_' + String(A.email || '').toLowerCase().slice(0, 80);
       let last = null; if (!found && !pid) { const lid = SP.getProperty(sk) || ''; if (lid) last = all.find(c => (c.id && portalIdEq_(c.id, lid)) || nm(c.name) === nm(lid)) || null; }
       const act = c => VP.filter(p => owns(c, p, portalEmails_(c)) && p.status !== 'atadva').reduce((s, p) => s + parseVideos_(p.videos).filter(v => v.st !== 'jovahagyva').length, 0);
       const busiest = () => all.slice().sort((a, b) => act(b) - act(a))[0];
