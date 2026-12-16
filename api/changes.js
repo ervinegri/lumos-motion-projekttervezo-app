@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "4105b2a381",
+"at": "2026-12-16T09:42:58+01:00",
+"msg": "Ügyfélportál: látványosabb belépő oldal"
+},
+{
 "id": "ad4825fc20",
 "at": "2026-12-16T08:29:46+01:00",
 "msg": "Portál javítás-ablak: posztorkép (pCloud bélyegkép) és első képkocka azonnal"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Videó ablak: Briefre vár és Projekt megnyitása gomb kikerült; prioritás a kártya ⚙️ menüjébe került"
 },
 {
-"id": "7dfe799ceb",
-"at": "2026-12-15T23:21:02+01:00",
-"msg": "Briefre vár ⚙️: a kártyán látott állapot szerint kapcsol (levétel működik), helyi állapot azonnal frissül"
-},
-{
-"id": "46585fe459",
-"at": "2026-12-15T22:18:46Z",
+"id": "80f8d627ec",
+"at": "2026-12-15T22:21:14Z",
 "msg": "Változásnapló frissítése"
 }
 ];
