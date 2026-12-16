@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a67e5fab01",
+"at": "2026-12-16T16:36:04+01:00",
+"msg": "Előnézet-készítő: adatbázis-kiesésnél újrapróbál, tartós kiesésnél hibalevél nélkül kihagyja a futást"
+},
+{
 "id": "27d6588233",
 "at": "2026-12-16T16:27:45+01:00",
 "msg": "Olvasás: rövid adatbázis-kiesésnél csendes újrapróbálás hibaüzenet helyett"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "9827af9757",
 "at": "2026-12-15T23:40:10+01:00",
 "msg": "Utómunka ⚙️: »pCloud gyökér mappa beállításai«"
-},
-{
-"id": "e983233a0e",
-"at": "2026-12-15T23:38:32+01:00",
-"msg": "Kártya ⚙️: Leadás az ügyfél saját tárhelyére videónként"
 }
 ];
 const allowed = require('./_auth.js');
