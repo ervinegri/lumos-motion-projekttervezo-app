@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "22af507ea5",
+"at": "2026-12-16T10:28:56+01:00",
+"msg": "Portál fejléc egy sorban: logó · cégnév · fiók-gomb (e-mail, frissítés, kilépés a menüben)"
+},
+{
 "id": "62112a8a6d",
 "at": "2026-12-16T10:28:09+01:00",
 "msg": "Portál előnézet: koppintásra nyíló, kereshető cégválasztó (telefonon is)"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "6afa754b59",
 "at": "2026-12-15T23:35:50+01:00",
 "msg": "Ügyfélportál: a Megnézem jelzés kikerült (az egész kártya kattintható)"
-},
-{
-"id": "5a9eb9a51f",
-"at": "2026-12-15T23:34:58+01:00",
-"msg": "Ügyfélportál: a tábla a fejléccel egy szélességben ér véget"
 }
 ];
 const allowed = require('./_auth.js');
