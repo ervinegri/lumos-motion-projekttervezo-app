@@ -240,6 +240,11 @@ function videoCmDone_(u, a) {
 }
 /** Küldés az ügyfélnek jóváhagyásra: a videó „Ügyfél jóváhagyására vár” állapotba kerül, a kapcsolattartó e-mailt kap a linkkel (és a megjegyzéssel). a: {projectId, id, to, link, note, text} */
 let VC_FINAL_ = false, VC_QUIET_ = false, VC_DELIVER_ = false, VC_MD_ = false, VC_DL_ = null;   // VC_MD_: a vezető átírta (formázta) a levelet a kiküldő ablakban   // VC_DELIVER_: a már jóváhagyott videók végleges kiküldése (nem állít át, a jóváhagyást nem írja felül)   // videoAuto_ állítja: véglegesként (jóváhagyás nélkül) megy; a vágó saját kiküldésénél nincs „jóváhagyták” levél neki
+/** „Az összes videót … az ügyfélportálon is …” sor, ha a címzettek közül valakinek van portál-hozzáférése (különben üres) */
+function portalMailLine_(p, to) {
+  try { const cn = String(p && p.client || '').trim().toLowerCase(), c = cn ? readAll_('clients').find(x => String(x.name || '').trim().toLowerCase() === cn) : null; if (!c || typeof portalEmails_ !== 'function') return '';
+    const pe = portalEmails_(c), rc = String(to || '').split(/\s*,\s*/).map(x => x.trim().toLowerCase()).filter(Boolean); if (!rc.some(x => pe.indexOf(x) >= 0)) return '';
+    return clientEn_(p) ? 'You can follow all your videos in one place on our client portal: ' + CLIENT_URL : 'Az összes videótokat egy helyen, az ügyfélportálon is követheted: ' + CLIENT_URL; } catch (e) { return ''; } }
 function videoClient_(u, a) {
   a = a || {}; const fin = VC_FINAL_;
   { const lk = str_(a.link, 500).trim(), tl = str_(a.to, 600).trim().toLowerCase(), rep = vidRepeat_(str_(a.projectId, 64), str_(a.id, 40), v => v.st === (fin ? 'jovahagyva' : 'leadva') && v.link === lk && (v.cm || []).some(c => c && c.by === u.name && /^(Ügyfélnek elküldve|TESZT: az ügyfélnek)/.test(String(c.t || '')) && String(c.t || '').toLowerCase().indexOf(tl) >= 0 && sentAgo_(c.at) < 180000));
@@ -260,6 +265,8 @@ function videoClient_(u, a) {
   if (!sendTo) throw new Error('Tesztüzemben a levél neked menne, de nincs e-mail címed.');
   const pageUrl = CLIENT_URL + '/' + clCode;   // rövid link: /v/<kód> → jóváhagyó oldal   // egyetlen link: a jóváhagyó oldal (ott nézi meg a videót, és ott dönt)
   text = text.split(link).join(pageUrl); if (text.indexOf(pageUrl) < 0 && !(VC_DELIVER_ && (VC_DL_ || /https?:\/\/\S+/i.test(text)))) text = text + '\n\n' + pageUrl;
+  /* az ügyfélportál linkje is (ügyfél kérése, 2026-12-17): ha a címzettek között van portál-hozzáférésű, a levél végére – a felület előnézete ugyanezt mutatja */
+  if (!VC_DELIVER_) { const pl = portalMailLine_(p, to); if (pl && text.indexOf(pl) < 0) text = text + '\n\n' + pl; }
   const mdN = VC_DELIVER_ ? 1e9 : (VC_MD_ || (a && a.md)) ? text.split('\n').length : 0;   // a.md: a kiküldő ablak formázó sávval írt levele (2026-12-10)   // ennyi sor formázott (a vezető szerkesztette); az utána fűzött továbbküldő linkek sima szövegek
   /* véglegesként (ügyfél-jóváhagyás nélkül): a videó saját linkje is a levélbe kerül, hogy az ügyfél csak kimásolja és továbbküldje (Ervin, 2026-12-04 – Szilvi kérése) */
   if (fin && !VC_DELIVER_) { const F = fwd.filter(x => /^https?:\/\/\S+$/i.test(x.l)).filter((x, i, l) => l.findIndex(y => y.l === x.l) === i);
@@ -948,11 +955,11 @@ function clientInfoCore_(t, seen, vid) { const o = clientTokenRead_(t); if (seen
     if (!items.length) throw new Error('A videó nem található.');
     const cur = (vid && items.find(x => x.id === vid)) || items.find(x => x.state === 'wait') || items[0]; o.v = cur.id;
     const r2 = clientVideo_(o); let wm2 = false; try { wm2 = wmActive_(r2.p); } catch (e) { }
-    return { preview: !!o.pv, items: items.map(x => o.pv ? Object.assign({}, x, { state: 'wait' }) : x), cur: cur.id, wm: wm2, wmName: wm2 ? sval_(r2.p.client) : '', project: sval_(r2.p.name), video: r2.v.name, k: r2.v.k, link: r2.v.link, state: o.pv ? 'wait' : stOf(r2.v.st), rounds: vidClientRounds_(r2.v), fbLast: !o.pv && stOf(r2.v.st) === 'mod' ? vidClientLastFb_(r2.v) : '', up: o.pv ? [] : cupPendList_(r2.v) };
+    return { preview: !!o.pv, items: items.map(x => o.pv ? Object.assign({}, x, { state: 'wait' }) : x), cur: cur.id, wm: wm2, wmName: wm2 ? sval_(r2.p.client) : '', project: sval_(r2.p.name), video: r2.v.name, k: r2.v.k, link: r2.v.link, state: o.pv ? 'wait' : stOf(r2.v.st), rounds: vidClientRounds_(r2.v), fbs: o.pv ? [] : vidClientFbs_(r2.v).slice(-6), fbLast: !o.pv && stOf(r2.v.st) === 'mod' ? vidClientLastFb_(r2.v) : '', up: o.pv ? [] : cupPendList_(r2.v) };
   }
   const r = clientVideo_(o); let wm = false; try { wm = wmActive_(r.p); } catch (e) { }
-  if (o.pv) return { preview: true, wm: wm, wmName: wm ? sval_(r.p.client) : '', project: sval_(r.p.name), video: r.v.name, k: r.v.k, link: o.l || r.v.link, state: o.s === 'portal' ? (r.v.st === 'jovahagyva' ? 'ok' : r.v.st === 'leadva' ? 'wait' : 'mod') : 'wait', rounds: vidClientRounds_(r.v) };   // a portál belső előnézetében a valódi állapot (a jóváhagyotton nincs gomb)   // belső előnézet: nem számít megnyitásnak, döntés nincs
-  return { wm: wm, wmName: wm ? sval_(r.p.client) : '', project: sval_(r.p.name), video: r.v.name, k: r.v.k, link: r.v.link, state: r.v.st === 'jovahagyva' ? 'ok' : r.v.st === 'leadva' ? 'wait' : 'mod', rounds: vidClientRounds_(r.v), fbLast: r.v.st !== 'jovahagyva' && r.v.st !== 'leadva' ? vidClientLastFb_(r.v) : '', up: cupPendList_(r.v) }; }
+  if (o.pv) return { preview: true, wm: wm, wmName: wm ? sval_(r.p.client) : '', project: sval_(r.p.name), video: r.v.name, k: r.v.k, link: o.l || r.v.link, state: o.s === 'portal' ? (r.v.st === 'jovahagyva' ? 'ok' : r.v.st === 'leadva' ? 'wait' : 'mod') : 'wait', rounds: vidClientRounds_(r.v), fbs: o.s === 'portal' ? vidClientFbs_(r.v).slice(-6) : [] };   // a portál belső előnézetében a valódi állapot (a jóváhagyotton nincs gomb)   // belső előnézet: nem számít megnyitásnak, döntés nincs
+  return { wm: wm, wmName: wm ? sval_(r.p.client) : '', project: sval_(r.p.name), video: r.v.name, k: r.v.k, link: r.v.link, state: r.v.st === 'jovahagyva' ? 'ok' : r.v.st === 'leadva' ? 'wait' : 'mod', rounds: vidClientRounds_(r.v), fbs: vidClientFbs_(r.v).slice(-6), fbLast: r.v.st !== 'jovahagyva' && r.v.st !== 'leadva' ? vidClientLastFb_(r.v) : '', up: cupPendList_(r.v) }; }
 /** Belső előnézet a küldő ablakból: ugyanaz az oldal, amit az ügyfél kap – megnyitásnak nem számít, dönteni nem lehet. */
 function clientPreview_(u, a) {
   if (u.role !== 'admin' && u.role !== 'editor') throw new Error('FORBIDDEN');
@@ -1323,7 +1330,8 @@ function vidAutoPreview_(u, a) {
   const users = loadUsers_(), active = x => x && !x.disabled && (x.role === 'admin' || x.role === 'editor') && String(x.email || '').trim();
   const rvMail = String(fl.rv || '').split(',').map(k => REVIEWERS_[k.trim()]).filter(Boolean)[0] || '', byMail = m => m ? users.find(x => active(x) && String(x.email).trim().toLowerCase() === String(m).toLowerCase()) : null;
   const su = mgr ? u : (byMail(rvMail) || byMail(fl.s) || users.find(x => active(x) && x.role === 'admin')) || u;
-  const m = vidAutoText_(p, vs, fin, fl.to, link), sig0 = signatureFor_(su), sig = sig0 && clientEn_(p) ? sigEn_(sig0, su.name) : sig0;
+  const m = vidAutoText_(p, vs, fin, fl.to, link); { const pl = portalMailLine_(p, fl.to); if (pl && m.text.indexOf(pl) < 0) m.text += '\n\n' + pl; }   // ugyanaz a portál-sor, ami kimegy
+  const sig0 = signatureFor_(su), sig = sig0 && clientEn_(p) ? sigEn_(sig0, su.name) : sig0;
   const btn = '<span style="display:inline-block;background:#f6efe1;border:1px solid #e3d3b0;border-radius:10px;padding:8px 18px;font-weight:600;color:#1d2a38">' + (clientEn_(p) ? (vs.length > 1 ? 'Watch the videos' : 'Watch the video') : (vs.length > 1 ? 'Videók megtekintése' : vs[0].k === 'foto' ? 'Fotók megtekintése' : 'Videó megtekintése')) + ' ▶</span>';
   const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + String(m.text).split(/\n/).map(l => l.trim() === link ? btn : escapeHtml_(l)).join('<br>') + '</div>' + (sig ? '<br>' + sig.html : '');
   const tos = String(fl.to || '').split(/\s*,\s*/).filter(Boolean);

@@ -239,6 +239,18 @@ html,body{overflow-x:clip}
 <link rel="preload" href="logo-jovahagyas.png" as="image">
 <style>html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}.cplink{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}.cplink:hover{opacity:.8}</style>
 <style>:root{color-scheme:only light}</style>
+<style>/* előző kör kérései (2026-12-17) */
+.prevfb{margin:0 0 14px}.prevfb>details{background:#fff8e6;border:1px solid #f0d48a;border-radius:12px;padding:10px 14px}
+.prevfb summary{cursor:pointer;font-weight:700;font-size:15px;list-style:none}.prevfb summary::-webkit-details-marker{display:none}.prevfb summary small{font-weight:500;color:#7a6a3a}
+.prevfb .pf-h{margin:6px 0 4px;font-size:12.5px;color:#7a6a3a}.prevfb ul{margin:4px 0 0;padding:0;list-style:none}
+.prevfb .pf-l li{margin:0;padding:6px 0;border-top:1px solid #f3e2b5}.prevfb .pf-l li:first-child{border-top:0}
+.prevfb .pf-l label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:14px;line-height:1.45}.prevfb .pf-l input{margin-top:3px;width:18px;height:18px;flex:none;accent-color:#2e9e62}
+.prevfb .pf-l li.done span{color:#8a8f98;text-decoration:line-through}
+.prevfb .pf-tc{border:0;background:#1d2a38;color:#fff;border-radius:999px;padding:1px 8px;font:600 12px/1.6 inherit;cursor:pointer;margin:0 2px}
+.prevfb .pf-old{margin-top:8px;background:transparent;border:0;padding:0}.prevfb .pf-old summary{font-size:13px;font-weight:600;color:#7a6a3a}
+.prevfb .pf-o{margin:6px 0 0;font-size:13.5px}.prevfb .pf-o ul{list-style:disc;padding-left:18px}.prevfb .pf-o li{margin:2px 0}
+</style>
+
 <style>/* jóváhagyás után a „Köszönjük…” és a „Videó letöltése” egy sorban, elválasztó vonal nélkül (Ervin, 2026-12-15) */
 .side:has(>#doneOk:not([hidden])):has(>#dlWrap:not([hidden])){display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
 .side:has(>#doneOk:not([hidden])):has(>#dlWrap:not([hidden]))>*{flex:1 1 100%}
@@ -300,6 +312,7 @@ video:focus,video:focus-visible,:fullscreen,:fullscreen:focus,:fullscreen:focus-
       <div id="ask">
         <h2 id="askH" hidden>💬 Tetszik a videó?</h2>
         <p class="hint" id="askHint"></p>
+        <div id="prevFb" class="prevfb" hidden></div>
         <div class="modbox" id="modBox"><div class="modin">
           <p class="lastfix" id="paidFix" hidden>💬 <b>A díjmentes javítási körök elfogytak.</b> Ezt a módosítást is szívesen elvégezzük: írd le, mit szeretnél, és küldünk rá egy árajánlatot, annak elfogadása után elvégezzük a javítást.</p><p class="lastfix" id="lastFix" hidden>⚠️ <b>Ez az utolsó díjmentes javítási kör.</b> Kérlek, most írj le minden módosítást, amit szeretnél – az ezután kért további javításokat már csak külön díjazás mellett tudjuk vállalni.</p><p class="hint" id="tcHint">Minden munkára két díjmentes javítási kört biztosítunk. Írd le, hogy mit változtatnál – egy elküldött üzenet egy javítási kört jelent. Ha mindent leírtál, kattints az „Elküldöm a módosítást” gombra.</p>
           <textarea id="fb" maxlength="6000"></textarea>
