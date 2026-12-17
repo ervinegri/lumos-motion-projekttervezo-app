@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "2156043a0a",
+"at": "2026-12-17T19:57:50+01:00",
+"msg": "Belépő képernyő: kilépés után a Google-gomb (nem a mozgó pontok), a Ma gomb nem látszik"
+},
+{
 "id": "d40c5c0542",
 "at": "2026-12-17T18:20:36+01:00",
 "msg": "Ügyfél előző kérései: a kolléga által az ügyfél nevében rögzített kérés is (ha a videó épp az ügyfélnél volt)"
@@ -130,16 +135,6 @@ const ITEMS = [
 "id": "792ffeac6c",
 "at": "2026-12-17T10:47:17+01:00",
 "msg": "Időpont-mezők érintőképernyőn: a rendszer saját óraválasztója (iPhone-on görgethető óra/perc), asztalon marad a gépelés"
-},
-{
-"id": "45bea4df8e",
-"at": "2026-12-17T09:51:03+01:00",
-"msg": "Közös számla: a teljesítés dátuma a legutolsó projekt utolsó napja (projekt be-/kipipálásakor is frissül, kézi módosításig)"
-},
-{
-"id": "2a443cb97f",
-"at": "2026-12-17T07:27:08Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
