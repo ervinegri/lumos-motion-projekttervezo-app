@@ -6260,3 +6260,6 @@ html body #loginGate .lg-h{margin:0;font-size:30px;line-height:1.15;font-weight:
 html body #loginGate .lg-sub{margin:8px 0 0;font-size:15.5px;color:rgba(255,255,255,.72)}
 html body #loginGate .login-card.g-only .g-box{margin-top:26px!important;padding-top:0!important;border-top:0!important;display:flex;justify-content:center}
 html body #loginGate .login-card.g-only .login-msg{color:#ffd2cc}
+/* belépés: logó és szöveg középen (Ervin, 2026-12-17) */
+html body #loginGate .login-card.g-only{text-align:center!important}
+html body #loginGate .login-card.g-only .login-brand{margin:0 auto 26px!important;justify-self:center}
