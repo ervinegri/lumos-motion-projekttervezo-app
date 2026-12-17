@@ -22,9 +22,9 @@ h1{font-size:14px;font-weight:600;color:#56656f;margin:0;line-height:1.3}   /* a
 .sub{color:var(--mut);margin:2px 0 0;font-size:13px}
 .who{font-size:12px;color:var(--mut);text-align:right;position:relative;flex:none}
 .head{display:flex!important;align-items:center!important;gap:14px!important;flex-wrap:nowrap!important}.head .grow{flex:1;min-width:0}.head h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;color:#26323a;padding-left:14px;border-left:1px solid #e3e8ec}
-.av{width:36px;height:36px;border-radius:50%;border:1px solid #dfe5ea;background:linear-gradient(160deg,#f3faf5,#fff);color:#1d2a38;font:600 15px Montserrat,system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}.av:hover{background:#eef4f0}
-.avm{position:absolute;right:0;top:calc(100% + 8px);z-index:50;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 34px rgba(16,25,35,.16);padding:12px;min-width:220px;text-align:left}.avm[hidden]{display:none}
-.avm-e{font-size:13px;color:#26323a;font-weight:600;word-break:break-all}.avm .sub{display:block;margin:4px 0 10px!important;font-size:12px!important}.avm #out{width:100%;margin:0!important}
+.av{min-width:36px;width:auto;height:36px;border-radius:999px;padding:0 14px!important;white-space:nowrap;border:1px solid #dfe5ea;background:linear-gradient(160deg,#f3faf5,#fff);color:#1d2a38;font:600 15px Montserrat,system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}.av:hover{background:#eef4f0}
+.avm{position:absolute;right:0;top:calc(100% + 8px);z-index:50;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 34px rgba(16,25,35,.16);padding:12px;min-width:220px;width:max-content;max-width:calc(100vw - 24px);text-align:left}.avm[hidden]{display:none}
+.avm-e{font-size:13px;color:#26323a;font-weight:600;white-space:nowrap}.avm .sub{display:block;margin:4px 0 10px!important;font-size:12px!important}.avm #out{width:100%;margin:0!important}
 @media (max-width:520px){.logo{height:30px!important}.head{gap:10px!important}.head h1{font-size:13.5px;padding-left:10px}}
 .who .wr{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:4px}.who .sub{margin:0;font-size:12px}.who .wr button{margin-top:0}.who button:hover{background:#f3f6f9}.who button:active{background:#e6ebf0}.who button:disabled{opacity:.6;cursor:default}.who button{font:inherit;font-size:12px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;cursor:pointer;margin-top:4px}
 .pj{margin:0 0 22px}#main>.pj:first-child,.staff+.pj{margin-top:10px}.pj+.pj{padding-top:18px;border-top:1px solid var(--line)}
@@ -129,9 +129,31 @@ h1{font-size:14px;font-weight:600;color:#56656f;margin:0;line-height:1.3}   /* a
 /* teljes szélesség, keret és szürke szegély nélkül (Ervin, 2026-12-15 – „ne legyenek ezek a szélek”) */
 body{padding:0!important;background:#fff!important}.card{width:auto!important;max-width:none!important;min-height:100vh;box-sizing:border-box;border:0!important;border-radius:0!important;box-shadow:none!important;padding:22px 28px 30px}@media (max-width:760px){.card{padding:14px 12px 20px}}
 .card>*{max-width:1400px;margin-left:auto!important;margin-right:auto!important}   /* a tartalom középen, a táblával egy szélességben (Ervin, 2026-12-15) */
+
+/* Belépés – üveghatású kártya elmosott fényeken, mint a Projekttervezőben (Ervin, 2026-12-17) */
+.lgbg{display:none}
+body.lg-mode{background:#0b0f14!important;min-height:100vh}
+body.lg-mode .lgbg{display:block;position:fixed;inset:-60px;z-index:0;pointer-events:none;
+  background:radial-gradient(38% 30% at 18% 22%,rgba(255,170,80,.9),transparent 70%),radial-gradient(30% 26% at 82% 18%,rgba(90,160,255,.8),transparent 70%),radial-gradient(34% 30% at 70% 78%,rgba(255,90,120,.55),transparent 70%),radial-gradient(26% 24% at 28% 80%,rgba(80,220,180,.45),transparent 70%),radial-gradient(20% 18% at 52% 45%,rgba(255,235,190,.35),transparent 70%),#10151c;
+  filter:blur(38px) saturate(130%);transform:scale(1.05);animation:lgDrift 24s ease-in-out infinite alternate}
+body.lg-mode .lgbg::after{content:"";position:absolute;inset:0;background:rgba(8,11,16,.35)}
+@keyframes lgDrift{to{transform:scale(1.12) translate(-18px,12px)}}
+@media (prefers-reduced-motion:reduce){body.lg-mode .lgbg{animation:none}}
+body.lg-mode .head{display:none!important}
+body.lg-mode #main{position:relative;z-index:1;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+body.lg-mode .login.lg2{margin:0 auto!important;width:min(420px,100%);box-sizing:border-box;text-align:center;color:#fff;background:rgba(40,46,56,.38)!important;-webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%);border:1px solid rgba(255,255,255,.16)!important;border-radius:28px!important;box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)!important}
+body.lg-mode .lg2 .lg-badge img{width:220px!important;filter:invert(1) hue-rotate(180deg);opacity:.96}
+body.lg-mode .lg2 h1{color:#fff!important;font-size:24px!important;font-weight:800}
+body.lg-mode .lg2 .lg-sub{color:rgba(255,255,255,.72)!important}
+body.lg-mode .lg2 .lg-feat li{background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.12)!important}
+body.lg-mode .lg2 .lg-feat b{color:#fff!important}body.lg-mode .lg2 .lg-feat small{color:rgba(255,255,255,.66)!important}
+body.lg-mode .lg2 #gbtn{display:flex;justify-content:center}
+body.lg-mode .lg2 .lg-note{color:rgba(255,255,255,.5)!important}
+body.lg-mode .lg2 .err{color:#ffd2cc}
 </style>
 </head>
 <body>
+<div class="lgbg" aria-hidden="true"></div>
 <div class="card">
   <div class="head"><img class="logo" src="logo-ugyfelportal.png" width="2632" height="746" alt="Lumos Motion Ügyfélportál"><div class="grow"><h1 id="ttl"></h1></div><div class="who" id="who"></div></div>
   <div id="main"><div class="login"><p>Betöltés…</p></div></div>

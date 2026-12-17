@@ -21,14 +21,20 @@ function portalGoogleEmail_(credential) {
   if (info.aud !== clientId || (iss !== 'accounts.google.com' && iss !== 'https://accounts.google.com')) fail('Érvénytelen Google-belépés.');
   if (Number(info.exp || 0) * 1000 < Date.now()) fail('A Google-belépés lejárt. Próbáld újra.');
   if (String(info.email_verified) !== 'true') fail('Ez a Google-fiók nincs megerősítve.');
+  PG_GIVEN_ = String(info.given_name || '').trim().slice(0, 40);   // keresztnév a fiókgombra (Ervin, 2026-12-17)
   return String(info.email || '').toLowerCase();
 }
+let PG_GIVEN_ = '';
+/** keresztnév a fiókgombra: a Google-fiókból, régi munkamenetnél a belső felhasználó beceneve, végül az e-mail eleje */
+function portalFirst_(s) { if (s && s.fn) return String(s.fn); const em = String(s && s.email || '');
+  try { const u = loadUsers_().find(x => String(x.email || '').toLowerCase() === em); if (u) return nick_(u.name, u.email); } catch (e) { }
+  const lp = em.split('@')[0].split(/[._-]/)[0]; return lp ? lp.charAt(0).toUpperCase() + lp.slice(1) : ''; }
 function portalLogin_(credential) {
   const email = portalGoogleEmail_(credential), staff = portalStaff_(email), cl = staff ? [] : portalClientsFor_(email);
   if (!staff && !cl.length) throw new Error('Ehhez a Google-fiókhoz (' + email + ') még nincs hozzáférés az ügyfélportálhoz. Kérd a Lumos Motion kapcsolattartódat, hogy vegye fel ezt a címet.');
   try { if (Math.random() < 0.1) { const P = PropertiesService.getScriptProperties(), all = P.getProperties(); Object.keys(all).filter(k => k.indexOf(PSESS_PREFIX_) === 0).forEach(k => { try { if (JSON.parse(all[k]).exp < Date.now()) P.deleteProperty(k); } catch (e) { P.deleteProperty(k); } }); } } catch (e) { }   // lejárt munkamenetek takarítása
   const tok = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
-  PropertiesService.getScriptProperties().setProperty(PSESS_PREFIX_ + sha256hex_(tok), JSON.stringify({ email: email, staff: !!staff, exp: Date.now() + (staff ? 2 : PSESS_DAYS_) * 864e5 }));
+  PropertiesService.getScriptProperties().setProperty(PSESS_PREFIX_ + sha256hex_(tok), JSON.stringify({ email: email, fn: PG_GIVEN_, staff: !!staff, exp: Date.now() + (staff ? 2 : PSESS_DAYS_) * 864e5 }));
   try { logEvent_({ name: email }, 'Ügyfélportál: belépés', staff ? '(belső előnézet)' : cl.map(c => c.name).join(', '), ''); } catch (e) { }
   return { token: tok, email: email };
 }
@@ -36,9 +42,9 @@ function portalAuth_(tok) {
   tok = String(tok || ''); if (!/^[0-9a-f]{64}$/.test(tok)) throw new Error('PORTAL_AUTH');
   let s = null; try { s = JSON.parse(PropertiesService.getScriptProperties().getProperty(PSESS_PREFIX_ + sha256hex_(tok)) || 'null'); } catch (e) { }
   if (!s || s.exp < Date.now()) throw new Error('PORTAL_AUTH');
-  if (s.staff) { if (!portalStaff_(s.email)) throw new Error('PORTAL_AUTH'); return { email: s.email, staff: true, clients: [] }; }
+  if (s.staff) { if (!portalStaff_(s.email)) throw new Error('PORTAL_AUTH'); return { email: s.email, fn: portalFirst_(s), staff: true, clients: [] }; }
   const cl = portalClientsFor_(s.email); if (!cl.length) throw new Error('PORTAL_AUTH');   // a hozzáférés visszavonása azonnal érvényes
-  return { email: s.email, clients: cl };
+  return { email: s.email, fn: portalFirst_(s), clients: cl };
 }
 /** belső előnézet (Ervin, 2026-12-15): az ügyvezető / termelési vezető a saját Google-fiókjával belép, és bármelyik ügyfél szemével megnézheti a portált.
     Ilyenkor a jóváhagyó linkek csak előnézetek (a gombok nem küldenek semmit) – nem lehet az ügyfél nevében dönteni. */
@@ -101,7 +107,7 @@ function portalBoard_(tok, pid, cid) {
     });
     return bd; };
   const boards = P.map(mk), board = cur ? boards[P.indexOf(cur)] : null;
-  return Object.assign({ email: A.email, clients: A.clients.map(c => String(c.name || '')), list: list, board: board, boards: boards }, A.staff ? { staff: true, miss: A.miss || '', missWhy: A.missWhy || '', missName: A.missName || '', cid: A.clients[0] ? A.clients[0].id || String(A.clients[0].name || '') : '', all: all.map(c => ({ id: c.id || String(c.name || ''), name: String(c.name || ''), on: portalEmails_(c).length })) } : {});
+  return Object.assign({ email: A.email, fn: A.fn || '', clients: A.clients.map(c => String(c.name || '')), list: list, board: board, boards: boards }, A.staff ? { staff: true, miss: A.miss || '', missWhy: A.missWhy || '', missName: A.missName || '', cid: A.clients[0] ? A.clients[0].id || String(A.clients[0].name || '') : '', all: all.map(c => ({ id: c.id || String(c.name || ''), name: String(c.name || ''), on: portalEmails_(c).length })) } : {});
 }
 /** javítás alatt: az a változat, amelyre az ügyfél a legutóbbi kérését írta (Ervin, 2026-12-15 – „ide be tudod tenni a jelenlegi videót?”).
     A belső, még át nem nézett új feltöltés SOHA nem látszik: ha a kérés óta új link került fel, a régit (vers) adjuk. */
