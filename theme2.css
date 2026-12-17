@@ -6236,3 +6236,27 @@ html body #bellPop .bell-it:is(.k-assign,.k-crewResp,.k-timeoff,.k-eqlist){borde
 html body #bellPop .bell-it.k-vidAct .bell-k{background:#efecfb;color:#4b3aa8}
 html body #bellPop .bell-it.g-fix{border-left-color:#d93025!important}html body #bellPop .bell-it.g-fix .bell-k{background:#fdecea;color:#b3261e}
 html body #bellPop .bell-it.g-ok{border-left-color:#2e9e62!important}html body #bellPop .bell-it.g-ok .bell-k{background:#e8f6ee;color:#17803d}
+
+/* Belépés – üveghatású kártya elmosott háttéren (Ervin, 2026-12-17). A háttér: a login-bg.jpg (ha feltöltjük) elmosva,
+   addig színpadi fényekre emlékeztető elmosott foltok. */
+html body #loginGate.login-gate{background:#0b0f14!important;overflow:hidden}
+html body #loginGate .lg-bg{position:absolute;inset:-60px;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(38% 30% at 18% 22%,rgba(255,170,80,.9),transparent 70%),
+    radial-gradient(30% 26% at 82% 18%,rgba(90,160,255,.8),transparent 70%),
+    radial-gradient(34% 30% at 70% 78%,rgba(255,90,120,.55),transparent 70%),
+    radial-gradient(26% 24% at 28% 80%,rgba(80,220,180,.45),transparent 70%),
+    radial-gradient(20% 18% at 52% 45%,rgba(255,235,190,.35),transparent 70%),
+    var(--lg-img,none) center/cover no-repeat,#10151c;
+  filter:blur(38px) saturate(130%);transform:scale(1.05);animation:lgDrift 24s ease-in-out infinite alternate}
+html body #loginGate .lg-bg::after{content:"";position:absolute;inset:0;background:rgba(8,11,16,.35)}
+@keyframes lgDrift{to{transform:scale(1.12) translate(-18px,12px)}}
+@media (prefers-reduced-motion:reduce){html body #loginGate .lg-bg{animation:none}}
+html body #loginGate .login-card.g-only{position:relative;z-index:1;width:min(380px,100%)!important;padding:34px 32px 30px!important;justify-items:stretch!important;text-align:left;
+  background:rgba(40,46,56,.38)!important;-webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%);
+  border:1px solid rgba(255,255,255,.16);border-radius:28px!important;box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)!important;color:#fff}
+html body #loginGate .login-card.g-only .login-brand{width:190px!important;margin:0 0 26px!important;filter:invert(1);opacity:.96}
+html body #loginGate .lg-h{margin:0;font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.01em;color:#fff}
+html body #loginGate .lg-sub{margin:8px 0 0;font-size:15.5px;color:rgba(255,255,255,.72)}
+html body #loginGate .login-card.g-only .g-box{margin-top:26px!important;padding-top:0!important;border-top:0!important;display:flex;justify-content:center}
+html body #loginGate .login-card.g-only .login-msg{color:#ffd2cc}
