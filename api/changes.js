@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d40c5c0542",
+"at": "2026-12-17T18:20:36+01:00",
+"msg": "Ügyfél előző kérései: a kolléga által az ügyfél nevében rögzített kérés is (ha a videó épp az ügyfélnél volt)"
+},
+{
 "id": "bc086ad9b0",
 "at": "2026-12-17T18:04:54+01:00",
 "msg": "Jóváhagyó oldal: az ügyfél előző kérései a belső (portál) előnézetben is"
@@ -132,14 +137,9 @@ const ITEMS = [
 "msg": "Közös számla: a teljesítés dátuma a legutolsó projekt utolsó napja (projekt be-/kipipálásakor is frissül, kézi módosításig)"
 },
 {
-"id": "3b893267de",
-"at": "2026-12-17T08:26:57+01:00",
-"msg": "Lehetőség: napok · érték · szakasz · esély egy sorban, alatta következő lépés + mikor"
-},
-{
-"id": "73d7528ec6",
-"at": "2026-12-17T08:21:27+01:00",
-"msg": "Árajánlat: a tétel-leírást nem nyújtja 110 px-re az általános szövegdoboz-méretező (szétcsúszott sorok)"
+"id": "2a443cb97f",
+"at": "2026-12-17T07:27:08Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
