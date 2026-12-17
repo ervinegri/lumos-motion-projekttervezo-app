@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "8f8c532d83",
+"at": "2026-12-17T08:18:50+01:00",
+"msg": "Névjegy-QR: csak Vissza gomb"
+},
+{
 "id": "7ec666787a",
 "at": "2026-12-17T08:16:00+01:00",
 "msg": "Lehetőség: a levelek a Gmailből (teljes szöveg, saját postafiók is), a HubSpot-másolat kimarad; mezők rendezése (típus+helyszín, szolgáltatások teljes szélességben, napok+érték egy sorban)"
@@ -127,14 +132,9 @@ const ITEMS = [
 "msg": "»Később választok«: az új kártya nem kap automatikusan vágót (nl jelző); portál: a javítás-címke újra sárga"
 },
 {
-"id": "1d4f5a0cd6",
-"at": "2026-12-15T23:47:52+01:00",
-"msg": "Utómunka hozzáadása: a vágó-listában csak nevek"
-},
-{
-"id": "a36d5b60ed",
-"at": "2026-12-15T23:47:42+01:00",
-"msg": "Utómunka hozzáadása a sávablakból is működik (megnyitja a projektet és a hozzáadó kártyát); kártya ⚙️: a behozás pont kikerült"
+"id": "78ae1e3170",
+"at": "2026-12-15T22:48:05Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
