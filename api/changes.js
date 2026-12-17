@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "899a22884c",
+"at": "2026-12-17T15:08:01+01:00",
+"msg": "Újdonság: Videók útja értesítés (termelési vezető)"
+},
+{
 "id": "ef4c8fdcf0",
 "at": "2026-12-17T15:05:52+01:00",
 "msg": "Értesítések: minden tétel külön kártya, színes csík a fajta szerint; új „🎬 Videók útja” értesítés a vezetőknek (jóváhagyta, ellenőrzésre küldte, visszadobta, javítást kért, ügyfélnek elküldte) – alapból a csengőben"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Portál előnézet: a gyorsítótárból nem jön vissza a régi ügyfél"
 },
 {
-"id": "bfe4183744",
-"at": "2026-12-16T09:46:35+01:00",
-"msg": "Portál előnézet: a legutóbbi ügyfelet a háttér jegyzi meg, nem a böngésző"
-},
-{
-"id": "947647941d",
-"at": "2026-12-16T08:44:34Z",
+"id": "febc5fe6db",
+"at": "2026-12-16T08:46:46Z",
 "msg": "Változásnapló frissítése"
 }
 ];
