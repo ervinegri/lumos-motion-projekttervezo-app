@@ -6263,3 +6263,11 @@ html body #loginGate .login-card.g-only .login-msg{color:#ffd2cc}
 /* belépés: logó és szöveg középen (Ervin, 2026-12-17) */
 html body #loginGate .login-card.g-only{text-align:center!important}
 html body #loginGate .login-card.g-only .login-brand{margin:0 auto 26px!important;justify-self:center}
+
+/* Telefon: a fejléc al-fülei (Stáb · Értékesítők · Szereplők · Leltár …) saját, teljes szélességű sorban, vízszintesen görgethetően – nem nyomódnak össze (Ervin, 2026-12-17) */
+@media (max-width:700px){
+  html body main#view.content .page-head.ph-sub.ph-sub{flex-wrap:wrap!important;row-gap:10px!important}
+  html body main#view.content .page-head.ph-sub.ph-sub>.subtabs{flex:1 1 100%!important;width:100%!important;max-width:none!important;min-width:0!important;overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch;scrollbar-width:none;justify-content:flex-start!important}
+  html body main#view.content .page-head.ph-sub.ph-sub>.subtabs::-webkit-scrollbar{display:none}
+  html body main#view.content .page-head.ph-sub.ph-sub>.subtabs>.subtab{flex:none!important;width:auto!important;min-width:0!important;overflow:visible!important;white-space:nowrap!important;padding-left:14px!important;padding-right:14px!important}
+}
