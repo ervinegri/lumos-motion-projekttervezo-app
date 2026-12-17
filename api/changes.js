@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "4b434728ec",
+"at": "2026-12-17T16:58:41+01:00",
+"msg": "Videók útja értesítés: csak az ügyvezető kapja"
+},
+{
 "id": "d97bc01f49",
 "at": "2026-12-17T16:54:34+01:00",
 "msg": "Csengő: javítás/módosítás egy kalap alatt (piros), jóváhagyás zölden; az ügyfél döntéséről a többi vezető is értesül; jóváhagyó oldal: előző kérések pipálás nélkül; portál-sor https nélkül"
@@ -132,14 +137,9 @@ const ITEMS = [
 "msg": "Portál belépő: kisebb logó"
 },
 {
-"id": "64b1477062",
-"at": "2026-12-16T10:20:02+01:00",
-"msg": "Portál belépő: lehetőséget kifejező mondat"
-},
-{
-"id": "d3fb60a978",
-"at": "2026-12-16T10:19:54+01:00",
-"msg": "Portál belépő: Lumos Motion logó, egyes számú megszólítás"
+"id": "b5d42cdfbb",
+"at": "2026-12-16T09:20:15Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
