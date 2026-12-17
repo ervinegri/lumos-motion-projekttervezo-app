@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "7ec666787a",
+"at": "2026-12-17T08:16:00+01:00",
+"msg": "Lehetőség: a levelek a Gmailből (teljes szöveg, saját postafiók is), a HubSpot-másolat kimarad; mezők rendezése (típus+helyszín, szolgáltatások teljes szélességben, napok+érték egy sorban)"
+},
+{
 "id": "9baffdee93",
 "at": "2026-12-17T08:12:16+01:00",
 "msg": "Új lehetőség: Várható érték mező kerete; másodlagos e-mail a fő e-mail alatt, ×-szel eltüntethető"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "a36d5b60ed",
 "at": "2026-12-15T23:47:42+01:00",
 "msg": "Utómunka hozzáadása a sávablakból is működik (megnyitja a projektet és a hozzáadó kártyát); kártya ⚙️: a behozás pont kikerült"
-},
-{
-"id": "757b96e08d",
-"at": "2026-12-15T23:45:20+01:00",
-"msg": "Portál: javítás alatti videó előnézete azonnal készül; a javítás-címke csak a javítás alattinál sárga"
 }
 ];
 const allowed = require('./_auth.js');
