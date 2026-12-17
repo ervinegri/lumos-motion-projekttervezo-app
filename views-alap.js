@@ -36,7 +36,8 @@ async function onGoogleCredential(resp){
   }catch(err){{const lc=document.querySelector('#loginForm');if(lc)lc.classList.remove('lg-busy');}loginMsg(errText(err)||'A belépés sikertelen.');}
 }
 function showLogin(msg){
-  $('loginGate').classList.remove('hidden');setTimeout(()=>{const c=$('loginForm');if(c)c.classList.add('lc-in');},3500);   // biztonsági háló: a kártya mindenképp megjelenikdocument.documentElement.classList.add('no-auth');
+  $('loginGate').classList.remove('hidden');document.documentElement.classList.add('no-auth');{const c=$('loginForm');if(c)c.classList.remove('lg-busy');}   /* kilépés után a Google-gomb jön, nem a mozgó pontok; a belépő képernyőn semmi nem lóg át (pl. „Ma” gomb) – 2026-12-17 */
+  setTimeout(()=>{const c=$('loginForm');if(c)c.classList.add('lc-in');},3500);   // biztonsági háló: a kártya mindenképp megjelenik
   initGoogle();
   loginMsg(msg||'',!!msg&&/Kiléptél/.test(msg));
 }
