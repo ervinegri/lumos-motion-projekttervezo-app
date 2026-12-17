@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "3d53e3bb74",
+"at": "2026-12-17T08:20:17+01:00",
+"msg": "Lehetőség jegyzetei: hosszú, egy bekezdéses jegyzet mondatonként tördelve, címkék félkövéren, pontosvesszős felsorolás pontokba szedve (csak megjelenítés)"
+},
+{
 "id": "8f8c532d83",
 "at": "2026-12-17T08:18:50+01:00",
 "msg": "Névjegy-QR: csak Vissza gomb"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "53e417ed10",
 "at": "2026-12-15T23:49:59+01:00",
 "msg": "»Később választok«: az új kártya nem kap automatikusan vágót (nl jelző); portál: a javítás-címke újra sárga"
-},
-{
-"id": "78ae1e3170",
-"at": "2026-12-15T22:48:05Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
