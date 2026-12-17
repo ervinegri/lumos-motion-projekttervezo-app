@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "cd085fefe0",
+"at": "2026-12-17T17:58:06+01:00",
+"msg": "Ügyfélportál fiókmenü: Frissítve és Kilépés egy sorban"
+},
+{
 "id": "9cc287f015",
 "at": "2026-12-17T17:53:27+01:00",
 "msg": "Fejléc: a csengő a felhasználó előtt (bal oldalt); Belépés cím kicsit nagyobb"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "8f8c532d83",
 "at": "2026-12-17T08:18:50+01:00",
 "msg": "Névjegy-QR: csak Vissza gomb"
-},
-{
-"id": "72fef178f6",
-"at": "2026-12-17T07:16:12Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
