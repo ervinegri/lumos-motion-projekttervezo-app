@@ -5690,10 +5690,10 @@ html body .rp-spd{min-width:52px;font-variant-numeric:tabular-nums}html body .rp
 html body .cl-wrap .crew-tbl td.cl-main .nm{font-weight:700;color:var(--ink,inherit)}
 html body .cl-wrap .crew-tbl td.cl-main .ser{white-space:normal}
 @media (max-width:700px) and (orientation:portrait),(orientation:landscape) and (max-height:560px){html body .cl-wrap tr.cl-row>td.cl-ed{display:none!important}}
-/* a harang mindig a sor jobb szélén, a felhasználó (Ervin · Ügyvezető) után – minden méretben (Ervin, 2026-12-10) */
+/* a harang a felhasználó (Ervin · Ügyvezető) ELŐTT, bal oldalt – minden méretben (Ervin, 2026-12-17; korábban jobb szélen) */
 html body .header-tools{display:flex!important;align-items:center}
-html body .header-tools>#userChip{order:10}
-html body .header-tools>#bellW{order:20}
+html body .header-tools>#userChip{order:20}
+html body .header-tools>#bellW{order:10}
 html body .header-tools>#logoutBtn{order:30}
 
 /* tablet, nyitott billentyűzet: a teljes képernyős ablak a billentyűzet fölötti részre szűkül (a .modal magasságát a JS állítja), így a gépelt szöveg látszik (2026-12-10) */
@@ -6256,7 +6256,7 @@ html body #loginGate .login-card.g-only{position:relative;z-index:1;width:min(38
   background:rgba(40,46,56,.38)!important;-webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%);
   border:1px solid rgba(255,255,255,.16);border-radius:28px!important;box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)!important;color:#fff}
 html body #loginGate .login-card.g-only .login-brand{width:190px!important;margin:0 0 26px!important;filter:invert(1);opacity:.96}
-html body #loginGate .lg-h{margin:0;font-size:20px;line-height:1.2;font-weight:700;letter-spacing:-.01em;color:#fff}
+html body #loginGate .lg-h{margin:0;font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-.01em;color:#fff}
 html body #loginGate .lg-sub{margin:8px 0 0;font-size:15.5px;color:rgba(255,255,255,.72)}
 html body #loginGate .login-card.g-only .g-box{margin-top:26px!important;padding-top:0!important;border-top:0!important;display:flex;justify-content:center}
 html body #loginGate .login-card.g-only .login-msg{color:#ffd2cc}
