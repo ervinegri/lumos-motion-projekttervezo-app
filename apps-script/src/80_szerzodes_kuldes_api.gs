@@ -671,7 +671,7 @@ function rpcInner_(token, name, arg) {
     case 'crewAddress': adminOnly(); return crewAddress_(arg);   // keretszerződés: a munkatárs székhelye (NAV adózói adat, különben a számlájáról)
     case 'lookupTaxpayer': canEdit(); return lookupTaxpayerApi_(arg);
     case 'hubspotContactLink': if (role !== 'admin' && role !== 'editor' && role !== 'sales') deny(); return hubspotContactLinkApi_(arg);
-    case 'hubspotNotes': if (role !== 'admin' && role !== 'editor' && role !== 'sales') deny(); return hubspotNotesApi_(arg);
+    case 'hubspotNotes': if (role !== 'admin' && role !== 'editor' && role !== 'sales') deny(); return hubspotNotesApi_(arg, u);
     case 'hsPull': if (role !== 'admin') deny(); return hsPull_(u, arg);   // HubSpot → app: párosított ügyfelek frissítése (óránként, háttérben)
     case 'hsClientLinks': if (role !== 'admin' && role !== 'editor') deny(); return { portal: hsOn_() ? hsPortal_() : '', links: readAll_('hsLinks').filter(x => x.hsCompany).map(x => ({ id: x.id, co: x.hsCompany, ct: x.hsContact, pull: x.hsPull || '' })) };
     case 'videoQuote': return videoQuote_(u, arg);

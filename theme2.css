@@ -6174,3 +6174,5 @@ html body .cg-menu .cg-prio{gap:4px;padding:6px 10px}html body .cg-menu .cg-prio
 html body .money:not(:has(.money-btn)){border:1px solid var(--line)!important;border-radius:11px;background:#fff}
 html body .em-plus-row.em2-row{margin-top:8px}
 html body .em-plus-row[hidden]{display:none!important}
+html body .hs-tag.gm-tag{color:#c5221f!important;background:#fce8e6!important}
+html body .dn-hs:has(.gm-tag){border-left-color:#ea4335!important}

@@ -788,12 +788,12 @@ function hsFindContact_(email, name, company) {
   if (!hit && name.length >= 2) hit = ((hubspot_('post', '/crm/v3/objects/contacts/search', { query: name, properties: ['email', 'company'], limit: 5 }).results) || []).sort((a, b) => (String((b.properties || {}).company || '').toLowerCase() === company.toLowerCase()) - (String((a.properties || {}).company || '').toLowerCase() === company.toLowerCase()))[0] || null;
   return hit;
 }
-function hubspotNotesApi_(arg) {   // jegyzetek + feladatok + e-mailek + hívások + megbeszélések (a HubSpot tevékenységei)
+function hubspotNotesApi_(arg, u) {   // jegyzetek + feladatok + e-mailek + hívások + megbeszélések (a HubSpot tevékenységei)
   const email = str_(arg && arg.email, 160).trim(), name = str_(arg && arg.name, 120).trim(), company = str_(arg && arg.company, 160).trim();
   const from = [];
-  const c = (email || name) ? hsFindContact_(email, name, company) : null;
+  let c = null, hsErr = ''; try { c = (email || name) ? hsFindContact_(email, name, company) : null; } catch (e) { hsErr = String(e.message || e).slice(0, 200); }   // a HubSpot hibája ne vigye el a Gmail-leveleket
   if (c) from.push(['contacts', c.id]);
-  if (company.length >= 2) { const co = ((hubspot_('post', '/crm/v3/objects/companies/search', { query: company, properties: ['name'], limit: 1 }).results) || [])[0]; if (co) from.push(['companies', co.id]); }
+  if (company.length >= 2 && !hsErr) try { const co = ((hubspot_('post', '/crm/v3/objects/companies/search', { query: company, properties: ['name'], limit: 1 }).results) || [])[0]; if (co) from.push(['companies', co.id]); } catch (e) { }
   const TYPES = {
     notes: { kind: 'Jegyzet', props: ['hs_note_body', 'hs_timestamp', 'hubspot_owner_id', 'hs_created_by_user_id'], text: p => plainText_(p.hs_note_body || '') },
     tasks: { kind: 'Feladat', props: ['hs_task_subject', 'hs_task_body', 'hs_task_status', 'hs_timestamp', 'hubspot_owner_id', 'hs_created_by_user_id'], text: p => [(p.hs_task_status === 'COMPLETED' ? '✓ ' : '☐ ') + (p.hs_task_subject || ''), plainText_(p.hs_task_body || '')].filter(x => x.trim()).join('\n') },
@@ -812,8 +812,40 @@ function hubspotNotesApi_(arg) {   // jegyzetek + feladatok + e-mailek + hívás
     let res = []; try { res = (hubspot_('post', '/crm/v3/objects/' + t + '/batch/read', { properties: T.props, inputs: list.map(id => ({ id: id })) }).results) || []; } catch (e) { res = []; }
     res.forEach(n => { const p = n.properties || {}, txt = T.text(p).trim().slice(0, 4000); if (txt) notes.push({ id: t + ':' + n.id, kind: T.kind, at: fmt(p.hs_meeting_start_time || p.hs_timestamp || n.createdAt), by: owners['u' + (p.hs_created_by_user_id || '')] || owners['o' + (p.hubspot_owner_id || '')] || '', text: txt }); });
   });
+  /* a levelek a Gmailből, teljes szöveggel (Ervin, 2026-12-17 – „miért HubSpot e-mailt mutat?”): a HubSpotba naplózott e-mail ugyanarról a levélről kimarad */
+  let gm = [], gmErr = '';
+  try { gm = dealGmail_(u, [email, str_(arg && arg.email2, 160).trim()].filter(x => /^\S+@\S+\.\S+$/.test(x))); } catch (e) { gmErr = String(e.message || e).slice(0, 200); }
+  if (gm.length) { const key = x => String(x || '').replace(/^[←→]\s*/, '').replace(/^((re|fw|fwd|vá|tov)\s*:\s*)+/i, '').trim().toLowerCase().slice(0, 80), mins = a => Date.parse(String(a || '').replace(' ', 'T')) / 60000;
+    for (let i = notes.length - 1; i >= 0; i--) { const n = notes[i]; if (n.kind !== 'E-mail') continue; const k = key(String(n.text).split('\n')[0]);
+      if (gm.some(g => key(g.subject) === k && Math.abs(mins(g.at) - mins(n.at)) <= 15)) notes.splice(i, 1); }
+    gm.forEach(g => notes.push(g)); }
   notes.sort((a, b) => String(b.at).localeCompare(String(a.at)));
-  return { notes: notes, found: !!c, ownErr: ownErr };
+  return { notes: notes, found: !!c, ownErr: ownErr, gmail: gm.length, gmErr: gmErr };
+}
+/** A kapcsolattartóval váltott levelek: a központi postafiókból, és – ha a domainszintű olvasás engedélyezve van – a felhasználó saját postafiókjából is.
+ *  Az idézett előzmény (válaszok alján) levágva, a szöveg legfeljebb 4000 karakter. */
+function dealGmail_(u, emails) {
+  if (!emails.length) return [];
+  const q = '(' + emails.map(e => 'from:' + e + ' OR to:' + e + ' OR cc:' + e).join(' OR ') + ') newer_than:2y -in:chats', out = [], seen = {};
+  const cut = t => String(t || '').replace(/\r/g, '').split(/\n\s*(On .{4,200}wrote:|.{4,200} írta:|-----\s*Original|-----\s*Eredeti|_{8,}|From:\s.*\n\s*Sent:|Feladó:\s)/)[0].split('\n').filter(l => !/^\s*>/.test(l)).join('\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 4000);
+  const own = String(Session.getEffectiveUser().getEmail() || '').toLowerCase(), mine = e => /lumosmotion\./i.test(String(e || '')) || String(e || '').toLowerCase().indexOf(own) >= 0;
+  const add = (id, subject, from, to, date, body) => { const at = Utilities.formatDate(date, SHEET_TZ, 'yyyy-MM-dd HH:mm'), k = String(subject).toLowerCase() + '|' + at;
+    if (seen[k] || seen[id]) return; seen[k] = seen[id] = 1; const nm = String(from || '').replace(/\s*<[^>]*>\s*/, '').replace(/"/g, '').trim() || from;
+    out.push({ id: 'gmail:' + id, kind: 'E-mail', src: 'gmail', at: at, by: nm, subject: subject, text: ((mine(from) ? '→ ' : '← ') + (subject || '(nincs tárgy)') + '\n' + cut(body)).trim() }); };
+  GmailApp.search(q, 0, 25).forEach(th => th.getMessages().slice(-15).forEach(m => { try { add(m.getId(), m.getSubject(), m.getFrom(), m.getTo(), m.getDate(), m.getPlainBody()); } catch (e) { } }));
+  /* a felhasználó saját postafiókja (ha nem a központi), domainszintű olvasással – ha nincs engedélyezve, csendben kimarad */
+  const me = String(u && u.email || '').trim();
+  if (me && me.toLowerCase() !== own && typeof dwdOn_ === 'function' && dwdOn_() && dwdDomainOk_(me)) try {
+    const tok = dwdToken_(me, DWD_READ_SCOPE), H = { Authorization: 'Bearer ' + tok }, G = 'https://gmail.googleapis.com/gmail/v1/users/me/messages';
+    const r = UrlFetchApp.fetch(G + '?maxResults=25&q=' + encodeURIComponent(q), { headers: H, muteHttpExceptions: true });
+    if (r.getResponseCode() < 300) (JSON.parse(r.getContentText() || '{}').messages || []).forEach(x => { if (seen[x.id]) return;
+      const g = UrlFetchApp.fetch(G + '/' + x.id + '?format=full', { headers: H, muteHttpExceptions: true }); if (g.getResponseCode() >= 300) return; const m = JSON.parse(g.getContentText() || '{}');
+      const hd = n => ((m.payload && m.payload.headers) || []).filter(h => String(h.name).toLowerCase() === n).map(h => h.value)[0] || '';
+      const dec = b => Utilities.newBlob(Utilities.base64DecodeWebSafe(String(b).replace(/=+$/, '') + '==='.slice((String(b).replace(/=+$/, '').length + 3) % 4))).getDataAsString('UTF-8');
+      let txt = '', html = ''; (function walk(pt) { if (!pt) return; const mt = String(pt.mimeType || ''); if (pt.body && pt.body.data) { if (mt === 'text/plain' && !txt) txt = dec(pt.body.data); else if (mt === 'text/html' && !html) html = dec(pt.body.data); } (pt.parts || []).forEach(walk); })(m.payload);
+      add(x.id, hd('subject'), hd('from'), hd('to'), new Date(+m.internalDate), txt || plainText_(html)); });
+  } catch (e) { Logger.log('Gmail (saját postafiók): ' + e); }
+  return out.sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 40);
 }
 
 /* ===================== HUBSPOT VISSZAÍRÁS =====================
