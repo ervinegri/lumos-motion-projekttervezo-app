@@ -6169,3 +6169,8 @@ html body .cg-menu .cg-prio{gap:4px;padding:6px 10px}html body .cg-menu .cg-prio
   html body #view .pcrew.pcrew .pcrew-top.pcrew-top .pcrew-inv{display:flex!important;flex-wrap:wrap!important;gap:6px!important;align-items:center!important;width:100%}
   html body #view .pcrew.pcrew .pcrew-top.pcrew-top .pcrew-inv>*{max-width:100%!important;white-space:normal!important}
 }
+
+/* Új lehetőség (Ervin, 2026-12-17): a „Várható érték” mezőnek (léptető gombok nélkül) is legyen kerete; a másodlagos e-mail a fő e-mail alatt, ×-szel eltüntethető */
+html body .money:not(:has(.money-btn)){border:1px solid var(--line)!important;border-radius:11px;background:#fff}
+html body .em-plus-row.em2-row{margin-top:8px}
+html body .em-plus-row[hidden]{display:none!important}
