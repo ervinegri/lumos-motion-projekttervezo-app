@@ -27,13 +27,13 @@ function loginReveal(){const box=$('gBtn'),card=box&&box.closest('.login-card');
   Promise.all([fonts,frame()]).then(show);setTimeout(show,3000);}
 async function onGoogleCredential(resp){
   if(!resp||!resp.credential){loginMsg('A Google-belépés megszakadt.');return;}
-  loginMsg('Belépés…',true);
+  loginMsg('');const lc=document.querySelector('#loginForm');if(lc)lc.classList.add('lg-busy');   /* folyamatban: a gomb helyén mozgó jelzés, szöveg nélkül (Ervin, 2026-12-17) */
   try{
     const r=await gs('googleLogin',resp.credential);
     TOKEN=r.token;try{localStorage.setItem(TOKEN_KEY,TOKEN);}catch(err){}
     $('loginGate').classList.add('hidden');document.documentElement.classList.add('booting');document.documentElement.classList.remove('no-auth');loginMsg('');
     await load();
-  }catch(err){loginMsg(errText(err)||'A belépés sikertelen.');}
+  }catch(err){{const lc=document.querySelector('#loginForm');if(lc)lc.classList.remove('lg-busy');}loginMsg(errText(err)||'A belépés sikertelen.');}
 }
 function showLogin(msg){
   $('loginGate').classList.remove('hidden');setTimeout(()=>{const c=$('loginForm');if(c)c.classList.add('lc-in');},3500);   // biztonsági háló: a kártya mindenképp megjelenikdocument.documentElement.classList.add('no-auth');

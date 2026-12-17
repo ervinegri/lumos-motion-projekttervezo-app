@@ -12,7 +12,7 @@
     $('main').innerHTML=`<div class="login lg2"><div class="lg-hero"><div class="lg-badge"><img src="logo-ugyfelportal.png" alt="Lumos Motion Ügyfélportál"></div><h1>Belépés</h1></div>
       <div id="gbtn"></div>${err?`<div class="err">${esc(err)}</div>`:''}</div>`;
     const go=()=>{if(!window.google||!google.accounts||!google.accounts.id){setTimeout(go,200);return;}
-      google.accounts.id.initialize({client_id:GID,callback:async r=>{try{$('gbtn').innerHTML='<p class="note lg-wait"><span class="lg-spin"></span>Belépés…</p>';const d=await api('portalLogin',[r.credential]);tok=d.token;try{localStorage.setItem(KEY,tok);}catch(e){}load();}catch(e){showLogin(String(e.message||e));}},ux_mode:'popup'});
+      google.accounts.id.initialize({client_id:GID,callback:async r=>{try{$('gbtn').innerHTML='<div class="lg-dots on" role="status" aria-label="Belépés folyamatban"><i></i><i></i><i></i></div>';const d=await api('portalLogin',[r.credential]);tok=d.token;try{localStorage.setItem(KEY,tok);}catch(e){}load();}catch(e){showLogin(String(e.message||e));}},ux_mode:'popup'});
       google.accounts.id.renderButton($('gbtn'),{theme:'outline',size:'large',text:'signin_with',shape:'pill',locale:'hu',width:Math.min(320,Math.max(220,($('gbtn').clientWidth||300)))});};go();}
   let D=null,AT='';   /* D: a legutóbbi válasz (minden projekt táblája benne van), AT: mikor jött */
   function render(d){D=d;
