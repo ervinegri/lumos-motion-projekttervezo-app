@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "46065a6fd1",
+"at": "2026-12-17T17:32:27+01:00",
+"msg": "Ügyfélportál: üveghatású belépés (mint a Projekttervezőben); fiókgombon a keresztnév, a menüben az e-mail egy sorban"
+},
+{
 "id": "efdeb639d0",
 "at": "2026-12-17T17:30:46+01:00",
 "msg": "Belépés: a redundáns alcím kivéve"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Előnézet-készítő: adatbázis-kiesésnél újrapróbál, tartós kiesésnél hibalevél nélkül kihagyja a futást"
 },
 {
-"id": "27d6588233",
-"at": "2026-12-16T16:27:45+01:00",
-"msg": "Olvasás: rövid adatbázis-kiesésnél csendes újrapróbálás hibaüzenet helyett"
-},
-{
-"id": "cc053fa75e",
-"at": "2026-12-16T12:13:17Z",
+"id": "5363e6f198",
+"at": "2026-12-16T15:27:59Z",
 "msg": "Változásnapló frissítése"
 }
 ];
