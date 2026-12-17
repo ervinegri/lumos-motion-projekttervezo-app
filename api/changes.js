@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "137aa50f11",
+"at": "2026-12-17T16:50:33+01:00",
+"msg": "Ügyfél: a jóváhagyó oldalon az előző kör(ök) módosítási kérései pontokba szedve, kipipálhatóan, kattintható időkóddal; az ügyfélnek menő videós levelek végén az ügyfélportál linkje (ha a címzettnek van hozzáférése) – az előnézetben is"
+},
+{
 "id": "899a22884c",
 "at": "2026-12-17T15:08:01+01:00",
 "msg": "Újdonság: Videók útja értesítés (termelési vezető)"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Portál: telefonon fele olyan széles oszlopok; az előnézet ügyfél-emléke újraindul"
 },
 {
-"id": "35b0c69c15",
-"at": "2026-12-16T10:15:51+01:00",
-"msg": "Portál előnézet: a gyorsítótárból nem jön vissza a régi ügyfél"
-},
-{
-"id": "febc5fe6db",
-"at": "2026-12-16T08:46:46Z",
+"id": "7dceb1fdc1",
+"at": "2026-12-16T09:16:03Z",
 "msg": "Változásnapló frissítése"
 }
 ];
