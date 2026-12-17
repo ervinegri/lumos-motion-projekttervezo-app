@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "efdeb639d0",
+"at": "2026-12-17T17:30:46+01:00",
+"msg": "Belépés: a redundáns alcím kivéve"
+},
+{
 "id": "0d43b61924",
 "at": "2026-12-17T17:29:16+01:00",
 "msg": "Belépés: logó és szöveg középen"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Olvasás: rövid adatbázis-kiesésnél csendes újrapróbálás hibaüzenet helyett"
 },
 {
-"id": "f8c5da9127",
-"at": "2026-12-16T13:13:05+01:00",
-"msg": "Érintőképernyő: a húzható naptársávok koppintása biztosan megnyit (tartalék kattintás); keskenyebb értesítés-panel"
-},
-{
-"id": "ddd6d9899d",
-"at": "2026-12-16T09:29:08Z",
+"id": "cc053fa75e",
+"at": "2026-12-16T12:13:17Z",
 "msg": "Változásnapló frissítése"
 }
 ];
