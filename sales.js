@@ -613,7 +613,7 @@ ACT['deal-vcf']=async()=>{const v=id=>String(($(id)||{}).value||'').trim(),row=d
   const o={name:v('m-dCName'),tel:/\d{6,}/.test(tel)?tel:'',email:v('m-dCEmail'),org:v('m-dClient'),note:''};
   if(!o.name&&!o.tel&&!o.email){toast('Előbb add meg a kapcsolattartó adatait.',true);return;}
   let img='';try{await loadQr();qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];const q=qrcode(0,'M');q.addData(vcfText(o),'Byte');q.make();img=q.createDataURL(6,8);}catch(e){}
-  confirmLayer('📇 Névjegy a telefonra',`<div class="vcf-box" style="text-align:center">${img?`<img class="vcf-qr" src="${img}" alt="QR-kód: ${esc(o.name)} névjegye"><p class="hint">Olvasd be a telefon kamerájával, majd koppints a „Kapcsolat hozzáadása” gombra.</p>`:'<p class="hint">A QR-kód most nem készíthető el.</p>'}<p style="margin:6px 0 0"><b>${esc(o.name)}</b>${o.org?' · '+esc(o.org):''}<br>${esc(o.tel)}${o.email?' · '+esc(o.email):''}</p></div>`,'Kész',(b,d)=>{d.remove();});};
+  confirmLayer('📇 Névjegy a telefonra',`<div class="vcf-box" style="text-align:center">${img?`<img class="vcf-qr" src="${img}" alt="QR-kód: ${esc(o.name)} névjegye"><p class="hint">Olvasd be a telefon kamerájával, majd koppints a „Kapcsolat hozzáadása” gombra.</p>`:'<p class="hint">A QR-kód most nem készíthető el.</p>'}<p style="margin:6px 0 0"><b>${esc(o.name)}</b>${o.org?' · '+esc(o.org):''}<br>${esc(o.tel)}${o.email?' · '+esc(o.email):''}</p></div>`,'',null);};
 
 /* ===== Beszélgetésrögzítés (Értékesítés, 2026-11-26) =====
    Személyes megbeszélés / kihangosított telefonhívás: mikrofon; online megbeszélés: mikrofon + a megosztott böngészőfül / képernyő hangja.
