@@ -154,22 +154,18 @@ const pcPick=(L,name)=>pcHits(L,name).f;
     const order=i.items.map((x,k)=>({x,d:Math.min(Math.abs(k-k0),Math.abs(k-k0+i.items.length))})).sort((a,b)=>a.d-b.d).map(o=>o.x).filter(x=>x.id!==i.cur);
     (async()=>{await idle();for(const x of order){try{const inf=INFO[x.id]||(INFO[x.id]=await api('clientInfo',[t,'preview',x.id]));const r=inf.link?await pcResolve(inf.link,inf.video):null;const src=r?r.src:(/\.(mp4|webm|mov|m4v)(\?|$)/i.test(inf.link||'')?inf.link:'');
         if(src)full(src);   /* a link és az adatok mindig előre megvannak; maga a fájl csak gépen, ráérő vonalon töltődik */}catch(e){}}})();}
-  /* Az előző kör(ök) módosítási kérései a jóváhagyó oldalon (ügyfél kérése, 2026-12-17): pontokba szedve, kipipálhatóan (csak a saját böngészőjében),
+  /* Az előző kör(ök) módosítási kérései a jóváhagyó oldalon (ügyfél kérése, 2026-12-17): pontokba szedve (csak megjelenítés, az ügyfélnek nincs vele teendője – Ervin),
      az időkódra kattintva oda ugrik a videó – így nem kell e-mailből visszakeresni, mit kért */
   function prevFbShow(i){const box=$('prevFb');if(!box)return;const L=(i&&i.fbs)||[];if(i.state!=='wait'||!L.length){box.hidden=true;box.innerHTML='';return;}
-    const en=!!i.en,last=L[L.length-1],older=L.slice(0,-1).reverse(),key='lm_fbchk:'+(t||'')+':'+(i.cur||CUR||'')+':'+last.r;
-    let chk={};try{chk=JSON.parse(localStorage.getItem(key)||'{}')||{};}catch(e){}
+    const en=!!i.en,last=L[L.length-1],older=L.slice(0,-1).reverse();
     const pts=t=>String(t||'').split(/\n+/).map(x=>x.replace(/^\s*(?:[-–•*]|\d{1,2}[.)])\s+/,'').trim()).filter(Boolean).map(x=>/^\[file\]/.test(x)?'📎 '+(x.split('|')[1]||(en?'attached file':'csatolt fájl')).replace(/\]$/,''):x);
     const tc=x=>esc(x).replace(/\[(\d{1,3}):(\d{2})([^\]]*)\]/g,(m,a,b)=>`<button type="button" class="pf-tc" data-s="${(+a)*60+(+b)}">▶ ${a}:${b}</button>`);
     const dt=a=>String(a||'').slice(5,10).replace('-','.');
     const P=pts(last.t);
     box.innerHTML=`<details open><summary>📝 ${en?'What you asked for last time':'Az előző körben ezt kérted'} <small>(${last.r}. ${en?'round':'kör'} · ${dt(last.at)})</small></summary>`
-      +`<p class="pf-h">${en?'Tick what you see fixed – only you can see the ticks.':'Pipáld ki, amit már rendben látsz – a pipák csak nálad látszanak.'}</p>`
-      +`<ul class="pf-l">${P.map((x,k)=>`<li><label><input type="checkbox" data-k="${k}"${chk[k]?' checked':''}><span>${tc(x)}</span></label></li>`).join('')}</ul>`
+      +`<ul class="pf-l">${P.map(x=>`<li>${tc(x)}</li>`).join('')}</ul>`
       +(older.length?`<details class="pf-old"><summary>${en?'Earlier rounds':'Korábbi körök'} (${older.length})</summary>${older.map(o=>`<div class="pf-o"><b>${o.r}. ${en?'round':'kör'}</b> <small>${dt(o.at)}</small><ul>${pts(o.t).map(x=>`<li>${tc(x)}</li>`).join('')}</ul></div>`).join('')}</details>`:'')+`</details>`;
     box.hidden=false;
-    box.querySelectorAll('input[data-k]').forEach(c=>c.addEventListener('change',()=>{chk[c.dataset.k]=c.checked?1:0;try{localStorage.setItem(key,JSON.stringify(chk));}catch(e){}c.closest('li').classList.toggle('done',c.checked);}));
-    box.querySelectorAll('input[data-k]:checked').forEach(c=>c.closest('li').classList.add('done'));
     box.querySelectorAll('.pf-tc').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const v=vd();if(!v)return;try{v.pause();v.currentTime=+b.dataset.s;}catch(_){}}));}
   const vd=()=>document.querySelector('#player video');
   /* időkód megjelenítése (Ervin, 2026-12-15): „▶ 0:30” – a képkocka nem látszik (óra:percnek tűnt), de a szövegben és ugráskor megmarad */
