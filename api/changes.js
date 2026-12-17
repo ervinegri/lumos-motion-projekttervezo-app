@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ef4c8fdcf0",
+"at": "2026-12-17T15:05:52+01:00",
+"msg": "Értesítések: minden tétel külön kártya, színes csík a fajta szerint; új „🎬 Videók útja” értesítés a vezetőknek (jóváhagyta, ellenőrzésre küldte, visszadobta, javítást kért, ügyfélnek elküldte) – alapból a csengőben"
+},
+{
 "id": "58c1e30fd1",
 "at": "2026-12-17T12:09:14+01:00",
 "msg": "iOS: a háttérfrissítés nem dob vissza a címben maradt fülre/projektre (görgetés után az Ügyfelekre váltott)"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Portál előnézet: a legutóbbi ügyfelet a háttér jegyzi meg, nem a böngésző"
 },
 {
-"id": "16bd92ef63",
-"at": "2026-12-16T09:44:23+01:00",
-"msg": "Portál: belső előnézetben a legutóbb nézett / legaktívabb ügyfél jön fel (eszközfüggetlenül); telefonon az oszlopok egymás mellett, húzhatók"
-},
-{
-"id": "027b8c4270",
-"at": "2026-12-16T08:43:10Z",
+"id": "947647941d",
+"at": "2026-12-16T08:44:34Z",
 "msg": "Változásnapló frissítése"
 }
 ];
