@@ -66,9 +66,10 @@ function bootFromCache(){
     document.body.classList.toggle('ro',ro());try{beStatusCheck();}catch(e){}try{pendPatchState();}catch(e){}   /* a gyorsítótárból betöltött adatra is rávezetjük a függő / épp megerősített módosításokat */
     try{if(d&&d.migNote){let seen='';try{seen=localStorage.getItem('lm_migNote')||'';}catch(e){}if(seen!==d.migNote){toast(d.migNote,/hiba|nem módosítottam|nem található/.test(d.migNote));try{localStorage.setItem('lm_migNote',d.migNote);}catch(e){}}}}catch(e){}   /* egyszeri háttér-javítás eredménye az ügyvezetőnek */
     try{const pp=S._payPrevOn,k=pp&&pp.month+'|'+pp.cid;if(pp&&$('payPrev')&&!(S._payEdit&&S._payEdit[k]))setTimeout(()=>{try{if($('payPrev')){payPreview._auto=true;payPreview(pp.month,pp.cid,true);}}catch(e){}},0);}catch(e){}   /* friss adat érkezett, nyitott díjösszesítő-előnézet: a levél is a friss adatokból (pl. közben módosított korrekció) */
-    const hm=HASH_P.exec(location.hash||''),hp=hm&&projFromHash(hm[1]);
+    const hNew=S._hashSeen!==(location.hash||'');   /* (a „látott” jelet a friss betöltés teszi fel, lent) */   /* a címben lévő fül / projekt csak egyszer (vagy ha a cím változott) – iOS-en a cím nem követi a navigálást, a háttérfrissítés visszadobott a régi fülre (Ervin, 2026-12-17) */
+    const hm=hNew&&HASH_P.exec(location.hash||''),hp=hm&&projFromHash(hm[1]);
     if(hp){S.tab='projektek';if(S.projectId!==hp.id&&typeof foldInit==='function')foldInit(hp);S.projectId=hp.id;S.draft=prepDraft(hp);S.draftBase=clone(S.draft);}
-    const ht=/^#t=([a-z]+)$/.exec(location.hash||'');if(ht&&!S.projectId&&TABS().some(t=>t.id===ht[1]))S.tab=ht[1];
+    const ht=hNew&&/^#t=([a-z]+)$/.exec(location.hash||'');if(ht&&!S.projectId&&TABS().some(t=>t.id===ht[1]))S.tab=ht[1];
     if(!TABS().some(t=>t.id===S.tab))S.tab=TABS()[0].id;
     render(true);restoreScroll();try{vvRestore();}catch(e){}try{modalRestore();}catch(e){}return true;
   }catch(e){return false;}
@@ -95,9 +96,10 @@ async function load(quiet,announce,pre){
     if(((S.tab==='penzugy'||S.tab==='szerzodes'||S.tab==='berkalk')&&!isAdmin())||(S.tab==='beallitasok'&&ro()))S.tab='projektek';
     if(S.me&&S.me.role==='admin'&&S.capabilities&&S.capabilities.finance)finLoad(!!S.fin);else{S.fin=null;try{localStorage.removeItem('lumos_pm_fin_v1');}catch(e){}}   // az ügyvezetőnek előre betöltjük (gyorsítótárból azonnal, a friss adat a háttérben)   // a pénzügyi adatok frissítése
     if((S.tab==='stab'||S.tab==='statisztak'||S.tab==='leltar'||S.tab==='ugyfelek')&&ro())S.tab='projektek';
-    const hm=HASH_P.exec(location.hash||''),hp=hm&&projFromHash(hm[1]);   // projektlink (naptáreseményből, levélből vagy frissítés után)
+    const hNew2=S._hashSeen!==(location.hash||'');S._hashSeen=location.hash||'';   /* lásd fent: háttérfrissítéskor nem ugrunk vissza a címben maradt fülre */
+    const hm=hNew2&&HASH_P.exec(location.hash||''),hp=hm&&projFromHash(hm[1]);   // projektlink (naptáreseményből, levélből vagy frissítés után)
     if(hp&&!S.dirty&&S.projectId!==hp.id){S.tab='projektek';if(S.projectId!==hp.id&&typeof foldInit==='function')foldInit(hp);S.projectId=hp.id;S.draft=prepDraft(hp);S.draftBase=clone(S.draft);}
-    const ht=/^#t=([a-z]+)$/.exec(location.hash||'');   // fül frissítés után
+    const ht=hNew2&&/^#t=([a-z]+)$/.exec(location.hash||'');   // fül frissítés után
     if(ht&&!S.projectId&&TABS().some(t=>t.id===ht[1]))S.tab=ht[1];
     try{pendPatchState();}catch(e){}if(!pre)setTimeout(()=>{try{pendReplay();}catch(e){}},0);
     S._fresh=true;    render(true);restoreScroll();try{vvRestore();}catch(e){}try{qRestore();}catch(e){}try{modalRestore();}catch(e){}try{vvPendCheck();}catch(e){}try{vvRefreshOpen();}catch(e){}if(announce)toast('Adatok frissítve');
