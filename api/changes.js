@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d4d5413d2d",
+"at": "2026-12-17T17:17:34+01:00",
+"msg": "Projekttervező belépés: üveghatású kártya elmosott, színpadi fényekre emlékeztető háttéren (helye van a saját fotónak is)"
+},
+{
 "id": "db4e19cdfd",
 "at": "2026-12-17T17:01:56+01:00",
 "msg": "Fülsor: Ügyfélportál gomb (új lapon) az ügyvezetőnek és a termelési vezetőnek"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Portál előnézet: koppintásra nyíló, kereshető cégválasztó (telefonon is)"
 },
 {
-"id": "2be4837811",
-"at": "2026-12-16T10:25:38+01:00",
-"msg": "Portál belépő: a vágó nem szerepel"
-},
-{
-"id": "9e45d7b684",
-"at": "2026-12-16T09:25:18Z",
+"id": "0fc8616370",
+"at": "2026-12-16T09:25:56Z",
 "msg": "Változásnapló frissítése"
 }
 ];
