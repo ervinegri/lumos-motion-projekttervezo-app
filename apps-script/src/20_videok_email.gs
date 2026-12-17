@@ -427,6 +427,16 @@ function mailCopyDir_() { const P = PropertiesService.getScriptProperties(), id 
 const mailCopyName_ = k => 'cm_' + sha256hex_(k).slice(0, 40) + '.json';
 function mailCopyPut_(keys, m) { try { const d = mailCopyDir_(), js = JSON.stringify(m); keys.forEach(k => d.createFile(mailCopyName_(k), js, 'application/json')); } catch (e) { Logger.log('Levélmásolat mentése: ' + e); } }
 function mailCopyGet_(k) { try { const it = mailCopyDir_().getFilesByName(mailCopyName_(k)); if (it.hasNext()) return JSON.parse(it.next().getBlob().getDataAsString('UTF-8')); } catch (e) { Logger.log('Levélmásolat: ' + e); } return null; }
+/** a küldéskor eltett másolatok közül a megadott időponthoz (±20 perc) legközelebbi, ugyanannak a címzettnek szóló levél */
+function mailCopyNear_(t0, to, v) {
+  try { const d = mailCopyDir_(), iso = ms => new Date(ms).toISOString(), it = d.searchFiles("modifiedDate > '" + iso(t0 - 25 * 60000) + "' and modifiedDate < '" + iso(t0 + 25 * 60000) + "'");
+    const tl = String(to || '').toLowerCase(), nm = v ? String(vShort_(v.name) || '').toLowerCase() : ''; let best = null, bd = Infinity, n = 0;
+    while (it.hasNext() && n++ < 60) { const f = it.next(); let m; try { m = JSON.parse(f.getBlob().getDataAsString('UTF-8')); } catch (e) { continue; }
+      if (tl && String(m.to || '').toLowerCase().indexOf(tl) < 0) continue;
+      const ms = Utilities.parseDate(String(m.date || ''), SHEET_TZ, 'yyyy-MM-dd HH:mm').getTime(); let dd = Math.abs(ms - t0); if (!(dd <= 20 * 60000)) continue;
+      if (nm && String(m.subject || '').toLowerCase().indexOf(nm) < 0) dd += 30 * 60000;   // a videó neve a tárgyban: előnyben
+      if (dd < bd) { bd = dd; best = m; } }
+    return best; } catch (e) { Logger.log('Levélmásolat (keresés): ' + e); return null; } }
 /** régebbi levél a küldő kolléga saját postafiókjából (Gmail API, domainszintű megbízás gmail.readonly jogosultsággal – ha az adminban engedélyezve van) */
 const DWD_READ_SCOPE = 'https://www.googleapis.com/auth/gmail.readonly';
 function dwdMailFind_(email, q, t0) {
@@ -459,6 +469,7 @@ function clientMailGet_(u, a) {
   const t0 = Utilities.parseDate(nrm(at), SHEET_TZ, 'yyyy-MM-dd HH:mm').getTime(), day = ms => Utilities.formatDate(new Date(ms), SHEET_TZ, 'yyyy/MM/dd');
   const q = 'in:sent ' + (to && !/^TESZT/.test(String(c.t)) ? 'to:' + to + ' ' : '') + 'after:' + day(t0 - 864e5) + ' before:' + day(t0 + 2 * 864e5);
   let out = mailCopyGet_(pid + '|' + vid + '|' + nrm(c.at || at));   // küldéskor eltett másolat (2026-12-14 óta)
+  if (!out) out = mailCopyNear_(t0, to, v);   /* tartalék: a másolatok között időpont + címzett alapján (ha a kulcs nem egyezik, pl. a kártya azonosítója közben változott) – Ervin, 2026-12-17 */
   if (!out) { let best = null, bd = Infinity;
     GmailApp.search(q, 0, 30).forEach(th => th.getMessages().forEach(msg => { const d = Math.abs(msg.getDate().getTime() - t0); if (d < bd && d <= 20 * 60000) { bd = d; best = msg; } }));
     if (best) out = { subject: best.getSubject(), from: best.getFrom(), to: best.getTo(), date: Utilities.formatDate(best.getDate(), SHEET_TZ, 'yyyy-MM-dd HH:mm'), html: best.getBody() }; }
