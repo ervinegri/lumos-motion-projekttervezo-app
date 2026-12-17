@@ -976,3 +976,10 @@ function clientIntl(name){const k=String(name||'').trim().toLowerCase();if(!k)re
 function intlBadge(name){const x=clientIntl(name);if(!x)return '';
   const tip=x.eu?`Közösségi adószámmal rendelkező EU-s cég${x.tax?' ('+x.tax+')':''}: a számla áfa nélkül, „fordított adózás” megjegyzéssel és a vevő közösségi adószámával megy ki. A pontos áfakódot egyeztesd a könyvelővel.`:`EU-n kívüli cég: a szolgáltatás teljesítési helye általában a vevő országa, így a számla áfa nélkül megy ki. A pontos áfakódot egyeztesd a könyvelővel.`;
   return `<span class="intl-badge${x.eu?'':' noneu'}" data-tip="${esc(tip)}">${x.flag} ${esc(x.label)}</span>`;}
+
+/* Időpont-mezők telefonon/tableten (Ervin, 2026-12-17 – „nem elég intuitív” a számbillentyűzet): érintőképernyőn a rendszer saját óraválasztója
+   (iPhone-on görgethető óra/perc) nyílik. Az érték ugyanúgy „ÓÓ:PP”, a mentés és az ellenőrzés változatlan. Asztali gépen marad a gépelés (930 → 09:30). */
+const TIME_SEL='input[data-time],input[data-npd],#mform input[name=startTime],#mform input[name=endTime]';
+function timePick(root){try{if(!matchMedia('(pointer:coarse)').matches)return;(root.matches&&root.matches(TIME_SEL)?[root]:[...(root.querySelectorAll?root.querySelectorAll(TIME_SEL):[])]).forEach(i=>{if(i.type==='time'||i.readOnly)return;
+  const raw=String(i.value||''),v=typeof timeNorm==='function'?timeNorm(raw):raw;i.removeAttribute('maxlength');i.removeAttribute('inputmode');i.type='time';i.step=300;i.value=/^\d\d:\d\d$/.test(v||'')?v:'';i.classList.add('inp-time');});}catch(e){}}
+(function(){const go=()=>{timePick(document);if(typeof MutationObserver!=='undefined')new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1)timePick(n);}).observe(document.body,{childList:true,subtree:true});};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();

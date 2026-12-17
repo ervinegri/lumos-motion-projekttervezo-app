@@ -6186,3 +6186,7 @@ html body .dl-next{display:grid!important;grid-template-columns:minmax(0,2fr) mi
 html body :is(.dl-top4,.dl-next)>.field{margin:0!important;min-width:0}
 html body :is(.dl-top4,.dl-next) .inp,html body :is(.dl-top4,.dl-next) .fp-alt{width:100%!important;min-width:0}
 @media (max-width:700px){html body .dl-top4{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 10px}html body .dl-top4>.field:last-child:not(:nth-child(2)){max-width:120px}html body .dl-next{grid-template-columns:1fr;gap:10px}}
+
+/* rendszer-óraválasztó (érintőképernyő): a mező a többihez igazodik, a szöveg balra */
+html body input.inp.inp-time{-webkit-appearance:none;appearance:none;text-align:left;min-height:48px;display:block;width:100%}
+html body input.inp.inp-time::-webkit-date-and-time-value{text-align:left}
