@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "45bea4df8e",
+"at": "2026-12-17T09:51:03+01:00",
+"msg": "Közös számla: a teljesítés dátuma a legutolsó projekt utolsó napja (projekt be-/kipipálásakor is frissül, kézi módosításig)"
+},
+{
 "id": "3b893267de",
 "at": "2026-12-17T08:26:57+01:00",
 "msg": "Lehetőség: napok · érték · szakasz · esély egy sorban, alatta következő lépés + mikor"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Portál belső előnézet: a javítás-ablakban látszik, honnan játszik a videó"
 },
 {
-"id": "b9fb2c8e75",
-"at": "2026-12-15T23:58:49+01:00",
-"msg": "Könnyített előnézet: a könnyű, de lassan induló (moov a végén) videókat újrakódolás nélkül gyorsan indulóvá alakítja; a régi kihagyásokat újranézi"
-},
-{
-"id": "7d13d06df4",
-"at": "2026-12-15T22:53:17Z",
+"id": "7be2b9392f",
+"at": "2026-12-15T22:58:59Z",
 "msg": "Változásnapló frissítése"
 }
 ];
