@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "9baffdee93",
+"at": "2026-12-17T08:12:16+01:00",
+"msg": "Új lehetőség: Várható érték mező kerete; másodlagos e-mail a fő e-mail alatt, ×-szel eltüntethető"
+},
+{
 "id": "78c3031e23",
 "at": "2026-12-17T07:37:17+01:00",
 "msg": "Kiküldött levél megtekintése: ha a másolat kulcsa nem egyezik, időpont + címzett alapján keressük a másolatok között"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "757b96e08d",
 "at": "2026-12-15T23:45:20+01:00",
 "msg": "Portál: javítás alatti videó előnézete azonnal készül; a javítás-címke csak a javítás alattinál sárga"
-},
-{
-"id": "88878d1485",
-"at": "2026-12-15T23:43:11+01:00",
-"msg": "pCloud: a videó fájlja a kártya üres mappájába (kártya ⚙️ + egyszeri behozás a Vegan Summit 2026-nál)"
 }
 ];
 const allowed = require('./_auth.js');
