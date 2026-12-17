@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "8d5aa68047",
+"at": "2026-12-17T11:49:02+01:00",
+"msg": "Ügyfelek telefonon: kis margó, ügyfelenként egy sor (név · jelzés · cím, ami nem fér ki, rövidül)"
+},
+{
 "id": "e72632078e",
 "at": "2026-12-17T11:46:32+01:00",
 "msg": "Naptár idővonal: a Ma gomb a mai napra ugrik (a korábbi görgetési hely nem írja felül)"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "ad4825fc20",
 "at": "2026-12-16T08:29:46+01:00",
 "msg": "Portál javítás-ablak: posztorkép (pCloud bélyegkép) és első képkocka azonnal"
-},
-{
-"id": "c1fdec6dde",
-"at": "2026-12-16T08:12:54+01:00",
-"msg": "Portál javítás-ablak: álló videónál rögtön álló elrendezés (előnézet adataiból / pCloud méretből)"
 }
 ];
 const allowed = require('./_auth.js');
