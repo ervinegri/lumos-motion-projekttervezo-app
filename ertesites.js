@@ -103,7 +103,7 @@ const NTF_ROWS=[
   {g:'Beosztás',k:'crewResp',l:'🙋 Szakember válasza',d:'Vállalta, visszamondta, a naptárban jelzett, lejár az előfoglalás.',who:'mgr',ch:'mpa'},
   {g:'Videók',k:'rev',l:'🔍 Belső ellenőrzésre vár',d:'Egy vágó ellenőrzésre küldött egy videót vagy fotókat.',who:'mgr',ch:'mpa'},
   {g:'Videók',k:'cliDec',l:'⭐ Az ügyfél döntött',d:'Az ügyfél jóváhagyta a videót, vagy javítást kért.',who:'mgr',ch:'mpa'},
-  {g:'Videók',k:'vidAct',l:'🎬 Videók útja',d:'Egy kolléga jóváhagyta, ellenőrzésre küldte, visszadobta, javítást kért vagy elküldte az ügyfélnek egy videót.',who:'mgr',ch:'mpa'},
+  {g:'Videók',k:'vidAct',l:'🎬 Videók útja',d:'Egy kolléga vagy az ügyfél jóváhagyta, ellenőrzésre küldte, visszadobta, javítást kért vagy elküldte az ügyfélnek egy videót.',who:'admin',ch:'mpa'},
   {g:'Videók',k:'quote',l:'💰 Fizetős javítás',d:'3. javítási kör kérése, árajánlat elfogadása vagy elutasítása.',who:'mgr',ch:'mpa'},
   {g:'Videók',k:'vidMod',l:'✎ Javítást kértek',d:'Javítást kértek a videódon.',who:'cut',ch:'mpa'},
   {g:'Videók',k:'vidOk',l:'✅ Videó jóváhagyva',d:'Jóváhagyták a videódat.',who:'cut',ch:'mpa'},

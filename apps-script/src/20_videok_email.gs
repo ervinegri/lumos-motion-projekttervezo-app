@@ -1667,11 +1667,11 @@ function myNotify_(u, a) {
     const n = crewNotifyOf_(c); n[key] = !!a.on; const st = {}; NOTIFY_KEYS_.forEach(k => { if (n[k] === false) st[k] = false; }); c.notify = JSON.stringify(st); putRow_('crew', sh, c, row); dbFlush_(); out = n; });
   return { notify: out };
 }
-/** Videó állapotváltozása → a projektvezetők (ügyvezető, termelési vezető) értesítése – aki a műveletet végezte, az nem kap.
+/** Videó állapotváltozása → az ügyvezető értesítése (a termelési vezető nem – Ervin, 2026-12-17) – aki a műveletet végezte, az nem kap.
  *  (Ervin, 2026-12-17: „legyen értesítés, ha valaki elfogadta a videót, javítást kér, módosítást kér, visszadobta…”) Alapból csak a csengőben (az appban). */
 function vidActNotify_(u, pid, p, L) {
   const me = String(u && u.email || '').trim().toLowerCase(), pn = sval_(p && p.name) || '', who = u && u.id === 'client' ? String(u.name || '') : nick_(u.name, u.email);
-  const mg = loadUsers_().filter(x => x && (x.role === 'admin' || x.role === 'editor') && !x.disabled && /@/.test(String(x.email || '')) && String(x.email).trim().toLowerCase() !== me);
+  const mg = loadUsers_().filter(x => x && x.role === 'admin' && !x.disabled && /@/.test(String(x.email || '')) && String(x.email).trim().toLowerCase() !== me);
   if (!mg.length) return;
   L.forEach(e => { const f = e.from, t = e.to, foto = e.k === 'foto', nm = vShort_(e.name) || e.name;
     let what = '';
