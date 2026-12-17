@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "04da0777e2",
+"at": "2026-12-17T17:34:52+01:00",
+"msg": "Ügyfélportál belépés: csak logó, Belépés, Google-gomb"
+},
+{
 "id": "46065a6fd1",
 "at": "2026-12-17T17:32:27+01:00",
 "msg": "Ügyfélportál: üveghatású belépés (mint a Projekttervezőben); fiókgombon a keresztnév, a menüben az e-mail egy sorban"
@@ -130,16 +135,6 @@ const ITEMS = [
 "id": "1f911e287a",
 "at": "2026-12-16T18:30:37+01:00",
 "msg": "Stábkártya telefonon: név az avatar mellett, meghívás-sor külön; projektvezető: minden aktív munkatárs kereshető listában"
-},
-{
-"id": "a67e5fab01",
-"at": "2026-12-16T16:36:04+01:00",
-"msg": "Előnézet-készítő: adatbázis-kiesésnél újrapróbál, tartós kiesésnél hibalevél nélkül kihagyja a futást"
-},
-{
-"id": "5363e6f198",
-"at": "2026-12-16T15:27:59Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
