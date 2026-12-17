@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "58c1e30fd1",
+"at": "2026-12-17T12:09:14+01:00",
+"msg": "iOS: a háttérfrissítés nem dob vissza a címben maradt fülre/projektre (görgetés után az Ügyfelekre váltott)"
+},
+{
 "id": "75f55274bd",
 "at": "2026-12-17T12:07:31+01:00",
 "msg": "Telefon: az ablak nem kap beragadt fix magasságot (lebegő gombsor), ügyfél ablak portál-gombjai külön, olvasható sorban"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Portál: belső előnézetben a legutóbb nézett / legaktívabb ügyfél jön fel (eszközfüggetlenül); telefonon az oszlopok egymás mellett, húzhatók"
 },
 {
-"id": "4105b2a381",
-"at": "2026-12-16T09:42:58+01:00",
-"msg": "Ügyfélportál: látványosabb belépő oldal"
-},
-{
-"id": "b6c8c38750",
-"at": "2026-12-16T07:29:58Z",
+"id": "027b8c4270",
+"at": "2026-12-16T08:43:10Z",
 "msg": "Változásnapló frissítése"
 }
 ];
