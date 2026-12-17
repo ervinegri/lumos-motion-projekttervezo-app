@@ -686,8 +686,14 @@ function vidStaffNames_() { if (VCST_ && Date.now() - VCSTAT_ < 60000) return VC
 function vidClientLastFb_(v) { const st = vidStaffNames_();
   const L = (v && v.cm || []).filter(c => /^↩/.test(String(c.t || '')) && !st[String(c.by || '').trim().toLowerCase()]); return L.length ? String(L[L.length - 1].t).replace(/^↩\s*/, '') : ''; }
 /** az ügyfél saját módosítási kérései körönként (ügyfélportál, Ervin 2026-12-15) – csak az ügyfél írása: belső megjegyzés / csapattag hozzászólása soha */
-function vidClientFbs_(v) { const st = vidStaffNames_();
-  return (v && v.cm || []).filter(c => /^↩/.test(String(c.t || '')) && !st[String(c.by || '').trim().toLowerCase()]).map((c, i) => ({ r: i + 1, at: String(c.at || '').slice(0, 16), t: String(c.t).replace(/^↩\s*/, '').slice(0, 6000) })); }
+function vidClientFbs_(v) { const st = vidStaffNames_(); let sent = false;
+  /* az ügyfél kérése az is, amit egy kolléga rögzített helyette (telefon, e-mail) – ha a videó épp az ügyfélnél volt (elküldés után, a következő változat előtt);
+     a belső ellenőrzés visszaküldése (az ügyfélhez még el sem ment) soha nem kerül ide (Ervin, 2026-12-17) */
+  const L = []; [].concat(v && v.cm || []).sort((a, b) => String(a.at || '').localeCompare(String(b.at || ''))).forEach(c => { const t = String(c && c.t || '');
+    if (/^(Ügyfélnek elküldve|Végleges anyagok elküldve)/.test(t)) { sent = true; return; }
+    if (!/^↩/.test(t) || /^↩\s*Kivéve a Jóváhagyva/.test(t)) return;
+    if (!st[String(c.by || '').trim().toLowerCase()] || sent) { L.push(c); sent = false; } });
+  return L.map((c, i) => ({ r: i + 1, at: String(c.at || '').slice(0, 16), t: String(c.t).replace(/^↩\s*/, '').slice(0, 6000) })); }
 function vidClientRounds_(v) { const st = vidStaffNames_();
   return (v && v.cm || []).filter(c => /^↩/.test(String(c.t || '')) && !st[String(c.by || '').trim().toLowerCase()]).length; }
 /** A jóváhagyó oldal adatai + hány videó vár még a projektben ezen a linken kívül (a „projektet lezártuk” csak akkor jelenik meg, ha mind jóvá van hagyva). */
