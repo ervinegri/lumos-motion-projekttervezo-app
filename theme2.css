@@ -6178,3 +6178,11 @@ html body .hs-tag.gm-tag{color:#c5221f!important;background:#fce8e6!important}
 html body .dn-hs:has(.gm-tag){border-left-color:#ea4335!important}
 html body .dn-t .dn-p+.dn-p{margin-top:6px}
 html body .dn-t .dn-ul{margin:2px 0 0;padding-left:20px}html body .dn-t .dn-ul li{margin:1px 0}
+
+/* Lehetőség (Ervin, 2026-12-17): napok · érték · szakasz · esély egy sorban; alatta következő lépés + mikor */
+html body .dl-top4{display:grid!important;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr) 92px;gap:0 12px;align-items:start}
+html body .dl-top4.dl-won{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+html body .dl-next{display:grid!important;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:0 12px;align-items:end}
+html body :is(.dl-top4,.dl-next)>.field{margin:0!important;min-width:0}
+html body :is(.dl-top4,.dl-next) .inp,html body :is(.dl-top4,.dl-next) .fp-alt{width:100%!important;min-width:0}
+@media (max-width:700px){html body .dl-top4{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 10px}html body .dl-top4>.field:last-child:not(:nth-child(2)){max-width:120px}html body .dl-next{grid-template-columns:1fr;gap:10px}}
