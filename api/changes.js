@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "f680764f64",
+"at": "2026-12-17T17:28:14+01:00",
+"msg": "Belépés: „Üdv újra!” helyett „Belépés”"
+},
+{
 "id": "d4d5413d2d",
 "at": "2026-12-17T17:17:34+01:00",
 "msg": "Projekttervező belépés: üveghatású kártya elmosott, színpadi fényekre emlékeztető háttéren (helye van a saját fotónak is)"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Portál fejléc egy sorban: logó · cégnév · fiók-gomb (e-mail, frissítés, kilépés a menüben)"
 },
 {
-"id": "62112a8a6d",
-"at": "2026-12-16T10:28:09+01:00",
-"msg": "Portál előnézet: koppintásra nyíló, kereshető cégválasztó (telefonon is)"
-},
-{
-"id": "0fc8616370",
-"at": "2026-12-16T09:25:56Z",
+"id": "4be7398157",
+"at": "2026-12-16T09:28:21Z",
 "msg": "Változásnapló frissítése"
 }
 ];
