@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d306040388",
+"at": "2026-12-17T17:00:51+01:00",
+"msg": "Csengő: a régi formátumú („Jóváhagyta: …”) jóváhagyás is zöld kalap alá"
+},
+{
 "id": "4b434728ec",
 "at": "2026-12-17T16:58:41+01:00",
 "msg": "Videók útja értesítés: csak az ügyvezető kapja"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Portál belépő: kisebb üdvözlő szöveg"
 },
 {
-"id": "c146f77195",
-"at": "2026-12-16T10:24:26+01:00",
-"msg": "Portál belépő: kisebb logó"
-},
-{
-"id": "b5d42cdfbb",
-"at": "2026-12-16T09:20:15Z",
+"id": "c36d6d9d7b",
+"at": "2026-12-16T09:24:38Z",
 "msg": "Változásnapló frissítése"
 }
 ];
