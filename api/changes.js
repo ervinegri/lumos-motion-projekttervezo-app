@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "693051d9b8",
+"at": "2026-12-17T18:00:38+01:00",
+"msg": "Ügyfélportál belépés: kisebb Belépés cím"
+},
+{
 "id": "cd085fefe0",
 "at": "2026-12-17T17:58:06+01:00",
 "msg": "Ügyfélportál fiókmenü: Frissítve és Kilépés egy sorban"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "3d53e3bb74",
 "at": "2026-12-17T08:20:17+01:00",
 "msg": "Lehetőség jegyzetei: hosszú, egy bekezdéses jegyzet mondatonként tördelve, címkék félkövéren, pontosvesszős felsorolás pontokba szedve (csak megjelenítés)"
-},
-{
-"id": "8f8c532d83",
-"at": "2026-12-17T08:18:50+01:00",
-"msg": "Névjegy-QR: csak Vissza gomb"
 }
 ];
 const allowed = require('./_auth.js');
