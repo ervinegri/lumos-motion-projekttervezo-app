@@ -6201,3 +6201,19 @@ html body input.inp.inp-time::-webkit-date-and-time-value{text-align:left}
   html body #view .cl-wrap table.crew-tbl tbody tr.cl-row>td.cl-main>:not(.cl-name):not(.ser){flex:0 0 auto!important;white-space:nowrap!important;order:2}
   html body #view .cl-wrap table.crew-tbl tbody tr.cl-row>td:not(.cl-main){display:none!important}
 }
+
+/* Ügyfél ablak telefonon: a portál gombjai külön, teljes szélességű sorban, olvasható feliratokkal; a gombsor alja tömör (Ervin, 2026-12-17) */
+@media (max-width:600px){
+  html body #modalRoot .mfoot:has(.portal-btns){flex-wrap:wrap!important;row-gap:8px!important;background:#fff!important}
+  html body #modalRoot #mform .mfoot .portal-btns{display:flex!important;flex:1 1 100%!important;width:100%!important;margin:0!important;padding:6px!important;gap:6px!important;flex-wrap:nowrap!important;box-sizing:border-box}
+  html body #modalRoot #mform .mfoot .portal-btns .pb-l{display:none!important}
+  html body #modalRoot #mform .mfoot .portal-btns>.btn{flex:1 1 0!important;min-width:0!important;white-space:normal!important;line-height:1.2!important;font-size:13px!important;padding:8px 6px!important;min-height:44px!important;text-align:center!important;justify-content:center!important}
+  html body #modalRoot #mform .mfoot:has(.portal-btns)>.left{display:flex!important;flex:1 1 100%!important;flex-wrap:wrap!important;gap:8px!important;width:100%!important;max-width:none!important;order:-1;grid-column:1/-1!important}
+  html body #modalRoot #mform .mfoot:has(.portal-btns)>.left>.btn{flex:0 0 auto!important}
+  html body #modalRoot #mform .mfoot:has(.portal-btns)>.btn{flex:1 1 0!important}
+}
+@media (max-width:600px){
+  html body #modalRoot #mform:not(.m-video) .mfoot:has(.portal-btns):has(>button[type=submit])>.left{grid-column:1/-1!important;grid-row:1!important;display:flex!important;flex-wrap:wrap!important;width:100%!important;gap:8px!important}
+  html body #modalRoot #mform:not(.m-video) .mfoot:has(.portal-btns):has(>button[type=submit])>[data-action=modal-cancel]{grid-column:1!important;grid-row:2!important}
+  html body #modalRoot #mform:not(.m-video) .mfoot:has(.portal-btns):has(>button[type=submit])>button[type=submit]{grid-column:2!important;grid-row:2!important;width:100%!important}
+}

@@ -411,7 +411,10 @@ document.addEventListener('load',e=>{const f=e.target;if(!f||f.tagName!=='IFRAME
 })();
 /* Forgatás után (iPhone) a teljes képernyős ablak a régi magasságon ragadt: alatta előjött a lap, a görgetés furcsa lett (Ervin, 2026-12-13).
    Az ablak magassága mindig a mostani képernyőé (JS-ből mérve), forgatáskor és átméretezéskor újraszámolva, többször is (az iOS késve adja az új méretet). */
-(function(){const fit=()=>{try{const h=window.innerHeight;document.documentElement.style.setProperty('--app-h',h+'px');document.querySelectorAll('#modalRoot .modal').forEach(m=>{m.style.height=h+'px';m.style.bottom='auto';});
+(function(){const fit=()=>{try{const h=window.innerHeight;document.documentElement.style.setProperty('--app-h',h+'px');const vv=window.visualViewport,kb=!!vv&&(Math.round(vv.offsetTop)>0||vv.height<h-100);
+    /* (Ervin, 2026-12-17 – „lebegnek a gombok”): billentyűzet nélkül NEM írunk fix magasságot az ablakra – a CSS inset:0 mindig a mostani képernyőt tölti ki;
+       a beragadt (pl. eszköztár- vagy billentyűzet-állapotban mért) magasság miatt a gombsor a képernyő alja fölött lebegett, alatta látszott a tartalom */
+    if(!kb)document.querySelectorAll('#modalRoot .modal').forEach(m=>{m.style.height='';m.style.bottom='';m.style.top='';});
     if(document.querySelector('#modalRoot .modal')&&window.scrollY&&matchMedia('(pointer:coarse)').matches)window.scrollTo(window.scrollX,window.scrollY);}catch(e){}};
   const later=()=>{fit();[60,250,600,1200].forEach(t=>setTimeout(fit,t));};
   window.addEventListener('resize',later,{passive:true});window.addEventListener('orientationchange',later);
