@@ -103,6 +103,7 @@ const NTF_ROWS=[
   {g:'Beosztás',k:'crewResp',l:'🙋 Szakember válasza',d:'Vállalta, visszamondta, a naptárban jelzett, lejár az előfoglalás.',who:'mgr',ch:'mpa'},
   {g:'Videók',k:'rev',l:'🔍 Belső ellenőrzésre vár',d:'Egy vágó ellenőrzésre küldött egy videót vagy fotókat.',who:'mgr',ch:'mpa'},
   {g:'Videók',k:'cliDec',l:'⭐ Az ügyfél döntött',d:'Az ügyfél jóváhagyta a videót, vagy javítást kért.',who:'mgr',ch:'mpa'},
+  {g:'Videók',k:'vidAct',l:'🎬 Videók útja',d:'Egy kolléga jóváhagyta, ellenőrzésre küldte, visszadobta, javítást kért vagy elküldte az ügyfélnek egy videót.',who:'mgr',ch:'mpa'},
   {g:'Videók',k:'quote',l:'💰 Fizetős javítás',d:'3. javítási kör kérése, árajánlat elfogadása vagy elutasítása.',who:'mgr',ch:'mpa'},
   {g:'Videók',k:'vidMod',l:'✎ Javítást kértek',d:'Javítást kértek a videódon.',who:'cut',ch:'mpa'},
   {g:'Videók',k:'vidOk',l:'✅ Videó jóváhagyva',d:'Jóváhagyták a videódat.',who:'cut',ch:'mpa'},
@@ -136,10 +137,10 @@ document.addEventListener('change',async e=>{const t=e.target;if(!t||!t.dataset|
 setTimeout(()=>{if(S&&S.me)ntfLoad();},3500);
 
 /* 🔔 a szerveren gyűlő csengő-tételek (beosztás, ügyfél döntése, hozzászólás, instrukció…) – a beállításod szerint */
-const NTF_IC={assign:'👥',eqlist:'🎒',crewResp:'🙋',cliDec:'⭐',quote:'💰',vidMod:'✎',vidCm:'💬',vidIns:'📝',penalty:'➖',dealNext:'📅'};
+const NTF_IC={vidAct:'🎬',timeoff:'🚫',assign:'👥',eqlist:'🎒',crewResp:'🙋',cliDec:'⭐',quote:'💰',vidMod:'✎',vidCm:'💬',vidIns:'📝',penalty:'➖',dealNext:'📅'};
 function bellFeed(){if(!S.me||S.me.viewAs)return [];return (S.ntfFeed||[]).filter(x=>ntfA(x.k)).map(x=>({f:x,at:String(x.at||''),key:'nf|'+x.id}));}
 function bellFeedHtml(x){const f=x.f,kl=(NTF_ROWS.find(r=>r.k===f.k)||{l:''}).l.replace(/^\S+\s/,''),dup=kl&&String(f.t||'').replace(/^\W+/u,'').trim().toLowerCase().startsWith(kl.toLowerCase());   /* ha a cím már kimondja a fajtát (pl. „📅 Mai teendők – …”), a címke nem kell kétszer (2026-12-15) */
-  return `<button type="button" class="bell-it" data-action="bell-feed" data-u="${esc(f.u||'')}">${dup?'':`<span class="bell-k">${NTF_IC[f.k]||'🔔'} ${esc(kl)}</span>`}<b>${esc(f.t)}</b><small>${esc(String(f.at).slice(5,16).replace('-','.').replace('T',' '))}</small></button>`;}
+  return `<button type="button" class="bell-it k-${esc(f.k||'')}" data-action="bell-feed" data-u="${esc(f.u||'')}">${dup?'':`<span class="bell-k">${NTF_IC[f.k]||'🔔'} ${esc(kl)}</span>`}<b>${esc(f.k==='vidAct'?String(f.t||'').replace(/^🎬\s*/u,''):f.t)}</b><small>${esc(String(f.at).slice(5,16).replace('-','.').replace('T',' '))}</small></button>`;}
 ACT['bell-feed']=b=>{const pop=$('bellPop');if(pop)pop.hidden=true;try{pushGo(b.dataset.u||'/');}catch(e){}};   /* ugyanaz az út, mint a telefonos értesítésnél: projekt + videó (a „#p=…&v=…” címet a régi HASH_P nem ismerte fel – Ervin, 2026-12-09) */
 async function ntfFeedPoll(){if(!S||!S.me||S.me.viewAs||document.hidden)return;try{const r=await call('ntfMine',{});S.myNtf=r.prefs||S.myNtf;S.ntfFeed=r.feed||[];bellRender();}catch(e){}}
 setInterval(ntfFeedPoll,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ntfFeedPoll();});

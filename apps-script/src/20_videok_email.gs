@@ -1087,7 +1087,7 @@ function mailCard_(first, line, box, btnUrl, btnLabel, boxColor) {
     + '<p style="margin:0 0 18px"><a href="' + escapeHtml_(btnUrl) + '" style="display:inline-block;background:#1f2933;color:#fff;text-decoration:none;font-weight:bold;padding:10px 18px;border-radius:8px">' + escapeHtml_(btnLabel) + '</a></p></div>';
 }
 let FB_MAIL_ = null;
-let OK_MAIL_ = null, APPR_NOTE_OK_ = false;   // jóváhagyási értesítés a vágónak (a mentés után megy ki)
+let OK_MAIL_ = null, APPR_NOTE_OK_ = false, VACT_ = [];   // jóváhagyási értesítés a vágónak (a mentés után megy ki)
 /* ===== Fizetős (3.+) javítás árajánlata – az ügyvezető készíti és küldi, az ügyfél egy linken fogadja el vagy utasítja el (2026-11-21) =====
    Elfogadáskor a javítás automatikusan feloldódik (a vágó / termelési vezető onnantól mozgathatja), az összeg extraként a projekthez kerül (számlázandó).
    Elutasításkor a videó visszakerül „Jóváhagyásra vár” állapotba (az utolsó változat jóváhagyható). */
@@ -1422,6 +1422,7 @@ function videoSet_(u, a) {
       if (a.st === 'jovahagyva' && v.st !== 'jovahagyva') { v.okAt = now_(); v.okBy = (u.id === 'client' || v.st === 'leadva') ? 'client' : 'team'; }   // a jóváhagyás időpontja; okBy: az ügyfél hagyta jóvá (a jóváhagyó oldalon, vagy az ügyfélnek elküldött videónál a vezető rögzítette) vagy belső jóváhagyás
       if (a.st === 'leadva' && v.st !== 'leadva') { v.seenAt = ''; v.seenLast = ''; v.seenN = 0; }   // újbóli leadás: a korábbi megnyitás már nem számít
       if (u.id !== 'client' && v.st === 'ellen' && (a.st === 'leadva' || a.st === 'jovahagyva') && !v.rvAt) v.rvAt = today_();   /* átment a belső ellenőrzésen – csak vágásos projektnél ennek a napja a kifizetés hónapja */
+      if (a.st !== v.st && !a._quiet) VACT_.push({ from: v.st, to: a.st, name: v.name, k: v.k, vid: v.id, fb: str_(a.fb || '', 6000), cli: u.id === 'client' || a.cli === true });   /* vezetői értesítés (lent, mentés után) */
       v.st = a.st; if (a.st === 'leadva') v.at = today_(); if (!v.editor && !mgr && v.k !== 'foto') v.editor = u.crewId; changed += (changed ? ', ' : '') + v.name + ': ' + a.st;
     }
     p.videos = JSON.stringify(vids);
@@ -1443,6 +1444,7 @@ function videoSet_(u, a) {
   });
   { const L = PC_PRUNE_.splice(0); L.forEach(x => { try { pcPruneQueue_(x[0], x[1]); } catch (e) { Logger.log('Régi verziók törlése: ' + e); } }); }
   logEvent_(u, 'Videó állapota', p.name, changed);
+  { const L = VACT_.splice(0); if (L.length) { try { vidActNotify_(u, pid, p, L); } catch (e) { Logger.log('Videó-esemény értesítés: ' + e); } } }
   if (SALES_DONE_) { const sd = SALES_DONE_; SALES_DONE_ = null; salesNotify_(sd, 'done'); }   // automatikus lezárás: az értékesítő értesül az átadásról
   if (OK_MAIL_) { const om = OK_MAIL_; OK_MAIL_ = null; try { const c = readAll_('crew').find(x => x.id === om.v.editor), em = c && String(c.email || '').trim();
     if (em && em.toLowerCase() !== String(u.email || '').toLowerCase()) { const url = appUrl_() + '#p=' + pid + '&v=' + encodeURIComponent(om.v.id), first = nick_(c.name, c.email), ok = om.kind === 'ok', fwd = !ok && om.via === 'client';
@@ -1575,13 +1577,13 @@ function crewNotifyOk_(to, key) { try { const em = String(to || '').trim().toLow
    Kategória (miről) × csatorna (📧 e-mail, 📲 telefon, 🔔 az appban). Mindenkinek a saját beállítása, az e-mail-címéhez kötve
    (Script Properties: NTF:<email> – csak a kikapcsolt tételek). Alapból minden be van kapcsolva. A régi (csak e-mail) kapcsolók
    kikapcsolt állapota is érvényes marad. A kategóriát a levél tárgyából / típusából ismerjük fel – így minden meglévő levélre működik. */
-const NTF_KEYS_ = ['assign', 'eqlist', 'penalty', 'vidMod', 'vidOk', 'vidCm', 'vidIns', 'vidSent', 'rev', 'cliDec', 'quote', 'crewResp', 'salePay', 'dealNext', 'payIn', 'gReview', 'timeoff'];
+const NTF_KEYS_ = ['assign', 'eqlist', 'penalty', 'vidMod', 'vidOk', 'vidCm', 'vidIns', 'vidSent', 'rev', 'cliDec', 'vidAct', 'quote', 'crewResp', 'salePay', 'dealNext', 'payIn', 'gReview', 'timeoff'];
 const NTF_MAIL_LEGACY_ = { assign: 'assign', eqlist: 'eqlist', penalty: 'penalty', vidOk: 'vidOk', vidMod: 'vidMod', vidCm: 'vidCm', salePay: 'salePay' };
 const NTF_APP_LEGACY_ = { vidSent: 'appSent', vidOk: 'appOk', salePay: 'appPay' };
 /* azoknál, ahol az e-mail / telefon új lehetőség, alapból ki van kapcsolva (ne érjen meglepetés) */
-const NTF_DEF_OFF_ = { payIn: { m: 1, p: 1 }, gReview: { m: 1, p: 1 } };
+const NTF_DEF_OFF_ = { payIn: { m: 1, p: 1 }, gReview: { m: 1, p: 1 }, vidAct: { m: 1, p: 1 } };
 /* a csengő („az appban”) ezeknél a szerveren gyűlik (a többit – ellenőrzésre vár, a videóid útja, kifizetés, értékelés – az app maga számolja) */
-const NTF_FEED_KEYS_ = ['timeoff', 'assign', 'eqlist', 'crewResp', 'cliDec', 'quote', 'vidMod', 'vidCm', 'vidIns', 'penalty', 'dealNext'];
+const NTF_FEED_KEYS_ = ['timeoff', 'assign', 'eqlist', 'crewResp', 'cliDec', 'vidAct', 'quote', 'vidMod', 'vidCm', 'vidIns', 'penalty', 'dealNext'];
 function ntfFeedAdd_(emails, key, subject, text, opts) {
   if (!emails.length || NTF_FEED_KEYS_.indexOf(key) < 0) return;
   const d = ntfDigest_(subject, text, opts), it = { id: Utilities.getUuid().slice(0, 12), k: key, t: String(subject || '').replace(/^\[TESZT[^\]]*\]\s*/, '').slice(0, 140), b: d.body.slice(0, 200), u: d.url, at: now_() };
@@ -1593,6 +1595,7 @@ function ntfFeed_(email) { try { const lim = Utilities.formatDate(new Date(Date.
 function ntfKey_(subject, cat) {
   const s = String(subject || '').replace(/^\[TESZT[^\]]*\]\s*/, '');
   if (cat === 'eqlist') return 'eqlist'; if (cat === 'penalty') return 'penalty'; if (cat === 'payStatement' || cat === 'invite' || cat === 'invoice' || cat === 'penAdmin') return '';
+  if (/^🎬 /.test(s)) return 'vidAct';
   if (/^[^:]{1,60} (jóváhagyta|módosítást kér): /.test(s)) return 'cliDec';   // ügyfél döntése: „Enikő módosítást kér: Short videó 3” (2026-12-15)
   if (/^[^:]{1,60} fizetős javítást kér: /.test(s)) return 'quote';
   if (/ [✓✎] (Jóváhagyva|Módosítást kér)( · |$)/.test(s)) return 'cliDec';   // régi formátum: „Interjú ✓ Jóváhagyva · Andi” (2026-12-09) – a videó neve elöl áll, ezért ez előbb jön
@@ -1655,6 +1658,29 @@ function myNotify_(u, a) {
   withLock_(() => { const sh = sheetFor_('crew'), row = findRow_(sh, u.crewId); if (!row) throw new Error('A szakember nem található.'); const c = readRow_('crew', sh, row);
     const n = crewNotifyOf_(c); n[key] = !!a.on; const st = {}; NOTIFY_KEYS_.forEach(k => { if (n[k] === false) st[k] = false; }); c.notify = JSON.stringify(st); putRow_('crew', sh, c, row); dbFlush_(); out = n; });
   return { notify: out };
+}
+/** Videó állapotváltozása → a projektvezetők (ügyvezető, termelési vezető) értesítése – aki a műveletet végezte, az nem kap.
+ *  (Ervin, 2026-12-17: „legyen értesítés, ha valaki elfogadta a videót, javítást kér, módosítást kér, visszadobta…”) Alapból csak a csengőben (az appban). */
+function vidActNotify_(u, pid, p, L) {
+  const me = String(u && u.email || '').trim().toLowerCase(), pn = sval_(p && p.name) || '', who = u && u.id === 'client' ? '' : nick_(u.name, u.email);
+  const to = loadUsers_().filter(x => x && (x.role === 'admin' || x.role === 'editor') && !x.disabled && /@/.test(String(x.email || '')) && String(x.email).trim().toLowerCase() !== me).map(x => String(x.email).trim());
+  if (!to.length) return;
+  L.forEach(e => { const f = e.from, t = e.to, foto = e.k === 'foto', nm = vShort_(e.name) || e.name;
+    let what = '';
+    if (t === 'jovahagyva') what = e.cli ? '✅ Az ügyfél jóváhagyta' : '✅ Jóváhagyva';
+    else if (t === 'leadva' && f === 'ellen') what = '📤 Belső ellenőrzésen átment, az ügyfélnek elküldve';
+    else if (t === 'leadva') what = '📤 Elküldve az ügyfélnek jóváhagyásra';
+    else if (t === 'ellen') what = '🔍 Belső ellenőrzésre küldve';
+    else if ((t === 'vagas' || t === 'modositas') && f === 'ellen') what = '↩️ Visszadobva a belső ellenőrzésből – javítás kell';
+    else if ((t === 'vagas' || t === 'modositas') && (f === 'leadva' || e.cli)) what = '✎ Módosítást kér' + (e.cli ? ' az ügyfél' : '');
+    else if (f === 'jovahagyva') what = '↩️ Kivéve a Jóváhagyva oszlopból';
+    else if (t === 'vagas') what = '✂️ Utómunka elkezdve';
+    else if (t === 'vagasra') what = '⏸ Visszatéve: utómunkára vár';
+    if (!what) return;
+    if (e.cli) return;   /* az ügyfél döntéséről a „⭐ Az ügyfél döntött” értesítés szól – itt nem kétszer */
+    const subj = '🎬 ' + nm + ' · ' + what.replace(/^\S+\s/, '') + (who ? ' · ' + who : '') + ' (' + pn + ')', url = appUrl_() + '#p=' + pid + '&v=' + encodeURIComponent(e.vid);
+    const body = what + (foto ? ' (fotók)' : '') + (who ? ' – ' + who : '') + '\n' + pn + (nm !== e.name ? ' – ' + e.name : '') + (e.fb ? '\n\n' + pinStrip_(e.fb).slice(0, 600) : '') + '\n\n' + url;
+    gmailSend_(to.join(','), subj, body, { name: 'Lumos Motion Projekttervező', __nk: 'vidAct', __info: 1 }); });
 }
 /** az ügyvezetők értesítése (beérkezett kifizetés, új Google-értékelés) – mindenki a saját beállítása szerint kapja (alapból csak az appban) */
 function adminNtf_(key, subject, text) {

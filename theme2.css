@@ -6217,3 +6217,20 @@ html body input.inp.inp-time::-webkit-date-and-time-value{text-align:left}
   html body #modalRoot #mform:not(.m-video) .mfoot:has(.portal-btns):has(>button[type=submit])>[data-action=modal-cancel]{grid-column:1!important;grid-row:2!important}
   html body #modalRoot #mform:not(.m-video) .mfoot:has(.portal-btns):has(>button[type=submit])>button[type=submit]{grid-column:2!important;grid-row:2!important;width:100%!important}
 }
+
+/* Értesítések (csengő) – Ervin, 2026-12-17: minden értesítés külön kártya, a fajta színes csíkkal */
+html body #bellPop .bell-it{display:block!important;width:calc(100% - 16px)!important;margin:0 8px 8px!important;background:#fff!important;border:1px solid var(--line,#dfe3ea)!important;border-left:4px solid #c3cad6!important;border-radius:12px!important;box-shadow:0 1px 2px rgba(29,42,56,.06)!important;text-align:left}
+html body #bellPop .bell-it:hover{background:#f7f9fc!important;border-color:#c9d1dc!important}
+html body #bellPop .bell-it+.bell-it{border-top:1px solid var(--line,#dfe3ea)!important}
+html body #bellPop .bell-it small{display:block;margin-top:4px;color:var(--muted,#6b7785)}
+html body #bellPop{background:#f3f5f8!important}
+html body #bellPop h4{background:#f3f5f8}
+html body #bellPop .bell-it:has(.bell-k.pay){border-left-color:#2e9e62!important}
+html body #bellPop .bell-it:has(.bell-k.rv),html body #bellPop .bell-it.k-rev{border-left-color:#e08a1e!important}
+html body #bellPop .bell-it.k-cliDec{border-left-color:#e0b21e!important}
+html body #bellPop .bell-it.k-vidAct{border-left-color:#6a5acd!important}
+html body #bellPop .bell-it.k-vidMod{border-left-color:#d93025!important}
+html body #bellPop .bell-it.k-dealNext{border-left-color:#1a73e8!important}
+html body #bellPop .bell-it.k-quote{border-left-color:#b8860b!important}
+html body #bellPop .bell-it:is(.k-assign,.k-crewResp,.k-timeoff,.k-eqlist){border-left-color:#0b8a8a!important}
+html body #bellPop .bell-it.k-vidAct .bell-k{background:#efecfb;color:#4b3aa8}
