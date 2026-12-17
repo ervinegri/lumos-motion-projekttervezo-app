@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d54cdb646f",
+"at": "2026-12-17T17:38:12+01:00",
+"msg": "Belépés: kisebb cím"
+},
+{
 "id": "af1244aaa7",
 "at": "2026-12-17T17:37:54+01:00",
 "msg": "Belépés folyamatban: mozgó pontok a Google-gomb helyén (app és ügyfélportál), szöveg nélkül"
@@ -132,9 +137,9 @@ const ITEMS = [
 "msg": "Lehetőség: a levelek a Gmailből (teljes szöveg, saját postafiók is), a HubSpot-másolat kimarad; mezők rendezése (típus+helyszín, szolgáltatások teljes szélességben, napok+érték egy sorban)"
 },
 {
-"id": "9baffdee93",
-"at": "2026-12-17T08:12:16+01:00",
-"msg": "Új lehetőség: Várható érték mező kerete; másodlagos e-mail a fő e-mail alatt, ×-szel eltüntethető"
+"id": "c5fea1f36a",
+"at": "2026-12-17T07:12:27Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
