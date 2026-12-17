@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "75f55274bd",
+"at": "2026-12-17T12:07:31+01:00",
+"msg": "Telefon: az ablak nem kap beragadt fix magasságot (lebegő gombsor), ügyfél ablak portál-gombjai külön, olvasható sorban"
+},
+{
 "id": "8d5aa68047",
 "at": "2026-12-17T11:49:02+01:00",
 "msg": "Ügyfelek telefonon: kis margó, ügyfelenként egy sor (név · jelzés · cím, ami nem fér ki, rövidül)"
@@ -137,9 +142,9 @@ const ITEMS = [
 "msg": "Ügyfélportál: látványosabb belépő oldal"
 },
 {
-"id": "ad4825fc20",
-"at": "2026-12-16T08:29:46+01:00",
-"msg": "Portál javítás-ablak: posztorkép (pCloud bélyegkép) és első képkocka azonnal"
+"id": "b6c8c38750",
+"at": "2026-12-16T07:29:58Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
