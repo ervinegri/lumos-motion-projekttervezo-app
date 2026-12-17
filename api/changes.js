@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "9cc287f015",
+"at": "2026-12-17T17:53:27+01:00",
+"msg": "Fejléc: a csengő a felhasználó előtt (bal oldalt); Belépés cím kicsit nagyobb"
+},
+{
 "id": "d54cdb646f",
 "at": "2026-12-17T17:38:12+01:00",
 "msg": "Belépés: kisebb cím"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Névjegy-QR: csak Vissza gomb"
 },
 {
-"id": "7ec666787a",
-"at": "2026-12-17T08:16:00+01:00",
-"msg": "Lehetőség: a levelek a Gmailből (teljes szöveg, saját postafiók is), a HubSpot-másolat kimarad; mezők rendezése (típus+helyszín, szolgáltatások teljes szélességben, napok+érték egy sorban)"
-},
-{
-"id": "c5fea1f36a",
-"at": "2026-12-17T07:12:27Z",
+"id": "72fef178f6",
+"at": "2026-12-17T07:16:12Z",
 "msg": "Változásnapló frissítése"
 }
 ];
