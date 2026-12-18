@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "dccca5e4ad",
+"at": "2026-12-18T09:40:07+01:00",
+"msg": "Ügyfelek: a fizetési fegyelem (határidőre fizet / átlagos késés) nem a listában, hanem az ügyfél adatlapján"
+},
+{
 "id": "eadf32762f",
 "at": "2026-12-18T09:39:41+01:00",
 "msg": "Idővonal: görgetés közben is képkockánként frissül, mely projektek látszanak (és a hónapválasztó) – nem csak megálláskor; csak a betöltött időszak szélén való átrendezés vár a megállásra"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Ügyfél-videólejátszó: ← / → 5 mp ugrás (a lejátszás megy tovább), Shift-tel képkocka"
 },
 {
-"id": "7d0cf5d2c2",
-"at": "2026-12-18T08:39:06+01:00",
-"msg": "Ügyfélportál: sötét módban frissítéskor nem villan fehéren (a sötét mód már a <head>-ben, kirajzolás előtt bekapcsol – pdark.js)"
-},
-{
-"id": "19ab370bfc",
-"at": "2026-12-18T07:38:33Z",
+"id": "7b4dc3f085",
+"at": "2026-12-18T07:39:21Z",
 "msg": "Változásnapló frissítése"
 }
 ];
