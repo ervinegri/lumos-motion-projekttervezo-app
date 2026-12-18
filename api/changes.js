@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "343ca5f4de",
+"at": "2026-12-18T20:43:18Z",
+"msg": "Új projekt ne ugorjon magától a Helyszíni munkára; visszahúzható a Tervezésre"
+},
+{
 "id": "a20e70276e",
 "at": "2026-12-18T21:37:54+01:00",
 "msg": "Apró részletek: benyomódó gombok; csillogó töltési vázak a „Betöltés…” helyett (app, ügyfélportál, jóváhagyó oldal); telefonon a jóváhagyás gombjai lent rögzítve; „elküldve” visszajelzésnél kis papírrepülő"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "fc57251eb9",
 "at": "2026-12-18T09:48:11Z",
 "msg": "Tagi kölcsön: a Revolut magánszámláról érkező utalás (Erste gyűjtőszámlán át) Revolutként látszik"
-},
-{
-"id": "3632486d8c",
-"at": "2026-12-18T09:45:08Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
