@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b1ab7147a3",
+"at": "2026-12-18T08:41:30+01:00",
+"msg": "Ügyfélportál: az előre átadott videóadatokban is ott vannak a korábbi kérések és változatok (eddig csak külön megnyitva látszottak)"
+},
+{
 "id": "ee6861a10f",
 "at": "2026-12-18T08:40:31+01:00",
 "msg": "Ügyfél-videólejátszó: ← / → 5 mp ugrás (a lejátszás megy tovább), Shift-tel képkocka"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Belépés: logó és szöveg középen"
 },
 {
-"id": "f680764f64",
-"at": "2026-12-17T17:28:14+01:00",
-"msg": "Belépés: „Üdv újra!” helyett „Belépés”"
-},
-{
-"id": "6e0e0124e0",
-"at": "2026-12-17T16:17:52Z",
+"id": "06b405d40e",
+"at": "2026-12-17T16:28:29Z",
 "msg": "Változásnapló frissítése"
 }
 ];
