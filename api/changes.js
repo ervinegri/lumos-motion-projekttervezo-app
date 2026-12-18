@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "dbb27bab72",
+"at": "2026-12-18T08:26:33+01:00",
+"msg": "Jóváhagyó oldal / ügyfélportál: az ügyfélnek korábban elküldött változatok visszanézhetők (döntés csak a mostanin)"
+},
+{
 "id": "16c641ed4f",
 "at": "2026-12-18T08:22:03+01:00",
 "msg": "Lehetőség mentése: sikeres mentéskor a Mentés gomb zöld, pipával, utána zárul az ablak"
@@ -132,9 +137,9 @@ const ITEMS = [
 "msg": "Ügyfél: a jóváhagyó oldalon az előző kör(ök) módosítási kérései pontokba szedve, kipipálhatóan, kattintható időkóddal; az ügyfélnek menő videós levelek végén az ügyfélportál linkje (ha a címzettnek van hozzáférése) – az előnézetben is"
 },
 {
-"id": "899a22884c",
-"at": "2026-12-17T15:08:01+01:00",
-"msg": "Újdonság: Videók útja értesítés (termelési vezető)"
+"id": "32df4d0431",
+"at": "2026-12-17T14:08:11Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
