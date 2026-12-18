@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e2cb8f446c",
+"at": "2026-12-18T09:24:21+01:00",
+"msg": "Ügyfélportál: a projektek becsukhatók (a címre kattintva; eszközönként megjegyzi)"
+},
+{
 "id": "dd47cef328",
 "at": "2026-12-18T09:23:57+01:00",
 "msg": "pCloud: vezetői újrapárosítás (pcRelink) – a nem lejátszható videóhoz a projekt mappájából keres fájlt, és ha nincs, listázza a mappa videóit"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "dbb27bab72",
 "at": "2026-12-18T08:26:33+01:00",
 "msg": "Jóváhagyó oldal / ügyfélportál: az ügyfélnek korábban elküldött változatok visszanézhetők (döntés csak a mostanin)"
-},
-{
-"id": "16c641ed4f",
-"at": "2026-12-18T08:22:03+01:00",
-"msg": "Lehetőség mentése: sikeres mentéskor a Mentés gomb zöld, pipával, utána zárul az ablak"
 }
 ];
 const allowed = require('./_auth.js');
