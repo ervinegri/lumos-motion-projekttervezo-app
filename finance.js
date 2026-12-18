@@ -406,7 +406,12 @@ function viewFinance(){
 
 /* Tagi kölcsön kártya összecsukása (Ervin, 2026-12-18: „lehessen bezárni”) – az állapot az eszközön megmarad */
 function loanFold(){if(S._loanFold===undefined){try{S._loanFold=localStorage.getItem('lm_loanFold')==='1';}catch(e){S._loanFold=false;}}return S._loanFold;}
-ACT['loan-fold']=()=>{S._loanFold=!loanFold();try{localStorage.setItem('lm_loanFold',S._loanFold?'1':'0');}catch(e){}render(true);};
+ACT['loan-fold']=()=>{const h0=document.querySelector('.loan-h'),top0=h0?h0.getBoundingClientRect().top:null,de=document.documentElement,H0=de.scrollHeight;
+  S._loanFold=!loanFold();try{localStorage.setItem('lm_loanFold',S._loanFold?'1':'0');}catch(e){}render(true);
+  /* a fejléc maradjon a kurzor alatt (Ervin, 2026-12-18): összecsukáskor a lap alja nem húzza fel a nézetet – ideiglenes alsó hely, amíg vissza nem görgetsz */
+  const h=document.querySelector('.loan-h');if(!h||top0===null)return;const pad=Math.max(0,H0-de.scrollHeight);
+  if(pad){document.body.style.paddingBottom=pad+'px';const off=()=>{if(window.scrollY+window.innerHeight<de.scrollHeight-pad-4){document.body.style.paddingBottom='';window.removeEventListener('scroll',off);}};setTimeout(()=>window.addEventListener('scroll',off,{passive:true}),50);}
+  window.scrollBy(0,h.getBoundingClientRect().top-top0);};
 /* Tagi kölcsön ↔ banki utalások (Ervin, 2026-12-18 – „ne külön gombra, hanem egyenesen a táblázatban”): melyik sorhoz van banki tétel, és melyik utalás nincs még rögzítve */
 function loanBankPairs(){const L=((S.fin&&S.fin.loan)||[]),T=((S.fin&&S.fin.bankTxLoan)||[]).slice().sort((a,b)=>(a.loanGuess?1:0)-(b.loanGuess?1:0)||String(a.valueDate).localeCompare(String(b.valueDate))),used=new Set(),byLoan={},pend=[];
   const A=t=>Math.round(Math.abs(Number(t.amount)||0)),K=t=>t.dir==='KI'?'vissza':'be',LA=x=>Math.round(Number(x.amount)||0),D=(a,b)=>Math.abs(new Date(a)-new Date(b))/864e5,rest=[];
