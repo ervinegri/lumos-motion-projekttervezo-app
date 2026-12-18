@@ -466,6 +466,7 @@ function clientMailGet_(u, a) {
   const pid = str_(a.projectId, 64), vid = str_(a.id, 40), at = String(a.at || '').slice(0, 19);
   const ck = 'cmail2_' + sha256hex_(pid + '|' + vid + '|' + at).slice(0, 32), C = CacheService.getScriptCache();
   try { const h = C.get(ck); if (h) return JSON.parse(h); } catch (e) { }
+  mailCopyDir_();   /* a Drive-on tárolt másolatokhoz az Apps Script kell: a gyors úton (Vercel) ez itt átadja neki a kérést – különben a lenti try/catch-ek csendben elnyelték, és nem találta meg a meglévő másolatot (Ervin, 2026-12-18) */
   const p = readAll_('projects').find(x => String(x.id) === pid); if (!p) throw new Error('A projekt nem található.');
   const v = parseVideos_(p.videos).find(x => x.id === vid); if (!v) throw new Error('A videó nem található.');
   const nrm = x => String(x || '').replace('T', ' ').slice(0, 16), SEND_RE = /^(Ügyfélnek elküldve|TESZT: az ügyfélnek)/;
