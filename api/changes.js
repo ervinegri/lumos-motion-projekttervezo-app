@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "5dd3bcf6f8",
+"at": "2026-12-18T08:47:11+01:00",
+"msg": "Ügyfélportál: a videó bezárása utáni háttérfrissítés nem halványítja el a táblát (a töltésjelző csak ügyfélváltáskor)"
+},
+{
 "id": "204950f156",
 "at": "2026-12-18T08:46:33+01:00",
 "msg": "Sötét mód: nyugodtabb idővonal (semleges hétvége és rácsvonalak, nem lila csoportcímek, tompább vágás-sávok); a szinte fehér színezett hátterek nem lesznek élénk sötétkékek"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "04da0777e2",
 "at": "2026-12-17T17:34:52+01:00",
 "msg": "Ügyfélportál belépés: csak logó, Belépés, Google-gomb"
-},
-{
-"id": "46065a6fd1",
-"at": "2026-12-17T17:32:27+01:00",
-"msg": "Ügyfélportál: üveghatású belépés (mint a Projekttervezőben); fiókgombon a keresztnév, a menüben az e-mail egy sorban"
 }
 ];
 const allowed = require('./_auth.js');
