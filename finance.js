@@ -413,7 +413,7 @@ const LOAN_BANKS={be:['OTP','Revolut','Binx'],vissza:['Binx','OTP','Revolut']};
 const loanBank=l=>l.bank||((/\b(binx|otp|revolut)\b/i.exec(l.note||'')||[])[1]||'').replace(/^./,c=>c.toUpperCase()).replace(/^Otp$/,'OTP');   // régi tételeknél a megjegyzésből
 /* Bankszámlaszámból a bank neve (magyar számlánál a GIRO-bankkód, azaz az első 3 jegy; IBAN-nál az országkód utáni rész) – a háttér bankNameOf_ párja */
 const BANK_CODES=[['117','OTP'],['304','Binx'],['120','Raiffeisen'],['121','Raiffeisen'],['104','K&H'],['107','CIB'],['109','UniCredit'],['116','Erste'],['100','MÁK']];
-const BANK_ACC={'116000060000000002977889':''};   // ismert közvetítő (gyűjtő) számlák: a bankkód nem a küldő bankját mutatja (az Erste-számlán át érkezett külföldi utalás, 2026-02-16 / 05-12)
+const BANK_ACC={'116000060000000002977889':'Revolut'};   // ismert közvetítő (gyűjtő) számlák: a bankkód nem a küldő bankját mutatja – a Revolut magánszámláról jövő HUF-utalás ezen az Erste-számlán át érkezik (Ervin, 2026-12-18)
 function bankNameOf(acc){const s=String(acc||'').replace(/[\s-]+/g,'').toUpperCase();if(!s)return '';
   if(/^LT\d{2}325/.test(s)||/^GB\d{2}REVO/.test(s)||/^IE\d{2}REVO/.test(s))return 'Revolut';if(/^BE\d{2}967/.test(s))return 'Wise';
   if(/^[A-Z]{2}\d{2}/.test(s)&&!/^HU/.test(s))return '';const d=s.replace(/^HU\d{2}/,'').replace(/\D/g,'');if(d.length<16)return '';
