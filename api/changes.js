@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "fc57251eb9",
+"at": "2026-12-18T09:48:11Z",
+"msg": "Tagi kölcsön: a Revolut magánszámláról érkező utalás (Erste gyűjtőszámlán át) Revolutként látszik"
+},
+{
 "id": "6222772baa",
 "at": "2026-12-18T09:44:53Z",
 "msg": "Tagi kölcsön: a „Tagi hitel” közleményű utalások is párosulnak (02-16, 05-12, 10-18 a Binx-kivonat szerint), banki díj miatt ±1%-kal eltérő összeg is; közvetítő gyűjtőszámla nem jelenik meg bankként"
@@ -125,16 +130,6 @@ const ITEMS = [
 "id": "2c2844caac",
 "at": "2026-12-18T08:59:52+01:00",
 "msg": "Videókártya: a megnyitás-jelzés tömörebb (👁️ + mikor nyitották meg; ✉️ + mikor küldtük ki)"
-},
-{
-"id": "b9d0fbe433",
-"at": "2026-12-18T08:57:37+01:00",
-"msg": "Ügyfél-levél előkeresése: csak az a levél jöhet, amelynek címzettjei között ott az ügyfél (egy továbbított levél a szálban nem); a régi, hibás találatok gyorsítótára érvénytelen"
-},
-{
-"id": "76e93ea860",
-"at": "2026-12-18T07:53:32Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
