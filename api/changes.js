@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "09885db434",
+"at": "2026-12-18T22:07:32Z",
+"msg": "Új verzió sáv: a „Mi változott?” lista előtöltődik, kattintásra azonnal látszik"
+},
+{
 "id": "ac531b21a3",
 "at": "2026-12-18T22:03:45Z",
 "msg": "Jóváhagyási emlékeztető: a kiküldött levél visszanézhető a bejegyzés alatt; a visszanézésben nincs aláírás"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "3aa3d7fc65",
 "at": "2026-12-18T10:13:50Z",
 "msg": "Banki tétel elvetése/rögzítése frissítésbiztos: függő kérés a böngészőben, betöltéskor újraküldés"
-},
-{
-"id": "f432372a69",
-"at": "2026-12-18T10:06:16Z",
-"msg": "Banki tétel elvetése a háttérben (nem kell várni)"
 }
 ];
 const allowed = require('./_auth.js');
