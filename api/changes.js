@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d1db6c6caf",
+"at": "2026-12-18T21:46:44+01:00",
+"msg": "Részletek: azonnali pipa a szerkesztett mezőknél mentéskor; csúszó fül-kiemelés (menü és alfülek); jóváhagyáskor zölddel telő pipa; portál frissítéskor azonnal a legutóbbi tábla (nincs töltési váz)"
+},
+{
 "id": "343ca5f4de",
 "at": "2026-12-18T20:43:18Z",
 "msg": "Új projekt ne ugorjon magától a Helyszíni munkára; visszahúzható a Tervezésre"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "0795f1a5bd",
 "at": "2026-12-18T09:50:48Z",
 "msg": "Banki tételek: a „→ Tagi kölcsön” gomb csak a tagi kölcsönös partnernél (Ervin számlái) látszik; a táblában már szereplő tagi kölcsön utalás nem vár párosításra"
-},
-{
-"id": "fc57251eb9",
-"at": "2026-12-18T09:48:11Z",
-"msg": "Tagi kölcsön: a Revolut magánszámláról érkező utalás (Erste gyűjtőszámlán át) Revolutként látszik"
 }
 ];
 const allowed = require('./_auth.js');
