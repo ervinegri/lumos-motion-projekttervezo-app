@@ -469,7 +469,7 @@ function clientMailGet_(u, a) {
   mailCopyDir_();   /* a Drive-on tárolt másolatokhoz az Apps Script kell: a gyors úton (Vercel) ez itt átadja neki a kérést – különben a lenti try/catch-ek csendben elnyelték, és nem találta meg a meglévő másolatot (Ervin, 2026-12-18) */
   const p = readAll_('projects').find(x => String(x.id) === pid); if (!p) throw new Error('A projekt nem található.');
   const v = parseVideos_(p.videos).find(x => x.id === vid); if (!v) throw new Error('A videó nem található.');
-  const nrm = x => String(x || '').replace('T', ' ').slice(0, 16), SEND_RE = /^(Ügyfélnek elküldve|TESZT: az ügyfélnek)/;
+  const nrm = x => String(x || '').replace('T', ' ').slice(0, 16), SEND_RE = /^(Ügyfélnek elküldve|TESZT: az ügyfélnek|⏰ Jóváhagyási emlékeztető elküldve|TESZT: a jóváhagyási emlékeztető)/;
   /* a bejegyzés a videó (vagy egy korábbi változatának) hozzászólásai között; ha nincs meg pontosan, a megadott időpont és címzett alapján keresünk */
   const all = [].concat(v.cm || [], ...((v.vers || []).map(r => (r && r.cm) || []))).filter(x => SEND_RE.test(String(x.t || '')));
   const c = all.find(x => nrm(x.at) === nrm(at)) || all.sort((x, y) => Math.abs(new Date(nrm(x.at).replace(' ', 'T')) - new Date(nrm(at).replace(' ', 'T'))) - Math.abs(new Date(nrm(y.at).replace(' ', 'T')) - new Date(nrm(at).replace(' ', 'T'))))[0] || { at: at, t: 'Ügyfélnek elküldve (' + str_(a.to, 300) + ')' };
@@ -478,7 +478,9 @@ function clientMailGet_(u, a) {
   const t0 = Utilities.parseDate(nrm(at), SHEET_TZ, 'yyyy-MM-dd HH:mm').getTime(), day = ms => Utilities.formatDate(new Date(ms), SHEET_TZ, 'yyyy/MM/dd');
   const q = 'in:sent ' + (to && !/^TESZT/.test(String(c.t)) ? 'to:' + to + ' ' : '') + 'after:' + day(t0 - 864e5) + ' before:' + day(t0 + 2 * 864e5);
   let out = mailCopyGet_(pid + '|' + vid + '|' + nrm(c.at || at));   // küldéskor eltett másolat (2026-12-14 óta)
-  if (!out) out = mailCopyNear_(t0, to, v);   /* tartalék: a másolatok között időpont + címzett alapján (ha a kulcs nem egyezik, pl. a kártya azonosítója közben változott) – Ervin, 2026-12-17 */
+  if (!out) out = mailCopyNear_(t0, to, v);
+  const remind = REMIND_RE_.test(String(c.t || ''));
+  if (!out && remind) { out = clientRemindRebuild_(p, v, c); if (!out) throw new Error('Az emlékeztető levél nem állítható elő újra (nincs előtte ügyfélnek küldött levél).'); return out; }   /* a 2026-12-18 előtt kiküldött emlékeztetőnek nincs másolata: a küldés adataiból ugyanúgy felépítjük */   /* tartalék: a másolatok között időpont + címzett alapján (ha a kulcs nem egyezik, pl. a kártya azonosítója közben változott) – Ervin, 2026-12-17 */
   if (!out) { let best = null, bd = Infinity;
     const toL = /^TESZT/.test(String(c.t)) ? '' : String(to || '').toLowerCase();
     GmailApp.search(q, 0, 30).forEach(th => th.getMessages().forEach(msg => { if (toL && (String(msg.getTo() || '') + ' ' + String(msg.getCc() || '') + ' ' + String(msg.getBcc() || '')).toLowerCase().indexOf(toL) < 0) return; const d = Math.abs(msg.getDate().getTime() - t0); if (d < bd && d <= 20 * 60000) { bd = d; best = msg; } }));
@@ -640,9 +642,8 @@ function clientRemindRun_() {
     accept.forEach(x => { try { out.push(p.name + ': ' + clientAutoAccept_(p, x, users)); } catch (e) { Logger.log('Automatikus elfogadás (' + p.name + '): ' + e); } }); });
   return out.length ? out.join(' | ') : 'nincs teendő';
 }
-function clientRemindSend_(p, code, g, users, live) {
-  const tos = String(g.last.to).split(/\s*,\s*/).filter(x => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)); if (!tos.length) return 'nincs címzett';
-  const sender = users.find(x => x.name === g.last.by && x.email && !x.disabled) || users.find(x => x.role === 'admin' && x.email && !x.disabled); if (!sender) return 'nincs küldő';
+/** a jóváhagyási emlékeztető levele (küldéshez és a már kiküldött levél visszanézéséhez is – Ervin, 2026-12-18: „mutasd a szöveget is”) */
+function clientRemindMail_(p, code, g, sender, tos) {
   const en = clientEn_(p), multi = g.vs.length > 1, foto = !multi && g.vs[0].k === 'foto', url = CLIENT_URL + '/' + code, pname = sval_(p.name), vname = vShort_(g.vs[0].name);
   const T = g.dlK ? clientRemindTexts_(en, clientFirst_(p, tos[0]), multi, foto, pname, vname, g.last.at, g.dlK) : clientRemindTextsOld_(en, clientFirst_(p, tos[0]), multi, foto, pname, vname);
   const btn = '<a href="' + escapeHtml_(url) + '" style="display:inline-block;background:#f6efe1;border:1px solid #e3d3b0;border-radius:10px;padding:6px 22px 6px 10px;text-decoration:none;color:#1d2a38;font-family:Montserrat,Arial,sans-serif;line-height:1.2"><img src="' + FRONTEND_URL + '/mail/stamp.png" width="48" height="48" alt="Lumos Motion" style="vertical-align:middle;border:0;display:inline-block"><span style="display:inline-block;vertical-align:middle;border-left:1px solid #e3d3b0;padding-left:14px;margin-left:12px;font-size:15px;font-weight:600;color:#1d2a38;line-height:26px;white-space:nowrap">'
@@ -651,13 +652,34 @@ function clientRemindSend_(p, code, g, users, live) {
   const dlRe = /( by [A-Z][a-z]+day, \d+ [A-Z][a-z]+ \d{4}| \d{4}\. [a-zá-ű]+ \d+-ig \([a-zá-ű]+\))/;   // a határidő félkövéren
   const lineHtml = l => { const m = dlRe.exec(l); return m ? escapeHtml_(l.slice(0, m.index)) + ' <b>' + escapeHtml_(m[0].trim()) + '</b>' + escapeHtml_(l.slice(m.index + m[0].length)) : escapeHtml_(l); };
   const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + T.lines.map(lineHtml).join('<br>') + '<br><br>' + btn + '</div>' + (sig ? '<br>' + sig.html : '');
+  return { T: T, url: url, sig: sig, html: html };
+}
+const REMIND_RE_ = /^(⏰ Jóváhagyási emlékeztető elküldve|TESZT: a jóváhagyási emlékeztető)/;
+/** régebbi (másolat nélküli) emlékeztető visszanézése: a bejegyzés + az előtte lévő ügyfélnek küldés alapján ugyanaz a levél */
+function clientRemindRebuild_(p, v, c) {
+  const at = String(c.at || ''), m = /\(([^)]*@[^)]*)\)/.exec(String(c.t || '')); if (!m) return null;
+  const tos = m[1].split(/\s*,\s*/).filter(x => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)); if (!tos.length) return null;
+  let last = null; (v.cm || []).forEach(x => { const mm = /^Ügyfélnek elküldve \(([^)]+)\)/.exec(String(x.t || '')); if (mm && String(x.at) <= at && (!last || String(x.at) >= last.at)) last = { at: String(x.at), to: mm[1], by: x.by }; });
+  if (!last) return null;
+  const sentK = last.at.slice(0, 10), dlK = sentK >= CL_DL_FROM_ ? addWorkdays_(sentK, CL_ACC_WD_) : '';
+  let vs = parseVideos_(p.videos).filter(y => y.cl && y.cl === v.cl && (y.cm || []).some(z => String(z.at) === at && REMIND_RE_.test(String(z.t || '')))); if (!vs.length) vs = [v];
+  const users = loadUsers_(), sender = users.find(x => x.name === last.by && x.email && !x.disabled) || users.find(x => x.role === 'admin' && x.email && !x.disabled); if (!sender) return null;
+  const M = clientRemindMail_(p, v.cl || '', { last: last, vs: vs, dlK: dlK }, sender, tos), test = /^TESZT/.test(String(c.t || ''));
+  return { subject: (test ? '[TESZT – valójában neki: ' + tos.join(', ') + '] ' : '') + M.T.subj, from: (sender.name || 'Lumos Motion') + ' <' + sender.email + '>', to: test ? String(sender.email) : tos.join(', '), date: at.replace('T', ' ').slice(0, 16), html: M.html, rebuilt: true };
+}
+function clientRemindSend_(p, code, g, users, live) {
+  const tos = String(g.last.to).split(/\s*,\s*/).filter(x => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)); if (!tos.length) return 'nincs címzett';
+  const sender = users.find(x => x.name === g.last.by && x.email && !x.disabled) || users.find(x => x.role === 'admin' && x.email && !x.disabled); if (!sender) return 'nincs küldő';
+  const M = clientRemindMail_(p, code, g, sender, tos), T = M.T, url = M.url, sig = M.sig, html = M.html;
   const sendTo = live ? tos.join(', ') : String(sender.email || ''); if (!sendTo) return 'nincs küldő cím';
   const subj = (live ? '' : '[TESZT – valójában neki: ' + tos.join(', ') + '] ') + T.subj;
-  const sent = gmailSend_(sendTo, subj, T.lines.join('\n') + '\n\n' + url + (sig ? '\n\n' + sig.text : ''), Object.assign(mailOptsFor_(sender, html), { name: sender.name || 'Lumos Motion', __keepFrom: 1 }));
+  MAIL_CAP_ = []; let sent, cap;
+  try { sent = gmailSend_(sendTo, subj, T.lines.join('\n') + '\n\n' + url + (sig ? '\n\n' + sig.text : ''), Object.assign(mailOptsFor_(sender, html), { name: sender.name || 'Lumos Motion', __keepFrom: 1 })); } finally { cap = MAIL_CAP_; MAIL_CAP_ = null; }
   if (!sent) return 'a levél nem ment ki (e-mailek szünetelnek?)';
-  const ids = g.vs.map(v => v.id), dlTxt = g.dlK ? ' – határidő: ' + huDateLong_(g.dlK) : '';
+  const ids = g.vs.map(v => v.id), dlTxt = g.dlK ? ' – határidő: ' + huDateLong_(g.dlK) : '', cmAt = now_();
+  if (cap && cap.length) mailCopyPut_(ids.map(id => p.id + '|' + id + '|' + String(cmAt).replace('T', ' ').slice(0, 16)), cap[cap.length - 1]);   // a kiküldött emlékeztető másolata: a hozzászólásoknál visszanézhető
   withLock_(() => { const sh = sheetFor_('projects'), row = findRow_(sh, p.id); if (!row) return; const q = readRow_('projects', sh, row), vv = parseVideos_(q.videos);
-    vv.filter(v => ids.indexOf(v.id) >= 0).forEach(v => { v.remAt = now_(); v.cm = (v.cm || []).concat([{ by: 'Lumos Motion', at: now_(), t: (live ? '⏰ Jóváhagyási emlékeztető elküldve (' + tos.join(', ') + ')' + dlTxt : 'TESZT: a jóváhagyási emlékeztető csak a küldőnek ment ki (' + tos.join(', ') + ')' + dlTxt), ts: '' }]).slice(-100); });
+    vv.filter(v => ids.indexOf(v.id) >= 0).forEach(v => { v.remAt = cmAt; v.cm = (v.cm || []).concat([{ by: 'Lumos Motion', at: cmAt, t: (live ? '⏰ Jóváhagyási emlékeztető elküldve (' + tos.join(', ') + ')' + dlTxt : 'TESZT: a jóváhagyási emlékeztető csak a küldőnek ment ki (' + tos.join(', ') + ')' + dlTxt), ts: '' }]).slice(-100); });
     q.videos = JSON.stringify(vv); putRow_('projects', sh, q, row); dataBump_(); dbFlush_(); });
   logEvent_({ name: 'Automatikus', role: 'admin' }, 'Jóváhagyási emlékeztető az ügyfélnek', p.name, tos.join(', '));
   return 'ok';
