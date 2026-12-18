@@ -167,7 +167,7 @@ const pcPick=(L,name)=>pcHits(L,name).f;
     document.body.classList.toggle('oldver',!!cur);{let n=$('ovSide');if(!n){n=document.createElement('div');n.id='ovSide';n.className='ov-side';const sd=document.querySelector('aside.side');if(sd)sd.prepend(n);}n.textContent=en?'This is an earlier version, for reference only. To approve or request changes, switch back to the current version.':'Ez egy korábbi változat, csak visszanézésre. A jóváhagyáshoz vagy módosításkéréshez válts vissza a Mostanira.';}
     box.querySelectorAll('.ov-b').forEach(b=>b.addEventListener('click',()=>{const n=+b.dataset.n;if(!VREAL)return;try{const v=vd();if(v)v.pause();}catch(_){}
       shown=false;if(!n){show(VREAL);return;}const x=L.find(y=>y.n===n);if(!x)return;show(Object.assign({},VREAL,{link:x.link,video:'',pvl:'',_old:true,_oldN:n}));}));}
-  function prevFbShow(i){const box=$('prevFb');if(!box)return;const L=(i&&i.fbs)||[];if(i.state!=='wait'||!L.length){box.hidden=true;box.innerHTML='';return;}
+  function prevFbShow(i){const box=$('prevFb');if(!box)return;const L=(i&&i.fbs)||[];const mm=$('main');if(i.state!=='wait'||!L.length){box.hidden=true;box.innerHTML='';if(mm)mm.classList.remove('has-pf');return;}if(mm)mm.classList.add('has-pf');   /* széles ablakban a videó mellé kerül (Ervin, 2026-12-18) */
     const en=!!i.en,last=L[L.length-1],older=L.slice(0,-1).reverse();
     const pts=t=>String(t||'').split(/\n+/).map(x=>x.replace(/^\s*(?:[-–•*]|\d{1,2}[.)])\s+/,'').trim()).filter(Boolean).map(x=>/^\[file\]/.test(x)?'📎 '+(x.split('|')[1]||(en?'attached file':'csatolt fájl')).replace(/\]$/,''):x);
     const tc=x=>esc(x).replace(/\[(\d{1,3}):(\d{2})([^\]]*)\]/g,(m,a,b)=>`<button type="button" class="pf-tc" data-s="${(+a)*60+(+b)}">▶ ${a}:${b}</button>`);
