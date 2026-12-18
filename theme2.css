@@ -6300,3 +6300,16 @@ html.dark body .tl-row.tl-csec{background:#141b22!important}
 html.dark body .tl-bg i.we{background:rgba(255,255,255,.04)!important}
 html.dark body .tl-bg i{border-left-color:rgba(255,255,255,.07)!important}
 html.dark body .tl-bar.tl-cut{filter:saturate(.7) brightness(.85)}
+/* sötét mód – videótábla (projekt ablaka) az ügyfélportál árnyalataival (Ervin, 2026-12-18 – „itt is kellemesebbek lehetnének a színek”) */
+html.dark body .bl-h{background:#1d252d!important;color:#dfe6ec!important}
+html.dark body .bl-cell{background:#1b232b!important}
+html.dark body .bl-h.c-leadva{background:#2a2417!important;color:#e9c97e!important}
+html.dark body .bl-cell.c-leadva{background:#221f18!important}
+html.dark body .bl-h.c-jovahagyva{background:#18261e!important;color:#9fd3b0!important}
+html.dark body .bl-cell.c-jovahagyva{background:#18221c!important}
+html.dark body .bl-h.c-modositas{color:#f08f86!important}
+html.dark body .bl-cell.over{background:#1c2a38!important;box-shadow:inset 0 0 0 2px #4d7aa8!important}
+html.dark body .bl-cell .bd-card{background:#26303a!important;border-color:#34404b!important}
+html.dark body .bl-cell .pc-add-mini{border-color:#34404b;color:#9aa7b3}
+html.dark body .bl-clock{background:#232c35!important}html.dark body .bl-clock i{background:#3f8f63!important}html.dark body .bl-clock.warn i{background:#b88a2a!important}html.dark body .bl-clock.bad i{background:#a8473f!important}
+html.dark body .bl-sub .statuspill.p-bad{background:#3a2020!important;color:#f0a39b!important}
