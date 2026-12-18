@@ -630,6 +630,20 @@ let toastTimer=0;
 function skelHtml(kind){const L=(w,h,c)=>`<span class="skel${c?' '+c:''}" style="width:${w};height:${h}px"></span>`;
   if(kind==='rows')return `<div class="skel-wrap" aria-busy="true"><span class="sr-only">Betöltés…</span>${[0,1,2,3,4,5].map(i=>`<div class="skel-row">${L('18%',14)}${L((40+i*7%30)+'%',14)}${L('14%',14,'skel-r')}</div>`).join('')}</div>`;
   return `<div class="skel-wrap" aria-busy="true"><span class="sr-only">Betöltés…</span><div class="skel-head">${L('34%',22)}${L('18%',14)}</div><div class="skel-grid">${[0,1,2,3,4,5].map(()=>`<div class="skel-card">${L('70%',14)}${L('45%',11)}${L('100%',46,'skel-blk')}</div>`).join('')}</div></div>`;}
+/* azonnali pipa (Ervin, 2026-12-18): a projektben szerkesztett mezők mellett mentéskor egy kis zöld pipa villan fel */
+const EDITED_F=new Set();
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.closest||!t.closest('#view'))return;const d=t.dataset||{};if(d.feeI===undefined&&d.field===undefined&&!d.fin&&!/^f-/.test(t.id||''))return;const k=t.id||(d.feeI!==undefined?'fee-'+d.feeI+'-'+(d.feeK||''):'');if(k)EDITED_F.add(k);},true);
+function fieldTicks(){const ks=[...EDITED_F];EDITED_F.clear();ks.forEach(k=>{const el=document.getElementById(k);const host=el&&el.closest('td,.field,.fin-field,.grp-b>*');if(!host)return;host.classList.remove('fld-ok');void host.offsetWidth;host.classList.add('fld-ok');setTimeout(()=>host.classList.remove('fld-ok'),1500);});}
+/* csúszó fül-kiemelés: a kiemelés az előző fül helyéről csúszik át az újra (FLIP) */
+const TAB_POS={};
+function tabSlide(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;document.querySelectorAll('.tabs,.subtabs').forEach((g,gi)=>{if(getComputedStyle(g).position==='static')g.style.position='relative';const a=g.querySelector('[aria-selected="true"],[aria-current="page"]');const key=(g.id||g.className)+gi;if(!a){delete TAB_POS[key];return;}
+  const cur={x:a.offsetLeft,y:a.offsetTop,w:a.offsetWidth,h:a.offsetHeight},prev=TAB_POS[key];TAB_POS[key]=cur;if(!prev||(prev.x===cur.x&&prev.w===cur.w)||Math.abs(prev.y-cur.y)>4)return;
+  const cs=getComputedStyle(a);if(!cs.backgroundColor||/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor))return;
+  g.style.isolation='isolate';
+  const ind=document.createElement('span');ind.className='tab-ind';Object.assign(ind.style,{position:'absolute',left:prev.x+'px',top:cur.y+'px',width:prev.w+'px',height:cur.h+'px',background:cs.backgroundColor,borderRadius:cs.borderRadius,zIndex:'-1',pointerEvents:'none'});
+  g.appendChild(ind);const bg=a.style.background;a.style.background='transparent';
+  const an=ind.animate([{left:prev.x+'px',width:prev.w+'px'},{left:cur.x+'px',width:cur.w+'px'}],{duration:230,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
+  const done=()=>{a.style.background=bg;ind.remove();};an.onfinish=done;an.oncancel=done;});}
 function toast(msg,isErr,center){msg=fixArt(msg);if(isErr){center=true;msg=String(msg||'');if(!/^[\u2190-\u2BFF\u{1F000}-\u{1FAFF}]/u.test(msg))msg='⚠️ '+msg;}   /* minden figyelmeztető / tiltó üzenet: ⚠️, középen, elsötétített háttérrel */
   const t=$('toast');t.textContent=msg;t.classList.toggle('error',!!isErr);
   {const sent=!isErr&&/(^|[^a-záéíóöőúüű])(el|ki|újra)küldve|elküldtük|kiküldtük|elküldtem|kiment\b/i.test(msg)&&!/nincs kiküldve|nem (ment|küld)|folyamatban|előbb|kiküldött (állapot|alapján)|elküldött ajánlatból/i.test(msg);t.classList.remove('t-sent');if(sent){void t.offsetWidth;t.classList.add('t-sent');}}   /* „elküldve”: kis papírrepülő száll ki a visszajelzésből (Ervin, 2026-12-18) */t.classList.toggle('center',!!center);t.classList.toggle('mid',!center);   /* a sima visszajelzés is középen jelenik meg, de magától eltűnik (háttér-sötétítés nélkül) */   /* center: fontos, blokkoló üzenet a képernyő közepén */t.classList.add('show');t._at=Date.now();clearTimeout(toastTimer);

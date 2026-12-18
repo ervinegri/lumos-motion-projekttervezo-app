@@ -316,7 +316,7 @@ function saveDraft(){
       else{if(k>=0)S.projects[k]=saved;else S.projects.push(saved);
         if(S.projectId===saved.id){S.draftBase=prepDraft(saved);if(!S.dirty){S.draft=prepDraft(saved);render(true);}}}   // a fix (üres) díjsorok is maradjanak meg
       S.cal.events={};syncCal(saved.id);projBroadcast(saved);
-      S.savedFlash=1;clearTimeout(S._flashT);S._flashT=setTimeout(()=>{S.savedFlash=0;renderChrome();},1800);
+      S.savedFlash=1;setTimeout(fieldTicks,30);clearTimeout(S._flashT);S._flashT=setTimeout(()=>{S.savedFlash=0;renderChrome();},1800);
     }catch(e){
       SAVE_PENDING[d.id]--;
       if(S.projectId===d.id&&!S.dirty){S.draft=clone(d);S.dirty=true;}   // a módosítások ne vesszenek el

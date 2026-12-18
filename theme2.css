@@ -6385,3 +6385,8 @@ html.dark .skel{background:linear-gradient(90deg,#1d252d 25%,#26303a 37%,#1d252d
 #toast.t-sent::before{content:'';position:absolute;left:16px;top:50%;width:20px;height:20px;margin-top:-10px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334c47c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 2 11 13'/%3E%3Cpath d='M22 2 15 22l-4-9-9-4z'/%3E%3C/svg%3E");animation:sentFly .9s cubic-bezier(.3,.7,.2,1) both}
 @keyframes sentFly{0%{transform:translate(-10px,8px) scale(.6);opacity:0}35%{transform:translate(0,0) scale(1.05);opacity:1}60%{transform:translate(0,0) scale(1)}100%{transform:translate(0,0)}}
 @media (prefers-reduced-motion:reduce){html body :is(button,.btn,[role="button"]):active{scale:1}.skel{animation:none}#toast.t-sent::before{animation:none}}
+/* azonnali pipa: mentéskor a szerkesztett mező mellett */
+html body .fld-ok{position:relative}
+html body .fld-ok::after{content:'✓';position:absolute;right:6px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:#34a86a;color:#fff;font:700 11px/18px system-ui,sans-serif;text-align:center;pointer-events:none;z-index:3;animation:fldOk 1.5s ease both}
+@keyframes fldOk{0%{opacity:0;transform:scale(.4)}15%{opacity:1;transform:scale(1.12)}25%{transform:scale(1)}75%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){html body .fld-ok::after{animation:none;opacity:0}}
