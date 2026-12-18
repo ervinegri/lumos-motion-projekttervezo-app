@@ -275,7 +275,7 @@ function newProjectModal(day,pre){NP_FILES=[];window._npDeal='';
     <div class="field full"><label for="m-notes">Jegyzetek (nem kötelező)</label><textarea class="inp" id="m-notes" name="notes" maxlength="5000" data-no-keep></textarea></div>
     ${typeof npPostFields==='function'?npPostFields():''}
     ${isAdmin()?npFilesField():''}
-  </div><p class="hint" style="margin:0">Az ügyfél, a kapcsolattartó és a jegyzetek nem kötelezők – később a projekt oldalán kiegészítheted. A projekt a „Terepi Munkák” naptárba is bekerül. Ha még nincs meg minden adat, mentsd piszkozatként – később a projekt oldalán kiegészítheted.</p>`,{noDraft:true,submitLabel:'Projekt létrehozása',left:'<button type="button" class="btn ghost" data-action="np-draft">💾 Piszkozat mentése</button>',submit:async(fd,form)=>{
+  </div>`,{noDraft:true,submitLabel:'Projekt létrehozása',left:'<button type="button" class="btn ghost" data-action="np-draft">💾 Piszkozat mentése</button>',submit:async(fd,form)=>{
     if(!needName(form,'Add meg a projekt nevét.'))return;
     const {p,clientNew,g}=npBuild(fd);
     const fieldOf={client:clientNew?'client':'clientQ'};
