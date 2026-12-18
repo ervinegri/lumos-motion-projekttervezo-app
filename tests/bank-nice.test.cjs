@@ -48,6 +48,7 @@ eq(F.bankNice(tr).card, false, 'átutalás nem kártyás');
 eq(F.bankLine(tr).name, 'Fixpoint Consulting Kft.', 'átutalás neve');
 eq(F.bankLine(tr).sub, '2026-47', 'átutalás közleménye');
 eq(F.bankVat(tr).rate, 27, 'belföldi szállító: 27%');
+eq(F.bankLine({ partnerName: 'MOL  Limitless Mobility Kft.', note: 'Lumos Motion Kft. 1002432584' }).name, 'MOL Limo – autómegosztás (MOL Limitless Mobility Kft.)', 'MOL Limo átutalás');
 eq(F.bankVat({ partnerName: 'Budapest Környéki Törvényszék Cégbírósága', note: '1035543110544586' }).rate, 0, 'illeték: nincs ÁFA');
 eq(F.bankVat({ partnerName: 'NAV Általános forgalmi adó bevételi számla', note: '' }).rate, 0, 'adó: nincs ÁFA');
 eq(F.bankVat({ partnerName: 'Allianz Hungária Zrt.', note: 'AMC296014744' }).rate, 0, 'biztosítás: ÁFA-mentes');
