@@ -6348,3 +6348,5 @@ html.dark body .bd-card .bd-seen{color:#8fcfa6!important}html.dark body .bd-card
 #gBtn iframe{clip-path:inset(2px 9px round 20px)}
 /* fizetési fegyelem az ügyfél adatlapján (a lista helyett) */
 html body .cl-pay-f .cl-pay{font-size:13px;margin:0;padding:8px 12px;border-radius:10px;background:var(--bg-2,#f4f5f8);display:inline-block}
+/* a táblázatok középen (Ervin, 2026-12-18 – „középen legyen minden táblázat”): ha keskenyebbek a helynél, a lap közepére kerülnek */
+html body #view .pay-wrap>.pay-sheet,html body #view .sheet-wrap>table,html body #view .tbl-wrap>table,html body #view .fin-wrap>table,html body #view .imp-wrap>table{margin-left:auto!important;margin-right:auto!important}
