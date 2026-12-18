@@ -1685,7 +1685,8 @@ function szBankSet_(u, a) {
   if (st === 'kolcson') {   // tagi kölcsön (vagy annak visszafizetése): a Tagi kölcsön táblába kerül
     const kind = t.dir === 'KI' ? 'vissza' : 'be', amount = Math.round(Math.abs(Number(t.amount) || 0)), date = t.valueDate || today_(), note = [t.partnerName, t.note].filter(Boolean).join(' – ').slice(0, 300);
     const LL = readAll_('finLoan'), sameAmt = l => l.kind === kind && Math.round(Number(l.amount) || 0) === amount, dd = l => Math.abs(new Date(l.date) - new Date(date)) / 864e5;
-    const near = LL.filter(l => sameAmt(l) && l.date !== date && !l.note && dd(l) <= 40);   // kézzel, elírt dátummal rögzítve (pl. 06-06 a 07-06 helyett): az lesz javítva
+    const closeAmt = l => l.kind === kind && Math.abs(Math.round(Number(l.amount) || 0) - amount) <= Math.max(1000, amount * 0.01) && dd(l) <= 3;   // banki díj miatt kicsit eltérő összeg (7 300 000 küldve → 7 290 000 érkezett)
+    const near = LL.filter(l => (sameAmt(l) && l.date !== date && !l.note && dd(l) <= 40) || (!sameAmt(l) && closeAmt(l)));   // kézzel, elírt dátummal rögzítve (pl. 06-06 a 07-06 helyett): az lesz javítva
     const same = LL.find(l => l.date === date && sameAmt(l)) || (near.length === 1 ? Object.assign({}, near[0], { date: date }) : null);   // kézzel már rögzítve: nem lesz második sor, csak a közlemény kerül rá
     const bank = bankNameOf_(t.account), bank2 = bankNameOf_(t.partnerAccount);   // honnan → hova (Ervin, 2026-12-18): a cég saját számlája és a tag számlája a bankkódból
     finUpsert_(u, { table: 'loan', row: same ? Object.assign({}, same, { note: same.note || note, bank: same.bank || bank, bank2: same.bank2 || bank2 }) : { id: Utilities.getUuid(), date: date, kind: kind, amount: amount, note: note, bank: bank, bank2: bank2 } });
@@ -1746,7 +1747,7 @@ function szBankRefFix_(t, inv, docs) {
   if (!app.length && open.length) return Object.assign({}, t, { matchSz: open.map(r => ({ no: r.no, buyer: r.buyer || '', rest: Math.round(r.gross - r.paid) })) });   // csak a számlázz.hu-ban lévő nyitott számla(k)
   return t;
 }
-const szLoanNote_ = n => /tagi\s*k[öo]lcs[öo]n/i.test(String(n || ''));
+const szLoanNote_ = n => /tagi\s*(k[öo]lcs[öo]n|hitel)/i.test(String(n || ''));   // „Tagi hitel …” közleménnyel is ment (Binx-kivonat 2026-02-16, 05-12, 10-18)
 /** Bankszámlaszámból a bank neve (magyar számlánál a GIRO-bankkód: az első 3 jegy; IBAN-nál az országkód utáni rész). A felület bankNameOf párja. */
 function bankNameOf_(acc) {
   const s = String(acc || '').replace(/[\s-]+/g, '').toUpperCase(); if (!s) return '';
@@ -1754,6 +1755,8 @@ function bankNameOf_(acc) {
   if (/^[A-Z]{2}\d{2}/.test(s) && !/^HU/.test(s)) return '';
   const d = s.replace(/^HU\d{2}/, '').replace(/\D/g, ''); if (d.length < 16) return '';
   const C = { '117': 'OTP', '304': 'Binx', '120': 'Raiffeisen', '121': 'Raiffeisen', '104': 'K&H', '107': 'CIB', '109': 'UniCredit', '116': 'Erste', '100': 'MÁK' };
+  const ACC = { '116000060000000002977889': '' };   // ismert közvetítő (gyűjtő) számla: a bankkód nem a küldő bankját mutatja (a felület BANK_ACC párja)
+  if (ACC[d] !== undefined) return ACC[d];
   return C[d.slice(0, 3)] || '';
 }
 /** Az utóbbi 90 nap elvetett banki tételei (visszaállíthatók, vagy tagi kölcsönként rögzíthetők). */

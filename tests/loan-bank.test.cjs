@@ -5,11 +5,12 @@ const pick = (src, start) => { const i = src.indexOf(start); assert(i >= 0, 'nin
 const fe = fs.readFileSync(path.join(root, 'finance.js'), 'utf8'), be = fs.readFileSync(path.join(root, 'apps-script/src/50_szamlazas_szerzodesek.gs'), 'utf8');
 const codes = fe.slice(fe.indexOf('const BANK_CODES='), fe.indexOf(';', fe.indexOf('const BANK_CODES=')) + 1);
 const loanBankLine = fe.slice(fe.indexOf('const loanBank='), fe.indexOf('\n', fe.indexOf('const loanBank=')));
-const F = new Function(codes + '\n' + loanBankLine + '\n' + pick(fe, 'function bankNameOf(') + '\n' + pick(fe, 'function loanSides(') + '\n' + pick(fe, 'function loanRoute(') + '\nreturn {bankNameOf,loanRoute};')();
+const accLine = fe.slice(fe.indexOf('const BANK_ACC='), fe.indexOf('\n', fe.indexOf('const BANK_ACC=')));
+const F = new Function(codes + '\n' + accLine + '\n' + loanBankLine + '\n' + pick(fe, 'function bankNameOf(') + '\n' + pick(fe, 'function loanSides(') + '\n' + pick(fe, 'function loanRoute(') + '\nreturn {bankNameOf,loanRoute};')();
 const B = new Function(pick(be, 'function bankNameOf_(') + '\nreturn bankNameOf_;')();
 const cases = [
   ['HU17 3040 0001 0000 0000 4823 1646', 'Binx'], ['11714006-26011093', 'OTP'], ['11773016-12345678-00000000', 'OTP'], ['HU42117730161111101800000000', 'OTP'],
-  ['12010000-11111111', 'Raiffeisen'], ['LT12 3250 0123 4567 8901', 'Revolut'], ['GB33REVO00996912345678', 'Revolut'], ['DE89370400440532013000', ''], ['', ''], ['123', '']
+  ['12010000-11111111', 'Raiffeisen'], ['LT12 3250 0123 4567 8901', 'Revolut'], ['GB33REVO00996912345678', 'Revolut'], ['DE89370400440532013000', ''], ['116000060000000002977889', ''], ['11600006-00000000-12345678', 'Erste'], ['', ''], ['123', '']
 ];
 let fail = 0;
 for (const [acc, want] of cases) {
