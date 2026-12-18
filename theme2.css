@@ -6355,3 +6355,6 @@ html body .loan-pend td{background:#fffbea!important;border-top:1px dashed #e8d4
 /* banki tételek: a partner neve normál méretű (a Bérkalkulátor .bk-p 20 px-es szabálya ide is áthatott – Ervin, 2026-12-18 „túl nagyban írja a betűket”) */
 html body .bank-box .bk-p{font-size:14px!important;font-weight:600;white-space:normal}html body .bank-box .bk-p b{font-weight:600}
 html body .bank-box .bk-p small{font-weight:500}
+/* pénzügyi táblázat: a feladat és az eszköz oszlop legalább 170 px (keskeny képernyőn görgethető), a szöveg nem lóg át a szomszéd oszlopba (Ervin, 2026-12-18 – „szét van esve a táblázat”) */
+html body table.fin-sheet td:not(:has(.cmb,.cmb-box,input,select)){overflow:hidden}
+html body table.fin-sheet td>.cell-ro{overflow:hidden;text-overflow:ellipsis}

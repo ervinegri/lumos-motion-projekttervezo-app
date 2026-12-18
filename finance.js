@@ -568,7 +568,7 @@ Object.assign(ACT,{
     if(e.kind==='fix'&&e.from<m){confirmModal('Fix kiadás megszüntetése',`A(z) „${e.name}” ${F_YM.format(toDate(m+'-01'))}${/(szeptember|október|november|december)$/.test(F_YM.format(toDate(m+'-01')))?'től':'tól'} már nem jelenik meg; a korábbi hónapokban megmarad.`,'Megszüntetés',()=>{const row=Object.assign({},e,{to:shiftMonth(m,-1)});finSave('finUpsert',{table:'expense',row},'Megszüntetve',()=>finLocal('expense',[row]));});}
     else confirmModal('Kiadás törlése','Biztosan törlöd ezt a kiadást?','Törlés',()=>finSave('finDelete',{table:'expense',id:e.id},'Törölve',()=>finLocal('expense',[{id:e.id}],true)));},
   /* új tagi kölcsön tétel csak banki utalásból rögzíthető (Banki utalások egyeztetése → Rögzítés); kézi felvétel nincs */
-  'fin-loan-edit':b=>{const l=((S.fin&&S.fin.loan)||[]).find(x=>x.id===b.dataset.id);if(l)finLoanModal(l);},
+  'fin-loan-edit':b=>{if(/^tmp_/.test(b.dataset.id||'')){toast('Még mentés alatt – egy pillanat.');return;}const l=((S.fin&&S.fin.loan)||[]).find(x=>x.id===b.dataset.id);if(l)finLoanModal(l);},
   /* tagi kölcsön tétel nem törölhető (csak módosítható) */
   'fin-loan-del':()=>{}
 });
@@ -957,7 +957,7 @@ Object.assign(ACT,{
       <div class="sheet-wrap"><table class="sheet fin-tbl"><thead><tr><th>Dátum</th><th>Típus</th><th>Partner / közlemény</th><th class="r">Összeg</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="5" class="empty-row">Nincs ilyen banki utalás.</td></tr>'}</tbody></table></div>
       <p style="margin:10px 0 0">Banki utalások egyenlege: <b>${sFt(bsum)}</b> · a táblában banki pár nélkül: <b>${only.length} sor</b> (${sFt(sum(only))})${only.length?` – ${only.map(l=>esc(l.date)+' '+(l.kind==='vissza'?'−':'')+sFt(Math.round(Number(l.amount)||0))).join(', ')}`:''}</p>`,{submitLabel:'Bezárás',noDraft:true,submit:()=>closeModal()});
     const mb=document.querySelector('#modalRoot .mbox');if(mb)mb.classList.add('mbox-wide');},
-  'loan-info':b=>{const l=((S.fin&&S.fin.loan)||[]).find(x=>x.id===b.dataset.id);if(!l)return;const amt=Math.round(Number(l.amount)||0),t=loanBankPairs().byLoan[l.id];
+  'loan-info':b=>{if(/^tmp_/.test(b.dataset.id||'')){toast('Még mentés alatt – egy pillanat.');return;}const l=((S.fin&&S.fin.loan)||[]).find(x=>x.id===b.dataset.id);if(!l)return;const amt=Math.round(Number(l.amount)||0),t=loanBankPairs().byLoan[l.id];
     if(t){ACT['bank-info']({dataset:{id:t.id}});return;}
     openModal('Tagi kölcsön – részletek',`<div class="kv-list">${[['Dátum',l.date],['Típus',l.kind==='vissza'?'Cég visszafizeti':'Kölcsön a cégnek'],['Összeg',sFt(amt)],['Bank',loanRoute(l)],['Megjegyzés',l.note]].filter(r=>r[1]).map(([k,v])=>`<div class="kv"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}<p class="hint" style="margin:10px 0 0">Ehhez a sorhoz nem találtam banki utalást. Az app a számlázz.hu banki adatkapcsolatán keresztül csak az ott bekötött céges számla (Binx) utalásait látja, így az OTP-n vagy Revolut-on át ment összeg nem jelenik meg; a bankot ilyenkor a ✏️ Módosítással adhatod meg.</p></div>`,{submitLabel:'✏️ Módosítás',noDraft:true,submit:()=>{closeModal();finLoanModal(l);}});},
   'bank-info':b=>{const t=((S.fin.bankTx||[]).concat(S.fin.bankTxOff||[],S.fin.bankTxLoan||[],S.fin.bankPay||[])).find(x=>x.id===b.dataset.id);if(!t){toast('Ez az utalás már nincs a listában – frissítsd az oldalt.');return;}   /* a „Kifizetve, de még nincs hozzá számla” sorok is */
@@ -967,8 +967,15 @@ Object.assign(ACT,{
   'bank-all':()=>{S._bankAll=1;render(true);},
   'bank-off':()=>{S._bankOff=1;render(true);},
   'bank-back':b=>{if(S._bpDone)delete S._bpDone[b.dataset.id];bpPendSet(b.dataset.id,null);return finCall('szBankSet',{id:b.dataset.id,status:'vissza'},'Visszaállítva – újra párosításra vár');},
-  'bank-loan':b=>{const t=((S.fin.bankTx||[]).concat(S.fin.bankTxOff||[],S.fin.bankTxLoan||[])).find(x=>x.id===b.dataset.id);if(!t)return;
-    openModal('Tagi kölcsön rögzítése',`<p style="margin:0"><b>${esc(t.partnerName||'')}</b> · ${t.dir==='KI'?'−':''}${sFt(Math.round(Math.abs(Number(t.amount)||0)))} · ${esc(fmtDay(t.valueDate))}${t.note?`<br><span class="muted">${esc(t.note)}</span>`:''}<br><br>→ a Tagi kölcsön táblába kerül ${t.dir==='KI'?'visszafizetésként':'a cégnek adott kölcsönként'}, ${esc(fmtDay(t.valueDate))}-i dátummal. A bankot utána a táblában megadhatod.</p>`,{submitLabel:'✓ Rögzítés',noDraft:true,submit:async()=>{closeModal();await finCall('szBankSet',{id:t.id,status:'kolcson'},'Rögzítve a tagi kölcsönök közé');}});},
+  /* tagi kölcsön rögzítése banki utalásból (Ervin, 2026-12-18 – „rengeteg idő, gyorsítsd fel”): nincs megerősítő ablak, a sor azonnal bekerül a táblába (✓),
+     a mentés a háttérben fut; ha nem sikerül, a sor visszaáll és szól. Javítani / törölni a ✏️ gombbal lehet. */
+  'bank-loan':b=>{const F=S.fin,t=((F.bankTx||[]).concat(F.bankTxOff||[],F.bankTxLoan||[])).find(x=>x.id===b.dataset.id);if(!t||t._saving)return;
+    const amt=Math.round(Math.abs(Number(t.amount)||0)),row={id:'tmp_'+t.id,date:t.valueDate||'',kind:t.dir==='KI'?'vissza':'be',amount:amt,note:[t.partnerName,t.note].filter(Boolean).join(' – ').slice(0,300),_tmp:1};
+    const snap={loan:(F.loan||[]).slice(),bankTx:(F.bankTx||[]).slice(),loanTx:(F.bankTxLoan||[]).slice()};
+    t._saving=1;F.loan=(F.loan||[]).concat([row]);F.bankTx=(F.bankTx||[]).filter(x=>x.id!==t.id);if(!(F.bankTxLoan||[]).some(x=>x.id===t.id))F.bankTxLoan=(F.bankTxLoan||[]).concat([t]);
+    render(true);toast('✓ Rögzítve: '+(row.kind==='vissza'?'visszafizetés ':'kölcsön ')+sFt(amt)+' · '+fmtDay(row.date));
+    call('szBankSet',{id:t.id,status:'kolcson'}).then(d=>{delete t._saving;finApplySafe(d);if(S.tab==='penzugy')render(true);})
+      .catch(e=>{delete t._saving;F.loan=snap.loan;F.bankTx=snap.bankTx;F.bankTxLoan=snap.loanTx;render(true);handleErr(e);});},
   'bank-sz':b=>{const t=(S.fin.bankTx||[]).find(x=>x.id===b.dataset.id);if(!t||!t.matchSz)return;const L=t.matchSz;
     openModal('Utalás párosítása',`<p style="margin:0"><b>${esc(t.partnerName||'')}</b> · ${sFt(Math.round(Number(t.amount)||0))} · ${esc(fmtDay(t.valueDate))}${t.note?`<br><span class="muted">${esc(t.note)}</span>`:''}<br><br>→ ${L.map(z=>`<b>${esc(z.no)}</b> (${sFt(z.rest)})`).join(', ')} kifizetettre állítva, a számlázz.hu-ban is jóváírva, ${esc(fmtDay(t.valueDate))}-i dátummal.</p>`,{submitLabel:'✓ Kifizetve',noDraft:true,submit:async()=>{closeModal();await finCall('szBankSet',{id:t.id,status:'parositva',szNos:L.map(z=>z.no)},'Párosítva – a számla kifizetett');}});},
   'bank-ok':b=>{const t=(S.fin.bankTx||[]).find(x=>x.id===b.dataset.id);if(!t)return;
