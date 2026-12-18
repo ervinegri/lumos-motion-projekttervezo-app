@@ -1,7 +1,7 @@
 /* Az új design (html.th2) mostantól az alapértelmezett és egyetlen kinézet.
    Bejelentkezés nélkül (pl. inkognitóban) a menüsor nem villan fel: rögtön a belépés látszik.
    Bejelentkezve az app csak betöltés után, lágyan tűnik elő (booting). */
-(function(){var h=document.documentElement;h.classList.add('th2');var ax='stone';try{ax=localStorage.getItem('lpm_ax')==='sajat'?'sajat':'stone';}catch(e){}h.classList.toggle('ax-stone',ax==='stone');   /* kinézet: stone (Astryx, alap) vagy a saját (Lumos Motion) */var t='';try{t=localStorage.getItem('lumos_pm_token_v1')||'';}catch(e){}if(!t)h.classList.add('no-auth');else h.classList.add('booting');
+(function(){var h=document.documentElement;h.classList.add('th2');h.classList.add('ax-stone');try{localStorage.removeItem('lpm_ax');}catch(e){}   /* kinézet: stone (Astryx, alap) vagy a saját (Lumos Motion) */var t='';try{t=localStorage.getItem('lumos_pm_token_v1')||'';}catch(e){}if(!t)h.classList.add('no-auth');else h.classList.add('booting');
   setTimeout(function(){h.classList.remove('booting');},8000);})();
 
 /* ===== Sötét mód =====
@@ -55,7 +55,7 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready);else ready();
   window.addEventListener('load',function(){if(on()&&!built)build();ready();});
   if(mq&&mq.addEventListener)mq.addEventListener('change',function(){if(pref()==='auto'){apply();if(on())build();}});
-  window.lpmAx=function(v){if(v){try{localStorage.setItem('lpm_ax',v);}catch(e){}h.classList.toggle('ax-stone',v==='stone');if(on())build();}try{return localStorage.getItem('lpm_ax')==='sajat'?'sajat':'stone';}catch(e){return 'stone';}};
+  window.lpmAx=function(){return 'stone';};   /* csak a Stone kinézet van (Ervin, 2026-12-18) */
   window.lpmTheme=function(v){if(v){try{localStorage.setItem('lpm_theme',v);}catch(e){}}apply();if(on())build();return pref();};
 })();
 /* Sötét mód a levél-előnézetekben (iframe srcdoc) az egész appban – Ervin, 2026-12-03.

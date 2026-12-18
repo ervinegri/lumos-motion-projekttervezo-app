@@ -8,7 +8,7 @@ Belépni a Google-fiókoddal lehet, jelszó nincs. Csak az léphet be, akit az �
 
 - **Felső menü:** a fülek a szerepedtől függnek. Telefonon lefelé görgetve eltűnik, hogy több férjen ki.
 - **Csengő:** az appon belüli értesítések – új meghívás, új hozzászólás, állapotváltozás.
-- **Névjelvény (jobb fent):** sötét mód (ki / be / a telefon beállítása szerint), 🎨 Kinézet, kilépés.
+- **Névjelvény (jobb fent):** sötét mód (ki / be / a telefon beállítása szerint), kilépés.
 - **✨ Újdonságok az appban:** belépés után egy doboz jelzi, ha az app új funkciót kapott.
 
 **Jó tudni**
