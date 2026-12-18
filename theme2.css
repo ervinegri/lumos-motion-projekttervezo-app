@@ -6289,3 +6289,5 @@ html.no-auth .today-fab,html.no-auth #ptTodayFab{display:none!important}
 }
 html body .info-i{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;margin-left:4px;padding:0;border-radius:50%;border:1.5px solid currentColor;background:transparent;color:var(--muted,#6b7785);font:700 12px/1 Georgia,serif;font-style:italic;cursor:pointer;vertical-align:middle}
 html body .info-i[aria-expanded="true"]{background:var(--ink,#25252a);border-color:var(--ink,#25252a);color:#fff}
+/* Új projekt: a gombok csak az űrlap végén, nem ragadnak a képernyő aljára (Ervin, 2026-12-18) */
+html body #modalRoot #mform:has(#m-npDays)>.mfoot{position:static!important}
