@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "7d0cf5d2c2",
+"at": "2026-12-18T08:39:06+01:00",
+"msg": "Ügyfélportál: sötét módban frissítéskor nem villan fehéren (a sötét mód már a <head>-ben, kirajzolás előtt bekapcsol – pdark.js)"
+},
+{
 "id": "b9a7ae6cd7",
 "at": "2026-12-18T08:38:19+01:00",
 "msg": "Kinézet: csak a Stone marad (a saját kinézet és a választó kikerült)"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Projekttervező belépés: üveghatású kártya elmosott, színpadi fényekre emlékeztető háttéren (helye van a saját fotónak is)"
 },
 {
-"id": "db4e19cdfd",
-"at": "2026-12-17T17:01:56+01:00",
-"msg": "Fülsor: Ügyfélportál gomb (új lapon) az ügyvezetőnek és a termelési vezetőnek"
-},
-{
-"id": "7220fc1fa5",
-"at": "2026-12-17T16:01:08Z",
+"id": "6ce09e6739",
+"at": "2026-12-17T16:02:07Z",
 "msg": "Változásnapló frissítése"
 }
 ];
