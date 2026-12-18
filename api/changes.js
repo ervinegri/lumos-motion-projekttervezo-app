@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "29cb3af9b5",
+"at": "2026-12-18T08:44:49+01:00",
+"msg": "Ügyfélportál: ügyfélváltáskor töltésjelző (csík + halványított tábla); belépés után a belépő kártya marad a tábla megjöttéig, majd a tábla beúszik; kilépéskor a tábla elhalványul, a belépő kártya beúszik"
+},
+{
 "id": "b1ab7147a3",
 "at": "2026-12-18T08:41:30+01:00",
 "msg": "Ügyfélportál: az előre átadott videóadatokban is ott vannak a korábbi kérések és változatok (eddig csak külön megnyitva látszottak)"
@@ -135,16 +140,6 @@ const ITEMS = [
 "id": "efdeb639d0",
 "at": "2026-12-17T17:30:46+01:00",
 "msg": "Belépés: a redundáns alcím kivéve"
-},
-{
-"id": "0d43b61924",
-"at": "2026-12-17T17:29:16+01:00",
-"msg": "Belépés: logó és szöveg középen"
-},
-{
-"id": "06b405d40e",
-"at": "2026-12-17T16:28:29Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
