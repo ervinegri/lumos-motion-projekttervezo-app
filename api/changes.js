@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a53d1c2146",
+"at": "2026-12-18T09:10:36+01:00",
+"msg": "Videókártya: a vágó ikonja és neve, valamint a megnyitás ideje keskeny oszlopban is egy sorban"
+},
+{
 "id": "2247528f07",
 "at": "2026-12-18T09:01:14+01:00",
 "msg": "Ügyfél-levél előkeresése: ha a küldő postafiókjában nincs meg (vagy nem azonosítható), a többi kolléga elküldött leveleiben is keres; a megtalált levelet elmenti"
@@ -132,14 +137,9 @@ const ITEMS = [
 "msg": "Ügyfél előző kérései: a kolléga által az ügyfél nevében rögzített kérés is (ha a videó épp az ügyfélnél volt)"
 },
 {
-"id": "bc086ad9b0",
-"at": "2026-12-17T18:04:54+01:00",
-"msg": "Jóváhagyó oldal: az ügyfél előző kérései a belső (portál) előnézetben is"
-},
-{
-"id": "693051d9b8",
-"at": "2026-12-17T18:00:38+01:00",
-"msg": "Ügyfélportál belépés: kisebb Belépés cím"
+"id": "8d0bd09192",
+"at": "2026-12-17T17:05:05Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
