@@ -188,11 +188,11 @@ function calChip(it,day){
 /* Az idővonal bal felső sarkában a látható rész hónapja */
 function tlCorner(w,scrolling){const b=w&&w.querySelector('.tl-cm');if(!b)return;const lw=(w.querySelector('.tl-lbl')||{}).offsetWidth||0,n=Number(b.dataset.n),cw=(w.scrollWidth-lw)/n;
   const d=addDays(b.dataset.first,Math.min(n-1,Math.max(0,Math.round(w.scrollLeft/cw)+3)));const t=d.slice(0,4)+'. '+F_MONTH.format(toDate(d)).replace(/^\d{4}\.\s*/,'').toLowerCase();if(b.textContent!==t)b.textContent=t;
-  /* görgetés közben csak a sarokfelirat frissül – a sorok szűrése, a fenti hónapválasztó és az újrarajzolás a görgetés megállása után (különben akad) */
-  if(scrolling){clearTimeout(w._tlHv);w._tlHv=setTimeout(()=>{if(w.isConnected)tlCorner(w,false);},260);return;}
+  /* görgetés közben is képkockánként frissül a sorok szűrése és a hónapválasztó (Ervin, 2026-12-18 – „már a görgetés alatt is frissüljön”); csak az átrendezés (újrarajzolás a betöltött időszak szélén) vár a megállásra */
   /* csak azok a sorok látszanak, amelyeknek a sávja a látható időszakba esik – így nincs üres sor */
   const v0=Math.floor(w.scrollLeft/cw)+1,v1=Math.ceil((w.scrollLeft+w.clientWidth-lw)/cw);let k=0;
-  w.querySelectorAll('.tl-it').forEach(r=>{const on=Number(r.dataset.b)>=v0&&Number(r.dataset.a)<=v1;if(on)k++;r.classList.toggle('tl-out',!on);r.toggleAttribute('aria-hidden',!on);});   // animáltan tűnik el / jön vissza
+  if(!w._tlR||!w._tlR.length||!w._tlR[0].r.isConnected)w._tlR=[...w.querySelectorAll('.tl-it')].map(r=>({r,a:Number(r.dataset.a),b:Number(r.dataset.b),on:null}));   // a sorok egyszer kigyűjtve (görgetés közben nincs DOM-keresés)
+  w._tlR.forEach(o=>{const on=o.b>=v0&&o.a<=v1;if(on)k++;if(on===o.on)return;o.on=on;o.r.classList.toggle('tl-out',!on);o.r.toggleAttribute('aria-hidden',!on);});   // csak a változó sor módosul   // animáltan tűnik el / jön vissza
   const tl0=w.querySelector('.tl.tl-noanim');if(tl0)requestAnimationFrame(()=>requestAnimationFrame(()=>tl0.classList.remove('tl-noanim')));   // első rajzoláskor nincs animáció
   const c=w.querySelector('.tl-cnt');if(c)c.textContent=k+' tétel látszik';
 const e=w.querySelector('.tl-none');if(e)e.hidden=k>0;
@@ -200,6 +200,7 @@ const e=w.querySelector('.tl-none');if(e)e.hidden=k>0;
   const vm=d.slice(0,7),MNf=x=>F_MONTH.format(toDate(x+'-01')).replace(/^\d{4}\.\s*/,'').toLowerCase(),yr=x=>x.slice(0,4)!==vm.slice(0,4)?x.slice(0,4)+'. ':'';
   const cur=document.querySelector('.cm-cur'),sides=document.querySelectorAll('.cm-side');
   if(cur){const tt=vm.slice(0,4)+'. '+MNf(vm);if(cur.textContent!==tt){cur.textContent=tt;if(sides[0])sides[0].textContent=yr(shiftMonth(vm,-1))+MNf(shiftMonth(vm,-1));if(sides[1])sides[1].textContent=yr(shiftMonth(vm,1))+MNf(shiftMonth(vm,1));}}
+  if(scrolling){clearTimeout(w._tlHv);w._tlHv=setTimeout(()=>{if(w.isConnected)tlCorner(w,false);},260);return;}
   clearTimeout(window._tlRc);const pos0=w.scrollLeft/cw,near=pos0<12||pos0+(w.clientWidth-lw)/cw>n-12;   /* csak a betöltött időszak széle közelében rendezzük át (különben a görgetés közbeni újrarajzolás megakasztaná) */
   const tgt=!near?'':vm!==S.cal.month?vm:shiftMonth(vm,pos0<12?-1:1);   // a szélén mindig tovább tölt (akkor is, ha a látható hónap még a régi)
   if(tgt){const pos=pos0,idx=Math.floor(pos);const keep={d:addDays(b.dataset.first,idx),f:pos-idx,t:w.scrollTop};
