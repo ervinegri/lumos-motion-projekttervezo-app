@@ -6316,3 +6316,9 @@ html.dark body .bl-sub .statuspill.p-bad{background:#3a2020!important;color:#f0a
 /* a vágó neve és az ikon egy sorban, keskeny oszlopban is (Ervin, 2026-12-18 – helytakarékosság) */
 html body .bd-who{white-space:nowrap!important;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;box-sizing:border-box}
 html body .bd-seen{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
+/* tablet álló helyzetben (701–1100 px): szélesebb kártyák, a tábla oldalra görgethető (Ervin, 2026-12-18) */
+@media (min-width:701px) and (max-width:1100px){
+  html body .proj-board .bd-proj .bl-single{overflow-x:auto!important;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;padding-bottom:6px}
+  html body .proj-board .bd-proj .bl-single .bl-row{grid-template-columns:repeat(var(--bl-n),minmax(215px,1fr))!important;min-width:calc(var(--bl-n) * 221px + 18px)!important}
+  html body .proj-board .bd-proj .bl-single .bl-row>*{scroll-snap-align:start}
+}
