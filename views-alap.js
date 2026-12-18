@@ -47,7 +47,7 @@ $('logoutBtn').addEventListener('click',()=>guard(async()=>{
   TOKEN='';try{localStorage.removeItem(TOKEN_KEY);}catch(e){}bootCacheClear();
   try{if(window.google&&google.accounts&&google.accounts.id)google.accounts.id.disableAutoSelect();}catch(e){}
   S.me=null;S.loaded=false;S.projects=[];S.crew=[];S.inventory=[];S.users=null;S.log=null;S.projectId=null;S.draft=null;
-  renderChrome();VIEW.innerHTML='';showLogin('Kiléptél.');
+  renderChrome();VIEW.innerHTML='';showLogin('');   /* a „Kiléptél.” felirat nem kell (Ervin, 2026-12-18) */
 }));
 
 
