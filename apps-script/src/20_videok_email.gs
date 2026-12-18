@@ -685,6 +685,12 @@ let VCST_ = null, VCSTAT_ = 0;
 function vidStaffNames_() { if (VCST_ && Date.now() - VCSTAT_ < 60000) return VCST_; const st = {}; try { readAll_('crew').concat(loadUsers_()).forEach(x => { const n = String(x && x.name || '').trim().toLowerCase(); if (n) { st[n] = 1; n.split(/\s+/).forEach(w => { st[w] = 1; }); } }); } catch (e) {} VCST_ = st; VCSTAT_ = Date.now(); return st; }
 function vidClientLastFb_(v) { const st = vidStaffNames_();
   const L = (v && v.cm || []).filter(c => /^↩/.test(String(c.t || '')) && !st[String(c.by || '').trim().toLowerCase()]); return L.length ? String(L[L.length - 1].t).replace(/^↩\s*/, '') : ''; }
+/** az ügyfélnek korábban elküldött változatok (a mostani nélkül) – az ügyfélportálon / jóváhagyó oldalon visszanézhetők (Ervin, 2026-12-18).
+ *  Csak az a változat, amelyik az ügyfélnél is járt (az élettartama alatt „Ügyfélnek elküldve” történt) – a belső köztes vágások nem. */
+function vidClientVers_(v) { try { const vs = (v && v.vers || []).slice().sort((a, b) => String(a.at).localeCompare(String(b.at))), cm = (v && v.cm || []).filter(c => /^(Ügyfélnek elküldve|Végleges anyagok elküldve)/.test(String(c && c.t || ''))).map(c => String(c.at || ''));
+  const out = []; let from = '';
+  vs.forEach(x => { const to = String(x.at || ''), lk = String(x.link || ''); const sentAt = cm.filter(a => a > from && a <= to).sort()[0]; if (lk && sentAt) out.push({ at: sentAt.slice(0, 16), link: lk }); from = to; });
+  return out.slice(-8).map((x, i) => Object.assign({ n: i + 1 }, x)); } catch (e) { return []; } }
 /** az ügyfél saját módosítási kérései körönként (ügyfélportál, Ervin 2026-12-15) – csak az ügyfél írása: belső megjegyzés / csapattag hozzászólása soha */
 function vidClientFbs_(v) { const st = vidStaffNames_(); let sent = false;
   /* az ügyfél kérése az is, amit egy kolléga rögzített helyette (telefon, e-mail) – ha a videó épp az ügyfélnél volt (elküldés után, a következő változat előtt);
@@ -961,10 +967,10 @@ function clientInfoCore_(t, seen, vid) { const o = clientTokenRead_(t); if (seen
     if (!items.length) throw new Error('A videó nem található.');
     const cur = (vid && items.find(x => x.id === vid)) || items.find(x => x.state === 'wait') || items[0]; o.v = cur.id;
     const r2 = clientVideo_(o); let wm2 = false; try { wm2 = wmActive_(r2.p); } catch (e) { }
-    return { preview: !!o.pv, items: items.map(x => o.pv ? Object.assign({}, x, { state: 'wait' }) : x), cur: cur.id, wm: wm2, wmName: wm2 ? sval_(r2.p.client) : '', project: sval_(r2.p.name), video: r2.v.name, k: r2.v.k, link: r2.v.link, state: o.pv ? 'wait' : stOf(r2.v.st), rounds: vidClientRounds_(r2.v), fbs: vidClientFbs_(r2.v).slice(-6), fbLast: !o.pv && stOf(r2.v.st) === 'mod' ? vidClientLastFb_(r2.v) : '', up: o.pv ? [] : cupPendList_(r2.v) };
+    return { preview: !!o.pv, items: items.map(x => o.pv ? Object.assign({}, x, { state: 'wait' }) : x), cur: cur.id, wm: wm2, wmName: wm2 ? sval_(r2.p.client) : '', project: sval_(r2.p.name), video: r2.v.name, k: r2.v.k, link: r2.v.link, state: o.pv ? 'wait' : stOf(r2.v.st), rounds: vidClientRounds_(r2.v), fbs: vidClientFbs_(r2.v).slice(-6), vold: vidClientVers_(r2.v), fbLast: !o.pv && stOf(r2.v.st) === 'mod' ? vidClientLastFb_(r2.v) : '', up: o.pv ? [] : cupPendList_(r2.v) };
   }
   const r = clientVideo_(o); let wm = false; try { wm = wmActive_(r.p); } catch (e) { }
-  if (o.pv) return { preview: true, wm: wm, wmName: wm ? sval_(r.p.client) : '', project: sval_(r.p.name), video: r.v.name, k: r.v.k, link: o.l || r.v.link, state: o.s === 'portal' ? (r.v.st === 'jovahagyva' ? 'ok' : r.v.st === 'leadva' ? 'wait' : 'mod') : 'wait', rounds: vidClientRounds_(r.v), fbs: vidClientFbs_(r.v).slice(-6) };   // belső előnézetben is látszik, mit kért az ügyfél (Ervin, 2026-12-17)   // a portál belső előnézetében a valódi állapot (a jóváhagyotton nincs gomb)   // belső előnézet: nem számít megnyitásnak, döntés nincs
+  if (o.pv) return { preview: true, wm: wm, wmName: wm ? sval_(r.p.client) : '', project: sval_(r.p.name), video: r.v.name, k: r.v.k, link: o.l || r.v.link, state: o.s === 'portal' ? (r.v.st === 'jovahagyva' ? 'ok' : r.v.st === 'leadva' ? 'wait' : 'mod') : 'wait', rounds: vidClientRounds_(r.v), fbs: vidClientFbs_(r.v).slice(-6), vold: vidClientVers_(r.v) };   // belső előnézetben is látszik, mit kért az ügyfél (Ervin, 2026-12-17)   // a portál belső előnézetében a valódi állapot (a jóváhagyotton nincs gomb)   // belső előnézet: nem számít megnyitásnak, döntés nincs
   return { wm: wm, wmName: wm ? sval_(r.p.client) : '', project: sval_(r.p.name), video: r.v.name, k: r.v.k, link: r.v.link, state: r.v.st === 'jovahagyva' ? 'ok' : r.v.st === 'leadva' ? 'wait' : 'mod', rounds: vidClientRounds_(r.v), fbs: vidClientFbs_(r.v).slice(-6), fbLast: r.v.st !== 'jovahagyva' && r.v.st !== 'leadva' ? vidClientLastFb_(r.v) : '', up: cupPendList_(r.v) }; }
 /** Belső előnézet a küldő ablakból: ugyanaz az oldal, amit az ügyfél kap – megnyitásnak nem számít, dönteni nem lehet. */
 function clientPreview_(u, a) {
