@@ -703,3 +703,5 @@ function unlockMark(id,v){const m=unlockAll();if(v)m[id]=v;else delete m[id];S._
 
 /* szerepkör levétele értesítő e-mail nélkül (Ervin, 2026-12-04) – pl. ha szóban már megbeszéltétek */
 ACT['pos-silent']=()=>{if(typeof window._posSilent==='function')window._posSilent();};
+/* ⓘ információs jel: a hosszabb magyarázat csak koppintásra nyílik (Ervin, 2026-12-18) */
+ACT['info-toggle']=b=>{const f=b.closest('.field')||b.parentElement;const t=f&&f.querySelector('.info-txt');if(!t)return;t.hidden=!t.hidden;b.setAttribute('aria-expanded',String(!t.hidden));};

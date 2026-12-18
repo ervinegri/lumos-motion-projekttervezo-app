@@ -983,3 +983,4 @@ const TIME_SEL='input[data-time],input[data-npd],#mform input[name=startTime],#m
 function timePick(root){try{if(!matchMedia('(pointer:coarse)').matches)return;(root.matches&&root.matches(TIME_SEL)?[root]:[...(root.querySelectorAll?root.querySelectorAll(TIME_SEL):[])]).forEach(i=>{if(i.type==='time'||i.readOnly)return;
   const raw=String(i.value||''),v=typeof timeNorm==='function'?timeNorm(raw):raw;i.removeAttribute('maxlength');i.removeAttribute('inputmode');i.type='time';i.step=300;i.value=/^\d\d:\d\d$/.test(v||'')?v:'';i.classList.add('inp-time');});}catch(e){}}
 (function(){const go=()=>{timePick(document);if(typeof MutationObserver!=='undefined')new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1)timePick(n);}).observe(document.body,{childList:true,subtree:true});};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
+
