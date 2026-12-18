@@ -36,8 +36,19 @@ function finDataCached_() {
   cachePutJSON_(key, out, DATA_CACHE_TTL);
   return out;
 }
+/** A tagi kölcsönnel kapcsolatos banki utalások: a „tagi kölcsön” közleményűek / annak rögzítettek, és (Ervin, 2026-12-18 – „ezt miért nem tudod, honnan jött?”)
+    a közlemény nélküliek is, ha ugyanarról / ugyanarra a számláról (vagy ugyanattól a partnertől) mentek, mint a tagi kölcsönök, és egy Tagi kölcsön sorral
+    azonos irányúak és összegűek (±40 nap). Így a bank (honnan → hova) a közlemény nélkül utalt kölcsönnél is látszik. */
+function loanBankTx_() {
+  const all = readAll_('bankTx').filter(t => !t.technical), base = all.filter(t => t.status === 'kolcson' || szLoanNote_(t.note)), ids = new Set(base.map(t => t.id));
+  const acc = new Set(base.map(t => szDigits_(t.partnerAccount)).filter(a => a.length >= 8)), nm = new Set(base.map(t => String(t.partnerName || '').trim().toLowerCase()).filter(Boolean));
+  const L = readAll_('finLoan'), amt = x => Math.round(Math.abs(Number(x) || 0));
+  const extra = all.filter(t => !ids.has(t.id) && t.status !== 'parositva' && (acc.has(szDigits_(t.partnerAccount)) || nm.has(String(t.partnerName || '').trim().toLowerCase()))
+    && L.some(l => (l.kind === 'vissza' ? 'KI' : 'BE') === t.dir && Math.round(Number(l.amount) || 0) === amt(t.amount) && Math.abs(new Date(l.date) - new Date(t.valueDate)) <= 40 * 864e5));
+  return base.concat(extra.map(t => Object.assign({}, t, { loanGuess: true })));
+}
 function finData_() { try { SC_.memo = {}; } catch (e) { } try { const C = CacheService.getScriptCache(); if (!C.get('crewauto')) { C.put('crewauto', '1', 600); szBankCrewAuto_(); SC_.memo = {}; } } catch (e) { }   // legfeljebb 10 percenként: kimenő utalások → szakemberek díja kifizetve   // mindig friss adatból (egy módosítás után ugyanabban a hívásban a korábbi olvasás memóriája ne hozzon vissza régi állapotot)
-  return { bankTx: szBankOpen_(), bankPay: (() => { try { return szBankPayNoDoc_(); } catch (e) { return []; } })(), bankTxOff: szBankDismissed_(), bankTxLoan: (() => { try { return readAll_('bankTx').filter(t => !t.technical && (t.status === 'kolcson' || szLoanNote_(t.note))); } catch (e) { return []; } })(),   /* a tagi kölcsönnel kapcsolatos összes banki utalás, a kezdetektől (egyeztetéshez) */ szDocs: szDocsView_(), bankKeyAt: PropertiesService.getScriptProperties().getProperty('SZ_BANK_KEY_AT') || '', income: readAll_('finIncome'), expense: readAll_('finExpense'), loan: readAll_('finLoan'), settings: finSettings_(), invoices: readAll_('finInvoice'), billing: readAll_('finBilling'), frameworks: readAll_('finFramework'), tigs: readAll_('finTig'), sz: szSettingsView_() };
+  return { bankTx: szBankOpen_(), bankPay: (() => { try { return szBankPayNoDoc_(); } catch (e) { return []; } })(), bankTxOff: szBankDismissed_(), bankTxLoan: (() => { try { return loanBankTx_(); } catch (e) { return []; } })(),   /* a tagi kölcsönnel kapcsolatos összes banki utalás, a kezdetektől (egyeztetéshez) */ szDocs: szDocsView_(), bankKeyAt: PropertiesService.getScriptProperties().getProperty('SZ_BANK_KEY_AT') || '', income: readAll_('finIncome'), expense: readAll_('finExpense'), loan: readAll_('finLoan'), settings: finSettings_(), invoices: readAll_('finInvoice'), billing: readAll_('finBilling'), frameworks: readAll_('finFramework'), tigs: readAll_('finTig'), sz: szSettingsView_() };
 }
 /* Gyors válasz: a módosító műveletek csak az érintett táblát adják vissza (a többi nem változott) */
 const FIN_PART_TABLES_ = { income: 'finIncome', expense: 'finExpense', loan: 'finLoan', invoices: 'finInvoice', billing: 'finBilling', frameworks: 'finFramework', tigs: 'finTig' };
