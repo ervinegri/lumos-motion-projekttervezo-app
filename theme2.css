@@ -6313,3 +6313,6 @@ html.dark body .bl-cell .bd-card{background:#26303a!important;border-color:#3440
 html.dark body .bl-cell .pc-add-mini{border-color:#34404b;color:#9aa7b3}
 html.dark body .bl-clock{background:#232c35!important}html.dark body .bl-clock i{background:#3f8f63!important}html.dark body .bl-clock.warn i{background:#b88a2a!important}html.dark body .bl-clock.bad i{background:#a8473f!important}
 html.dark body .bl-sub .statuspill.p-bad{background:#3a2020!important;color:#f0a39b!important}
+/* a vágó neve és az ikon egy sorban, keskeny oszlopban is (Ervin, 2026-12-18 – helytakarékosság) */
+html body .bd-who{white-space:nowrap!important;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;box-sizing:border-box}
+html body .bd-seen{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
