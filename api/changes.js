@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "8da1f84a70",
+"at": "2026-12-18T09:43:12+01:00",
+"msg": "Bank: a teljesen egyező beérkező utalás magától párosul (pontos nyitott összeg, a feladó a vevő, a közleményben a számlaszám, egyetlen találat) – minden más javaslat marad jóváhagyásra"
+},
+{
 "id": "8405b8847d",
 "at": "2026-12-18T09:42:21+01:00",
 "msg": "Táblázatok középen: ha keskenyebbek a helynél, a lap közepére kerülnek (Fizetések és a többi pénzügyi táblázat)"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Ügyfélportál: ügyfélváltáskor töltésjelző (csík + halványított tábla); belépés után a belépő kártya marad a tábla megjöttéig, majd a tábla beúszik; kilépéskor a tábla elhalványul, a belépő kártya beúszik"
 },
 {
-"id": "b1ab7147a3",
-"at": "2026-12-18T08:41:30+01:00",
-"msg": "Ügyfélportál: az előre átadott videóadatokban is ott vannak a korábbi kérések és változatok (eddig csak külön megnyitva látszottak)"
-},
-{
-"id": "b2642695ab",
-"at": "2026-12-18T07:40:47Z",
+"id": "ae8ffc5387",
+"at": "2026-12-18T07:41:49Z",
 "msg": "Változásnapló frissítése"
 }
 ];
