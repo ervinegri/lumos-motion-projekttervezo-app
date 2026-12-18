@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "66a99dbda0",
+"at": "2026-12-18T08:53:18+01:00",
+"msg": "Jóváhagyó oldal a portálban: ha van előző kérés, széles ablakban a videó mellett jelenik meg a szöveg és a gombok"
+},
+{
 "id": "7ec05e84c5",
 "at": "2026-12-18T08:52:43+01:00",
 "msg": "Jóváhagyó oldal: az előző kérések időkódjára kattintva a nyitó réteg eltűnik és onnan indul a videó; portál sötét mód: a javítás-címke olvasható"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Belépés: kisebb cím"
 },
 {
-"id": "af1244aaa7",
-"at": "2026-12-17T17:37:54+01:00",
-"msg": "Belépés folyamatban: mozgó pontok a Google-gomb helyén (app és ügyfélportál), szöveg nélkül"
-},
-{
-"id": "6aa6fb765d",
-"at": "2026-12-17T16:37:05Z",
+"id": "fd4e46b4c0",
+"at": "2026-12-17T16:38:05Z",
 "msg": "Változásnapló frissítése"
 }
 ];
