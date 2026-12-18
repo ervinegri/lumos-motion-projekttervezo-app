@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a67452401c",
+"at": "2026-12-18T09:36:05Z",
+"msg": "Ügyfélportál kilépés: a cím „Kilépés…” → „Kiléptél” (nem „Belépés”), emoji nélkül; a belépés azonnal megszűnik az eszközön, sikertelen háttér-kilépést később újrapróbál, Google nem léptet vissza; lejárt belépésnél magyarázó sor"
+},
+{
 "id": "1eb4446726",
 "at": "2026-12-18T09:30:46Z",
 "msg": "Tagi kölcsön: a Bank oszlopban minden banki utalással párosított sornál látszik, melyik bankból melyikbe ment (a számlaszám bankkódjából); új rögzítéskor el is mentődik"
@@ -130,16 +135,6 @@ const ITEMS = [
 "id": "2702681b95",
 "at": "2026-12-18T08:51:15+01:00",
 "msg": "Sötét mód: a projekt videótáblája nyugodtabb színekkel (palaszürke oszlopok, finoman színezett Jóváhagyásra vár / Jóváhagyva, tompább határidő-csík)"
-},
-{
-"id": "5dd3bcf6f8",
-"at": "2026-12-18T08:47:11+01:00",
-"msg": "Ügyfélportál: a videó bezárása utáni háttérfrissítés nem halványítja el a táblát (a töltésjelző csak ügyfélváltáskor)"
-},
-{
-"id": "f4d408165f",
-"at": "2026-12-18T07:46:47Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
