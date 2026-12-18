@@ -6316,9 +6316,24 @@ html.dark body .bl-sub .statuspill.p-bad{background:#3a2020!important;color:#f0a
 /* a vágó neve és az ikon egy sorban, keskeny oszlopban is (Ervin, 2026-12-18 – helytakarékosság) */
 html body .bd-who{white-space:nowrap!important;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;box-sizing:border-box}
 html body .bd-seen{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
-/* tablet álló helyzetben (701–1100 px): szélesebb kártyák, a tábla oldalra görgethető (Ervin, 2026-12-18) */
+/* videókártya: a javítás száma és a vágó egy sorban (Ervin, 2026-12-18 – helytakarékosság) */
+html body .bd-card>.bd-m{flex-wrap:nowrap!important;min-width:0}
+html body .bd-card>.bd-m>.bd-rev{flex:0 0 auto;white-space:nowrap;margin:0!important}
+html body .bd-card>.bd-m>.bd-who{flex:0 1 auto;min-width:0}
+/* Pénzügyek tableten álló helyzetben (701–1100 px): a csoportok két egyforma oszlopban, kitöltik a szélességet, a mezők nem lógnak ki (Ervin, 2026-12-18) */
 @media (min-width:701px) and (max-width:1100px){
-  html body .proj-board .bd-proj .bl-single{overflow-x:auto!important;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;padding-bottom:6px}
-  html body .proj-board .bd-proj .bl-single .bl-row{grid-template-columns:repeat(var(--bl-n),minmax(215px,1fr))!important;min-width:calc(var(--bl-n) * 221px + 18px)!important}
-  html body .proj-board .bd-proj .bl-single .bl-row>*{scroll-snap-align:start}
+  html body .fin-v2 .fin-r{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;align-items:stretch}
+  html body .fin-v2 .fin-r>*{min-width:0!important;max-width:none!important;width:auto!important;margin:0!important;flex:none!important}
+  html body .fin-v2 .fin-r>.fin-br{display:none!important}
+  html body .fin-v2 .fin-grp>.grp-b{min-width:0!important;gap:8px!important}
+  html body .fin-v2 .fin-grp>.grp-b>*{min-width:0!important;flex:1 1 0!important;width:auto!important}
+  html body .fin-v2 .fin-grp .fin-scp,html body .fin-v2 .fin-grp .fin-eff{flex:0 1 96px!important}
+  html body .fin-v2 .fin-grp .money,html body .fin-v2 .fin-grp input,html body .fin-v2 .fin-grp .cmb{min-width:0!important;max-width:100%!important;box-sizing:border-box}
 }
+/* Google-értékelés a projekt fejlécében (az Értékelés oszlop helyett) */
+html body .rv-chip{display:inline-flex;align-items:center;gap:4px;margin-left:8px;font:inherit;font-size:12px;font-weight:600;line-height:1.3;padding:3px 10px;border-radius:999px;border:1px solid #dfe3ea;background:#f4f5f8;color:#3c4652;cursor:pointer;white-space:nowrap;vertical-align:middle}
+html body .rv-chip:hover{border-color:#c4cad3;background:#eceef3}
+html body .rv-chip.act{background:#1d2a38;border-color:#1d2a38;color:#fff}html body .rv-chip.act:hover{background:#2b3b4d}
+html body .rv-chip.ok{background:#eaf6ee;border-color:#bfe2cb;color:#1f6b3e}
+html body .rv-chip.warn{background:#fff4d6;border-color:#ecd38a;color:#7a5200}
+html.dark body .rv-chip{background:#1d252d;border-color:#2f3a45;color:#dfe6ec}html.dark body .rv-chip.act{background:#e6ebf0;border-color:#e6ebf0;color:#141b22}html.dark body .rv-chip.ok{background:#18261e;border-color:#2c4a37;color:#9fd3b0}html.dark body .rv-chip.warn{background:#2a2417;border-color:#5c4a22;color:#e9c97e}
