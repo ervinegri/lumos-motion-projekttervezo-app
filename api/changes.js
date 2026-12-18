@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d938a7465a",
+"at": "2026-12-18T09:55:19Z",
+"msg": "Tagi kölcsön: két részletben érkezett utalás is párosul (7 290 000 + 10 000 = 7 300 000); a tábla kezdete előtti (2025-ös) utalások nem várnak rögzítésre"
+},
+{
 "id": "b9cbc9713c",
 "at": "2026-12-18T09:53:22Z",
 "msg": "Banki kiadások: olvasható kártyás megnevezés (eredeti közlemény kattintásra), ÁFA-javaslat illetékre/biztosításra, Bolt taxi jelölés"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "b816458aea",
 "at": "2026-12-18T09:12:50+01:00",
 "msg": "Ügyfél-levél megnyitása: a gyors út átadja az Apps Scriptnek (a Drive-on tárolt levélmásolatot eddig csendben nem érte el, ezért nem találta meg a kiküldött levelet)"
-},
-{
-"id": "a53d1c2146",
-"at": "2026-12-18T09:10:36+01:00",
-"msg": "Videókártya: a vágó ikonja és neve, valamint a megnyitás ideje keskeny oszlopban is egy sorban"
 }
 ];
 const allowed = require('./_auth.js');
