@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "993e10ed06",
+"at": "2026-12-18T14:23:44Z",
+"msg": "Utómunka-tábla: a javításszám a belső visszadobást is számolja"
+},
+{
 "id": "969f07b2b5",
 "at": "2026-12-18T14:21:19Z",
 "msg": "Új ügyfél a projektből: az űrlapon beírt kapcsolattartó, telefon és e-mail átkerül"
@@ -122,9 +127,9 @@ const ITEMS = [
 "msg": "Tagi kölcsön: a Bank oszlopban minden banki utalással párosított sornál látszik, melyik bankból melyikbe ment (a számlaszám bankkódjából); új rögzítéskor el is mentődik"
 },
 {
-"id": "3288ef3370",
-"at": "2026-12-18T09:47:36+01:00",
-"msg": "Tagi kölcsön: a banki egyeztetés a táblázatban (🏦 ✓ oszlop, a még nem rögzített utalások sárga sorként „→ Rögzítés” gombbal) – külön gomb nélkül; banki tételek: normál betűméret, nincs dupla mínusz"
+"id": "6a78c73e85",
+"at": "2026-12-18T08:47:51Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
