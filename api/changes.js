@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ee6861a10f",
+"at": "2026-12-18T08:40:31+01:00",
+"msg": "Ügyfél-videólejátszó: ← / → 5 mp ugrás (a lejátszás megy tovább), Shift-tel képkocka"
+},
+{
 "id": "7d0cf5d2c2",
 "at": "2026-12-18T08:39:06+01:00",
 "msg": "Ügyfélportál: sötét módban frissítéskor nem villan fehéren (a sötét mód már a <head>-ben, kirajzolás előtt bekapcsol – pdark.js)"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Belépés: „Üdv újra!” helyett „Belépés”"
 },
 {
-"id": "d4d5413d2d",
-"at": "2026-12-17T17:17:34+01:00",
-"msg": "Projekttervező belépés: üveghatású kártya elmosott, színpadi fényekre emlékeztető háttéren (helye van a saját fotónak is)"
-},
-{
-"id": "6ce09e6739",
-"at": "2026-12-17T16:02:07Z",
+"id": "6e0e0124e0",
+"at": "2026-12-17T16:17:52Z",
 "msg": "Változásnapló frissítése"
 }
 ];
