@@ -1085,21 +1085,30 @@ function pcLinkPlayable_(link) {
   let any = false; (function w(x) { if (any || !x) return; if (isVid(x)) { any = true; return; } (x.contents || []).forEach(w); })(m);
   return any;
 }
-function pcRelinkFind_(p, v) {
+function pcRelinkFind_(p, v, full) {   // full: a kategória mappája helyett a teljes projektmappában
   const isVid = x => !x.isfolder && PC_VID_EXT_.test(String(x.name || '')), base = pcFileBase_(p, v.name), vs = pcVidSlug_(v.name), cat = pcCat_(v.name);
   let L = [];
   const walk = (x, d) => { (x.contents || []).forEach(c => { if (c.isfolder) { if (d < 3 && !/^(raw_footage|nyers)/i.test(String(c.name))) walk(c, d + 1); } else if (isVid(c)) L.push(c); }); };
-  try { walk(pcApi_('listfolder', { path: pcProjDir_(p) + '/' + cat, recursive: 1, timeformat: 'timestamp' }).metadata || {}, 0); } catch (e) { }
+  if (!full) try { walk(pcApi_('listfolder', { path: pcProjDir_(p) + '/' + cat, recursive: 1, timeformat: 'timestamp' }).metadata || {}, 0); } catch (e) { }
   if (!L.length) { try { walk(pcApi_('listfolder', { path: pcProjDir_(p), recursive: 1, timeformat: 'timestamp' }).metadata || {}, 0); } catch (e) { } }
   const nm = c => pcSlug_(String(c.name).replace(/\.[a-z0-9]+$/i, '')), newest = A => A.slice().sort((a, b) => Number(b.modified || 0) - Number(a.modified || 0))[0] || null;
   const own = L.filter(c => nm(c).indexOf(base) === 0);
   if (own.length) return newest(own);
   const re = new RegExp('(^|_)' + vs.replace(/[^a-z0-9_]/g, '') + '(?![0-9])'), bySlug = vs ? L.filter(c => re.test(nm(c))) : [];   // short_video_1 ne találja el a short_video_10-et
   if (bySlug.length) return newest(bySlug);
+  /* a vágó saját elnevezése (pl. 1123_jegvarazs_klima_short1_v3.mp4 – Ervin, 2026-12-18): a korábbi változatok még élő linkjének fájlneve adja a mintát;
+     ugyanabból a „törzsből” (a _vN nélkül) a legmagasabb változat / a legfrissebb, az előnézetek és más képarányok (pl. negyzet mappa) nem */
+  const stem = n => pcSlug_(String(n || '').replace(/\.[a-z0-9]+$/i, '')).replace(/_v\d+$/, ''), ver = n => Number((/_v(\d+)$/.exec(pcSlug_(String(n || '').replace(/\.[a-z0-9]+$/i, ''))) || [, 1])[1]);
+  const prev = []; (v.vers || []).concat([v]).forEach(r => { const c = pcCodeOf_(r && r.link); if (!c) return; try { const m = pcApi_('showpublink', { code: c }).metadata || {}; if (m.name && !m.isfolder) prev.push(m); } catch (e) { } });
+  for (const m of prev.reverse()) { const st = stem(m.name), par = m.parentfolderid, H = L.filter(c => stem(c.name) === st && (!par || c.parentfolderid === par || true));
+    const same = H.filter(c => par && c.parentfolderid === par), pick = (same.length ? same : H).sort((a, b) => ver(b.name) - ver(a.name) || Number(b.modified || 0) - Number(a.modified || 0))[0]; if (pick) return pick; }
+  { const n = (String(v.name || '').match(/\d+(?!.*\d)/) || [])[0], w = (pcSlug_(cat) || pcSlug_(String(v.name || '').split(/\s/)[0])).replace(/_?video$/, '');
+    if (n && w) { const re2 = new RegExp('(^|_)' + w.replace(/[^a-z0-9]/g, '') + '_?0*' + n + '(?![0-9])'), H = L.filter(c => re2.test(nm(c)) && !/elonezet|negyzet|square|preview/.test(nm(c) + '/' + String(c.path || '')));
+      if (H.length) return H.sort((a, b) => ver(b.name) - ver(a.name) || Number(b.modified || 0) - Number(a.modified || 0))[0]; } }
   /* a kategória mappájában egyetlen videó van, és a kategóriában csak ez az egy kártya: az az övé */
   const same = parseVideos_(p.videos).filter(x => x.k !== 'foto' && pcCat_(x.name) === cat).length;
   if (same === 1 && L.length === 1) return L[0];
-  return null;
+  return full ? null : pcRelinkFind_(p, v, true);   // a kategória mappájában nincs: a teljes projektmappában (pl. „vertikalis” almappa)
 }
 function pcRelinkVid_(pid, vid, why) {
   if (!pcTok_()) return { ok: false, why: 'nincs pCloud-kapcsolat' };
