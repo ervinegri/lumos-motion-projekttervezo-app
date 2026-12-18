@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "dfbef4ca75",
+"at": "2026-12-18T08:35:47+01:00",
+"msg": "Projekttervező sötét mód: az ügyfélportál palaszürke-kékes árnyalatai (sötétebb lap, világosabb kártyák, kékes keretek és szövegek)"
+},
+{
 "id": "0b462f9b28",
 "at": "2026-12-18T08:30:00+01:00",
 "msg": "Ügyfélportál: sötét mód kapcsoló a fiókmenüben (a beágyazott jóváhagyó oldal is követi)"
@@ -132,9 +137,9 @@ const ITEMS = [
 "msg": "Videók útja értesítés: csak az ügyvezető kapja"
 },
 {
-"id": "d97bc01f49",
-"at": "2026-12-17T16:54:34+01:00",
-"msg": "Csengő: javítás/módosítás egy kalap alatt (piros), jóváhagyás zölden; az ügyfél döntéséről a többi vezető is értesül; jóváhagyó oldal: előző kérések pipálás nélkül; portál-sor https nélkül"
+"id": "1d44d04e45",
+"at": "2026-12-17T15:54:47Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
