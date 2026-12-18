@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b9a7ae6cd7",
+"at": "2026-12-18T08:38:19+01:00",
+"msg": "Kinézet: csak a Stone marad (a saját kinézet és a választó kikerült)"
+},
+{
 "id": "8c6af76b06",
 "at": "2026-12-18T08:37:37+01:00",
 "msg": "Sötét mód: a ⚡ videó-átadás címke olvasható (sötét borostyán háttér, világos sárga szöveg)"
@@ -137,9 +142,9 @@ const ITEMS = [
 "msg": "Fülsor: Ügyfélportál gomb (új lapon) az ügyvezetőnek és a termelési vezetőnek"
 },
 {
-"id": "d306040388",
-"at": "2026-12-17T17:00:51+01:00",
-"msg": "Csengő: a régi formátumú („Jóváhagyta: …”) jóváhagyás is zöld kalap alá"
+"id": "7220fc1fa5",
+"at": "2026-12-17T16:01:08Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
