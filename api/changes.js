@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d3a62e30d8",
+"at": "2026-12-18T19:53:02+01:00",
+"msg": "Meghívó: fotósnak (vagy fotózás projektnél) „📷 Fotózás”, nem „Forgatás”"
+},
+{
 "id": "eb8dc012b5",
 "at": "2026-12-18T19:43:52+01:00",
 "msg": "Tagi kölcsön: banki utalás rögzítése azonnal (nincs megerősítő ablak, a sor rögtön a táblában, mentés a háttérben, hibánál visszaáll); pénzügyi táblázat telefonon: a feladat és az eszköz oszlop nem szűkül össze, a szöveg nem lóg át"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "a67452401c",
 "at": "2026-12-18T09:36:05Z",
 "msg": "Ügyfélportál kilépés: a cím „Kilépés…” → „Kiléptél” (nem „Belépés”), emoji nélkül; a belépés azonnal megszűnik az eszközön, sikertelen háttér-kilépést később újrapróbál, Google nem léptet vissza; lejárt belépésnél magyarázó sor"
-},
-{
-"id": "9d2a3b92fd",
-"at": "2026-12-18T09:31:23Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
