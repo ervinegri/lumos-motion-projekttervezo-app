@@ -446,11 +446,12 @@ function mailCopyNear_(t0, to, v) {
     return best; } catch (e) { Logger.log('Levélmásolat (keresés): ' + e); return null; } }
 /** régebbi levél a küldő kolléga saját postafiókjából (Gmail API, domainszintű megbízás gmail.readonly jogosultsággal – ha az adminban engedélyezve van) */
 const DWD_READ_SCOPE = 'https://www.googleapis.com/auth/gmail.readonly';
-function dwdMailFind_(email, q, t0) {
+function dwdMailFind_(email, q, t0, to) {
   const tok = dwdToken_(email, DWD_READ_SCOPE), H = { Authorization: 'Bearer ' + tok }, G = 'https://gmail.googleapis.com/gmail/v1/users/me/messages';
   const r = UrlFetchApp.fetch(G + '?maxResults=30&q=' + encodeURIComponent(q), { headers: H, muteHttpExceptions: true }); if (r.getResponseCode() >= 300) throw new Error('Gmail ' + r.getResponseCode());
   let best = null, bd = Infinity; (JSON.parse(r.getContentText() || '{}').messages || []).forEach(x => {
     const g = UrlFetchApp.fetch(G + '/' + x.id + '?format=full', { headers: H, muteHttpExceptions: true }); if (g.getResponseCode() >= 300) return; const m = JSON.parse(g.getContentText() || '{}');
+    if (to) { const H2 = n => ((m.payload && m.payload.headers) || []).filter(h => /^(to|cc|bcc)$/i.test(h.name)).map(h => h.value).join(' ').toLowerCase(); if (H2().indexOf(String(to).toLowerCase()) < 0) return; }   // csak a valóban az ügyfélnek küldött levél (egy továbbított levél a szálban nem – Ervin, 2026-12-18)
     const d = Math.abs(+m.internalDate - t0); if (d < bd && d <= 20 * 60000) { bd = d; best = m; } });
   if (!best) return null;
   const hd = n => ((best.payload && best.payload.headers) || []).filter(h => String(h.name).toLowerCase() === n).map(h => h.value)[0] || '';
@@ -463,7 +464,7 @@ function dwdMailFind_(email, q, t0) {
 function clientMailGet_(u, a) {
   if (u.role !== 'admin' && u.role !== 'editor') throw new Error('FORBIDDEN: Ezt csak a projektvezető láthatja.');
   const pid = str_(a.projectId, 64), vid = str_(a.id, 40), at = String(a.at || '').slice(0, 19);
-  const ck = 'cmail_' + sha256hex_(pid + '|' + vid + '|' + at).slice(0, 32), C = CacheService.getScriptCache();
+  const ck = 'cmail2_' + sha256hex_(pid + '|' + vid + '|' + at).slice(0, 32), C = CacheService.getScriptCache();
   try { const h = C.get(ck); if (h) return JSON.parse(h); } catch (e) { }
   const p = readAll_('projects').find(x => String(x.id) === pid); if (!p) throw new Error('A projekt nem található.');
   const v = parseVideos_(p.videos).find(x => x.id === vid); if (!v) throw new Error('A videó nem található.');
@@ -478,12 +479,13 @@ function clientMailGet_(u, a) {
   let out = mailCopyGet_(pid + '|' + vid + '|' + nrm(c.at || at));   // küldéskor eltett másolat (2026-12-14 óta)
   if (!out) out = mailCopyNear_(t0, to, v);   /* tartalék: a másolatok között időpont + címzett alapján (ha a kulcs nem egyezik, pl. a kártya azonosítója közben változott) – Ervin, 2026-12-17 */
   if (!out) { let best = null, bd = Infinity;
-    GmailApp.search(q, 0, 30).forEach(th => th.getMessages().forEach(msg => { const d = Math.abs(msg.getDate().getTime() - t0); if (d < bd && d <= 20 * 60000) { bd = d; best = msg; } }));
+    const toL = /^TESZT/.test(String(c.t)) ? '' : String(to || '').toLowerCase();
+    GmailApp.search(q, 0, 30).forEach(th => th.getMessages().forEach(msg => { if (toL && (String(msg.getTo() || '') + ' ' + String(msg.getCc() || '') + ' ' + String(msg.getBcc() || '')).toLowerCase().indexOf(toL) < 0) return; const d = Math.abs(msg.getDate().getTime() - t0); if (d < bd && d <= 20 * 60000) { bd = d; best = msg; } }));
     if (best) out = { subject: best.getSubject(), from: best.getFrom(), to: best.getTo(), date: Utilities.formatDate(best.getDate(), SHEET_TZ, 'yyyy-MM-dd HH:mm'), html: best.getBody() }; }
   if (!out) {   /* a kolléga a saját postafiókjából küldte: ott keressük (ha az adminban engedélyezve van az olvasás) */
     const by = String(c.by || ''), us = loadUsers_().filter(x => x && String(x.email || '').trim()), su = us.find(x => x.name === by) || us.find(x => nick_(x.name, x.email) === by);
     const se = su ? String(su.email).trim() : '';
-    if (se && dwdOn_() && dwdDomainOk_(se)) { try { out = dwdMailFind_(se, q.replace(/^in:sent /, 'in:sent '), t0); }
+    if (se && dwdOn_() && dwdDomainOk_(se)) { try { out = dwdMailFind_(se, q.replace(/^in:sent /, 'in:sent '), t0, /^TESZT/.test(String(c.t)) ? '' : to); }
       catch (e) { if (/unauthorized_client|not authorized|engedélyezve/i.test(String(e))) throw new Error('A levelet ' + by + ' a saját postafiókjából küldte. A régebbi levél csak akkor nyitható meg innen, ha a Google Workspace adminban (Biztonság → API-hozzáférés → Domainszintű delegálás) a szolgáltatásfiókhoz hozzáadod ezt a jogosultságot is: ' + DWD_READ_SCOPE + '. Az újonnan kiküldött levelek másolatát az app már magánál tárolja.');
         throw e; } }
     if (!out) throw new Error(se && se.toLowerCase() !== String(Session.getEffectiveUser().getEmail() || '').toLowerCase() ? 'A levél nem található ' + by + ' elküldött levelei között (lehet, hogy törölte).' : 'A levél nem található az elküldött levelek között (lehet, hogy törölték).'); }
