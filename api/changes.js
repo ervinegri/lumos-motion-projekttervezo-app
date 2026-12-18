@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "2dbafb4f0a",
+"at": "2026-12-18T07:37:07+01:00",
+"msg": "Új projekt: a gombok csak az űrlap végén"
+},
+{
 "id": "0bcffe034d",
 "at": "2026-12-18T07:36:01+01:00",
 "msg": "Új projekt: az alsó hosszú magyarázó szöveg kivéve"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "ef4c8fdcf0",
 "at": "2026-12-17T15:05:52+01:00",
 "msg": "Értesítések: minden tétel külön kártya, színes csík a fajta szerint; új „🎬 Videók útja” értesítés a vezetőknek (jóváhagyta, ellenőrzésre küldte, visszadobta, javítást kért, ügyfélnek elküldte) – alapból a csengőben"
-},
-{
-"id": "58c1e30fd1",
-"at": "2026-12-17T12:09:14+01:00",
-"msg": "iOS: a háttérfrissítés nem dob vissza a címben maradt fülre/projektre (görgetés után az Ügyfelekre váltott)"
 }
 ];
 const allowed = require('./_auth.js');
