@@ -776,7 +776,7 @@ ACT['cdrop-pick']=b=>{const pid=b.dataset.id,i=document.createElement('input');i
   let base=null,shown=false;const T0=Date.now()-60000;   // a betöltött változat ideje (≈) – az ennél újabb változások az újak
   async function sig(){const r=await Promise.all(files.map(f=>fetch(f,{method:'HEAD',cache:'no-store'}).then(x=>x.headers.get('etag')||x.headers.get('last-modified')||'').catch(()=>'')));return r.join('|');}
   async function check(thenReload){if(shown||document.hidden||location.protocol==='file:')return;try{const s=await sig();if(!s.replace(/\|/g,''))return;if(base===null){base=s;return;}
-    if(s!==base){shown=true;const d=document.createElement('div');d.className='upd-bar';d.innerHTML='🔄 Elérhető az app új verziója. <button type="button" class="linkbtn upd-what">Mi változott? ▾</button> <button type="button" class="btn primary small upd-go">Frissítés most</button>';
+    if(s!==base){shown=true;const d=document.createElement('div');d.className='upd-bar';d.innerHTML='<div class="upd-head"><span class="upd-msg">🔄 Elérhető az app új verziója.</span><span class="upd-btns"><button type="button" class="linkbtn upd-what">Mi változott? ▾</button><button type="button" class="btn primary small upd-go">Frissítés most</button></span></div>';
       /* érintésre is látszik, mi az újdonság (Ervin, 2026-12-10) – az ügyvezető a teljes változásnaplót, a többiek a válogatott újdonságokat */
       d.querySelector('.upd-what').onclick=async ev=>{ev.stopPropagation();const old=d.querySelector('.upd-list');if(old){old.remove();ev.target.textContent='Mi változott? ▾';return;}ev.target.textContent='Mi változott? ▴';
         const ul=document.createElement('ul');ul.className='upd-list';ul.innerHTML='<li class="muted">Betöltés…</li>';d.appendChild(ul);
