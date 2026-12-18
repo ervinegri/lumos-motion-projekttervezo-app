@@ -984,3 +984,6 @@ function timePick(root){try{if(!matchMedia('(pointer:coarse)').matches)return;(r
   const raw=String(i.value||''),v=typeof timeNorm==='function'?timeNorm(raw):raw;i.removeAttribute('maxlength');i.removeAttribute('inputmode');i.type='time';i.step=300;i.value=/^\d\d:\d\d$/.test(v||'')?v:'';i.classList.add('inp-time');});}catch(e){}}
 (function(){const go=()=>{timePick(document);if(typeof MutationObserver!=='undefined')new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1)timePick(n);}).observe(document.body,{childList:true,subtree:true});};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
 
+
+/* Sikeres mentés jelzése a Mentés gombon: zöld, pipával, rövid ideig – utána zárható az ablak (Ervin, 2026-12-18) */
+function saveOkBtn(form,ms){const b=(form||document).querySelector('button[type=submit]');if(!b)return Promise.resolve();b.dataset.okTxt=b.dataset.okTxt||b.innerHTML;b.classList.add('btn-saved');b.innerHTML='✓ Mentve';b.disabled=true;return new Promise(r=>setTimeout(r,ms||650));}
