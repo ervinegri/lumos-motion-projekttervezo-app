@@ -127,6 +127,7 @@ function portalInfo_(p, v, staff, rounds, wm) {
   const stOf = st => st === 'jovahagyva' ? 'ok' : st === 'leadva' ? 'wait' : 'mod';
   const o = { wm: !!wm, wmName: wm ? String(p.client || '').trim() : '', project: String(p.name || '').trim(), video: String(v.name || ''), k: v.k || '', link: v.link || '', state: stOf(v.st), rounds: rounds };
   try { if (o.link && typeof pvLinkOf_ === 'function') { const pv = pvLinkOf_(o.link); if (pv) o.pvl = pv; } } catch (e) { }   // könnyített előnézet: ezt játssza le (a letöltés az eredeti marad)
+  try { o.fbs = typeof vidClientFbs_ === 'function' ? vidClientFbs_(v).slice(-6) : []; o.vold = typeof vidClientVers_ === 'function' ? vidClientVers_(v) : []; } catch (e) { }   // a korábbi kérések és változatok itt is (Ervin, 2026-12-18 – a portálon előre átadott adatokból hiányzott)
   if (staff) o.preview = true; else { try { o.up = typeof cupPendList_ === 'function' ? cupPendList_(v) : []; } catch (e) { o.up = []; } }
   return o;
 }
