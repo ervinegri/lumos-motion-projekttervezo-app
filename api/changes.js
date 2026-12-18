@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b85546b037",
+"at": "2026-12-18T21:40:41Z",
+"msg": "Termelési vezető: a Díjak összesen és a keret dobozai gépelés közben is helyesen frissülnek"
+},
+{
 "id": "a8aa008352",
 "at": "2026-12-18T20:55:42Z",
 "msg": "Videóablak: a Hozzászólás küldése gomb a szövegdoboz alá, jobbra kerül"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "8ca78fe32f",
 "at": "2026-12-18T09:57:39Z",
 "msg": "Javítás: finance.js szintaxis (megjegyzés lezárása)"
-},
-{
-"id": "f79ab9583f",
-"at": "2026-12-18T09:57:13Z",
-"msg": "Banki kiadások: a rögzített tétel nem jön vissza a listába; dátumos kártyás közlemény (Vercel, Adobe) értelmezése"
 }
 ];
 const allowed = require('./_auth.js');
