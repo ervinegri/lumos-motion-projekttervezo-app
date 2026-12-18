@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ac531b21a3",
+"at": "2026-12-18T22:03:45Z",
+"msg": "Jóváhagyási emlékeztető: a kiküldött levél visszanézhető a bejegyzés alatt; a visszanézésben nincs aláírás"
+},
+{
 "id": "99d3d1ce2e",
 "at": "2026-12-18T21:54:19Z",
 "msg": "Stábkártya: a fogaskerék a név sorának közepén"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "f432372a69",
 "at": "2026-12-18T10:06:16Z",
 "msg": "Banki tétel elvetése a háttérben (nem kell várni)"
-},
-{
-"id": "98401099c8",
-"at": "2026-12-18T10:03:58Z",
-"msg": "Banki kiadások: valódi számla ÁFA-ja (automatikus párosítás kártyás terheléssel), ÁFA-kulcs választó, Google Workspace / Apple név, Bolt 27%"
 }
 ];
 const allowed = require('./_auth.js');
