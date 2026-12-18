@@ -18,7 +18,7 @@ function finCacheSave(d){try{if(S.me&&S.me.role==='admin'&&d)localStorage.setIte
 async function finLoad(force){if(!S.fin&&!S._finCacheTried){S._finCacheTried=true;const c=finCacheGet();if(c){S.fin=c;S.finErr='';force=true;setTimeout(()=>{if(S.tab==='penzugy'||S.tab==='szerzodes'||S.tab==='ugyfelek'||S.projectId)render(true);},0);}}
   if(S.fin&&!force)return;if(S._finLoading)return;if(S.fin&&(S._finLive||0)>0){setTimeout(()=>finLoad(true),1500);return;}S._finLoading=true;const mut0=S._finMut||0;
   try{const d=await call('finData');if(((S._finMut||0)!==mut0||(S._finLive||0)>0)&&S.fin){S._finLoading=false;setTimeout(()=>finLoad(true),1500);return;}   // közben módosítottál: a régebbi adat ne írja felül
-    finKeepNewer(d);S.fin=d;S.finErr='';finCacheSave(d);}catch(e){if(!S.fin){S.finErr=errText(e)||'Hiba';}handleErr(e);}finally{S._finLoading=false;if(S.tab==='penzugy'||S.tab==='szerzodes'||(S.tab==='ugyfelek'&&!$('modalRoot').innerHTML))render(true);
+    finKeepNewer(d);if(d&&d.bankPay)d.bankPay=bankPayHide(d.bankPay);S.fin=d;S.finErr='';   // a most rögzített / elvetett banki tétel a régebbi, közben érkező listával se jöjjön vissza (Ervin, 2026-12-18: Yettel)finCacheSave(d);}catch(e){if(!S.fin){S.finErr=errText(e)||'Hiba';}handleErr(e);}finally{S._finLoading=false;if(S.tab==='penzugy'||S.tab==='szerzodes'||(S.tab==='ugyfelek'&&!$('modalRoot').innerHTML))render(true);
     else if(S.tab==='projektek'&&S.projectId&&$('proj-bill')&&typeof projBillingPanel==='function'){const p=S.draft||projById(S.projectId);$('proj-bill').outerHTML=projBillingPanel(p)||'';}}
   const sz=S.fin&&S.fin.sz;if(sz&&sz.hasKey&&!S._szAuto&&(S.fin.invoices||[]).some(x=>num(x.invPaid)<num(x.invGross)-1)){S._szAuto=true;szSync(true);}}   // betöltéskor egyszer csendben frissítjük a kifizetéseket
 /* tartalék: a betöltés sose léptessen vissza egy már elmentett (újabb „Módosítva” idejű) szerződés/számlázás-sort – pl. ha a háttér régi gyorsítótárból válaszolna (a kikapcsolt „Nem kell” visszaugrott; 2026-12-08) */
@@ -236,7 +236,7 @@ const BANK_CC={HUN:'Magyarország',IRL:'Írország',LUX:'Luxemburg',EST:'Észtor
 const BANK_BRANDS=[[/^AMZN|AMAZON/i,'Amazon'],[/^BOLT\b/i,'Bolt – taxi'],[/YETTEL\s*SZ?M?LA|YETTELSZ/i,'Yettel – telefonszámla','Yettel-számla: a távközlési szolgáltatás ÁFÁ-ja 27%, a nettó = utalt összeg / 1,27.'],[/^YETTEL/i,'Yettel üzlet'],
   [/OPENAI/i,'OpenAI – ChatGPT-előfizetés'],[/ANTHROPIC/i,'Anthropic – Claude-előfizetés'],[/^SHELL/i,'Shell töltőállomás','Üzemanyag / töltőállomás: 27% ÁFA.'],[/^MOL\s*LIMITLESS/i,'MOL Limo – autómegosztás'],[/^MOL\b|TOLTOALL/i,'MOL töltőállomás','Üzemanyag / töltőállomás: 27% ÁFA.'],
   [/^OMV/i,'OMV töltőállomás','Üzemanyag / töltőállomás: 27% ÁFA.'],[/^MOBIL\s*PETROL/i,'Mobil Petrol töltőállomás','Üzemanyag / töltőállomás: 27% ÁFA.'],[/^FACEBK|^FACEBOOK|^META\b/i,'Facebook-hirdetés'],[/^AIRBNB/i,'Airbnb – szállás'],
-  [/SZAMLAZZ/i,'Számlázz.hu'],[/PARKOL/i,'Parkolás'],[/MATRICA/i,'Autópálya-matrica','E-matrica: 27% ÁFA-t tartalmaz.'],[/^IMO\s*\d/i,'IMO autómosó'],[/^ZOHO/i,'Zoho'],[/^VERCEL/i,'Vercel'],[/^WEBFLOW/i,'Webflow'],[/^HUBSPOT/i,'HubSpot'],[/^CANVA/i,'Canva'],
+  [/SZAMLAZZ/i,'Számlázz.hu'],[/PARKOL/i,'Parkolás'],[/MATRICA/i,'Autópálya-matrica','E-matrica: 27% ÁFA-t tartalmaz.'],[/^IMO\s*\d/i,'IMO autómosó'],[/^ZOHO/i,'Zoho'],[/^VERCEL\s*MKT\s*NEON/i,'Vercel – Neon adatbázis'],[/^VERCEL/i,'Vercel'],[/^WEBFLOW/i,'Webflow'],[/^HUBSPOT/i,'HubSpot'],[/^CANVA/i,'Canva'],
   [/NAME-?CHEAP/i,'Namecheap'],[/MYFONTS/i,'MyFonts'],[/^SUBMAGIC/i,'Submagic'],[/^HIGGSFIELD/i,'Higgsfield'],[/^MARBLISM/i,'Marblism'],[/^THOMANN/i,'Thomann'],[/^ALZA/i,'Alza'],[/^JYSK/i,'JYSK'],[/^IKEA/i,'IKEA'],[/^GLS/i,'GLS – csomag'],
   [/^POSTA\s*\d|MAGYAR POSTA/i,'Magyar Posta'],[/^EMAG/i,'eMAG'],[/^ALLEGRO/i,'Allegro'],[/^VIDAXL/i,'vidaXL'],[/^XXXLUTZ/i,'XXXLutz'],[/^ADOBE/i,'Adobe'],[/^GOOGLE/i,'Google'],[/^APPLE\.COM|^APPLE\b/i,'Apple'],[/^TESCO/i,'Tesco'],[/^ZARA\b/i,'Zara'],
   [/^IOTCENTRUM/i,'IoT Centrum'],[/TRUSTINDEX/i,'Trustindex'],[/^220VOLT|WWW\.220VOLT/i,'220volt.hu'],[/ARE'?NA PLA'?ZA|ARÉNA PLÁZA/i,'Aréna Pláza'],[/^MM ARENA/i,'Aréna Pláza'],[/^K&H BIZTOSITO/i,'K&H Biztosító']];
@@ -253,6 +253,7 @@ function bankNice(t){const note=String(t&&t.note||''),pn=String(t&&t.partnerName
   if((m=/^\d{6}\*{3,}\d{4}\s+(.*)$/.exec(note))){const P=m[1].split('\\');raw=P[0];const last=P[P.length-1]||'',q=/([A-Z]{3})\s+(\d+(?:[.,]\d+)?)\s+([A-Z]{3})\s+\d+\s*$/.exec(last);
     if(q){ctry=q[1];if(q[3]!=='HUF')fx=q[2].replace('.',',')+' '+q[3];}place=P.length>=4?bankCity(P[P.length-2]):'';}
   else if(/^\d{16}\s+\d{8}\s/.test(note)){const P=pn.split(/\s{2,}/);raw=P[0];place=bankCity(P[1]||'');const q=/([\d.,]+)\s+([A-Z]{3})\s+Vásárlás/.exec(note);if(q&&q[2]!=='HUF')fx=q[1]+' '+q[2];}
+  else if((m=/^\d{4}\.\d{2}\.\d{2}\s+\d{6,}\s+(.+?)\s+(\d+(?:[.,]\d+)?)\s?([A-Z]{3})(?:\s+[\d.,]+)?\s*$/.exec(note))){raw=m[1];if(m[3]!=='HUF')fx=m[2].replace('.',',')+' '+m[3];}   // „2026.12.12 0175283067 VERCEL MKT NEON 3,24EUR 373.95”
   else return {card:false,name:pn,place:'',ctry:'',fx:'',vatNote:''};
   raw=raw||pn;const B=BANK_BRANDS.find(b=>b[0].test(raw.replace(/^(BARIONP|SIMPLEP|OTPMOBL|PAYPAL|SUMUP|SP)\s*\*+\s*/i,''))||b[0].test(raw));
   let name=B?B[1]:bankTitle(bankAccent(raw.replace(/^(BARIONP|SIMPLEP|OTPMOBL|PAYPAL|SumUp|SQ|ZETTLE)\s*\*+\s*|^SP\s+/i,'').replace(/\s*\*\s*[A-Z0-9-]{4,}.*$/i,'').replace(/\/[A-Z]\/\d+$/i,'').replace(/^[A-Z]{1,3}\d{3,}\//,'').replace(/\s+\+?\d{8,}$/,'')).trim());
@@ -263,6 +264,7 @@ const BANK_NOVAT=[[/\bNAV\b|Nemzeti Adó|beszedési sz|bevételi sz|Önkormányz
 /* a javasolt ÁFA: {rate:27|0, why} */
 function bankVat(t){const n=bankNice(t),c=bankCountry(t);
   if(c&&c!=='HUN')return {rate:0,why:`Külföldi szolgáltató (${BANK_CC[c]||c}): magyar ÁFA nélkül, a nettó az utalt összeg.`};
+  if(n.card&&n.fx)return {rate:0,why:`Devizás kártyás fizetés (${n.fx}), külföldi szolgáltató: magyar ÁFA nélkül, a nettó az utalt összeg.`};
   const nv=BANK_NOVAT.find(r=>r[0].test(String(t&&t.partnerName||'')+' '+n.name));if(nv)return {rate:0,why:nv[1]};
   return {rate:27,why:n.vatNote||'A nettót 27% ÁFÁ-val számoltam az utalt bruttóból – ha a szállító alanyi adómentes vagy más kulccsal számláz, írd át.'};}
 /* listában: félkövér név + apró sor (kártyás tételnél a hely / deviza, egyébként a közlemény) */
@@ -937,7 +939,7 @@ Object.assign(ACT,{
       ${moneyField('net','Összeg (nettó)',net0,{steps:false})}
     </div>${dup?`<p class="hint warn-txt" style="margin:0 0 8px">⚠️ Ebben a hónapban már van hasonló kiadás: <b>${esc(dup.name)}</b> – ${sFt(num(dup.amount))}. Ha ez ugyanaz, ne rögzítsd újra:</p><p style="margin:0 0 10px"><button class="btn outline small" type="button" data-action="bankpay-link" data-id="${esc(t.id)}" data-exp="${esc(dup.id)}">🔗 Ugyanaz – összekapcsolom, nem rögzítem újra</button></p>`:''}<p class="hint" style="margin:0">${esc(vat.why)}${vat.rate&&bn.vatNote?' Ha a szállító más kulccsal számláz, írd át.':''} Amikor a számla megérkezik, annak pontos nettója lép a helyére. A kiadás ${esc(F_YM.format(toDate(String(t.valueDate||todayISO()).slice(0,7)+'-01')))} hónapjába kerül.</p>`,
       {submitLabel:'Kiadás mentése',submit:async fd=>{const net=num(moneyVal(fd.get('net')));if(!net){toast('Add meg a nettó összeget.',true);return;}if(net>gross){toast('A nettó nem lehet több az utalt '+sFt(gross)+'-nál.',true);return;}
-        closeModal();(S._bpDone=S._bpDone||{})[t.id]=Date.now();S.fin.bankPay=(S.fin.bankPay||[]).filter(x=>x.id!==t.id);render(true);toast('Kiadásként rögzítve');
+        closeModal();S._finMut=(S._finMut||0)+1;(S._bpDone=S._bpDone||{})[t.id]=Date.now();S.fin.bankPay=(S.fin.bankPay||[]).filter(x=>x.id!==t.id);render(true);toast('Kiadásként rögzítve');
         try{const d=await call('bankExpense',{id:t.id,fund,net,name:String(fd.get('name')||'').trim()});finApply(d);render(true);}catch(e){delete S._bpDone[t.id];handleErr(e);finCall('finData',{},'');}}});},
   'bankpay-link':async b=>{const id=b.dataset.id;closeModal();(S._bpDone=S._bpDone||{})[id]=Date.now();S.fin.bankPay=(S.fin.bankPay||[]).filter(x=>x.id!==id);render(true);
     try{finApply(await call('bankExpLink',{id,expId:b.dataset.exp}));toast('Összekapcsolva a meglévő kiadással – nem került be kétszer');}catch(e){delete S._bpDone[id];handleErr(e);finCall('finData',{},'');}},

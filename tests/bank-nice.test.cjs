@@ -32,6 +32,12 @@ eq(F.bankNice(card('SumUp', 'SumUp **Wieland es Wie\\Pozsonyi utca 12/2.\\Budaor
 eq(F.bankNice(card('D. TOTH GALERIA KFT.', 'D. TOTH GALERIA KFT.\\GERTRUD UTCA 4\\KESZTOLC\\2517 HUNHUN 75600 HUF 59761398')).name, 'D. Toth Galeria Kft.', 'cégforma');
 eq(F.bankNice(card('MOL Limitless Mobility', 'MOL Limitless Mobility\\Oktober huszonharmadika utca 18\\Budapest\\1117 HUNHUN 1600.78 HUF 48137266')).name, 'MOL Limo – autómegosztás', 'MOL Limo ≠ töltőállomás');
 
+const vn = { partnerName: 'VERCEL MKT NEON', note: '2026.12.12 0175283067 VERCEL MKT NEON 3,24EUR 373.95' };
+eq(F.bankNice(vn).name, 'Vercel – Neon adatbázis', 'dátumos kártyás alak');
+eq(F.bankLine(vn).sub, 'kártyás fizetés · 3,24 EUR', 'dátumos alak devizája');
+eq(F.bankVat(vn).rate, 0, 'devizás kártyás: nincs magyar ÁFA');
+eq(F.bankNice({ partnerName: 'Adobe Systems Software', note: '2026.12.08 0175283067 Adobe Systems Software 9,99EUR 373.16' }).name, 'Adobe', 'Adobe');
+
 /* nem kártyás utalás: a név és a közlemény marad */
 const tr = { partnerName: 'Fixpoint Consulting Kft.', note: '2026-47' };
 eq(F.bankNice(tr).card, false, 'átutalás nem kártyás');
