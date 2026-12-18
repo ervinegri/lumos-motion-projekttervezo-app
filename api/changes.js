@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "eb8dc012b5",
+"at": "2026-12-18T19:43:52+01:00",
+"msg": "Tagi kölcsön: banki utalás rögzítése azonnal (nincs megerősítő ablak, a sor rögtön a táblában, mentés a háttérben, hibánál visszaáll); pénzügyi táblázat telefonon: a feladat és az eszköz oszlop nem szűkül össze, a szöveg nem lóg át"
+},
+{
 "id": "993e10ed06",
 "at": "2026-12-18T14:23:44Z",
 "msg": "Utómunka-tábla: a javításszám a belső visszadobást is számolja"
@@ -122,13 +127,8 @@ const ITEMS = [
 "msg": "Ügyfélportál kilépés: a cím „Kilépés…” → „Kiléptél” (nem „Belépés”), emoji nélkül; a belépés azonnal megszűnik az eszközön, sikertelen háttér-kilépést később újrapróbál, Google nem léptet vissza; lejárt belépésnél magyarázó sor"
 },
 {
-"id": "1eb4446726",
-"at": "2026-12-18T09:30:46Z",
-"msg": "Tagi kölcsön: a Bank oszlopban minden banki utalással párosított sornál látszik, melyik bankból melyikbe ment (a számlaszám bankkódjából); új rögzítéskor el is mentődik"
-},
-{
-"id": "6a78c73e85",
-"at": "2026-12-18T08:47:51Z",
+"id": "9d2a3b92fd",
+"at": "2026-12-18T09:31:23Z",
 "msg": "Változásnapló frissítése"
 }
 ];
