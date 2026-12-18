@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "7ec05e84c5",
+"at": "2026-12-18T08:52:43+01:00",
+"msg": "Jóváhagyó oldal: az előző kérések időkódjára kattintva a nyitó réteg eltűnik és onnan indul a videó; portál sötét mód: a javítás-címke olvasható"
+},
+{
 "id": "2702681b95",
 "at": "2026-12-18T08:51:15+01:00",
 "msg": "Sötét mód: a projekt videótáblája nyugodtabb színekkel (palaszürke oszlopok, finoman színezett Jóváhagyásra vár / Jóváhagyva, tompább határidő-csík)"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Belépés folyamatban: mozgó pontok a Google-gomb helyén (app és ügyfélportál), szöveg nélkül"
 },
 {
-"id": "64fc0aff21",
-"at": "2026-12-17T17:36:54+01:00",
-"msg": "Telefon: a Források al-fülei saját, teljes szélességű sorban (nem csúsznak össze)"
-},
-{
-"id": "7e405e0a15",
-"at": "2026-12-17T16:35:07Z",
+"id": "6aa6fb765d",
+"at": "2026-12-17T16:37:05Z",
 "msg": "Változásnapló frissítése"
 }
 ];
