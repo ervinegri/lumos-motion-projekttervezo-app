@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "bcfc405c61",
+"at": "2026-12-18T11:00:11Z",
+"msg": "Tagi kölcsön: a kártya összecsukható (az állapot megmarad); Takarékbank felismerése a számlaszámból (03-04, 03-06)"
+},
+{
 "id": "68e94449c0",
 "at": "2026-12-18T10:58:17Z",
 "msg": "Banki tételek: részletekben fizetett számla (pl. nettó+ÁFA külön) nem kerül a számla nélküliek közé; Amazon hivatkozás, Apple Pay"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "131b2f58df",
 "at": "2026-12-18T09:33:16+01:00",
 "msg": "Jóváhagyó oldal: elegánsabb elrendezés (cím a teljes szélességben, videó és kérések felül egy vonalban), változatok neve: 1. változat · Javítás 1 · Javítás 2; minőségváltó a lejátszón (Könnyített / Eredeti)"
-},
-{
-"id": "07c4e52be6",
-"at": "2026-12-18T09:28:03+01:00",
-"msg": "pCloud-párosítás: a vágó saját fájlnevét is felismeri (pl. …_short1_v3.mp4) – a korábbi változatok fájlnevéből a legmagasabb változat, és a teljes projektmappában is keres (előnézet, négyzetes változat nem)"
 }
 ];
 const allowed = require('./_auth.js');
