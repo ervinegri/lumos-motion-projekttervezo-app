@@ -778,20 +778,25 @@ ACT['cdrop-pick']=b=>{const pid=b.dataset.id,i=document.createElement('input');i
   async function check(thenReload){if(shown||document.hidden||location.protocol==='file:')return;try{const s=await sig();if(!s.replace(/\|/g,''))return;if(base===null){base=s;return;}
     if(s!==base){shown=true;const d=document.createElement('div');d.className='upd-bar';d.innerHTML='<div class="upd-head"><span class="upd-msg">🔄 Elérhető az app új verziója.</span><span class="upd-btns"><button type="button" class="linkbtn upd-what">Mi változott? ▾</button><button type="button" class="btn primary small upd-go">Frissítés most</button></span></div>';
       /* érintésre is látszik, mi az újdonság (Ervin, 2026-12-10) – az ügyvezető a teljes változásnaplót, a többiek a válogatott újdonságokat */
-      d.querySelector('.upd-what').onclick=async ev=>{ev.stopPropagation();const old=d.querySelector('.upd-list');if(old){old.remove();ev.target.textContent='Mi változott? ▾';return;}ev.target.textContent='Mi változott? ▴';
-        const ul=document.createElement('ul');ul.className='upd-list';ul.innerHTML='<li class="muted">Betöltés…</li>';d.appendChild(ul);
-        try{let L=[];if(S.me&&(S.me.role==='admin'||S.me.realRole==='admin')){L=(((await call('changesList'))||{}).items||[]).filter(x=>Date.parse(x.at)>T0).map(x=>String(x.msg||'').split('\n')[0]);}
+      /* a lista a sáv megjelenésekor azonnal előtöltődik, így kattintásra már kész (Ervin, 2026-12-18: „ne kelljen várni a betöltésére”) */
+      const isAdm=()=>!!(S.me&&(S.me.role==='admin'||S.me.realRole==='admin'));let LP=null,LV=null;
+      const loadL=()=>LP||(LP=(async()=>{let L=[];if(isAdm()){L=(((await call('changesList'))||{}).items||[]).filter(x=>Date.parse(x.at)>T0).map(x=>String(x.msg||'').split('\n')[0]);}
           else{const r=await fetch('hirek.json',{cache:'no-store'});const it=((await r.json())||{}).items||[],role=(S.me&&S.me.role)||'',lim=new Date(Date.now()-3*864e5).toISOString().slice(0,10);L=it.filter(x=>String(x.at||'')>=lim&&(!Array.isArray(x.roles)||x.roles.includes(role))).map(x=>String(x.msg||''));}
-          ul.innerHTML=L.length?L.slice(0,12).map(m=>`<li>${esc(m)}</li>`).join(''):'<li>Kisebb javítások és gyorsítások.</li>';}catch(e){ul.innerHTML='<li>Kisebb javítások és gyorsítások.</li>';}};
+          return LV=L;})().catch(e=>{LP=null;throw e;}));
+      const listHtml=L=>L&&L.length?L.slice(0,12).map(m=>`<li>${esc(m)}</li>`).join(''):'<li>Kisebb javítások és gyorsítások.</li>';
+      loadL().catch(()=>{});
+      d.querySelector('.upd-what').onclick=async ev=>{ev.stopPropagation();const old=d.querySelector('.upd-list');if(old){old.remove();ev.target.textContent='Mi változott? ▾';return;}ev.target.textContent='Mi változott? ▴';
+        const ul=document.createElement('ul');ul.className='upd-list';ul.innerHTML=LV?listHtml(LV):'<li class="muted">Betöltés…</li>';d.appendChild(ul);if(LV)return;
+        try{ul.innerHTML=listHtml(await loadL());}catch(e){ul.innerHTML=listHtml(null);}};
       d.querySelector('.upd-go').onclick=()=>{try{if(typeof mdSave==='function')mdSave();}catch(e){}location.reload();};document.body.appendChild(d);
       /* lefelé húzással eltüntethető (mobil) */
       let y0=null,dy=0;d.addEventListener('touchstart',e=>{if(e.target.closest('button'))return;y0=e.touches[0].clientY;dy=0;d.style.transition='none';e.stopPropagation();},{passive:true});
       d.addEventListener('touchmove',e=>{if(y0===null)return;dy=Math.max(0,e.touches[0].clientY-y0);d.style.translate=`0 ${dy}px`;d.style.opacity=String(Math.max(.2,1-dy/120));e.stopPropagation();},{passive:true});
       d.addEventListener('touchend',()=>{if(y0===null)return;y0=null;d.style.transition='translate .2s,opacity .2s';if(dy>40){d.style.translate='0 160%';d.style.opacity='0';setTimeout(()=>d.remove(),220);}else{d.style.translate='';d.style.opacity='';}});
       /* hoverre: mik az újdonságok – csak az ügyvezetőnek, a háttéren keresztül (a lista nem nyilvános) */
-      const tipUp=async()=>{if(!S.me||!(S.me.role==='admin'||S.me.realRole==='admin')){d.removeAttribute('data-tip');return;}   /* az újdonságok listáját csak az ügyvezető látja */
-        try{const it=(((await call('changesList'))||{}).items||[]).filter(x=>Date.parse(x.at)>T0).slice(0,8);
-        d.setAttribute('data-tip',it.length?'Újdonságok:\n'+it.map(x=>'• '+String(x.msg||'').split('\n')[0].slice(0,140)).join('\n'):'Kisebb javítások');d.setAttribute('tabindex','0');}catch(e){}};
+      const tipUp=async()=>{if(!isAdm()){d.removeAttribute('data-tip');return;}   /* az újdonságok listáját csak az ügyvezető látja */
+        try{const it=(await loadL()).slice(0,8);
+        d.setAttribute('data-tip',it.length?'Újdonságok:\n'+it.map(x=>'• '+x.slice(0,140)).join('\n'):'Kisebb javítások');d.setAttribute('tabindex','0');}catch(e){}};
       tipUp();d.addEventListener('mouseenter',tipUp);if(thenReload)autoReload();}}catch(e){}}
   /* önfrissítés: ha a sávra nem kattintanak (pl. reggel óta nyitott lap), az új verzió magától betöltődik egy nyugodt pillanatban –
      nincs nyitott ablak, nem gépel, nincs folyamatban lévő mentés; a lap visszatérésekor (más lapról / alvásból) vagy percenként */
