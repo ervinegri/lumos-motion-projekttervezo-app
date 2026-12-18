@@ -1,6 +1,7 @@
 /* Az ügyfél jóváhagyó oldala (a belső ellenőrző nézet mintájára): beágyazott lejátszó, mellette az észrevételek időkóddal,
    jóváhagyás vagy módosítási kérés. A döntés csak gombnyomásra történik (a levelezők előre megnyithatják a linket). */
 (function(){
+  try{if(window.top!==window&&localStorage.getItem('lm_pdark')==='1')document.documentElement.classList.add('pdark');}catch(e){}   /* a portálba ágyazva követi a portál sötét módját */
   document.addEventListener('contextmenu',e=>{if(e.target&&e.target.closest&&e.target.closest('#player'))e.preventDefault();},true);   /* a videón nincs jobb klikkes menü (Videó mentése…) */
   const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),DEMO=q.has('demo'),t=q.get('t')||(DEMO?'demo':'')||(/^\/(?:v\/)?([A-Za-z0-9]{6,16})\/?$/.exec(location.pathname)||[])[1]||'',d=q.get('d')||'';
   let CUR=q.get('v')||'';   /* több videó egy linken: a kiválasztott videó */

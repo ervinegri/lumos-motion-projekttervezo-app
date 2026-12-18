@@ -160,6 +160,22 @@ body.lg-mode .lg2 .err{color:#ffd2cc}
 /* fiókmenü: „Frissítve” és Kilépés egy sorban (Ervin, 2026-12-17) */
 .avm:not([hidden]){display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:14px;row-gap:8px}
 .avm .avm-e{grid-column:1/-1}.avm .sub{margin:0!important}.avm #out{width:auto!important;padding:6px 14px}
+
+/* sötét mód (Ervin, 2026-12-18) */
+html.pdark{color-scheme:dark}
+html.pdark,html.pdark body{background:#0f1418!important;color:#e6ebf0}
+html.pdark{--ink:#e6ebf0;--mut:#9aa7b3;--line:#2b353f;--bg:#0f1418;--you:#3a2a14;--youb:#b77a2e}
+html.pdark .card,html.pdark .avm,html.pdark .pdd-l,html.pdark .cpl,html.pdark #brov .fbx,html.pdark #vov .vbox,html.pdark #fbov .fbx{background:#161d24!important;color:#e6ebf0;border-color:#2b353f!important}
+html.pdark h1,html.pdark h2,html.pdark h3,html.pdark .avm-e{color:#e6ebf0!important}html.pdark h1{border-color:#2b353f!important}
+html.pdark .head img,html.pdark .logo{filter:invert(1) hue-rotate(180deg)}
+html.pdark .who button,html.pdark .pdd-b,html.pdark .cpb,html.pdark .tab,html.pdark #brov .vx,html.pdark #vov .vx,html.pdark #fbov .vx,html.pdark .av{background:#1d252d!important;color:#e6ebf0!important;border-color:#2b353f!important}
+html.pdark .col{background:#1a2128!important}html.pdark .col.k-brief{background:#221d16!important;border-color:#4a3a22!important}html.pdark .col.k-kesz{background:#14261b!important;border-color:#2f6b45!important}
+html.pdark .col h3 i,html.pdark .sum span,html.pdark #fbov .fbi{background:#222b33!important;color:#e6ebf0}
+html.pdark .kc{background:#1f272f!important;border-color:#34404b!important;color:#e6ebf0}html.pdark .kc.fixing{background:#3a3216!important;border-color:#8a7428!important}
+html.pdark .kc .b{background:#2a343d;color:#b6c1cb}html.pdark .staff{background:#2a2414!important;border-color:#5c4a22!important;color:#efe2c4}
+html.pdark input,html.pdark textarea,html.pdark select{background:#1d252d;color:#e6ebf0;border-color:#2b353f}
+html.pdark .muted,html.pdark .sub,html.pdark .note{color:#9aa7b3!important}
+.avm .dkt{grid-column:1/-1;font:inherit;font-size:12.5px;border:1px solid var(--line);background:transparent;color:inherit;border-radius:8px;padding:6px 10px;cursor:pointer;text-align:left}
 </style>
 </head>
 <body>

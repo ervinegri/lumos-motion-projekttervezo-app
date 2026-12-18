@@ -239,6 +239,19 @@ html,body{overflow-x:clip}
 <link rel="preload" href="logo-jovahagyas.png" as="image">
 <style>html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}.cplink{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}.cplink:hover{opacity:.8}</style>
 <style>:root{color-scheme:only light}</style>
+<style>/* sötét mód – csak a portálba ágyazva, ha ott be van kapcsolva (2026-12-18) */
+html.pdark{color-scheme:dark}
+html.pdark,html.pdark body{background:#0f1418!important;color:#e6ebf0}
+html.pdark{--ink:#e6ebf0;--mut:#9aa7b3;--line:#2b353f;--bg:#0f1418;--you:#3a2a14;--youb:#b77a2e}
+html.pdark .card,html.pdark aside.side,html.pdark .side,html.pdark #ask{background:#161d24!important;color:#e6ebf0;border-color:#2b353f!important}
+html.pdark h1,html.pdark .ttl h1{color:#e6ebf0!important}html.pdark .sub,html.pdark .hint,html.pdark #project{color:#9aa7b3!important}
+html.pdark .logo{filter:invert(1) hue-rotate(180deg)}
+html.pdark textarea,html.pdark input{background:#1d252d!important;color:#e6ebf0!important;border-color:#2b353f!important}
+html.pdark .row .mod,html.pdark .row .modx,html.pdark .upbtn,html.pdark .tc{background:#1d252d!important;border-color:#3a2a2a!important}
+html.pdark .prevfb>details{background:#2a2414;border-color:#5c4a22;color:#efe2c4}html.pdark .prevfb summary small,html.pdark .prevfb .pf-old summary{color:#cdb98a}
+html.pdark .oldvers .ov-b{background:#1d252d;border-color:#2b353f;color:#e6ebf0}html.pdark .oldvers .ov-b.on{background:#e6ebf0;color:#101923}html.pdark .ov-side{background:#2a2414;border-color:#5c4a22;color:#efe2c4}
+html.pdark #doneOk,html.pdark .done{background:#14261b!important;color:#9fe0b4!important}
+</style>
 <style>/* korábbi változatok (2026-12-18) */
 .oldvers{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 0;font-size:13px}
 .ov-side{display:none;background:#fff8e6;border:1px solid #f0d48a;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45;color:#5c4a12}body.oldver .ov-side{display:block}
