@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "dd47cef328",
+"at": "2026-12-18T09:23:57+01:00",
+"msg": "pCloud: vezetői újrapárosítás (pcRelink) – a nem lejátszható videóhoz a projekt mappájából keres fájlt, és ha nincs, listázza a mappa videóit"
+},
+{
 "id": "3ceda57823",
 "at": "2026-12-18T09:23:08+01:00",
 "msg": "Ügyfélportál: kilépéskor búcsú a belépő kártyán (pöttyök → „Sikeresen kiléptél”, majd beúszik a Google-gomb); a belépő kártya pontosan az ablak közepén"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "16c641ed4f",
 "at": "2026-12-18T08:22:03+01:00",
 "msg": "Lehetőség mentése: sikeres mentéskor a Mentés gomb zöld, pipával, utána zárul az ablak"
-},
-{
-"id": "2dbafb4f0a",
-"at": "2026-12-18T07:37:07+01:00",
-"msg": "Új projekt: a gombok csak az űrlap végén"
 }
 ];
 const allowed = require('./_auth.js');
