@@ -6346,3 +6346,5 @@ html body .bd-card .bd-seen{color:#2f7a4f!important}html body .bd-card .bd-seen:
 html.dark body .bd-card .bd-seen{color:#8fcfa6!important}html.dark body .bd-card .bd-seen:not(.on){color:#e2b866!important}html.dark body .bd-card .bd-who{color:#9aa7b3!important}
 /* a Google „Bejelentkezés mint …” gomb fehér téglalap-kerete ne látsszon (Ervin, 2026-12-18) */
 #gBtn iframe{clip-path:inset(2px 9px round 20px)}
+/* fizetési fegyelem az ügyfél adatlapján (a lista helyett) */
+html body .cl-pay-f .cl-pay{font-size:13px;margin:0;padding:8px 12px;border-radius:10px;background:var(--bg-2,#f4f5f8);display:inline-block}

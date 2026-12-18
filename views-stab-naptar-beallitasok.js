@@ -385,7 +385,7 @@ function viewClients(){
   const gAdm=isAdmin();if(gbpCan()&&!S.gbp&&typeof gbpLoad==='function')gbpLoad(false);
   const rows=list.map(c=>{const ps=projOf(c),next=ps.filter(p=>p.status!=='lemondva'&&pr(p)&&pr(p).end>=T).sort(byStart)[0],last=next||ps[0];
     /* ugyanaz a felépítés, mint a Források táblázatában (Ervin, 2026-12-10): név vastagon + alatta a cím, kapcsolattartó, telefon / e-mail másolható, ✎ a sor végén */
-    return `<tr class="crew-row cl-row" data-action="edit-client" data-name="${esc(c.company)}" title="${esc(c.company)} – ügyfél adatai"><td class="cl-main"><div class="nm cl-name">${esc(c.company)}</div>${adm?clPayDisc(c.company):''}${c.address?`<div class="ser">${esc(c.address)}</div>`:''}</td>
+    return `<tr class="crew-row cl-row" data-action="edit-client" data-name="${esc(c.company)}" title="${esc(c.company)} – ügyfél adatai"><td class="cl-main"><div class="nm cl-name">${esc(c.company)}</div>${c.address?`<div class="ser">${esc(c.address)}</div>`:''}</td>
       <td class="cl-ct"><span class="crw-l1">${c.name?esc(c.name):'<span class="muted">—</span>'}</span></td>
       <td class="cl-ph">${c.phone?`<button class="copy" style="text-align:left;white-space:nowrap" type="button" data-action="copy" data-text="${esc(c.phone)}">${esc(c.phone)}</button>`:'<span class="muted">—</span>'}</td>
       <td>${c.email?`<button class="copy mail" style="text-align:left" type="button" data-action="copy" data-text="${esc(c.email)}" title="${esc(c.email)}">${esc(c.email).replace('@','<wbr>@')}</button>`:'<span class="muted">—</span>'}</td>
