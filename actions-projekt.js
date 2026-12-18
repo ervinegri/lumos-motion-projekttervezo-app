@@ -82,19 +82,11 @@ function refreshFinSums(p){{const b=p?prodBase(p):0,ep=$('f-budgetPct'),ef=$('f-
     if(rental)rental.textContent=moneyFmt((p.fees||[]).reduce((sum,fee)=>sum+rentOf(p,fee),0)+rentalSum(p,''))||0;
     const aside=document.querySelector('.fin-aside');
     if(aside)aside.innerHTML=finAside(p);
-    // A termelési vezető felső keretpanelje ugyanazt a friss előjeles összeget kapja.
+    // A termelési vezető felső keretpanelje: egészben újrarajzolva (a „Maradt a keretből” doboz meg is jelenhet / el is tűnhet).
+    // Korábban „div:first-child b” / „div:nth-child(2) b” választóval frissült, ami a .keret-top szülőire is illeszkedett:
+    // a díjak összege a „Termelői keret” dobozba került, a „Díjak összesen” pedig nem változott (Ervin, 2026-12-18).
     const top=document.querySelector('.keret-top');
-    if(top){
-      const k=budgetFt(p),sum=feeSum(p),left=k==null?null:k-sum;
-      const budget=top.querySelector('div:first-child b'),spent=top.querySelector('div:nth-child(2) b'),rest=top.querySelector('.kt-left');
-      if(budget)budget.textContent=k==null?'nincs megadva':moneyFmt(k)+' Ft';
-      if(spent)spent.textContent=(moneyFmt(sum)||0)+' Ft';
-      if(rest&&left!=null){
-        const val=rest.querySelector('b');
-        if(val){val.textContent=budgetRemainingFmt(left)+' Ft';val.classList.toggle('bad-txt',left<0);}
-        top.classList.toggle('over',left<0);
-      }
-    }
+    if(top)top.outerHTML=keretTop(p);
   }
 }
 /* Csapat véglegesítése: megerősítés után a tagok a naptárba kerülnek, e-mailt és naptárértesítést kapnak. */

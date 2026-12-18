@@ -15,13 +15,12 @@ const rowFn=new Function('budgetFt','feeSum','prodBase','pctInFmt','isAdmin','nu
 const from=project.indexOf('function refreshFinSums(p)'),to=project.indexOf('/* Csapat véglegesítése',from);
 assert(from>=0&&to>from,'live budget updater available');
 const budgetPct={value:''},budgetFt={value:'10 000'};
-const topBudget={textContent:''},topSpent={textContent:''};
-const topLeft={textContent:'',classList:{toggle(key,val){this[key]=val}}};
-const rem={querySelector:key=>key==='b'?topLeft:null};
-const top={
-  querySelector:key=>key==='div:first-child b'?topBudget:key==='div:nth-child(2) b'?topSpent:key==='.kt-left'?rem:null,
-  classList:{toggle(key,val){this[key]=val}}
-};
+const kt0=view.indexOf('function keretTop(p)'),kt1=view.indexOf('function totalCell(p)',kt0);
+assert(kt0>=0&&kt1>kt0,'team lead budget box renderer available');
+const keretTop=new Function('budgetFt','feeSum','moneyFmt','budgetRemainingFmt',view.slice(kt0,kt1)+'\nreturn keretTop;')(
+  p=>p.budgetVal,sum,moneyFmt,left=>(left<0?'−':'')+moneyFmt(Math.abs(left)));
+const top={outerHTML:''};
+const boxOf=(label)=>{const m=top.outerHTML.match(new RegExp('<span>'+label+'</span><b[^>]*>([^<]*)</b>'));return m?m[1]:null;};
 const blocks=Array.from({length:4},()=>({className:'',innerHTML:''}));
 const amount={innerHTML:''},rent={textContent:''},aside={innerHTML:''};
 const document={
@@ -34,11 +33,11 @@ const document={
   };}
 };
 const refresh=new Function('document','$','num','prodBase','salesBase','projDeal','salesCommEst','moneyFmt',
-  'daySumOf','otherSumOf','fieldSumOf','postSumOf','keretRows','totalCell','rentOf','rentalSum','finAside','budgetFt','feeSum','budgetRemainingFmt','pctInFmt',
+  'daySumOf','otherSumOf','fieldSumOf','postSumOf','keretRows','keretTop','totalCell','rentOf','rentalSum','finAside','budgetFt','feeSum','budgetRemainingFmt','pctInFmt',
   project.slice(from,to)+'\nreturn refreshFinSums;')(
   document,id=>id==='f-budgetPct'?budgetPct:id==='f-budgetFt'?budgetFt:null,
   num,()=>29000,()=>29000,()=>null,()=>null,moneyFmt,
-  ()=>0,()=>0,()=>0,()=>0,rowFn,p=>moneyFmt(sum(p)),()=>0,()=>0,()=>'',p=>p.budgetVal,sum,
+  ()=>0,()=>0,()=>0,()=>0,rowFn,keretTop,p=>moneyFmt(sum(p)),()=>0,()=>0,()=>'',p=>p.budgetVal,sum,
   left=>(left<0?'−':'')+moneyFmt(Math.abs(left)),x=>(Math.round(x*10)/10).toFixed(1).replace('.',','));
 const p={budgetMode:'ft',budgetVal:10000,fees:[{amount:12000}]};
 refresh(p);
@@ -46,12 +45,19 @@ assert.equal(blocks.length,4,'multi-day table has two pairs of summaries');
 assert(blocks.every((x,i)=>x.className.includes('keret-tr')),'every summary row updates');
 assert.match(blocks[0].innerHTML,/−2/,'negative remainder appears immediately');
 assert.match(blocks[2].innerHTML,/−2/,'second workday gets same negative remainder');
-assert.match(topLeft.textContent,/−2/,'team lead summary updates instantly');
+assert.match(boxOf('Maradt a keretből'),/−2/,'team lead summary updates instantly');
+assert.match(boxOf('Díjak összesen'),/12/,'team lead fee total updates instantly');
+assert.match(boxOf('Termelői keret'),/10/,'the budget box keeps the budget, not the fee total');
 p.fees[0].amount=16000;
 refresh(p);
 assert.match(blocks[0].innerHTML,/−6/,'editing the fee changes the budget remainder');
 assert.match(blocks[2].innerHTML,/−6/,'multi-day totals update together');
-assert.match(topLeft.textContent,/−6/,'team lead remainder updates with every change');
+assert.match(boxOf('Maradt a keretből'),/−6/,'team lead remainder updates with every change');
+assert.match(boxOf('Díjak összesen'),/16/,'team lead fee total follows every edit');
+assert.match(top.outerHTML,/keret-top over/,'over-budget state shows');
+p.budgetVal=null;refresh(p);
+assert.equal(boxOf('Termelői keret'),'nincs megadva','missing budget is not overwritten by the fee total');
+assert.equal(boxOf('Maradt a keretből'),null,'no remainder without a budget');
 assert.match(amount.innerHTML,/16/,'fee total updates without a page redraw');
 assert.equal(document.activeElement,budgetFt,'field focus stays unchanged during updates');
 console.log('PASS immediate negative budget remainders, multi-day totals and input focus');

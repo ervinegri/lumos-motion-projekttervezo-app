@@ -116,6 +116,9 @@ function keretRows(p){
   return `<tr class="keret-tr${left==null?'':left<0?' left-over':' left-ok'}"><td></td><td></td><td class="r tf-lbl fin-left-lbl">Maradt a keretből</td><td class="r fin-left ${left==null?'':left<0?'bad-txt':'ok-txt'}">${left==null?'':Math.round(left)===0?'<b class="perfekt">Pontos 🎯</b>':budgetRemainingFmt(left)}</td><td colspan="2"></td></tr>
         <tr class="keret-tr"><td></td><td></td><td class="r tf-lbl">Termelői keret</td><td class="r fin-keret-v">${k!=null?moneyFmt(k)+(pct?` <span class="muted">(${pct})</span>`:''):''}</td><td colspan="2"></td></tr>`;
 }
+/* Termelési vezető: a termelői keret, a díjak összege és a maradék fent, jól láthatóan; gépelés közben a refreshFinSums ugyanezzel cseréli. */
+function keretTop(p){const k=budgetFt(p),sum=feeSum(p),left=k==null?null:k-sum;
+  return `<div class="keret-top${left!=null&&left<0?' over':''}"><div class="kt-budget"><span>Termelői keret</span><b>${k!=null?moneyFmt(k)+' Ft':'nincs megadva'}</b></div><div class="kt-spent"><span>Díjak összesen</span><b>${moneyFmt(sum)||0} Ft</b></div>${left!=null?`<div class="kt-left"><span>Maradt a keretből</span><b class="${left<0?'bad-txt':''}">${budgetRemainingFmt(left)} Ft</b></div>`:''}</div>`;}
 function totalCell(p){const amt=feeSum(p),val=prodBase(p);return (moneyFmt(amt)||0)+(isAdmin()&&val>0?` <span class="muted">(${pctFmt(feeSum(p)/val*100)})</span>`:'');}
 function finAside(p){
   const sum=feeSum(p),val=prodBase(p),k=budgetFt(p),parts=[];
@@ -175,8 +178,7 @@ function financePanel(p,inner){
   }
   return `<div class="${inner?'fin-inline fin':'panel fin'}">
     <p class="hint fin-lock" style="margin:10px 0 8px">🔒 ${adm?'A projekt értékét és a százalékokat csak te látod. A termelési vezető a termelői díjakat és a keretet forintban látja, a szakemberek semmit.':'A szakemberek az alábbi táblázatot nem látják.'} Minden összeg nettó, ÁFA nélkül.</p>
-    ${adm?'':(()=>{const k=budgetFt(p),sum=feeSum(p),left=k==null?null:k-sum;   /* termelési vezető: a termelői keret fent, jól láthatóan */
-      return `<div class="keret-top${left!=null&&left<0?' over':''}"><div><span>Termelői keret</span><b>${k!=null?moneyFmt(k)+' Ft':'nincs megadva'}</b></div><div><span>Díjak összesen</span><b>${moneyFmt(sum)||0} Ft</b></div>${left!=null?`<div class="kt-left"><span>Maradt a keretből</span><b class="${left<0?'bad-txt':''}">${budgetRemainingFmt(left)} Ft</b></div>`:''}</div>`;})()}
+    ${adm?'':keretTop(p)}
     <datalist id="fee-names">${S.crew.slice().sort((a,b)=>a.name.localeCompare(b.name,'hu')).map(c=>`<option value="${esc(c.name)}">`).join('')}</datalist>
     ${finPanelBody(p)}
     ${budgetRequestPanel(p)}
