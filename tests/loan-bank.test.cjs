@@ -25,3 +25,14 @@ chk(F.loanRoute({ kind: 'be' }), '', 'bank nélkül üres');
 chk(F.loanRoute({ kind: 'be', note: 'Revolut' }), '? → Revolut', 'csak az egyik oldal ismert');
 if (fail) { console.log(fail + ' hiba'); process.exit(1); }
 console.log('loan-bank: rendben');
+/* párosítás: két részlet, korábbi időszak kiszűrése */
+{
+  const P = new Function('S', pick(fe, 'function loanBankPairs(') + '\nreturn loanBankPairs();');
+  const S = { fin: { loan: [{ id: 'a', date: '2026-02-16', kind: 'be', amount: 7300000 }, { id: 'b', date: '2026-02-21', kind: 'vissza', amount: 1200000 }],
+    bankTxLoan: [{ id: 't1', valueDate: '2026-02-16', dir: 'BE', amount: 7290000 }, { id: 't2', valueDate: '2026-02-16', dir: 'BE', amount: 10000 }, { id: 't3', valueDate: '2026-02-21', dir: 'KI', amount: -1200000 }, { id: 'old', valueDate: '2025-07-04', dir: 'KI', amount: -200000 }] } };
+  const r = P(S);
+  chk(r.byLoan.a && r.byLoan.a.parts && r.byLoan.a.parts.length, 2, 'két részletben érkezett kölcsön');
+  chk(r.byLoan.b && r.byLoan.b.id, 't3', 'pontos összeg');
+  chk(r.pend.length, 0, 'a tábla előtti (2025-ös) utalás nem vár rögzítésre');
+  if (fail) { console.log(fail + ' hiba'); process.exit(1); }
+}
