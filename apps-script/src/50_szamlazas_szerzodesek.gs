@@ -1821,7 +1821,11 @@ function szBankPayNoDoc_() {
   /* van-e már hozzá bejövő számla: azonos bruttó, ugyanaz a szállító (kártyásnál a közleményben szereplő kereskedő is), a dátum 45 napon belül;
      egy számla csak egy utaláshoz tartozhat (pl. a havonta azonos összegű Yettel-számla a saját hónapja terheléséhez) – 2026-12-18 */
   const usedDoc = {};
-  const hasDoc = t => { const am = Math.round(Math.abs(Number(t.amount) || 0));
+  /* a közleményben a számla sorszáma áll, és ugyanaz a szállító (név vagy bankszámla): akkor is a számlához tartozik, ha részletekben ment
+     (Ervin, 2026-12-18: az E-GUFA-2026-84 nettója és ÁFA-ja két külön utalásban – szakember számlája, a Fizetésekhez tartozik, nem kiadás) */
+  const byNo = t => { const n = String(t.note || '').toUpperCase().replace(/\s+/g, ''), acc = szDigits_(t.partnerAccount).slice(-16);
+    return docs.some(d => String(d.no || '').length >= 5 && n.indexOf(String(d.no).toUpperCase().replace(/\s+/g, '')) >= 0 && (sameP(d.partnerName, t.partnerName) || (acc && szDigits_(d.partnerAccount).slice(-16) === acc))); };
+  const hasDoc = t => { if (byNo(t)) return true; const am = Math.round(Math.abs(Number(t.amount) || 0));
     const c = docs.filter(d => !usedDoc[d.id] && Math.abs(Math.round(Number(d.gross) || 0) - am) <= 1 && (sameP(d.partnerName, t.partnerName) || szPartnerMatch_(d, t)) && szDayDiff_(d.kelt || d.telj, t.valueDate) <= 45)
       .sort((a, b) => szDayDiff_(a.kelt || a.telj, t.valueDate) - szDayDiff_(b.kelt || b.telj, t.valueDate))[0];
     if (c) usedDoc[c.id] = 1; return !!c; };

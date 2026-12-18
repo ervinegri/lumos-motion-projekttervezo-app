@@ -28,7 +28,10 @@ eq(F.bankNice(card("TA'TRA GUMI", "TA'TRA GUMI\\BUDAPEST TA'TRA U 20/B\\BUDAPEST
 eq(F.bankNice(card('SHELL TO:LTO"A\'LL. 175', 'SHELL TO:LTO"A\'LL. 175\\GELEJ M3 AUTO\'P GELEJ A\\GELEJ\\3444 HUNHUN 39847 HUF 64488683')).name, 'Shell töltőállomás', 'Shell');
 eq(F.bankNice(card('BOLT.EU/B/2603220942', 'BOLT.EU/B/2603220942\\Vana-Louna tn\\Tallinn\\10134 ESTEST 2850 HUF 42833816')).name, 'Bolt – taxi', 'Bolt');
 eq(F.bankVat(card('BOLT.EU/B/2603220942', 'BOLT.EU/B/2603220942\\Vana-Louna tn\\Tallinn\\10134 ESTEST 2850 HUF 42833816')).rate, 27, 'Bolt: a sofőr magyar ÁFA-s számlát ad');
-eq(F.bankNice(card('AMZN Mktp DE*315JY3GS5', 'AMZN Mktp DE*315JY3GS5\\5 rue plaetis\\LUXEMBOURG\\L2338 LUXLUX 15767.9 HUF 38170732')).name, 'Amazon', 'Amazon');
+eq(F.bankNice(card('AMZN Mktp DE*315JY3GS5', 'AMZN Mktp DE*315JY3GS5\\5 rue plaetis\\LUXEMBOURG\\L2338 LUXLUX 15767.9 HUF 38170732')).name, 'Amazon.de – vásárlás', 'Amazon');
+eq(F.bankLine(card('AMZN Mktp DE*NK5264YH4', 'AMZN Mktp DE*NK5264YH4\\5 rue plaetis\\LUXEMBOURG\\L2338 LUXLUX 263063.33 HUF 62691843')).sub, 'kártyás fizetés · Luxembourg, Luxemburg · hivatkozás: NK5264YH4', 'Amazon hivatkozás');
+eq(F.bankLine({ partnerName: 'MOBIL PETROL KÁLMÁN(', note: "2026.09.27 0175283067 MOBIL PETROL KA'LMA'N(   -APPLE" }).name, 'Mobil Petrol töltőállomás', 'Apple Pay-es tétel');
+eq(F.bankLine({ partnerName: 'MOBIL PETROL KÁLMÁN(', note: "2026.09.27 0175283067 MOBIL PETROL KA'LMA'N(   -APPLE" }).sub, 'kártyás fizetés (Apple Pay)', 'Apple Pay jelölés');
 eq(F.bankNice(card('SumUp', 'SumUp **Wieland es Wie\\Pozsonyi utca 12/2.\\Budaors\\2040 HUNHUN 6985 HUF 63538093')).name, 'Wieland es Wie', 'fizetési közvetítő levágva');
 eq(F.bankNice(card('D. TOTH GALERIA KFT.', 'D. TOTH GALERIA KFT.\\GERTRUD UTCA 4\\KESZTOLC\\2517 HUNHUN 75600 HUF 59761398')).name, 'D. Toth Galeria Kft.', 'cégforma');
 eq(F.bankNice(card('MOL Limitless Mobility', 'MOL Limitless Mobility\\Oktober huszonharmadika utca 18\\Budapest\\1117 HUNHUN 1600.78 HUF 48137266')).name, 'MOL Limo – autómegosztás', 'MOL Limo ≠ töltőállomás');
