@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "8405b8847d",
+"at": "2026-12-18T09:42:21+01:00",
+"msg": "Táblázatok középen: ha keskenyebbek a helynél, a lap közepére kerülnek (Fizetések és a többi pénzügyi táblázat)"
+},
+{
 "id": "dccca5e4ad",
 "at": "2026-12-18T09:40:07+01:00",
 "msg": "Ügyfelek: a fizetési fegyelem (határidőre fizet / átlagos késés) nem a listában, hanem az ügyfél adatlapján"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Ügyfélportál: az előre átadott videóadatokban is ott vannak a korábbi kérések és változatok (eddig csak külön megnyitva látszottak)"
 },
 {
-"id": "ee6861a10f",
-"at": "2026-12-18T08:40:31+01:00",
-"msg": "Ügyfél-videólejátszó: ← / → 5 mp ugrás (a lejátszás megy tovább), Shift-tel képkocka"
-},
-{
-"id": "7b4dc3f085",
-"at": "2026-12-18T07:39:21Z",
+"id": "b2642695ab",
+"at": "2026-12-18T07:40:47Z",
 "msg": "Változásnapló frissítése"
 }
 ];
