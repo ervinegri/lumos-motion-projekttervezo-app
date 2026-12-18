@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "f8cc1058eb",
+"at": "2026-12-18T11:10:32Z",
+"msg": "Banki kiadások: a havi fix tétel részét képező kártyás terhelés magától elvetve (név + összeg, tanulható kereskedő → fix), kézi „havi fix része” gomb"
+},
+{
 "id": "a30a800eb8",
 "at": "2026-12-18T11:05:32Z",
 "msg": "Bevétel és kiadás: dátum a kiadástáblában, automatikus rezsi-szabály banki tételekre, bankköltség ÁFA-mentes, Bolt-fuvar neve csak „Bolt taxi”"
@@ -122,14 +127,9 @@ const ITEMS = [
 "msg": "Ügyfelek: a fizetési fegyelem (határidőre fizet / átlagos késés) nem a listában, hanem az ügyfél adatlapján"
 },
 {
-"id": "eadf32762f",
-"at": "2026-12-18T09:39:41+01:00",
-"msg": "Idővonal: görgetés közben is képkockánként frissül, mely projektek látszanak (és a hónapválasztó) – nem csak megálláskor; csak a betöltött időszak szélén való átrendezés vár a megállásra"
-},
-{
-"id": "05f91b3a85",
-"at": "2026-12-18T09:34:20+01:00",
-"msg": "Google-értékelés: amíg az ügyfél nem értékelt, újra kiküldhető (emlékeztető, majd újraküldés) – akkor is, ha az emlékeztető „nem kell”-re volt állítva"
+"id": "31377d1614",
+"at": "2026-12-18T08:39:56Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
