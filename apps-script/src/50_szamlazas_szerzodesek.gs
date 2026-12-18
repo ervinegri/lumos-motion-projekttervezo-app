@@ -1451,6 +1451,7 @@ function szBankIn_(root) {
     putRow_('bankTx', sh, t, 0); dbFlush_();
   });
   if (t.dir === 'KI') { try { szBankCrewAuto_(); } catch (e) { Logger.log('szBankCrewAuto_: ' + e); } }
+  if (t.dir === 'BE') { try { szBankBeAuto_(); } catch (e) { Logger.log('szBankBeAuto_: ' + e); } }
 }
 const szDigits_ = s => String(s || '').replace(/\D/g, '');
 /** Kimenő utalás → szakember havi díja: a szakember bankszámlája (a bejövő számláiból tanulva) vagy neve / vállalkozása, és a kiállított, még ki nem fizetett számlájának összege. */
@@ -1480,6 +1481,26 @@ function szBankCrewMatch_(t) {
 /** Kimenő utalások → szakemberek díja (2026-11-26): ha az utalás biztosan egy kiállított, még ki nem fizetett számlához tartozik (egyezik az összeg,
     és a közleményben a számla száma vagy a szakember bankszámlája / neve), a díj magától „kifizetve” lesz az utalás napjával; ha csak valószínű, javaslat.
     Újra is lefut (NAV-szinkron, banki tétel érkezése, Pénzügyek megnyitása), mert a számla gyakran az utalás után érkezik a NAV-ból. */
+/** Beérkező utalás automatikus párosítása (Ervin, 2026-12-18): csak ha minden egyezik – a még nyitott összeg forintra pontosan, a feladó a számla vevője,
+ *  és a közleményben ott a számlaszám (teljesen, vagy legalább az „év-sorszám” vége, pl. „2026-15” az E-LUMOS-2026-15-höz) – és csak egyetlen számla felel meg.
+ *  Minden más javaslat marad jóváhagyásra. Az elmúlt 60 nap függő javaslatait is végignézi. */
+function szBankBeExact_(t, invoices) {
+  const amt = Math.round(Number(t.amount) || 0), noteN = String(t.note || '').replace(/\s+/g, '').toUpperCase(), pn = szBankNorm_(t.partnerName).split(' ').filter(w => w.length > 3);
+  if (!amt || !pn.length) return null;
+  const hit = invoices.filter(x => { const rest = Math.round((Number(x.invGross) || 0) - (Number(x.invPaid) || 0)); if (rest <= 0 || !x.no || Math.abs(rest - amt) > 0) return false;
+    const bn = szBankNorm_(x.buyer).split(' ').filter(w => w.length > 3); if (!bn.some(w => pn.indexOf(w) >= 0)) return false;
+    const no = String(x.no).replace(/\s+/g, '').toUpperCase(), yq = (/(\d{4}-0*\d+)$/.exec(no) || [])[1] || '';
+    return noteN.indexOf(no) >= 0 || (yq && new RegExp('(^|[^0-9])' + yq.replace(/-0*/, '-0*') + '([^0-9]|$)').test(noteN)); });
+  return hit.length === 1 ? hit[0] : null;
+}
+function szBankBeAuto_() {
+  let txs = []; try { txs = readAll_('bankTx'); } catch (e) { return 0; }
+  const lim = Utilities.formatDate(new Date(Date.now() - 60 * 864e5), SHEET_TZ, 'yyyy-MM-dd'), bot = { name: 'Bank (automatikus)', role: 'admin', id: '', email: '' }; let n = 0;
+  txs.filter(t => t.dir === 'BE' && !t.technical && /^HUF$/i.test(t.currency || 'HUF') && String(t.valueDate || '') >= lim && (!t.status || t.status === 'javaslat')).forEach(t => {
+    const x = szBankBeExact_(t, readAll_('finInvoice')); if (!x) return;
+    try { szBankSet_(bot, { id: t.id, status: 'parositva', invoiceId: x.id }); n++; } catch (e) { Logger.log('Automatikus párosítás (' + t.id + '): ' + e); } });
+  return n;
+}
 function szBankCrewAuto_() {
   let txs = []; try { txs = readAll_('bankTx'); } catch (e) { return 0; }
   /* önjavítás: a gép korábban a hónap kezdete előtti utalást is párosította (pl. nov. 13-i utalás a decemberi díjhoz) – ezeket visszabontjuk */
