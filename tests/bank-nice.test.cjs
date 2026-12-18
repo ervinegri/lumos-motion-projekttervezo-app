@@ -26,7 +26,7 @@ eq(F.bankVat(an).rate, 0, 'külföldi: nincs magyar ÁFA');
 
 eq(F.bankNice(card("TA'TRA GUMI", "TA'TRA GUMI\\BUDAPEST TA'TRA U 20/B\\BUDAPEST\\1136 HUNHUN 10600 HUF 53293398")).name, 'Tátra Gumi', 'ékezet + kisbetű');
 eq(F.bankNice(card('SHELL TO:LTO"A\'LL. 175', 'SHELL TO:LTO"A\'LL. 175\\GELEJ M3 AUTO\'P GELEJ A\\GELEJ\\3444 HUNHUN 39847 HUF 64488683')).name, 'Shell töltőállomás', 'Shell');
-eq(F.bankNice(card('BOLT.EU/B/2603220942', 'BOLT.EU/B/2603220942\\Vana-Louna tn\\Tallinn\\10134 ESTEST 2850 HUF 42833816')).name, 'Bolt – taxi', 'Bolt');
+eq(F.bankNice(card('BOLT.EU/B/2603220942', 'BOLT.EU/B/2603220942\\Vana-Louna tn\\Tallinn\\10134 ESTEST 2850 HUF 42833816')).name, 'Bolt taxi', 'Bolt');
 eq(F.bankVat(card('BOLT.EU/B/2603220942', 'BOLT.EU/B/2603220942\\Vana-Louna tn\\Tallinn\\10134 ESTEST 2850 HUF 42833816')).rate, 27, 'Bolt: a sofőr magyar ÁFA-s számlát ad');
 eq(F.bankNice(card('AMZN Mktp DE*315JY3GS5', 'AMZN Mktp DE*315JY3GS5\\5 rue plaetis\\LUXEMBOURG\\L2338 LUXLUX 15767.9 HUF 38170732')).name, 'Amazon.de – vásárlás', 'Amazon');
 eq(F.bankLine(card('AMZN Mktp DE*NK5264YH4', 'AMZN Mktp DE*NK5264YH4\\5 rue plaetis\\LUXEMBOURG\\L2338 LUXLUX 263063.33 HUF 62691843')).sub, 'kártyás fizetés · Luxembourg, Luxemburg · hivatkozás: NK5264YH4', 'Amazon hivatkozás');
@@ -75,6 +75,14 @@ eq(PM({ partnerName: 'Yettel Magyarország Zrt.' }, y), true, 'Yettel-számla �
 eq(PM({ partnerName: 'Weiser Consulting Kft.' }, card('Weiser Consulting', 'Weiser Consulting\\Rigo utca 22.\\Szeged\\6724 672HUN 29990 HUF 68166293')), true, 'Weiser');
 eq(PM({ partnerName: 'Ferr-Könyv Gazdasági Tanácsadó és Szolgáltató Kft', no: 'E-TXFYB-2026-790' }, card('BOLT.EU/B/2612041530', 'BOLT.EU/B/2612041530\\Vana-Louna tn\\Tallinn\\10134 ESTEST 9240 HUF 70000000')), true, 'Bolt-számla a sofőr nevén ↔ BOLT.EU');
 eq(PM({ partnerName: 'Telekom Magyarország Nyrt.' }, y), false, 'más szállító nem párosul');
+const DN = new Function(['function szDocTaxi_(', 'function szDocName_('].map(pickB).join('\n') + '\nreturn szDocName_;')();
+eq(DN({ partnerName: 'Ferr-Könyv Kft', no: 'E-TXFYB-2026-790' }), 'Bolt taxi', 'Bolt-számla neve csak „Bolt taxi”');
+eq(DN({ partnerName: 'Weiser Kft', no: 'W-1' }), 'Weiser Kft – W-1', 'más számla neve változatlan');
+
+/* bank saját díja: olvasható név, ÁFA-mentes */
+const fee = { partnerName: 'HAVI ZÁRLATI DÍJ', note: '' };
+eq(F.bankNice(fee).name, 'Bankköltség – havi zárlati díj', 'havi zárlati díj neve');
+eq(F.bankVat(fee).rate, 0, 'bankköltség: ÁFA-mentes');
 
 if (fail) { console.log(fail + ' hiba'); process.exit(1); }
 console.log('bank-nice: rendben');

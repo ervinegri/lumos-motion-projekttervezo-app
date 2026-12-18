@@ -548,7 +548,7 @@ html body .page-head.pay-head-c .grow{flex:1 1 auto;display:flex;flex-direction:
 .missing .money{border-color:var(--bad-line);background:var(--bad-soft)}.missing .money .inp{background:transparent;border-color:transparent}
 .np-drop{margin-top:4px;padding:12px}.np-files{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.np-file{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;background:#fff;max-width:100%}.np-file .x{width:18px;height:18px;padding:0;font-size:11px}
 /* Kiadás-táblázatok (eszköz-rezsi, marketing): egységes rácsos táblázat, a láb is soronként elválasztva */
-.fin-exp{table-layout:fixed}.fin-exp th:nth-child(2),.fin-exp td:nth-child(2){width:120px}.fin-exp th:nth-child(3),.fin-exp td:nth-child(3){width:150px}
+.fin-exp{table-layout:fixed}.fin-exp th:nth-child(1),.fin-exp td:nth-child(1){width:104px;white-space:nowrap}.fin-exp th:nth-child(3),.fin-exp td:nth-child(3){width:120px}.fin-exp th:nth-child(4),.fin-exp td:nth-child(4){width:150px}
 .fin-exp td,.fin-exp th{border-right:1px solid #d5dde3}:where(html.ax-stone) .fin-exp td,:where(html.ax-stone) .fin-exp th{border-right:1px solid #dcdce2}.fin-exp td:last-child,.fin-exp th:last-child{border-right:0}
 .fin-exp tbody td{border-bottom:1px solid #e3e8ec;vertical-align:middle}:where(html.ax-stone) .fin-exp tbody td{border-bottom:1px solid #e7e7ed}
 .fin-exp tfoot td{border-top:1px solid #d5dde3!important;background:#f6f8f9;font-weight:500}:where(html.ax-stone) .fin-exp tfoot td{border-top:1px solid #dcdce2!important;background:#f8f8ff}

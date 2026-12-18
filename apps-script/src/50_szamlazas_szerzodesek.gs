@@ -1593,7 +1593,7 @@ function szDocCrewApply_(d) {
  *  A megnevezés marad (pl. „Yettel – telefonszámla”, vagy amit kézzel írtál), csak a számlaszám kerül mögé. Zár alatt hívandó. */
 function szExpFromDoc_(d, expId) {
   const sh = sheetFor_('finExpense'), r = findRow_(sh, expId); if (!r) return false; const e = readRow_('finExpense', sh, r), bank = /^banki utalás/.test(String(e.note || ''));
-  e.name = bank ? String(e.name || szDocName_(d)) + (d.no && String(e.name || '').indexOf(d.no) < 0 ? ' – ' + d.no : '') : szDocName_(d);
+  e.name = szDocTaxi_(d) === 'Bolt taxi' ? 'Bolt taxi' : bank ? String(e.name || szDocName_(d)) + (d.no && String(e.name || '').indexOf(d.no) < 0 ? ' – ' + d.no : '') : szDocName_(d);
   e.amount = Math.round(Number(d.net) || 0) || e.amount;
   e.note = szDocSrc_(d) + ' · bruttó ' + Math.round(Number(d.gross) || 0) + ' Ft' + (d.pdfUrl ? ' · ' + d.pdfUrl : '') + (bank ? ' · előre kifizetve (banki utalás)' : ' · előre kifizetve (díjbekérő)');
   putRow_('finExpense', sh, e, r); return true;
@@ -1601,7 +1601,7 @@ function szExpFromDoc_(d, expId) {
 /** a kiadás megjegyzésében a számla forrása */
 /** a bejövő számlából rögzített kiadás neve; a Bolt a sofőr nevében számláz („…TXFYB…”), ezért ott elé kerül, hogy taxi volt (Ervin, 2026-12-18) */
 function szDocTaxi_(d) { return /TXFYB/i.test(String(d && d.no || '')) ? 'Bolt taxi' : /taxi/i.test(String(d && d.items || '')) ? 'Taxi' : ''; }
-function szDocName_(d) { const tx = szDocTaxi_(d); return (tx ? tx + ' – ' : '') + (d.partnerName || 'Szállító') + (d.no ? ' – ' + d.no : ''); }
+function szDocName_(d) { const tx = szDocTaxi_(d); if (tx === 'Bolt taxi') return tx;   /* Bolt: csak „Bolt taxi” (Ervin, 2026-12-18) – a sofőr és a számlaszám a számlánál látszik */ return (tx ? tx + ' – ' : '') + (d.partnerName || 'Szállító') + (d.no ? ' – ' + d.no : ''); }
 function szDocSrc_(d) { return /^be_amz_/.test(String(d && d.id || '')) ? 'Amazon Business számla' : 'számlázz.hu bejövő számla'; }
 function szDocSet_(u, a) {
   const id = str_(a && a.id, 64), st = a && a.status === 'kiadas' ? 'kiadas' : 'elvetve';
@@ -1830,9 +1830,36 @@ function szBankPayNoDoc_() {
       .sort((a, b) => szDayDiff_(a.kelt || a.telj, t.valueDate) - szDayDiff_(b.kelt || b.telj, t.valueDate))[0];
     if (c) usedDoc[c.id] = 1; return !!c; };
   all = all.slice().sort((a, b) => String(a.valueDate).localeCompare(String(b.valueDate)));
-  return all.filter(t => t.dir === 'KI' && !t.technical && !t.status && /^HUF$/i.test(t.currency || 'HUF') && Math.abs(Number(t.amount) || 0) >= 500 && String(t.valueDate || '') >= lim
-      && !szLoanNote_(t.note) && !/\bNAV\b|ad[óo]hivatal|kincst[áa]r/i.test(String(t.partnerName || '')) && !hasDoc(t))
+  const base = all.filter(t => t.dir === 'KI' && !t.technical && !t.status && /^HUF$/i.test(t.currency || 'HUF') && String(t.valueDate || '') >= lim
+      && !szLoanNote_(t.note) && !/\bNAV\b|ad[óo]hivatal|kincst[áa]r/i.test(String(t.partnerName || '')) && !hasDoc(t));
+  /* automatikus szabály (Ervin, 2026-12-18: „ez automatikusan menjen a rezsibe”): az ilyen tétel magától kiadás lesz, a beállított alappal és ÁFA-kulccsal */
+  const rules = szBankAutoRules_(), done = {};
+  if (rules.length) base.forEach(t => { const k = szAutoKey_(t), r = k && rules.find(x => x.key === k); if (!r) return;
+    const gross = Math.round(Math.abs(Number(t.amount) || 0)); if (!gross) return;
+    try { if (szBankExpenseDo_({ name: 'Automatikus szabály (' + (r.by || 'ügyvezető') + ')' }, t, { fund: r.fund, net: Math.round(gross / (1 + (Number(r.vat) || 0) / 100)), name: r.name })) done[t.id] = 1; } catch (e) { Logger.log('Automatikus banki kiadás: ' + e); } });
+  if (Object.keys(done).length) { dataBump_(); try { SC_.memo = {}; } catch (e) { } }
+  return base.filter(t => !done[t.id] && Math.abs(Number(t.amount) || 0) >= 500)
     .sort((a, b) => String(b.valueDate).localeCompare(String(a.valueDate))).slice(0, 100);
+}
+/* ===== Automatikus banki kiadás-szabályok (ScriptProperties: BANK_AUTO_RULES) ===== */
+const BANK_AUTO_PROP_ = 'BANK_AUTO_RULES';
+/** a szabály kulcsa: kártyásnál a kereskedő (a „*…” / „/…” rendelésszám és a számjegyek nélkül), egyébként a partner neve */
+function szAutoKey_(t) { const n = String(t && t.note || ''); const m = /^\d{6}\*{3,}\d{4}\s+([^\\]*)/.exec(n) || /^\d{4}\.\d{2}\.\d{2}\s+\d{6,}\s+(.+?)(?:\s+\d+(?:[.,]\d+)?\s?[A-Z]{3}.*)?\s*$/.exec(n);
+  const raw = m ? String(m[1]).replace(/\s+-APPLE$/i, '').split(/[*\/]/)[0] : String(t && t.partnerName || ''); return szBankNorm_(raw).replace(/[\d\s]+/g, ''); }
+function szBankAutoRules_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(BANK_AUTO_PROP_) || '[]') || []; } catch (e) { return []; } }
+function szBankAutoSave_(L) { PropertiesService.getScriptProperties().setProperty(BANK_AUTO_PROP_, JSON.stringify(L.slice(0, 200))); }
+/** szabály törlése (a már rögzített kiadások maradnak) */
+function szBankAutoDel_(u, a) { const k = str_(a && a.key, 200); withLock_(() => szBankAutoSave_(szBankAutoRules_().filter(r => r.key !== k))); logEvent_(u, 'Bevétel és kiadás', 'Automatikus szabály', 'Törölve: ' + k); return finData_(); }
+/** a banki tétel kiadásként rögzítése (kézi és automatikus út közös része); true, ha most rögzült */
+function szBankExpenseDo_(u, t, a) {
+  const gross = Math.round(Math.abs(Number(t.amount) || 0)), net = Math.min(gross, Math.round(Number(a.net) || 0)); if (!(net > 0)) throw new Error('Add meg a nettó összeget.');
+  const r = finClean_('finExpense', { name: str_(a.name, 200) || ((t.partnerName || 'Szállító') + (t.note ? ' – ' + t.note : '')), fund: a.fund === 'marketing' ? 'marketing' : 'rezsi', kind: 'egyszeri',
+    month: String(t.valueDate || today_()).slice(0, 7), amount: net, note: 'banki utalás ' + (t.valueDate || '') + ' · bruttó ' + gross + ' Ft · a számla még nem érkezett meg · ' + t.id });
+  let ok = false;
+  withLock_(() => { const sh = sheetFor_('bankTx'), row = findRow_(sh, t.id); if (!row) return; const x = readRow_('bankTx', sh, row); if (x.status) return;
+    putRow_('finExpense', sheetFor_('finExpense'), r, 0); x.status = 'kiadas'; x.matchInvoice = 'exp:' + r.id; x.handledBy = u.name; x.handledAt = now_(); putRow_('bankTx', sh, x, row); dbFlush_(); ok = true; });
+  if (ok) logEvent_(u, 'Bevétel és kiadás', t.partnerName || 'Banki utalás', 'Kiadásként rögzítve banki utalásból (számla nélkül): ' + gross + ' Ft');
+  return ok;
 }
 /** Kimenő utalás → kiadás (a végszámla később ehhez kapcsolódik). */
 function szBankExpense_(u, a) {
@@ -1840,12 +1867,9 @@ function szBankExpense_(u, a) {
   if (t.status) return finData_();   // már kezelve (többszöri kattintás)
   const gross = Math.round(Math.abs(Number(t.amount) || 0)), net = Math.round(Number(a.net) || 0); if (!(net > 0)) throw new Error('Add meg a nettó összeget.');
   if (net > gross) throw new Error('A nettó összeg nem lehet nagyobb az utalt bruttó összegnél (' + gross + ' Ft).');
-  const r = finClean_('finExpense', { name: str_(a.name, 200) || ((t.partnerName || 'Szállító') + (t.note ? ' – ' + t.note : '')), fund: a.fund === 'marketing' ? 'marketing' : 'rezsi', kind: 'egyszeri',
-    month: String(t.valueDate || today_()).slice(0, 7), amount: net, note: 'banki utalás ' + (t.valueDate || '') + ' · bruttó ' + gross + ' Ft · a számla még nem érkezett meg · ' + t.id });
-  let dup = false;
-  withLock_(() => { const sh = sheetFor_('bankTx'), row = findRow_(sh, id); if (!row) return; const x = readRow_('bankTx', sh, row); if (x.status) { dup = true; return; }
-    putRow_('finExpense', sheetFor_('finExpense'), r, 0); x.status = 'kiadas'; x.matchInvoice = 'exp:' + r.id; x.handledBy = u.name; x.handledAt = now_(); putRow_('bankTx', sh, x, row); dbFlush_(); });
-  if (!dup) logEvent_(u, 'Bevétel és kiadás', t.partnerName || 'Banki utalás', 'Kiadásként rögzítve banki utalásból (számla nélkül): ' + gross + ' Ft');
+  szBankExpenseDo_(u, t, a);
+  if (a.auto) { const k = szAutoKey_(t); if (k) withLock_(() => { const L = szBankAutoRules_().filter(r => r.key !== k);   // „ezután az ilyet magától” – a szabály kulcsa a kereskedő / partner
+    L.push({ key: k, label: str_(a.ruleName || a.name, 200) || t.partnerName || k, name: str_(a.ruleName || a.name, 200), fund: a.fund === 'marketing' ? 'marketing' : 'rezsi', vat: [27, 18, 5, 0].indexOf(Number(a.vat)) >= 0 ? Number(a.vat) : Math.round((gross / net - 1) * 100), by: u.name, at: now_() }); szBankAutoSave_(L); }); }
   dataBump_(); try { SC_.memo = {}; } catch (e) { }   // a választ már a módosított adatból számoljuk (a korábbi olvasás memóriája nem hozhatja vissza a tételt)
   return finData_();
 }
