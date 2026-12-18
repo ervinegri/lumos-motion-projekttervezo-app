@@ -215,6 +215,7 @@ function npBuild(fd){
     p.crew=clone(tpl.crew||[]);p.equipment=clone(tpl.equipment||[]);p.lead=tpl.lead||'';
     p.fees=clone(tpl.fees||[]).map(f=>{delete f.dayAmounts;return f;});   // a napokra bontott díjak az új dátumhoz nem illenek
     if(!p.clientTax&&tpl.clientTax){p.clientTax=tpl.clientTax;p.clientAddress=tpl.clientAddress;}}
+  {const ld=String(g('lead')||'').trim();if(ld&&crewById(ld))p.lead=ld;}   // projektvezető már létrehozáskor (Ervin, 2026-12-18)
   return {p,clientNew,g};
 }
 function tplFieldHtml(hint){return tplList().length?`<div class="field full tpl-field"><label for="m-tplQ">📋 Sablon – egy korábbi projekt alapján (nem kötelező)</label><div class="tpl-combo"><input class="inp" id="m-tplQ" type="text" autocomplete="off"><input type="hidden" name="tplId" id="m-tplId"><button type="button" class="tpl-clear" data-action="tpl-clear" aria-label="Sablon törlése" hidden>×</button></div><small class="hint" style="margin:4px 0 0">${hint||'Átveszi az ügyfelet, helyszínt, kapcsolattartót, időpontokat, a megrendelt tartalmakat, a stábot, az eszközöket és a díjakat – csak a dátumot kell megadnod.'}</small></div>`:'';}
@@ -270,6 +271,7 @@ function newProjectModal(day,pre){NP_FILES=[];window._npDeal='';
     ${mf('startTime','Kezdés',{ph:'pl. 10:00',im:'numeric',max:5}).replace('<div class="field','<div class="field np-onsite')}
     ${mf('endTime','Hozzávetőleges végzés',{ph:'pl. 18:30',im:'numeric',max:5}).replace('<div class="field','<div class="field np-onsite')}
     <div class="field full np-days np-onsite" id="m-npDays" hidden></div>
+    ${isAdmin()||(S.me&&S.me.role==='editor')?`<div class="field full"><label for="m-lead">★ Projektvezető <span class="muted">(nem kötelező)</span></label><select class="inp" id="m-lead" name="lead" data-cmb="Válassz projektvezetőt…"><option value=""></option>${(()=>{const all=(S.crew||[]).filter(c=>!c.disabled&&!c.archived).slice().sort((a,b)=>a.name.localeCompare(b.name,'hu')),pv=all.filter(c=>(c.roles||[]).includes('Projektvezető'));return [...pv,...all.filter(c=>!pv.includes(c))].map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');})()}</select></div>`:''}
     <div class="field full"><label for="m-notes">Jegyzetek (nem kötelező)</label><textarea class="inp" id="m-notes" name="notes" maxlength="5000" data-no-keep></textarea></div>
     ${typeof npPostFields==='function'?npPostFields():''}
     ${isAdmin()?npFilesField():''}
