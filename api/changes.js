@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a20e70276e",
+"at": "2026-12-18T21:37:54+01:00",
+"msg": "Apró részletek: benyomódó gombok; csillogó töltési vázak a „Betöltés…” helyett (app, ügyfélportál, jóváhagyó oldal); telefonon a jóváhagyás gombjai lent rögzítve; „elküldve” visszajelzésnél kis papírrepülő"
+},
+{
 "id": "9d8c114fe1",
 "at": "2026-12-18T20:13:17Z",
 "msg": "Új verzió sáv: rendezett elrendezés, látható „Mi változott?” és fehér Frissítés gomb"
@@ -127,9 +132,9 @@ const ITEMS = [
 "msg": "Tagi kölcsön: a Revolut magánszámláról érkező utalás (Erste gyűjtőszámlán át) Revolutként látszik"
 },
 {
-"id": "6222772baa",
-"at": "2026-12-18T09:44:53Z",
-"msg": "Tagi kölcsön: a „Tagi hitel” közleményű utalások is párosulnak (02-16, 05-12, 10-18 a Binx-kivonat szerint), banki díj miatt ±1%-kal eltérő összeg is; közvetítő gyűjtőszámla nem jelenik meg bankként"
+"id": "3632486d8c",
+"at": "2026-12-18T09:45:08Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
