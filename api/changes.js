@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ad315b96f8",
+"at": "2026-12-18T10:55:06Z",
+"msg": "Utalás részletei: dupla mínusz javítva; MOL Limo átutalás olvasható neve"
+},
+{
 "id": "863e1c225f",
 "at": "2026-12-18T10:43:57Z",
 "msg": "Vercel kártyás terhelés neve: Vercel Pro – a Projekttervező tárhelye"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "dd47cef328",
 "at": "2026-12-18T09:23:57+01:00",
 "msg": "pCloud: vezetői újrapárosítás (pcRelink) – a nem lejátszható videóhoz a projekt mappájából keres fájlt, és ha nincs, listázza a mappa videóit"
-},
-{
-"id": "3ceda57823",
-"at": "2026-12-18T09:23:08+01:00",
-"msg": "Ügyfélportál: kilépéskor búcsú a belépő kártyán (pöttyök → „Sikeresen kiléptél”, majd beúszik a Google-gomb); a belépő kártya pontosan az ablak közepén"
 }
 ];
 const allowed = require('./_auth.js');
