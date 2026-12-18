@@ -1687,7 +1687,8 @@ function szBankSet_(u, a) {
     const LL = readAll_('finLoan'), sameAmt = l => l.kind === kind && Math.round(Number(l.amount) || 0) === amount, dd = l => Math.abs(new Date(l.date) - new Date(date)) / 864e5;
     const near = LL.filter(l => sameAmt(l) && l.date !== date && !l.note && dd(l) <= 40);   // kézzel, elírt dátummal rögzítve (pl. 06-06 a 07-06 helyett): az lesz javítva
     const same = LL.find(l => l.date === date && sameAmt(l)) || (near.length === 1 ? Object.assign({}, near[0], { date: date }) : null);   // kézzel már rögzítve: nem lesz második sor, csak a közlemény kerül rá
-    finUpsert_(u, { table: 'loan', row: same ? Object.assign({}, same, { note: same.note || note }) : { id: Utilities.getUuid(), date: date, kind: kind, amount: amount, note: note } });
+    const bank = bankNameOf_(t.account), bank2 = bankNameOf_(t.partnerAccount);   // honnan → hova (Ervin, 2026-12-18): a cég saját számlája és a tag számlája a bankkódból
+    finUpsert_(u, { table: 'loan', row: same ? Object.assign({}, same, { note: same.note || note, bank: same.bank || bank, bank2: same.bank2 || bank2 }) : { id: Utilities.getUuid(), date: date, kind: kind, amount: amount, note: note, bank: bank, bank2: bank2 } });
   }
   if (st === 'parositva' && /^pay:/.test(inv)) { const pid = inv.slice(4), p = readAll_('payStatus').find(x => x.id === pid); if (!p) throw new Error('A díj nem található.'); setPayStatus_(u, { month: p.month, crewId: p.crewId, field: 'paid', on: true, date: t.valueDate }); }   // kimenő utalás: a szakember havi díja kifizetve
   else if (st === 'parositva' && Array.isArray(a.szNos) && a.szNos.length) szBankSzPay_(u, t, a.szNos);
@@ -1746,6 +1747,15 @@ function szBankRefFix_(t, inv, docs) {
   return t;
 }
 const szLoanNote_ = n => /tagi\s*k[öo]lcs[öo]n/i.test(String(n || ''));
+/** Bankszámlaszámból a bank neve (magyar számlánál a GIRO-bankkód: az első 3 jegy; IBAN-nál az országkód utáni rész). A felület bankNameOf párja. */
+function bankNameOf_(acc) {
+  const s = String(acc || '').replace(/[\s-]+/g, '').toUpperCase(); if (!s) return '';
+  if (/^LT\d{2}325/.test(s) || /^(GB|IE)\d{2}REVO/.test(s)) return 'Revolut'; if (/^BE\d{2}967/.test(s)) return 'Wise';
+  if (/^[A-Z]{2}\d{2}/.test(s) && !/^HU/.test(s)) return '';
+  const d = s.replace(/^HU\d{2}/, '').replace(/\D/g, ''); if (d.length < 16) return '';
+  const C = { '117': 'OTP', '304': 'Binx', '120': 'Raiffeisen', '121': 'Raiffeisen', '104': 'K&H', '107': 'CIB', '109': 'UniCredit', '116': 'Erste', '100': 'MÁK' };
+  return C[d.slice(0, 3)] || '';
+}
 /** Az utóbbi 90 nap elvetett banki tételei (visszaállíthatók, vagy tagi kölcsönként rögzíthetők). */
 function szBankDismissed_() {
   let all = []; try { all = readAll_('bankTx'); } catch (e) { return []; }

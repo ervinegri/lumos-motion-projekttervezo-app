@@ -5,7 +5,7 @@
 const KULCS_GL_HINT='OTP Ft 38431 · Binx Ft Konverziós 38441 · Binx Ft Rendelkezési 38442';
 function kulcsDefFrom(){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return d.toISOString().slice(0,7)+'-01';}
 function kulcsAccFmt(k){const s=String(k||'');return s.length===16?s.slice(0,8)+'-'+s.slice(8):s.length===24?s.slice(0,8)+'-'+s.slice(8,16)+'-'+s.slice(16):s;}
-function kulcsBankName(k){return /^11714006/.test(k)?'OTP':/^30400001/.test(k)?'Binx':/^12010/.test(k)?'Raiffeisen':'';}
+function kulcsBankName(k){return bankNameOf(k);}   // finance.js: a bankkód alapján
 /* Windows-1250 (a Kulcs ANSI-fájlt vár) – a böngésző dekódolójából felépített visszafelé tábla; ami nem ábrázolható, ékezet nélkül, végső esetben „?” */
 let KULCS_CP=null;
 function kulcsCp1250(s){if(!KULCS_CP){KULCS_CP={};try{const td=new TextDecoder('windows-1250');for(let b=128;b<256;b++){const c=td.decode(new Uint8Array([b]));if(c&&c!=='�')KULCS_CP[c]=b;}}catch(e){}}
