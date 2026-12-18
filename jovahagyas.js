@@ -177,7 +177,8 @@ const pcPick=(L,name)=>pcHits(L,name).f;
       +`<ul class="pf-l">${P.map(x=>`<li>${tc(x)}</li>`).join('')}</ul>`
       +(older.length?`<details class="pf-old"><summary>${en?'Earlier rounds':'Korábbi körök'} (${older.length})</summary>${older.map(o=>`<div class="pf-o"><b>${o.r}. ${en?'round':'kör'}</b> <small>${dt(o.at)}</small><ul>${pts(o.t).map(x=>`<li>${tc(x)}</li>`).join('')}</ul></div>`).join('')}</details>`:'')+`</details>`;
     box.hidden=false;
-    box.querySelectorAll('.pf-tc').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const v=vd();if(!v)return;try{v.pause();v.currentTime=+b.dataset.s;}catch(_){}}));}
+    box.querySelectorAll('.pf-tc').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const v=vd();if(!v)return;   /* az időkódra kattintva oda ugrik és onnan lejátssza; a nyitó ▶ réteg eltűnik, különben úgy tűnt, nem történt semmi (Ervin, 2026-12-18) */
+      {const bp=document.querySelector('.bigplay');if(bp)bp.remove();}try{v.currentTime=+b.dataset.s;v.muted=false;const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{});}catch(_){}try{(($('player'))||v).scrollIntoView({block:'nearest',behavior:'smooth'});}catch(_){}}));}
   const vd=()=>document.querySelector('#player video');
   /* időkód megjelenítése (Ervin, 2026-12-15): „▶ 0:30” – a képkocka nem látszik (óra:percnek tűnt), de a szövegben és ugráskor megmarad */
   const tcLbl=(a,b)=>'▶ '+a+':'+b,tcRaw=c=>{const q=String(c&&c.dataset&&c.dataset.tc||'').split('|');return q.length>1?'['+q[0]+':'+q[1]+(q[2]?q[2]+(q[3]||''):'')+']':String(c&&c.textContent||'');};
