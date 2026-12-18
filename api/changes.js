@@ -2,6 +2,16 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "9d8c114fe1",
+"at": "2026-12-18T20:13:17Z",
+"msg": "Új verzió sáv: rendezett elrendezés, látható „Mi változott?” és fehér Frissítés gomb"
+},
+{
+"id": "86291a450b",
+"at": "2026-12-18T20:01:02Z",
+"msg": "Időkódos hozzászólás: a sor szövege is formázva (megjelölés színe, félkövér) – nem nyers [color]/** jelölés"
+},
+{
 "id": "d3a62e30d8",
 "at": "2026-12-18T19:53:02+01:00",
 "msg": "Meghívó: fotósnak (vagy fotózás projektnél) „📷 Fotózás”, nem „Forgatás”"
@@ -120,16 +130,6 @@ const ITEMS = [
 "id": "6222772baa",
 "at": "2026-12-18T09:44:53Z",
 "msg": "Tagi kölcsön: a „Tagi hitel” közleményű utalások is párosulnak (02-16, 05-12, 10-18 a Binx-kivonat szerint), banki díj miatt ±1%-kal eltérő összeg is; közvetítő gyűjtőszámla nem jelenik meg bankként"
-},
-{
-"id": "ea8b75fca0",
-"at": "2026-12-18T09:37:37Z",
-"msg": "Tagi kölcsön: a közlemény nélküli utalás is párosul (ugyanarról a számláról / partnertől, azonos irány és összeg, ±40 nap), így ott is látszik a bank; banki pár nélküli sornál magyarázat"
-},
-{
-"id": "a67452401c",
-"at": "2026-12-18T09:36:05Z",
-"msg": "Ügyfélportál kilépés: a cím „Kilépés…” → „Kiléptél” (nem „Belépés”), emoji nélkül; a belépés azonnal megszűnik az eszközön, sikertelen háttér-kilépést később újrapróbál, Google nem léptet vissza; lejárt belépésnél magyarázó sor"
 }
 ];
 const allowed = require('./_auth.js');
