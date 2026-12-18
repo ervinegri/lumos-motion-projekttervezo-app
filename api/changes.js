@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "7ed86a17d0",
+"at": "2026-12-18T22:11:52Z",
+"msg": "Kiküldött levél visszanézése: a helyes projekt videóját kérdezi (a videó-azonosító projektenként ismétlődik)"
+},
+{
 "id": "09885db434",
 "at": "2026-12-18T22:07:32Z",
 "msg": "Új verzió sáv: a „Mi változott?” lista előtöltődik, kattintásra azonnal látszik"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "863e1c225f",
 "at": "2026-12-18T10:43:57Z",
 "msg": "Vercel kártyás terhelés neve: Vercel Pro – a Projekttervező tárhelye"
-},
-{
-"id": "3aa3d7fc65",
-"at": "2026-12-18T10:13:50Z",
-"msg": "Banki tétel elvetése/rögzítése frissítésbiztos: függő kérés a böngészőben, betöltéskor újraküldés"
 }
 ];
 const allowed = require('./_auth.js');
