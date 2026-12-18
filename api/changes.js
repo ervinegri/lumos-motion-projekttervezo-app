@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a30a800eb8",
+"at": "2026-12-18T11:05:32Z",
+"msg": "Bevétel és kiadás: dátum a kiadástáblában, automatikus rezsi-szabály banki tételekre, bankköltség ÁFA-mentes, Bolt-fuvar neve csak „Bolt taxi”"
+},
+{
 "id": "1a1745b4b0",
 "at": "2026-12-18T11:02:40Z",
 "msg": "Tagi kölcsön: összecsukáskor a fejléc a kurzor alatt marad (nem ugrik el a nézet)"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "05f91b3a85",
 "at": "2026-12-18T09:34:20+01:00",
 "msg": "Google-értékelés: amíg az ügyfél nem értékelt, újra kiküldhető (emlékeztető, majd újraküldés) – akkor is, ha az emlékeztető „nem kell”-re volt állítva"
-},
-{
-"id": "50e8ab85c5",
-"at": "2026-12-18T09:33:48+01:00",
-"msg": "Projekttervező: kilépés után nincs „Kiléptél.” felirat"
 }
 ];
 const allowed = require('./_auth.js');
