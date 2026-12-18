@@ -252,6 +252,13 @@ const BANK_BRANDS=[[/^AMZN|AMAZON/i,'Amazon'],[/^BOLT\b/i,'Bolt – taxi','Bolt-
   [/^IOTCENTRUM/i,'IoT Centrum'],[/TRUSTINDEX/i,'Trustindex'],[/^220VOLT|WWW\.220VOLT/i,'220volt.hu'],[/ARE'?NA PLA'?ZA|ARÉNA PLÁZA/i,'Aréna Pláza'],[/^MM ARENA/i,'Aréna Pláza'],[/^K&H BIZTOSITO/i,'K&H Biztosító']];
 /* átutalások ismert, de a cégnévből nem kitalálható szolgáltatói */
 const BANK_ALIAS=[[/MOL\s+Limitless/i,'MOL Limo – autómegosztás']];
+/* Önkormányzati adószámlák: a számlaszám vége mondja meg, mire ment (Ervin, 2026-12-18: „lehetne többetmondóbb”). Budaörs adóirodája szerint
+   …-03540000 helyi iparűzési adó, …-03610000 bírság, …-03780000 késedelmi pótlék (budaors.hu/varoshaza/polgarmesteri-hivatal/adoiroda). */
+const BANK_MUNI={'03540000':'helyi iparűzési adó','03610000':'helyi adó – bírság','03780000':'helyi adó – késedelmi pótlék'};
+function bankMuni(t){const pn=String(t&&t.partnerName||''),acc=String(t&&t.partnerAccount||'').replace(/\D/g,'');if(!/önkormányzat|onkormanyzat/i.test(pn))return null;
+  const k=Object.keys(BANK_MUNI).find(s=>acc.endsWith(s));const city=bankTitle(pn.replace(/\s+/g,' ').trim());
+  const m=/^(\d+)_.*?\d{8}_(.*?)\s+Teljes[ií]tve/i.exec(String(t&&t.note||''));
+  return {name:(k?BANK_MUNI[k].charAt(0).toUpperCase()+BANK_MUNI[k].slice(1):'Önkormányzati befizetés')+' – '+city,sub:m?[m[2].replace(/\s+/g,' ').trim()+' Hivatal','adózó azonosító: '+m[1],'teljesítve'].join(' · '):''};}
 /* a bank ékezetpótló írása: A' → Á, O: → Ö, O" → Ő … */
 const bankAccent=s=>String(s||'').replace(/([AEIOUaeiou])'/g,(m,c)=>({A:'Á',E:'É',I:'Í',O:'Ó',U:'Ú',a:'á',e:'é',i:'í',o:'ó',u:'ú'})[c]).replace(/([OUou])"/g,(m,c)=>({O:'Ő',U:'Ű',o:'ő',u:'ű'})[c]).replace(/([OUou]):/g,(m,c)=>({O:'Ö',U:'Ü',o:'ö',u:'ü'})[c]);
 const BANK_ABBR={KFT:'Kft.',BT:'Bt.',ZRT:'Zrt.',NYRT:'Nyrt.',EV:'EV',INC:'Inc.',LTD:'Ltd.',GMBH:'GmbH',SRO:'s.r.o.',BP:'Bp.',HU:'HU',DE:'DE',USA:'USA'};
@@ -266,7 +273,8 @@ function bankNice(t){const note=String(t&&t.note||''),pn=String(t&&t.partnerName
     if(q){ctry=q[1];if(q[3]!=='HUF')fx=q[2].replace('.',',')+' '+q[3];}place=P.length>=4?bankCity(P[P.length-2]):'';}
   else if(/^\d{16}\s+\d{8}\s/.test(note)){const P=pn.split(/\s{2,}/);raw=P[0];place=bankCity(P[1]||'');const q=/([\d.,]+)\s+([A-Z]{3})\s+Vásárlás/.exec(note);if(q&&q[2]!=='HUF')fx=q[1]+' '+q[2];}
   else if((m=/^\d{4}\.\d{2}\.\d{2}\s+\d{6,}\s+(.+?)\s+(\d+(?:[.,]\d+)?)\s?([A-Z]{3})(?:\s+[\d.,]+)?\s*$/.exec(note))){raw=m[1];if(m[3]!=='HUF')fx=m[2].replace('.',',')+' '+m[3];}   // „2026.12.12 0175283067 VERCEL MKT NEON 3,24EUR 373.95”
-  else{const A=BANK_ALIAS.find(x=>x[0].test(pn));return {card:false,name:A?A[1]+' ('+pn.replace(/\s+/g,' ')+')':pn,place:'',ctry:'',fx:'',vatNote:''};}   /* átutalás: a cégnév marad, ismert szolgáltatónál elé kerül, mi az */
+  else{const A=BANK_ALIAS.find(x=>x[0].test(pn)),o=bankMuni(t);if(o)return Object.assign({card:false,place:'',ctry:'',fx:'',vatNote:''},o);
+    return {card:false,name:A?A[1]+' ('+pn.replace(/\s+/g,' ')+')':pn,place:'',ctry:'',fx:'',vatNote:''};}   /* átutalás: a cégnév marad, ismert szolgáltatónál elé kerül, mi az */
   raw=raw||pn;const B=BANK_BRANDS.find(b=>b[0].test(raw.replace(/^(BARIONP|SIMPLEP|OTPMOBL|PAYPAL|SUMUP|SP)\s*\*+\s*/i,''))||b[0].test(raw));
   let name=B?(typeof B[1]==='function'?B[1](raw):B[1]):bankTitle(bankAccent(raw.replace(/^(BARIONP|SIMPLEP|OTPMOBL|PAYPAL|SumUp|SQ|ZETTLE)\s*\*+\s*|^SP\s+/i,'').replace(/\s*\*\s*[A-Z0-9-]{4,}.*$/i,'').replace(/\/[A-Z]\/\d+$/i,'').replace(/^[A-Z]{1,3}\d{3,}\//,'').replace(/\s+\+?\d{8,}$/,'')).trim());
   if(ctry&&ctry!=='HUN')place=[place,BANK_CC[ctry]||ctry].filter(Boolean).join(', ');
@@ -281,7 +289,7 @@ function bankVat(t){const n=bankNice(t),c=bankCountry(t);
   const nv=BANK_NOVAT.find(r=>r[0].test(String(t&&t.partnerName||'')+' '+n.name));if(nv)return {rate:0,why:nv[1]};
   return {rate:27,why:n.vatNote||'Becslés: 27% ÁFA (a számla még nem érkezett meg). Ha más a kulcs (pl. könyv 5%, alanyi mentes 0%), válaszd ki fent.'};}
 /* listában: félkövér név + apró sor (kártyás tételnél a hely / deviza, egyébként a közlemény) */
-function bankLine(t){const n=bankNice(t);return {name:n.name||t.partnerName||'Ismeretlen partner',sub:n.card?['kártyás fizetés',n.place,n.fx].filter(Boolean).join(' · '):String(t.note||'')};}
+function bankLine(t){const n=bankNice(t);return {name:n.name||t.partnerName||'Ismeretlen partner',sub:n.sub?n.sub:n.card?['kártyás fizetés',n.place,n.fx].filter(Boolean).join(' · '):String(t.note||'')};}
 /* Banki utalásból rögzített kiadások önjavítása (2026-12-01, pl. Submagic kétszer):
    1) ha ugyanarra a szállítóra, ugyanabban a hónapban már van más úton rögzített kiadás (bruttó vagy nettó összeggel), a banki sor duplikátum:
       a banki tétel a meglévő kiadáshoz kapcsolódik (a később érkező számla is oda megy), a banki sor törlődik;
@@ -927,7 +935,7 @@ Object.assign(ACT,{
     openModal('Tagi kölcsön – részletek',`<div class="kv-list">${[['Dátum',l.date],['Típus',l.kind==='vissza'?'Cég visszafizeti':'Kölcsön a cégnek'],['Összeg',sFt(amt)],['Bank',loanRoute(l)],['Megjegyzés',l.note]].filter(r=>r[1]).map(([k,v])=>`<div class="kv"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}<p class="hint" style="margin:10px 0 0">Ehhez a sorhoz nem találtam banki utalást. Az app a számlázz.hu banki adatkapcsolatán keresztül csak az ott bekötött céges számla (Binx) utalásait látja, így az OTP-n vagy Revolut-on át ment összeg nem jelenik meg; a bankot ilyenkor a ✏️ Módosítással adhatod meg.</p></div>`,{submitLabel:'✏️ Módosítás',noDraft:true,submit:()=>{closeModal();finLoanModal(l);}});},
   'bank-info':b=>{const t=((S.fin.bankTx||[]).concat(S.fin.bankTxOff||[],S.fin.bankTxLoan||[],S.fin.bankPay||[])).find(x=>x.id===b.dataset.id);if(!t){toast('Ez az utalás már nincs a listában – frissítsd az oldalt.');return;}   /* a „Kifizetve, de még nincs hozzá számla” sorok is */
     const bn=bankNice(t);
-    const R=[['Értelmezve',bn.card?[bn.name,bn.place,bn.fx].filter(Boolean).join(' · '):''],['Értéknap',fmtDay(t.valueDate)],['Irány',t.dir==='KI'?'Kimenő utalás':'Beérkező utalás'],['Összeg',(t.dir==='KI'?'−':'')+sFt(Math.round(Math.abs(Number(t.amount)||0)))+(t.currency&&t.currency!=='HUF'?' '+t.currency:'')],['Partner',t.partnerName],['Partner bankszámla',t.partnerAccount?t.partnerAccount+(bankNameOf(t.partnerAccount)?' ('+bankNameOf(t.partnerAccount)+')':''):''],[bn.card?'Eredeti banki közlemény':'Közlemény',t.note],['Típus',t.type],['Saját bankszámla',t.account?t.account+(bankNameOf(t.account)?' ('+bankNameOf(t.account)+')':''):''],['számlázz.hu azonosító',t.szId],['Beérkezett',t.receivedAt],['Állapot',{elvetve:'Elvetve',parositva:'Párosítva',kolcson:'Tagi kölcsön',javaslat:'Javaslat'}[t.status]||'Párosításra vár'],['Kezelte',[t.handledBy,t.handledAt].filter(Boolean).join(' · ')]].filter(r=>r[1]);
+    const R=[['Értelmezve',bn.card||bn.name!==t.partnerName?[bn.name,bn.place,bn.fx,bn.sub].filter(Boolean).join(' · '):''],['Értéknap',fmtDay(t.valueDate)],['Irány',t.dir==='KI'?'Kimenő utalás':'Beérkező utalás'],['Összeg',(t.dir==='KI'?'−':'')+sFt(Math.round(Math.abs(Number(t.amount)||0)))+(t.currency&&t.currency!=='HUF'?' '+t.currency:'')],['Partner',t.partnerName],['Partner bankszámla',t.partnerAccount?t.partnerAccount+(bankNameOf(t.partnerAccount)?' ('+bankNameOf(t.partnerAccount)+')':''):''],[bn.card?'Eredeti banki közlemény':'Közlemény',t.note],['Típus',t.type],['Saját bankszámla',t.account?t.account+(bankNameOf(t.account)?' ('+bankNameOf(t.account)+')':''):''],['számlázz.hu azonosító',t.szId],['Beérkezett',t.receivedAt],['Állapot',{elvetve:'Elvetve',parositva:'Párosítva',kolcson:'Tagi kölcsön',javaslat:'Javaslat'}[t.status]||'Párosításra vár'],['Kezelte',[t.handledBy,t.handledAt].filter(Boolean).join(' · ')]].filter(r=>r[1]);
     openModal('Az utalás részletei',`<div class="kv-list">${R.map(([k,v])=>`<div class="kv"><span>${esc(k)}</span><b style="white-space:pre-wrap;word-break:break-word">${esc(v)}</b></div>`).join('')}</div>`,{submitLabel:'Bezárás',noDraft:true,submit:()=>closeModal()});},
   'bank-all':()=>{S._bankAll=1;render(true);},
   'bank-off':()=>{S._bankOff=1;render(true);},
