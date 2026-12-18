@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "eadf32762f",
+"at": "2026-12-18T09:39:41+01:00",
+"msg": "Idővonal: görgetés közben is képkockánként frissül, mely projektek látszanak (és a hónapválasztó) – nem csak megálláskor; csak a betöltött időszak szélén való átrendezés vár a megállásra"
+},
+{
 "id": "05f91b3a85",
 "at": "2026-12-18T09:34:20+01:00",
 "msg": "Google-értékelés: amíg az ügyfél nem értékelt, újra kiküldhető (emlékeztető, majd újraküldés) – akkor is, ha az emlékeztető „nem kell”-re volt állítva"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Ügyfélportál: sötét módban frissítéskor nem villan fehéren (a sötét mód már a <head>-ben, kirajzolás előtt bekapcsol – pdark.js)"
 },
 {
-"id": "b9a7ae6cd7",
-"at": "2026-12-18T08:38:19+01:00",
-"msg": "Kinézet: csak a Stone marad (a saját kinézet és a választó kikerült)"
-},
-{
-"id": "ca89d0a17b",
-"at": "2026-12-18T07:37:51Z",
+"id": "19ab370bfc",
+"at": "2026-12-18T07:38:33Z",
 "msg": "Változásnapló frissítése"
 }
 ];
