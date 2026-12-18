@@ -601,12 +601,12 @@ function clientRemindTexts_(en, fn, multi, foto, pname, vname, sentK, dlK) {
     const sentEn = sD.getUTCDate() + ' ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][sD.getUTCMonth()];
     return { subj: 'Awaiting your feedback – ' + (foto ? 'photos' : multi ? 'videos' : vname) + ' – ' + pname,
       lines: ['Dear ' + (fn || 'Client') + ',', '', 'On ' + sentEn + ' we completed ' + what + ' for the ' + pname + ' project. Please take a look and let us know on the page below whether you approve ' + it + ' or would like any changes.', '',
-        'Changes can be requested within 5 working days of delivery. If we receive no feedback by ' + enDate_(dlK) + ', the system will automatically consider ' + noun + ' accepted.'] };
+        'Changes can be requested within 5 working days of delivery. If we receive no feedback by ' + enDate_(dlK) + ', the system will automatically consider ' + noun + ' accepted. After that, changes can only be made for an additional fee.'] };
   }
   const obj = foto ? 'a fotókat' : multi ? 'a videókat' : huArtW_('„' + vname + '”') + ' videót', noun = foto ? 'a fotókat' : multi ? 'a videókat' : 'a videót', proj = huArtW_(pname) + ' projekthez';
   return { subj: 'Visszajelzésedet várjuk – ' + (foto ? 'fotók' : multi ? 'videók' : vname) + ' – ' + pname,
     lines: ['Kedves ' + (fn || 'Ügyfelünk') + '!', '', sentHu + ' elkészítettük neked ' + obj + ' ' + proj + '. Kérlek, nézd meg, és az alábbi oldalon jelezd, hogy jóváhagyod-e, vagy szeretnél-e még módosítást.', '',
-      'A leadástól számított 5 munkanapon belül van lehetőség javítást kérni. Ha ' + huDateLong_(dlK).replace(/\.$/, '') + '-ig (' + huDayName_(dlK) + ') nem érkezik visszajelzés, ' + noun + ' a rendszer automatikusan elfogadottnak tekinti.'] };
+      'A leadástól számított 5 munkanapon belül van lehetőség javítást kérni. Ha ' + huDateLong_(dlK).replace(/\.$/, '') + '-ig (' + huDayName_(dlK) + ') nem érkezik visszajelzés, ' + noun + ' a rendszer automatikusan elfogadottnak tekinti. Ezt követően módosítást csak felár ellenében tudunk vállalni.'] };
 }
 /* régi (határidő nélküli) emlékeztető a 2026-12-12 előtt kiküldött tételekre */
 function clientRemindTextsOld_(en, fn, multi, foto, pname, vname) {
