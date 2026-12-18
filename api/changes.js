@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e96f491a29",
+"at": "2026-12-18T20:48:33Z",
+"msg": "Jóváhagyó oldal (portál): módosításkérésnél nem esik szét – Változatok a videó alatt, a jobb oszlop kifér az ablakban"
+},
+{
 "id": "d1db6c6caf",
 "at": "2026-12-18T21:46:44+01:00",
 "msg": "Részletek: azonnali pipa a szerkesztett mezőknél mentéskor; csúszó fül-kiemelés (menü és alfülek); jóváhagyáskor zölddel telő pipa; portál frissítéskor azonnal a legutóbbi tábla (nincs töltési váz)"
@@ -132,9 +137,9 @@ const ITEMS = [
 "msg": "Banki kiadások: olvasható kártyás megnevezés (eredeti közlemény kattintásra), ÁFA-javaslat illetékre/biztosításra, Bolt taxi jelölés"
 },
 {
-"id": "0795f1a5bd",
-"at": "2026-12-18T09:50:48Z",
-"msg": "Banki tételek: a „→ Tagi kölcsön” gomb csak a tagi kölcsönös partnernél (Ervin számlái) látszik; a táblában már szereplő tagi kölcsön utalás nem vár párosításra"
+"id": "b0efb66e75",
+"at": "2026-12-18T09:51:13Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
