@@ -18,7 +18,7 @@
     if(a<.9&&l<=.3)return null;
     if(MODE==='bg'&&l>=.66&&l<.78&&s>=.18)l=.8;if(MODE==='bg'&&l<.78&&s>=.18)return null;if(MODE==='bg'&&l<=.3)return null;   /* háttér, keret: csak a világos fordul sötétre – a sötét (pl. táblafejléc, kiemelt gomb) marad, a rajta lévő világos szöveggel együtt */
     if(MODE==='fg'&&l>=.78)return null;   /* szöveg: a világos szöveg sötét / színes háttéren van – marad */   /* áttetsző sötét fátyol (felugró ablak háttere, árnyék): marad sötét */
-    if(l>=.78||l<=.3||s<.18){var lt=l>=.78,neu=s<.18;   /* (Ervin, 2026-12-18 – „az ügyfélportál sötét módja szebb”): palaszürke-kékes árnyalat; a lap alja sötétebb, a kártyák / ablakok kicsit világosabbak, a keretek még világosabbak */
+    if(l>=.78||l<=.3||s<.18){var lt=l>=.78,neu=s<.18||(lt&&l>=.95);   /* a szinte fehér, enyhén színezett hátterek (pl. #f8f8ff hétvége) se legyenek élénk sötétkékek */   /* (Ervin, 2026-12-18 – „az ügyfélportál sötét módja szebb”): palaszürke-kékes árnyalat; a lap alja sötétebb, a kártyák / ablakok kicsit világosabbak, a keretek még világosabbak */
       if(lt){l=l>=.93?.114-(1-l)*.55:.2+(.93-l)*.5;}else{l=1-l;l=l<.5?.07+l*.86:.12+l*.86;}
       if(neu){hh=210/360;s=lt?.22:.18;}else s*=lt?.38:.72;}else return null;   /* a világos színes hátterek (figyelmeztetés, címkék) visszafogott, sötét árnyalatot kapnak */   /* telített középtónus (márkaszín): marad */
     function f(t){var q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;t<0&&(t+=1);t>1&&(t-=1);return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p;}
@@ -50,7 +50,7 @@
     if(!st.parentNode)document.head.appendChild(st);built=true;try{localStorage.setItem('lpm_dark_css',st.textContent);}catch(e){}}   /* a következő betöltéskor azonnal ez kerül be – nincs világos villanás */
   function apply(){var d=on();h.classList.toggle('dark',d);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?'#0f1418':'#1d2a38');if(d){if(document.readyState==='complete')build();}}
   if(on()){h.classList.add('dark');var cached='';try{cached=localStorage.getItem('lpm_dark_css')||'';}catch(e){}
-    document.write('<style id="darkPre">html.dark,html.dark body{background:#0f171e!important}</style>'+(cached?'<style id="darkCache">'+cached.replace(/<\/style/gi,'')+'</style>':''));}   /* amíg a friss sötét pár elkészül: az előző betöltésből mentett változat azonnal érvényes */
+    document.write('<style id="darkPre">html.dark,html.dark body{background:#0f1418!important}</style>'+(cached?'<style id="darkCache">'+cached.replace(/<\/style/gi,'')+'</style>':''));}   /* amíg a friss sötét pár elkészül: az előző betöltésből mentett változat azonnal érvényes */
   function ready(){if(on())build();['darkPre','darkCache'].forEach(function(id){var p=document.getElementById(id);if(p&&document.getElementById('darkCss'))p.remove();});}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready);else ready();
   window.addEventListener('load',function(){if(on()&&!built)build();ready();});

@@ -6294,3 +6294,9 @@ html body #modalRoot #mform:has(#m-npDays)>.mfoot{position:static!important}
 html body button.btn-saved,html body button.btn-saved:disabled{background:#2e9e62!important;border-color:#2e9e62!important;color:#fff!important;opacity:1!important;transition:background .2s}
 /* sötét mód: a ⚡ átadás-címke olvasható legyen (Ervin, 2026-12-18) */
 html.dark .vf-st{background:#3a2f12!important;border-color:#8a6d1f!important;color:#f3d77a!important}
+/* sötét mód – idővonal nyugodtabb színekkel (Ervin, 2026-12-18 – „kellemesebbek lehetnének a színek”): a vágó-csoportok címe semleges, nem lila; a hétvége csak egy árnyalattal sötétebb */
+html.dark body .tl-row.tl-csec .tl-lbl b{color:#c9d2db!important}
+html.dark body .tl-row.tl-csec{background:#141b22!important}
+html.dark body .tl-bg i.we{background:rgba(255,255,255,.04)!important}
+html.dark body .tl-bg i{border-left-color:rgba(255,255,255,.07)!important}
+html.dark body .tl-bar.tl-cut{filter:saturate(.7) brightness(.85)}
