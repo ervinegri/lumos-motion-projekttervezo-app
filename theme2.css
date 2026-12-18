@@ -6390,3 +6390,5 @@ html body .fld-ok{position:relative}
 html body .fld-ok::after{content:'✓';position:absolute;right:6px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:#34a86a;color:#fff;font:700 11px/18px system-ui,sans-serif;text-align:center;pointer-events:none;z-index:3;animation:fldOk 1.5s ease both}
 @keyframes fldOk{0%{opacity:0;transform:scale(.4)}15%{opacity:1;transform:scale(1.12)}25%{transform:scale(1)}75%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){html body .fld-ok::after{animation:none;opacity:0}}
+/* „Hozzászólás küldése” a szövegdoboz alatti sor jobb végén (Ervin, 2026-12-18) – nem a lábléc bal sarkában */
+html body #mform.m-video .vv-send-f.vv-send-cm{display:flex!important;align-items:center;width:auto!important;margin:6px 0 0 auto!important}
