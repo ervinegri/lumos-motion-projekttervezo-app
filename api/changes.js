@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "8ca78fe32f",
+"at": "2026-12-18T09:57:39Z",
+"msg": "Javítás: finance.js szintaxis (megjegyzés lezárása)"
+},
+{
 "id": "f79ab9583f",
 "at": "2026-12-18T09:57:13Z",
 "msg": "Banki kiadások: a rögzített tétel nem jön vissza a listába; dátumos kártyás közlemény (Vercel, Adobe) értelmezése"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "cfac71f59e",
 "at": "2026-12-18T09:18:07+01:00",
 "msg": "Utómunka tábla: az Értékelés oszlop helyett gomb / állapotjelző a projekt fejlécében (kártyát nem lehet bele húzni); tableten álló helyzetben újra minden oszlop látszik; a javítás száma és a vágó egy sorban; Pénzügyek tableten két egyforma oszlopban"
-},
-{
-"id": "9cda1abae7",
-"at": "2026-12-18T09:13:38+01:00",
-"msg": "Projekt Utómunka tábla tableten álló helyzetben: szélesebb oszlopok, oldalra görgethető"
 }
 ];
 const allowed = require('./_auth.js');
