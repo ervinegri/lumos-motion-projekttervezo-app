@@ -482,13 +482,20 @@ function clientMailGet_(u, a) {
     const toL = /^TESZT/.test(String(c.t)) ? '' : String(to || '').toLowerCase();
     GmailApp.search(q, 0, 30).forEach(th => th.getMessages().forEach(msg => { if (toL && (String(msg.getTo() || '') + ' ' + String(msg.getCc() || '') + ' ' + String(msg.getBcc() || '')).toLowerCase().indexOf(toL) < 0) return; const d = Math.abs(msg.getDate().getTime() - t0); if (d < bd && d <= 20 * 60000) { bd = d; best = msg; } }));
     if (best) out = { subject: best.getSubject(), from: best.getFrom(), to: best.getTo(), date: Utilities.formatDate(best.getDate(), SHEET_TZ, 'yyyy-MM-dd HH:mm'), html: best.getBody() }; }
-  if (!out) {   /* a kolléga a saját postafiókjából küldte: ott keressük (ha az adminban engedélyezve van az olvasás) */
-    const by = String(c.by || ''), us = loadUsers_().filter(x => x && String(x.email || '').trim()), su = us.find(x => x.name === by) || us.find(x => nick_(x.name, x.email) === by);
+  const ckey = pid + '|' + vid + '|' + nrm(c.at || at);
+  let fresh = !!out && !mailCopyGet_(ckey);
+  if (!out) {   /* a kolléga a saját postafiókjából küldte: először a küldőnél, aztán a többi kollégánál keressük (Ervin, 2026-12-18 – „ezt Dávid küldte, nézd a többiek levelét is”) */
+    const by = String(c.by || ''), me = String(Session.getEffectiveUser().getEmail() || '').toLowerCase(), byL = by.toLowerCase(), first = n => (huFirst_(n) || '').toLowerCase();
+    const us = loadUsers_().filter(x => x && String(x.email || '').trim());
+    const su = us.find(x => x.name === by) || us.find(x => nick_(x.name, x.email) === by) || us.find(x => byL && (String(x.name || '').toLowerCase() === byL || first(x.name) === byL));
     const se = su ? String(su.email).trim() : '';
-    if (se && dwdOn_() && dwdDomainOk_(se)) { try { out = dwdMailFind_(se, q.replace(/^in:sent /, 'in:sent '), t0, /^TESZT/.test(String(c.t)) ? '' : to); }
-      catch (e) { if (/unauthorized_client|not authorized|engedélyezve/i.test(String(e))) throw new Error('A levelet ' + by + ' a saját postafiókjából küldte. A régebbi levél csak akkor nyitható meg innen, ha a Google Workspace adminban (Biztonság → API-hozzáférés → Domainszintű delegálás) a szolgáltatásfiókhoz hozzáadod ezt a jogosultságot is: ' + DWD_READ_SCOPE + '. Az újonnan kiküldött levelek másolatát az app már magánál tárolja.');
-        throw e; } }
-    if (!out) throw new Error(se && se.toLowerCase() !== String(Session.getEffectiveUser().getEmail() || '').toLowerCase() ? 'A levél nem található ' + by + ' elküldött levelei között (lehet, hogy törölte).' : 'A levél nem található az elküldött levelek között (lehet, hogy törölték).'); }
+    const cand = [se].concat(us.map(x => String(x.email).trim())).map(x => x.toLowerCase()).filter((x, k, arr) => x && x !== me && arr.indexOf(x) === k && dwdDomainOk_(x)).slice(0, 10);
+    let authErr = null;
+    if (dwdOn_()) for (const em of cand) { try { out = dwdMailFind_(em, q, t0, /^TESZT/.test(String(c.t)) ? '' : to); } catch (e) { if (/unauthorized_client|not authorized|engedélyezve/i.test(String(e))) { authErr = e; break; } Logger.log('Levél keresése (' + em + '): ' + e); } if (out) break; }
+    if (!out && authErr) throw new Error('A levelet ' + (by || 'egy kolléga') + ' a saját postafiókjából küldte. A régebbi levél csak akkor nyitható meg innen, ha a Google Workspace adminban (Biztonság → API-hozzáférés → Domainszintű delegálás) a szolgáltatásfiókhoz hozzáadod ezt a jogosultságot is: ' + DWD_READ_SCOPE + '. Az újonnan kiküldött levelek másolatát az app már magánál tárolja.');
+    if (!out) throw new Error('A levél nem található sem a közös, sem ' + (cand.length ? 'a kollégák (' + cand.length + ' postafiók)' : 'a küldő') + ' elküldött levelei között (lehet, hogy törölték).');
+    fresh = true; }
+  if (fresh) mailCopyPut_([ckey], out);   // megtalált levél: elmentjük, legközelebb azonnal jön (és akkor is megmarad, ha a postafiókból törlik)
   try { const js = JSON.stringify(out); if (js.length < 95000) C.put(ck, js, 21600); } catch (e) { }
   return out;
 }
