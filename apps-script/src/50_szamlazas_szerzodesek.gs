@@ -1788,7 +1788,7 @@ function bankNameOf_(acc) {
   const C = { '117': 'OTP', '304': 'Binx', '120': 'Raiffeisen', '121': 'Raiffeisen', '104': 'K&H', '107': 'CIB', '109': 'UniCredit', '116': 'Erste', '100': 'MÁK' };
   const ACC = { '116000060000000002977889': 'Revolut' };   // ismert közvetítő (gyűjtő) számla: a bankkód nem a küldő bankját mutatja (a felület BANK_ACC párja)
   if (ACC[d] !== undefined) return ACC[d];
-  return C[d.slice(0, 3)] || '';
+  return C[d.slice(0, 3)] || (d[0] === '5' ? 'Takarékbank' : '');   // 5xx: takarékszövetkezetek / Takarékbank
 }
 /** Az utóbbi 90 nap elvetett banki tételei (visszaállíthatók, vagy tagi kölcsönként rögzíthetők). */
 function szBankDismissed_() {

@@ -10,7 +10,7 @@ const F = new Function(codes + '\n' + accLine + '\n' + loanBankLine + '\n' + pic
 const B = new Function(pick(be, 'function bankNameOf_(') + '\nreturn bankNameOf_;')();
 const cases = [
   ['HU17 3040 0001 0000 0000 4823 1646', 'Binx'], ['11714006-26011093', 'OTP'], ['11773016-12345678-00000000', 'OTP'], ['HU42117730161111101800000000', 'OTP'],
-  ['12010000-11111111', 'Raiffeisen'], ['LT12 3250 0123 4567 8901', 'Revolut'], ['GB33REVO00996912345678', 'Revolut'], ['DE89370400440532013000', ''], ['116000060000000002977889', 'Revolut'], ['11600006-00000000-12345678', 'Erste'], ['', ''], ['123', '']
+  ['12010000-11111111', 'Raiffeisen'], ['LT12 3250 0123 4567 8901', 'Revolut'], ['GB33REVO00996912345678', 'Revolut'], ['DE89370400440532013000', ''], ['116000060000000002977889', 'Revolut'], ['504530701000079500000000', 'Takarékbank'], ['11600006-00000000-12345678', 'Erste'], ['', ''], ['123', '']
 ];
 let fail = 0;
 for (const [acc, want] of cases) {
