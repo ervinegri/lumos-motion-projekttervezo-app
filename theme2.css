@@ -6350,3 +6350,8 @@ html.dark body .bd-card .bd-seen{color:#8fcfa6!important}html.dark body .bd-card
 html body .cl-pay-f .cl-pay{font-size:13px;margin:0;padding:8px 12px;border-radius:10px;background:var(--bg-2,#f4f5f8);display:inline-block}
 /* a táblázatok középen (Ervin, 2026-12-18 – „középen legyen minden táblázat”): ha keskenyebbek a helynél, a lap közepére kerülnek */
 html body #view .pay-wrap>.pay-sheet,html body #view .sheet-wrap>table,html body #view .tbl-wrap>table,html body #view .fin-wrap>table,html body #view .imp-wrap>table{margin-left:auto!important;margin-right:auto!important}
+/* tagi kölcsön: a még nem rögzített banki utalások a táblázatban (szaggatott, halvány sárga) */
+html body .loan-pend td{background:#fffbea!important;border-top:1px dashed #e8d48a}html body .loan-pend-l{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:#8a6420}html.dark body .loan-pend td{background:#221f18!important;border-top-color:#5c4a22}html.dark body .loan-pend-l{color:#e2b866}
+/* banki tételek: a partner neve normál méretű (a Bérkalkulátor .bk-p 20 px-es szabálya ide is áthatott – Ervin, 2026-12-18 „túl nagyban írja a betűket”) */
+html body .bank-box .bk-p{font-size:14px!important;font-weight:600;white-space:normal}html body .bank-box .bk-p b{font-weight:600}
+html body .bank-box .bk-p small{font-weight:500}
