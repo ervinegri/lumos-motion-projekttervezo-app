@@ -1,17 +1,19 @@
 /* Ügyfélportál (2026-12-15): Google-belépés → a cég projektjeinek videói kanban-táblán (csak olvasás). Háttér: 79_ugyfelportal.gs */
 (function(){
   try{if(localStorage.getItem('lm_pdark')==='1')document.documentElement.classList.add('pdark');}catch(e){}   /* sötét mód (CSP: nem lehet beágyazott szkript) */
-  const API=window.LUMOS_API_URL,GID=window.LUMOS_GOOGLE_CLIENT_ID,KEY='lm_portal_tok',$=id=>document.getElementById(id);
+  const API=window.LUMOS_API_URL,GID=window.LUMOS_GOOGLE_CLIENT_ID,KEY='lm_portal_tok',LOK='lm_portal_lo',$=id=>document.getElementById(id);
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fmt=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(d||''));return m?`${m[1]}. ${['jan.','febr.','márc.','ápr.','máj.','jún.','júl.','aug.','szept.','okt.','nov.','dec.'][+m[2]-1]} ${+m[3]}.`:'';};
   let tok='';try{tok=localStorage.getItem(KEY)||'';}catch(e){}
   let cur='',ccid='',pin=false;try{const q=new URLSearchParams(location.search);cur=q.get('p')||'';ccid=q.get('c')||'';pin=!!cur;try{localStorage.removeItem('lm_portal_c');}catch(_){}}catch(e){}   /* belső előnézet: a legutóbb nézett ügyfelet a háttér jegyzi meg (minden eszközön ugyanaz) */
   const sid=x=>/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(String(x||''))?String(x).slice(0,8):String(x||'');   /* rövid webcím: az azonosító első 8 karaktere is elég (79_ugyfelportal portalIdEq_) */
   async function api(fn,args){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),40000);let r;try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args}),redirect:'follow',signal:ac.signal});}catch(e){throw new Error(e&&e.name==='AbortError'?'A szerver most lassan válaszol – próbáld újra.':'Nincs kapcsolat – próbáld újra.');}finally{clearTimeout(t);}const j=await r.json();if(!j.ok)throw new Error(j.error||'Hiba');return j.data;}
-  function showLogin(err){$('who').innerHTML='';$('ttl').textContent='';document.body.classList.add('lg-mode');   /* üveghatású belépés, mint a Projekttervezőben (Ervin, 2026-12-17) */
+  /* st: '' = belépés · 'bye' = épp kilépett (a cím „Kilépés…”, majd „Kiléptél” – nem „Belépés”, Ervin, 2026-12-18) · 'exp' = lejárt a belépés */
+  function showLogin(err,st){$('who').innerHTML='';$('ttl').textContent='';document.body.classList.add('lg-mode');   /* üveghatású belépés, mint a Projekttervezőben (Ervin, 2026-12-17) */
     /* látványosabb belépés (Ervin, 2026-12-16) */
-    $('main').innerHTML=`<div class="login lg2"><div class="lg-hero"><div class="lg-badge"><img src="logo-ugyfelportal.png" alt="Lumos Motion Ügyfélportál"></div><h1>Belépés</h1></div>
-      <div id="gbtn"></div>${err?`<div class="err">${esc(err)}</div>`:''}</div>`;
+    const h=st==='bye'?'Kilépés…':'Belépés',sub=st==='exp'?'Lejárt a belépésed – lépj be újra a Google-fiókoddal.':'';
+    $('main').innerHTML=`<div class="login lg2"><div class="lg-hero"><div class="lg-badge"><img src="logo-ugyfelportal.png" alt="Lumos Motion Ügyfélportál"></div><h1 id="lgT">${h}</h1>${sub?`<p class="lg-sub" id="lgS">${esc(sub)}</p>`:''}</div>
+      ${st==='bye'?'<div class="lg-bye" id="lgBye" role="status"><div class="lg-dots on" aria-hidden="true"><i></i><i></i><i></i></div></div>':''}<div id="gbtn"></div>${err?`<div class="err">${esc(err)}</div>`:''}</div>`;
     const go=()=>{if(!window.google||!google.accounts||!google.accounts.id){setTimeout(go,200);return;}
       google.accounts.id.initialize({client_id:GID,callback:async r=>{try{$('gbtn').innerHTML='<div class="lg-dots on" role="status" aria-label="Belépés folyamatban"><i></i><i></i><i></i></div>';const d=await api('portalLogin',[r.credential]);tok=d.token;try{localStorage.setItem(KEY,tok);}catch(e){}load();}catch(e){showLogin(String(e.message||e));}},ux_mode:'popup'});
       google.accounts.id.renderButton($('gbtn'),{theme:'outline',size:'large',text:'signin_with',shape:'pill',locale:'hu',width:Math.min(320,Math.max(220,($('gbtn').clientWidth||300)))});};go();}
@@ -20,11 +22,15 @@
     $('who').innerHTML=`<button type="button" class="av" id="avb" aria-haspopup="menu" aria-label="Fiók: ${esc(d.email)}">${esc(d.fn||String(d.email||'?').charAt(0).toUpperCase())}</button><div class="avm" id="avm" hidden><div class="avm-e">${esc(d.email)}</div><span class="sub" id="sub"></span><button type="button" id="out">Kilépés</button><button type="button" id="dkt" class="dkt">${document.documentElement.classList.contains('pdark')?'☀️ Világos mód':'🌙 Sötét mód'}</button></div>`;   /* egy sorban: logó · cégnév · fiók-gomb (Ervin, 2026-12-16 – „legyen elegánsabb”) */
     {const dk=$('dkt');if(dk)dk.onclick=e=>{e.stopPropagation();const on=!document.documentElement.classList.contains('pdark');document.documentElement.classList.toggle('pdark',on);try{localStorage.setItem('lm_pdark',on?'1':'0');}catch(_){}dk.textContent=on?'☀️ Világos mód':'🌙 Sötét mód';document.querySelectorAll('iframe').forEach(f=>{try{f.contentDocument.documentElement.classList.toggle('pdark',on);}catch(_){}});};}   /* sötét mód (Ervin, 2026-12-18) */
     {const ab=$('avb'),am=$('avm');ab.onclick=e=>{e.stopPropagation();am.hidden=!am.hidden;};if(!window._avDoc){window._avDoc=1;document.addEventListener('pointerdown',e=>{const m=$('avm');if(m&&!m.hidden&&!(e.target.closest&&e.target.closest('.who')))m.hidden=true;},{capture:true});}}   /* a „Frissítve” a Kilépés sorában (Ervin, 2026-12-15) */$('out').onclick=async()=>{const ob=$('out');ob.disabled=true;const am=$('avm');if(am)am.hidden=true;document.body.classList.add('pl-out');   /* kilépés: a tábla elhalványul, a belépő kártya beúszik (Ervin, 2026-12-18) */
-      const lo=api('portalLogout',[tok]).catch(()=>{});await new Promise(r=>setTimeout(r,420));try{localStorage.removeItem(KEY);localStorage.removeItem(CK);}catch(e){}tok='';D=null;
-      /* búcsú (Ervin, 2026-12-18 – „ne csak egy still kép”): a belépő kártyán pöttyök + „Sikeresen kiléptél”, aztán beúszik a Google-gomb */
-      showLogin('');const BC=document.body.classList;BC.remove('pl-out');BC.add('pl-in','pl-bye');const g=$('gbtn');if(g){g.insertAdjacentHTML('beforebegin','<div class="lg-bye" id="lgBye"><div class="lg-dots on" aria-hidden="true"><i></i><i></i><i></i></div><p>Kijelentkezés…</p></div>');}
-      await Promise.all([lo,new Promise(r=>setTimeout(r,700))]);{const y=$('lgBye');if(y){y.querySelector('p').textContent='👋 Sikeresen kiléptél';y.classList.add('done');}}
-      await new Promise(r=>setTimeout(r,1100));{const y=$('lgBye');if(y){y.classList.add('out');setTimeout(()=>{y.remove();BC.remove('pl-bye');},380);}else BC.remove('pl-bye');}setTimeout(()=>BC.remove('pl-in'),800);};
+      /* kilépés (Ervin, 2026-12-18 – „gondold át a logikáját és szövegeit”): a belépés ezen az eszközön AZONNAL megszűnik (akkor is, ha bezárja a lapot),
+         a háttérben is töröljük; ha az nem sikerül (nincs net), a következő megnyitáskor újra próbáljuk (LOK). A Google sem léptet vissza magától. */
+      const t0=tok;try{localStorage.removeItem(KEY);localStorage.removeItem(CK);localStorage.setItem(LOK,t0);}catch(e){}tok='';D=null;
+      try{if(window.google&&google.accounts&&google.accounts.id)google.accounts.id.disableAutoSelect();}catch(e){}
+      const lo=logoutPending(t0);await new Promise(r=>setTimeout(r,420));
+      showLogin('','bye');const BC=document.body.classList;BC.remove('pl-out');BC.add('pl-in','pl-bye');
+      await Promise.all([lo,new Promise(r=>setTimeout(r,700))]);
+      {const t=$('lgT'),y=$('lgBye');if(t)t.textContent='Kiléptél';if(y)y.remove();if(t)t.insertAdjacentHTML('afterend','<p class="lg-sub lg-in">Ha újra látni szeretnéd a projekteket, lépj be a Google-fiókoddal.</p>');}
+      setTimeout(()=>BC.remove('pl-bye'),900);setTimeout(()=>BC.remove('pl-in'),800);};
     $('ttl').textContent=d.clients.join(', ');
     const sbar=d.staff?`<div class="staff">👁️ <b>Belső előnézet</b> – így látja az ügyfél. A jóváhagyó gombok itt nem küldenek semmit. <span>Ügyfél:</span> <span class="cpw"><input id="cpick" autocomplete="off" placeholder="Cég neve vagy e-mail-címe…" value="${esc((d.all.find(c=>c.id===d.cid)||{}).name||d.miss||'')}"><button type="button" class="cpb" id="cpb" aria-label="Cégek listája">▾</button><div class="cpl" id="cpl" hidden></div></span>${d.miss?`<div style="flex-basis:100%;color:#a4520b">${d.missWhy==='nov'?`„${esc(d.miss)}” alapján ${esc(d.missName)} jön fel, de neki nincs videós projektje (vagy a projektjein más ügyfélnév szerepel).`:`„${esc(d.miss)}” nevű / című ügyfelet nem találtam.`} Írd be a cég nevét vagy egy e-mail-címét.</div>`:''}</div>`:'';
     /* cégválasztó (Ervin, 2026-12-16 – „az én belépésemmel lehessen választani a cégeket”): koppintásra a teljes lista, gépeléssel szűr – telefonon is */
@@ -150,7 +156,8 @@ const pcPick=(L,name)=>pcHits(L,name).f;
       let tried=false;v.addEventListener('error',async()=>{if(!tried&&cv.pvl){tried=true;const o=await getOrig();if(o&&o!==v.src){v.src=o;v.load();return;}}if(box.isConnected)box.innerHTML=`<a class="fbvo" href="${esc(l)}" target="_blank" rel="noopener">▶ A videó megnyitása ↗</a>`;});let was=null,t0=0;v.addEventListener('pointerdown',()=>{if(Date.now()-t0>400)was=!v.paused;t0=Date.now();});
       v.addEventListener('dblclick',e=>{e.preventDefault();if(was!==null){if(was&&v.paused)v.play().catch(()=>{});else if(!was&&!v.paused)v.pause();}if(box._fs)box._fs();});v.addEventListener('loadedmetadata',()=>{const x=box.closest('.fbx');if(x&&v.videoHeight>v.videoWidth*1.1)x.classList.add('vert');},{once:true});return;}
     box.innerHTML=`<a class="fbvo" href="${esc(l)}" target="_blank" rel="noopener">▶ A videó megnyitása ↗</a>`;}
-  const CK='lm_portal_last';   /* gyorsítótár: belépéskor azonnal a legutóbbi állapot látszik, közben frissül */
+  const CK='lm_portal_last';
+  async function logoutPending(t){try{await api('portalLogout',[t]);if((localStorage.getItem(LOK)||'')===t)localStorage.removeItem(LOK);}catch(e){}}   /* a háttérbeli munkamenet törlése; sikertelenség esetén LOK-ban marad */   /* gyorsítótár: belépéskor azonnal a legutóbbi állapot látszik, közben frissül */
   async function load(busy){if(!tok){showLogin('');return;}
     /* belépés után a belépő kártya (pöttyökkel) marad, amíg a tábla meg nem jön – utána egyből a tábla úszik be, nincs fehér „Betöltés…” átmenet (Ervin, 2026-12-18) */
     const BC=document.body.classList,unLg=()=>{if(!BC.contains('lg-mode'))return;BC.remove('lg-mode');BC.add('pl-enter');setTimeout(()=>BC.remove('pl-enter'),800);};
@@ -159,9 +166,10 @@ const pcPick=(L,name)=>pcHits(L,name).f;
     {const m=$('main');if(busy===1&&m&&m.querySelector('.kb'))document.body.classList.add('pl-busy');}   /* csak ügyfélváltáskor (a háttérfrissítés, pl. videó bezárása után, nem halványít – Ervin, 2026-12-18) látszódjon, hogy töltődik (Ervin, 2026-12-18) */
     if(D)$('sub').textContent='Frissítés…';
     try{const d=await api('portalBoard',[tok,cur,ccid]).finally(()=>document.body.classList.remove('pl-busy'));clearTimeout(bt);AT=new Date().toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'});unLg();render(d);try{localStorage.setItem(CK,JSON.stringify({t:tok.slice(-12),c:d.staff?d.cid:'',d}));}catch(e){}}
-    catch(e){clearTimeout(bt);const m=String(e.message||e);if(/PORTAL_AUTH/.test(m)){try{localStorage.removeItem(KEY);localStorage.removeItem(CK);}catch(_){}tok='';D=null;showLogin('');}
+    catch(e){clearTimeout(bt);const m=String(e.message||e);if(/PORTAL_AUTH/.test(m)){try{localStorage.removeItem(KEY);localStorage.removeItem(CK);}catch(_){}tok='';D=null;showLogin('','exp');}
       else if(unLg(),D&&$('main').querySelector('.kb')){$('sub').innerHTML=`<span class="err" style="font-size:13px">Nem sikerült frissíteni: ${esc(m)}</span> <button type="button" class="tab" id="re">Újra</button>`;$('re').onclick=load;}
       else{$('main').innerHTML=`<div class="login"><p class="err">${esc(m)}</p><p><button type="button" class="tab" id="re">Újra</button></p></div>`;$('re').onclick=load;}}}
+  try{const t=localStorage.getItem(LOK);if(t)logoutPending(t);}catch(e){}   /* korábban félbemaradt kilépés befejezése */
   load();
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&tok)load();});   /* visszatéréskor friss állapot */
 })();
