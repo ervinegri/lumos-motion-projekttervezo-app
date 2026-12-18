@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ea8b75fca0",
+"at": "2026-12-18T09:37:37Z",
+"msg": "Tagi kölcsön: a közlemény nélküli utalás is párosul (ugyanarról a számláról / partnertől, azonos irány és összeg, ±40 nap), így ott is látszik a bank; banki pár nélküli sornál magyarázat"
+},
+{
 "id": "a67452401c",
 "at": "2026-12-18T09:36:05Z",
 "msg": "Ügyfélportál kilépés: a cím „Kilépés…” → „Kiléptél” (nem „Belépés”), emoji nélkül; a belépés azonnal megszűnik az eszközön, sikertelen háttér-kilépést később újrapróbál, Google nem léptet vissza; lejárt belépésnél magyarázó sor"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "7ec05e84c5",
 "at": "2026-12-18T08:52:43+01:00",
 "msg": "Jóváhagyó oldal: az előző kérések időkódjára kattintva a nyitó réteg eltűnik és onnan indul a videó; portál sötét mód: a javítás-címke olvasható"
-},
-{
-"id": "2702681b95",
-"at": "2026-12-18T08:51:15+01:00",
-"msg": "Sötét mód: a projekt videótáblája nyugodtabb színekkel (palaszürke oszlopok, finoman színezett Jóváhagyásra vár / Jóváhagyva, tompább határidő-csík)"
 }
 ];
 const allowed = require('./_auth.js');
