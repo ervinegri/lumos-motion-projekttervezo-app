@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "05f91b3a85",
+"at": "2026-12-18T09:34:20+01:00",
+"msg": "Google-értékelés: amíg az ügyfél nem értékelt, újra kiküldhető (emlékeztető, majd újraküldés) – akkor is, ha az emlékeztető „nem kell”-re volt állítva"
+},
+{
 "id": "50e8ab85c5",
 "at": "2026-12-18T09:33:48+01:00",
 "msg": "Projekttervező: kilépés után nincs „Kiléptél.” felirat"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Kinézet: csak a Stone marad (a saját kinézet és a választó kikerült)"
 },
 {
-"id": "8c6af76b06",
-"at": "2026-12-18T08:37:37+01:00",
-"msg": "Sötét mód: a ⚡ videó-átadás címke olvasható (sötét borostyán háttér, világos sárga szöveg)"
-},
-{
-"id": "60e3049774",
-"at": "2026-12-18T07:36:55Z",
+"id": "ca89d0a17b",
+"at": "2026-12-18T07:37:51Z",
 "msg": "Változásnapló frissítése"
 }
 ];
