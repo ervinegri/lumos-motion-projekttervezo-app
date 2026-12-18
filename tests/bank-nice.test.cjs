@@ -27,6 +27,7 @@ eq(F.bankVat(an).rate, 0, 'külföldi: nincs magyar ÁFA');
 eq(F.bankNice(card("TA'TRA GUMI", "TA'TRA GUMI\\BUDAPEST TA'TRA U 20/B\\BUDAPEST\\1136 HUNHUN 10600 HUF 53293398")).name, 'Tátra Gumi', 'ékezet + kisbetű');
 eq(F.bankNice(card('SHELL TO:LTO"A\'LL. 175', 'SHELL TO:LTO"A\'LL. 175\\GELEJ M3 AUTO\'P GELEJ A\\GELEJ\\3444 HUNHUN 39847 HUF 64488683')).name, 'Shell töltőállomás', 'Shell');
 eq(F.bankNice(card('BOLT.EU/B/2603220942', 'BOLT.EU/B/2603220942\\Vana-Louna tn\\Tallinn\\10134 ESTEST 2850 HUF 42833816')).name, 'Bolt – taxi', 'Bolt');
+eq(F.bankVat(card('BOLT.EU/B/2603220942', 'BOLT.EU/B/2603220942\\Vana-Louna tn\\Tallinn\\10134 ESTEST 2850 HUF 42833816')).rate, 27, 'Bolt: a sofőr magyar ÁFA-s számlát ad');
 eq(F.bankNice(card('AMZN Mktp DE*315JY3GS5', 'AMZN Mktp DE*315JY3GS5\\5 rue plaetis\\LUXEMBOURG\\L2338 LUXLUX 15767.9 HUF 38170732')).name, 'Amazon', 'Amazon');
 eq(F.bankNice(card('SumUp', 'SumUp **Wieland es Wie\\Pozsonyi utca 12/2.\\Budaors\\2040 HUNHUN 6985 HUF 63538093')).name, 'Wieland es Wie', 'fizetési közvetítő levágva');
 eq(F.bankNice(card('D. TOTH GALERIA KFT.', 'D. TOTH GALERIA KFT.\\GERTRUD UTCA 4\\KESZTOLC\\2517 HUNHUN 75600 HUF 59761398')).name, 'D. Toth Galeria Kft.', 'cégforma');
@@ -36,7 +37,10 @@ const vn = { partnerName: 'VERCEL MKT NEON', note: '2026.12.12 0175283067 VERCEL
 eq(F.bankNice(vn).name, 'Vercel – Neon adatbázis', 'dátumos kártyás alak');
 eq(F.bankLine(vn).sub, 'kártyás fizetés · 3,24 EUR', 'dátumos alak devizája');
 eq(F.bankVat(vn).rate, 0, 'devizás kártyás: nincs magyar ÁFA');
-eq(F.bankNice({ partnerName: 'Adobe Systems Software', note: '2026.12.08 0175283067 Adobe Systems Software 9,99EUR 373.16' }).name, 'Adobe', 'Adobe');
+eq(F.bankNice({ partnerName: 'Adobe Systems Software', note: '2026.12.08 0175283067 Adobe Systems Software 9,99EUR 373.16' }).name, 'Adobe – előfizetés', 'Adobe');
+eq(F.bankNice({ partnerName: 'GOOGLE *WORKSPACE LUMO', note: '2026.12.05 0175283067 GOOGLE *WORKSPACE LUMO 32,40EUR 373.86' }).name, 'Google Workspace – céges e-mail-fiókok', 'Google Workspace');
+eq(F.bankNice({ partnerName: 'Google Workspace_lumos', note: '2026.11.01 0175283067 Google Workspace_lumos 35,79EUR 370.45' }).name, 'Google Workspace – céges e-mail-fiókok', 'Google Workspace (más írás)');
+eq(F.bankNice(card('APPLE.COM/BILL', 'APPLE.COM/BILL\\Hollyhill Industrial Estate\\CORK\\T23YK84 IRLIRL 18102 HUF 70015816')).name, 'Apple – előfizetés (iCloud / App Store)', 'Apple');
 
 /* nem kártyás utalás: a név és a közlemény marad */
 const tr = { partnerName: 'Fixpoint Consulting Kft.', note: '2026-47' };
@@ -52,6 +56,16 @@ eq(F.bankVat({ partnerName: 'Allianz Hungária Zrt.', note: 'AMC296014744' }).ra
 eq(F.bankExpNiceName("4 db téli gumi a Citan-ra TA'TRA GUMI – " + C + "TA'TRA GUMI\\BUDAPEST TA'TRA U 20/B\\BUDAPEST\\1136 HUNHUN 183520 HUF 66570149"), '4 db téli gumi a Citan-ra – Tátra Gumi', 'kézzel elé írt szöveg megmarad');
 eq(F.bankExpNiceName('ANTHROPIC* CLAUDE SUB – ' + an.note), 'Anthropic – Claude-előfizetés', 'nyers név cseréje');
 eq(F.bankExpNiceName('Könyvelő'), null, 'normál név változatlan');
+
+/* háttér: a megérkezett számla szállítója ↔ kártyás terhelés (a számla ÁFA-ja lép a becslés helyére) */
+const be = fs.readFileSync(path.join(__dirname, '..', 'apps-script', 'src', '50_szamlazas_szerzodesek.gs'), 'utf8');
+const pickB = start => { const i = be.indexOf(start); assert(i >= 0, 'nincs: ' + start); let d = 0, j = be.indexOf('{', i); for (; j < be.length; j++) { if (be[j] === '{') d++; else if (be[j] === '}' && --d === 0) break; } return be.slice(i, j + 1); };
+const stop = be.slice(be.indexOf('const SZ_STOPW_'), be.indexOf('\n', be.indexOf('const SZ_STOPW_')));
+const PM = new Function(stop + '\n' + ['function szBankNorm_(', 'function szDocTaxi_(', 'function szCardMerchant_(', 'function szPartnerMatch_('].map(pickB).join('\n') + '\nreturn szPartnerMatch_;')();
+eq(PM({ partnerName: 'Yettel Magyarország Zrt.' }, y), true, 'Yettel-számla ↔ BARIONP*YettelSzla');
+eq(PM({ partnerName: 'Weiser Consulting Kft.' }, card('Weiser Consulting', 'Weiser Consulting\\Rigo utca 22.\\Szeged\\6724 672HUN 29990 HUF 68166293')), true, 'Weiser');
+eq(PM({ partnerName: 'Ferr-Könyv Gazdasági Tanácsadó és Szolgáltató Kft', no: 'E-TXFYB-2026-790' }, card('BOLT.EU/B/2612041530', 'BOLT.EU/B/2612041530\\Vana-Louna tn\\Tallinn\\10134 ESTEST 9240 HUF 70000000')), true, 'Bolt-számla a sofőr nevén ↔ BOLT.EU');
+eq(PM({ partnerName: 'Telekom Magyarország Nyrt.' }, y), false, 'más szállító nem párosul');
 
 if (fail) { console.log(fail + ' hiba'); process.exit(1); }
 console.log('bank-nice: rendben');
