@@ -1115,6 +1115,16 @@ function pcRelinkVid_(pid, vid, why) {
   try { if (typeof pvKick_ === 'function') pvKick_('párosítás'); } catch (e) { }
   return { ok: true, link: link, file: String(f.name || '') };
 }
+/** vezetői újrapárosítás (Ervin, 2026-12-18 – „ezt keresd meg és párosítsd”): ugyanaz, mint az önjavítás, de a gyakorisági korlát nélkül,
+ *  és ha nem talál fájlt, visszaadja a projekt mappájában lévő videók listáját (hogy látszódjon, mi van ott). */
+function pcRelinkApi_(u, a) {
+  if (u.role !== 'admin' && u.role !== 'editor') throw new Error('FORBIDDEN');
+  a = a || {}; const pid = str_(a.projectId, 64), vid = str_(a.id, 40), r = pcRelinkVid_(pid, vid, (u.name || 'vezető') + ' kérte');
+  if (!r.ok || a.list) { try { const p = readAll_('projects').find(x => x.id === pid), L = [];
+      const walk = (x, path, d) => (x.contents || []).forEach(c => { if (c.isfolder) { if (d < 4) walk(c, path + c.name + '/', d + 1); } else if (PC_VID_EXT_.test(String(c.name || ''))) L.push(path + c.name); });
+      walk(pcApi_('listfolder', { path: pcProjDir_(p), recursive: 1 }).metadata || {}, '', 0); r.files = L.slice(0, 200); r.dir = pcProjDir_(p); } catch (e) { r.listErr = String(e.message || e); } }
+  return r;
+}
 /** nyilvános (aláírt kulccsal): a jóváhagyó oldal kéri, ha a videót nem tudja lejátszani. Videónként 10 percenként legfeljebb egyszer. */
 function clientRelink_(t, vid) {
   const o = clientTokenRead_(t), id = str_(vid, 40) || o.v; if (id !== o.v && !(o.vs || []).some(x => x === id)) throw new Error('Érvénytelen link.');
