@@ -940,10 +940,14 @@ function invBlock(d){if(!d)return false;const ids=[d.lead].concat((d.crew||[]).m
   const t=m.map(x=>'• '+x.name+(x.st==='pre'?' (előfoglalás – még véglegesíteni kell)':x.st==='no'?' (nem vállalja)':x.st?' (még nem válaszolt)':' (nincs meghívva)')).join('\n');   /* minden név külön sorban */
   toast('⚠️ Helyszíni munkára csak akkor léphet, ha mindenki elfogadta a meghívást. Hiányzik:\n'+t,true,true);return true;}
 
+/* a Helyszíni munkára lépett, de még meg nem történt (ki nem pipált) helyszíni munka visszahúzható a Tervezésre */
+const siteBackOk=d=>!!d&&!ro()&&(d.status||'')==='helyszin'&&!editOnly(d)&&!d.siteOk&&!String(d.stepsDone||'').split(',').includes('helyszin');
 /* Automatikus lépés: ha a tervezés minden feltétele teljesül (projektvezető, kötelező alapadatok, mindenki elfogadta a meghívást,
    nincs nyitott figyelmeztetés a projekten), a projekt magától a Helyszíni munkára lép és mentődik. Csak megnyitott, mentett állapotú projektnél. */
 function autoSiteStep(){try{const d=S.draft;if(!d||ro()||S.dirty||S.saving>0||!projById(d.id)||(d.status||'tervezes')!=='tervezes')return;
   if(editOnly(d)||!d.lead||missingReq(d).length||invBlocked(d))return;
+  if(d.prevStatus==='helyszin')return;   /* kézzel visszahúzták a Tervezésre: az app magától többé nem lépteti tovább */
+  if(!(d.crew||[]).length||staffing(d).some(x=>x.have<x.need))return;   /* csak teljes stábbal: a saját magát projektvezetőnek beosztó termelési vezető még nem „mindenki elfogadta” (Dávid, 2026-12-18) */
   if(typeof computeIssues==='function'&&computeIssues().some(i=>!i.prep&&(i.pids||[]).includes(d.id)))return;
   if(autoSiteStep._done===d.id)return;autoSiteStep._done=d.id;
   setDraft({status:'helyszin',stepsDone:ticksUpTo(d,'helyszin')});S._autoStep=d.id;setTimeout(()=>{if(S.dirty)saveDraft();},0);

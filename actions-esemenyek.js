@@ -194,7 +194,8 @@ const ACT={
   'budget-approve':b=>budgetDecision(b.dataset.id,true),
   'budget-reject':b=>budgetDecision(b.dataset.id,false),
   stage:b=>{const d=S.draft;if(!d||ro())return;if(projClosed(d)){toast('A projekt lezárva – feloldás a cím melletti lakattal.',true);return;}
-    {const ids=STAGES.map(s=>s.id),ci=ids.indexOf(d.status||'tervezes'),ti=ids.indexOf(b.dataset.v);if(d.status!=='lemondva'&&ti>=0&&ti<ci&&!projUnlocked(d)){toast('Egy elért lépésről nem lehet visszalépni.',true);return;}}   // csak előre
+    {const ids=STAGES.map(s=>s.id),ci=ids.indexOf(d.status||'tervezes'),ti=ids.indexOf(b.dataset.v);if(b.dataset.v==='tervezes'&&siteBackOk(d)){autoSiteStep._done=d.id;setDraft({status:'tervezes',prevStatus:'helyszin',siteOk:'',siteReport:'',stepsDone:String(d.stepsDone||'').split(',').filter(x=>x&&x!=='tervezes'&&x!=='helyszin').join(',')});setTimeout(()=>{if(S.dirty)saveDraft();},0);toast('Visszakerült a Tervezésre. Innen az app magától nem lépteti tovább: ha minden kész, húzd át a Helyszíni munkára.');return;}   /* még meg nem történt helyszíni munka: visszaléphet */
+      if(d.status!=='lemondva'&&ti>=0&&ti<ci&&!projUnlocked(d)){toast('Egy elért lépésről nem lehet visszalépni.',true);return;}}   // csak előre
     const v=b.dataset.v,go=()=>{
       if((v==='leadva'||(v==='jovahagyas'&&!S.draft.deliveryLink))&&needsDelivery(S.draft)){deliveryModal('leadva');return;}   // a „Videók leadva” lépés megszűnt: a jóváhagyásra várás előtt kérjük a linket   // videók leadása: az Átadás ablak, utána „jóváhagyásra vár”
       if(v==='atadva'&&needsDelivery(S.draft)&&!(videoStagesOn()&&S.draft.deliveryLink)){deliveryModal();return;}   // ha a leadáskor még nem rögzítették, itt kérjük a linket
