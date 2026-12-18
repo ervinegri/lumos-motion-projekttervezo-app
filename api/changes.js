@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "f96efdcbb2",
+"at": "2026-12-18T07:34:17+01:00",
+"msg": "Telefon: az ablak nem marad félképernyős a billentyűzet bezárása után; gombsor a képernyő aljára simul; Sablon magyarázata ⓘ jel mögött"
+},
+{
 "id": "f9d8a4716c",
 "at": "2026-12-18T07:31:07+01:00",
 "msg": "Új projekt: projektvezető kiválasztása már létrehozáskor (kereshető lista, minden aktív munkatárs)"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "75f55274bd",
 "at": "2026-12-17T12:07:31+01:00",
 "msg": "Telefon: az ablak nem kap beragadt fix magasságot (lebegő gombsor), ügyfél ablak portál-gombjai külön, olvasható sorban"
-},
-{
-"id": "8d5aa68047",
-"at": "2026-12-17T11:49:02+01:00",
-"msg": "Ügyfelek telefonon: kis margó, ügyfelenként egy sor (név · jelzés · cím, ami nem fér ki, rövidül)"
 }
 ];
 const allowed = require('./_auth.js');
