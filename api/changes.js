@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "131b2f58df",
+"at": "2026-12-18T09:33:16+01:00",
+"msg": "Jóváhagyó oldal: elegánsabb elrendezés (cím a teljes szélességben, videó és kérések felül egy vonalban), változatok neve: 1. változat · Javítás 1 · Javítás 2; minőségváltó a lejátszón (Könnyített / Eredeti)"
+},
+{
 "id": "07c4e52be6",
 "at": "2026-12-18T09:28:03+01:00",
 "msg": "pCloud-párosítás: a vágó saját fájlnevét is felismeri (pl. …_short1_v3.mp4) – a korábbi változatok fájlnevéből a legmagasabb változat, és a teljes projektmappában is keres (előnézet, négyzetes változat nem)"
@@ -132,14 +137,9 @@ const ITEMS = [
 "msg": "Ügyfélportál sötét mód: a lenyíló listák kijelölt / rámutatott sora olvasható (sötétkék háttér, világos szöveg)"
 },
 {
-"id": "dfbef4ca75",
-"at": "2026-12-18T08:35:47+01:00",
-"msg": "Projekttervező sötét mód: az ügyfélportál palaszürke-kékes árnyalatai (sötétebb lap, világosabb kártyák, kékes keretek és szövegek)"
-},
-{
-"id": "0b462f9b28",
-"at": "2026-12-18T08:30:00+01:00",
-"msg": "Ügyfélportál: sötét mód kapcsoló a fiókmenüben (a beágyazott jóváhagyó oldal is követi)"
+"id": "6fcfae3280",
+"at": "2026-12-18T07:36:15Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
