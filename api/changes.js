@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "2a9d8319a1",
+"at": "2026-12-18T11:16:10Z",
+"msg": "Ügyfélportál: a névgomb ember-ikont és lenyíló nyilat kap, nyitva felfelé fordul – látszik, hogy menü van alatta"
+},
+{
 "id": "f8cc1058eb",
 "at": "2026-12-18T11:10:32Z",
 "msg": "Banki kiadások: a havi fix tétel részét képező kártyás terhelés magától elvetve (név + összeg, tanulható kereskedő → fix), kézi „havi fix része” gomb"
@@ -120,16 +125,6 @@ const ITEMS = [
 "id": "8405b8847d",
 "at": "2026-12-18T09:42:21+01:00",
 "msg": "Táblázatok középen: ha keskenyebbek a helynél, a lap közepére kerülnek (Fizetések és a többi pénzügyi táblázat)"
-},
-{
-"id": "dccca5e4ad",
-"at": "2026-12-18T09:40:07+01:00",
-"msg": "Ügyfelek: a fizetési fegyelem (határidőre fizet / átlagos késés) nem a listában, hanem az ügyfél adatlapján"
-},
-{
-"id": "31377d1614",
-"at": "2026-12-18T08:39:56Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
