@@ -288,7 +288,7 @@ body.oldver #ask,body.oldver #prevFb{display:none!important}
 .player.own-fs video::-webkit-media-controls-panel{padding-right:84px}
 .pctl{position:absolute;right:12px;bottom:32px;z-index:6;display:flex;gap:4px;align-items:center;transition:opacity .25s}
 .pctl button{display:flex;align-items:center;justify-content:center;height:30px;min-width:30px;padding:0 6px;border:0;border-radius:8px;background:none;color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.5)}
-.pctl button:hover{background:rgba(255,255,255,.18)}.pctl .pspd.on{color:#7ee2a0}.pctl .pfs{padding:0}
+.pctl button:hover{background:rgba(255,255,255,.18)}.pctl .pspd.on{color:#7ee2a0}.pctl .pfs{padding:0}.pctl button[hidden]{display:none}.pctl .pq{font-size:11.5px;font-weight:700;border:1px solid rgba(255,255,255,.45);height:24px;padding:0 8px;border-radius:999px;margin-right:2px}.pctl .pq.on{border-color:#7ee2a0;color:#7ee2a0}.player.own-fs.has-q video::-webkit-media-controls-panel{padding-right:180px}
 .player.pp:not(.mv) .pctl,.player.own-fs.pp:not(.mv) .sbar{opacity:0;pointer-events:none}.player.own-fs .sbar{transition:opacity .2s}.player:fullscreen .pctl{right:20px;bottom:40px}
 .player.wm-on .pctl{z-index:7}
 </style>
@@ -303,7 +303,16 @@ html.emb .body>.side{max-width:640px;margin:14px auto 0!important;width:auto!imp
 html.emb .player.vert,html.emb .body.vside .player.vert{height:max(320px,calc(100vh - 150px))!important;width:auto!important;margin:0 auto!important}   /* a videó kitölti a cím és a gombok közti teljes magasságot (Ervin, 2026-12-15) */
 html.emb .player:not(.vert){width:min(100%,calc((100vh - 150px)*16/9))!important;margin:0 auto!important}
 html.emb body>.card{max-width:none!important}html.emb #main.body{display:flex!important;flex-direction:column!important;justify-content:center!important}html.emb #main.body>*{width:100%}html.emb #main.body>.side{width:auto;align-self:center;min-width:min(640px,100%)}   /* fent és lent egyforma hely */html.emb .body>div:first-child{max-width:none!important}
-@media (min-width:1100px){html.emb #main.body.has-pf{flex-direction:row!important;align-items:center!important;gap:24px!important}html.emb #main.body.has-pf>div:first-child{flex:1 1 auto;width:auto!important;min-width:0}html.emb #main.body.has-pf>.side{flex:0 0 400px;width:400px!important;min-width:0!important;margin:0!important;align-self:center}html.emb #main.has-pf .player:not(.vert){width:100%!important;max-height:calc(100vh - 120px)}html.emb #main.has-pf .prevfb{max-height:calc(100vh - 260px);overflow:auto}body.oldver #main.has-pf>.side{flex-basis:300px;width:300px!important}}   /* van előző kérés: széles ablakban a videó mellett a szöveg és a gombok (Ervin, 2026-12-18) */
+@media (min-width:1100px){html.emb #main.body.has-pf{display:grid!important;grid-template-columns:minmax(0,1fr) 380px!important;grid-template-rows:auto auto auto;column-gap:28px!important;row-gap:0!important;align-items:start!important;align-content:center;max-width:1500px;margin:0 auto;width:100%}
+  html.emb #main.body.has-pf>div:first-child{display:contents!important}
+  html.emb #main.has-pf .ttl{grid-column:1/-1;grid-row:1;text-align:left!important;justify-content:flex-start!important;padding:0 0 14px!important;margin:0!important;flex-wrap:nowrap!important}
+  html.emb #main.has-pf .ttl .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html.emb #main.has-pf #player{grid-column:1;grid-row:2;width:100%!important;max-height:calc(100vh - 150px)}
+  html.emb #main.has-pf #oldVers{grid-column:1;grid-row:3}
+  html.emb #main.body.has-pf>.side{grid-column:2;grid-row:2/4;width:auto!important;min-width:0!important;margin:0!important;align-self:start}
+  html.emb #main.has-pf .prevfb{max-height:calc(100vh - 290px);overflow:auto}
+  html.emb #main.has-pf .prevfb{margin:0!important}html.emb #main.has-pf .prevfb>details{padding:14px 16px}
+  html.emb #main.has-pf .side #ask{display:flex;flex-direction:column;gap:12px}}   /* van előző kérés, széles ablak: fent a cím a teljes szélességben, alatta balra a videó, jobbra a kérések és a gombok – felül egy vonalban (Ervin, 2026-12-18 – „rendezd át elegánsabbá”) */
 html.emb #main.vside .varr{display:none!important}
 html.emb #pv-back{display:none!important}
 html.emb #main.body{gap:0!important}html.emb .body>.side{margin-top:10px!important}   /* a gombok közvetlenül a videó alatt (Ervin, 2026-12-15 – „menjen közelebb a gombokhoz”) */
