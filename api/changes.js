@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "89fa58f411",
+"at": "2026-12-18T20:54:31Z",
+"msg": "Javításszám: csak az ügyfélnek elküldött változatok visszadobása számít"
+},
+{
 "id": "c90de7e7ed",
 "at": "2026-12-18T20:52:25Z",
 "msg": "Javításszám: a belső visszadobás csak az ügyfélnek küldött első változat után számít"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "d938a7465a",
 "at": "2026-12-18T09:55:19Z",
 "msg": "Tagi kölcsön: két részletben érkezett utalás is párosul (7 290 000 + 10 000 = 7 300 000); a tábla kezdete előtti (2025-ös) utalások nem várnak rögzítésre"
-},
-{
-"id": "0daa438b99",
-"at": "2026-12-18T09:53:33Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
