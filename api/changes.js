@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "546942426f",
+"at": "2026-12-18T09:22:01+01:00",
+"msg": "Belépés: a Google-gomb körüli fehér téglalap levágva (csak a lekerekített gomb látszik)"
+},
+{
 "id": "351a8419d7",
 "at": "2026-12-18T09:20:43+01:00",
 "msg": "Videókártya: elöl a vágó, utána a javítás száma"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "0bcffe034d",
 "at": "2026-12-18T07:36:01+01:00",
 "msg": "Új projekt: az alsó hosszú magyarázó szöveg kivéve"
-},
-{
-"id": "f96efdcbb2",
-"at": "2026-12-18T07:34:17+01:00",
-"msg": "Telefon: az ablak nem marad félképernyős a billentyűzet bezárása után; gombsor a képernyő aljára simul; Sablon magyarázata ⓘ jel mögött"
 }
 ];
 const allowed = require('./_auth.js');
