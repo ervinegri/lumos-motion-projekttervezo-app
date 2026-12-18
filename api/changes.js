@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "8e1bda44a4",
+"at": "2026-12-18T09:19:36+01:00",
+"msg": "Videókártya letisztítva: a javítás, a megnyitás és a vágó sima színes szöveg, nem külön buborék"
+},
+{
 "id": "cfac71f59e",
 "at": "2026-12-18T09:18:07+01:00",
 "msg": "Utómunka tábla: az Értékelés oszlop helyett gomb / állapotjelző a projekt fejlécében (kártyát nem lehet bele húzni); tableten álló helyzetben újra minden oszlop látszik; a javítás száma és a vágó egy sorban; Pénzügyek tableten két egyforma oszlopban"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "f9d8a4716c",
 "at": "2026-12-18T07:31:07+01:00",
 "msg": "Új projekt: projektvezető kiválasztása már létrehozáskor (kereshető lista, minden aktív munkatárs)"
-},
-{
-"id": "a734d6c4be",
-"at": "2026-12-17T23:48:13+01:00",
-"msg": "Kereshető legördülő érintőképernyőn: 40 tételig billentyűzet nélkül (pl. rendezvénytípus), a lista a látható részhez igazodik"
 }
 ];
 const allowed = require('./_auth.js');
