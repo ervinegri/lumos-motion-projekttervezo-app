@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "07c4e52be6",
+"at": "2026-12-18T09:28:03+01:00",
+"msg": "pCloud-párosítás: a vágó saját fájlnevét is felismeri (pl. …_short1_v3.mp4) – a korábbi változatok fájlnevéből a legmagasabb változat, és a teljes projektmappában is keres (előnézet, négyzetes változat nem)"
+},
+{
 "id": "e2cb8f446c",
 "at": "2026-12-18T09:24:21+01:00",
 "msg": "Ügyfélportál: a projektek becsukhatók (a címre kattintva; eszközönként megjegyzi)"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "0b462f9b28",
 "at": "2026-12-18T08:30:00+01:00",
 "msg": "Ügyfélportál: sötét mód kapcsoló a fiókmenüben (a beágyazott jóváhagyó oldal is követi)"
-},
-{
-"id": "dbb27bab72",
-"at": "2026-12-18T08:26:33+01:00",
-"msg": "Jóváhagyó oldal / ügyfélportál: az ügyfélnek korábban elküldött változatok visszanézhetők (döntés csak a mostanin)"
 }
 ];
 const allowed = require('./_auth.js');
