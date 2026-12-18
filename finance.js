@@ -11,7 +11,7 @@ const sFt=n=>(n<0?'−':'')+ftFmt(Math.abs(n));
 const signedVal=s=>{const t=String(s||'').replace(/\s/g,'');if(!t)return 0;const neg=/^[-−]/.test(t),d=t.replace(/\D/g,'');return d?(neg?-1:1)*Number(d):0;};
 /* Betöltés / hiba: hibánál nem próbálkozunk újra magától (különben végtelen újratöltés lenne), csak gombra */
 function finLoadingView(){if(S.finErr)return `<div class="panel">${empty('Nem sikerült betölteni: '+esc(S.finErr))}<div class="btns"><button class="btn primary" type="button" data-action="fin-retry">Újrapróbálás</button></div></div>`;
-  finLoad();return '<div class="loading"><span class="spin"></span>Betöltés…</div>';}
+  finLoad();return skelHtml('rows');}
 const FIN_CACHE_KEY='lumos_pm_fin_v1';   // az ügyvezető saját böngészőjében: frissítéskor azonnal látszik az utolsó állapot, a friss adat a háttérben jön
 function finCacheGet(){try{const c=JSON.parse(localStorage.getItem(FIN_CACHE_KEY)||'null');if(!c||!S.me||S.me.role!=='admin'||c.tk!==String(TOKEN).slice(-16)||Date.now()-c.at>7*864e5)return null;return pendPatch(c.d);}catch(e){return null;}}
 function finCacheSave(d){try{if(S.me&&S.me.role==='admin'&&d)localStorage.setItem(FIN_CACHE_KEY,JSON.stringify({tk:String(TOKEN).slice(-16),at:Date.now(),d}));}catch(e){}}

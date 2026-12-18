@@ -316,6 +316,10 @@ html.emb body>.card{max-width:none!important}html.emb #main.body{display:flex!im
   html.emb #main.has-pf .prevfb{max-height:calc(100vh - 290px);overflow:auto}
   html.emb #main.has-pf .prevfb{margin:0!important}html.emb #main.has-pf .prevfb>details{padding:14px 16px}
   html.emb #main.has-pf .side #ask{display:flex;flex-direction:column;gap:12px}}   /* van előző kérés, széles ablak: fent a cím a teljes szélességben, alatta balra a videó, jobbra a kérések és a gombok – felül egy vonalban (Ervin, 2026-12-18 – „rendezd át elegánsabbá”) */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}#load{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(980px,100%);margin:10px auto}#load[hidden]{display:none}.jsk{display:block;border-radius:10px;background:linear-gradient(90deg,#e7eaee 25%,#f4f6f8 37%,#e7eaee 63%);background-size:400% 100%;animation:skelSh 1.25s ease-in-out infinite}.jsk-t{width:40%;height:22px}.jsk-v{width:100%;aspect-ratio:16/9;border-radius:14px}.jsk-row{display:flex;gap:10px;width:min(640px,100%)}.jsk-b{flex:1;height:44px;border-radius:12px}@keyframes skelSh{0%{background-position:100% 50%}100%{background-position:0 50%}}html.pdark .jsk{background:linear-gradient(90deg,#1f272f 25%,#2a343e 37%,#1f272f 63%);background-size:400% 100%}
+:is(button,.btn,a.dl,[role=button]):not(:disabled):active{scale:.965}:is(button,.btn,a.dl,[role=button]){transition-property:scale,background-color,border-color,color,box-shadow,opacity;transition-duration:.14s}
+@media (max-width:760px){body:not(.oldver) #ask:not([hidden]) .row{position:sticky;bottom:0;z-index:5;margin-left:-14px;margin-right:-14px;padding:10px 14px max(10px,env(safe-area-inset-bottom));background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 -6px 18px rgba(20,30,40,.08)}html.pdark body:not(.oldver) #ask:not([hidden]) .row{background:rgba(22,29,36,.94)}}
+@media (prefers-reduced-motion:reduce){.jsk{animation:none}:is(button,.btn):active{scale:1}}   /* töltés: csillogó váz; benyomódó gombok; telefonon a döntés gombjai lent rögzítve (Ervin, 2026-12-18) */
 html.emb #main.vside .varr{display:none!important}
 html.emb #pv-back,html.emb #pv-top{display:none!important}
 html.emb #main.body{gap:0!important}html.emb .body>.side{margin-top:10px!important}   /* a gombok közvetlenül a videó alatt (Ervin, 2026-12-15 – „menjen közelebb a gombokhoz”) */
@@ -342,7 +346,7 @@ video:focus,video:focus-visible,:fullscreen,:fullscreen:focus,:fullscreen:focus-
 <main class="card">
   <div class="head"><img class="logo" src="logo-jovahagyas.png" width="1316" height="373" alt="Lumos Motion Jóváhagyás">
     <div class="ttl" id="ttl" hidden><h1 id="video"></h1><p class="sub"><span id="project"></span><span id="newTab" hidden> · <a id="watch2" href="#" target="_blank" rel="noopener">↗ Megnyitás új lapon</a></span> · <button type="button" class="cplink" id="cpLink" title="A videó linkje – így másnak is továbbküldheted" hidden>🔗 Videó linkjének másolása</button></p></div></div>
-  <p id="load">Betöltés…</p>
+  <p id="load"><span class="sr">Betöltés…</span><span class="jsk jsk-t"></span><span class="jsk jsk-v"></span><span class="jsk-row"><span class="jsk jsk-b"></span><span class="jsk jsk-b"></span></span></p>
   <section id="main" class="body" hidden>
     <div><div class="player" id="player"></div></div>
     <aside class="side">

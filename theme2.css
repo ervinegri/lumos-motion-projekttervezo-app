@@ -6367,3 +6367,21 @@ html body .bank-box .bk-p small{font-weight:500}
 /* pénzügyi táblázat: a feladat és az eszköz oszlop legalább 170 px (keskeny képernyőn görgethető), a szöveg nem lóg át a szomszéd oszlopba (Ervin, 2026-12-18 – „szét van esve a táblázat”) */
 html body table.fin-sheet td:not(:has(.cmb,.cmb-box,input,select)){overflow:hidden}
 html body table.fin-sheet td>.cell-ro{overflow:hidden;text-overflow:ellipsis}
+/* ===== Apró, „drága” részletek (Ervin, 2026-12-18) ===== */
+/* 1) benyomódó gombok – a „scale” külön tulajdonság, így nem rontja el a gombok saját transform-ját */
+html body :is(button,.btn,[role="button"],a.btn,.chip,.tab,.subtab):not(:disabled):not([aria-disabled="true"]){transition-property:scale,background-color,border-color,color,box-shadow,opacity;transition-duration:.14s;transition-timing-function:cubic-bezier(.2,.8,.2,1)}
+html body :is(button,.btn,[role="button"],a.btn,.chip,.tab,.subtab):not(:disabled):not([aria-disabled="true"]):active{scale:.965}
+/* 2) csillogó vázak töltés közben */
+.skel-wrap{padding:18px 4px;max-width:1200px;width:100%;box-sizing:border-box;margin:0 auto}
+.skel{display:block;border-radius:8px;background:linear-gradient(90deg,#eceef2 25%,#f7f8fa 37%,#eceef2 63%);background-size:400% 100%;animation:skelSh 1.25s ease-in-out infinite}
+.skel-head{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+.skel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.skel-card{display:flex;flex-direction:column;gap:9px;padding:14px;border:1px solid #eceef2;border-radius:14px;background:#fff}
+.skel-row{display:flex;align-items:center;gap:16px;padding:12px 2px;border-bottom:1px solid #f0f1f4}.skel-row .skel-r{margin-left:auto}
+@keyframes skelSh{0%{background-position:100% 50%}100%{background-position:0 50%}}
+html.dark .skel{background:linear-gradient(90deg,#1d252d 25%,#26303a 37%,#1d252d 63%);background-size:400% 100%}html.dark .skel-card{background:#161d24;border-color:#2b353f}html.dark .skel-row{border-bottom-color:#232c35}
+/* 3) „Elküldve” – kis papírrepülő száll ki a visszajelzésből */
+#toast.t-sent{padding-left:46px!important;overflow:visible}
+#toast.t-sent::before{content:'';position:absolute;left:16px;top:50%;width:20px;height:20px;margin-top:-10px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334c47c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 2 11 13'/%3E%3Cpath d='M22 2 15 22l-4-9-9-4z'/%3E%3C/svg%3E");animation:sentFly .9s cubic-bezier(.3,.7,.2,1) both}
+@keyframes sentFly{0%{transform:translate(-10px,8px) scale(.6);opacity:0}35%{transform:translate(0,0) scale(1.05);opacity:1}60%{transform:translate(0,0) scale(1)}100%{transform:translate(0,0)}}
+@media (prefers-reduced-motion:reduce){html body :is(button,.btn,[role="button"]):active{scale:1}.skel{animation:none}#toast.t-sent::before{animation:none}}

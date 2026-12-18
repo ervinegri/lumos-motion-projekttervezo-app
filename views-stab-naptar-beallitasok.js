@@ -455,7 +455,7 @@ function dbPanel(){const d=S.dbInfo||{},m=d.mode,fb=d.fallback;
   const sw=m==='sheet'&&d.ok?`<button class="btn primary small" type="button" data-action="db-mode" data-mode="neon">Átváltás Neonra</button>`:m==='neon'?`<button class="btn outline small" type="button" data-action="db-mode" data-mode="sheet">Vissza a táblázatra</button>`:'';
   return `<div class="panel db-panel"><h3>🗄️ Neon adatbázis</h3><p class="hint">A Kapcsolat-teszt csak megnézi, elérhető-e a Neon – nem kapcsol át. Ha a Neon leáll, az app nem vált át magától (a táblázat csak az éjszakai mentés állapotát tartalmazza) – e-mailben szól, és itt te döntesz.</p>${st}${fbTxt}<div class="btns"><button class="btn outline small" type="button" data-action="db-ping">Kapcsolat-teszt</button>${sw}</div>${d.msg?`<p class="${/^Hiba/.test(d.msg)?'bad-txt':'hint'}">${esc(d.msg)}</p>`:''}</div>`;}
 function viewSettings(){
-  if(S.users===null||S.log===null){loadSettings();return '<div class="loading"><span class="spin"></span>Betöltés…</div>';}
+  if(S.users===null||S.log===null){loadSettings();return skelHtml('rows');}
   if(Date.now()-(S._settingsAt||0)>30000)setTimeout(loadSettings,0);
   const crewName=id=>{const c=crewById(id);return c?c.name:'';};
   const UT=[['all','Mind'],['admin','Ügyvezető'],['editor','Termelési vezető'],['crew','Szakemberek'],['sales','Értékesítők']].filter(([k])=>k==='all'||S.users.some(u=>u.role===k));

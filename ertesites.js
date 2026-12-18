@@ -121,7 +121,7 @@ function ntfWho(){const r=S.me&&S.me.role,cut=typeof crewIsCutter==='function'&&
   if(isSales())w.add('sales');else if(isAdmin()){w.add('admin');w.add('mgr');}else if(r==='editor')w.add('mgr');else{w.add('crew');if(cut)w.add('cut');}
   if(S.me&&S.me.crewId&&!isSales())w.add('crew');return w;}
 async function ntfLoad(){if(S._ntfL)return;S._ntfL=1;try{const r=await call('ntfMine',{});S.myNtf=r.prefs||{};S.ntfFeed=r.feed||[];if(r.notify)S.myNotify=r.notify;}catch(e){S._ntfL=0;}if(S.tab==='ertesitesek'||S.tab==='beallitasok')render();try{bellRender();}catch(e){}}
-function ntfPanel(){if(!S.myNtf){ntfLoad();return '<div class="panel ntf-panel"><h3>🔔 Értesítések</h3><div class="loading"><span class="spin"></span>Betöltés…</div></div>';}
+function ntfPanel(){if(!S.myNtf){ntfLoad();return '<div class="panel ntf-panel"><h3>🔔 Értesítések</h3>'+skelHtml('rows')+'</div>';}
   const W=ntfWho(),pv=!!(S.me&&S.me.viewAs),rows=NTF_ROWS.filter(r=>r.who.split(',').some(x=>W.has(x)));
   const cell=(r,ch)=>r.ch.indexOf(ch)<0?'<td class="ntf-na" title="Ehhez nincs ilyen értesítés">—</td>':`<td><label class="ntf-sw"><input type="checkbox" data-ntf="${r.k}|${ch}"${ntfOn(r.k,ch)?' checked':''}${pv?' disabled':''} aria-label="${esc(r.l.replace(/^\S+\s/,''))} – ${ch==='m'?'e-mail':ch==='p'?'telefon':'az appban'}"><i></i></label></td>`;
   let g='';const body=rows.map(r=>{const h=r.g!==g?(g=r.g,`<tr class="ntf-g"><th colspan="4">${esc(r.g)}</th></tr>`):'';return h+`<tr><td class="ntf-l"><b>${esc(r.l)}</b><small>${esc(r.d)}</small></td>${cell(r,'m')}${cell(r,'p')}${cell(r,'a')}</tr>`;}).join('');
