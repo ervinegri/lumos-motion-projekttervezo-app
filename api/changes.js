@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "1eb4446726",
+"at": "2026-12-18T09:30:46Z",
+"msg": "Tagi kölcsön: a Bank oszlopban minden banki utalással párosított sornál látszik, melyik bankból melyikbe ment (a számlaszám bankkódjából); új rögzítéskor el is mentődik"
+},
+{
 "id": "3288ef3370",
 "at": "2026-12-18T09:47:36+01:00",
 "msg": "Tagi kölcsön: a banki egyeztetés a táblázatban (🏦 ✓ oszlop, a még nem rögzített utalások sárga sorként „→ Rögzítés” gombbal) – külön gomb nélkül; banki tételek: normál betűméret, nincs dupla mínusz"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Ügyfélportál: a videó bezárása utáni háttérfrissítés nem halványítja el a táblát (a töltésjelző csak ügyfélváltáskor)"
 },
 {
-"id": "204950f156",
-"at": "2026-12-18T08:46:33+01:00",
-"msg": "Sötét mód: nyugodtabb idővonal (semleges hétvége és rácsvonalak, nem lila csoportcímek, tompább vágás-sávok); a szinte fehér színezett hátterek nem lesznek élénk sötétkékek"
-},
-{
-"id": "db645f9ed1",
-"at": "2026-12-18T07:45:21Z",
+"id": "f4d408165f",
+"at": "2026-12-18T07:46:47Z",
 "msg": "Változásnapló frissítése"
 }
 ];
