@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "6222772baa",
+"at": "2026-12-18T09:44:53Z",
+"msg": "Tagi kölcsön: a „Tagi hitel” közleményű utalások is párosulnak (02-16, 05-12, 10-18 a Binx-kivonat szerint), banki díj miatt ±1%-kal eltérő összeg is; közvetítő gyűjtőszámla nem jelenik meg bankként"
+},
+{
 "id": "ea8b75fca0",
 "at": "2026-12-18T09:37:37Z",
 "msg": "Tagi kölcsön: a közlemény nélküli utalás is párosul (ugyanarról a számláról / partnertől, azonos irány és összeg, ±40 nap), így ott is látszik a bank; banki pár nélküli sornál magyarázat"
@@ -127,14 +132,9 @@ const ITEMS = [
 "msg": "Ügyfél-levél előkeresése: csak az a levél jöhet, amelynek címzettjei között ott az ügyfél (egy továbbított levél a szálban nem); a régi, hibás találatok gyorsítótára érvénytelen"
 },
 {
-"id": "66a99dbda0",
-"at": "2026-12-18T08:53:18+01:00",
-"msg": "Jóváhagyó oldal a portálban: ha van előző kérés, széles ablakban a videó mellett jelenik meg a szöveg és a gombok"
-},
-{
-"id": "7ec05e84c5",
-"at": "2026-12-18T08:52:43+01:00",
-"msg": "Jóváhagyó oldal: az előző kérések időkódjára kattintva a nyitó réteg eltűnik és onnan indul a videó; portál sötét mód: a javítás-címke olvasható"
+"id": "76e93ea860",
+"at": "2026-12-18T07:53:32Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
