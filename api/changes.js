@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "8c6af76b06",
+"at": "2026-12-18T08:37:37+01:00",
+"msg": "Sötét mód: a ⚡ videó-átadás címke olvasható (sötét borostyán háttér, világos sárga szöveg)"
+},
+{
 "id": "e2931eb3d3",
 "at": "2026-12-18T08:36:40+01:00",
 "msg": "Ügyfélportál sötét mód: a lenyíló listák kijelölt / rámutatott sora olvasható (sötétkék háttér, világos szöveg)"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "d306040388",
 "at": "2026-12-17T17:00:51+01:00",
 "msg": "Csengő: a régi formátumú („Jóváhagyta: …”) jóváhagyás is zöld kalap alá"
-},
-{
-"id": "4b434728ec",
-"at": "2026-12-17T16:58:41+01:00",
-"msg": "Videók útja értesítés: csak az ügyvezető kapja"
 }
 ];
 const allowed = require('./_auth.js');
