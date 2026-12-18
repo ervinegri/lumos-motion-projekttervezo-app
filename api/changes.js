@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "98401099c8",
+"at": "2026-12-18T10:03:58Z",
+"msg": "Banki kiadások: valódi számla ÁFA-ja (automatikus párosítás kártyás terheléssel), ÁFA-kulcs választó, Google Workspace / Apple név, Bolt 27%"
+},
+{
 "id": "8ca78fe32f",
 "at": "2026-12-18T09:57:39Z",
 "msg": "Javítás: finance.js szintaxis (megjegyzés lezárása)"
@@ -127,9 +132,9 @@ const ITEMS = [
 "msg": "Videókártya letisztítva: a javítás, a megnyitás és a vágó sima színes szöveg, nem külön buborék"
 },
 {
-"id": "cfac71f59e",
-"at": "2026-12-18T09:18:07+01:00",
-"msg": "Utómunka tábla: az Értékelés oszlop helyett gomb / állapotjelző a projekt fejlécében (kártyát nem lehet bele húzni); tableten álló helyzetben újra minden oszlop látszik; a javítás száma és a vágó egy sorban; Pénzügyek tableten két egyforma oszlopban"
+"id": "2edde2f0f3",
+"at": "2026-12-18T08:18:22Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
