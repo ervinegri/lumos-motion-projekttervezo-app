@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "c087e0a0ea",
+"at": "2026-12-18T10:57:10Z",
+"msg": "Önkormányzati befizetések olvasható neve (iparűzési adó / bírság / késedelmi pótlék a számlaszámból)"
+},
+{
 "id": "ad315b96f8",
 "at": "2026-12-18T10:55:06Z",
 "msg": "Utalás részletei: dupla mínusz javítva; MOL Limo átutalás olvasható neve"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "e2cb8f446c",
 "at": "2026-12-18T09:24:21+01:00",
 "msg": "Ügyfélportál: a projektek becsukhatók (a címre kattintva; eszközönként megjegyzi)"
-},
-{
-"id": "dd47cef328",
-"at": "2026-12-18T09:23:57+01:00",
-"msg": "pCloud: vezetői újrapárosítás (pcRelink) – a nem lejátszható videóhoz a projekt mappájából keres fájlt, és ha nincs, listázza a mappa videóit"
 }
 ];
 const allowed = require('./_auth.js');
