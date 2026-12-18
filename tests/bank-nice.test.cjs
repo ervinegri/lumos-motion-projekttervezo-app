@@ -79,6 +79,21 @@ const DN = new Function(['function szDocTaxi_(', 'function szDocName_('].map(pic
 eq(DN({ partnerName: 'Ferr-Könyv Kft', no: 'E-TXFYB-2026-790' }), 'Bolt taxi', 'Bolt-számla neve csak „Bolt taxi”');
 eq(DN({ partnerName: 'Weiser Kft', no: 'W-1' }), 'Weiser Kft – W-1', 'más számla neve változatlan');
 
+/* havi fix tétel része: a kártyás terhelés magától elvetve (Ervin, 2026-12-18: Yettel üzlet 4 200 Ft = a tablet eSim-je, havi fix 4 000 Ft) */
+const fixLine = n => be.slice(be.indexOf(n), be.indexOf('\n', be.indexOf(n)));
+const FX = new Function(fixLine('const SZ_FIX_SYN_') + '\n' + fixLine('const SZ_FIX_STOP_') + '\n' + ['function szBankNorm_(', 'function szCardMerchant_(', 'function szAutoKey_(', 'function szFixWords_(', 'function szFixOf_('].map(pickB).join('\n') + '\nreturn szFixOf_;')();
+const FIXES = [{ id: 'f1', name: 'Internet előfizetés eSim a Tabletbe', kind: 'fix', from: '2026-11', amount: 4000 }, { id: 'f2', name: 'Claude Ai előfizetés', kind: 'fix', from: '2026-10', amount: 6600 }, { id: 'f3', name: 'ChatGPT előfizetés', kind: 'fix', from: '2026-09', amount: 7500 }, { id: 'f4', name: 'Könyvelő', kind: 'fix', from: '2026-09', amount: 30000 }];
+const ct = (pn, rest, am, d) => Object.assign(card(pn, rest), { amount: -am, valueDate: d });
+const fid = (t, rules, used) => (FX(t, FIXES, rules || [], used || {}) || {}).id || null;
+eq(fid(ct('YETTEL BP WESTEND EMEL', 'YETTEL BP WESTEND EMEL\\VACI UT 1-3\\BUDAPEST\\1062 HUNHUN 4200 HUF 1', 4200, '2026-11-09')), 'f1', 'Yettel üzlet ↔ eSim fix');
+eq(fid(ct('YETTEL BP WESTEND EMEL', 'YETTEL BP WESTEND EMEL\\VACI UT 1-3\\BUDAPEST\\1062 HUNHUN 4200 HUF 1', 4200, '2026-10-09')), null, 'a fix kezdete előtt nem');
+eq(fid(ct('ANTHROPIC* CLAUDE SUB', 'ANTHROPIC* CLAUDE SUB\\Dublin\\D04 DUBIRL 18 EUR 1', 6608, '2026-10-23')), 'f2', 'Anthropic ↔ Claude fix');
+eq(fid(ct('ANTHROPIC* CLAUDE SUB', 'ANTHROPIC* CLAUDE SUB\\Dublin\\D04 DUBIRL 18 EUR 1', 6635, '2026-10-30'), [], { 'f2|2026-10': 1 }), null, 'havonta fix tételenként egy');
+eq(fid(ct('ANTHROPIC IRELAND', 'ANTHROPIC IRELAND\\Dublin\\D04 DUBIRL 5 EUR 1', 2290, '2026-11-09')), null, 'más összeg (API-használat) nem');
+eq(fid(ct('OPENAI *CHATGPT SUBSCR', 'OPENAI *CHATGPT SUBSCR\\Dublin\\D02 DUBIRL 23 EUR 1', 8990, '2026-10-26')), 'f3', 'OpenAI ↔ ChatGPT fix');
+eq(fid({ partnerName: 'Fixpoint Consulting Kft.', note: '2026-107', amount: -38100, valueDate: '2026-11-02' }), null, 'névegyezés nélkül nem');
+eq(fid({ partnerName: 'Fixpoint Consulting Kft.', note: '2026-107', amount: -38100, valueDate: '2026-11-02' }, [{ mode: 'fix', key: 'fixpointconsulting', fixId: 'f4' }]), 'f4', 'tanult szabály (kereskedő → fix): Fixpoint ↔ Könyvelő');
+
 /* bank saját díja: olvasható név, ÁFA-mentes */
 const fee = { partnerName: 'HAVI ZÁRLATI DÍJ', note: '' };
 eq(F.bankNice(fee).name, 'Bankköltség – havi zárlati díj', 'havi zárlati díj neve');

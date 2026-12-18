@@ -505,6 +505,7 @@ function rpcInner_(token, name, arg) {
     case 'bankExpense': adminOnly(); return szBankExpense_(u, arg);
     case 'bankExpLink': adminOnly(); return szBankExpLink_(u, arg);
     case 'bankAutoDel': adminOnly(); return szBankAutoDel_(u, arg);
+    case 'bankFixLink': adminOnly(); return szBankFixLink_(u, arg);
     case 'szLinkBatch': adminOnly(); return szLinkBatch_(u, arg);
     case 'szPeek': adminOnly(); return szPeek_(u, arg);
     case 'szSearch': adminOnly(); return szSearch_(u, arg);

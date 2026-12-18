@@ -1592,7 +1592,7 @@ function szDocCrewApply_(d) {
 /** A banki utalásból (becsült nettóval) rögzített kiadás a megérkezett számla adatait kapja: a számla szerinti nettó (valódi ÁFA-kulcs), a forrás és a PDF.
  *  A megnevezés marad (pl. „Yettel – telefonszámla”, vagy amit kézzel írtál), csak a számlaszám kerül mögé. Zár alatt hívandó. */
 function szExpFromDoc_(d, expId) {
-  const sh = sheetFor_('finExpense'), r = findRow_(sh, expId); if (!r) return false; const e = readRow_('finExpense', sh, r), bank = /^banki utalás/.test(String(e.note || ''));
+  const sh = sheetFor_('finExpense'), r = findRow_(sh, expId); if (!r) return false; const e = readRow_('finExpense', sh, r), bank = /^banki utalás/.test(String(e.note || '')); if (e.kind === 'fix') return true;   // havi fix tétel: a számla hozzá tartozik, de a fix neve / összege nem íródik át
   e.name = szDocTaxi_(d) === 'Bolt taxi' ? 'Bolt taxi' : bank ? String(e.name || szDocName_(d)) + (d.no && String(e.name || '').indexOf(d.no) < 0 ? ' – ' + d.no : '') : szDocName_(d);
   e.amount = Math.round(Number(d.net) || 0) || e.amount;
   e.note = szDocSrc_(d) + ' · bruttó ' + Math.round(Number(d.gross) || 0) + ' Ft' + (d.pdfUrl ? ' · ' + d.pdfUrl : '') + (bank ? ' · előre kifizetve (banki utalás)' : ' · előre kifizetve (díjbekérő)');
@@ -1834,12 +1834,48 @@ function szBankPayNoDoc_() {
       && !szLoanNote_(t.note) && !/\bNAV\b|ad[óo]hivatal|kincst[áa]r/i.test(String(t.partnerName || '')) && !hasDoc(t));
   /* automatikus szabály (Ervin, 2026-12-18: „ez automatikusan menjen a rezsibe”): az ilyen tétel magától kiadás lesz, a beállított alappal és ÁFA-kulccsal */
   const rules = szBankAutoRules_(), done = {};
-  if (rules.length) base.forEach(t => { const k = szAutoKey_(t), r = k && rules.find(x => x.key === k); if (!r) return;
+  if (rules.length) base.forEach(t => { const k = szAutoKey_(t), r = k && rules.find(x => x.key === k && x.mode !== 'fix'); if (!r) return;
     const gross = Math.round(Math.abs(Number(t.amount) || 0)); if (!gross) return;
     try { if (szBankExpenseDo_({ name: 'Automatikus szabály (' + (r.by || 'ügyvezető') + ')' }, t, { fund: r.fund, net: Math.round(gross / (1 + (Number(r.vat) || 0) / 100)), name: r.name })) done[t.id] = 1; } catch (e) { Logger.log('Automatikus banki kiadás: ' + e); } });
+  /* havi fix kiadás része (Ervin, 2026-12-18: a „Yettel üzlet” 4 200 Ft a tablet eSim-je, ami a rezsiben havi fixként már szerepel – „vesd el visszamenőleg azokat amik gyanúsan hasonlóak”):
+     a kártyás terhelés ugyanazé a szolgáltatóé, mint egy abban a hónapban érvényes fix tétel, és az összege annak 90–135%-a (nettó vagy bruttó, kis árváltozás) → magától elvetve, „fix:<id>” jelöléssel; havonta fix tételenként egy */
+  let fixes = []; try { fixes = readAll_('finExpense').filter(e => e.kind === 'fix' && e.from && Number(e.amount) > 0); } catch (e) { }
+  if (fixes.length) { const used = {}; all.forEach(t => { const m = /^fix:(.+)$/.exec(String(t.matchInvoice || '')); if (m) used[m[1] + '|' + String(t.valueDate || '').slice(0, 7)] = 1; });
+    base.forEach(t => { if (done[t.id]) return; const f = szFixOf_(t, fixes, rules, used); if (!f) return;
+      if (szBankFixDo_({ name: 'Automatikus – havi fix: ' + String(f.name || '').slice(0, 80) }, t, f)) { done[t.id] = 1; used[f.id + '|' + String(t.valueDate || '').slice(0, 7)] = 1; } }); }
   if (Object.keys(done).length) { dataBump_(); try { SC_.memo = {}; } catch (e) { } }
   return base.filter(t => !done[t.id] && Math.abs(Number(t.amount) || 0) >= 500)
     .sort((a, b) => String(b.valueDate).localeCompare(String(a.valueDate))).slice(0, 100);
+}
+/* a fix tétel nevéből a szolgáltató: a termék neve mellé a számlázó cég (Claude → Anthropic, ChatGPT → OpenAI, eSim / internet → mobilszolgáltató) */
+const SZ_FIX_SYN_ = { claude: ['anthropic'], chatgpt: ['openai'], gpt: ['openai'], esim: ['yettel', 'telekom', 'vodafone', 'one'], internet: ['yettel', 'telekom', 'vodafone', 'digi', 'one'], telefon: ['yettel', 'telekom', 'vodafone', 'one'], mobil: ['yettel', 'telekom', 'vodafone', 'one'], podcast: ['adobe'] };
+const SZ_FIX_STOP_ = ['elofizetes', 'eves', 'havi', 'havidij', 'dij', 'tabletbe', 'tablet', 'berlet', 'brutto', 'netto'];
+function szFixWords_(name) { const W = szBankNorm_(name).split(' ').filter(w => w.length >= 3 && SZ_FIX_STOP_.indexOf(w) < 0); let o = W.slice(); W.forEach(w => { if (SZ_FIX_SYN_[w]) o = o.concat(SZ_FIX_SYN_[w]); }); return o; }
+/** melyik (abban a hónapban érvényes) havi fix tételhez tartozik a banki terhelés – tanult szabály (kereskedő → fix) vagy név + összeg alapján */
+function szFixOf_(t, fixes, rules, used) {
+  const m = String(t.valueDate || '').slice(0, 7), g = Math.round(Math.abs(Number(t.amount) || 0)); if (!m || !g) return null;
+  const act = fixes.filter(f => f.from <= m && (!f.to || f.to >= m) && !used[f.id + '|' + m] && g >= Number(f.amount) * 0.9 && g <= Number(f.amount) * 1.35);
+  if (!act.length) return null;
+  const k = szAutoKey_(t), r = k && (rules || []).find(x => x.mode === 'fix' && x.key === k); if (r) { const f = act.find(x => x.id === r.fixId); if (f) return f; }
+  const T = szBankNorm_(String(t.partnerName || '') + ' ' + szCardMerchant_(t)).split(' ').filter(w => w.length >= 3);
+  return act.filter(f => szFixWords_(f.name).some(w => T.indexOf(w) >= 0)).sort((a, b) => Math.abs(Number(a.amount) - g) - Math.abs(Number(b.amount) - g))[0] || null;
+}
+/** a banki tétel elvetése, mert egy havi fix kiadás része (nem lesz belőle második kiadás); true, ha most történt */
+function szBankFixDo_(u, t, f) {
+  let ok = false;
+  withLock_(() => { const sh = sheetFor_('bankTx'), row = findRow_(sh, t.id); if (!row) return; const x = readRow_('bankTx', sh, row); if (x.status) return;
+    x.status = 'elvetve'; x.matchInvoice = 'fix:' + f.id; x.handledBy = u.name; x.handledAt = now_(); putRow_('bankTx', sh, x, row); dbFlush_(); ok = true; });
+  if (ok) logEvent_(u, 'Bevétel és kiadás', t.partnerName || 'Banki utalás', 'Havi fix tétel része (' + (f.name || '') + '), elvetve: ' + Math.round(Math.abs(Number(t.amount) || 0)) + ' Ft');
+  return ok;
+}
+/** kézzel: „ez a havi fix része” – elveti, és megjegyzi a kereskedőt, így a következő hónapok ilyen terhelése magától kerül ide */
+function szBankFixLink_(u, a) {
+  const id = str_(a && a.id, 64), fixId = str_(a && a.fixId, 64), t = readAll_('bankTx').find(x => x.id === id); if (!t) throw new Error('A tétel nem található.');
+  const f = readAll_('finExpense').find(x => x.id === fixId && x.kind === 'fix'); if (!f) throw new Error('A havi fix tétel nem található – frissítsd az oldalt.');
+  szBankFixDo_(u, t, f);
+  const k = szAutoKey_(t); if (k) withLock_(() => { const L = szBankAutoRules_().filter(r => r.key !== k); L.push({ key: k, mode: 'fix', fixId: f.id, label: (t.partnerName || k) + ' → havi fix: ' + (f.name || ''), by: u.name, at: now_() }); szBankAutoSave_(L); });
+  dataBump_(); try { SC_.memo = {}; } catch (e) { }
+  return finData_();
 }
 /* ===== Automatikus banki kiadás-szabályok (ScriptProperties: BANK_AUTO_RULES) ===== */
 const BANK_AUTO_PROP_ = 'BANK_AUTO_RULES';
