@@ -15,10 +15,10 @@ function finLoadingView(){if(S.finErr)return `<div class="panel">${empty('Nem si
 const FIN_CACHE_KEY='lumos_pm_fin_v1';   // az ügyvezető saját böngészőjében: frissítéskor azonnal látszik az utolsó állapot, a friss adat a háttérben jön
 function finCacheGet(){try{const c=JSON.parse(localStorage.getItem(FIN_CACHE_KEY)||'null');if(!c||!S.me||S.me.role!=='admin'||c.tk!==String(TOKEN).slice(-16)||Date.now()-c.at>7*864e5)return null;return pendPatch(c.d);}catch(e){return null;}}
 function finCacheSave(d){try{if(S.me&&S.me.role==='admin'&&d)localStorage.setItem(FIN_CACHE_KEY,JSON.stringify({tk:String(TOKEN).slice(-16),at:Date.now(),d}));}catch(e){}}
-async function finLoad(force){if(!S.fin&&!S._finCacheTried){S._finCacheTried=true;const c=finCacheGet();if(c){S.fin=c;S.finErr='';force=true;setTimeout(()=>{if(S.tab==='penzugy'||S.tab==='szerzodes'||S.tab==='ugyfelek'||S.projectId)render(true);},0);}}
+async function finLoad(force){if(!S.fin&&!S._finCacheTried){S._finCacheTried=true;const c=finCacheGet();if(c){if(c.bankPay)c.bankPay=bankPayHide(c.bankPay);if(c.bankTx)c.bankTx=bankPayHide(c.bankTx);S.fin=c;S.finErr='';force=true;setTimeout(()=>{if(S.tab==='penzugy'||S.tab==='szerzodes'||S.tab==='ugyfelek'||S.projectId)render(true);},0);}}
   if(S.fin&&!force)return;if(S._finLoading)return;if(S.fin&&(S._finLive||0)>0){setTimeout(()=>finLoad(true),1500);return;}S._finLoading=true;const mut0=S._finMut||0;
   try{const d=await call('finData');if(((S._finMut||0)!==mut0||(S._finLive||0)>0)&&S.fin){S._finLoading=false;setTimeout(()=>finLoad(true),1500);return;}   // közben módosítottál: a régebbi adat ne írja felül
-    finKeepNewer(d);if(d&&d.bankPay)d.bankPay=bankPayHide(d.bankPay);S.fin=d;S.finErr='';   /* a most rögzített / elvetett banki tétel a régebbi, közben érkező listával se jöjjön vissza (Ervin, 2026-12-18: Yettel) */finCacheSave(d);}catch(e){if(!S.fin){S.finErr=errText(e)||'Hiba';}handleErr(e);}finally{S._finLoading=false;if(S.tab==='penzugy'||S.tab==='szerzodes'||(S.tab==='ugyfelek'&&!$('modalRoot').innerHTML))render(true);
+    finKeepNewer(d);if(d&&d.bankPay)d.bankPay=bankPayHide(d.bankPay);if(d&&d.bankTx)d.bankTx=bankPayHide(d.bankTx);S.fin=d;S.finErr='';setTimeout(bpPendFlush,0);   /* a most rögzített / elvetett banki tétel a régebbi, közben érkező listával se jöjjön vissza (Ervin, 2026-12-18: Yettel) */finCacheSave(d);}catch(e){if(!S.fin){S.finErr=errText(e)||'Hiba';}handleErr(e);}finally{S._finLoading=false;if(S.tab==='penzugy'||S.tab==='szerzodes'||(S.tab==='ugyfelek'&&!$('modalRoot').innerHTML))render(true);
     else if(S.tab==='projektek'&&S.projectId&&$('proj-bill')&&typeof projBillingPanel==='function'){const p=S.draft||projById(S.projectId);$('proj-bill').outerHTML=projBillingPanel(p)||'';}}
   const sz=S.fin&&S.fin.sz;if(sz&&sz.hasKey&&!S._szAuto&&(S.fin.invoices||[]).some(x=>num(x.invPaid)<num(x.invGross)-1)){S._szAuto=true;szSync(true);}}   // betöltéskor egyszer csendben frissítjük a kifizetéseket
 /* tartalék: a betöltés sose léptessen vissza egy már elmentett (újabb „Módosítva” idejű) szerződés/számlázás-sort – pl. ha a háttér régi gyorsítótárból válaszolna (a kikapcsolt „Nem kell” visszaugrott; 2026-12-08) */
@@ -26,7 +26,7 @@ function finKeepNewer(d){try{const loc=S.fin&&S.fin.billing,inc=d&&d.billing;if(
   d.billing=inc.map(b=>{const l=b&&by[b.projectId];if(l&&l.updatedAt&&String(l.updatedAt)>String(b.updatedAt||'')){console.warn('Pénzügyek: régebbi számlázási sor érkezett, a frissebbet megtartjuk',b.projectId);return l;}return b;});
   const have=new Set(d.billing.map(b=>b&&b.projectId));loc.forEach(l=>{if(l&&l.projectId&&l.updatedAt&&!have.has(l.projectId)&&projById(l.projectId)){console.warn('Pénzügyek: a betöltésből hiányzott egy már elmentett számlázási sor, megtartjuk',l.projectId);d.billing.push(l);}});}catch(e){}}   // pl. az épp most létrejött sor (a régi adatban még nem volt)
 const FIN_KEYS=['bankTx','bankPay','bankTxOff','bankTxLoan','szDocs','bankKeyAt','income','expense','loan','settings','invoices','billing','frameworks','tigs','sz'];
-function finApply(d){const part={};FIN_KEYS.forEach(k=>{if(d&&d[k]!==undefined)part[k]=d[k];});if(part.bankPay)part.bankPay=bankPayHide(part.bankPay);S.fin=Object.assign({},S.fin||{},part);finCacheSave(S.fin);   // a szerver csak a módosult táblát küldi vissza
+function finApply(d){const part={};FIN_KEYS.forEach(k=>{if(d&&d[k]!==undefined)part[k]=d[k];});if(part.bankPay)part.bankPay=bankPayHide(part.bankPay);if(part.bankTx)part.bankTx=bankPayHide(part.bankTx);S.fin=Object.assign({},S.fin||{},part);finCacheSave(S.fin);   // a szerver csak a módosult táblát küldi vissza
   (d.invoices||[]).forEach(x=>invPids(x).forEach(pid=>{const p=projById(pid);if(p){const st=szPayOf(pid);if(st)p.payStatus=st;}}));render(true);}
 /* Közös számla: a fő projekt + a projectIds-ben felsorolt további projektek; a projekt részaránya a projektértékek arányában */
 const invPids=x=>[x.projectId,...String(x.projectIds||'').split(',')].filter(Boolean);
@@ -225,7 +225,16 @@ function inDocsBox(){const D=(isAdmin()&&S.fin&&S.fin.szDocs)||{},L=D.open||[];i
 /* Kifizetett, de még számla nélküli kimenő utalások (pl. díjbekérő alapján fizetett szállító): azonnal rögzíthetők kiadásként; a végszámla később ugyanehhez kapcsolódik */
 /* a „＋ Rezsi / ＋ Marketing” gomb: hibánál nem némán áll meg, hanem kiírja az okát */
 /* a már kiadásként rögzített / elvetett utalások pár percig akkor se jöjjenek vissza, ha egy korábbi (párhuzamos) válasz még a régi listát hozza */
-function bankPayHide(L){const D=S._bpDone||{},now=Date.now();return (L||[]).filter(t=>!(D[t.id]&&now-D[t.id]<5*60e3));}
+function bankPayHide(L){const D=S._bpDone||{},P=bpPend(),now=Date.now();return (L||[]).filter(t=>!(D[t.id]&&now-D[t.id]<5*60e3)&&!P[t.id]);}
+/* Banki tétel elvetése / kiadásként rögzítése: a kérés a böngészőben is megmarad, amíg a háttér nem nyugtázza (Ervin, 2026-12-18: „és ha frissítek közben?”).
+   Frissítés / bezárás után az app betöltéskor újraküldi (a háttér a már kezelt tételt nem rögzíti kétszer), addig a tétel rejtve marad. */
+const BP_KEY='lm_bankPend';
+function bpPend(){try{return JSON.parse(localStorage.getItem(BP_KEY)||'{}')||{};}catch(e){return {};}}
+function bpPendSet(id,v){const p=bpPend();if(v)p[id]=v;else delete p[id];try{localStorage.setItem(BP_KEY,JSON.stringify(p));}catch(e){}}
+function bpSend(id,fn,args){bpPendSet(id,{fn,args,at:Date.now()});(S._bpFl=S._bpFl||{})[id]=1;
+  return call(fn,args).then(d=>{bpPendSet(id,null);delete S._bpFl[id];finApply(d);render(true);return d;}).catch(e=>{bpPendSet(id,null);delete S._bpFl[id];if(S._bpDone)delete S._bpDone[id];handleErr(e);finCall('finData',{},'');});}
+/* betöltéskor: a függőben maradt (frissítéssel megszakadt) kérések újraküldése; egy napnál régebbit már nem */
+function bpPendFlush(){const p=bpPend();Object.keys(p).forEach(id=>{const v=p[id]||{};if(!v.fn||Date.now()-(v.at||0)>864e5){bpPendSet(id,null);return;}if(S._bpFl&&S._bpFl[id])return;bpSend(id,v.fn,v.args);});}
 /* kártyás tétel országa a közleményből (pl. „…\\PARIS\\75008 ILEFRA 93541.03 HUF” → FRA, „HUNHUN” → HUN) */
 function bankCountry(t){const m=/([A-Z]{3})\s+\d+(?:[.,]\d+)?\s+(?:HUF|EUR|USD|GBP|CHF)\b/.exec(String(t&&t.note||''));return m?m[1]:'';}
 /* Kártyás banki tételek olvasható megnevezése (Ervin, 2026-12-18). A bank a kártyás vásárlást így adja:
@@ -920,7 +929,7 @@ Object.assign(ACT,{
     openModal('Az utalás részletei',`<div class="kv-list">${R.map(([k,v])=>`<div class="kv"><span>${esc(k)}</span><b style="white-space:pre-wrap;word-break:break-word">${esc(v)}</b></div>`).join('')}</div>`,{submitLabel:'Bezárás',noDraft:true,submit:()=>closeModal()});},
   'bank-all':()=>{S._bankAll=1;render(true);},
   'bank-off':()=>{S._bankOff=1;render(true);},
-  'bank-back':b=>finCall('szBankSet',{id:b.dataset.id,status:'vissza'},'Visszaállítva – újra párosításra vár'),
+  'bank-back':b=>{if(S._bpDone)delete S._bpDone[b.dataset.id];bpPendSet(b.dataset.id,null);return finCall('szBankSet',{id:b.dataset.id,status:'vissza'},'Visszaállítva – újra párosításra vár');},
   'bank-loan':b=>{const t=((S.fin.bankTx||[]).concat(S.fin.bankTxOff||[],S.fin.bankTxLoan||[])).find(x=>x.id===b.dataset.id);if(!t)return;
     openModal('Tagi kölcsön rögzítése',`<p style="margin:0"><b>${esc(t.partnerName||'')}</b> · ${t.dir==='KI'?'−':''}${sFt(Math.round(Math.abs(Number(t.amount)||0)))} · ${esc(fmtDay(t.valueDate))}${t.note?`<br><span class="muted">${esc(t.note)}</span>`:''}<br><br>→ a Tagi kölcsön táblába kerül ${t.dir==='KI'?'visszafizetésként':'a cégnek adott kölcsönként'}, ${esc(fmtDay(t.valueDate))}-i dátummal. A bankot utána a táblában megadhatod.</p>`,{submitLabel:'✓ Rögzítés',noDraft:true,submit:async()=>{closeModal();await finCall('szBankSet',{id:t.id,status:'kolcson'},'Rögzítve a tagi kölcsönök közé');}});},
   'bank-sz':b=>{const t=(S.fin.bankTx||[]).find(x=>x.id===b.dataset.id);if(!t||!t.matchSz)return;const L=t.matchSz;
@@ -931,7 +940,7 @@ Object.assign(ACT,{
     openModal('Utalás párosítása',`<p style="margin:0"><b>${esc(t.partnerName||'')}</b> · ${sFt(Math.round(Number(t.amount)||0))} · ${esc(fmtDay(t.valueDate))}${t.note?`<br><span class="muted">${esc(t.note)}</span>`:''}<br><br>→ <b>${esc(x.no)}</b> (${esc(x.buyer||'')}) kifizetettre állítva, a számlázz.hu-ban is jóváírva, ${esc(fmtDay(t.valueDate))}-i dátummal.</p>`,{submitLabel:'✓ Kifizetve',noDraft:true,submit:async()=>{closeModal();await finCall('szBankSet',{id:t.id,status:'parositva',invoiceId:x.id},'Párosítva – a számla kifizetett');}});},
   'bank-no':b=>{const id=b.dataset.id;(S._bpDone=S._bpDone||{})[id]=Date.now();if(S.fin){S.fin.bankPay=(S.fin.bankPay||[]).filter(x=>x.id!==id);S.fin.bankTx=(S.fin.bankTx||[]).filter(x=>x.id!==id);render(true);}
     /* a háttérben ment, a lista azonnal tovább használható (Ervin, 2026-12-18: „sokat vár az elvetéssel”); hibánál visszajön a tétel és szól */
-    S._finMut=(S._finMut||0)+1;toast('Elvetve');call('szBankSet',{id,status:'elvetve'}).then(d=>{finApply(d);render(true);}).catch(e=>{delete S._bpDone[id];handleErr(e);finCall('finData',{},'');});},
+    S._finMut=(S._finMut||0)+1;toast('Elvetve');bpSend(id,'szBankSet',{id,status:'elvetve'});},
   'indoc-exp':b=>{const d=((S.fin.szDocs&&S.fin.szDocs.open)||[]).find(x=>x.id===b.dataset.id),m=String((d&&(d.telj||d.kelt))||todayISO()).slice(0,7);
     indocQuick(b.dataset.id,{status:'kiadas',fund:b.dataset.fund},'Kiadásként rögzítve: '+F_YM.format(toDate(m+'-01'))+', '+(b.dataset.fund==='marketing'?'marketing':'rezsi')+' (a teljesítés hónapja)');},
   'indoc-no':b=>indocQuick(b.dataset.id,{status:'elvetve'},''),
@@ -945,9 +954,9 @@ Object.assign(ACT,{
     </div>${dup?`<p class="hint warn-txt" style="margin:0 0 8px">⚠️ Ebben a hónapban már van hasonló kiadás: <b>${esc(dup.name)}</b> – ${sFt(num(dup.amount))}. Ha ez ugyanaz, ne rögzítsd újra:</p><p style="margin:0 0 10px"><button class="btn outline small" type="button" data-action="bankpay-link" data-id="${esc(t.id)}" data-exp="${esc(dup.id)}">🔗 Ugyanaz – összekapcsolom, nem rögzítem újra</button></p>`:''}<p class="hint" style="margin:0">${esc(vat.why)} Amikor a számla megérkezik, az app magától a számla szerinti nettóra javítja. A kiadás ${esc(F_YM.format(toDate(String(t.valueDate||todayISO()).slice(0,7)+'-01')))} hónapjába kerül.</p>`,
       {submitLabel:'Kiadás mentése',submit:async fd=>{const net=num(moneyVal(fd.get('net')));if(!net){toast('Add meg a nettó összeget.',true);return;}if(net>gross){toast('A nettó nem lehet több az utalt '+sFt(gross)+'-nál.',true);return;}
         closeModal();S._finMut=(S._finMut||0)+1;(S._bpDone=S._bpDone||{})[t.id]=Date.now();S.fin.bankPay=(S.fin.bankPay||[]).filter(x=>x.id!==t.id);render(true);toast('Kiadásként rögzítve');
-        try{const d=await call('bankExpense',{id:t.id,fund,net,name:String(fd.get('name')||'').trim()});finApply(d);render(true);}catch(e){delete S._bpDone[t.id];handleErr(e);finCall('finData',{},'');}}});},
+        await bpSend(t.id,'bankExpense',{id:t.id,fund,net,name:String(fd.get('name')||'').trim()});}});},
   'bankpay-link':async b=>{const id=b.dataset.id;closeModal();(S._bpDone=S._bpDone||{})[id]=Date.now();S.fin.bankPay=(S.fin.bankPay||[]).filter(x=>x.id!==id);render(true);
-    try{finApply(await call('bankExpLink',{id,expId:b.dataset.exp}));toast('Összekapcsolva a meglévő kiadással – nem került be kétszer');}catch(e){delete S._bpDone[id];handleErr(e);finCall('finData',{},'');}},
+    toast('Összekapcsolva a meglévő kiadással – nem került be kétszer');await bpSend(id,'bankExpLink',{id,expId:b.dataset.exp});},
   'sz-item-add':()=>{const box=$('sz-items');if(!box)return;box.insertAdjacentHTML('beforeend',szItemRow({name:'',qty:1,price:''},box.children.length));szTotals();},
   'sz-item-del':b=>{const box=$('sz-items');if(box&&box.children.length>1){b.closest('[data-szitem]').remove();szTotals();}else toast('Legalább egy tétel kell.',true);}
 });
