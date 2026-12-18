@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b7e0837bca",
+"at": "2026-12-18T11:20:04Z",
+"msg": "Jóváhagyó oldal: a Vissza gomb saját sávban (nem takarja a logót), a Változatok sor mindig kifér"
+},
+{
 "id": "2a9d8319a1",
 "at": "2026-12-18T11:16:10Z",
 "msg": "Ügyfélportál: a névgomb ember-ikont és lenyíló nyilat kap, nyitva felfelé fordul – látszik, hogy menü van alatta"
@@ -120,11 +125,6 @@ const ITEMS = [
 "id": "8da1f84a70",
 "at": "2026-12-18T09:43:12+01:00",
 "msg": "Bank: a teljesen egyező beérkező utalás magától párosul (pontos nyitott összeg, a feladó a vevő, a közleményben a számlaszám, egyetlen találat) – minden más javaslat marad jóváhagyásra"
-},
-{
-"id": "8405b8847d",
-"at": "2026-12-18T09:42:21+01:00",
-"msg": "Táblázatok középen: ha keskenyebbek a helynél, a lap közepére kerülnek (Fizetések és a többi pénzügyi táblázat)"
 }
 ];
 const allowed = require('./_auth.js');
