@@ -43,7 +43,7 @@ assert.equal(ctx.__mails.length, 0, 'az előnézet nem küld levelet');
 assert.equal(pv.stage, 1); assert.ok(/Szeretnénk emlékeztetni/.test(pv.html), pv.html); assert.ok(pv.to.indexOf(CLIENT) >= 0 && pv.subject && pv.from);
 let r = R(admin, 'clientRemindManual', { projectId: 'proj-flow01', id: v0.id });
 assert.equal(r.stage, 1); assert.ok(ctx.__mails.length >= 1, 'kiment a levél');
-let w = B().find(x => x.id === v0.id); assert.ok(w.cm.some(c => /^⏰ Jóváhagyási emlékeztető elküldve .* – 1\. emlékeztető .*kézzel küldte/.test(c.t)), JSON.stringify(w.cm));
+let w = B().find(x => x.id === v0.id); assert.ok(w.cm.some(c => /^⏰ Jóváhagyási emlékeztető elküldve .* – 1\. emlékeztető .*– kézzel$/.test(c.t) && c.by && c.by !== 'Lumos Motion'), JSON.stringify(w.cm));
 /* a második kézi küldés már a 2. (határidős) levél */
 pv = R(admin, 'clientRemindManual', { projectId: 'proj-flow01', id: v0.id, preview: 1 });
 assert.equal(pv.stage, 2); assert.ok(/felár ellenében/.test(pv.html) && /nyersanyagot véglegesen töröljük/.test(pv.html), pv.html);

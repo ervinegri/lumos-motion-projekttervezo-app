@@ -737,10 +737,10 @@ function clientRemindSend_(p, code, g, users, live) {
   MAIL_CAP_ = []; let sent, cap;
   try { sent = gmailSend_(sendTo, subj, T.lines.join('\n') + '\n\n' + url + (sig ? '\n\n' + sig.text : ''), Object.assign(mailOptsFor_(sender, html), { name: sender.name || 'Lumos Motion', __keepFrom: 1 })); } finally { cap = MAIL_CAP_; MAIL_CAP_ = null; }
   if (!sent) return 'a levél nem ment ki (e-mailek szünetelnek?)';
-  const ids = g.vs.map(v => v.id), dlTxt = (g.stage ? ' – ' + g.stage + '. emlékeztető' : '') + (g.dlK ? ' – határidő: ' + huDateLong_(g.dlK) : '') + (g.by ? ' – kézzel küldte: ' + g.by : ''), cmAt = now_();
+  const ids = g.vs.map(v => v.id), dlTxt = (g.stage ? ' – ' + g.stage + '. emlékeztető' : '') + (g.dlK ? ' – határidő: ' + huDateLong_(g.dlK) : '') + (g.by ? ' – kézzel' : ' – automatikusan'), cmAt = now_();   /* a bejegyzés szerzője a küldő (az ő postafiókjából megy), a végén a jel, hogy automatikus vagy kézi volt (Ervin, 2026-12-19) */
   if (cap && cap.length) mailCopyPut_(ids.map(id => p.id + '|' + id + '|' + String(cmAt).replace('T', ' ').slice(0, 16)), cap[cap.length - 1]);   // a kiküldött emlékeztető másolata: a hozzászólásoknál visszanézhető
   withLock_(() => { const sh = sheetFor_('projects'), row = findRow_(sh, p.id); if (!row) return; const q = readRow_('projects', sh, row), vv = parseVideos_(q.videos);
-    vv.filter(v => ids.indexOf(v.id) >= 0).forEach(v => { v.remAt = cmAt; v.remK = g.stage || 0; v.cm = (v.cm || []).concat([{ by: 'Lumos Motion', at: cmAt, t: (live ? '⏰ Jóváhagyási emlékeztető elküldve (' + tos.join(', ') + ')' + dlTxt : 'TESZT: a jóváhagyási emlékeztető csak a küldőnek ment ki (' + tos.join(', ') + ')' + dlTxt), ts: '' }]).slice(-100); });
+    vv.filter(v => ids.indexOf(v.id) >= 0).forEach(v => { v.remAt = cmAt; v.remK = g.stage || 0; v.cm = (v.cm || []).concat([{ by: sender.name || 'Lumos Motion', at: cmAt, t: (live ? '⏰ Jóváhagyási emlékeztető elküldve (' + tos.join(', ') + ')' + dlTxt : 'TESZT: a jóváhagyási emlékeztető csak a küldőnek ment ki (' + tos.join(', ') + ')' + dlTxt), ts: '' }]).slice(-100); });
     q.videos = JSON.stringify(vv); putRow_('projects', sh, q, row); dataBump_(); dbFlush_(); });
   logEvent_(g.by ? { name: g.by, role: 'admin' } : { name: 'Automatikus', role: 'admin' }, (g.stage ? g.stage + '. j' : 'J') + 'óváhagyási emlékeztető az ügyfélnek' + (g.by ? ' (kézzel)' : ''), p.name, tos.join(', '));
   return 'ok';
