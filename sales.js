@@ -288,10 +288,42 @@ function dealHeadTools(){const mh=document.querySelector('#modalRoot .mbox .mhea
   document.querySelectorAll('#modalRoot .mfoot [data-action=q-sent-open],#modalRoot .mfoot [data-action=q-draft-cont],#modalRoot .mfoot [data-action=q-draft-new],#modalRoot .mfoot [data-action=deal-more-quote],#modalRoot .mfoot [data-action=deal-quote],#modalRoot .rec-sec [data-action=rec-start]').forEach(b=>{const w=b.parentElement;b.classList.remove('small');bx.appendChild(b);if(w&&w.classList.contains('btns')&&!w.children.length)w.remove();});
   if(!bx.children.length)return;dealHtShort(bx);
   const x=mh.querySelector('.x');if(x)mh.insertBefore(bx,x);else mh.appendChild(bx);}
+/* ===== Új lehetőség meglévő projekt adataival (Ervin, 2026-12-19) =====
+   Pl. évente visszatérő rendezvény: a projektből átjön a cég, a kapcsolattartó, a rendezvény típusa, a helyszín és a szóba jövő szolgáltatások;
+   a dátum nem (új rendezvény), a megnevezésben a projekt évszáma a következő évre lép. A már beírt adatok közül csak azok cserélődnek, amelyeket a projekt megad. */
+function dealProjCand(){return (S.projects||[]).filter(p=>p&&p.id&&String(p.name||'').trim()).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(a.name).localeCompare(String(b.name),'hu'));}
+function dealProjServices(p){const o=[],add=s=>{if(o.indexOf(s)<0)o.push(s);},n=k=>num(p[k])>0;
+  if(p.t_eloadas||REC_CAMS.some(c=>p[c.k])||n('er_clips')||n('er_summary'))add('Előadásrögzítés');
+  if(p.t_kepkeveres||p.er_stream)add('Élő közvetítés (stream)');
+  if(n('aftermovie'))add('Aftermovie / összefoglaló videó');
+  if(n('interju')||n('int_sarok')||n('int_resztvevo'))add('Interjúk / imázsfilm');
+  if(n('short60')||n('short30')||n('short15'))add('Short videók');
+  if(p.x_foto||n('foto_db'))add('Fotózás');
+  if(p.x_dron)add('Drónfelvétel');
+  if(editOnly(p))add('Videóvágás / utómunka');
+  if(p.t_hang||p.t_feny)add('Vizuál-, hang- és fénytechnika');
+  return o;}
+function dealProjPreset(p){const dl=(S.deals||[]).find(x=>x.projectId===p.id&&x.stage==='nyert')||(S.deals||[]).find(x=>x.projectId===p.id)||(p.preDeal?(S.deals||[]).find(x=>x.id===p.preDeal):null)||{};
+  const y=String(p.date||'').slice(0,4);let title=String(p.name||'').trim();if(/^\d{4}$/.test(y)&&new RegExp('\\b'+y+'\\b').test(title))title=title.replace(new RegExp('\\b'+y+'\\b','g'),String(+y+1));   /* „Konferencia 2026” → „Konferencia 2027” */
+  const sv=dealProjServices(p);String(dl.services||'').split(',').map(x=>x.trim()).filter(Boolean).forEach(s=>{if(sv.indexOf(s)<0)sv.push(s);});
+  const val=dealVal(dl)||num(p.quotePrice)||'';
+  return {title,client:p.client||dl.client||'',contactName:p.contactName||dl.contactName||'',contactEmail:p.contactEmail||dl.contactEmail||'',contactEmail2:dl.contactEmail2||'',contactPhone:p.contactPhone||dl.contactPhone||'',
+    source:'Visszatérő ügyfél',eventType:p.eventType||(dl.eventType&&!dealGen(dl)?dl.eventType:''),venue:p.venue||dl.venue||'',services:sv.join(', '),value:val||null};}
+/* választáskor az ablak a projekt adataival újranyílik (ugyanazzal az azonosítóval); a fenti választó helyben marad, a beírt jegyzet megmarad */
+document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='m-dFromP')return;const p=(S.projects||[]).find(x=>x.id===t.value);if(!p)return;const f=$('mform');if(!f)return;
+  const fd=new FormData(f),g=k=>String(fd.get(k)||'').trim(),pr=dealProjPreset(p);
+  const typed={id:t.dataset.did||'',title:g('dTitle'),client:g('dClient'),contactName:g('dCName'),contactEmail:g('dCEmail'),contactEmail2:g('dCEmail2'),contactPhone:g('dCPhone'),source:g('dSource'),eventType:g('dType'),venue:g('dVenue'),
+    services:fd.getAll('dServices').join(', '),eventDate:g('dDate'),eventDays:g('dDateDays').split(',').filter(Boolean),value:moneyVal(fd.get('dValue'))||null,stage:g('dStage')||'uj',chance:g('dChance'),nextStep:g('dNext'),nextDate:g('dNextD')};
+  const pre=Object.assign({},typed);Object.keys(pr).forEach(k=>{if(pr[k]!==''&&pr[k]!=null)pre[k]=pr[k];});pre._fromProj=p.id;
+  if(fd.get('dKind')==='gen')pre.eventType=pr.eventType||'';   /* projektből mindig konkrét rendezvény lesz */
+  const note=g('dNoteNew'),q=S._qAfterNew;dealModal(null,pre);S._qAfterNew=q;
+  const nn=$('m-dNoteNew');if(nn&&note&&!nn.value.trim())nn.value=note;
+  toast('Kitöltve a projekt adataival: „'+p.name+'” – a rendezvény napját add meg.');});
 function dealModal(d0,preset){const d=Object.assign({stage:'uj'},d0||{},preset||{}),isNew=!d0,won=d.stage==='nyert';if(isNew&&!d.id)d.id=uuid();   // az új lehetőség azonosítója már itt megvan: újrapróbálkozáskor sem jön létre kétszer
   const cl=knownClients('').map(c=>c.company),stOpts=DEAL_STAGES.filter(x=>x[0]!=='fizetve'&&(x[0]!=='nyert'||!isNew)).map(x=>[x[0],x[2]+' '+x[1]]);
   openModal(isNew?'+ Új lehetőség':(won?'✅ ':'')+(d.title||'Lehetőség'),`<div class="fields">
     ${isNew?'':dealQuotesBox(d)}
+    ${isNew&&dealProjCand().length?`<div class="field full dl-fromp"><label for="m-dFromP">📋 Meglévő projekt alapján <span class="muted" style="font-weight:400">(ha egy korábbi projekthez hasonló – pl. visszatérő rendezvény)</span></label><select class="inp" id="m-dFromP" data-did="${esc(d.id)}" data-cmb="Válassz projektet – az adatai kitöltődnek…"><option value="" data-keep="1">— nem, üres lap —</option>${dealProjCand().map(q=>`<option value="${esc(q.id)}"${d._fromProj===q.id?' selected':''}>${esc(q.name)}${q.date?' · '+esc(fmtShort(q.date)):''}${q.client&&!String(q.name).includes(q.client)?' · '+esc(q.client):''}</option>`).join('')}</select></div>`:''}
     ${won?'':`<div class="field full"><div class="q-evsel dl-kind" role="radiogroup" aria-label="Az érdeklődés tárgya"><label class="${dealGen(d)?'':'on'}"><input type="radio" name="dKind" value="ev"${dealGen(d)?'':' checked'}> 🎉 Konkrét rendezvény <small>van időpont, helyszín vagy konkrét esemény</small></label><label class="${dealGen(d)?'on':''}"><input type="radio" name="dKind" value="gen"${dealGen(d)?' checked':''}> 📄 Általános ajánlat <small>árlista igények alapján, rendezvény nélkül</small></label></div></div>`}
     ${mf('dTitle','Megnevezés',{v:d.title,ph:'pl. Mlinárik – tavaszi konferencia felvétele',max:160})}
     <div class="field"><label for="m-dClient">Cég <button type="button" class="linkbtn dl-mkcl" data-action="deal-mk-client" style="font-size:12px;margin-left:6px"${dealClKnown(d.client)?' hidden':''}>+ Felvétel ügyfélként</button></label><input class="inp" id="m-dClient" name="dClient" value="${esc(d.client||'')}" maxlength="160" autocomplete="off"></div>
