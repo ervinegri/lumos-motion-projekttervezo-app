@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "9d935f026f",
+"at": "2026-12-19T08:33:49Z",
+"msg": "pCloud: második linkellenőrzés csak a kártyák mostani linkjére (a régi verziók törlése után)"
+},
+{
 "id": "1172a7e25c",
 "at": "2026-12-19T08:30:57Z",
 "msg": "pCloud: 15. kör – a rendrakás után nem lejátszható videólinkek újrapárosítása (Synlab elöl)"
@@ -117,13 +122,8 @@ const ITEMS = [
 "msg": "Kiküldött levél visszanézése: a helyes projekt videóját kérdezi (a videó-azonosító projektenként ismétlődik)"
 },
 {
-"id": "09885db434",
-"at": "2026-12-18T22:07:32Z",
-"msg": "Új verzió sáv: a „Mi változott?” lista előtöltődik, kattintásra azonnal látszik"
-},
-{
-"id": "81519ca1e8",
-"at": "2026-12-18T22:04:04Z",
+"id": "7bb51ea3c9",
+"at": "2026-12-18T22:08:17Z",
 "msg": "Változásnapló frissítése"
 }
 ];
