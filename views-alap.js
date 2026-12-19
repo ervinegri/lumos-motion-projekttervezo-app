@@ -281,6 +281,7 @@ function render(force){if(PTR.down&&Date.now()-PTR.down<600){PTR.pend=1;return;}
   {const L=window.POST_RENDER||[];window.POST_RENDER=[];L.forEach(f=>{try{f();}catch(e){}});}
   try{tabSlide();}catch(e){}   // csúszó fül-kiemelés
   try{secIcons();}catch(e){}   // szakaszcímek ikonja szürke dobozban (Ervin, 2026-12-19)
+  try{if(typeof motionAfterRender==='function')motionAfterRender();}catch(e){}   // beúszás, felpörgő számok (motion.js)
   try{ptTodayFab();}catch(e){}   // más fülön / megnyitott projektnél a „Ma” gomb eltűnik
   if(S.tab==='naptar')calLockSync();   /* a naptár napjaiban a beférő események száma még a kirajzolás ELŐTT áll be (különben egy pillanatra több esemény / más „+N” villan fel) */
   let pwN=VIEW.querySelector('.pay-wrap,.tl-wrap');const pwKeep=!!(pwS&&pwN&&pwS.k===pwK())&&!tlReset;   /* „Ma” gomb / új hónap: az idővonal a saját helyére ugrik, nem a korábbi görgetésre (Ervin, 2026-12-17) */

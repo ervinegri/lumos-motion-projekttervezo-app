@@ -1,6 +1,6 @@
 {"_megjegyzes":"Újdonságok a nem ügyvezető felhasználóknak (szakemberek, termelési vezető, értékesítők) – csak nagyobb fejlesztések, pénzügyi és értékesítési tételek NÉLKÜL. Új tétel a lista elejére, egyedi id-vel. Opcionális roles (pl. [\"editor\"]): csak ezek a szerepkörök látják.",
 "items":[
-    {"id":"uj-kinezet-2026-12","at":"2026-12-19","msg":"🎨 Letisztultabb kinézet: semleges színek, egységes gombok és kártyák, rendezettebb figyelmeztetések – és új, mélykék sötét mód."},
+    {"id":"uj-kinezet-2026-12","at":"2026-12-19","msg":"🎨 Letisztultabb kinézet: semleges színek, egységes gombok és kártyák, rendezettebb figyelmeztetések, finom animációk – és új, mélykék sötét mód."},
     {"id":"jovahagyas-emlekezteto-2","at":"2026-12-19","roles":["editor"],"msg":"⏰ Az ügyfél két emlékeztetőt kap a jóváhagyásra váró videóról: egy finomabbat a leadás utáni 3. munkanapon, és egy határidőset a határidő előtti napon. A videótábla ⚙️ menüjében kikapcsolható, és ott állítható a határidő és a két emlékeztető napja. A videóablakban az „Emlékeztető küldése” gombbal kézzel is kiküldheted, előtte látod a levelet."},
     {"id":"helyszin-vissza","at":"2026-12-18","roles":["editor"],"msg":"↩️ A Helyszíni munkára lépett projekt – amíg a forgatás meg nem történt – visszahúzható a Tervezésre. Az app is csak teljes, elfogadott stábbal lépteti tovább magától."},
     {"id":"ablak-vissza","at":"2026-12-14","msg":"↩️ Ha egy ablakból újabb ablakot nyitsz, az ✕ vagy a Mégse most visszavisz az előzőhöz – a beírt adatokkal együtt –, nem zárul be minden."},
