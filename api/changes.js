@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "fb5488f3e3",
+"at": "2026-12-19T12:40:56Z",
+"msg": "Csengő: a „Belső ellenőrzésre küldve” nem jelenik meg az „Ellenőrzésre vár” mellett; az ellenőrző nem kap róla külön értesítést"
+},
+{
 "id": "6dada4bb86",
 "at": "2026-12-19T12:39:12Z",
 "msg": "Nézetváltás: lépcsőzetes beúszás helyett az egész nézet gyorsan áttűnik (140 ms)"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "4e1cb0ba1b",
 "at": "2026-12-19T08:28:56Z",
 "msg": "pCloud: csak a legutolsó verzió marad – jóváhagyáskor a régebbi elnevezésű verziók is a kukába, és egyszeri pótlás a 2026-os jóváhagyott videókra"
-},
-{
-"id": "1a2f628726",
-"at": "2026-12-19T08:24:42Z",
-"msg": "pCloud: linkellenőrzés a rendrakás után (minden 2026-os videókártya pCloud-linkje, ahogy a lejátszó kéri)"
 }
 ];
 const allowed = require('./_auth.js');
