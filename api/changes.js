@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "aa06c23b76",
+"at": "2026-12-19T13:33:30Z",
+"msg": "Árajánlat: tételkedvezmény sorrendje (eredeti ár, kedvezmény, kedvezményes ár), a kedvezmény az árakkal azonos betűméretben"
+},
+{
 "id": "baa432cb8d",
 "at": "2026-12-19T13:28:09Z",
 "msg": "Árajánlat: a tételkedvezmény az összeg alatt (−15% (−15 000 Ft)), az áthúzott eredeti összeg fekete – appban és PDF-en"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "7b1c959399",
 "at": "2026-12-19T11:17:01+01:00",
 "msg": "Szakember-nézet: más szakember kártyáján nem jelenik meg a terepi feladat / eszköz figyelmeztetés (adatvédelem); szakaszikon a nem lenyitható paneleken is"
-},
-{
-"id": "26b09f7141",
-"at": "2026-12-19T11:15:21+01:00",
-"msg": "Kinézet finomítás: semleges szürkék a lila árnyalatok helyett, utómunka-tábla semleges oszlopok, sötét mód hónapváltó és linkek, tablet oldalmargó, mezőcsoportok dupla kerete"
 }
 ];
 const allowed = require('./_auth.js');
