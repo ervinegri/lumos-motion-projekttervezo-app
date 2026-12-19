@@ -476,11 +476,17 @@ function pcPruneOld_(pid, vid) {
   const m = /[?&]code=([A-Za-z0-9]+)/.exec(String(v.link || '')); if (!m || !/pcloud\.(link|com)/i.test(String(v.link))) return 0;   // nem pCloud-link: nincs teendő
   const pub = pcApi_('showpublink', { code: m[1] }).metadata || {}; const keepId = Number(pub.fileid) || 0; if (!keepId) return 0;
   const st = pcApi_('stat', { fileid: keepId }).metadata || {}, dir = Number(st.parentfolderid) || 0; if (!dir) return 0;
-  const fo = pcApi_('listfolder', { folderid: dir }).metadata || {};
+  const fo = pcApi_('listfolder', { folderid: dir, timeformat: 'timestamp' }).metadata || {};
   if (!pcVidSlugOk_(fo.name, v.name)) return 0;   // biztonság: csak a videó saját mappájában törlünk
   /* a kategória közös mappájában (több videó) csak ennek a videónak a saját változatai törlődnek; a régi, videónkénti mappában minden más fájl */
   const own = String(fo.name) === pcCat_(v.name), mine = n => [pcFileBase_(p, v.name), pcVidSlug_(v.name)].some(b => String(n).indexOf(b + '_v') === 0 || String(n).replace(/\.[^.]+$/, '') === b);
-  const del = (fo.contents || []).filter(c => !c.isfolder && Number(c.fileid) !== keepId && (!own || mine(c.name)));
+  /* a régebbi elnevezésű változatok is (Ervin, 2026-12-19 – pl. 1107_vegan_summit_aftermovie_v2 a …_2026_aftermovie mellett): ugyanaz a törzs (_vN és kiterjesztés nélkül), és nem újabb, mint a megtartott */
+  const stem = n => String(n).replace(/\.[^.]+$/, '').replace(/_v\d+$/i, '').toLowerCase(), kt = Number((pcApi_('stat', { fileid: keepId, timeformat: 'timestamp' }).metadata || {}).modified) || 0;
+  const same = c => PC_VID_EXT_.test(String(c.name)) && stem(c.name) === stem(st.name) && (Number(c.modified) || 0) <= kt;
+  let del = (fo.contents || []).filter(c => !c.isfolder && Number(c.fileid) !== keepId && (!own || mine(c.name) || same(c)));
+  if (del.length) { const other = {}; parseVideos_(p.videos).forEach(x => { if (x.id === v.id) return; const q = Number((/[?&]fileid=(\d+)/.exec(String(x.link || '')) || [])[1] || 0); if (q) { other[q] = 1; return; }
+      const cm = /[?&]code=([A-Za-z0-9]+)/.exec(String(x.link || '')); if (cm && /pcloud\.(link|com)/i.test(String(x.link))) try { const mm = (pcApi_('showpublink', { code: cm[1] }) || {}).metadata || {}; if (!mm.isfolder && mm.fileid) other[Number(mm.fileid)] = 1; } catch (e) { } });
+    del = del.filter(c => !other[Number(c.fileid)]); }   // más kártya linkjének fájlja soha
   pcCleanName_(keepId, v.name, p);
   del.forEach(c => { try { pcApi_('deletefile', { fileid: c.fileid }); } catch (e) { Logger.log('Régi verzió törlése: ' + e); } });
   if (del.length) try { logEvent_({ name: 'Automatikus', role: 'admin' }, 'pCloud', String(p.name || ''), String(v.name || '') + ': ' + del.length + ' korábbi verzió törölve (a pCloud kukájából visszaállítható) – megmaradt: ' + String(st.name || '')); } catch (e) { }
@@ -1507,3 +1513,35 @@ function pcLinkCheckOnce1_() {
   P.setProperty('PC_LINKCHK1', 'done@' + Date.now() + ' hibás:' + bad.length + ' rendben:' + ok.length);
   return 1;
 }
+/* Régi verziók egyszeri törlése (Ervin, 2026-12-19: „kitörlődnek valamikor az előző verziók?” – elv: csak az utolsó verzió maradjon).
+   Eddig csak jóváhagyáskor és csak a mostani fájlnévmintánál (…_2026_aftermovie_vN) törölt az app; a régebbi nevűek (…_aftermovie_vN) megmaradtak.
+   Itt a kártyán lévő pCloud-link fájlja a mérvadó (nem a név): ugyanabban a mappában az ugyanilyen törzsű (a _vN és a kiterjesztés nélkül azonos nevű),
+   NEM újabb fájlok kerülnek a pCloud kukájába. Soha nem törlődik: más kártya linkjének fájlja, újabb fájl, mappa, az elonezet tartalma.
+   PC_PRUNE_MODE_: 'jovahagyva' = csak a jóváhagyott videók, 'mind' = minden videó. */
+function pcPruneAllRun_(flag, mode) {
+  if (!pcTok_() || PC_HEAVY_RAN_) return 0;
+  const P = PropertiesService.getScriptProperties(); let go = false;
+  withLock_(() => { if (P.getProperty(flag)) return; P.setProperty(flag, 'run@' + Date.now()); go = true; });
+  if (!go) return 0; PC_HEAVY_RAN_ = true;
+  const t0 = Date.now(), del = [], left = [], err = [], keepAll = {}, jobs = [];
+  const fidOf = link => { const code = (/[?&#]code=([A-Za-z0-9]+)/.exec(String(link || '')) || [])[1]; if (!code || !/pcloud\.(link|com)/i.test(String(link))) return 0;
+    const q = Number((/[?&]fileid=(\d+)/.exec(String(link)) || [])[1] || 0); if (q) return q;
+    try { const m = (pcApi_('showpublink', { code: code }) || {}).metadata || {}; return m.isfolder ? 0 : Number(m.fileid) || 0; } catch (e) { return 0; } };
+  readAll_('projects').filter(p => p && p.id && p.status !== 'lemondva' && String(p.date || '').slice(0, 4) >= '2026').forEach(p => parseVideos_(p.videos).forEach(v => {
+    if (Date.now() - t0 > 150e3) return; const f = fidOf(v.link); if (!f) return; keepAll[f] = 1;
+    if (mode === 'mind' || v.st === 'jovahagyva') jobs.push({ p: p, v: v, f: f }); }));
+  const stem = n => String(n).replace(/\.[^.]+$/, '').replace(/_v\d+$/i, '').toLowerCase(), done = {};
+  jobs.forEach(j => { if (Date.now() - t0 > 300e3) { left.push(j.p.name + ' – ' + j.v.name + ' (időkorlát)'); return; }
+    try { const st = pcApi_('stat', { fileid: j.f, timeformat: 'timestamp' }).metadata || {}, dir = Number(st.parentfolderid) || 0; if (!dir || st.isdeleted) { left.push(j.p.name + ' – ' + j.v.name + ' (a kártya fájlja nem található)'); return; }
+      const fo = pcApi_('listfolder', { folderid: dir, timeformat: 'timestamp' }).metadata || {}; if (/elonezet/i.test(String(fo.name))) return;
+      const s0 = stem(st.name), t = Number(st.modified) || 0;
+      (fo.contents || []).filter(c => !c.isfolder && Number(c.fileid) !== j.f && !keepAll[Number(c.fileid)] && !done[Number(c.fileid)] && PC_VID_EXT_.test(String(c.name)) && stem(c.name) === s0 && (Number(c.modified) || 0) <= t)
+        .forEach(c => { try { pcApi_('deletefile', { fileid: Number(c.fileid) }); done[Number(c.fileid)] = 1; del.push(String(j.p.date).slice(0, 10) + ' ' + j.p.name + ' – ' + j.v.name + ': ' + c.name + ' (megmaradt: ' + st.name + ')'); }
+          catch (e) { err.push(c.name + ': ' + String(e && e.message || e)); } }); }
+    catch (e) { err.push(j.p.name + ' – ' + j.v.name + ': ' + String(e && e.message || e)); } });
+  try { DriveApp.createFile('pCloud régi verziók törlése ' + today_() + '.txt', ['Régi verziók a pCloud kukájába – ' + now_() + ' (' + (mode === 'mind' ? 'minden videó' : 'jóváhagyott videók') + ')', 'Kukába: ' + del.length + ', maradt: ' + left.length + ', hiba: ' + err.length, ''].concat(del, ['', 'MARADT:'], left, ['', 'HIBA:'], err).join('\n'), MimeType.PLAIN_TEXT); } catch (e) { }
+  try { logEvent_({ name: 'Automatikus', role: 'admin' }, 'pCloud', 'Régi verziók törlése', [del.length + ' korábbi verzió a pCloud kukájába (visszaállítható).'].concat(del.slice(0, 80), left.map(x => 'maradt: ' + x), err.map(x => 'hiba: ' + x)).join('\n').slice(0, 4000)); } catch (e) { }
+  P.setProperty(flag, 'done@' + Date.now() + ' kukába:' + del.length);
+  return 1;
+}
+function pcPruneAllOnce1_() { if (!/"fin":1/.test(String(PropertiesService.getScriptProperties().getProperty('PC_FIX2') || ''))) return 0; return pcPruneAllRun_('PC_PRUNE1', 'jovahagyva'); }   // Ervin 2026-12-19: „igen, jóváhagyott videóknál, és automatikusan történjen”
