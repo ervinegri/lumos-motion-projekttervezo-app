@@ -57,8 +57,8 @@ async function test() {
   assert.equal(run('qQuoteTotals(S.q).total'), 482791);
   // tételenkénti kedvezmény: a tételnél áthúzott eredeti ár, az összesítésben százalék nélküli „Discount” sor
   run('S.q.opts[0].discMode="items"; S.q.opts[0].items[0].dp="10"');
-  assert.match(run('qPageHtml()'), /<small class="qp-was"><s>EUR 1,451\.00<\/s><\/small><small class="qp-dis">−10%<\/small><b>EUR 1,305\.90<\/b>/);
-  assert.match(run('qPageHtml()'), /<td colspan="1">Item discounts<\/td><td class="r">−EUR 145\.10/);
+  assert.match(run('qPageHtml()'), /<th class="r qp-c-o">Price<\/th><th class="r qp-c-k">Disc\.<\/th>.*<td class="r qp-c-o">EUR 1,451\.00<\/td><td class="r qp-c-k">−10%<\/td><td class="r"><b>EUR 1,305\.90<\/b>/);
+  assert.match(run('qPageHtml()'), /<td colspan="3">Item discounts<\/td><td class="r">−EUR 145\.10/);
   assert.equal(run('qQuoteTotals(S.q).total'), 482791);
   // (2026-12-19) tételkedvezmény + egészre szóló együtt: előbb a tételek, aztán a maradékból a csomagkedvezmény
   run('delete S.q.opts[0].discMode; S.q.opts[0].disc="5"');
