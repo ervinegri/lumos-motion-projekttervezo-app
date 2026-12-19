@@ -6654,3 +6654,8 @@ html body .qp .qp-tbl small.qp-was,html body .qp .qp-tbl small.qp-was s{color:in
 /* (2026-12-19) a tételkedvezmény az összeg alatt: „−15% (−15 000 Ft)” */
 html body .q-sum .q-dis{display:block;letter-spacing:normal!important;text-transform:none!important;font-size:inherit;font-weight:inherit;color:#b45309;white-space:nowrap;line-height:1.35;margin:1px 0}
 html body .qp .qp-tbl small.qp-dis{display:block;font-size:inherit!important;font-weight:600!important;color:#b45309!important;white-space:nowrap;text-transform:none!important;letter-spacing:0!important;margin:0 0 2px!important;line-height:1.3!important}
+/* (2026-12-19 v2) tételkedvezmény: áthúzott eredeti ár fekete, egy fokkal kisebb; a kedvezmény halvány címke („−20%”); a kedvezményes ár félkövér */
+html body .q-sum .q-was{font-size:12px!important;font-weight:500!important;color:var(--ink,#1d2a38)!important}
+html body .q-sum .q-dis{display:table!important;margin:3px 0 3px auto!important;padding:1px 7px!important;border-radius:999px;background:#f3ece3;color:#1d2a38!important;font-size:.85em!important;font-weight:600!important;line-height:1.5!important}
+html body .qp .qp-tbl small.qp-was{font-size:.88em!important;font-weight:500!important;color:#1d2a38!important}html body .qp .qp-tbl small.qp-was s{color:#1d2a38!important}
+html body .qp .qp-tbl small.qp-dis{display:table!important;margin:3px 0 3px auto!important;padding:1px 7px!important;border-radius:999px;background:#f3ece3;color:#1d2a38!important;font-size:.85em!important;font-weight:600!important;line-height:1.5!important}
