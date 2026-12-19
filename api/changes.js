@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "1a2f628726",
+"at": "2026-12-19T08:24:42Z",
+"msg": "pCloud: linkellenőrzés a rendrakás után (minden 2026-os videókártya pCloud-linkje, ahogy a lejátszó kéri)"
+},
+{
 "id": "2901b093ce",
 "at": "2026-12-19T08:19:10Z",
 "msg": "pCloud: rendrakás 2. menet – a kategóriamappákon belüli régi videónkénti almappák (short1, short2 …) összefésülése (Vegan Summit)"
@@ -120,16 +125,6 @@ const ITEMS = [
 "id": "b85546b037",
 "at": "2026-12-18T21:40:41Z",
 "msg": "Termelési vezető: a Díjak összesen és a keret dobozai gépelés közben is helyesen frissülnek"
-},
-{
-"id": "a8aa008352",
-"at": "2026-12-18T20:55:42Z",
-"msg": "Videóablak: a Hozzászólás küldése gomb a szövegdoboz alá, jobbra kerül"
-},
-{
-"id": "89fa58f411",
-"at": "2026-12-18T20:54:31Z",
-"msg": "Javításszám: csak az ügyfélnek elküldött változatok visszadobása számít"
 }
 ];
 const allowed = require('./_auth.js');
