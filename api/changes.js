@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "0f5ce8eee5",
+"at": "2026-12-19T13:41:53Z",
+"msg": "Árajánlat: tételkedvezmény külön „Ár” és „Kedv.” oszlopban (A változat), áthúzás nélkül"
+},
+{
 "id": "ac6200be30",
 "at": "2026-12-19T13:37:28Z",
 "msg": "Alapadatok: a két oszlop sorai egy vonalban – az ügyfél székhelye/adószáma a címke sorába került"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "4b292c11eb",
 "at": "2026-12-19T11:36:41+01:00",
 "msg": "Google-válasz zárolva (lakattal oldható fel, törlés is csak utána); „Google-ön” helyett „Google-ben”"
-},
-{
-"id": "64878708b6",
-"at": "2026-12-19T11:35:17+01:00",
-"msg": "Animáció: a táblázat minden sora (az összesítő sorok is) beúszik, kétszer gyorsabban; hosszú listánál rövidebb lépcső"
 }
 ];
 const allowed = require('./_auth.js');
