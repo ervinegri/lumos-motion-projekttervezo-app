@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "3b58127a72",
+"at": "2026-12-19T12:04:21+01:00",
+"msg": "„Ma” gomb: a látható képernyő jobb alsó sarkához igazítva (visualViewport), iPhone-on nem kerül a lap közepére"
+},
+{
 "id": "d76385f5ca",
 "at": "2026-12-19T12:03:07+01:00",
 "msg": "Kártyastílus 2: 18px sarok, mély lágy árnyék, enyhén áttetsző fehér kártya, színes ikondobozok fehér vonalikonnal a szakaszcímekben, vékony haladásjelző; sötét mód: a már sötétre írt szabályok nem fordulnak vissza; figyelmeztetés-linkek színe"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "efc7c0ff37",
 "at": "2026-12-19T08:08:08Z",
 "msg": "pCloud: egyszeri általános rendrakás a 2026-os projektmappákban (Ervin jóváhagyása: 1., 2., 4. pont) + a törölt projektek üres mappái"
-},
-{
-"id": "3b3d174a58",
-"at": "2026-12-19T08:05:08Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
