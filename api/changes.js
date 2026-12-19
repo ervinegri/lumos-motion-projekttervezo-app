@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "416a4a014c",
+"at": "2026-12-19T12:33:18Z",
+"msg": "Kattintáskor semmi nem ugrik el a kurzor alól: új verzió sáv felfelé nyílik, rögzített szélesség; általános görgetés-igazító kattintásőr; szabály a CLAUDE.md-ben"
+},
+{
 "id": "dc8a3ddd36",
 "at": "2026-12-19T12:32:03Z",
 "msg": "Kézi jóváhagyási emlékeztető: a levél tárgya és szövege szerkeszthető, élő előnézettel"
@@ -127,14 +132,9 @@ const ITEMS = [
 "msg": "pCloud: linkellenőrzés a rendrakás után (minden 2026-os videókártya pCloud-linkje, ahogy a lejátszó kéri)"
 },
 {
-"id": "2901b093ce",
-"at": "2026-12-19T08:19:10Z",
-"msg": "pCloud: rendrakás 2. menet – a kategóriamappákon belüli régi videónkénti almappák (short1, short2 …) összefésülése (Vegan Summit)"
-},
-{
-"id": "11d7dbe4ce",
-"at": "2026-12-19T08:18:45Z",
-"msg": "Új verzió sáv: a hover-buborék megszűnt, az újdonságok csak a „Mi változott?” listában látszanak"
+"id": "1fe6e8cba9",
+"at": "2026-12-19T08:19:31Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
