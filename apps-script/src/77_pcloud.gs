@@ -1579,3 +1579,32 @@ function pcPruneAllRun_(flag, mode) {
   return 1;
 }
 function pcPruneAllOnce1_() { if (!/"fin":1/.test(String(PropertiesService.getScriptProperties().getProperty('PC_FIX2') || ''))) return 0; return pcPruneAllRun_('PC_PRUNE1', 'jovahagyva'); }   // Ervin 2026-12-19: „igen, jóváhagyott videóknál, és automatikusan történjen”
+/* Célzott újralinkelés (2026-12-19): 6 kártya linkjét törölték a pCloudon (7002), a fájlok megvannak, de a pcRelinkFind_ mintái nem ismerik a nevüket.
+   Yolongevity 3 db short → /2026/1010_longevity_summit_2026/shortok/yolongevity/short_<n>_sub.mp4; Kohanecz Margó → …/1127_kohanecz_margo_3_db_short_videoja/short_video/margo_<n>[_vN].mp4 (a legmagasabb).
+   Csak a nem lejátszható kártyák; a sorszám a kártya nevéből (zárójel nélkül). Az eredmény a Drive-on („pCloud újralinkelés <dátum>.txt”) és a Naplóban. */
+function pcRelinkOnce1_() {
+  if (!pcTok_() || PC_HEAVY_RAN_) return 0;
+  const P = PropertiesService.getScriptProperties(); let go = false;
+  withLock_(() => { if (P.getProperty('PC_RELINK1')) return; P.setProperty('PC_RELINK1', 'run@' + Date.now()); go = true; });
+  if (!go) return 0; PC_HEAVY_RAN_ = true;
+  const root = pcRoot_(), tk = pcTok_(), out = [];
+  const T = [{ re: /yolongevity/i, dir: root + '/2026/1010_longevity_summit_2026/shortok/yolongevity', pick: (fs, n) => fs.find(f => String(f.name).toLowerCase() === 'short_' + n + '_sub.mp4') },
+    { re: /kohanecz/i, dir: root + '/2026/1127_kohanecz_margo_3_db_short_videoja/short_video', pick: (fs, n) => fs.filter(f => new RegExp('^margo_' + n + '(_v\\d+)?\\.mp4$', 'i').test(String(f.name)))
+      .sort((a, b) => Number((/_v(\d+)/.exec(String(b.name)) || [])[1] || 1) - Number((/_v(\d+)/.exec(String(a.name)) || [])[1] || 1))[0] }];
+  T.forEach(t => { let fs = []; try { fs = (pcApi_('listfolder', { path: t.dir }).metadata || {}).contents || []; } catch (e) { out.push(t.dir + ': nem olvasható – ' + String(e && e.message || e)); return; }
+    readAll_('projects').filter(p => p && p.id && p.status !== 'lemondva' && t.re.test(String(p.name || ''))).forEach(p => parseVideos_(p.videos).forEach(v => {
+      if (!v || v.k === 'foto' || !v.link) return; if (pcLinkPlayable_(v.link)) { out.push(p.name + ' – ' + v.name + ': már lejátszható, nem változott'); return; }
+      const n = (/(\d+)/.exec(String(v.name || '').replace(/\([^)]*\)/g, ' ')) || [])[1]; const f = n && t.pick(fs.filter(x => !x.isfolder), n);
+      if (!f) { out.push(p.name + ' – ' + v.name + ': NINCS illő fájl (' + t.dir + ')'); return; }
+      try { const pub = pcApi_('getfilepublink', { fileid: Number(f.fileid) }), link = pcPubUrl_(tk.host, pub.code); let set = false;
+        withLock_(() => { const sh = sheetFor_('projects'), row = findRow_(sh, p.id); if (!row) return; const p2 = readRow_('projects', sh, row), vids = parseVideos_(p2.videos), v2 = vids.find(x => x.id === v.id); if (!v2 || v2.link !== v.link) return;
+          v2.link = link; p2.videos = JSON.stringify(vids); putRow_('projects', sh, p2, row); set = true; dataBump_(); dbFlush_(); });
+        const ok = pcLinkPlayable_(link);
+        out.push(p.name + ' – ' + v.name + ': ' + (set ? 'új link → ' + f.name + (ok ? ' (lejátszható)' : ' (FIGYELEM: a lekérés nem sikerült)') : 'a kártya közben változott, nem írtam át'));
+        if (set) try { logEvent_(null, 'pCloud-párosítás', String(p.name || ''), String(v.name || '') + ' → ' + String(f.name) + ' (új link: a régit törölték a pCloudon)'); } catch (e) { } }
+      catch (e) { out.push(p.name + ' – ' + v.name + ': HIBA ' + String(e && e.message || e)); } })); });
+  try { if (typeof pvKick_ === 'function') pvKick_('párosítás'); } catch (e) { }
+  try { DriveApp.createFile('pCloud újralinkelés ' + today_() + '.txt', ['pCloud újralinkelés – ' + now_(), ''].concat(out).join('\n'), MimeType.PLAIN_TEXT); } catch (e) { }
+  P.setProperty('PC_RELINK1', 'done@' + Date.now());
+  return 1;
+}
