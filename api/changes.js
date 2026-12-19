@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "4e1cb0ba1b",
+"at": "2026-12-19T08:28:56Z",
+"msg": "pCloud: csak a legutolsó verzió marad – jóváhagyáskor a régebbi elnevezésű verziók is a kukába, és egyszeri pótlás a 2026-os jóváhagyott videókra"
+},
+{
 "id": "1a2f628726",
 "at": "2026-12-19T08:24:42Z",
 "msg": "pCloud: linkellenőrzés a rendrakás után (minden 2026-os videókártya pCloud-linkje, ahogy a lejátszó kéri)"
@@ -117,14 +122,9 @@ const ITEMS = [
 "msg": "Jóváhagyási emlékeztető: a kiküldött levél visszanézhető a bejegyzés alatt; a visszanézésben nincs aláírás"
 },
 {
-"id": "99d3d1ce2e",
-"at": "2026-12-18T21:54:19Z",
-"msg": "Stábkártya: a fogaskerék a név sorának közepén"
-},
-{
-"id": "b85546b037",
-"at": "2026-12-18T21:40:41Z",
-"msg": "Termelési vezető: a Díjak összesen és a keret dobozai gépelés közben is helyesen frissülnek"
+"id": "34e60b6441",
+"at": "2026-12-18T21:54:35Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
