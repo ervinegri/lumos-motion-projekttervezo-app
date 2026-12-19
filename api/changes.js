@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "954b918be2",
+"at": "2026-12-19T09:09:24Z",
+"msg": "Két jóváhagyási emlékeztető (finomabb + határidős), beállítás a videótábla ⚙️ menüjében, kézi küldés előnézettel"
+},
+{
 "id": "edf956136d",
 "at": "2026-12-19T08:51:04Z",
 "msg": "Videó-hozzászólások: hány napja (pl. 1 napja); a kiküldött levél betöltése nem ragad be újrarajzoláskor"
@@ -115,11 +120,6 @@ const ITEMS = [
 "id": "625065b433",
 "at": "2026-12-19T07:34:21Z",
 "msg": "Fizetések: a táblázat gépen középre kerül"
-},
-{
-"id": "1ea422f058",
-"at": "2026-12-19T07:33:03Z",
-"msg": "Bérkalkulátor: a százalékmező a szám hosszához igazodik, nem vágja le"
 }
 ];
 const allowed = require('./_auth.js');
