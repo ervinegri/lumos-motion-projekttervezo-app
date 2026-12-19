@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "edc5fb417f",
+"at": "2026-12-19T07:42:49Z",
+"msg": "Videók kiküldése: egyik címzett sincs előre bepipálva"
+},
+{
 "id": "11acad2ebd",
 "at": "2026-12-19T07:40:00Z",
 "msg": "pCloud: a kézi projektmappák összefésülése folyamatosan (átnevezéskor és éjjelente), a megosztott mappa marad"
@@ -137,14 +142,9 @@ const ITEMS = [
 "msg": "Banki kiadások: a havi fix tétel részét képező kártyás terhelés magától elvetve (név + összeg, tanulható kereskedő → fix), kézi „havi fix része” gomb"
 },
 {
-"id": "a30a800eb8",
-"at": "2026-12-18T11:05:32Z",
-"msg": "Bevétel és kiadás: dátum a kiadástáblában, automatikus rezsi-szabály banki tételekre, bankköltség ÁFA-mentes, Bolt-fuvar neve csak „Bolt taxi”"
-},
-{
-"id": "1a1745b4b0",
-"at": "2026-12-18T11:02:40Z",
-"msg": "Tagi kölcsön: összecsukáskor a fejléc a kurzor alatt marad (nem ugrik el a nézet)"
+"id": "8e693e9da0",
+"at": "2026-12-18T11:05:51Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
