@@ -51,8 +51,9 @@
     ORD.forEach(b=>b.cols.forEach(c=>c.cards.forEach(x=>{if(x.lk&&x.i)LKI[x.lk]=x.i;})));
     const FB=[],BR=[];const card=(c,k,pid)=>{const fi=!c.lk&&c.fb&&c.fb.length?FB.push(c)-1:-1,bi=k==='brief'&&c.vid?BR.push({pid,vid:c.vid,n:c.n})-1:-1;return `<div class="kc${c.lk||fi>=0||bi>=0?' go':''}${bi>=0?` " data-br="${bi}`:''}${c.fix&&!c.lk?' fixing':''}"${c.lk?` data-lk="${esc(c.lk)}"`:''}${fi>=0?` data-fb="${fi}"`:''}>${c.foto?'📷 ':''}${esc(c.n)}<div class="m">${k==='kesz'?'<span class="b ok" title="Jóváhagyva">✓</span>':c.fix?`<span class="b fix">${c.fix}. javítás</span>`:''}${bi>=0?'<span class="b go2 br">Brief megírása ▸</span>':''}</div></div>`;};   /* nincs külön gomb: az egész kártya kattintható; javítás alatt: az ügyfél kérései */
     const SHUT=(()=>{try{return JSON.parse(localStorage.getItem('lm_pshut')||'[]');}catch(e){return [];}})();   /* becsukott projektek (Ervin, 2026-12-18) – eszközönként megjegyezve */
-    const sec=b=>`<section class="pj${SHUT.indexOf(b.id)>=0?' shut':''}" data-pj="${esc(b.id)}"><h2 role="button" tabindex="0" aria-expanded="${SHUT.indexOf(b.id)<0}" title="Kinyitás / becsukás"><i class="pj-car" aria-hidden="true">▾</i><span class="pn">${esc(b.name)}</span><small>${nOk(b)}/${nAll(b)} kész</small>${nBr(b)?`<span class="y">${nBr(b)} briefre vár</span>`:''}${nYou(b)?`<span class="y">${nYou(b)} visszajelzésre vár</span>`:''}</h2><div class="kb">${b.cols.map(c=>`<div class="col k-${esc(c.k)}${c.you?' you':''}"><h3>${esc(c.l)} <i>${c.cards.length}</i></h3><div class="cc">${c.cards.map(x=>card(x,c.k,b.id)).join('')||'<div class="empty">–</div>'}</div></div>`).join('')}</div></section>`;
+    const sec=b=>`<section class="pj${SHUT.indexOf(b.id)>=0?' shut':''}" data-pj="${esc(b.id)}"><h2 role="button" tabindex="0" aria-expanded="${SHUT.indexOf(b.id)<0}" title="Kinyitás / becsukás"><i class="pj-car" aria-hidden="true">▾</i><span class="pj-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg></span><span class="pn">${esc(b.name)}</span><small>${nOk(b)}/${nAll(b)} kész</small>${nBr(b)?`<span class="y">${nBr(b)} briefre vár</span>`:''}${nYou(b)?`<span class="y">${nYou(b)} visszajelzésre vár</span>`:''}</h2><div class="kb">${b.cols.map(c=>`<div class="col k-${esc(c.k)}${c.you?' you':''}"><h3>${esc(c.l)} <i>${c.cards.length}</i></h3><div class="cc">${c.cards.map(x=>card(x,c.k,b.id)).join('')||'<div class="empty">–</div>'}</div></div>`).join('')}</div></section>`;
     $('main').innerHTML=sbar+ORD.map(sec).join('');
+    pmEnter();
     {const L=[];ORD.forEach(b=>b.cols.filter(c=>c.k==='ugyfel').forEach(c=>c.cards.forEach(x=>{if(x.lk)L.push(x.lk);})));ORD.forEach(b=>b.cols.filter(c=>c.k!=='ugyfel').forEach(c=>c.cards.forEach(x=>{if(x.lk&&L.indexOf(x.lk)<0)L.push(x.lk);})));preload(L.slice(0,24));}
     fbPreload(FB);
     document.querySelectorAll('.pj>h2').forEach(h=>{const tg=()=>{const sc=h.parentElement,id=sc.dataset.pj,on=!sc.classList.contains('shut');sc.classList.toggle('shut',on);h.setAttribute('aria-expanded',String(!on));try{let L=JSON.parse(localStorage.getItem('lm_pshut')||'[]').filter(x=>x!==id);if(on)L.push(id);localStorage.setItem('lm_pshut',JSON.stringify(L.slice(-200)));}catch(e){}};h.onclick=tg;h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg();}};});
@@ -60,6 +61,13 @@
     document.querySelectorAll('.kc[data-br]').forEach(el=>el.onclick=()=>brShow(BR[+el.dataset.br],!!d.staff));
     document.querySelectorAll('.kc.go[data-lk]').forEach(el=>el.onclick=ev=>{if(ev.metaKey||ev.ctrlKey){window.open(el.dataset.lk,'_blank','noopener');return;}openVid(el.dataset.lk);});
     wire();}
+  /* beúszás (mint a Projekttervezőben, motion.js): a projektkártyák és a videókártyák finoman, egymás után úsznak be – csak az első kirajzoláskor,
+     a háttérbeli frissítés nem villantja újra; „kevesebb mozgás” beállításnál nincs (Ervin, 2026-12-19) */
+  let PM_DONE=false;
+  function pmEnter(){if(PM_DONE)return;PM_DONE=true;try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;}catch(e){return;}
+    const E='cubic-bezier(.2,.8,.2,1)',A=(el,f,o)=>{try{if(el.animate)el.animate(f,Object.assign({easing:E,fill:'backwards'},o));}catch(e){}};
+    document.querySelectorAll('#main>.staff,#main>.pj').forEach((el,i)=>{if(i>8)return;A(el,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:220,delay:i*40});
+      el.querySelectorAll('.kc').forEach((c,j)=>{if(j>24)return;A(c,[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:200,delay:i*40+60+j*14});});});}
   /* a jóváhagyó oldal a portál saját ablakában (Ervin, 2026-12-15): ugyanarról a címről (/KÓD), a háttérben ELŐRE betöltve (?pf=1),
      így kattintásra azonnal látszik. Az előtöltés nem számít megnyitásnak: a megnyitást 'lm-show' üzenettel jelezzük a keretnek. */
   const PFR={};let OV=null,OPEN='',DIRTY=false;

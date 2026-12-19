@@ -345,6 +345,25 @@ video:focus,video:focus-visible,:fullscreen,:fullscreen:focus,:fullscreen:focus-
 .upbox:hover .uphint,.upbox:focus-within .uphint{display:block!important}
 .row .modx{flex:1 1 0!important;order:-1!important;border:1px solid var(--line)!important;border-radius:12px;background:#fff!important;color:#26323a!important;text-decoration:none!important;font-weight:600;font-size:14px!important;padding:10px 8px!important}.row .modx:hover{background:#f3f5f8!important}
 </style>
+<style>/* az ügyfélportál ablakában (html.emb) a portál új kinézete (Ervin, 2026-12-19): Figtree betű, semleges szürkék, sötét módban az ablak „Éjkék” színe.
+   A levélből közvetlenül megnyitott jóváhagyó oldal változatlan. */
+@font-face{font-family:Figtree;font-style:normal;font-display:swap;font-weight:300 900;src:url(fonts/figtree-latin-ext-wght-normal.woff2) format('woff2-variations');unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Figtree;font-style:normal;font-display:swap;font-weight:300 900;src:url(fonts/figtree-latin-wght-normal.woff2) format('woff2-variations');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+html.emb{--ink:#1c1c1c;--mut:#6b6b6b;--line:#e6e6e6}
+html.emb body,html.emb body :is(button,input,textarea,select,.vn-d){font-family:Figtree,system-ui,-apple-system,'Segoe UI',sans-serif!important;letter-spacing:-.003em}
+html.emb body .vn-mid{color:var(--ink)}
+html.emb body .vn-d{background:#ececec;color:#3a3a3a}
+html.emb body .vn-b{border-color:#dcdcdc}
+html.emb body textarea{border-radius:8px}
+html.emb.pdark{--ink:#e8ecf0;--mut:#93a0ae;--line:#2c3540}
+html.emb.pdark,html.emb.pdark body,html.emb.pdark body>.card,html.emb.pdark body .side,html.emb.pdark body #ask{background:#131922!important}
+html.emb.pdark body .vn-mid,html.emb.pdark body .vn-mid b{color:#e8ecf0!important}
+html.emb.pdark body .vn-d{background:#222a35;color:#c3ccd6}
+html.emb.pdark body .vn-b{background:#1a212b;border-color:#2c3540;color:#e8ecf0}
+html.emb.pdark body .vdone{background:#18261e!important;border-color:#2f6b45!important;color:#9fd3b0!important}html.emb.pdark body .vdone b{color:#e8ecf0!important}
+html.emb.pdark body .player{background:#06090d}
+html.emb.pdark body :is(textarea,input){background:#1a212b!important;border-color:#2c3540!important}
+</style>
 </head>
 <body>
 <div id="intro" aria-hidden="true"><img src="logo-jovahagyas.png" width="1316" height="373" alt=""><div class="ibar"><i></i></div></div>

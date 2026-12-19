@@ -245,6 +245,17 @@ function portalMailLine_(p, to) {
   try { const cn = String(p && p.client || '').trim().toLowerCase(), c = cn ? readAll_('clients').find(x => String(x.name || '').trim().toLowerCase() === cn) : null; if (!c || typeof portalEmails_ !== 'function') return '';
     const pe = portalEmails_(c), rc = String(to || '').split(/\s*,\s*/).map(x => x.trim().toLowerCase()).filter(Boolean); if (!rc.some(x => pe.indexOf(x) >= 0)) return '';
     return clientEn_(p) ? 'You can follow all your videos in one place on our client portal: ' + CLIENT_URL.replace(/^https?:\/\//, '') : 'Az összes videótokat egy helyen, az ügyfélportálon is követheted: ' + CLIENT_URL.replace(/^https?:\/\//, ''); } catch (e) { return ''; } }
+/** Ügyfélportál-gomb a „Videó megtekintése” gomb mellé (Ervin, 2026-12-19): csak ha a címzettek közül valakinek van portál-hozzáférése –
+ *  a portálon a belépő a saját Google-fiókjával csak a saját cége anyagait látja (79_ugyfelportal.gs). Különben üres. */
+function portalMailBtn_(p, to) {
+  if (!portalMailLine_(p, to)) return ''; const en = clientEn_(p);
+  return '<a class="lmpbtn" href="' + escapeHtml_(CLIENT_URL) + '" style="display:inline-block;vertical-align:middle;margin:6px 0 6px 8px;background:#ffffff;border:1px solid #d9dee6;border-radius:10px;padding:19px 18px;text-decoration:none;color:#1d2a38;font-family:Montserrat,Arial,sans-serif;font-size:14px;font-weight:600;line-height:22px;white-space:nowrap">'
+    + (en ? 'Sign in to the client portal &nbsp;&rarr;' : 'Belépés az ügyfélportálra &nbsp;&rarr;') + '</a>'; }
+/** a levél HTML-sorai: a portál-mondat helyett (és az előtte álló üres sor helyett) a gomb az első megtekintő gomb mellé kerül; ha nincs ilyen gomb, a mondat marad */
+function portalMailMerge_(lines, pl, pb, isBtn) {
+  if (!pb || !pl) return lines.map(x => x.h); const k = lines.findIndex(x => isBtn(x.l)); if (k < 0) return lines.map(x => x.h);
+  const j = lines.findIndex(x => String(x.l).trim() === pl), skip = {}; if (j >= 0) { skip[j] = 1; if (j > 0 && !String(lines[j - 1].l).trim()) skip[j - 1] = 1; }
+  return lines.map((x, i) => i === k ? x.h + pb : x).filter((x, i) => !skip[i]).map(x => typeof x === 'string' ? x : x.h); }
 function videoClient_(u, a) {
   a = a || {}; const fin = VC_FINAL_;
   { const lk = str_(a.link, 500).trim(), tl = str_(a.to, 600).trim().toLowerCase(), rep = vidRepeat_(str_(a.projectId, 64), str_(a.id, 40), v => v.st === (fin ? 'jovahagyva' : 'leadva') && v.link === lk && (v.cm || []).some(c => c && c.by === u.name && /^(Ügyfélnek elküldve|TESZT: az ügyfélnek)/.test(String(c.t || '')) && String(c.t || '').toLowerCase().indexOf(tl) >= 0 && sentAgo_(c.at) < 180000));
@@ -267,7 +278,7 @@ function videoClient_(u, a) {
   text = text.split(link).join(pageUrl); if (text.indexOf(pageUrl) < 0 && !(VC_DELIVER_ && (VC_DL_ || /https?:\/\/\S+/i.test(text)))) text = text + '\n\n' + pageUrl;
   const mdN = VC_DELIVER_ ? 1e9 : (VC_MD_ || (a && a.md)) ? text.split('\n').length : 0;   // a.md: a kiküldő ablak formázó sávval írt levele (2026-12-10)   // ennyi sor formázott (a vezető szerkesztette); az utána fűzött továbbküldő linkek sima szövegek
   /* az ügyfélportál linkje is (ügyfél kérése, 2026-12-17): ha a címzettek között van portál-hozzáférésű, a levél végére – a felület előnézete ugyanezt mutatja */
-  if (!VC_DELIVER_) { const pl = portalMailLine_(p, to); if (pl && text.indexOf(pl) < 0) text = text + '\n\n' + pl; }
+  const pl = portalMailLine_(p, to), pb = portalMailBtn_(p, to); if (pl && text.indexOf(pl) < 0) text = text + '\n\n' + pl;   // a kész anyagok kiküldésében is (Ervin, 2026-12-19); a HTML-ben gombként a megtekintő gomb mellett
   /* véglegesként (ügyfél-jóváhagyás nélkül): a videó saját linkje is a levélbe kerül, hogy az ügyfél csak kimásolja és továbbküldje (Ervin, 2026-12-04 – Szilvi kérése) */
   if (fin && !VC_DELIVER_) { const F = fwd.filter(x => /^https?:\/\/\S+$/i.test(x.l)).filter((x, i, l) => l.findIndex(y => y.l === x.l) === i);
     if (F.length) text = text + '\n\n' + (clientEn_(p) ? (F.length > 1 ? 'To share – anyone can open these links, just copy and forward them:' : 'To share – anyone can open this link, just copy and forward it:') : (F.length > 1 ? 'Továbbküldéshez – ezeket a linkeket bárki megnyithatja, csak másold ki és küldd tovább:' : 'Továbbküldéshez – ezt a linket bárki megnyithatja, csak másold ki és küldd tovább:')) + '\n' + (F.length > 1 ? F.map(x => vShort_(x.n) + ': ' + x.l).join('\n') : F[0].l); }
@@ -277,7 +288,7 @@ function videoClient_(u, a) {
     + '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="display:inline-table;border-collapse:collapse;vertical-align:middle"><tr><td style="vertical-align:middle;font-size:15px;font-weight:600;color:#1d2a38;line-height:26px;white-space:nowrap">' + (clientEn_(p) ? (ids.length > 1 ? 'Watch the videos' : v && v.k === 'foto' ? 'View the photos' : 'Watch the video') : (ids.length > 1 ? 'Videók' : v && v.k === 'foto' ? 'Fotók' : 'Videó') + ' megtekintése') + '</td>'
     + '<td style="vertical-align:middle;padding-left:12px;line-height:0;font-size:0"><span style="display:inline-block;padding:7px 7px 7px 10px;border-radius:50%;background:#1d2a38;line-height:0;font-size:0"><span style="display:block;width:0;height:0;border-style:solid;border-width:6px 0 6px 10px;border-color:transparent transparent transparent #ffffff"></span></span></td></tr></table></span></a>';   // CSS-sel rajzolt lejátszás gomb (a ▶ jelet a Gmail sárga emojivá alakítja)   // Lumos postabélyegzős „levél” gomb (a pecsét kép: /mail/stamp.png)
   const btnCss = '<style>.lmbtn:hover{background:#efe3c6!important;border-color:#d4b97c!important;box-shadow:0 4px 12px rgba(29,42,56,.16)}.lmbtn:active{background:#e6d4ab!important;box-shadow:inset 0 2px 5px rgba(29,42,56,.18)}.lmbtn .lmstamp{transition:transform .2s}.lmbtn:hover .lmstamp{transform:rotate(-8deg) scale(1.06)}.lmbtn:active .lmstamp{transform:rotate(-8deg) scale(.96)}</style>';
-  const sig0 = signatureFor_(u), sig = sig0 && clientEn_(p) ? sigEn_(sig0, u.name) : sig0, html = text.split(/\n/).map((l, i) => l.trim() === pageUrl ? btn : VC_DL_ && l.trim() === LMBTN_TOK_ ? lmMailBtn_(VC_DL_.url, VC_DL_.label) : i < mdN ? mdMailUrl_(l) : escapeHtml_(l).replace(/(https?:\/\/\S+)/g, '<a href="$1">$1</a>').replace(/(^|[\s(])(ugyfelportal\.lumosmotion\.hu)(?=$|[\s.,)])/g, '$1<a href="https://$2">$2</a>')).join('<br>');   /* a kiküldő ablak formázott szövege (félkövér, lista…) */
+  const sig0 = signatureFor_(u), sig = sig0 && clientEn_(p) ? sigEn_(sig0, u.name) : sig0, html = portalMailMerge_(text.split(/\n/).map((l, i) => ({ l: l, h: l.trim() === pageUrl ? btn : VC_DL_ && l.trim() === LMBTN_TOK_ ? lmMailBtn_(VC_DL_.url, VC_DL_.label) : i < mdN ? mdMailUrl_(l) : escapeHtml_(l).replace(/(https?:\/\/\S+)/g, '<a href="$1">$1</a>').replace(/(^|[\s(])(ugyfelportal\.lumosmotion\.hu)(?=$|[\s.,)])/g, '$1<a href="https://$2">$2</a>') })), pl, pb, l => l.trim() === pageUrl || !!(VC_DL_ && l.trim() === LMBTN_TOK_)).join('<br>');   /* a kiküldő ablak formázott szövege (félkövér, lista…) */
   const subj = (live ? '' : '[TESZT – valójában neki: ' + to + '] ') + (str_(a.subject, 200).trim() || (ids.length > 1 ? 'Elkészültek: ' + ids.length + ' db videó – ' + p.name : 'Elkészült: ' + (v ? vShort_(v.name) : 'videó') + ' – ' + p.name));
   if (VC_DL_) text = mailBtnPlain_(text, VC_DL_.url);
   MAIL_CAP_ = [];
@@ -714,7 +725,7 @@ function clientRemindMail_(p, code, g, sender, tos) {
   const sig0 = signatureFor_(sender), sig = sig0 && en ? sigEn_(sig0, sender.name) : sig0;
   const dlRe = /( by [A-Z][a-z]+day, \d+ [A-Z][a-z]+ \d{4}| \d{4}\. [a-zá-ű]+ \d+-ig \([a-zá-ű]+\))/;   // a határidő félkövéren
   const lineHtml = l => { const m = dlRe.exec(l); return m ? escapeHtml_(l.slice(0, m.index)) + ' <b>' + escapeHtml_(m[0].trim()) + '</b>' + escapeHtml_(l.slice(m.index + m[0].length)) : escapeHtml_(l); };
-  const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + T.lines.map(lineHtml).join('<br>') + '<br><br>' + btn + '</div>' + (sig ? '<br>' + sig.html : '');
+  const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + T.lines.map(lineHtml).join('<br>') + '<br><br>' + btn + portalMailBtn_(p, tos.join(', ')) + '</div>' + (sig ? '<br>' + sig.html : '');
   return { T: T, url: url, sig: sig, html: html };
 }
 const REMIND_RE_ = /^(⏰ Jóváhagyási emlékeztető elküldve|TESZT: a jóváhagyási emlékeztető)/;
@@ -737,7 +748,7 @@ function clientRemindSend_(p, code, g, users, live) {
   const sendTo = live ? tos.join(', ') : String(sender.email || ''); if (!sendTo) return 'nincs küldő cím';
   const subj = (live ? '' : '[TESZT – valójában neki: ' + tos.join(', ') + '] ') + T.subj;
   MAIL_CAP_ = []; let sent, cap;
-  try { sent = gmailSend_(sendTo, subj, T.lines.join('\n') + '\n\n' + url + (sig ? '\n\n' + sig.text : ''), Object.assign(mailOptsFor_(sender, html), { name: sender.name || 'Lumos Motion', __keepFrom: 1 })); } finally { cap = MAIL_CAP_; MAIL_CAP_ = null; }
+  try { sent = gmailSend_(sendTo, subj, T.lines.join('\n') + '\n\n' + url + (portalMailLine_(p, tos.join(', ')) ? '\n\n' + portalMailLine_(p, tos.join(', ')) : '') + (sig ? '\n\n' + sig.text : ''), Object.assign(mailOptsFor_(sender, html), { name: sender.name || 'Lumos Motion', __keepFrom: 1 })); } finally { cap = MAIL_CAP_; MAIL_CAP_ = null; }
   if (!sent) return 'a levél nem ment ki (e-mailek szünetelnek?)';
   const ids = g.vs.map(v => v.id), dlTxt = (g.stage ? ' – ' + g.stage + '. emlékeztető' : '') + (g.dlK ? ' – határidő: ' + huDateLong_(g.dlK) : '') + (g.by ? ' – kézzel' : ' – automatikusan'), cmAt = now_();   /* a bejegyzés szerzője a küldő (az ő postafiókjából megy), a végén a jel, hogy automatikus vagy kézi volt (Ervin, 2026-12-19) */
   if (cap && cap.length) mailCopyPut_(ids.map(id => p.id + '|' + id + '|' + String(cmAt).replace('T', ' ').slice(0, 16)), cap[cap.length - 1]);   // a kiküldött emlékeztető másolata: a hozzászólásoknál visszanézhető
@@ -1166,7 +1177,7 @@ function clientSummary_(o, t) {
       + (r.msg ? '<div style="font-size:14px;color:#202124;margin-top:10px;padding-top:10px;border-top:1px solid ' + (r.ok ? '#cfe9d9' : '#f3d0cb') + '"><span style="font-size:12px;color:#6b7680">Az üzeneted:</span><br>' + mdMail_(r.msg) + '</div>' : '') + '</td></tr></table>';
     const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55;color:#202124"><p style="margin:0 0 12px">Kedves ' + escapeHtml_(nm) + '!</p><p style="margin:0 0 14px">' + escapeHtml_(lead) + '</p>'
       + rows.map(box).join('')   /* a projekt neve a tárgyban van */
-      + '<p style="margin:16px 0 14px">' + escapeHtml_(next) + '</p><p style="margin:0 0 10px">A videókat bármikor visszanézheted:</p><p style="margin:0">' + lmMailBtn_(url, multi ? 'Videók megtekintése' : 'Videó megtekintése') + '</p>'
+      + '<p style="margin:16px 0 14px">' + escapeHtml_(next) + '</p><p style="margin:0 0 10px">A videókat bármikor visszanézheted:</p><p style="margin:0">' + lmMailBtn_(url, multi ? 'Videók megtekintése' : 'Videó megtekintése') + portalMailBtn_(p, tos.join(', ')) + '</p>'
       + '<p style="margin:22px 0 0;font-size:12px;color:#80868b;font-style:italic">Ezt az értesítést a Lumos Motion Kft. Projekttervező szoftvere küldte.</p></div>';
     const text = 'Kedves ' + nm + '!\n\n' + lead + '\n' + rows.map(r => '\n' + (r.ok ? '✓ ' : '✎ ') + r.v.name + ' – ' + (r.ok ? 'jóváhagyva' : 'módosítást kértél') + (r.msg ? '\nAz üzeneted: ' + r.msg : '')).join('\n') + '\n\n' + next + '\n\nA jóváhagyó oldal: ' + url;
     const live = clientMailLive_(), to = live ? tos.join(', ') : String(o.s || ''); if (!to) return;
@@ -1440,7 +1451,7 @@ function vidAutoPreview_(u, a) {
   const m = vidAutoText_(p, vs, fin, fl.to, link); { const pl = portalMailLine_(p, fl.to); if (pl && m.text.indexOf(pl) < 0) m.text += '\n\n' + pl; }   // ugyanaz a portál-sor, ami kimegy
   const sig0 = signatureFor_(su), sig = sig0 && clientEn_(p) ? sigEn_(sig0, su.name) : sig0;
   const btn = '<span style="display:inline-block;background:#f6efe1;border:1px solid #e3d3b0;border-radius:10px;padding:8px 18px;font-weight:600;color:#1d2a38">' + (clientEn_(p) ? (vs.length > 1 ? 'Watch the videos' : 'Watch the video') : (vs.length > 1 ? 'Videók megtekintése' : vs[0].k === 'foto' ? 'Fotók megtekintése' : 'Videó megtekintése')) + ' ▶</span>';
-  const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + String(m.text).split(/\n/).map(l => l.trim() === link ? btn : escapeHtml_(l)).join('<br>') + '</div>' + (sig ? '<br>' + sig.html : '');
+  const html = '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55">' + portalMailMerge_(String(m.text).split(/\n/).map(l => ({ l: l, h: l.trim() === link ? btn : escapeHtml_(l) })), portalMailLine_(p, fl.to), portalMailBtn_(p, fl.to), l => l.trim() === link).join('<br>') + '</div>' + (sig ? '<br>' + sig.html : '');
   const tos = String(fl.to || '').split(/\s*,\s*/).filter(Boolean);
   const subjD = m.subject || (vs.length > 1 ? 'Elkészültek: ' + vs.length + ' db videó – ' + p.name : 'Elkészült: ' + vs[0].name + ' – ' + p.name);
   return { text: mgr ? String(m.text) : '', link: mgr ? link : '', subject: subjD, sig: sig ? sig.html : '', fin: fin, to: mgr ? tos.join(', ') : '', toTxt: mgr ? '' : (tos.length > 1 ? 'az ügyfél (' + tos.length + ' címzett)' : 'az ügyfél'), from: nick_(su.name, su.email) + (mgr ? ' <' + String(su.email || '') + '>' : ''), html: html, test: !clientMailLive_() };
