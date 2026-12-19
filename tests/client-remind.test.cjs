@@ -47,6 +47,13 @@ let w = B().find(x => x.id === v0.id); assert.ok(w.cm.some(c => /^⏰ Jóváhagy
 /* a második kézi küldés már a 2. (határidős) levél */
 pv = R(admin, 'clientRemindManual', { projectId: 'proj-flow01', id: v0.id, preview: 1 });
 assert.equal(pv.stage, 2); assert.ok(/felár ellenében/.test(pv.html) && /nyersanyagot véglegesen töröljük/.test(pv.html), pv.html);
+assert.ok(pv.subj && /felár ellenében/.test(pv.text), 'az előnézet visszaadja a szerkeszthető tárgyat és szöveget');
+/* szerkesztett tárgy és szöveg: az előnézet és a kiküldött levél is azt tartalmazza */
+pv = R(admin, 'clientRemindManual', { projectId: 'proj-flow01', id: v0.id, preview: 1, subject: 'Saját tárgy', text: 'Kedves Anna!\n\nSaját szöveg a levélben.' });
+assert.ok(/Saját tárgy/.test(pv.subject) && /Saját szöveg a levélben/.test(pv.html) && !/felár/.test(pv.html), pv.html);
+ctx.__mails.length = 0;
+R(admin, 'clientRemindManual', { projectId: 'proj-flow01', id: v0.id, subject: 'Saját tárgy', text: 'Saját szöveg a levélben.' });
+assert.ok(ctx.__mails.some(m => /Saját tárgy/.test(String(m.subj || '')) && /Saját szöveg a levélben/.test(JSON.stringify(m))), JSON.stringify(ctx.__mails).slice(0, 400));
 /* kikapcsolt emlékeztetőknél határidő nélküli szöveg (nincs automatikus elfogadás, így határidőt sem írunk) */
 R(admin, 'clRemSet', { projectId: 'proj-flow01', off: true, dl: 5, r1: 3, r2: 4 });
 pv = R(admin, 'clientRemindManual', { projectId: 'proj-flow01', id: v0.id, preview: 1 });

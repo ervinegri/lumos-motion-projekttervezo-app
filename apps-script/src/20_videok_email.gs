@@ -695,10 +695,11 @@ function clientRemindManual_(u, a) {
   const C = vidFlowOf_(p).rm, sentK = last.at.slice(0, 10), todayK = today_(), useDl = !C.off && sentK >= CL_DL_FROM_, dlK = useDl ? addWorkdays_(sentK, C.dl) : '';
   const vs = vids.filter(x => x.cl === v.cl && x.st === 'leadva' && !x.okAt && (x.id === v.id || ((y => y && y.at === last.at)(clLastSend_(x)))));
   const g = { code: v.cl, last: last, vs: vs, dlK: dlK, stage: useDl ? clRemStage_(C, sentK, todayK, clRemDone_(v, last), true) : 0, dl: C.dl, by: u.name };
+  { const subj = str_(a.subject, 300).trim(), text = str_(a.text, 6000).trim(); if (subj || text) g.custom = { subj: subj, text: text }; }   /* a levél szerkesztett tárgya / szövege (a gomb és az aláírás marad) */
   const users = loadUsers_(), sender = users.find(x => x.email && String(x.email).toLowerCase() === String(u.email).toLowerCase() && !x.disabled) || { name: u.name, email: u.email }, live = clientMailLive_();
   const tos = String(last.to).split(/\s*,\s*/).filter(x => MAIL_RE_.test(x)); if (!tos.length) throw new Error('Nincs érvényes címzett.');
   if (a.preview) { const M = clientRemindMail_(p, v.cl, g, sender, tos);
-    return { from: (sender.name || 'Lumos Motion') + ' <' + sender.email + '>', to: live ? tos.join(', ') : sender.email + ' (teszt – valójában neki: ' + tos.join(', ') + ')', subject: (live ? '' : '[TESZT – valójában neki: ' + tos.join(', ') + '] ') + M.T.subj, html: M.html, stage: g.stage }; }
+    return { from: (sender.name || 'Lumos Motion') + ' <' + sender.email + '>', to: live ? tos.join(', ') : sender.email + ' (teszt – valójában neki: ' + tos.join(', ') + ')', subject: (live ? '' : '[TESZT – valójában neki: ' + tos.join(', ') + '] ') + M.T.subj, html: M.html, stage: g.stage, subj: M.T.subj, text: M.T.lines.join('\n') }; }
   g.sender = sender; const r = clientRemindSend_(p, v.cl, g, users, live); if (r !== 'ok') throw new Error('Az emlékeztető nem ment ki: ' + r);
   const p2 = readAll_('projects').find(x => x.id === pid);
   return { project: projectView_(fullProject_(p2), u), stage: g.stage };
@@ -706,7 +707,8 @@ function clientRemindManual_(u, a) {
 /** a jóváhagyási emlékeztető levele (küldéshez és a már kiküldött levél visszanézéséhez is – Ervin, 2026-12-18: „mutasd a szöveget is”) */
 function clientRemindMail_(p, code, g, sender, tos) {
   const en = clientEn_(p), multi = g.vs.length > 1, foto = !multi && g.vs[0].k === 'foto', url = CLIENT_URL + '/' + code, pname = sval_(p.name), vname = vShort_(g.vs[0].name);
-  const T = g.dlK ? clientRemindTexts_(en, clientFirst_(p, tos[0]), multi, foto, pname, vname, g.last.at, g.dlK, g.stage, g.dl) : clientRemindTextsOld_(en, clientFirst_(p, tos[0]), multi, foto, pname, vname);
+  let T = g.dlK ? clientRemindTexts_(en, clientFirst_(p, tos[0]), multi, foto, pname, vname, g.last.at, g.dlK, g.stage, g.dl) : clientRemindTextsOld_(en, clientFirst_(p, tos[0]), multi, foto, pname, vname);
+  if (g.custom) T = { subj: g.custom.subj || T.subj, lines: g.custom.text ? String(g.custom.text).replace(/\r/g, '').split('\n') : T.lines };   /* kézi küldésnél a vezető átírhatja (Ervin, 2026-12-19) */
   const btn = '<a href="' + escapeHtml_(url) + '" style="display:inline-block;background:#f6efe1;border:1px solid #e3d3b0;border-radius:10px;padding:6px 22px 6px 10px;text-decoration:none;color:#1d2a38;font-family:Montserrat,Arial,sans-serif;line-height:1.2"><img src="' + FRONTEND_URL + '/mail/stamp.png" width="48" height="48" alt="Lumos Motion" style="vertical-align:middle;border:0;display:inline-block"><span style="display:inline-block;vertical-align:middle;border-left:1px solid #e3d3b0;padding-left:14px;margin-left:12px;font-size:15px;font-weight:600;color:#1d2a38;line-height:26px;white-space:nowrap">'
     + (en ? (multi ? 'Watch the videos' : foto ? 'View the photos' : 'Watch the video') : (multi ? 'Videók' : foto ? 'Fotók' : 'Videó') + ' megtekintése') + '</span></a>';
   const sig0 = signatureFor_(sender), sig = sig0 && en ? sigEn_(sig0, sender.name) : sig0;

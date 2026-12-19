@@ -278,12 +278,19 @@ function rmSave(pid,patch){const p=vfSrc(pid);if(!p)return;const o=rmCfg(vfRawOb
   const rm={off:nx.off,dl:nx.dl,r1:nx.r1,r2:nx.r2};vfOpt(pid,{rm},'clRemSet',Object.assign({projectId:pid},rm));
   toast(rm.off?'Jóváhagyási emlékeztetők és automatikus elfogadás kikapcsolva':'⏰ Határidő: '+rm.dl+' munkanap · emlékeztetők: '+[rm.r1,rm.r2].map(x=>x?x+'.':'–').join(' és ')+' munkanapon');}
 /* Kézi emlékeztető a videóablakból (Ervin, 2026-12-19): előbb a levél előnézete (ahogy kimegy), utána a Küldés */
-ACT['vv-remind']=b=>{const pid=b.dataset.pid,vid=b.dataset.vid;
-  confirmLayer('⏰ Emlékeztető az ügyfélnek','<div class="mbody"><div id="remPrev"><p class="hint">Előnézet betöltése…</p></div></div>','⏰ Emlékeztető küldése',(btn,layer)=>call('clientRemindManual',{projectId:pid,id:vid}).then(r=>{vfApply(r);layer.remove();toast('⏰ '+(r&&r.stage?r.stage+'. e':'E')+'mlékeztető elküldve az ügyfélnek');try{ACT['vid-view']({dataset:{pid,vid}});}catch(e){}},
+/* a levél tárgya és szövege szerkeszthető (Ervin, 2026-12-19: „lehessen szerkeszteni a kiküldendő email tartalmát”); az előnézet minden módosítás után frissül – az a levél megy ki */
+ACT['vv-remind']=b=>{const pid=b.dataset.pid,vid=b.dataset.vid,ed=()=>({subject:String(($('remSubj')||{}).value||'').trim(),text:String(($('remText')||{}).value||'').trim()});
+  confirmLayer('⏰ Emlékeztető az ügyfélnek',`<div class="mbody rem-ed"><p class="hint" id="remInfo" style="margin:0 0 8px">Levél betöltése…</p><div class="field full" hidden id="remFields"><label for="remSubj">Tárgy</label><input class="inp" id="remSubj" maxlength="300"><label for="remText" style="margin-top:8px">Szöveg <span class="muted">(alá kerül a gomb és az aláírásod)</span></label><textarea class="inp" id="remText" rows="8" maxlength="6000" data-key="rem|${esc(pid)}|${esc(vid)}"></textarea></div><div id="remPrev" style="margin-top:10px"></div></div>`,'⏰ Emlékeztető küldése',(btn,layer)=>call('clientRemindManual',Object.assign({projectId:pid,id:vid},ed())).then(r=>{const ta=$('remText');if(ta){ta.value='';try{ta.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){}}vfApply(r);layer.remove();toast('⏰ '+(r&&r.stage?r.stage+'. e':'E')+'mlékeztető elküldve az ügyfélnek');try{ACT['vid-view']({dataset:{pid,vid}});}catch(e){}},
     e=>{toast('Az emlékeztető nem ment ki: '+(errRaw(e)||'ismeretlen hiba'),true);}));
   const ok=document.querySelector('.cf-layer [data-cf=ok]');if(ok)ok.disabled=true;   /* a Küldés csak a levél előnézete után */
-  call('clientRemindManual',{projectId:pid,id:vid,preview:1}).then(r=>{const box=$('remPrev');if(!box)return;mailPrevShow(box,r);if(r&&r.stage)box.insertAdjacentHTML('afterbegin',`<p class="hint" style="margin:0 0 8px">${r.stage===1?'Az 1. (finomabb) emlékeztető':'A 2. emlékeztető (a határidővel és a következményekkel)'} megy ki, a te nevedben.</p>`);if(ok)ok.disabled=false;},
-    e=>{const box=$('remPrev');if(box)box.innerHTML=`<p class="hint" style="color:var(--bad)">${esc(errRaw(e)||'Az előnézet nem tölthető be.')}</p>`;});};
+  let seq=0,tmr=0;const load=(first)=>{const my=++seq,a=Object.assign({projectId:pid,id:vid,preview:1},first?{}:ed());if(ok)ok.disabled=true;
+    return call('clientRemindManual',a).then(r=>{if(my!==seq)return;const box=$('remPrev');if(!box)return;
+      if(first){const s=$('remSubj'),t=$('remText');if(s)s.value=r.subj||'';if(t&&!String(t.value||'').trim())t.value=r.text||'';else if(t&&t.value.trim()!==String(r.text||'').trim()){load(false);}   /* visszatöltött (korábban átírt) szöveg: azzal frissül */
+        const f=$('remFields');if(f)f.hidden=false;const inf=$('remInfo');if(inf)inf.textContent=(r.stage===1?'Az 1. (finomabb) emlékeztető':r.stage===2?'A 2. emlékeztető (a határidővel és a következményekkel)':'Emlékeztető (határidő nélkül)')+' megy ki, a te nevedben. A szöveget átírhatod – alul pontosan az a levél látszik, ami kimegy.';}
+      mailPrevShow(box,r);if(ok)ok.disabled=false;},
+    e=>{if(my!==seq)return;const box=$('remPrev');if(box)box.innerHTML=`<p class="hint" style="color:var(--bad)">${esc(errRaw(e)||'Az előnézet nem tölthető be.')}</p>`;if(first){const inf=$('remInfo');if(inf)inf.textContent='';}});};
+  load(true);
+  ['remSubj','remText'].forEach(id=>{const el=$(id);if(el)el.addEventListener('input',()=>{if(ok)ok.disabled=true;clearTimeout(tmr);tmr=setTimeout(()=>load(false),700);});});};
 function vfGearClose(){const m=document.getElementById('vfGearMenu');if(m)m.remove();}
 ACT['vf-gear']=b=>{const was=document.getElementById('vfGearMenu');vfGearClose();if(was&&was.dataset.pid===b.dataset.pid)return;const p=projById(b.dataset.pid);if(!p)return;
   const m=document.createElement('div');m.id='vfGearMenu';m.className='cg-menu';m.dataset.pid=p.id;
