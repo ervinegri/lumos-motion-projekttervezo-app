@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "26b09f7141",
+"at": "2026-12-19T11:15:21+01:00",
+"msg": "Kinézet finomítás: semleges szürkék a lila árnyalatok helyett, utómunka-tábla semleges oszlopok, sötét mód hónapváltó és linkek, tablet oldalmargó, mezőcsoportok dupla kerete"
+},
+{
 "id": "2241de5479",
 "at": "2026-12-19T11:12:38+01:00",
 "msg": "Új kinézet: semleges világos + Éjkék sötét mód, egységes szabályrendszer (gombok, mezők, kártyák, alfülek, figyelmeztetés-lista, hónapváltó, naptár eszközsor), kilógó elemek javítása"
@@ -112,9 +117,9 @@ const ITEMS = [
 "msg": "pCloud: egyszeri, csak olvasó mappafa-kivonat a Drive-ra (rendrakási javaslathoz)"
 },
 {
-"id": "edc5fb417f",
-"at": "2026-12-19T07:42:49Z",
-"msg": "Videók kiküldése: egyik címzett sincs előre bepipálva"
+"id": "d07663dda6",
+"at": "2026-12-19T07:43:11Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
