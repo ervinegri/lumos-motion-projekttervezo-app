@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "cb7e562d30",
+"at": "2026-12-19T07:57:29Z",
+"msg": "pCloud: 13. egyszeri kör – az elmúlt hónapok átadott projektjei is (Synlab)"
+},
+{
 "id": "3f41671576",
 "at": "2026-12-19T07:53:08Z",
 "msg": "pCloud: egy napon több hasonló nevű projekt esetén is összefésül (Synlab), a megtartott mappa megkapja a felszabadult szabályos nevet; 12. kör"
@@ -132,14 +137,9 @@ const ITEMS = [
 "msg": "Időkódos hozzászólás: a sor szövege is formázva (megjelölés színe, félkövér) – nem nyers [color]/** jelölés"
 },
 {
-"id": "d3a62e30d8",
-"at": "2026-12-18T19:53:02+01:00",
-"msg": "Meghívó: fotósnak (vagy fotózás projektnél) „📷 Fotózás”, nem „Forgatás”"
-},
-{
-"id": "eb8dc012b5",
-"at": "2026-12-18T19:43:52+01:00",
-"msg": "Tagi kölcsön: banki utalás rögzítése azonnal (nincs megerősítő ablak, a sor rögtön a táblában, mentés a háttérben, hibánál visszaáll); pénzügyi táblázat telefonon: a feladat és az eszköz oszlop nem szűkül össze, a szöveg nem lóg át"
+"id": "185ea6db12",
+"at": "2026-12-18T18:53:16Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
