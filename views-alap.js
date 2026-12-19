@@ -820,7 +820,12 @@ function ptTodayFab(){let b=document.getElementById('ptTodayFab');const t=ptToda
   if(!t){if(b)b.hidden=true;return;}
   if(!b){b=document.createElement('button');b.type='button';b.id='ptTodayFab';b.className='today-fab';b.textContent='Ma';b.setAttribute('aria-label','Ugrás a mai napra');
     b.onclick=()=>{const x=ptTodayTarget();if(x)x.scrollIntoView({block:'center',behavior:'smooth'});};document.body.appendChild(b);}
-  const r=t.getBoundingClientRect(),vis=r.bottom>60&&r.top<innerHeight-60;b.hidden=vis||!!document.querySelector('#modalRoot .mbox,#modalRoot .vv-player,#modalRoot [class*="vv-"],#modalRoot .cf-layer');}
+  const r=t.getBoundingClientRect(),vis=r.bottom>60&&r.top<innerHeight-60;b.hidden=vis||!!document.querySelector('#modalRoot .mbox,#modalRoot .vv-player,#modalRoot [class*="vv-"],#modalRoot .cf-layer');
+  ptFabPlace(b);}
+/* „Ma” gomb: mindig a LÁTHATÓ képernyő jobb alsó sarkában (iPhone-on a fix elhelyezés a lap közepére is kerülhetett – Ervin, 2026-12-19) */
+function ptFabPlace(b){b=b||document.getElementById('ptTodayFab');const vv=window.visualViewport;if(!b||b.hidden||!vv)return;const h=b.offsetHeight||50;if(window._sab==null){const p=document.createElement('div');p.style.cssText='position:fixed;visibility:hidden;padding-bottom:env(safe-area-inset-bottom)';document.body.appendChild(p);window._sab=parseFloat(getComputedStyle(p).paddingBottom)||0;p.remove();}const sb=window._sab;
+  b.style.top=Math.round(vv.offsetTop+vv.height-h-18-sb)+'px';b.style.bottom='auto';}
+if(window.visualViewport){visualViewport.addEventListener('resize',()=>ptFabPlace());visualViewport.addEventListener('scroll',()=>ptFabPlace());}
 try{const mr=document.getElementById('modalRoot');if(mr&&!mr._fabObs){mr._fabObs=new MutationObserver(()=>ptTodayFab());mr._fabObs.observe(mr,{childList:true,subtree:true});}}catch(e){}
 addEventListener('scroll',()=>{if(window._ptFabRaf)return;window._ptFabRaf=requestAnimationFrame(()=>{window._ptFabRaf=0;ptTodayFab();});},{passive:true});
 addEventListener('resize',()=>ptTodayFab());
