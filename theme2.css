@@ -6627,3 +6627,5 @@ html.th2 body #view details.money-panel .fin-v2 .grp-sales .grp-b{display:grid!i
 html.th2 body #view details.money-panel .sheet-wrap{margin-left:0!important;margin-right:0!important;width:auto!important;max-width:100%!important;overflow-x:auto!important;border-radius:12px!important;-webkit-overflow-scrolling:touch}
 html.th2 body #view details.money-panel .sheet-wrap>table{margin:0!important}
 html.th2 body #view details.money-panel .fin-v2 .fin-r>.fin-grp>.grp-h{display:block!important}
+/* minden kártyán belüli táblázat a kártyán belül marad (a régi, szélig kifeszítő szabályok felülírva) */
+html.th2 body #view :is(.panel,details.panel) .sheet-wrap{margin-left:0!important;margin-right:0!important;width:auto!important;max-width:100%!important;overflow-x:auto!important}
