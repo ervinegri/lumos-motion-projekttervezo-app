@@ -62,6 +62,10 @@ function clientContacts(p){const L=[],seen={},add=(name,email,tag)=>{email=Strin
   add(p.contactName,p.contactEmail,'a projekt kapcsolattartója');const cn=String(p.client||'').trim().toLowerCase(),c=(S.clients||[]).find(x=>String(x.name||'').trim().toLowerCase()===cn);
   if(c&&cn){add(c.contactName,c.contactEmail,'kapcsolattartó');add(c.rep,c.repEmail,'képviselő');}
   if(cn)(S.projects||[]).filter(q=>q.id!==p.id&&String(q.client||'').trim().toLowerCase()===cn).forEach(q=>add(q.contactName,q.contactEmail,'korábbi projekt'));return L;}
+/* a videótábla ⚙️ „Címzett” beállításában megadott összes cím (kisbetűvel) */
+function vfToList(p){try{return String((vfOf(p)||{}).to||'').split(/\s*[,;]\s*/).map(x=>x.trim().toLowerCase()).filter(x=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x));}catch(e){return [];}}
+/* kiküldéskor választható címek: az ügyfél kapcsolattartói + a ⚙️ „Címzett” minden címe (Ervin, 2026-12-19: „lehessen kiválasztani az összeset”) */
+function sendContacts(p){const L=clientContacts(p);if(String(p.client||'').trim())vfToList(p).forEach(x=>{if(!L.some(c=>String(c.email).toLowerCase()===x))L.push({name:'',email:x,tag:'videótábla címzettje'});});return L;}
 ACT['cl-nomail']=b=>{const li=$('m-clLink'),link=String(li&&li.value||'').trim();if(!/^https?:\/\/\S+$/i.test(link)){toast('Illeszd be a videó linkjét (https://…) – e-mail nélküli áthelyezésnél is kell.',true);if(li){li.focus();li.style.borderColor='var(--bad)';}return;}
   closeModal();const ML=window._clMulti;if(ML&&ML.length>1){const q=projById(b.dataset.pid);ML.forEach(id=>{const w=q&&(q.videos||[]).find(x=>x.id===id);bdMove(b.dataset.pid,id,'leadva',{noMail:true,link:(w&&w.link)||link});});}else bdMove(b.dataset.pid,b.dataset.vid,'leadva',{noMail:true,link});clAfter(b.dataset.pid,b.dataset.vid);};
 function clAfter(pid,vid){if(bdGroupNext(pid,vid))return;const lp=window._clLane;window._clLane='';if(window._vvList&&vvNext())return;window._vvList=null;if(lp&&!$('mform'))ACT['bd-lane']({dataset:{id:lp}});}   /* utána: a következő kijelölt videó, vagy vissza a videótáblára */
@@ -336,9 +340,10 @@ ACT['pcg-pwset']=b=>{const el=b.closest('.vv-pcg'),inp=$('pcg-pwin'),pw=inp&&inp
 ACT['pcl-trfold']=b=>{b.disabled=true;const t0=b.textContent;b.textContent='⏳ Fordítás és átnevezés…';call('pcloudProjTrFolders',{projectId:b.dataset.pid}).then(r=>{b.textContent=t0;b.disabled=false;toast(r&&r.renamed?'🇬🇧 '+r.renamed+' mappa átnevezve angolra':'Nem volt átnevezendő (magyar) mappanév.');}).catch(e=>{b.textContent=t0;b.disabled=false;handleErr(e);});};   /* (Ervin, 2026-12-09) */
 ACT['dl-mklink']=b=>{const pid=b.dataset.pid;closeModal();pcLinkModal(pid);};
 function deliverModal(pid){const p=projById(pid);if(!p)return;const V=(p.videos||[]).filter(v=>v.st==='jovahagyva'&&v.link);if(!V.length){toast('Nincs jóváhagyott, linkkel rendelkező videó.',true);return;}
-  const CC=clientContacts(p);
-  /* előre bepipálva: akinek a videókat korábban elküldtük (a hozzászólásokból), különben a projekt kapcsolattartója (Ervin, 2026-12-07) */
+  const CC=sendContacts(p);
+  /* előre bepipálva: akinek a videókat korábban elküldtük (a hozzászólásokból) és a ⚙️ „Címzett” összes címe; ha egyik sincs, a projekt kapcsolattartója (Ervin, 2026-12-07, 2026-12-19) */
   let pre=[];V.forEach(v=>(v.cm||[]).forEach(c=>{const m=/^(?:Ügyfélnek elküldve|Végleges anyagok elküldve) \(([^)]*)\)/.exec(String(c.t||''));if(m)pre=m[1].toLowerCase().split(/\s*,\s*/).filter(Boolean);}));
+  vfToList(p).forEach(x=>{if(!pre.includes(x))pre.push(x);});
   pre=pre.filter(e=>CC.some(c=>String(c.email).toLowerCase()===e));if(!pre.length&&CC[0])pre=[String(CC[0].email).toLowerCase()];
   openModal('📧 Videók kiküldése az ügyfélnek',`<p class="hint" style="margin:0 0 12px"><b>${V.length} jóváhagyott ${V.length>1?'videó':'videó'}</b> egy levélben – ${esc(p.name||'')}<br>${V.map(v=>esc(v.k==='foto'?'Fotók':v.name)).join(' · ')}</p>
     <div class="field full"><label>Kinek küldjük? <span class="muted">(több is választható)</span></label><div class="cl-pick">${CC.map((c,i)=>`<label class="cl-opt"><input type="checkbox" name="toPick" value="${esc(c.email)}"${(pre.length?pre.includes(c.email.toLowerCase()):i===0)?' checked':''}> <span><b>${esc(c.name||c.email)}</b> <span class="muted">${esc(c.email)}${c.tag?' · '+esc(c.tag):''}</span></span></label>`).join('')}</div>
@@ -1704,7 +1709,7 @@ ACT['raw-del']=b=>{const pid=b.dataset.pid,rid=b.dataset.rid,x=rawList(projById(
 function rawText(p,CC,pre){const EN=typeof clEn==='function'&&clEn(p),c=CC.find(x=>pre.includes(String(x.email).toLowerCase()))||CC[0]||{},nm=String(c.name||p.contactName||'').replace(/\([^)]*\)/g,'').trim(),first=EN?nm.split(/\s+/)[0]:(typeof huFirst==='function'?huFirst(nm):nm.split(/\s+/).pop());
   return EN?`Dear ${first||'Sir or Madam'},\n\nHere is the raw footage of “${p.name||''}”. You can open and download it with the button below.`
     :`Kedves ${first||'Ügyfelünk'},\n\nKüldöm a(z) „${p.name||''}” nyersanyagát. Az alábbi gombbal megnyithatod és letöltheted.`;}
-function rawModal(pid,rid){const p=projById(pid),x=rawList(p).find(y=>y.id===rid);if(!p||!x||!rawMgrOk())return;const EN=typeof clEn==='function'&&clEn(p),CC=clientContacts(p);
+function rawModal(pid,rid){const p=projById(pid),x=rawList(p).find(y=>y.id===rid);if(!p||!x||!rawMgrOk())return;const EN=typeof clEn==='function'&&clEn(p),CC=sendContacts(p);
   let pre=String(x.to||'').toLowerCase().split(/\s*,\s*/).filter(Boolean);const extra=pre.filter(e=>!CC.some(c=>String(c.email).toLowerCase()===e));pre=pre.filter(e=>!extra.includes(e));if(!pre.length&&!extra.length&&CC[0])pre=[String(CC[0].email).toLowerCase()];
   const sent=x.sentAt?`<div class="vv-ask" style="margin:0 0 12px">✉️ Elküldve ${esc(rawWhen(x.sentAt))}${x.sentBy?' – '+esc(x.sentBy):''} → ${esc(x.to)}${x.seenAt?`<br>👁️ Megnyitották ${esc(rawWhen(x.seenAt))}${x.seenN>1?' · összesen '+x.seenN+'×':''}`:'<br>Még nem nyitották meg.'} Újraküldésnél a megnyitás újra számít.</div>`:'';
   const sentMail=x.sentAt&&x.text?`<details class="raw-sentmail"><summary>📨 Az elküldött levél${x.sentBy?' – '+esc(x.sentBy):''}</summary><div class="raw-sm-body">${typeof rteHtml==='function'?rteHtml(x.text):esc(x.text).replace(/\n/g,'<br>')}</div><div class="dl-sig" id="m-rawSig0"></div></details>`:'';
