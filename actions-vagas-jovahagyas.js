@@ -1141,7 +1141,7 @@ function vvFitTcw(){const f=document.getElementById('mform'),pl=document.querySe
 /* gép: a hozzászólás-oszlop a cím magasságától a lábléc gombjaiig ér (a ✕ a jobb felső sarokban marad). Negatív felső margóval húzzuk feljebb,
    és ugyanennyivel magasabb lehet – így a rácsban ugyanannyi helyet foglal, a videó nem mozdul. */
 function vvCmTop(){const f=document.getElementById('mform'),cm=f&&f.querySelector('.vv-body>.vv-cm');if(!cm)return;const body=cm.parentElement;
-  cm.style.removeProperty('margin-top');cm.classList.remove('vv-cm-up');const x0=f.querySelector('.mhead .x');if(x0)x0.style.removeProperty('top');
+  cm.style.removeProperty('margin-top');cm.style.removeProperty('margin-bottom');cm.classList.remove('vv-cm-up');const x0=f.querySelector('.mhead .x');if(x0)x0.style.removeProperty('top');
   if(innerWidth<1100||!f.classList.contains('m-video'))return;
   /* gép: a hozzászólás-oszlop a rács teljes magasságát kitölti (CSS: align-self:stretch), és negatív felső margóval a cím magasságáig ér.
      A rács magassága rögzített (a lábléc fölötti hely), így ez a videó helyét nem befolyásolja. */
@@ -1149,6 +1149,9 @@ function vvCmTop(){const f=document.getElementById('mform'),cm=f&&f.querySelecto
   /* a ‹ › lapozó a cím mellett van (a videó fölött), így az oszlop a tetejéig érhet */
   const up=Math.round(br.top-T1);
   cm.classList.add('vv-cm-up');if(up>0)cm.style.setProperty('margin-top',(-up)+'px','important');
+  /* az oszlop alja (a „Hozzászólás küldése” gomb) egy szintben a videó aljával (Ervin, 2026-12-19); a videó méretének változásakor (betöltés, álló/fekvő) újraszámol */
+  {const pl=body.querySelector(':scope>.vv-player');if(pl){const vd=pl.querySelector('video'),vr=vd&&vd.offsetHeight?vd.getBoundingClientRect():pl.getBoundingClientRect(),down=Math.round(cm.getBoundingClientRect().bottom-vr.bottom);if(down>0&&vr.height>150)cm.style.setProperty('margin-bottom',down+'px','important');
+    if(window.ResizeObserver&&!pl._cmRo){pl._cmRo=new ResizeObserver(()=>{clearTimeout(window._vcT2);window._vcT2=setTimeout(()=>{if(pl.isConnected)vvCmTop();},60);});pl._cmRo.observe(pl);if(vd)pl._cmRo.observe(vd);}}}
   requestAnimationFrame(()=>{const x=f.querySelector('.mhead .x'),t1=cm.querySelector('.vv-cm-top1');if(!x)return;if(t1&&t1.offsetHeight){const r1=t1.getBoundingClientRect();x.style.setProperty('top',Math.round(r1.top+(r1.height-26)/2)+'px','important');}});}   /* a ✕ egy sorban a verzióváltóval */
 addEventListener('resize',()=>{clearTimeout(window._vcT);window._vcT=setTimeout(vvCmTop,100);});
 
