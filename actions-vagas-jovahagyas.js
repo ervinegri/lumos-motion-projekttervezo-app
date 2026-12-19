@@ -341,12 +341,10 @@ ACT['pcl-trfold']=b=>{b.disabled=true;const t0=b.textContent;b.textContent='⏳ 
 ACT['dl-mklink']=b=>{const pid=b.dataset.pid;closeModal();pcLinkModal(pid);};
 function deliverModal(pid){const p=projById(pid);if(!p)return;const V=(p.videos||[]).filter(v=>v.st==='jovahagyva'&&v.link);if(!V.length){toast('Nincs jóváhagyott, linkkel rendelkező videó.',true);return;}
   const CC=sendContacts(p);
-  /* előre bepipálva: akinek a videókat korábban elküldtük (a hozzászólásokból) és a ⚙️ „Címzett” összes címe; ha egyik sincs, a projekt kapcsolattartója (Ervin, 2026-12-07, 2026-12-19) */
-  let pre=[];V.forEach(v=>(v.cm||[]).forEach(c=>{const m=/^(?:Ügyfélnek elküldve|Végleges anyagok elküldve) \(([^)]*)\)/.exec(String(c.t||''));if(m)pre=m[1].toLowerCase().split(/\s*,\s*/).filter(Boolean);}));
-  vfToList(p).forEach(x=>{if(!pre.includes(x))pre.push(x);});
-  pre=pre.filter(e=>CC.some(c=>String(c.email).toLowerCase()===e));if(!pre.length&&CC[0])pre=[String(CC[0].email).toLowerCase()];
+  /* semmi sincs előre bepipálva: a küldő választja ki a címzetteket (Ervin, 2026-12-19) */
+  const pre=[];
   openModal('📧 Videók kiküldése az ügyfélnek',`<p class="hint" style="margin:0 0 12px"><b>${V.length} jóváhagyott ${V.length>1?'videó':'videó'}</b> egy levélben – ${esc(p.name||'')}<br>${V.map(v=>esc(v.k==='foto'?'Fotók':v.name)).join(' · ')}</p>
-    <div class="field full"><label>Kinek küldjük? <span class="muted">(több is választható)</span></label><div class="cl-pick">${CC.map((c,i)=>`<label class="cl-opt"><input type="checkbox" name="toPick" value="${esc(c.email)}"${(pre.length?pre.includes(c.email.toLowerCase()):i===0)?' checked':''}> <span><b>${esc(c.name||c.email)}</b> <span class="muted">${esc(c.email)}${c.tag?' · '+esc(c.tag):''}</span></span></label>`).join('')}</div>
+    <div class="field full"><label>Kinek küldjük? <span class="muted">(több is választható)</span></label><div class="cl-pick">${CC.map((c,i)=>`<label class="cl-opt"><input type="checkbox" name="toPick" value="${esc(c.email)}"> <span><b>${esc(c.name||c.email)}</b> <span class="muted">${esc(c.email)}${c.tag?' · '+esc(c.tag):''}</span></span></label>`).join('')}</div>
       <input class="inp" name="to" type="email" placeholder="Másik e-mail cím (nem kötelező)" style="margin-top:8px"></div>
     <div class="field full"><label for="m-dlText">A levél</label><div class="vv-cm-new dl-ed"><textarea class="inp" id="m-dlText" name="text" rows="7" maxlength="6000" data-no-keep>${esc(dlText(p,V,CC,pre))}</textarea></div>
       <div class="dl-nolink" id="dl-nolink" hidden></div>
