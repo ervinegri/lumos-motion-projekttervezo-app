@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b3b2b02657",
+"at": "2026-12-19T09:12:07Z",
+"msg": "Jóváhagyási emlékeztető bejegyzése: a küldő neve, és jel, hogy automatikus vagy kézi volt"
+},
+{
 "id": "954b918be2",
 "at": "2026-12-19T09:09:24Z",
 "msg": "Két jóváhagyási emlékeztető (finomabb + határidős), beállítás a videótábla ⚙️ menüjében, kézi küldés előnézettel"
@@ -112,14 +117,9 @@ const ITEMS = [
 "msg": "Kiküldés: a ⚙️ Címzett összes címe kiválasztható (és be van pipálva)"
 },
 {
-"id": "ef0fcb3ac0",
-"at": "2026-12-19T07:37:37Z",
-"msg": "Ügyfélportál: a javítás alatti videók lejátszója előre tölt, újranyitáskor nem tölt újra"
-},
-{
-"id": "625065b433",
-"at": "2026-12-19T07:34:21Z",
-"msg": "Fizetések: a táblázat gépen középre kerül"
+"id": "770a7cd873",
+"at": "2026-12-19T07:39:33Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
