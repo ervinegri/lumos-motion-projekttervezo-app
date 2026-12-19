@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "11d7dbe4ce",
+"at": "2026-12-19T08:18:45Z",
+"msg": "Új verzió sáv: a hover-buborék megszűnt, az újdonságok csak a „Mi változott?” listában látszanak"
+},
+{
 "id": "d383fc9ad0",
 "at": "2026-12-19T08:17:02Z",
 "msg": "Videóablak: a hozzászólás-oszlop alja (Hozzászólás küldése) egy szintben a videó aljával"
@@ -122,14 +127,9 @@ const ITEMS = [
 "msg": "Javításszám: csak az ügyfélnek elküldött változatok visszadobása számít"
 },
 {
-"id": "c90de7e7ed",
-"at": "2026-12-18T20:52:25Z",
-"msg": "Javításszám: a belső visszadobás csak az ügyfélnek küldött első változat után számít"
-},
-{
-"id": "e96f491a29",
-"at": "2026-12-18T20:48:33Z",
-"msg": "Jóváhagyó oldal (portál): módosításkérésnél nem esik szét – Változatok a videó alatt, a jobb oszlop kifér az ablakban"
+"id": "247fb6640d",
+"at": "2026-12-18T20:52:45Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
