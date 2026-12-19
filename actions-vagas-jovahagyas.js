@@ -265,7 +265,8 @@ function rmCfg(o){o=o&&typeof o==='object'?o:{};const int=(x,lo,hi)=>{if(x===''|
 function vfRemHtml(p){const F=vfOf(p);if(F.nc||F.ext)return '';const C=rmCfg(vfRawObj(p.vidFlow).rm);
   const n=(k,v,lo,hi)=>`<input class="inp vf-rm-n" type="number" inputmode="numeric" data-vrm="${k}" min="${lo}" max="${hi}" value="${v}">`;
   return '<hr><div class="vf-own-h">Jóváhagyási emlékeztető</div>'+`<label class="cg-it vf-ck" data-tip="Az ügyfél emlékeztetőt kap, és ha a határidőig nem jelez vissza, a videó automatikusan elfogadott lesz"><input type="checkbox" data-vgc="rm_on"${C.off?'':' checked'}> Emlékeztetők és automatikus elfogadás</label>`
-    +(C.off?'':`<div class="cg-it vf-rm"><label>Határidő ${n('dl',C.dl,1,20)} munkanap</label><label>1. emlékeztető ${n('r1',C.r1,0,C.dl)}. munkanapon</label><label>2. emlékeztető ${n('r2',C.r2,0,C.dl)}. munkanapon</label><span class="hint">A leadástól számítva · 0 = nem megy ki</span></div>`);}
+    +(C.off?'':(()=>{const az=x=>x===1||x===5?'az':'a';   /* „az 5. munkanapon”, „a 3. munkanapon” */
+      return `<div class="vf-rm"><label>Határidő: ${n('dl',C.dl,1,20)} munkanap</label><label>1. emlékeztető ${az(C.r1)} ${n('r1',C.r1,0,C.dl)}. munkanapon</label><label>2. emlékeztető ${az(C.r2)} ${n('r2',C.r2,0,C.dl)}. munkanapon</label><span class="vf-rm-h">A leadástól számítva · 0 = nem megy ki</span></div>`;})());}
 function rmSave(pid,patch){const p=vfSrc(pid);if(!p)return;const o=rmCfg(vfRawObj(p.vidFlow).rm),nx=Object.assign({},o);
   Object.keys(patch).forEach(k=>{nx[k]=k==='off'?!!patch[k]:Math.round(Number(patch[k]));});
   const bad=m=>{toast(m,true);vfMenuRefresh(pid);};

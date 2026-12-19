@@ -6397,8 +6397,10 @@ html body #mform.m-video .vv-send-f.vv-send-cm{display:flex!important;align-item
 /* gép: a hozzászólás-oszlop alja egy szintben a videó aljával (Ervin, 2026-12-19) – a margót a vvCmTop() számolja; a küldés-gomb az oszlop legalján */
 @media (min-width:1100px){html body #mform.m-video .vv-cm.vv-cm-up .vv-send-f.vv-send-cm{margin-bottom:0!important}}
 
-/* jóváhagyási emlékeztetők a videótábla ⚙️ menüjében (2026-12-19) */
-html body #vfGearMenu .vf-rm{display:flex;flex-direction:column;align-items:stretch;gap:6px;cursor:default}
-html body #vfGearMenu .vf-rm label{display:flex;align-items:center;gap:6px;font-size:13px}
-html body #vfGearMenu .vf-rm .vf-rm-n{width:58px;height:30px;padding:2px 6px;font-size:13px;text-align:center}
-html body #vfGearMenu .vf-rm .hint{font-size:11.5px;margin:0}
+/* jóváhagyási emlékeztetők a videótábla ⚙️ menüjében (2026-12-19): kompakt, mondatszerű sorok a pipa alatt, kis beírható számokkal – keret nélkül, háttérrel */
+html body #vfGearMenu .vf-rm{display:flex;flex-direction:column;gap:3px;margin:0 10px 6px 34px;padding:7px 10px;border-radius:8px;background:rgba(15,23,42,.045)}
+html body #vfGearMenu .vf-rm label{display:block;font-size:13px;line-height:26px;color:#2c3a4b;white-space:nowrap;cursor:text}
+html body #vfGearMenu .vf-rm input.vf-rm-n{width:34px;min-width:0;height:24px;min-height:0;padding:0 2px;margin:0 1px;vertical-align:middle;display:inline-block;border:0;border-radius:6px;background:#fff;box-shadow:inset 0 0 0 1px rgba(15,23,42,.12);font-size:13px;font-weight:700;text-align:center;-moz-appearance:textfield;appearance:textfield}
+html body #vfGearMenu .vf-rm input.vf-rm-n:focus{outline:0;box-shadow:inset 0 0 0 2px var(--accent,#2563eb)}
+html body #vfGearMenu .vf-rm input.vf-rm-n::-webkit-outer-spin-button,html body #vfGearMenu .vf-rm input.vf-rm-n::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+html body #vfGearMenu .vf-rm .vf-rm-h{font-size:11.5px;color:#6b7280;margin-top:2px}
