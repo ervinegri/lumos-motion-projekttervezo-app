@@ -56,7 +56,7 @@ const ctx = {
   parseVideos_: v => JSON.parse(v),
   readAll_: t => (t === 'crewAssign' ? [{ projectId: 'p1', crewId: 'c-nora', role: 'Vágó' }, { projectId: 'p1', crewId: 'c-op', role: 'Operatőr' }] : [])
 };
-vm.createContext(ctx); vm.runInContext(src + '\n;this.API={pcMigOnce9_,pcProjDirDelete_x:pcProjDirDelete_,pcMigOnce8_,pcMigOnce7_,pcMigOnce_,pcMigOnce2_,pcMigOnce5_,pcMigOnce6_,pcProjDir_,pcProjEnsure_,pcProjDirDelete_,pcCat_,pcFileBase_,pcSlug_,pcloudStatus_,pcloudSet_,pcloudAuthUrl_,pcloudAuthDone_,pcloudUpStart_,pcloudUpDone_,pcloudUpCancel_,pcUpsCleanup_,pcloudOn_};', ctx);
+vm.createContext(ctx); vm.runInContext(src + '\n;this.API={pcMigOnce10_,pcTidySweep_,pcMigOnce9_,pcProjDirDelete_x:pcProjDirDelete_,pcMigOnce8_,pcMigOnce7_,pcMigOnce_,pcMigOnce2_,pcMigOnce5_,pcMigOnce6_,pcProjDir_,pcProjEnsure_,pcProjDirDelete_,pcCat_,pcFileBase_,pcSlug_,pcloudStatus_,pcloudSet_,pcloudAuthUrl_,pcloudAuthDone_,pcloudUpStart_,pcloudUpDone_,pcloudUpCancel_,pcUpsCleanup_,pcloudOn_};', ctx);
 const A = ctx.API;
 const admin = { id: 'u-admin', name: 'Egri Ervin', role: 'admin' }, nora = { id: 'u-nora', name: 'Nóra', role: 'crew', crewId: 'c-nora' }, op = { id: 'u-op', name: 'Op', role: 'crew', crewId: 'c-op' };
 
@@ -238,6 +238,18 @@ assert.ok(!stg.contents.some(c => c.fileid === 505), 'a 2 napnál régebbi átme
   const f15 = yr.contents.find(c => c.name === '0415_mlinarik_forgatas'); assert.ok(f15 && sub(f15, 'short_video') === mSh && mSh.contents.includes(fSh2), 'shorts → a 04-15-i forgatás short_video mappája');
   const keepF = mk(yr, '0101_torolt'), kf = fl(mk(keepF, 'sub'), 'x.mp4'); props.PCLOUD_PROJ = JSON.stringify(Object.assign(JSON.parse(props.PCLOUD_PROJ), { del1: { f: keepF.folderid, s: '' } }));
   assert.equal(A.pcProjDirDelete_x('Törölt', '2026-01-01', 'del1'), 0); assert.ok(yr.contents.includes(keepF), 'fájlt tartalmazó mappa nem kerül kukába');
+  // 10. kör (2026-12-19, Synlab): a projekt átnevezése után illővé vált / később készült kézi, megosztott mappa összefésülése; a linkes mappa marad
+  const SY = { id: 'sy', name: 'Synlab Vegan Summit 2026', date: '2026-11-14', status: 'utomunka', videos: JSON.stringify([{ id: 'a', k: 'aftermovie', name: 'Aftermovie' }, { id: 's1', k: 'short', name: 'Short videó 1' }, { id: 's2', k: 'short', name: 'Short videó 2' }]) };
+  const syH = mk(yr, '1114_synlab'), fSyH = fl(syH, 'aftermovie_v1.mp4'), syA = mk(yr, '1114_synlab_vegan_summit_2026'), syAs = mk(syA, 'short_video'), fSyS = fl(syAs, 's1.mp4'); mk(syA, 'aftermovie');
+  const KI = { id: 'ki', name: 'Kiállítás 2026', date: '2026-11-21', status: 'utomunka', videos: '[]' }, kiH = mk(yr, '1121_kiallitas'), fKiH = fl(kiH, 'k.mp4'), kiA = mk(yr, '1121_kiallitas_2026'), fKiA = fl(kiA, 'k2.mp4');
+  props.PCLOUD_PROJ = JSON.stringify(Object.assign(JSON.parse(props.PCLOUD_PROJ), { sy: { f: syA.folderid, s: '' }, ki: { f: kiA.folderid, s: '' } }));
+  ctx.__links = [syH.folderid, kiH.folderid, kiA.folderid]; ctx.readAll_ = t => (t === 'projects' ? ra2(t).concat([M1, M2, SY, KI]) : ra2(t));
+  assert.ok(A.pcMigOnce10_() > 0); assert.equal(A.pcMigOnce10_(), 0, 'csak egyszer fut');
+  const sy = yr.contents.filter(c => /^1114_/.test(c.name)); assert.ok(sy.length === 1 && sy[0] === syH && syH.name === '1114_synlab_vegan_summit_2026' && !fsys[syA.folderid], 'egy mappa: a megosztott kézi mappa, szabályos néven');
+  assert.ok(sub(syH, 'short_video').contents.includes(fSyS) && sub(syH, 'aftermovie').contents.includes(fSyH), 'a tartalom összefésülve, a lazán heverő videó a kategóriájába');
+  assert.equal(JSON.parse(props.PCLOUD_PROJ).sy.f, syH.folderid);
+  const ki = yr.contents.filter(c => /^1121_/.test(c.name)); assert.ok(ki.length === 1 && ki[0] === kiA && kiA.contents.includes(kiH) && kiH.contents.includes(fKiH) && kiA.contents.includes(fKiA), 'mindkettő megosztott: a kézi almappaként, a linkje ugyanazt mutatja');
+  assert.ok(A.pcTidySweep_() >= 2, 'éjjeli rendrakás: a futó projektek');
   ctx.readAll_ = ra2;
   ctx.__links = [];
   ctx.readAll_ = ra; }
