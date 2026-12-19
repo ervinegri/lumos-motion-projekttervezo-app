@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "7dc0906b48",
+"at": "2026-12-19T07:45:07Z",
+"msg": "pCloud: egyszeri, csak olvasó mappafa-kivonat a Drive-ra (rendrakási javaslathoz)"
+},
+{
 "id": "edc5fb417f",
 "at": "2026-12-19T07:42:49Z",
 "msg": "Videók kiküldése: egyik címzett sincs előre bepipálva"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Ügyfélportál: a névgomb ember-ikont és lenyíló nyilat kap, nyitva felfelé fordul – látszik, hogy menü van alatta"
 },
 {
-"id": "f8cc1058eb",
-"at": "2026-12-18T11:10:32Z",
-"msg": "Banki kiadások: a havi fix tétel részét képező kártyás terhelés magától elvetve (név + összeg, tanulható kereskedő → fix), kézi „havi fix része” gomb"
-},
-{
-"id": "8e693e9da0",
-"at": "2026-12-18T11:05:51Z",
+"id": "8ebc24ba1a",
+"at": "2026-12-18T11:10:46Z",
 "msg": "Változásnapló frissítése"
 }
 ];
