@@ -6635,3 +6635,9 @@ html.th2 body #view :is(.panel,details.panel) .sheet-wrap{margin-left:0!importan
  html.th2 body main#view.content :is(.tiles>.tile,.dl-card,.bd-card,.pcrew-person,.fin-inputs .fin-grp,details.panel.fold.fold:not([open]),.issues-panel){transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s cubic-bezier(.2,.8,.2,1),background-color .2s,border-color .2s!important}
  html.th2 body main#view.content :is(.tiles>.tile,.dl-card,.bd-card,.pcrew-person,.fin-inputs .fin-grp,details.panel.fold.fold:not([open])):hover:not(:focus-within){transform:translateY(-2px)!important;box-shadow:var(--card-sh-h)!important}
 }
+/* javítás: az előző ügyfélverzió kérései a legújabb verzió hozzászólásai fölött (Ervin, 2026-12-19) */
+html body .vv-prq{margin:0 0 12px;padding:8px 12px 6px;border-radius:10px;background:#fff8e8}
+html body .vv-prq>summary{cursor:pointer;font-size:12.5px;font-weight:700;color:#7a5200;padding:2px 0 6px}
+html body .vv-prq-l>.vv-cm-i{position:relative}
+html body .vv-prq-l>.vv-cm-i:has(.vv-grep-btn)>.vv-cm-del{margin-right:78px}
+html.dark body .vv-prq{background:rgba(255,196,90,.08)}html.dark body .vv-prq>summary{color:#e8c78a}
