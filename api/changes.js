@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "8b264f9613",
+"at": "2026-12-19T13:36:20Z",
+"msg": "Árajánlat: tételkedvezmény halvány címkében (−20%), áthúzott ár fekete és kisebb, kedvezményes ár félkövér"
+},
+{
 "id": "aa06c23b76",
 "at": "2026-12-19T13:33:30Z",
 "msg": "Árajánlat: tételkedvezmény sorrendje (eredeti ár, kedvezmény, kedvezményes ár), a kedvezmény az árakkal azonos betűméretben"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "612f7b405d",
 "at": "2026-12-19T11:31:04+01:00",
 "msg": "Animációk az egész appban (motion.js): nézetváltáskor beúszó elemek, sorok, kártyák és idővonal-sávok; felpörgő összesítő számok; lágy ablaknyitás; lenyitott szakasz tartalma beúszik; csúszó kiemelés a váltókon is; kártyák emelkedése egér alatt – a szerkezet változatlan, kevesebb mozgás beállításnál kikapcsol"
-},
-{
-"id": "7b1c959399",
-"at": "2026-12-19T11:17:01+01:00",
-"msg": "Szakember-nézet: más szakember kártyáján nem jelenik meg a terepi feladat / eszköz figyelmeztetés (adatvédelem); szakaszikon a nem lenyitható paneleken is"
 }
 ];
 const allowed = require('./_auth.js');
