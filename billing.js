@@ -776,7 +776,7 @@ ACT['cdrop-pick']=b=>{const pid=b.dataset.id,i=document.createElement('input');i
   let base=null,shown=false;const T0=Date.now()-60000;   // a betöltött változat ideje (≈) – az ennél újabb változások az újak
   async function sig(){const r=await Promise.all(files.map(f=>fetch(f,{method:'HEAD',cache:'no-store'}).then(x=>x.headers.get('etag')||x.headers.get('last-modified')||'').catch(()=>'')));return r.join('|');}
   async function check(thenReload){if(shown||document.hidden||location.protocol==='file:')return;try{const s=await sig();if(!s.replace(/\|/g,''))return;if(base===null){base=s;return;}
-    if(s!==base){shown=true;const d=document.createElement('div');d.className='upd-bar';d.innerHTML='<div class="upd-head"><span class="upd-msg">🔄 Elérhető az app új verziója.</span><span class="upd-btns"><button type="button" class="linkbtn upd-what" aria-expanded="false">Mi változott? <span class="upd-car">▾</span></button><button type="button" class="btn primary small upd-go">Frissítés most</button></span></div>';
+    if(s!==base){shown=true;const d=document.createElement('div');d.className='upd-bar';d.innerHTML='<div class="upd-head"><span class="upd-msg">🔄 Elérhető az app új verziója.</span><span class="upd-btns"><button type="button" class="linkbtn upd-what" aria-expanded="false">Mi változott? <span class="upd-car">▾</span></button><button type="button" class="btn primary small upd-go">Frissítés most</button><button type="button" class="upd-x" aria-label="Bezárás" data-tip="Bezárás">✕</button></span></div>';
       /* érintésre is látszik, mi az újdonság (Ervin, 2026-12-10) – az ügyvezető a teljes változásnaplót, a többiek a válogatott újdonságokat */
       /* a lista a sáv megjelenésekor azonnal előtöltődik, így kattintásra már kész (Ervin, 2026-12-18: „ne kelljen várni a betöltésére”) */
       const isAdm=()=>!!(S.me&&(S.me.role==='admin'||S.me.realRole==='admin'));let LP=null,LV=null;
@@ -791,6 +791,8 @@ ACT['cdrop-pick']=b=>{const pid=b.dataset.id,i=document.createElement('input');i
         if(innerWidth>700)d.style.width=d.getBoundingClientRect().width+'px';
         const ul=document.createElement('ul');ul.className='upd-list';ul.innerHTML=LV?listHtml(LV):'<li class="muted">Betöltés…</li>';d.insertBefore(ul,d.firstChild);if(LV)return;
         try{ul.innerHTML=listHtml(await loadL());}catch(e){ul.innerHTML=listHtml(null);}};
+      /* X: a sáv bezárható (Ervin, 2026-12-19); az új verzió egy nyugodt pillanatban így is betöltődik */
+      d.querySelector('.upd-x').onclick=ev=>{ev.stopPropagation();d.style.transition='opacity .15s';d.style.opacity='0';setTimeout(()=>d.remove(),160);};
       d.querySelector('.upd-go').onclick=()=>{try{if(typeof mdSave==='function')mdSave();}catch(e){}location.reload();};document.body.appendChild(d);
       /* lefelé húzással eltüntethető (mobil) */
       let y0=null,dy=0;d.addEventListener('touchstart',e=>{if(e.target.closest('button'))return;y0=e.touches[0].clientY;dy=0;d.style.transition='none';e.stopPropagation();},{passive:true});

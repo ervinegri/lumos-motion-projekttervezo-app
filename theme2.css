@@ -5824,6 +5824,7 @@ html body .upd-bar .upd-what{color:#e8eef2!important;font-weight:600;font-size:1
 html body .upd-bar .upd-what:hover{text-decoration-color:currentColor}
 html body .upd-bar .btn.primary.upd-go,html.th2 body .upd-bar .btn.primary.upd-go,html.dark.ax-stone body .upd-bar .btn.primary.upd-go{background:#fff!important;background-image:none!important;color:#1d1d22!important;border-color:#fff!important;filter:none!important;white-space:nowrap}
 html body .upd-bar .btn.primary.upd-go:hover,html.th2 body .upd-bar .btn.primary.upd-go:hover{background:#e9ecef!important}
+html body .upd-bar .upd-x{flex:0 0 auto;width:30px;height:30px;margin-left:-4px;border:0;border-radius:8px;background:transparent;color:#e8eef2;font-size:15px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;opacity:.75}html body .upd-bar .upd-x:hover{opacity:1;background:rgba(255,255,255,.12)}
 html body .upd-bar .upd-car{display:inline-block;transition:transform .15s}html body .upd-bar .upd-what[aria-expanded=true] .upd-car{transform:rotate(180deg)}
 html body .upd-bar .upd-list{max-height:40vh;overflow:auto;margin:2px 0 10px;padding:0 4px 10px 20px;border-bottom:1px solid rgba(255,255,255,.14);font-size:13px;font-weight:500;line-height:1.4;text-align:left}html body .upd-bar .upd-list li{margin:3px 0}
 @media (max-width:700px){html body .upd-bar{width:auto;max-width:none;padding:9px 9px 9px 12px}html body .upd-bar .upd-btns{gap:10px}}
