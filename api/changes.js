@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ef0fcb3ac0",
+"at": "2026-12-19T07:37:37Z",
+"msg": "Ügyfélportál: a javítás alatti videók lejátszója előre tölt, újranyitáskor nem tölt újra"
+},
+{
 "id": "625065b433",
 "at": "2026-12-19T07:34:21Z",
 "msg": "Fizetések: a táblázat gépen középre kerül"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "bcfc405c61",
 "at": "2026-12-18T11:00:11Z",
 "msg": "Tagi kölcsön: a kártya összecsukható (az állapot megmarad); Takarékbank felismerése a számlaszámból (03-04, 03-06)"
-},
-{
-"id": "690d979923",
-"at": "2026-12-18T10:58:37Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
