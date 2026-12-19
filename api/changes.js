@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d5e530d7dd",
+"at": "2026-12-19T11:38:46+01:00",
+"msg": "Fülváltás azonnali visszajelzéssel (a fül rögtön átvált, a régi tartalom elhalványul, a nagy nézet a következő képkockában rajzolódik); sok elemnél (naptár) nincs elemenkénti animáció; oldalfejléc alatti hézag kisebb"
+},
+{
 "id": "4b292c11eb",
 "at": "2026-12-19T11:36:41+01:00",
 "msg": "Google-válasz zárolva (lakattal oldható fel, törlés is csak utána); „Google-ön” helyett „Google-ben”"
@@ -117,9 +122,9 @@ const ITEMS = [
 "msg": "pCloud: egy napon több hasonló nevű projekt esetén is összefésül (Synlab), a megtartott mappa megkapja a felszabadult szabályos nevet; 12. kör"
 },
 {
-"id": "8e2ef1ef23",
-"at": "2026-12-19T07:51:32Z",
-"msg": "pCloud: tömör mappafa-kivonat (csak mappák, 4 szintig) a rendrakási javaslathoz"
+"id": "a9a0671eb1",
+"at": "2026-12-19T07:51:46Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
