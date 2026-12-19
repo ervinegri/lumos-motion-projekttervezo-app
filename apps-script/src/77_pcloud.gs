@@ -1250,6 +1250,8 @@ const PC_TREE_FLAG_ = 'PC_TREE1';
 function pcTreeOnce_() { return pcTreeRun_(PC_TREE_FLAG_, {}); }
 /* 2. kivonat (2026-12-19): az első 1 MB lett (minden fájlnévvel) – ez tömör: csak mappák, név szerinti behúzással, a 4. szint alatt összevonva; fájlnevek csak a felső 3 szinten, mappánként legfeljebb 8 */
 function pcTreeOnce2_() { return pcTreeRun_('PC_TREE2', { maxDepth: 4, fileDepth: 2, maxFiles: 8, short: 1 }); }
+/* 3. kivonat (2026-12-19): a rendrakás előtti friss állapot (a Synlab-szál 12–13. köre után), a 2026-os projektek almappáinak fájljaival együtt */
+function pcTreeOnce3_() { return pcTreeRun_('PC_TREE3', { maxDepth: 5, fileDepth: 3, maxFiles: 12, short: 1 }); }
 function pcTreeRun_(flag, opt) {
   if (!pcTok_()) return 0;
   const P = PropertiesService.getScriptProperties(); let go = false;
@@ -1264,6 +1266,7 @@ function pcTreeRun_(flag, opt) {
 function pcTreeExport_(opt) {
   opt = opt || {}; const maxD = opt.maxDepth || 99, fD = opt.fileDepth === undefined ? 99 : opt.fileDepth, maxF = opt.maxFiles || 25;
   const out = [], gb = b => (b / 1073741824).toFixed(b >= 1073741824 ? 1 : 3) + ' GB', day = s => { const n = Number(s) || 0; return n ? Utilities.formatDate(new Date(n * 1000), SHEET_TZ, 'yyyy-MM-dd') : '–'; };
+  const SH = opt.short ? pcShared0_() : { f: {} };   // megosztott mappák jelölése (🔗) – a rendrakásnál ezeket nem bontjuk szét
   const walk = (m, path, depth) => {
     const cs = m.contents || [], dirs = cs.filter(c => c.isfolder).sort((a, b) => String(a.name).localeCompare(String(b.name))), files = cs.filter(c => !c.isfolder);
     let n = files.length, bytes = files.reduce((s, f) => s + (Number(f.size) || 0), 0), last = files.reduce((s, f) => Math.max(s, Number(f.modified) || 0), 0), nd = dirs.length;
@@ -1271,7 +1274,7 @@ function pcTreeExport_(opt) {
     const lines = [];
     sub.forEach(s => { n += s.n; bytes += s.bytes; last = Math.max(last, s.last); nd += s.nd; });
     const ind = '  '.repeat(depth), label = opt.short && depth ? m.name : (path || '/');
-    if (opt.short) lines.push(ind + label + ' [' + (dirs.length ? dirs.length + 'm ' : '') + (files.length ? files.length + 'f itt ' : '') + 'Σ' + n + 'f ' + gb(bytes) + ' ' + day(last) + (depth >= maxD && nd ? ' · alatta ' + nd + ' mappa' : '') + ']');
+    if (opt.short) lines.push(ind + label + ' [' + (dirs.length ? dirs.length + 'm ' : '') + (files.length ? files.length + 'f itt ' : '') + 'Σ' + n + 'f ' + gb(bytes) + ' ' + day(last) + (depth >= maxD && nd ? ' · alatta ' + nd + ' mappa' : '') + ']' + (SH.f[Number(m.folderid)] ? ' 🔗 megosztva' : ''));
     else lines.push(ind + label + '  [mappa: ' + dirs.length + ', fájl itt: ' + files.length + ', összesen: ' + n + ' fájl, ' + gb(bytes) + ', utoljára: ' + day(last) + (m.ismine === false ? ', megosztva velünk' : '') + (m.isshared ? ', megosztott' : '') + ']');
     if (depth <= fD && files.length) {
       if (files.length <= maxF) files.sort((a, b) => String(a.name).localeCompare(String(b.name))).forEach(f => lines.push(ind + '  · ' + f.name + '  (' + gb(Number(f.size) || 0) + ', ' + day(f.modified) + ')'));
