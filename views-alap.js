@@ -733,7 +733,10 @@ function tlHFit(){const w=document.querySelector('#view .tl-wrap:not(.dock-wrap)
   const fits=vh-top-2>=320;de.classList.toggle('tl-lock',fits);if(fits&&window.scrollY)window.scrollTo(window.scrollX,0);
   w.style.setProperty('height',h+'px','important');w.style.setProperty('max-height',h+'px','important');w.style.setProperty('flex','0 0 auto','important');
   t.style.setProperty('min-height',w.clientHeight+'px','important');   /* a kitöltő sor (tl-fill) a maradék helyet foglalja el – rácsvonalakkal */
-  if(!w._tlRo&&window.ResizeObserver){const tb=document.querySelector('.topbar'),bar=w.previousElementSibling;w._tlRo=new ResizeObserver(()=>{if(!w.isConnected){w._tlRo.disconnect();return;}requestAnimationFrame(()=>{try{tlHFit();}catch(e){}});});[tb,bar].forEach(x=>{if(x)w._tlRo.observe(x);});}}
+  if(!w._tlRo&&window.ResizeObserver){const tb=document.querySelector('.topbar'),re=()=>{if(!w.isConnected){w._tlRo.disconnect();if(w._tlMo)w._tlMo.disconnect();return;}requestAnimationFrame(()=>{try{tlHFit();}catch(e){}});};w._tlRo=new ResizeObserver(re);
+    /* az idővonal fölötti MINDEN elem (eszköztár, hibasor, betöltés-jelzés) méretváltozása és megjelenése / eltűnése után újramérünk – különben egy később eltűnő sor után alul üres sáv maradt (Ervin, 2026-12-19) */
+    const obs=()=>{for(let x=w.previousElementSibling;x;x=x.previousElementSibling)w._tlRo.observe(x);};[tb].forEach(x=>{if(x)w._tlRo.observe(x);});obs();
+    if(window.MutationObserver&&w.parentElement){w._tlMo=new MutationObserver(()=>{obs();re();});w._tlMo.observe(w.parentElement,{childList:true});}}}
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>{try{tlHFit();}catch(e){}});
 window.addEventListener('scroll',()=>{if(window.scrollY&&document.documentElement.classList.contains('tl-lock')&&document.querySelector('#view .tl-wrap:not(.dock-wrap)'))window.scrollTo(window.scrollX,0);},{passive:true});   /* forgatáskor újraszámol */
 /* Asztali gép: a Fizetések tábla kerete pontosan a képernyő aljáig ér, így csak a tábla görget – az oldal nem húzható le, nem rugózik */

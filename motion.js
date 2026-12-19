@@ -20,7 +20,8 @@ function motionAfterRender(){
   if(!enter||first&&document.documentElement.classList.contains('booting'))return;
   /* a nézet fő részei egymás után */
   const top=[...V.children].filter(c=>c.offsetHeight>0).slice(0,9);
-  top.forEach((c,i)=>mAnim(c,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:170,delay:i*22}));
+  /* a képernyő aljáig méretezett görgető keretek (naptár idővonala, fizetések tábla) csak elhalványulnak, nem csúsznak: a magasságukat a render épp most méri */
+  top.forEach((c,i)=>{const fixed=c.matches('.tl-wrap,.pay-wrap')||c.querySelector(':scope .tl-wrap,:scope .pay-wrap');mAnim(c,fixed?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:170,delay:i*22});});
   const base=Math.min(top.length,4)*22;
   /* listák, kártyák: az első néhány sor / kártya kis késéssel */
   /* listák, kártyák: MINDEN sor / kártya beúszik (nem csak az első néhány); hosszú listánál a lépcső rövidül, így az egész legfeljebb kb. 0,3 mp alatt lefut */
