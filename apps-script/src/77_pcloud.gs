@@ -1523,15 +1523,19 @@ function pcFixOnce2_() {
 function pcTreeOnce5_() { const f = String(PropertiesService.getScriptProperties().getProperty('PC_FIX2') || ''); if (!/"fin":1/.test(f)) return 0; return pcTreeRun_('PC_TREE5', { maxDepth: 5, fileDepth: 4, maxFiles: 15, short: 1 }); }
 /* Linkellenőrzés a rendrakás után (2026-12-19): minden 2026-tól kezdődő projekt minden videókártyáján lévő pCloud-link (fájl- vagy mappalink, mappalinknél a fileid-vel)
    lekérhető-e még (getpublinkdownload – ugyanaz a hívás, amivel az app lejátszója a videót kéri). Csak olvas; az eredmény a Drive-on („pCloud linkellenőrzés <dátum>.txt”). */
-function pcLinkCheckOnce1_() {
+function pcLinkCheckOnce1_() { return pcLinkCheckRun_('PC_LINKCHK1', null); }
+/* 2. ellenőrzés: csak a kártyák MOSTANI linkje (az első a korábbi verziók linkjeit is nézte – azok a régi verziók törlésével szándékosan szűntek meg) */
+function pcLinkCheckOnce2_() { return /^done/.test(String(PropertiesService.getScriptProperties().getProperty('PC_PRUNE1') || '')) ? pcLinkCheckRun_('PC_LINKCHK2', { cur: 1 }) : 0; }
+function pcLinkCheckRun_(flag, opt) {
   if (!pcTok_() || PC_HEAVY_RAN_) return 0;
   const P = PropertiesService.getScriptProperties(); if (!/"fin":1/.test(String(P.getProperty('PC_FIX2') || ''))) return 0;
-  let go = false; withLock_(() => { if (P.getProperty('PC_LINKCHK1')) return; P.setProperty('PC_LINKCHK1', 'run@' + Date.now()); go = true; });
+  let go = false; withLock_(() => { if (P.getProperty(flag)) return; P.setProperty(flag, 'run@' + Date.now()); go = true; });
   if (!go) return 0; PC_HEAVY_RAN_ = true;
   const tk = pcTok_(), ok = [], bad = [], t0 = Date.now();
   readAll_('projects').filter(p => p && p.id && p.status !== 'lemondva' && String(p.date || '').slice(0, 4) >= '2026').forEach(p => {
     parseVideos_(p.videos).forEach(v => { const seen = {};
-      JSON.stringify(v).replace(/https?:\/\/[^"\s\\]*pcloud\.(?:link|com)[^"\s\\]*/gi, u => { if (seen[u]) return u; seen[u] = 1; if (Date.now() - t0 > 300e3) return u;
+      const cur = String(v.link || '');
+      JSON.stringify(v).replace(/https?:\/\/[^"\s\\]*pcloud\.(?:link|com)[^"\s\\]*/gi, u => { if (opt && opt.cur && u !== cur) return u; if (seen[u]) return u; seen[u] = 1; if (Date.now() - t0 > 300e3) return u;
         const code = (/[?&#]code=([A-Za-z0-9]+)/.exec(u) || [])[1], fid = (/[?&]fileid=(\d+)/.exec(u) || [])[1]; if (!code) return u;
         let r = null; try { const prm = { code: code, forcedownload: 0 }; if (fid) prm.fileid = fid;
           const q = Object.keys(prm).map(k => k + '=' + encodeURIComponent(prm[k])).join('&');
@@ -1539,8 +1543,8 @@ function pcLinkCheckOnce1_() {
         let fidOk = true; if (r && r.result === 0 && !fid) { try { const m = (pcApi_('showpublink', { code: code }) || {}).metadata || {}; fidOk = !m.isfolder; } catch (e) { } }   // mappalink fileid nélkül: nem videó, csak jelezzük
         const line = String(p.date).slice(0, 10) + ' ' + p.name + ' – ' + (v.name || v.id) + ': ' + (r && r.result === 0 ? (fidOk ? 'rendben' : 'mappalink (nem egy videó)') : 'HIBA ' + (r ? r.result + ' ' + String(r.error || '') : '')) + ' [' + u.slice(0, 120) + ']';
         (r && r.result === 0 ? ok : bad).push(line); return u; }); }); });
-  try { DriveApp.createFile('pCloud linkellenőrzés ' + today_() + '.txt', ['pCloud linkellenőrzés – ' + now_() + ' (a videókártyák pCloud-linkjei, ahogy az app lejátszója kéri)', 'Hibás: ' + bad.length + ', rendben: ' + ok.length + (Date.now() - t0 > 300e3 ? ' (időkorlát: nem mind)' : ''), '', 'HIBÁS:'].concat(bad, ['', 'RENDBEN:'], ok).join('\n'), MimeType.PLAIN_TEXT); } catch (e) { }
-  P.setProperty('PC_LINKCHK1', 'done@' + Date.now() + ' hibás:' + bad.length + ' rendben:' + ok.length);
+  try { DriveApp.createFile('pCloud linkellenőrzés ' + today_() + (opt && opt.cur ? ' (mostani linkek)' : '') + '.txt', ['pCloud linkellenőrzés – ' + now_() + (opt && opt.cur ? ' (a kártyák mostani linkje)' : ' (a videókártyák összes pCloud-linkje, a korábbi verziókéi is)'), 'Hibás: ' + bad.length + ', rendben: ' + ok.length + (Date.now() - t0 > 300e3 ? ' (időkorlát: nem mind)' : ''), '', 'HIBÁS:'].concat(bad, ['', 'RENDBEN:'], ok).join('\n'), MimeType.PLAIN_TEXT); } catch (e) { }
+  P.setProperty(flag, 'done@' + Date.now() + ' hibás:' + bad.length + ' rendben:' + ok.length);
   return 1;
 }
 /* Régi verziók egyszeri törlése (Ervin, 2026-12-19: „kitörlődnek valamikor az előző verziók?” – elv: csak az utolsó verzió maradjon).
