@@ -1205,3 +1205,48 @@ function pcAdoptOnce1215_() {
   readAll_('projects').filter(p => /vegan summit 2026/i.test(String(p.name || '')) && p.status !== 'lemondva').forEach(p => parseVideos_(p.videos).forEach(v => {
     if (v.k === 'foto' || !v.link) return; try { Logger.log('pcAdoptOnce1215 ' + v.name + ': ' + pcAdoptVid_(p, v)); } catch (e) { Logger.log('pcAdoptOnce1215 ' + v.name + ': ' + e); } }));
 }
+
+/* ---------- Mappafa-kivonat (Ervin, 2026-12-19: „fuss át a pcloud mappákon … írd meg előbb, mit változtatnál”) ----------
+   CSAK OLVAS: a teljes pCloud-fiók mappafáját (mappánként: almappák, fájlok száma, mérete, utolsó módosítás; kevés fájlnál a fájlnevek is)
+   egy szövegfájlba írja a Google Drive-ra („pCloud mappafa <dátum>.txt”), ebből készül a rendrakási javaslat. Semmit nem mozgat, nem nevez át, nem töröl.
+   Egyszer fut (PC_TREE1 tulajdonság: run@ / done@<idő> <fájlazonosító>); újabb kivonathoz a jelzőt kell új névre emelni. */
+const PC_TREE_FLAG_ = 'PC_TREE1';
+function pcTreeOnce_() {
+  if (!pcTok_()) return 0;
+  const P = PropertiesService.getScriptProperties(); let go = false;
+  withLock_(() => { const f = String(P.getProperty(PC_TREE_FLAG_) || ''); if (/^done/.test(f)) return; const t = Number((/^run@(\d+)/.exec(f) || [])[1] || 0);
+    if (t && Date.now() - t < 12 * 60e3) return; P.setProperty(PC_TREE_FLAG_, 'run@' + Date.now()); go = true; });
+  if (!go) return 0;
+  let id = '';
+  try { id = pcTreeExport_(); } catch (e) { P.setProperty(PC_TREE_FLAG_, 'done@' + Date.now() + ' HIBA: ' + String(e && e.message || e).slice(0, 300)); return 0; }
+  P.setProperty(PC_TREE_FLAG_, 'done@' + Date.now() + ' ' + id);
+  return 1;
+}
+function pcTreeExport_() {
+  const out = [], gb = b => (b / 1073741824).toFixed(b >= 1073741824 ? 1 : 3) + ' GB', day = s => { const n = Number(s) || 0; return n ? Utilities.formatDate(new Date(n * 1000), SHEET_TZ, 'yyyy-MM-dd') : '–'; };
+  const walk = (m, path, depth) => {
+    const cs = m.contents || [], dirs = cs.filter(c => c.isfolder).sort((a, b) => String(a.name).localeCompare(String(b.name))), files = cs.filter(c => !c.isfolder);
+    let n = files.length, bytes = files.reduce((s, f) => s + (Number(f.size) || 0), 0), last = files.reduce((s, f) => Math.max(s, Number(f.modified) || 0), 0);
+    const sub = dirs.map(d => walk(d, path + '/' + d.name, depth + 1));
+    const lines = [];
+    sub.forEach(s => { n += s.n; bytes += s.bytes; last = Math.max(last, s.last); });
+    lines.push('  '.repeat(depth) + (path || '/') + '  [mappa: ' + dirs.length + ', fájl itt: ' + files.length + ', összesen: ' + n + ' fájl, ' + gb(bytes) + ', utoljára: ' + day(last) + (m.ismine === false ? ', megosztva velünk' : '') + (m.isshared ? ', megosztott' : '') + ']');
+    if (files.length && files.length <= 25) files.sort((a, b) => String(a.name).localeCompare(String(b.name))).forEach(f => lines.push('  '.repeat(depth + 1) + '· ' + f.name + '  (' + gb(Number(f.size) || 0) + ', ' + day(f.modified) + ')'));
+    else if (files.length) { const ext = {}; files.forEach(f => { const x = (/\.([a-z0-9]{1,6})$/i.exec(String(f.name)) || [])[1] || '?'; ext[x.toLowerCase()] = (ext[x.toLowerCase()] || 0) + 1; });
+      lines.push('  '.repeat(depth + 1) + '· ' + files.length + ' fájl: ' + Object.keys(ext).map(k => k + ' ×' + ext[k]).join(', ')); }
+    sub.forEach(s => s.lines.forEach(l => lines.push(l)));
+    return { n: n, bytes: bytes, last: last, lines: lines };
+  };
+  const root = pcApi_('listfolder', { folderid: 0, timeformat: 'timestamp' }).metadata, parts = [];
+  (root.contents || []).filter(c => c.isfolder).sort((a, b) => String(a.name).localeCompare(String(b.name))).forEach(d => {
+    try { parts.push(walk(pcApi_('listfolder', { folderid: d.folderid, recursive: 1, timeformat: 'timestamp' }).metadata, '/' + d.name, 0)); }
+    catch (e) { parts.push({ n: 0, bytes: 0, last: 0, lines: ['/' + d.name + '  [NEM OLVASHATÓ: ' + String(e && e.message || e).slice(0, 200) + ']'] }); } });
+  const rootFiles = (root.contents || []).filter(c => !c.isfolder);
+  out.push('pCloud mappafa – ' + now_() + ' (csak olvasás, semmi nem változott)');
+  out.push('Gyökér: ' + parts.length + ' mappa, ' + rootFiles.length + ' fájl közvetlenül a gyökérben');
+  rootFiles.forEach(f => out.push('· ' + f.name + '  (' + gb(Number(f.size) || 0) + ', ' + day(f.modified) + ')'));
+  out.push('');
+  parts.forEach(p => { p.lines.forEach(l => out.push(l)); out.push(''); });
+  const file = DriveApp.createFile('pCloud mappafa ' + today_() + '.txt', out.join('\n'), MimeType.PLAIN_TEXT);
+  return file.getId();
+}
