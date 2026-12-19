@@ -6629,3 +6629,8 @@ html.th2 body #view details.money-panel .sheet-wrap>table{margin:0!important}
 html.th2 body #view details.money-panel .fin-v2 .fin-r>.fin-grp>.grp-h{display:block!important}
 /* minden kártyán belüli táblázat a kártyán belül marad (a régi, szélig kifeszítő szabályok felülírva) */
 html.th2 body #view :is(.panel,details.panel) .sheet-wrap{margin-left:0!important;margin-right:0!important;width:auto!important;max-width:100%!important;overflow-x:auto!important}
+/* — kártyák finoman megemelkednek az egér alatt (mint a mintában) – minden kártyatípuson; ha benne épp szerkesztesz (fókusz), nem mozdul — */
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+ html.th2 body main#view.content :is(.tiles>.tile,.dl-card,.bd-card,.pcrew-person,.fin-inputs .fin-grp,details.panel.fold.fold:not([open]),.issues-panel){transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s cubic-bezier(.2,.8,.2,1),background-color .2s,border-color .2s!important}
+ html.th2 body main#view.content :is(.tiles>.tile,.dl-card,.bd-card,.pcrew-person,.fin-inputs .fin-grp,details.panel.fold.fold:not([open])):hover:not(:focus-within){transform:translateY(-2px)!important;box-shadow:var(--card-sh-h)!important}
+}
