@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "a2e51d374a",
+"at": "2026-12-19T12:29:44+01:00",
+"msg": "Kártyák emelkedése egér alatt mindenhol (csempék, értékesítési és utómunka-kártyák, stábkártyák, pénzügyi dobozok, csukott szakaszok); szerkesztés közben nem mozdul"
+},
+{
 "id": "f662d2581f",
 "at": "2026-12-19T12:28:05+01:00",
 "msg": "Kártyán belüli táblázatok mindenhol a kártyán belül (tablet: értékesítési teljesítmény)"
@@ -127,13 +132,8 @@ const ITEMS = [
 "msg": "Új verzió sáv: a hover-buborék megszűnt, az újdonságok csak a „Mi változott?” listában látszanak"
 },
 {
-"id": "d383fc9ad0",
-"at": "2026-12-19T08:17:02Z",
-"msg": "Videóablak: a hozzászólás-oszlop alja (Hozzászólás küldése) egy szintben a videó aljával"
-},
-{
-"id": "05fe8c08d7",
-"at": "2026-12-19T08:15:12Z",
+"id": "d7aa940403",
+"at": "2026-12-19T08:17:16Z",
 "msg": "Változásnapló frissítése"
 }
 ];
