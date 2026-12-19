@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "f662d2581f",
+"at": "2026-12-19T12:28:05+01:00",
+"msg": "Kártyán belüli táblázatok mindenhol a kártyán belül (tablet: értékesítési teljesítmény)"
+},
+{
 "id": "477e78e4b1",
 "at": "2026-12-19T12:27:16+01:00",
 "msg": "Projekt › Pénzügyek: a három csoportdoboz egyenlő oszlopokban kitölti a kártyát (telefonon egymás alatt), a táblázatok a kártyán belül maradnak és a saját keretükben görgetnek – a korábbi, elcsúsztató szabályok felülírva"
@@ -127,9 +132,9 @@ const ITEMS = [
 "msg": "Videóablak: a hozzászólás-oszlop alja (Hozzászólás küldése) egy szintben a videó aljával"
 },
 {
-"id": "6ec04ef48b",
-"at": "2026-12-19T08:14:57Z",
-"msg": "pCloud: célzott Synlab-összevonás (14. kör) – 1107_synlab + 1107_synlab_vegan_summit_2026 egy mappába"
+"id": "05fe8c08d7",
+"at": "2026-12-19T08:15:12Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
