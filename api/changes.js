@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "f30d6ffe5b",
+"at": "2026-12-19T08:04:48Z",
+"msg": "pCloud: friss mappafa-kivonat a rendrakás előtt (megosztott mappák jelölésével)"
+},
+{
 "id": "cb7e562d30",
 "at": "2026-12-19T07:57:29Z",
 "msg": "pCloud: 13. egyszeri kör – az elmúlt hónapok átadott projektjei is (Synlab)"
@@ -130,16 +135,6 @@ const ITEMS = [
 "id": "9d8c114fe1",
 "at": "2026-12-18T20:13:17Z",
 "msg": "Új verzió sáv: rendezett elrendezés, látható „Mi változott?” és fehér Frissítés gomb"
-},
-{
-"id": "86291a450b",
-"at": "2026-12-18T20:01:02Z",
-"msg": "Időkódos hozzászólás: a sor szövege is formázva (megjelölés színe, félkövér) – nem nyers [color]/** jelölés"
-},
-{
-"id": "185ea6db12",
-"at": "2026-12-18T18:53:16Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
