@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "edf956136d",
+"at": "2026-12-19T08:51:04Z",
+"msg": "Videó-hozzászólások: hány napja (pl. 1 napja); a kiküldött levél betöltése nem ragad be újrarajzoláskor"
+},
+{
 "id": "ad4d5807e1",
 "at": "2026-12-19T08:40:10Z",
 "msg": "pCloud: a 6 törölt linkű kártya (Yolongevity, Kohanecz Margó) célzott újralinkelése a meglévő fájlokra"
@@ -115,11 +120,6 @@ const ITEMS = [
 "id": "1ea422f058",
 "at": "2026-12-19T07:33:03Z",
 "msg": "Bérkalkulátor: a százalékmező a szám hosszához igazodik, nem vágja le"
-},
-{
-"id": "bafd016016",
-"at": "2026-12-18T22:16:06Z",
-"msg": "Ügyfél-emlékeztető: felár mondat a javítási határidő után (HU + EN)"
 }
 ];
 const allowed = require('./_auth.js');
