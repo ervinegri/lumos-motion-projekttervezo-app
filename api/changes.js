@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "11acad2ebd",
+"at": "2026-12-19T07:40:00Z",
+"msg": "pCloud: a kézi projektmappák összefésülése folyamatosan (átnevezéskor és éjjelente), a megosztott mappa marad"
+},
+{
 "id": "fcb9831b7f",
 "at": "2026-12-19T07:39:40Z",
 "msg": "Kiküldés: a ⚙️ Címzett összes címe kiválasztható (és be van pipálva)"
