@@ -12,8 +12,9 @@ function motionKey(){const c=S.cal||{};return [S.tab,S.projectId||'',S.payMonth|
 
 /* render() végén hívódik */
 function motionAfterRender(){
-  if(motionOff()||typeof S==='undefined')return;
   const V=document.getElementById('view');if(!V)return;
+  if(MOTION.dim){MOTION.dim=0;V.style.opacity='';setTimeout(()=>{V.style.transition='';},150);}
+  if(motionOff()||typeof S==='undefined')return;
   const k=motionKey(),first=MOTION.key===null,enter=k!==MOTION.key;MOTION.key=k;
   motionNums(enter);
   if(!enter||first&&document.documentElement.classList.contains('booting'))return;
@@ -23,7 +24,8 @@ function motionAfterRender(){
   const base=Math.min(top.length,4)*22;
   /* listák, kártyák: az első néhány sor / kártya kis késéssel */
   /* listák, kártyák: MINDEN sor / kártya beúszik (nem csak az első néhány); hosszú listánál a lépcső rövidül, így az egész legfeljebb kb. 0,3 mp alatt lefut */
-  const stag=(sel,max,step,frames,dur)=>{const L=[...V.querySelectorAll(sel)].filter(e=>e.offsetHeight>0);if(!L.length)return;const st=Math.min(step,300/L.length);L.forEach((e,i)=>mAnim(e,frames,{duration:dur||160,delay:base/2+i*st}));};
+  const stag=(sel,max,step,frames,dur)=>{const A=V.querySelectorAll(sel);if(!A.length||A.length>(max||70))return;   /* sok elemnél (pl. a teljes naptár) nem soronként – az ugyanúgy késleltetné a megjelenést */
+    const L=[...A].filter(e=>e.offsetHeight>0);if(!L.length)return;const st=Math.min(step,300/L.length);L.forEach((e,i)=>mAnim(e,frames,{duration:dur||160,delay:base/2+i*st}));};
   const up=[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}];
   stag('.issues>.issue',0,15,up);
   stag(':is(.tbl-wrap,.sheet-wrap,.pay-wrap,.dock-wrap) table>:is(tbody,tfoot)>tr',0,11,[{opacity:0},{opacity:1}],130);
@@ -68,3 +70,13 @@ function motionNums(enter){
   document.addEventListener('toggle',e=>{const d=e.target;if(!d||d.tagName!=='DETAILS'||!d.open||motionOff()||Date.now()-MOTION.clickAt>600)return;
     [...d.children].filter(c=>c.tagName!=='SUMMARY').slice(0,8).forEach((c,i)=>mAnim(c,[{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:260,delay:i*35}));},true);
 })();
+
+/* fülváltás: a kattintott fül azonnal kiválasztottá válik, a régi tartalom elhalványul – a render a következő képkockában jön.
+   true: a hívó halassza el a renderelést; false: azonnal rajzoljon (pl. nem a felső menüből jött a kattintás). */
+function motionTabPress(b){
+  try{const nav=b&&b.closest&&b.closest('.tabs');if(!nav||!b.dataset.tab)return false;
+    nav.querySelectorAll('[aria-selected]').forEach(x=>x.setAttribute('aria-selected',x===b?'true':'false'));
+    try{tabSlide();}catch(e){}
+    const V=document.getElementById('view');if(V){V.style.transition='opacity .12s';V.style.opacity='.45';MOTION.dim=1;}
+    return true;}catch(e){return false;}
+}
