@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "b1404146b4",
+"at": "2026-12-19T12:55:15Z",
+"msg": "Lehetőség ablaka: mentés közben látható marad, ✓ Mentve után bezárul és nem nyílik újra"
+},
+{
 "id": "0eb573acbb",
 "at": "2026-12-19T12:46:26Z",
 "msg": "Ügyfélportál új kinézete (Figtree, semleges kártyák, Éjkék sötét mód, beúszás) + portál-belépés gomb a „Videó megtekintése” mellett az ügyfélleveleken"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Videó-hozzászólások: hány napja (pl. 1 napja); a kiküldött levél betöltése nem ragad be újrarajzoláskor"
 },
 {
-"id": "ad4d5807e1",
-"at": "2026-12-19T08:40:10Z",
-"msg": "pCloud: a 6 törölt linkű kártya (Yolongevity, Kohanecz Margó) célzott újralinkelése a meglévő fájlokra"
-},
-{
-"id": "3cfbff8003",
-"at": "2026-12-19T08:34:08Z",
+"id": "fb3b16559a",
+"at": "2026-12-19T08:40:29Z",
 "msg": "Változásnapló frissítése"
 }
 ];
