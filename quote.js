@@ -189,7 +189,7 @@ const qItemDiscPct=(o,it)=>o&&o.discOn?qClampDisc(it.dp):0;
 const qDiscDef=()=>'Csomagkedvezmény';
 const qDiscLbl=o=>o.discLbl||qDiscDef(o);
 /* a tétel nettó összege a szerkesztőben: kedvezménynél az eredeti áthúzva, alatta a kedvezményes */
-function qSumCell(a,o,it,currency){const r=a.rowDisc(o,it);return r.d?`<small class="q-was"><s>${qEditorMoney(r.n,currency)}</s></small>${qEditorMoney(r.net,currency)}<small class="q-dis">−${String(r.p).replace('.',',')}% (−${qEditorMoney(r.d,currency)})</small>`:qEditorMoney(r.n,currency);   /* a kedvezmény az összeg alatt */}
+function qSumCell(a,o,it,currency){const r=a.rowDisc(o,it);return r.d?`<small class="q-was"><s>${qEditorMoney(r.n,currency)}</s></small><small class="q-dis">−${String(r.p).replace('.',',')}% (−${qEditorMoney(r.d,currency)})</small>${qEditorMoney(r.net,currency)}`:qEditorMoney(r.n,currency);   /* a kedvezmény az összeg alatt */}
 function qQuoteTotals(q){
   if(q.opts.length>1)return {total:0,eurCents:0};
   const amounts=qAmounts(q),total=amounts.option(q.opts[0]).total;
@@ -414,7 +414,7 @@ function qPageHtml(){
   const SUo=()=>false,SQ=!!q.qtyCol;   /* egységár-oszlop nincs; a mennyiség oszlop minden ajánlatnál választható (Ervin, 2026-12-09) */
   const row=(it,i,showHuf,o)=>{
     const price=n=>M(n)+(showHuf?`<small class="qp-desc">${H(n)}</small>`:''),r=a.rowDisc(o,it);
-    return `<tr><td>${i+1}.</td><td><b class="qp-iname">${esc(qDash(it.name))}</b>${it.desc?`<small class="qp-desc">${esc(qDash(it.desc))}</small>`:''}</td>${SQ?`<td class="r">${esc(DE?qQtyDe(it.qty||'1'):EN?qQtyEn(it.qty||'1'):(it.qty||'1'))}</td>`:''}${SUo(o)?`<td class="r">${price(a.unit(it))}</td>`:''}<td class="r">${r.d?`<small class="qp-was"><s>${M(r.n)}</s></small>`:''}<b>${M(r.net)}</b>${showHuf?`<small class="qp-desc">${H(r.net)}</small>`:''}${r.d?`<small class="qp-dis">−${P(r.p)}% (−${M(r.d)})</small>`:''}</td>${BR?`<td class="r qp-br">${price(qGrossWithVat(r.net,a))}</td>`:''}</tr>`;
+    return `<tr><td>${i+1}.</td><td><b class="qp-iname">${esc(qDash(it.name))}</b>${it.desc?`<small class="qp-desc">${esc(qDash(it.desc))}</small>`:''}</td>${SQ?`<td class="r">${esc(DE?qQtyDe(it.qty||'1'):EN?qQtyEn(it.qty||'1'):(it.qty||'1'))}</td>`:''}${SUo(o)?`<td class="r">${price(a.unit(it))}</td>`:''}<td class="r">${r.d?`<small class="qp-was"><s>${M(r.n)}</s></small>`:''}${r.d?`<small class="qp-dis">−${P(r.p)}% (−${M(r.d)})</small>`:''}<b>${M(r.net)}</b>${showHuf?`<small class="qp-desc">${H(r.net)}</small>`:''}</td>${BR?`<td class="r qp-br">${price(qGrossWithVat(r.net,a))}</td>`:''}</tr>`;
   };
   return `<div class="qp"><div class="qp-head">${EV?'<span></span>':'<img src="mail/lumos-motion-stacked.png?v=2" alt="Lumos Motion" class="qp-logo">'}<div class="qp-meta"><b>${T('ÁRAJÁNLAT','QUOTATION','ANGEBOT')}</b><span>${esc(q.no)}</span><span class="qp-dates"><i>${T('Kelt:','Date:','Datum:')}</i><i>${EN?DT(now):qDate(now)}</i></span></div></div>
     <div class="qp-parties">${(()=>{const rc=q.rc||{name:d.client||d.contactName||'',person:d.client&&d.contactName?d.contactName:''},em=q.to;return `<div><small>${T('Ajánlatot kapja','Prepared for','Angebot für')}</small><b>${esc(rc.name||'')}</b>${rc.person?`<span>${esc(rc.person)}</span>`:''}${rc.addr&&q.ev?`<span>${esc(rc.addr)}</span>`:''}${em?`<span>${esc(em)}</span>`:''}</div>`;})()}
