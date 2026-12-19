@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "ac6200be30",
+"at": "2026-12-19T13:37:28Z",
+"msg": "Alapadatok: a két oszlop sorai egy vonalban – az ügyfél székhelye/adószáma a címke sorába került"
+},
+{
 "id": "8b264f9613",
 "at": "2026-12-19T13:36:20Z",
 "msg": "Árajánlat: tételkedvezmény halvány címkében (−20%), áthúzott ár fekete és kisebb, kedvezményes ár félkövér"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "64878708b6",
 "at": "2026-12-19T11:35:17+01:00",
 "msg": "Animáció: a táblázat minden sora (az összesítő sorok is) beúszik, kétszer gyorsabban; hosszú listánál rövidebb lépcső"
-},
-{
-"id": "612f7b405d",
-"at": "2026-12-19T11:31:04+01:00",
-"msg": "Animációk az egész appban (motion.js): nézetváltáskor beúszó elemek, sorok, kártyák és idővonal-sávok; felpörgő összesítő számok; lágy ablaknyitás; lenyitott szakasz tartalma beúszik; csúszó kiemelés a váltókon is; kártyák emelkedése egér alatt – a szerkezet változatlan, kevesebb mozgás beállításnál kikapcsol"
 }
 ];
 const allowed = require('./_auth.js');
