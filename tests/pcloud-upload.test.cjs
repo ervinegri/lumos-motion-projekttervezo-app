@@ -56,7 +56,7 @@ const ctx = {
   parseVideos_: v => JSON.parse(v),
   readAll_: t => (t === 'crewAssign' ? [{ projectId: 'p1', crewId: 'c-nora', role: 'Vágó' }, { projectId: 'p1', crewId: 'c-op', role: 'Operatőr' }] : [])
 };
-vm.createContext(ctx); vm.runInContext(src + '\n;this.API={pcMigOnce12_,pcMigOnce11_,pcMigOnce10_,pcTidySweep_,pcMigOnce9_,pcProjDirDelete_x:pcProjDirDelete_,pcMigOnce8_,pcMigOnce7_,pcMigOnce_,pcMigOnce2_,pcMigOnce5_,pcMigOnce6_,pcProjDir_,pcProjEnsure_,pcProjDirDelete_,pcCat_,pcFileBase_,pcSlug_,pcloudStatus_,pcloudSet_,pcloudAuthUrl_,pcloudAuthDone_,pcloudUpStart_,pcloudUpDone_,pcloudUpCancel_,pcUpsCleanup_,pcloudOn_};', ctx);
+vm.createContext(ctx); vm.runInContext(src + '\n;this.API={pcMigOnce14_,pcMigOnce12_,pcMigOnce11_,pcMigOnce10_,pcTidySweep_,pcMigOnce9_,pcProjDirDelete_x:pcProjDirDelete_,pcMigOnce8_,pcMigOnce7_,pcMigOnce_,pcMigOnce2_,pcMigOnce5_,pcMigOnce6_,pcProjDir_,pcProjEnsure_,pcProjDirDelete_,pcCat_,pcFileBase_,pcSlug_,pcloudStatus_,pcloudSet_,pcloudAuthUrl_,pcloudAuthDone_,pcloudUpStart_,pcloudUpDone_,pcloudUpCancel_,pcUpsCleanup_,pcloudOn_};', ctx);
 const A = ctx.API;
 const admin = { id: 'u-admin', name: 'Egri Ervin', role: 'admin' }, nora = { id: 'u-nora', name: 'Nóra', role: 'crew', crewId: 'c-nora' }, op = { id: 'u-op', name: 'Op', role: 'crew', crewId: 'c-op' };
 
@@ -259,6 +259,15 @@ assert.ok(!stg.contents.some(c => c.fileid === 505), 'a 2 napnál régebbi átme
   assert.ok(A.pcMigOnce12_() > 0);
   const s2 = yr.contents.filter(c => /^1128_synlab/.test(c.name)); assert.ok(s2.length === 1 && s2[0] === s2H && s2H.name === '1128_synlab_vegan_summit_2026' && s2H.contents.includes(fs2A) && s2H.contents.includes(fs2H), JSON.stringify(s2.map(x => x.name)));
   assert.ok(yr.contents.includes(nfA) && nfA.contents.includes(fNf) && nfA.contents.length === 1, 'a másik projekt mappája érintetlen');
+  // 14. kör: célzott Synlab-összevonás név alapján
+  const SL = { id: 'sl', name: 'Synlab Vegan Summit 2026', date: '2026-11-07', status: 'atadva', videos: '[]' };
+  const slH = mk(yr, '1107_synlab'), l1 = fl(slH, '1107_synlab_short_2.mp4', 80), l2 = fl(slH, 'synlab_3_v1.mp4', 54), l3 = fl(slH, 'synlab_short_1.mp4', 53);
+  const slA = mk(yr, '1107_synlab_vegan_summit_2026'), slAs = mk(slA, 'short_video'), l4 = fl(slAs, '1107_synlab_short_2.mp4', 80), vsE = mk(yr, '1107_vegan_summit_x'), fVs = fl(vsE, 'am.mp4');
+  ctx.__links = [slH.folderid]; ctx.readAll_ = t => (t === 'projects' ? ra2(t).concat([SL]) : ra2(t));
+  assert.equal(A.pcMigOnce14_(), 1); assert.equal(A.pcMigOnce14_(), 0);
+  const slF = yr.contents.filter(c => /^1107_synlab/.test(c.name)); assert.ok(slF.length === 1 && slF[0] === slH && slH.name === '1107_synlab_vegan_summit_2026', JSON.stringify(slF.map(x => x.name)));
+  const slSv = sub(slH, 'short_video'); assert.ok(slSv && slSv.contents.includes(l2) && slSv.contents.includes(l3) && slSv.contents.filter(c => c.name === '1107_synlab_short_2.mp4').length === 1 && slH.contents.length === 1, JSON.stringify(slH.contents.map(c => c.name)));
+  assert.ok(yr.contents.includes(vsE) && vsE.contents.includes(fVs), 'a rendezvény mappája érintetlen'); assert.equal(JSON.parse(props.PCLOUD_PROJ).sl.f, slH.folderid);
   ctx.readAll_ = ra2;
   ctx.__links = [];
   ctx.readAll_ = ra; }

@@ -911,6 +911,43 @@ function pcMigOnce10_() {
   return pcTidySweep_(true) || 1;
 }
 /* 11. kör (2026-12-19): a futó projektek (pl. Synlab) azonnal, közvetlenül – ne a több mint száz projektes sor végén várjanak; a legújabbak elöl, legfeljebb ~4 percig */
+/* 14. kör (2026-12-19, Ervin – célzott): a Synlab két mappája egy mappába, mappanév alapján. A megosztott 1107_synlab marad meg (a linkje él),
+   beleolvad az app 1107_synlab_vegan_summit_2026 mappája, a lazán heverő videók a short_video mappába kerülnek, majd a mappa a szabályos nevet kapja.
+   A rendezvény saját mappájához (1107_vegan_summit_2026) és a többi kiállító mappájához nem nyúl. Azonos nevű és méretű másodpéldánynál a linkes marad, a másik a kukába. */
+function pcMigOnce14_() {
+  if (!pcTok_()) return 0;
+  const P = PropertiesService.getScriptProperties(); let go = false;
+  withLock_(() => { if (P.getProperty('PC_MIG14')) return; P.setProperty('PC_MIG14', 'done@' + Date.now()); go = true; });
+  if (!go) return 0;
+  const rep = { moved: [], deleted: [], left: [], err: [] }, yp = pcRoot_() + '/2026', yf = pcFolder_(yp), NM = '1107_synlab_vegan_summit_2026';
+  const L = id => (pcApi_('listfolder', { folderid: Number(id) }).metadata || {}).contents || [];
+  const byName = n => L(yf).find(c => c.isfolder && String(c.name) === n);
+  try {
+    const S = byName('1107_synlab'), A = byName(NM);
+    if (!S) { rep.left.push('1107_synlab nem található'); PC_MIG_LAST_ = { synlab: rep, tree: A ? NM : '' }; return 1; }
+    const sid = Number(S.folderid), SH = pcShared0_();
+    if (A) { pcMergeInto_(Number(A.folderid), sid, rep, NM); pcDelEmpty_(Number(A.folderid), rep, NM); }
+    const sv = Number(pcApi_('createfolderifnotexists', { folderid: sid, name: 'short_video' }).metadata.folderid);
+    L(sid).filter(c => !c.isfolder && PC_VID_EXT_.test(String(c.name))).forEach(c => { try {
+      const ex = L(sv).find(h => !h.isfolder && String(h.name).toLowerCase() === String(c.name).toLowerCase());
+      if (ex && Number(ex.size) === Number(c.size)) {   // másodpéldány: a linkes marad a short_video mappában
+        const cLinked = !SH.err && SH.i[Number(c.fileid)], eLinked = !SH.err && SH.i[Number(ex.fileid)];
+        if (SH.err || (cLinked && eLinked)) { rep.left.push(c.name + ' (másodpéldány, mindkettő megmaradt)'); return; }
+        if (cLinked) { pcApi_('deletefile', { fileid: Number(ex.fileid) }); rep.deleted.push('short_video/' + ex.name + ' (másodpéldány)'); pcApi_('renamefile', { fileid: Number(c.fileid), tofolderid: sv }); rep.moved.push(c.name + ' → short_video/'); }
+        else { pcApi_('deletefile', { fileid: Number(c.fileid) }); rep.deleted.push(c.name + ' (másodpéldány)'); }
+        return; }
+      const prm = { fileid: Number(c.fileid), tofolderid: sv }; if (ex) prm.toname = String(c.name).replace(/(\.[^.]+)$/, '_2$1');
+      pcApi_('renamefile', prm); rep.moved.push(c.name + ' → short_video/' + (prm.toname || '')); } catch (e) { rep.err.push(c.name + ': ' + String(e && e.message || e)); } });
+    const busy = L(yf).some(c => c.isfolder && String(c.name) === NM && Number(c.folderid) !== sid);
+    if (busy) rep.err.push('a ' + NM + ' név még foglalt'); else { pcApi_('renamefolder', { folderid: sid, tofolderid: yf, toname: NM }); rep.moved.push('1107_synlab → ' + NM); }
+    const p = readAll_('projects').find(x => x && x.status !== 'lemondva' && pcProjDirDef_(x) === yp + '/' + NM);
+    if (p) { pcProjRecSet_(p.id, { f: sid, s: '' }); try { pcProjEnsure_(p.id, 1); } catch (e) { } } else rep.left.push('nincs hozzá projekt az appban');
+    const tree = []; (function w(id, pre, d) { L(id).forEach(c => { tree.push(pre + c.name + (c.isfolder ? '/' : '') + (SH.f[Number(c.folderid)] ? ' [link]' : '')); if (c.isfolder && d < 2) w(c.folderid, pre + '  ', d + 1); }); })(sid, '', 0);
+    PC_MIG_LAST_ = { synlab: rep, tree: tree, project: p ? 1 : 0, top: L(yf).filter(c => c.isfolder && /^1107_/.test(String(c.name))).map(c => c.name + (SH.f[Number(c.folderid)] ? ' [link]' : '')) };
+    try { logEvent_({ name: 'Automatikus', role: 'admin' }, 'pCloud', 'Synlab', ['Mappák összevonva: ' + NM].concat(rep.moved, rep.deleted.map(x => 'kukába: ' + x), rep.err.map(x => 'hiba: ' + x)).join('\n').slice(0, 4000)); } catch (e) { }
+  } catch (e) { rep.err.push(String(e && e.message || e)); PC_MIG_LAST_ = { synlab: rep }; }
+  return 1;
+}
 function pcMigOnce12_() { return pcMigOnce11_('PC_MIG12'); }
 /* 13. kör (2026-12-19): a már átadott (Kész) projektek is, ha az elmúlt ~2,5 hónapban voltak (a Synlab is ilyen lehet), és azok is, amelyeknek nincs nyilvántartott mappája
    (a szabályos nevű mappát átveszi, újat nem hoz létre). Az eredmény darabszáma a jobsRun válaszában (nevek nélkül). */
