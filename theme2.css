@@ -6396,3 +6396,9 @@ html body .fld-ok::after{content:'✓';position:absolute;right:6px;top:50%;width
 html body #mform.m-video .vv-send-f.vv-send-cm{display:flex!important;align-items:center;width:auto!important;margin:6px 0 0 auto!important}
 /* gép: a hozzászólás-oszlop alja egy szintben a videó aljával (Ervin, 2026-12-19) – a margót a vvCmTop() számolja; a küldés-gomb az oszlop legalján */
 @media (min-width:1100px){html body #mform.m-video .vv-cm.vv-cm-up .vv-send-f.vv-send-cm{margin-bottom:0!important}}
+
+/* jóváhagyási emlékeztetők a videótábla ⚙️ menüjében (2026-12-19) */
+html body #vfGearMenu .vf-rm{display:flex;flex-direction:column;align-items:stretch;gap:6px;cursor:default}
+html body #vfGearMenu .vf-rm label{display:flex;align-items:center;gap:6px;font-size:13px}
+html body #vfGearMenu .vf-rm .vf-rm-n{width:58px;height:30px;padding:2px 6px;font-size:13px;text-align:center}
+html body #vfGearMenu .vf-rm .hint{font-size:11.5px;margin:0}

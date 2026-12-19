@@ -89,4 +89,13 @@ ctx.__mails.length = 0;
 r = R(admin, 'videoAuto', { projectId: 'proj-flow01', id: v3.id });
 assert.ok(r.fin && r.done, 'az utolsó videó után a projekt legyen Kész');
 assert.ok(ctx.__mails.some(x => x.to === 'bela@lumosmotion.com'), 'a vágó értesüljön, hogy a vezető kiküldte');
+/* jóváhagyási emlékeztetők beállítása (Ervin, 2026-12-19): csak vezető, ellenőrzött értékek, a többi átadás-beállítás mentése nem törli */
+assert.throws(() => R(crew, 'clRemSet', { projectId: 'proj-flow01', dl: 5, r1: 3, r2: 4 }), /FORBIDDEN/);
+assert.throws(() => R(admin, 'clRemSet', { projectId: 'proj-flow01', dl: 5, r1: 4, r2: 3 }), /előtt/);
+assert.throws(() => R(admin, 'clRemSet', { projectId: 'proj-flow01', dl: 0, r1: 0, r2: 0 }), /1 és 20/);
+assert.throws(() => R(admin, 'clRemSet', { projectId: 'proj-flow01', dl: 5, r1: 2, r2: 7 }), /0 \(nem megy\)/);
+R(admin, 'clRemSet', { projectId: 'proj-flow01', off: false, dl: 7, r1: 2, r2: 6 });
+R(admin, 'vidFlowSet', { projectId: 'proj-flow01', ni: false, nc: false, to: CLIENT });
+{ const fl = R(admin, 'bootstrap', {}).projects.find(x => x.id === 'proj-flow01').vidFlow, rm = (typeof fl === 'string' ? JSON.parse(fl) : fl).rm;
+  assert.deepStrictEqual([rm.off, rm.dl, rm.r1, rm.r2], [false, 7, 2, 6], 'a beállítás megmarad'); }
 console.log('PASS jóváhagyás nélküli átadás: belső / ügyfél / mindkettő, címzett-védelem, projektmentés, automatikus Kész');

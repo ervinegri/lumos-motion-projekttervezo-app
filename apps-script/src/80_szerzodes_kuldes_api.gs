@@ -591,6 +591,8 @@ function rpcInner_(token, name, arg) {
     case 'videoAuto': return videoAuto_(u, arg);   // jóváhagyás nélküli projekt: a kész videó automatikusan az ügyfélhez
     case 'vidFlowSet': return vidFlowSet_(u, arg);
     case 'vidExtSet': return vidExtSet_(u, arg);
+    case 'clRemSet': return clRemSet_(u, arg);   // jóváhagyási emlékeztetők beállítása (Ervin, 2026-12-19)
+    case 'clientRemindManual': return clientRemindManual_(u, arg);   // kézi emlékeztető (előnézettel)
     case 'rawHandAdd': return rawHandAdd_(u, arg);   // nyersanyag átadása az ügyfélnek (Ervin, 2026-12-09)
     case 'rawHandSend': return rawHandSend_(u, arg);
     case 'rawHandDel': return rawHandDel_(u, arg);
