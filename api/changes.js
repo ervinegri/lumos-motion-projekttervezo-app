@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "2901b093ce",
+"at": "2026-12-19T08:19:10Z",
+"msg": "pCloud: rendrakás 2. menet – a kategóriamappákon belüli régi videónkénti almappák (short1, short2 …) összefésülése (Vegan Summit)"
+},
+{
 "id": "11d7dbe4ce",
 "at": "2026-12-19T08:18:45Z",
 "msg": "Új verzió sáv: a hover-buborék megszűnt, az újdonságok csak a „Mi változott?” listában látszanak"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "89fa58f411",
 "at": "2026-12-18T20:54:31Z",
 "msg": "Javításszám: csak az ügyfélnek elküldött változatok visszadobása számít"
-},
-{
-"id": "247fb6640d",
-"at": "2026-12-18T20:52:45Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
