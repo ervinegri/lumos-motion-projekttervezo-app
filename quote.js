@@ -304,10 +304,18 @@ function qEurPriceIssue(q){
 }
 const qEditorMoney=(n,currency)=>n===null?'–':qMoney(n,currency);
 const qGrossWithVat=(n,a)=>n===null?null:a.eur?n+a.vat(n):Math.round(n*(1+Q_VAT/100));
+/* az összesítő kedvezménysorában a név helyben átírható; a fenti megnevezés-mezővel együtt mozog */
+const qDiscLblInp=o=>{const v=qDiscLbl(o);return `<input class="q-s-dlbl" data-q-dlbl value="${esc(v)}" size="${Math.max(4,v.length+1)}" maxlength="60" aria-label="A kedvezmény neve (átírható)" title="Kattints, és írd át a kedvezmény nevét">`;};
+document.addEventListener('input',e=>{const t=e.target;if(!t||!S.q)return;
+  if(t.matches&&t.matches('[data-q-dlbl]')){const top=$('q-discLbl');if(top)top.value=t.value;qO().discLbl=t.value.trim();t.size=Math.max(4,t.value.length+1);return;}
+  if(t.id==='q-discLbl')document.querySelectorAll('[data-q-dlbl]').forEach(x=>{x.value=t.value;x.size=Math.max(4,t.value.length+1);});});
+document.addEventListener('change',e=>{const t=e.target;if(!t||!S.q||!(t.id==='q-discLbl'||(t.matches&&t.matches('[data-q-dlbl]'))))return;
+  if(!t.value.trim()){const d=qDiscDef(qO());qO().discLbl='';[$('q-discLbl'),...document.querySelectorAll('[data-q-dlbl]')].forEach(x=>{if(x){x.value=d;if(x.matches('[data-q-dlbl]'))x.size=Math.max(4,d.length+1);}});}});
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&t.matches&&t.matches('[data-q-dlbl]')){e.preventDefault();t.blur();}});
 function qSumRows(showGross){
   const q=S.q,currency=qCurrency(q),a=qAmounts(q),{full,pct,discount,total,on}=a.option(qO());
   const r=(c,label,n,gross=qGrossWithVat(n,a))=>`<div class="q-row q-srow ${c}"><span></span><span>${label}</span><span></span><span></span><span class="q-sum">${qEditorMoney(n,currency)}</span>${showGross?`<span class="q-sumb">${qEditorMoney(gross,currency)}</span>`:''}<span></span></div>`;
-  return on?r('q-s-full','Teljes ár',full)+r('q-s-disc',esc(qDiscLbl(qO()))+(pct?' ('+String(pct).replace('.',',')+'%)':''),-discount)+r('q-s-fin','Kedvezményes ár',total,total+a.vat(total)):r('q-s-full','Összesen',total,total+a.vat(total));
+  return on?r('q-s-full','Teljes ár',full)+r('q-s-disc',qDiscLblInp(qO())+(pct?' ('+String(pct).replace('.',',')+'%)':''),-discount)+r('q-s-fin','Kedvezményes ár',total,total+a.vat(total)):r('q-s-full','Összesen',total,total+a.vat(total));
 }
 function qTotUi(){
   const q=S.q,currency=qCurrency(q),a=qAmounts(q),el=$('q-sumg');
