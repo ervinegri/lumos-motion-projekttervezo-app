@@ -2348,6 +2348,10 @@ html body .basics .b-col+.b-col{border-left:1px solid #e6eaef;padding-left:28px}
 html body .basics .b-col .field{margin:0!important;min-width:0}
 html body .basics .b-row2{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:10px}
 html body .basics .b-row2.b-contact{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+/* az ügyfél székhelye / adószáma a címke sorában, jobbra igazítva (nem tolja le a jobb oszlop sorait) */
+html body .basics .b-client{position:relative}
+html body .basics .b-client>.b-client-info{position:absolute;top:0;right:0;max-width:calc(100% - 80px);margin:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;line-height:inherit}
+@media (max-width:900px){html body .basics .b-client>.b-client-info{position:static;max-width:none;white-space:normal;text-align:left;order:3;margin:2px 0 0!important}html body .basics .b-client{display:flex;flex-direction:column}}
 html body .basics .b-when{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr) minmax(0,.8fr);gap:10px}
 html body .basics .b-multi{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#5d6b7a;cursor:pointer;margin:0 0 0 12px;vertical-align:1px}html:where(.ax-stone) body .basics .b-multi{color:#69696e}html body .basics .b-multi input{margin:0}
 html body .basics .vcf-btn{padding:0 10px!important}
