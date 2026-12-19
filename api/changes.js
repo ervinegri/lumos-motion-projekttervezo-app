@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "7b1c959399",
+"at": "2026-12-19T11:17:01+01:00",
+"msg": "Szakember-nézet: más szakember kártyáján nem jelenik meg a terepi feladat / eszköz figyelmeztetés (adatvédelem); szakaszikon a nem lenyitható paneleken is"
+},
+{
 "id": "26b09f7141",
 "at": "2026-12-19T11:15:21+01:00",
 "msg": "Kinézet finomítás: semleges szürkék a lila árnyalatok helyett, utómunka-tábla semleges oszlopok, sötét mód hónapváltó és linkek, tablet oldalmargó, mezőcsoportok dupla kerete"
@@ -112,13 +117,8 @@ const ITEMS = [
 "msg": "pCloud: a futó projektek mappái azonnal rendeződnek (11. kör), nem a sor végén"
 },
 {
-"id": "7dc0906b48",
-"at": "2026-12-19T07:45:07Z",
-"msg": "pCloud: egyszeri, csak olvasó mappafa-kivonat a Drive-ra (rendrakási javaslathoz)"
-},
-{
-"id": "d07663dda6",
-"at": "2026-12-19T07:43:11Z",
+"id": "d5427ee2de",
+"at": "2026-12-19T07:45:22Z",
 "msg": "Változásnapló frissítése"
 }
 ];
