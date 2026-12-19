@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "64878708b6",
+"at": "2026-12-19T11:35:17+01:00",
+"msg": "Animáció: a táblázat minden sora (az összesítő sorok is) beúszik, kétszer gyorsabban; hosszú listánál rövidebb lépcső"
+},
+{
 "id": "612f7b405d",
 "at": "2026-12-19T11:31:04+01:00",
 "msg": "Animációk az egész appban (motion.js): nézetváltáskor beúszó elemek, sorok, kártyák és idővonal-sávok; felpörgő összesítő számok; lágy ablaknyitás; lenyitott szakasz tartalma beúszik; csúszó kiemelés a váltókon is; kártyák emelkedése egér alatt – a szerkezet változatlan, kevesebb mozgás beállításnál kikapcsol"
@@ -115,11 +120,6 @@ const ITEMS = [
 "id": "0751f154f5",
 "at": "2026-12-19T07:49:26Z",
 "msg": "pCloud: a rendrakás csak egyszeri (nincs éjszakai / átnevezéskori futás) – Ervin kérése"
-},
-{
-"id": "cff97b2dbd",
-"at": "2026-12-19T07:46:01Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
