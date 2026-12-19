@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "625065b433",
+"at": "2026-12-19T07:34:21Z",
+"msg": "Fizetések: a táblázat gépen középre kerül"
+},
+{
 "id": "1ea422f058",
 "at": "2026-12-19T07:33:03Z",
 "msg": "Bérkalkulátor: a százalékmező a szám hosszához igazodik, nem vágja le"
@@ -132,13 +137,8 @@ const ITEMS = [
 "msg": "Tagi kölcsön: a kártya összecsukható (az állapot megmarad); Takarékbank felismerése a számlaszámból (03-04, 03-06)"
 },
 {
-"id": "68e94449c0",
-"at": "2026-12-18T10:58:17Z",
-"msg": "Banki tételek: részletekben fizetett számla (pl. nettó+ÁFA külön) nem kerül a számla nélküliek közé; Amazon hivatkozás, Apple Pay"
-},
-{
-"id": "74c32c7042",
-"at": "2026-12-18T10:57:29Z",
+"id": "690d979923",
+"at": "2026-12-18T10:58:37Z",
 "msg": "Változásnapló frissítése"
 }
 ];
