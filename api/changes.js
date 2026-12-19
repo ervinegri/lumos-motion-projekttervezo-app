@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "dc8a3ddd36",
+"at": "2026-12-19T12:32:03Z",
+"msg": "Kézi jóváhagyási emlékeztető: a levél tárgya és szövege szerkeszthető, élő előnézettel"
+},
+{
 "id": "a2e51d374a",
 "at": "2026-12-19T12:29:44+01:00",
 "msg": "Kártyák emelkedése egér alatt mindenhol (csempék, értékesítési és utómunka-kártyák, stábkártyák, pénzügyi dobozok, csukott szakaszok); szerkesztés közben nem mozdul"
@@ -130,11 +135,6 @@ const ITEMS = [
 "id": "11d7dbe4ce",
 "at": "2026-12-19T08:18:45Z",
 "msg": "Új verzió sáv: a hover-buborék megszűnt, az újdonságok csak a „Mi változott?” listában látszanak"
-},
-{
-"id": "d7aa940403",
-"at": "2026-12-19T08:17:16Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
