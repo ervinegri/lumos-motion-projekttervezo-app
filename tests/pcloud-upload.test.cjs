@@ -249,7 +249,6 @@ assert.ok(!stg.contents.some(c => c.fileid === 505), 'a 2 napnál régebbi átme
   assert.ok(sub(syH, 'short_video').contents.includes(fSyS) && sub(syH, 'aftermovie').contents.includes(fSyH), 'a tartalom összefésülve, a lazán heverő videó a kategóriájába');
   assert.equal(JSON.parse(props.PCLOUD_PROJ).sy.f, syH.folderid);
   const ki = yr.contents.filter(c => /^1121_/.test(c.name)); assert.ok(ki.length === 1 && ki[0] === kiA && kiA.contents.includes(kiH) && kiH.contents.includes(fKiH) && kiA.contents.includes(fKiA), 'mindkettő megosztott: a kézi almappaként, a linkje ugyanazt mutatja');
-  assert.ok(A.pcTidySweep_() >= 2, 'éjjeli rendrakás: a futó projektek');
   assert.ok(A.pcMigOnce11_() > 0); assert.equal(A.pcMigOnce11_(), 0, 'a 11. kör is csak egyszer');
   assert.ok(yr.contents.filter(c => /^1114_/.test(c.name)).length === 1, 'újrafuttatva sem változik');
   ctx.readAll_ = ra2;

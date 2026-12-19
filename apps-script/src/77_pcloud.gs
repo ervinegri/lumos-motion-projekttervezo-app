@@ -94,8 +94,7 @@ function pcProjEnsure_(pid, isNew) {
       const yf = pcFolder_(year);
       if (String(md.name) !== nm || Number(md.parentfolderid) !== yf) {   // a projektet átnevezték / áthelyezték: a mappa követi (ha a cél név még szabad)
         const busy = (pcApi_('listfolder', { folderid: yf, nofiles: 1 }).metadata.contents || []).some(c => c.isfolder && String(c.name) === nm && Number(c.folderid) !== fid);
-        if (!busy) { pcApi_('renamefolder', { folderid: fid, tofolderid: yf, toname: nm }); try { logEvent_({ name: 'Automatikus', role: 'admin' }, 'pCloud', String(p.name || ''), 'A projekt mappája átnevezve: ' + def); } catch (e) { }
-          pcTidyQueue_(pid); } } } }   // az új névhez illő kézi mappa (pl. 1107_synlab) is összefésülődik
+        if (!busy) { pcApi_('renamefolder', { folderid: fid, tofolderid: yf, toname: nm }); try { logEvent_({ name: 'Automatikus', role: 'admin' }, 'pCloud', String(p.name || ''), 'A projekt mappája átnevezve: ' + def); } catch (e) { } } } } }
   if (!fid) {
     let ex = 0; try { const m = pcApi_('listfolder', { path: def, nofiles: 1 }).metadata || {}; if (!m.isdeleted) ex = Number(m.folderid) || 0; } catch (e) { }
     if (!ex && !Number(isNew)) { PropertiesService.getScriptProperties().setProperty('pcEnsTried:' + pid, sig); return 0; }   // régi projekt, nincs szabályos mappája: nem hozunk létre újat
@@ -884,9 +883,8 @@ function pcProjTidy_(pid) {
     .concat(rep.moved.slice(0, 60), rep.deleted.map(x => 'törölve: ' + x), rep.left.map(x => 'maradt: ' + x), rep.err.map(x => 'hiba: ' + x)).join('\n').slice(0, 4000)); } catch (e) { }
   return rep.moved.length;
 }
-/* Folyamatos rendrakás (2026-12-19, Ervin: „miért van 2 mappa?”): a kézi mappák összefésülése eddig csak az egyszeri körökben futott, így ami
-   azok után készült (vagy a projekt átnevezése után lett illő, pl. Vegan Summit → Synlab Vegan Summit), külön maradt. Mostantól:
-   – a projekt mappájának átnevezésekor azonnal, – éjjelente minden futó (és az elmúlt 60 napban átadott) projektnél. */
+/* Egyszeri rendrakás (2026-12-19, Ervin: „miért van 2 mappa?” – „ne fusson 5 percenként, hanem egyszeri legyen most; az új projektek már alapból jó helyre kerülnek”):
+   a korábbi körök után maradt kézi mappák (pl. 1107_synlab) összefésülése – nincs éjszakai / ismétlődő futás. */
 function pcTidyQueue_(pid) {
   if (typeof dbOn_ === 'function' && dbOn_()) { try { neonSql_([{ query: JOBS_DDL_ }, { query: 'INSERT INTO lpm_jobs (fn, args) VALUES ($1, $2::jsonb)', params: ['pcProjTidy_', JSON.stringify([pid])] }]); return; } catch (e) { Logger.log('rendezés – sorba tétel: ' + e); } }
   try { pcProjTidy_(pid); } catch (e) { Logger.log('pcProjTidy_: ' + e); } }
