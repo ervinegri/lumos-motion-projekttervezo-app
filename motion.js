@@ -19,20 +19,21 @@ function motionAfterRender(){
   if(!enter||first&&document.documentElement.classList.contains('booting'))return;
   /* a nézet fő részei egymás után */
   const top=[...V.children].filter(c=>c.offsetHeight>0).slice(0,9);
-  top.forEach((c,i)=>mAnim(c,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:340,delay:i*45}));
-  const base=Math.min(top.length,4)*45;
+  top.forEach((c,i)=>mAnim(c,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:170,delay:i*22}));
+  const base=Math.min(top.length,4)*22;
   /* listák, kártyák: az első néhány sor / kártya kis késéssel */
-  const stag=(sel,max,step,frames,dur)=>{V.querySelectorAll(sel).forEach((e,i)=>{if(i<max&&e.offsetHeight>0)mAnim(e,frames,{duration:dur||300,delay:base+i*step});});};
+  /* listák, kártyák: MINDEN sor / kártya beúszik (nem csak az első néhány); hosszú listánál a lépcső rövidül, így az egész legfeljebb kb. 0,3 mp alatt lefut */
+  const stag=(sel,max,step,frames,dur)=>{const L=[...V.querySelectorAll(sel)].filter(e=>e.offsetHeight>0);if(!L.length)return;const st=Math.min(step,300/L.length);L.forEach((e,i)=>mAnim(e,frames,{duration:dur||160,delay:base/2+i*st}));};
   const up=[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}];
-  stag('.issues>.issue',10,30,up);
-  stag(':is(.tbl-wrap,.sheet-wrap)>table>tbody>tr',16,22,[{opacity:0},{opacity:1}],260);
-  stag('.dl-card',14,30,up);
-  stag('.bd-card',14,30,up);
-  stag('.tiles>.tile',6,40,up);
+  stag('.issues>.issue',0,15,up);
+  stag(':is(.tbl-wrap,.sheet-wrap,.pay-wrap,.dock-wrap) table>:is(tbody,tfoot)>tr',0,11,[{opacity:0},{opacity:1}],130);
+  stag('.dl-card',0,15,up);
+  stag('.bd-card',0,15,up);
+  stag('.tiles>.tile',0,20,up);
   /* idővonal és naptár sávjai: balról kirajzolódnak */
-  stag('.tl .cal-chip',40,12,[{clipPath:'inset(0 100% 0 0 round 6px)'},{clipPath:'inset(0 0 0 0 round 6px)'}],420);
+  stag('.tl .cal-chip',0,6,[{clipPath:'inset(0 100% 0 0 round 6px)'},{clipPath:'inset(0 0 0 0 round 6px)'}],260);
   /* haladásjelző csíkok (videók jóváhagyása) */
-  stag('.pt-vbar',12,30,[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],520);
+  stag('.pt-vbar',0,15,[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],300);
 }
 
 /* összesítő számok: az előző értékről (nézetváltáskor nulláról) felpörögnek */
