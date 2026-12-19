@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "0db02dbb99",
+"at": "2026-12-19T09:16:31Z",
+"msg": "Emlékeztető-panel a ⚙️ menüben: kompakt, mondatszerű sorok"
+},
+{
 "id": "b3b2b02657",
 "at": "2026-12-19T09:12:07Z",
 "msg": "Jóváhagyási emlékeztető bejegyzése: a küldő neve, és jel, hogy automatikus vagy kézi volt"
@@ -107,18 +112,8 @@ const ITEMS = [
 "msg": "Videók kiküldése: egyik címzett sincs előre bepipálva"
 },
 {
-"id": "11acad2ebd",
-"at": "2026-12-19T07:40:00Z",
-"msg": "pCloud: a kézi projektmappák összefésülése folyamatosan (átnevezéskor és éjjelente), a megosztott mappa marad"
-},
-{
-"id": "fcb9831b7f",
-"at": "2026-12-19T07:39:40Z",
-"msg": "Kiküldés: a ⚙️ Címzett összes címe kiválasztható (és be van pipálva)"
-},
-{
-"id": "770a7cd873",
-"at": "2026-12-19T07:39:33Z",
+"id": "508ef8b9e9",
+"at": "2026-12-19T07:40:22Z",
 "msg": "Változásnapló frissítése"
 }
 ];
