@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "cc6eeb2ed5",
+"at": "2026-12-19T13:11:52Z",
+"msg": "Ajánlat: a kedvezmény neve az összesítő sorban is átírható, a megnevezés-mezővel együtt mozog"
+},
+{
 "id": "9e6ce18286",
 "at": "2026-12-19T13:01:42Z",
 "msg": "Új verzió sáv: X gombbal bezárható"
@@ -137,13 +142,8 @@ const ITEMS = [
 "msg": "Emlékeztető-panel a ⚙️ menüben: kompakt, mondatszerű sorok"
 },
 {
-"id": "b3b2b02657",
-"at": "2026-12-19T09:12:07Z",
-"msg": "Jóváhagyási emlékeztető bejegyzése: a küldő neve, és jel, hogy automatikus vagy kézi volt"
-},
-{
-"id": "0ec3755f0b",
-"at": "2026-12-19T09:09:44Z",
+"id": "bf5c16f413",
+"at": "2026-12-19T09:12:44Z",
 "msg": "Változásnapló frissítése"
 }
 ];
