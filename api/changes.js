@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "4b292c11eb",
+"at": "2026-12-19T11:36:41+01:00",
+"msg": "Google-válasz zárolva (lakattal oldható fel, törlés is csak utána); „Google-ön” helyett „Google-ben”"
+},
+{
 "id": "64878708b6",
 "at": "2026-12-19T11:35:17+01:00",
 "msg": "Animáció: a táblázat minden sora (az összesítő sorok is) beúszik, kétszer gyorsabban; hosszú listánál rövidebb lépcső"
@@ -115,11 +120,6 @@ const ITEMS = [
 "id": "8e2ef1ef23",
 "at": "2026-12-19T07:51:32Z",
 "msg": "pCloud: tömör mappafa-kivonat (csak mappák, 4 szintig) a rendrakási javaslathoz"
-},
-{
-"id": "0751f154f5",
-"at": "2026-12-19T07:49:26Z",
-"msg": "pCloud: a rendrakás csak egyszeri (nincs éjszakai / átnevezéskori futás) – Ervin kérése"
 }
 ];
 const allowed = require('./_auth.js');
