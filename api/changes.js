@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "c64a495e75",
+"at": "2026-12-19T12:42:30Z",
+"msg": "Javítás ablaka: az előző ügyfélverzió kérései a legújabb verzió fölött"
+},
+{
 "id": "fb5488f3e3",
 "at": "2026-12-19T12:40:56Z",
 "msg": "Csengő: a „Belső ellenőrzésre küldve” nem jelenik meg az „Ellenőrzésre vár” mellett; az ellenőrző nem kap róla külön értesítést"
@@ -132,9 +137,9 @@ const ITEMS = [
 "msg": "pCloud: 15. kör – a rendrakás után nem lejátszható videólinkek újrapárosítása (Synlab elöl)"
 },
 {
-"id": "4e1cb0ba1b",
-"at": "2026-12-19T08:28:56Z",
-"msg": "pCloud: csak a legutolsó verzió marad – jóváhagyáskor a régebbi elnevezésű verziók is a kukába, és egyszeri pótlás a 2026-os jóváhagyott videókra"
+"id": "6c8e418967",
+"at": "2026-12-19T08:29:15Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
