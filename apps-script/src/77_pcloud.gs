@@ -911,7 +911,21 @@ function pcMigOnce10_() {
   return pcTidySweep_(true) || 1;
 }
 /* 11. kör (2026-12-19): a futó projektek (pl. Synlab) azonnal, közvetlenül – ne a több mint száz projektes sor végén várjanak; a legújabbak elöl, legfeljebb ~4 percig */
-function pcMigOnce12_() { return pcMigOnce11_('PC_MIG12'); }   // 12. kör (2026-12-19): ugyanez a javított párosítással (egy napon több hasonló nevű projekt)
+function pcMigOnce12_() { return pcMigOnce11_('PC_MIG12'); }
+/* 13. kör (2026-12-19): a már átadott (Kész) projektek is, ha az elmúlt ~2,5 hónapban voltak (a Synlab is ilyen lehet), és azok is, amelyeknek nincs nyilvántartott mappája
+   (a szabályos nevű mappát átveszi, újat nem hoz létre). Az eredmény darabszáma a jobsRun válaszában (nevek nélkül). */
+let PC_MIG_LAST_ = null;
+function pcMigOnce13_() {
+  if (!pcTok_()) return 0;
+  const P = PropertiesService.getScriptProperties(); let go = false;
+  withLock_(() => { if (P.getProperty('PC_MIG13')) return; P.setProperty('PC_MIG13', 'done@' + Date.now()); go = true; });
+  if (!go) return 0;
+  const t0 = Date.now(), st = { n: 0, moved: 0, queued: 0, err: 0 }; PC_SHARED_ = {};
+  try { readAll_('projects').filter(p => p && p.id && p.status !== 'lemondva' && String(p.date || '').slice(0, 10) >= '2026-10-01').sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
+    .forEach(p => { if (Date.now() - t0 > 240e3) { pcTidyQueue_(p.id); st.queued++; return; } try { st.moved += Number(pcProjTidy_(p.id)) || 0; st.n++; } catch (e) { st.err++; Logger.log('pcMigOnce13_: ' + e); } }); }
+  finally { PC_SHARED_ = null; }
+  PC_MIG_LAST_ = st; return 1;
+}   // 12. kör (2026-12-19): ugyanez a javított párosítással (egy napon több hasonló nevű projekt)
 function pcMigOnce11_(flag) {
   if (!pcTok_()) return 0;
   const P = PropertiesService.getScriptProperties(), F = flag || 'PC_MIG11'; let go = false;
