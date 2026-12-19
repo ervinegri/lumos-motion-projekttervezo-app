@@ -6486,7 +6486,7 @@ html.th2 body #view .issues>.issue.bad::before{background:#d64545}
 html.th2 body #view .issues>.issue>.ic{flex:none;width:18px!important;height:18px!important;min-width:18px;border-radius:50%!important;font-size:11px!important;font-weight:800;display:inline-flex!important;align-items:center;justify-content:center;background:#e0a526!important;color:#fff!important;margin-top:1px;box-shadow:none!important}
 html.th2 body #view .issues>.issue.bad>.ic{background:#d64545!important}
 html.th2:not(.dark) body #view .issues>.issue.issue-click:hover{background:#fafafa!important;cursor:pointer}
-html.th2 body #view .issues>.issue a{color:#1c1c1c!important;font-weight:600}
+html.th2 body #view .issues>.issue :is(a,.linkbtn){color:#1c1c1c!important;font-weight:600}
 /* — lenyitható szakaszok: arányos fejléc (56px), egységes belső margó — */
 html.th2 body #view details.panel.fold.fold{padding:16px 20px 20px!important}
 html.th2 body #view details.panel.fold.fold>summary{margin:-16px -20px -20px!important;padding:14px 20px!important;border-radius:12px!important;min-height:0!important}
@@ -6588,3 +6588,27 @@ html.th2.dark body #view .issues>.issue a{color:#e8ecf0!important}
  html.th2 body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"],[data-tab="leltar"]) main#view.content .page-head>.btn{order:105!important;flex:0 0 auto!important;margin:0!important;min-height:36px!important;height:36px!important}
  html.th2 body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"],[data-tab="leltar"]) main#view.content .page-head>.btn.primary{order:106!important}
 }
+
+/* ===== Kártyastílus 2 (Ervin, 2026-12-19: „jó a kártya stílus, csináld”) – a reelben látott kártyák alapján:
+   fehér, enyhén áttetsző kártya, 18px sarok, mély és lágy árnyék, színes ikondoboz fehér ikonnal, vékony színes haladásjelző ===== */
+html.th2{--card-r:18px;--card-sh:0 1px 1px rgba(16,24,40,.04),0 10px 30px -8px rgba(16,24,40,.14);--card-sh-h:0 1px 1px rgba(16,24,40,.04),0 18px 40px -10px rgba(16,24,40,.2);--card-bd:#eceef2}
+html.th2.dark{--card-sh:0 1px 1px rgba(0,0,0,.3),0 12px 32px -8px rgba(0,0,0,.55);--card-sh-h:0 1px 1px rgba(0,0,0,.3),0 18px 40px -10px rgba(0,0,0,.65);--card-bd:#222a35}
+html.th2 body #view :is(details.panel.fold.fold,.panel:not(.fold),.tiles>.tile,.tbl-wrap,.issues,.sheet-wrap.card,.dl-card,.bd-card){border-radius:var(--card-r)!important;box-shadow:var(--card-sh)!important;border-color:var(--card-bd)!important}
+html.th2:not(.dark) body #view :is(details.panel.fold.fold,.panel:not(.fold),.tiles>.tile,.tbl-wrap,.issues,.dl-card,.bd-card){background:rgba(255,255,255,.92)!important}
+html.th2 body #view details.panel.fold.fold>summary{border-radius:var(--card-r)!important}
+html.th2 body #view .issues-panel .issues{box-shadow:none!important;border-radius:14px!important}
+html.th2 body #modalRoot .modal .mbox{border-radius:20px}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){html.th2 body #view :is(.tiles>.tile,.dl-card,.bd-card):hover{box-shadow:var(--card-sh-h)!important}}
+@media (max-width:700px){html.th2 body #view :is(details.panel.fold.fold,.panel:not(.fold),.tiles>.tile,.issues){border-radius:16px!important}}
+/* belső kártyák (stáb, eszközök, pénzügyi csoportok, utómunka-oszlop): ugyanaz a család, kisebb (14px) sarok */
+html.th2 body #view :is(.pcrew-person,.fin-inputs .fin-grp,.bl-cell,.pn-box){border-radius:14px!important}
+html.th2 body #view .pcrew-person{box-shadow:0 1px 1px rgba(16,24,40,.04),0 6px 18px -6px rgba(16,24,40,.12)!important}
+/* színes ikondoboz, fehér vonalikon (a szakaszcímekben) */
+html.th2 body .sec-ic.sv{filter:none!important;color:#fff!important;width:34px;height:34px;border-radius:10px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
+html.th2 body .sec-ic.sv svg{width:18px;height:18px;display:block}
+html.th2 body .sec-ic.c-b{background:#3b6ff5!important}html.th2 body .sec-ic.c-g{background:#22a06b!important}html.th2 body .sec-ic.c-v{background:#7b5cf0!important}
+html.th2 body .sec-ic.c-o{background:#f08a24!important}html.th2 body .sec-ic.c-r{background:#e5484d!important}html.th2 body .sec-ic.c-k{background:#2b2f36!important}
+html.th2.dark body .sec-ic.c-k{background:#4a5566!important}
+/* haladásjelző: vékony, lekerekített */
+html.th2 body #view .pt-vbar{height:5px!important;border-radius:5px!important;overflow:hidden}
+html.th2.dark body main#view.content .issues>.issue :is(a,.linkbtn),html.th2.dark body main#view.content .issues>.issue :is(a,.linkbtn) *{color:#e8ecf0!important}

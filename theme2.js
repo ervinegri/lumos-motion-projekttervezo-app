@@ -35,7 +35,7 @@
   function sel(s){return s.split(',').map(function(x){x=x.trim();if(/^:where\(html\./.test(x))return 'html.dark:where('+x.slice(11);if(/^:root\b/.test(x))return 'html.dark'+x.slice(5);if(/^html\b/.test(x))return 'html.dark'+x.slice(4);return 'html.dark '+x;}).join(',');}
   function walk(list,out){for(var i=0;i<list.length;i++){var r=list[i];
       if(r.cssRules&&!r.selectorText){var inner=[];walk(r.cssRules,inner);if(inner.length){var c=r.conditionText||(r.media&&r.media.mediaText)||'';out.push((r instanceof CSSSupportsRule?'@supports ':'@media ')+c+'{'+inner.join('')+'}');}continue;}
-      if(!r.selectorText||!r.style||SKIP.test(r.selectorText))continue;var d=[];
+      if(!r.selectorText||!r.style||SKIP.test(r.selectorText)||/(^|[\s,(>])html\.[\w.-]*\bdark\b|\.dark\b/.test(r.selectorText))continue;   /* a már sötét módra írt szabály (html.dark / .th2.dark) nem fordul vissza világosra */var d=[];
       /* a deklarációkat a szövegből olvassuk: a var(…, #szín) tartalékos rövidítéseknél (pl. background) a részértékek üresek lennének */
       var txt=r.style.cssText,DM=/(?:^|;)\s*([-\w]+)\s*:\s*((?:[^;(]|\([^)]*\))+?)\s*(!important)?\s*(?=;|$)/g,mm;
       while((mm=DM.exec(txt))){var p=mm[1],v=mm[2];if(v&&/^(color|fill|-webkit-text-fill-color)$/.test(p)&&/var\(--accent[,)]/.test(v)){d.push(p+':#86cfa5'+(mm[3]?'!important':''));continue;}
