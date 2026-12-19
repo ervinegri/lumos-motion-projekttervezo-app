@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "779e68a527",
+"at": "2026-12-19T12:45:45Z",
+"msg": "Új lehetőség meglévő projekt adataival (cég, kapcsolattartó, típus, helyszín, szolgáltatások)"
+},
+{
 "id": "c64a495e75",
 "at": "2026-12-19T12:42:30Z",
 "msg": "Javítás ablaka: az előző ügyfélverzió kérései a legújabb verzió fölött"
@@ -130,16 +135,6 @@ const ITEMS = [
 "id": "9d935f026f",
 "at": "2026-12-19T08:33:49Z",
 "msg": "pCloud: második linkellenőrzés csak a kártyák mostani linkjére (a régi verziók törlése után)"
-},
-{
-"id": "1172a7e25c",
-"at": "2026-12-19T08:30:57Z",
-"msg": "pCloud: 15. kör – a rendrakás után nem lejátszható videólinkek újrapárosítása (Synlab elöl)"
-},
-{
-"id": "6c8e418967",
-"at": "2026-12-19T08:29:15Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
