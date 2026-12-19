@@ -113,7 +113,7 @@ function videoReview_(u, a) {
   const tos = rvTos_(str_(a.projectId, 64), a.to), to = tos.join(','); if (!tos.length) throw new Error('Válaszd ki, ki kapja az értesítést.');
   const link = str_(a.link, 500).trim(); if (!/^https?:\/\/\S+$/i.test(link)) throw new Error('Illeszd be a videó linkjét (https://…).');
   const note = str_(a.note, 6000).trim();
-  const res = videoSet_(u, { projectId: a.projectId, id: a.id, st: 'ellen' });
+  const res = videoSet_(u, { projectId: a.projectId, id: a.id, st: 'ellen', _rvTo: to });   // _rvTo: az ellenőrzők a saját „Átnézésre vár” levelüket kapják, a „Videók útja” értesítést nem
   const pid = str_(a.projectId, 64), vid = str_(a.id, 40); let p, v;
   withLock_(() => { const sh = sheetFor_('projects'), row = findRow_(sh, pid); p = readRow_('projects', sh, row); const vids = parseVideos_(p.videos); v = vids.find(x => x.id === vid);
     if (v) { if (v.note && v.rvAt && !(v.cm || []).some(c => c.k === 'note' && c.at === v.rvAt)) v.cm = (v.cm || []).concat([{ by: v.rvBy || '', at: v.rvAt, t: v.note, k: 'note', ts: '' }]).slice(-100);   // az előző leadás kísérőszövege megmarad (a saját verziójánál látszik)
@@ -1537,7 +1537,7 @@ function videoSet_(u, a) {
       if (a.st === 'jovahagyva' && v.st !== 'jovahagyva') { v.okAt = now_(); v.okBy = (u.id === 'client' || v.st === 'leadva') ? 'client' : 'team'; }   // a jóváhagyás időpontja; okBy: az ügyfél hagyta jóvá (a jóváhagyó oldalon, vagy az ügyfélnek elküldött videónál a vezető rögzítette) vagy belső jóváhagyás
       if (a.st === 'leadva' && v.st !== 'leadva') { v.seenAt = ''; v.seenLast = ''; v.seenN = 0; }   // újbóli leadás: a korábbi megnyitás már nem számít
       if (u.id !== 'client' && v.st === 'ellen' && (a.st === 'leadva' || a.st === 'jovahagyva') && !v.rvAt) v.rvAt = today_();   /* átment a belső ellenőrzésen – csak vágásos projektnél ennek a napja a kifizetés hónapja */
-      if (a.st !== v.st && !a._quiet) VACT_.push({ from: v.st, to: a.st, name: v.name, k: v.k, vid: v.id, fb: str_(a.fb || '', 6000), cli: u.id === 'client' || a.cli === true, sentBy: (function () { let b = ''; (v.cm || []).forEach(c => { if (/^(Ügyfélnek elküldve|Végleges anyagok elküldve)/.test(String(c && c.t || ''))) b = String(c.by || ''); }); return b; })() });   /* vezetői értesítés (lent, mentés után) */
+      if (a.st !== v.st && !a._quiet) VACT_.push({ from: v.st, to: a.st, name: v.name, k: v.k, vid: v.id, fb: str_(a.fb || '', 6000), cli: u.id === 'client' || a.cli === true, rvTo: a.st === 'ellen' ? String(a._rvTo || '') : '', sentBy: (function () { let b = ''; (v.cm || []).forEach(c => { if (/^(Ügyfélnek elküldve|Végleges anyagok elküldve)/.test(String(c && c.t || ''))) b = String(c.by || ''); }); return b; })() });   /* vezetői értesítés (lent, mentés után) */
       v.st = a.st; if (a.st === 'leadva') v.at = today_(); if (!v.editor && !mgr && v.k !== 'foto') v.editor = u.crewId; changed += (changed ? ', ' : '') + v.name + ': ' + a.st;
     }
     p.videos = JSON.stringify(vids);
@@ -1793,7 +1793,8 @@ function vidActNotify_(u, pid, p, L) {
     else if (t === 'vagasra') what = '⏸ Visszatéve: utómunkára vár';
     if (!what) return;
     /* az ügyfél döntéséről a kiküldő a „⭐ Az ügyfél döntött” levelet kapja – ő itt nem kap még egyet; a többi vezető igen (Ervin, 2026-12-17) */
-    const to = mg.filter(x => !(e.cli && e.sentBy && String(x.name || '').trim() === String(e.sentBy).trim())).map(x => String(x.email).trim()); if (!to.length) return;
+    const rv = String(e.rvTo || '').toLowerCase().split(',').map(m => m.trim()).filter(Boolean);   /* ellenőrzésre küldésnél az ellenőrző már megkapta az „Átnézésre vár” levelet – ugyanarról nem kap még egyet (Ervin, 2026-12-19) */
+    const to = mg.filter(x => !(e.cli && e.sentBy && String(x.name || '').trim() === String(e.sentBy).trim()) && !(t === 'ellen' && rv.indexOf(String(x.email).trim().toLowerCase()) >= 0)).map(x => String(x.email).trim()); if (!to.length) return;
     const subj = '🎬 ' + nm + ' · ' + what.replace(/^\S+\s/, '') + (who ? ' · ' + who : '') + ' (' + pn + ')', url = appUrl_() + '#p=' + pid + '&v=' + encodeURIComponent(e.vid);
     const body = what + (foto ? ' (fotók)' : '') + (who ? ' – ' + who : '') + '\n' + pn + (nm !== e.name ? ' – ' + e.name : '') + (e.fb ? '\n\n' + pinStrip_(e.fb).slice(0, 600) : '') + '\n\n' + url;
     gmailSend_(to.join(','), subj, body, { name: 'Lumos Motion Projekttervező', __nk: 'vidAct', __info: 1 }); });

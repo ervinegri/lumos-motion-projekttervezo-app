@@ -138,7 +138,9 @@ setTimeout(()=>{if(S&&S.me)ntfLoad();},3500);
 
 /* 🔔 a szerveren gyűlő csengő-tételek (beosztás, ügyfél döntése, hozzászólás, instrukció…) – a beállításod szerint */
 const NTF_IC={vidAct:'🎬',timeoff:'🚫',assign:'👥',eqlist:'🎒',crewResp:'🙋',cliDec:'⭐',quote:'💰',vidMod:'✎',vidCm:'💬',vidIns:'📝',penalty:'➖',dealNext:'📅'};
-function bellFeed(){if(!S.me||S.me.viewAs)return [];return (S.ntfFeed||[]).filter(x=>ntfA(x.k)).map(x=>({f:x,at:String(x.at||''),key:'nf|'+x.id}));}
+/* „Belső ellenőrzésre küldve” (Videók útja) ugyanaz, mint a „🔍 Ellenőrzésre vár” tétel – akinél az látszik, ott nem jelenik meg még egyszer (Ervin, 2026-12-19) */
+const bellRvDup=x=>x&&x.k==='vidAct'&&/Belső ellenőrzésre küldve/.test(String(x.t||''))&&typeof crewBell==='function'&&!crewBell()&&!salesBell()&&!ro()&&!isSales()&&(isAdmin()||(S.me&&S.me.role==='editor'))&&ntfA('rev');
+function bellFeed(){if(!S.me||S.me.viewAs)return [];return (S.ntfFeed||[]).filter(x=>ntfA(x.k)&&!bellRvDup(x)).map(x=>({f:x,at:String(x.at||''),key:'nf|'+x.id}));}
 /* egy kalap alá (Ervin, 2026-12-17): a módosítás- és javításkérés egy fajta (piros), a jóváhagyás egy fajta (zöld) – akárki kérte/hagyta jóvá */
 function bellGrp(f){const t=String(f.t||'');if(f.k==='vidMod'||((f.k==='cliDec'||f.k==='vidAct')&&/Módosítást kér|módosítást kér|fizetős javítás|Visszadobva|javítás kell/i.test(t)))return {c:'g-fix',l:'✎ Javítást kértek'};
   if((f.k==='cliDec'||f.k==='vidAct')&&/jóváhagy(ta|va)|✓/i.test(t)&&!/Kivéve/.test(t))return {c:'g-ok',l:'✅ Jóváhagyva'};return null;}
