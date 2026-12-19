@@ -40,3 +40,9 @@ A szakember (és a szakember-nézet) soha nem láthat másra vonatkozó adatot v
 
 ## E-mail előnézet – szabály (2026-12-15)
 Ervin: „mindig mutasd az emailt mielőtt kiküldenéd, ez legyen egységes az egész appban.” Minden gombbal indított kiküldés előtt látszódjon maga a levél (feladó, címzett, tárgy, szöveg – ahogy kimegy), és csak utána a Küldés gomb. Háttérben: a backend függvény `a.preview`-ra ugyanazt a levelet adja vissza küldés nélkül (`{to, subject, html}`), a felület `mailPrevShow`-val mutatja; vagy szerkeszthető szövegdoboz + előnézet. Puszta „biztosan elküldöd?” megerősítés nem elég.
+
+## Kattintáskor semmi ne ugorjon el a kurzor alól (2026-12-19)
+Ervin: „kattintáskor ne ugorjon semmi a kurzor alól” – egységesen az egész appban. Egy gomb / lenyíló / kibomló elem megnyomása után maga a gomb és a mellette lévő gombok helyben maradnak.
+- Kinyíló tartalom a gomb ALÁ kerüljön (vagy alulra rögzített sávnál, pl. új verzió sáv, FÖLÉ); középre igazított, `max-content` szélességű dobozt kinyitás előtt rögzíts a mostani szélességén.
+- A felirat ne változtassa a gomb szélességét (▾/▴ helyett CSS-forgatott nyíl, „Betöltés…” a kinyíló részbe, ne a gombba).
+- Az `actions-esemenyek.js` kattintásőre (görgetés-igazítás, a középre igazított ablak rögzítése) általános tartalék; ne kerüld meg, kivétel csak indokolt esetben `data-no-anchor`-ral.
