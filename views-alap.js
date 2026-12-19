@@ -280,6 +280,7 @@ function render(force){if(PTR.down&&Date.now()-PTR.down<600){PTR.pend=1;return;}
   viewSet(finSubNav()+(S.tab==='projektek'?viewProjects():S.tab==='naptar'?viewCalendar():S.tab==='vagas'?viewCutBoard():S.tab==='stab'||S.tab==='ertekesitok'||S.tab==='statisztak'?viewCrew():S.tab==='leltar'?viewInventory():S.tab==='ugyfelek'?viewClients():S.tab==='kifizetesek'?viewPayouts():S.tab==='penzugy'?viewFinance():S.tab==='szerzodes'?viewBilling():S.tab==='berkalk'?viewBerkalk():S.tab==='beallitasok'?kkWrap(viewSettings,true):S.tab==='ertesitesek'?kkWrap(viewMyNotify,true):S.tab==='ertekesites'?viewSales():viewProjects()),typing?keep.id:'');
   {const L=window.POST_RENDER||[];window.POST_RENDER=[];L.forEach(f=>{try{f();}catch(e){}});}
   try{tabSlide();}catch(e){}   // csúszó fül-kiemelés
+  try{if(window.secMasterSync)secMasterSync();}catch(e){}   // a projekt címe melletti lakat azonnal, villanás nélkül
   try{secIcons();}catch(e){}   // szakaszcímek ikonja szürke dobozban (Ervin, 2026-12-19)
   try{if(typeof motionAfterRender==='function')motionAfterRender();}catch(e){}   // beúszás, felpörgő számok (motion.js)
   try{ptTodayFab();}catch(e){}   // más fülön / megnyitott projektnél a „Ma” gomb eltűnik

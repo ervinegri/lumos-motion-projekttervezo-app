@@ -227,6 +227,7 @@ document.addEventListener('dragstart',e=>{const t=e.target;if(t&&t.closest&&t.cl
     if(!L.length){if(m)m.remove();return;}const shut=L.some(b=>!b.classList.contains('open'));
     if(!m){m=document.createElement('button');m.type='button';m.className='lock-badge sec-master';m.dataset.action='sec-master';const pl=h.querySelector('.proj-lock');(pl||h.querySelector('.pname')).after(m);}
     const key=(shut?'1':'0')+L.length;if(m.dataset.k!==key){m.dataset.k=key;m.classList.toggle('open',!shut);m.innerHTML=shut?LOCK_SVG:UNLOCK_SVG;m.setAttribute('data-tip',shut?'Zárolva – kattints, és minden szakasz feloldódik':'Feloldva – kattints a visszazáráshoz');m.setAttribute('aria-label',m.getAttribute('data-tip'));}};
+  window.secMasterSync=sync;   /* újrarajzoláskor azonnal (a render hívja) – különben a fejléc-lakat minden frissítéskor eltűnt, és csak 0,7 mp múlva jelent meg újra (villogott – Ervin, 2026-12-19) */
   setInterval(sync,700);document.addEventListener('click',()=>setTimeout(sync,60),true);
   const close=()=>{const x=document.getElementById('secMasterMenu');if(x)x.remove();};
   /* egy kattintás: minden szakasz feloldása (kérdések nélkül; visszazáráskor jön az értesítő-ajánlat) – ha minden nyitva, mindent visszazár (Ervin, 2026-12-04) */
