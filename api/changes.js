@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "efc7c0ff37",
+"at": "2026-12-19T08:08:08Z",
+"msg": "pCloud: egyszeri általános rendrakás a 2026-os projektmappákban (Ervin jóváhagyása: 1., 2., 4. pont) + a törölt projektek üres mappái"
+},
+{
 "id": "f30d6ffe5b",
 "at": "2026-12-19T08:04:48Z",
 "msg": "pCloud: friss mappafa-kivonat a rendrakás előtt (megosztott mappák jelölésével)"
@@ -127,14 +132,9 @@ const ITEMS = [
 "msg": "Új projekt ne ugorjon magától a Helyszíni munkára; visszahúzható a Tervezésre"
 },
 {
-"id": "a20e70276e",
-"at": "2026-12-18T21:37:54+01:00",
-"msg": "Apró részletek: benyomódó gombok; csillogó töltési vázak a „Betöltés…” helyett (app, ügyfélportál, jóváhagyó oldal); telefonon a jóváhagyás gombjai lent rögzítve; „elküldve” visszajelzésnél kis papírrepülő"
-},
-{
-"id": "9d8c114fe1",
-"at": "2026-12-18T20:13:17Z",
-"msg": "Új verzió sáv: rendezett elrendezés, látható „Mi változott?” és fehér Frissítés gomb"
+"id": "9532086dd3",
+"at": "2026-12-18T20:38:10Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
