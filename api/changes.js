@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "0eb573acbb",
+"at": "2026-12-19T12:46:26Z",
+"msg": "Ügyfélportál új kinézete (Figtree, semleges kártyák, Éjkék sötét mód, beúszás) + portál-belépés gomb a „Videó megtekintése” mellett az ügyfélleveleken"
+},
+{
 "id": "779e68a527",
 "at": "2026-12-19T12:45:45Z",
 "msg": "Új lehetőség meglévő projekt adataival (cég, kapcsolattartó, típus, helyszín, szolgáltatások)"
@@ -132,9 +137,9 @@ const ITEMS = [
 "msg": "pCloud: a 6 törölt linkű kártya (Yolongevity, Kohanecz Margó) célzott újralinkelése a meglévő fájlokra"
 },
 {
-"id": "9d935f026f",
-"at": "2026-12-19T08:33:49Z",
-"msg": "pCloud: második linkellenőrzés csak a kártyák mostani linkjére (a régi verziók törlése után)"
+"id": "3cfbff8003",
+"at": "2026-12-19T08:34:08Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
