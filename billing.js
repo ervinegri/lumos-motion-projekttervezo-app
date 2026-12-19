@@ -793,11 +793,8 @@ ACT['cdrop-pick']=b=>{const pid=b.dataset.id,i=document.createElement('input');i
       let y0=null,dy=0;d.addEventListener('touchstart',e=>{if(e.target.closest('button'))return;y0=e.touches[0].clientY;dy=0;d.style.transition='none';e.stopPropagation();},{passive:true});
       d.addEventListener('touchmove',e=>{if(y0===null)return;dy=Math.max(0,e.touches[0].clientY-y0);d.style.translate=`0 ${dy}px`;d.style.opacity=String(Math.max(.2,1-dy/120));e.stopPropagation();},{passive:true});
       d.addEventListener('touchend',()=>{if(y0===null)return;y0=null;d.style.transition='translate .2s,opacity .2s';if(dy>40){d.style.translate='0 160%';d.style.opacity='0';setTimeout(()=>d.remove(),220);}else{d.style.translate='';d.style.opacity='';}});
-      /* hoverre: mik az újdonságok – csak az ügyvezetőnek, a háttéren keresztül (a lista nem nyilvános) */
-      const tipUp=async()=>{if(!isAdm()){d.removeAttribute('data-tip');return;}   /* az újdonságok listáját csak az ügyvezető látja */
-        try{const it=(await loadL()).slice(0,8);
-        d.setAttribute('data-tip',it.length?'Újdonságok:\n'+it.map(x=>'• '+x.slice(0,140)).join('\n'):'Kisebb javítások');d.setAttribute('tabindex','0');}catch(e){}};
-      tipUp();d.addEventListener('mouseenter',tipUp);if(thenReload)autoReload();}}catch(e){}}
+      /* az újdonságok csak a „Mi változott?” listában látszanak – nincs külön hover-buborék, hogy ne jelenjen meg kétszer (Ervin, 2026-12-19) */
+      if(thenReload)autoReload();}}catch(e){}}
   /* önfrissítés: ha a sávra nem kattintanak (pl. reggel óta nyitott lap), az új verzió magától betöltődik egy nyugodt pillanatban –
      nincs nyitott ablak, nem gépel, nincs folyamatban lévő mentés; a lap visszatérésekor (más lapról / alvásból) vagy percenként */
   function idle(){try{if(typeof REC!=='undefined'&&REC)return false;   /* rögzítés / feltöltés közben nincs automatikus újratöltés */const mr=document.getElementById('modalRoot');if(mr&&mr.children.length)return false;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&String(a.value||'').trim())return false;
