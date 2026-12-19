@@ -954,6 +954,36 @@ function pcMigOnce14_() {
   } catch (e) { rep.err.push(String(e && e.message || e)); PC_MIG_LAST_ = { synlab: rep }; }
   return 1;
 }
+/* 15. kör (2026-12-19, Ervin: „a Synlabot sem tudom megnézni az appban”): a rendrakás után nem lejátszható videólinkek újrapárosítása
+   (pcRelinkVid_: csak ha a link már nem játszható; a videó mappájában lévő fájlra új link). Az utóbbi hónapok projektjei, a Synlab elöl. */
+function pcMigOnce15_() {
+  if (!pcTok_()) return 0;
+  const P = PropertiesService.getScriptProperties(); let go = false;
+  withLock_(() => { if (P.getProperty('PC_MIG15')) return; P.setProperty('PC_MIG15', 'done@' + Date.now()); go = true; });
+  if (!go) return 0;
+  const t0 = Date.now(), st = { checked: 0, fixed: [], failed: [], left: 0 };
+  readAll_('projects').filter(p => p && p.id && p.status !== 'lemondva' && String(p.date || '').slice(0, 10) >= '2026-09-01')
+    .sort((a, b) => (/synlab/i.test(b.name) ? 1 : 0) - (/synlab/i.test(a.name) ? 1 : 0) || String(b.date || '').localeCompare(String(a.date || ''))).forEach(p => {
+      parseVideos_(p.videos).filter(v => v && v.k !== 'foto' && pcCodeOf_(v.link)).forEach(v => {
+        if (Date.now() - t0 > 270e3) { st.left++; return; } st.checked++;
+        try { const r = pcRelinkVid_(p.id, v.id, 'rendrakás utáni ellenőrzés'); if (r.ok && !r.same) st.fixed.push(String(p.name).slice(0, 40) + ' / ' + v.name + ' → ' + (r.file || ''));
+          else if (!r.ok) st.failed.push(String(p.name).slice(0, 40) + ' / ' + v.name + ': ' + (r.why || '')); }
+        catch (e) { st.failed.push(String(p.name).slice(0, 40) + ' / ' + v.name + ': ' + String(e && e.message || e).slice(0, 80)); } }); });
+  /* Ervin, 2026-12-19 („mehet a kukába”): a Synlab short_video mappájában a short_2 azonos méretű másodpéldánya (…_short_video_2.mp4) a kukába –
+     csak ha egyik videókártya (és korábbi változata) sem erre a fájlra mutat */
+  try { const sp = readAll_('projects').find(x => x && x.status !== 'lemondva' && /synlab/i.test(String(x.name || '')) && String(x.date || '').slice(0, 10) === '2026-11-07');
+    if (sp) { const dir = (pcApi_('listfolder', { path: pcProjDir_(sp) + '/short_video' }).metadata || {}).contents || [];
+      const dup = dir.find(c => !c.isfolder && /_short_video_2\.mp4$/i.test(String(c.name))), orig = dir.find(c => !c.isfolder && /_short_2\.mp4$/i.test(String(c.name)));
+      const used = {}; parseVideos_(sp.videos).forEach(v => (v.vers || []).concat([v]).forEach(r => { const c = pcCodeOf_(r && r.link); if (!c) return;
+        try { const m = pcApi_('showpublink', { code: c }).metadata || {}; if (m.fileid) used[Number(m.fileid)] = 1; } catch (e) { } }));
+      if (dup && orig && Number(dup.size) === Number(orig.size) && !used[Number(dup.fileid)]) { pcApi_('deletefile', { fileid: Number(dup.fileid) }); st.dup = 'kukába: ' + dup.name; }
+      else st.dup = dup ? 'maradt: ' + dup.name + (used[Number(dup.fileid)] ? ' (kártya hivatkozik rá)' : '') : 'nincs másodpéldány'; } }
+  catch (e) { st.dup = 'hiba: ' + String(e && e.message || e).slice(0, 120); }
+  PC_MIG_LAST_ = { relink: { checked: st.checked, fixed: st.fixed, failed: st.failed, left: st.left, dup: st.dup } };
+  try { logEvent_({ name: 'Automatikus', role: 'admin' }, 'pCloud', 'Linkek ellenőrzése', ['Ellenőrizve: ' + st.checked + ', újrapárosítva: ' + st.fixed.length + ', nem sikerült: ' + st.failed.length, 'Synlab másodpéldány: ' + (st.dup || '')].concat(st.fixed, st.failed.map(x => 'HIBA: ' + x)).join('\n').slice(0, 4000)); } catch (e) { }
+  P.setProperty('PC_MIG15_REP', JSON.stringify(st).slice(0, 8000));
+  return 1;
+}
 function pcMigOnce12_() { return pcMigOnce11_('PC_MIG12'); }
 /* 13. kör (2026-12-19): a már átadott (Kész) projektek is, ha az elmúlt ~2,5 hónapban voltak (a Synlab is ilyen lehet), és azok is, amelyeknek nincs nyilvántartott mappája
    (a szabályos nevű mappát átveszi, újat nem hoz létre). Az eredmény darabszáma a jobsRun válaszában (nevek nélkül). */
