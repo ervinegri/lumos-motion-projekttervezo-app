@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "baa432cb8d",
+"at": "2026-12-19T13:28:09Z",
+"msg": "Árajánlat: a tételkedvezmény az összeg alatt (−15% (−15 000 Ft)), az áthúzott eredeti összeg fekete – appban és PDF-en"
+},
+{
 "id": "b6b175d263",
 "at": "2026-12-19T13:25:51Z",
 "msg": "Árajánlat: a tétel leírása 500 karakterig; a mezőhatár-figyelmeztetés csak hozzászólásnál javasol új hozzászólást"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "26b09f7141",
 "at": "2026-12-19T11:15:21+01:00",
 "msg": "Kinézet finomítás: semleges szürkék a lila árnyalatok helyett, utómunka-tábla semleges oszlopok, sötét mód hónapváltó és linkek, tablet oldalmargó, mezőcsoportok dupla kerete"
-},
-{
-"id": "2241de5479",
-"at": "2026-12-19T11:12:38+01:00",
-"msg": "Új kinézet: semleges világos + Éjkék sötét mód, egységes szabályrendszer (gombok, mezők, kártyák, alfülek, figyelmeztetés-lista, hónapváltó, naptár eszközsor), kilógó elemek javítása"
 }
 ];
 const allowed = require('./_auth.js');
