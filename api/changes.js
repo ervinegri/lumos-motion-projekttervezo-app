@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "1ea422f058",
+"at": "2026-12-19T07:33:03Z",
+"msg": "Bérkalkulátor: a százalékmező a szám hosszához igazodik, nem vágja le"
+},
+{
 "id": "bafd016016",
 "at": "2026-12-18T22:16:06Z",
 "msg": "Ügyfél-emlékeztető: felár mondat a javítási határidő után (HU + EN)"
@@ -132,14 +137,9 @@ const ITEMS = [
 "msg": "Banki tételek: részletekben fizetett számla (pl. nettó+ÁFA külön) nem kerül a számla nélküliek közé; Amazon hivatkozás, Apple Pay"
 },
 {
-"id": "c087e0a0ea",
-"at": "2026-12-18T10:57:10Z",
-"msg": "Önkormányzati befizetések olvasható neve (iparűzési adó / bírság / késedelmi pótlék a számlaszámból)"
-},
-{
-"id": "ad315b96f8",
-"at": "2026-12-18T10:55:06Z",
-"msg": "Utalás részletei: dupla mínusz javítva; MOL Limo átutalás olvasható neve"
+"id": "74c32c7042",
+"at": "2026-12-18T10:57:29Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
