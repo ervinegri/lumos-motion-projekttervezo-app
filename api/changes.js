@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "468944628e",
+"at": "2026-12-19T13:20:27Z",
+"msg": "Árajánlat: tételkedvezmény és egészre szóló kedvezmény együtt; frissítéskor a levél beírt szövege megmarad"
+},
+{
 "id": "cc6eeb2ed5",
 "at": "2026-12-19T13:11:52Z",
 "msg": "Ajánlat: a kedvezmény neve az összesítő sorban is átírható, a megnevezés-mezővel együtt mozog"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "0db02dbb99",
 "at": "2026-12-19T09:16:31Z",
 "msg": "Emlékeztető-panel a ⚙️ menüben: kompakt, mondatszerű sorok"
-},
-{
-"id": "bf5c16f413",
-"at": "2026-12-19T09:12:44Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
