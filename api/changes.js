@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "708025cd72",
+"at": "2026-12-19T12:58:14Z",
+"msg": "Projekt fejléc-lakat: újrarajzoláskor azonnal visszakerül, nem villog"
+},
+{
 "id": "b1404146b4",
 "at": "2026-12-19T12:55:15Z",
 "msg": "Lehetőség ablaka: mentés közben látható marad, ✓ Mentve után bezárul és nem nyílik újra"
@@ -135,11 +140,6 @@ const ITEMS = [
 "id": "edf956136d",
 "at": "2026-12-19T08:51:04Z",
 "msg": "Videó-hozzászólások: hány napja (pl. 1 napja); a kiküldött levél betöltése nem ragad be újrarajzoláskor"
-},
-{
-"id": "fb3b16559a",
-"at": "2026-12-19T08:40:29Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
