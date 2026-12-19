@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "612f7b405d",
+"at": "2026-12-19T11:31:04+01:00",
+"msg": "Animációk az egész appban (motion.js): nézetváltáskor beúszó elemek, sorok, kártyák és idővonal-sávok; felpörgő összesítő számok; lágy ablaknyitás; lenyitott szakasz tartalma beúszik; csúszó kiemelés a váltókon is; kártyák emelkedése egér alatt – a szerkezet változatlan, kevesebb mozgás beállításnál kikapcsol"
+},
+{
 "id": "7b1c959399",
 "at": "2026-12-19T11:17:01+01:00",
 "msg": "Szakember-nézet: más szakember kártyáján nem jelenik meg a terepi feladat / eszköz figyelmeztetés (adatvédelem); szakaszikon a nem lenyitható paneleken is"
@@ -112,13 +117,8 @@ const ITEMS = [
 "msg": "pCloud: a rendrakás csak egyszeri (nincs éjszakai / átnevezéskori futás) – Ervin kérése"
 },
 {
-"id": "6598ffe2e1",
-"at": "2026-12-19T07:45:47Z",
-"msg": "pCloud: a futó projektek mappái azonnal rendeződnek (11. kör), nem a sor végén"
-},
-{
-"id": "d5427ee2de",
-"at": "2026-12-19T07:45:22Z",
+"id": "cff97b2dbd",
+"at": "2026-12-19T07:46:01Z",
 "msg": "Változásnapló frissítése"
 }
 ];
