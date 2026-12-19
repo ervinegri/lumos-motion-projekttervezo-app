@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "6598ffe2e1",
+"at": "2026-12-19T07:45:47Z",
+"msg": "pCloud: a futó projektek mappái azonnal rendeződnek (11. kör), nem a sor végén"
+},
+{
 "id": "7dc0906b48",
 "at": "2026-12-19T07:45:07Z",
 "msg": "pCloud: egyszeri, csak olvasó mappafa-kivonat a Drive-ra (rendrakási javaslathoz)"
@@ -140,11 +145,6 @@ const ITEMS = [
 "id": "2a9d8319a1",
 "at": "2026-12-18T11:16:10Z",
 "msg": "Ügyfélportál: a névgomb ember-ikont és lenyíló nyilat kap, nyitva felfelé fordul – látszik, hogy menü van alatta"
-},
-{
-"id": "8ebc24ba1a",
-"at": "2026-12-18T11:10:46Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
