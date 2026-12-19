@@ -905,6 +905,18 @@ function pcMigOnce10_() {
   if (!go) return 0;
   return pcTidySweep_(true) || 1;
 }
+/* 11. kör (2026-12-19): a futó projektek (pl. Synlab) azonnal, közvetlenül – ne a több mint száz projektes sor végén várjanak; a legújabbak elöl, legfeljebb ~4 percig */
+function pcMigOnce11_() {
+  if (!pcTok_()) return 0;
+  const P = PropertiesService.getScriptProperties(); let go = false;
+  withLock_(() => { if (P.getProperty('PC_MIG11')) return; P.setProperty('PC_MIG11', 'done@' + Date.now()); go = true; });
+  if (!go) return 0;
+  const rec = pcProjRec_(), t0 = Date.now(); let n = 0; PC_SHARED_ = {};
+  try { readAll_('projects').filter(p => p && p.id && rec[p.id] && p.status !== 'lemondva' && p.status !== 'atadva').sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
+    .forEach(p => { if (Date.now() - t0 > 240e3) { pcTidyQueue_(p.id); return; } try { pcProjTidy_(p.id); n++; } catch (e) { Logger.log('pcMigOnce11_: ' + e); } }); }
+  finally { PC_SHARED_ = null; }
+  return n || 1;
+}
 function pcMigOnce2_() {
   if (!pcTok_()) return 0;
   const P = PropertiesService.getScriptProperties(); let go = false;
@@ -961,7 +973,11 @@ function pcMigOnce4_() {
    dátumos almappái (0909, 1014_Social Media Fest 2026 …) a 2026 alá kerülnek szabályos néven; ha az appban van hozzá projekt, annak mappájával egyesülnek.
    Megosztás-védelem: csak áthelyezés / átnevezés (a megosztott mappa / fájl maga mozog, a link marad). Ha mindkét mappán van link, nem vonjuk össze.
    Ha maga a gyűjtőmappa meg van osztva, nem bontjuk szét (különben a linkje kiürülne). Ami nem dátumos (pl. eloadasok), a helyén marad. */
+let PC_SHARED_ = null;   // tömeges rendrakásnál (pcMigOnce11_) a futáson belül újrahasznosítva – ne kérdezze le minden projektnél
 function pcShared_() {
+  if (PC_SHARED_ && PC_SHARED_.o) return PC_SHARED_.o;
+  const o = pcShared0_(); if (PC_SHARED_ && !o.err) PC_SHARED_.o = o; return o; }
+function pcShared0_() {
   const o = { f: {}, i: {} };
   try { (pcApi_('listpublinks', {}).publinks || []).forEach(l => { const m = l.metadata || {}; if (m.isfolder) o.f[Number(m.folderid)] = 1; else if (m.fileid) o.i[Number(m.fileid)] = 1; }); } catch (e) { o.err = 1; }
   try { const sh = pcApi_('listshares', {}).shares || {}; (sh.outgoing || []).concat(sh.requests && sh.requests.outgoing || []).forEach(x => { if (x.folderid) o.f[Number(x.folderid)] = 1; }); } catch (e) { }

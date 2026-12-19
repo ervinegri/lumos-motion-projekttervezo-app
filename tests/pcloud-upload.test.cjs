@@ -56,7 +56,7 @@ const ctx = {
   parseVideos_: v => JSON.parse(v),
   readAll_: t => (t === 'crewAssign' ? [{ projectId: 'p1', crewId: 'c-nora', role: 'Vágó' }, { projectId: 'p1', crewId: 'c-op', role: 'Operatőr' }] : [])
 };
-vm.createContext(ctx); vm.runInContext(src + '\n;this.API={pcMigOnce10_,pcTidySweep_,pcMigOnce9_,pcProjDirDelete_x:pcProjDirDelete_,pcMigOnce8_,pcMigOnce7_,pcMigOnce_,pcMigOnce2_,pcMigOnce5_,pcMigOnce6_,pcProjDir_,pcProjEnsure_,pcProjDirDelete_,pcCat_,pcFileBase_,pcSlug_,pcloudStatus_,pcloudSet_,pcloudAuthUrl_,pcloudAuthDone_,pcloudUpStart_,pcloudUpDone_,pcloudUpCancel_,pcUpsCleanup_,pcloudOn_};', ctx);
+vm.createContext(ctx); vm.runInContext(src + '\n;this.API={pcMigOnce11_,pcMigOnce10_,pcTidySweep_,pcMigOnce9_,pcProjDirDelete_x:pcProjDirDelete_,pcMigOnce8_,pcMigOnce7_,pcMigOnce_,pcMigOnce2_,pcMigOnce5_,pcMigOnce6_,pcProjDir_,pcProjEnsure_,pcProjDirDelete_,pcCat_,pcFileBase_,pcSlug_,pcloudStatus_,pcloudSet_,pcloudAuthUrl_,pcloudAuthDone_,pcloudUpStart_,pcloudUpDone_,pcloudUpCancel_,pcUpsCleanup_,pcloudOn_};', ctx);
 const A = ctx.API;
 const admin = { id: 'u-admin', name: 'Egri Ervin', role: 'admin' }, nora = { id: 'u-nora', name: 'Nóra', role: 'crew', crewId: 'c-nora' }, op = { id: 'u-op', name: 'Op', role: 'crew', crewId: 'c-op' };
 
@@ -250,6 +250,8 @@ assert.ok(!stg.contents.some(c => c.fileid === 505), 'a 2 napnál régebbi átme
   assert.equal(JSON.parse(props.PCLOUD_PROJ).sy.f, syH.folderid);
   const ki = yr.contents.filter(c => /^1121_/.test(c.name)); assert.ok(ki.length === 1 && ki[0] === kiA && kiA.contents.includes(kiH) && kiH.contents.includes(fKiH) && kiA.contents.includes(fKiA), 'mindkettő megosztott: a kézi almappaként, a linkje ugyanazt mutatja');
   assert.ok(A.pcTidySweep_() >= 2, 'éjjeli rendrakás: a futó projektek');
+  assert.ok(A.pcMigOnce11_() > 0); assert.equal(A.pcMigOnce11_(), 0, 'a 11. kör is csak egyszer');
+  assert.ok(yr.contents.filter(c => /^1114_/.test(c.name)).length === 1, 'újrafuttatva sem változik');
   ctx.readAll_ = ra2;
   ctx.__links = [];
   ctx.readAll_ = ra; }
