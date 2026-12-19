@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "6ec04ef48b",
+"at": "2026-12-19T08:14:57Z",
+"msg": "pCloud: célzott Synlab-összevonás (14. kör) – 1107_synlab + 1107_synlab_vegan_summit_2026 egy mappába"
+},
+{
 "id": "efc7c0ff37",
 "at": "2026-12-19T08:08:08Z",
 "msg": "pCloud: egyszeri általános rendrakás a 2026-os projektmappákban (Ervin jóváhagyása: 1., 2., 4. pont) + a törölt projektek üres mappái"
@@ -125,16 +130,6 @@ const ITEMS = [
 "id": "d1db6c6caf",
 "at": "2026-12-18T21:46:44+01:00",
 "msg": "Részletek: azonnali pipa a szerkesztett mezőknél mentéskor; csúszó fül-kiemelés (menü és alfülek); jóváhagyáskor zölddel telő pipa; portál frissítéskor azonnal a legutóbbi tábla (nincs töltési váz)"
-},
-{
-"id": "343ca5f4de",
-"at": "2026-12-18T20:43:18Z",
-"msg": "Új projekt ne ugorjon magától a Helyszíni munkára; visszahúzható a Tervezésre"
-},
-{
-"id": "9532086dd3",
-"at": "2026-12-18T20:38:10Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
