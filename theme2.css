@@ -6612,3 +6612,18 @@ html.th2.dark body .sec-ic.c-k{background:#4a5566!important}
 /* haladásjelző: vékony, lekerekített */
 html.th2 body #view .pt-vbar{height:5px!important;border-radius:5px!important;overflow:hidden}
 html.th2.dark body main#view.content .issues>.issue :is(a,.linkbtn),html.th2.dark body main#view.content .issues>.issue :is(a,.linkbtn) *{color:#e8ecf0!important}
+/* — Projekt › Pénzügyek (Ervin, 2026-12-19: „szét vannak csúszva … írd felül a korábbi szabályokat”): a csoportdobozok egyenlő oszlopokban kitöltik a szélességet,
+     a táblázatok a kártyán BELÜL maradnak (nem lógnak ki a képernyő széléig), széles táblázat a saját keretében görget — */
+html.th2 body #view details.money-panel .fin-v2 .fin-r{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;align-items:stretch!important;width:100%!important;flex-wrap:nowrap!important}
+@media (max-width:860px){html.th2 body #view details.money-panel .fin-v2 .fin-r{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media (max-width:560px){html.th2 body #view details.money-panel .fin-v2 .fin-r{grid-template-columns:minmax(0,1fr)!important}}
+html.th2 body #view details.money-panel .fin-v2 .fin-r>.fin-grp{grid-area:auto!important;grid-column:auto!important;grid-row:auto!important;order:0!important;width:auto!important;max-width:none!important;min-width:0!important;flex:none!important;margin:0!important;padding:12px 14px 14px!important;display:flex!important;flex-direction:column!important;box-sizing:border-box}
+html.th2 body #view details.money-panel .fin-v2 .fin-grp>.grp-b{display:flex!important;gap:10px!important;align-items:flex-end!important;margin-top:auto!important;width:100%!important;flex-wrap:nowrap!important}
+html.th2 body #view details.money-panel .fin-v2 .fin-grp .field{flex:1 1 0!important;min-width:0!important;width:auto!important;max-width:none!important;margin:0!important}
+html.th2 body #view details.money-panel .fin-v2 .fin-grp .field.fin-eff{flex:0 0 92px!important}
+html.th2 body #view details.money-panel .fin-v2 .fin-grp :is(.money,.cmb){width:100%!important;max-width:none!important;min-width:0!important}
+html.th2 body #view details.money-panel .fin-v2 .fin-grp .cmb{flex:1 1 auto!important}
+html.th2 body #view details.money-panel .fin-v2 .grp-sales .grp-b{display:grid!important;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr)!important}
+html.th2 body #view details.money-panel .sheet-wrap{margin-left:0!important;margin-right:0!important;width:auto!important;max-width:100%!important;overflow-x:auto!important;border-radius:12px!important;-webkit-overflow-scrolling:touch}
+html.th2 body #view details.money-panel .sheet-wrap>table{margin:0!important}
+html.th2 body #view details.money-panel .fin-v2 .fin-r>.fin-grp>.grp-h{display:block!important}
