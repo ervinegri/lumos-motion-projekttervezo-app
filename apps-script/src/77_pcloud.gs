@@ -1451,3 +1451,37 @@ function pcFixReport_(rid, rep, fin) {
 }
 /* a rendrakás után ellenőrző mappafa */
 function pcTreeOnce4_() { const f = String(PropertiesService.getScriptProperties().getProperty(PC_FIX_FLAG_) || ''); if (!/"fin":1/.test(f)) return 0; return pcTreeRun_('PC_TREE4', { maxDepth: 5, fileDepth: 3, maxFiles: 12, short: 1 }); }
+/* 2. menet (Ervin, 2026-12-19: „miért néz ki így a vegansummit mappa?” – 1107_vegan_summit_2026/short_video alatt short1, short2, short3):
+   a kategóriamappákon belüli régi, videónkénti almappák (short1, short_2, video_3, short_video_4_1 …) tartalma a kategóriamappába kerül.
+   Az elonezet mappa marad (az app könnyített ügyfél-előnézetei, 78_elonezet). Ugyanazok a biztonsági szabályok: megosztott mappát nem bontunk szét,
+   és megosztott célba nem olvasztunk; fájl nem íródik felül. Jelentés: ugyanabba a Drive-fájlba és a Naplóba. */
+function pcFixOnce2_() {
+  if (!pcTok_() || PC_HEAVY_RAN_) return 0;
+  const P = PropertiesService.getScriptProperties(); let st = null;
+  withLock_(() => { let s = null; try { s = JSON.parse(P.getProperty('PC_FIX2') || 'null'); } catch (e) { s = { fin: 1 }; }
+    if (s && s.fin) return; if (s && s.run && Date.now() - s.run < 12 * 60e3) return;
+    s = s || { done: [] }; s.run = Date.now(); P.setProperty('PC_FIX2', JSON.stringify(s)); st = s; });
+  if (!st) return 0;
+  PC_HEAVY_RAN_ = true;
+  const t0 = Date.now(), rep = { moved: [], deleted: [], left: [], err: [] }, root = pcRoot_(), L = id => (pcApi_('listfolder', { folderid: Number(id) }).metadata || {}).contents || [];
+  const perVid = /^(short|shorts|video|short_video|shortvideo)[_\s-]?\d{1,2}([_\s-]\d{1,2})*$/i; PC_SHARED_ = {};
+  try { const SH = pcShared_();
+    if (SH.err) rep.err.push('A megosztott linkek listája nem érhető el – a következő futás újrapróbálja.');
+    else { const yf = pcApi_('listfolder', { path: root + '/2026', nofiles: 1 }).metadata, dirs = (yf.contents || []).filter(c => c.isfolder && /^\d{4}_/.test(String(c.name)) && !/^1107_synlab/i.test(String(c.name)));
+      for (let i = 0; i < dirs.length; i++) { const d = dirs[i]; if (st.done.indexOf(Number(d.folderid)) >= 0) continue; if (Date.now() - t0 > 250e3) break;
+        try { L(d.folderid).filter(c => c.isfolder && String(c.name) !== PC_RAW_DIR_ && !perVid.test(String(c.name))).forEach(cat => {
+          L(cat.folderid).filter(c => c.isfolder && perVid.test(String(c.name))).forEach(c => { const lb = d.name + '/' + cat.name + '/' + c.name;
+            if (SH.f[Number(c.folderid)]) { rep.left.push(lb + ' (megosztott mappa – maradt)'); return; }
+            if (SH.f[Number(cat.folderid)]) { rep.left.push(lb + ' (a kategóriamappa megosztott, a link többet mutatna – maradt)'); return; }
+            pcMergeInto_(c.folderid, cat.folderid, rep, lb); pcDelEmpty_(c.folderid, rep, lb); }); }); }
+        catch (e) { rep.err.push(d.name + ': ' + String(e && e.message || e)); }
+        st.done.push(Number(d.folderid)); }
+      if (dirs.every(c => st.done.indexOf(Number(c.folderid)) >= 0)) st.fin = 1; } }
+  finally { PC_SHARED_ = null; }
+  let rid = ''; try { rid = (JSON.parse(P.getProperty(PC_FIX_FLAG_) || '{}') || {}).rid || ''; } catch (e) { }
+  pcFixReport_(rid, rep, !!st.fin); delete st.run; if (st.fin) st.done = []; P.setProperty('PC_FIX2', JSON.stringify(st));
+  try { logEvent_({ name: 'Automatikus', role: 'admin' }, 'pCloud', 'Rendrakás (videónkénti almappák)', [(st.fin ? 'Kész. ' : 'Részben kész, folytatódik. ') + rep.moved.length + ' áthelyezés, ' + rep.deleted.length + ' kiürült mappa törölve, ' + rep.left.length + ' maradt.']
+    .concat(rep.moved.slice(0, 80), rep.deleted.map(x => 'törölve: ' + x), rep.left.map(x => 'maradt: ' + x), rep.err.map(x => 'hiba: ' + x)).join('\n').slice(0, 4000)); } catch (e) { }
+  return 1;
+}
+function pcTreeOnce5_() { const f = String(PropertiesService.getScriptProperties().getProperty('PC_FIX2') || ''); if (!/"fin":1/.test(f)) return 0; return pcTreeRun_('PC_TREE5', { maxDepth: 5, fileDepth: 4, maxFiles: 15, short: 1 }); }
