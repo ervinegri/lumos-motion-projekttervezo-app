@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "2241de5479",
+"at": "2026-12-19T11:12:38+01:00",
+"msg": "Új kinézet: semleges világos + Éjkék sötét mód, egységes szabályrendszer (gombok, mezők, kártyák, alfülek, figyelmeztetés-lista, hónapváltó, naptár eszközsor), kilógó elemek javítása"
+},
+{
 "id": "0db02dbb99",
 "at": "2026-12-19T09:16:31Z",
 "msg": "Emlékeztető-panel a ⚙️ menüben: kompakt, mondatszerű sorok"
@@ -110,11 +115,6 @@ const ITEMS = [
 "id": "edc5fb417f",
 "at": "2026-12-19T07:42:49Z",
 "msg": "Videók kiküldése: egyik címzett sincs előre bepipálva"
-},
-{
-"id": "508ef8b9e9",
-"at": "2026-12-19T07:40:22Z",
-"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
