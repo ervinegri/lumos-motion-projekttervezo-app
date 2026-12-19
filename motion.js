@@ -1,6 +1,6 @@
 /* Mozgás az egész appban (Ervin, 2026-12-19: „nem csak a naptárhoz kellenének az új animációk, hanem mindenhez – az app struktúráján ne változtass”).
    Csak megjelenés: a felület szerkezete, adatai, működése változatlan. Minden rövid (0,2–0,5 mp), és a rendszer „kevesebb mozgás” beállításánál kikapcsol.
-   – nézetváltás (fül, projekt, hónap): a nézet elemei finoman, egymás után úsznak be; a listák első sorai, a kártyák, az idővonal sávjai is
+   – nézetváltás (fül, projekt, hónap): az egész nézet egyben, gyorsan áttűnik (2026-12-19: nincs beúszás / lépcső)
    – összesítő számok (csempék): felpörögnek az új értékre
    – felugró ablak: lágy nyitás; lenyitott szakasz: a tartalma beúszik
    A beúszás Web Animations API-val megy (nem osztállyal), így egy közben érkező újrarajzolás nem villantja újra a tartalmat. */
@@ -18,25 +18,9 @@ function motionAfterRender(){
   const k=motionKey(),first=MOTION.key===null,enter=k!==MOTION.key;MOTION.key=k;
   motionNums(enter);
   if(!enter||first&&document.documentElement.classList.contains('booting'))return;
-  /* a nézet fő részei egymás után */
-  const top=[...V.children].filter(c=>c.offsetHeight>0).slice(0,9);
-  /* a képernyő aljáig méretezett görgető keretek (naptár idővonala, fizetések tábla) csak elhalványulnak, nem csúsznak: a magasságukat a render épp most méri */
-  top.forEach((c,i)=>{const fixed=c.matches('.tl-wrap,.pay-wrap')||c.querySelector(':scope .tl-wrap,:scope .pay-wrap');mAnim(c,fixed?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:170,delay:i*22});});
-  const base=Math.min(top.length,4)*22;
-  /* listák, kártyák: az első néhány sor / kártya kis késéssel */
-  /* listák, kártyák: MINDEN sor / kártya beúszik (nem csak az első néhány); hosszú listánál a lépcső rövidül, így az egész legfeljebb kb. 0,3 mp alatt lefut */
-  const stag=(sel,max,step,frames,dur)=>{const A=V.querySelectorAll(sel);if(!A.length||A.length>(max||70))return;   /* sok elemnél (pl. a teljes naptár) nem soronként – az ugyanúgy késleltetné a megjelenést */
-    const L=[...A].filter(e=>e.offsetHeight>0);if(!L.length)return;const st=Math.min(step,300/L.length);L.forEach((e,i)=>mAnim(e,frames,{duration:dur||160,delay:base/2+i*st}));};
-  const up=[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}];
-  stag('.issues>.issue',0,15,up);
-  stag(':is(.tbl-wrap,.sheet-wrap,.pay-wrap,.dock-wrap) table>:is(tbody,tfoot)>tr',0,11,[{opacity:0},{opacity:1}],130);
-  stag('.dl-card',0,15,up);
-  stag('.bd-card',0,15,up);
-  stag('.tiles>.tile',0,20,up);
-  /* idővonal és naptár sávjai: balról kirajzolódnak */
-  stag('.tl .cal-chip',0,6,[{clipPath:'inset(0 100% 0 0 round 6px)'},{clipPath:'inset(0 0 0 0 round 6px)'}],260);
-  /* haladásjelző csíkok (videók jóváhagyása) */
-  stag('.pt-vbar',0,15,[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],300);
+  /* nézetváltás: az egész nézet egyben, gyorsan áttűnik – semmi nem csúszik, nem gördül le, nincs soronkénti lépcső
+     (Ervin, 2026-12-19: „nem szeretném, hogy legördüljön, hanem maximum ilyen gyorsan fade in legyen”) */
+  mAnim(V,[{opacity:0},{opacity:1}],{duration:140,easing:'ease-out'});
 }
 
 /* összesítő számok: az előző értékről (nézetváltáskor nulláról) felpörögnek */
