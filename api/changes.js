@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "d383fc9ad0",
+"at": "2026-12-19T08:17:02Z",
+"msg": "Videóablak: a hozzászólás-oszlop alja (Hozzászólás küldése) egy szintben a videó aljával"
+},
+{
 "id": "6ec04ef48b",
 "at": "2026-12-19T08:14:57Z",
 "msg": "pCloud: célzott Synlab-összevonás (14. kör) – 1107_synlab + 1107_synlab_vegan_summit_2026 egy mappába"
@@ -125,11 +130,6 @@ const ITEMS = [
 "id": "e96f491a29",
 "at": "2026-12-18T20:48:33Z",
 "msg": "Jóváhagyó oldal (portál): módosításkérésnél nem esik szét – Változatok a videó alatt, a jobb oszlop kifér az ablakban"
-},
-{
-"id": "d1db6c6caf",
-"at": "2026-12-18T21:46:44+01:00",
-"msg": "Részletek: azonnali pipa a szerkesztett mezőknél mentéskor; csúszó fül-kiemelés (menü és alfülek); jóváhagyáskor zölddel telő pipa; portál frissítéskor azonnal a legutóbbi tábla (nincs töltési váz)"
 }
 ];
 const allowed = require('./_auth.js');
