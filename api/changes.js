@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "9e6ce18286",
+"at": "2026-12-19T13:01:42Z",
+"msg": "Új verzió sáv: X gombbal bezárható"
+},
+{
 "id": "5be4d0ae39",
 "at": "2026-12-19T13:01:16Z",
 "msg": "Ajánlat kedvezmény: a százalékmező és az 5–20% gombok egy csoportban, egy sorban"
@@ -137,9 +142,9 @@ const ITEMS = [
 "msg": "Jóváhagyási emlékeztető bejegyzése: a küldő neve, és jel, hogy automatikus vagy kézi volt"
 },
 {
-"id": "954b918be2",
-"at": "2026-12-19T09:09:24Z",
-"msg": "Két jóváhagyási emlékeztető (finomabb + határidős), beállítás a videótábla ⚙️ menüjében, kézi küldés előnézettel"
+"id": "0ec3755f0b",
+"at": "2026-12-19T09:09:44Z",
+"msg": "Változásnapló frissítése"
 }
 ];
 const allowed = require('./_auth.js');
