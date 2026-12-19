@@ -2,6 +2,11 @@
 // A GitHub Action generálja – ne szerkeszd kézzel. A lista nem nyilvános: érzékeny részletek is lehetnek benne.
 const ITEMS = [
 {
+"id": "e932fe774e",
+"at": "2026-12-19T11:59:27+01:00",
+"msg": "Naptár: az idővonal mindig a képernyő aljáig ér (újramérés, ha fölötte sor jelenik meg / tűnik el; a beúszás nem tolja el mérés közben)"
+},
+{
 "id": "f2af4dd61b",
 "at": "2026-12-19T11:44:16+01:00",
 "msg": "Projektek fül: a belső ellenőrzésre váró videók jelzése „!” (a darabszám a súgóban)"
@@ -120,11 +125,6 @@ const ITEMS = [
 "id": "f30d6ffe5b",
 "at": "2026-12-19T08:04:48Z",
 "msg": "pCloud: friss mappafa-kivonat a rendrakás előtt (megosztott mappák jelölésével)"
-},
-{
-"id": "cb7e562d30",
-"at": "2026-12-19T07:57:29Z",
-"msg": "pCloud: 13. egyszeri kör – az elmúlt hónapok átadott projektjei is (Synlab)"
 }
 ];
 const allowed = require('./_auth.js');
