@@ -170,15 +170,19 @@ document.addEventListener('dragstart',e=>{const t=e.target;if(t&&t.closest&&t.cl
 (()=>{let raf=0,W=null,C=null;
   /* Egyszer (rajzoláskor / átméretezéskor) lemérjük a sávokat a görgetett tartalom koordinátáiban; görgetéskor már csak számolunk
      és a transform-ot írjuk (nincs elrendezés-olvasás) – így a görgetés nem akad. */
-  const build=w=>{const wr=w.getBoundingClientRect(),sl=w.scrollLeft,X=v=>v-wr.left+sl,lb=w.querySelector('.tl-row.tl-it>.tl-lbl'),lw=lb&&lb.offsetWidth&&getComputedStyle(lb).position==='sticky'?lb.offsetWidth:0;
-    const box=e=>{const r=e.getBoundingClientRect();return {l:X(r.left),r:X(r.right),w:r.width};};
-    const cuts=[...w.querySelectorAll('.tl-cut')].map(c=>{const cn=c.querySelector(':scope>.tl-nm'),tr=c.closest('.tl-track'),b=box(c),txt=cn?cn.textContent.trim():'',jn=c.classList.contains('tl-joined'),wm=c.classList.contains('tl-withmain');
+  /* Előbb minden írás, aztán minden olvasás (nem felváltva): így egy nagy naptárnál sem kell soronként újra elrendezni a lapot –
+     korábban ez a naptár megnyitását másodpercekig is megfoghatta (Ervin, 2026-12-19: „késve jön be a naptár”). */
+  const build=w=>{const nms=[...w.querySelectorAll('.tl-bar>.tl-nm')];nms.forEach(n=>{if(n.style.transform)n.style.transform='';});
+    const wr=w.getBoundingClientRect(),sl=w.scrollLeft,X=v=>v-wr.left+sl,lb=w.querySelector('.tl-row.tl-it>.tl-lbl'),lw=lb&&lb.offsetWidth&&getComputedStyle(lb).position==='sticky'?lb.offsetWidth:0;
+    const BX=new Map(),box=e=>{let q=BX.get(e);if(!q){const r=e.getBoundingClientRect();q={l:X(r.left),r:X(r.right),w:r.width};BX.set(e,q);}return q;};
+    const cuts0=[...w.querySelectorAll('.tl-cut')].map(c=>{const cn=c.querySelector(':scope>.tl-nm'),tr=c.closest('.tl-track'),b=box(c),txt=cn?cn.textContent.trim():'',jn=c.classList.contains('tl-joined'),wm=c.classList.contains('tl-withmain');
       const ms=tr?[...tr.querySelectorAll('.tl-bar:not(.tl-cut)')].filter(x=>{const n=x.querySelector('.tl-nm');if(!n)return false;const q=box(x);return (x.dataset.id===c.dataset.id||(txt&&n.textContent.trim()===txt))&&q.l<b.l+4&&b.l-q.r<80;}):[];
-      const mr=ms.length?Math.max(...ms.map(x=>box(x).r)):-1e9;c.classList.toggle('nm-dup',jn||ms.length>0||wm);if(jn)c.classList.remove('nm-show');
-      return jn?null:{c,b,mr,always:!ms.length&&!wm,on:null};}).filter(Boolean);
-    const names=[...w.querySelectorAll('.tl-bar>.tl-nm')].filter(n=>n.offsetParent).map(n=>{const p=n.parentElement,b=box(p);let right=b.r;
+      const mr=ms.length?Math.max(...ms.map(x=>box(x).r)):-1e9;return {c,b,mr,jn,dup:jn||ms.length>0||wm,always:!ms.length&&!wm,on:null};});
+    cuts0.forEach(k=>{k.c.classList.toggle('nm-dup',k.dup);if(k.jn)k.c.classList.remove('nm-show');});   /* írások egy menetben */
+    const cuts=cuts0.filter(k=>!k.jn);BX.clear();
+    const names=nms.filter(n=>n.offsetParent).map(n=>{const p=n.parentElement,b=box(p);let right=b.r;
       if(p.classList.contains('tl-join')){const cj=[...p.parentElement.querySelectorAll('.tl-cut.tl-joined')].find(x=>x.dataset.id===p.dataset.id);if(cj)right=Math.max(right,box(cj).r);}
-      n.style.transform='';const nat=b.l+n.offsetLeft;return {n,p,b,right,nat,join:p.classList.contains('tl-join'),cut:cuts.find(k=>k.c===p),last:''};});
+      const nat=b.l+n.offsetLeft;return {n,p,b,right,nat,join:p.classList.contains('tl-join'),cut:cuts.find(k=>k.c===p),last:''};});
     return {w,wl:Math.max(0,wr.left)-wr.left+lw,cuts,names};};
   const fix=()=>{raf=0;const w=W;if(!w||!document.contains(w))return;if(!C||C.w!==w)C=build(w);const vis=w.scrollLeft+C.wl;
     C.cuts.forEach(k=>{const on=k.always||k.mr<vis+30&&k.b.r>vis+60;if(on!==k.on){k.on=on;k.c.classList.toggle('nm-show',on);}});

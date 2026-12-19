@@ -6575,3 +6575,16 @@ html.th2.dark body #view .issues>.issue a{color:#e8ecf0!important}
  html.th2 body .subtabs .subtab,html.th2 body .seg>button{transition:color .2s}
 }
 @keyframes cmbIn{from{opacity:0;transform:translateY(-4px)}}
+/* — Források (Stáb / Értékesítők / Szereplők / Leltár): alfülek, kereső, szűrők és gombok EGY sorban (Ervin, 2026-12-19: „kompaktizáld”) — */
+@media (min-width:1000px){
+ html.th2 body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"],[data-tab="leltar"]) main#view.content{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;align-content:flex-start!important;justify-content:flex-start!important;column-gap:8px!important;row-gap:12px!important;position:relative}
+ html.th2 body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"],[data-tab="leltar"]) main#view.content>:is(.page-head,.toolbar){display:contents!important}
+ html.th2 body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"],[data-tab="leltar"]) main#view.content>*{order:200;flex:1 1 100%;margin:0!important;min-width:0}
+ html.th2 body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"],[data-tab="leltar"]) main#view.content .page-head>.subtabs{order:1;flex:0 0 auto!important;margin:0!important}
+ html.th2 body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"],[data-tab="leltar"]) main#view.content .toolbar>.inp.search{order:2;flex:0 1 260px!important;width:260px!important;min-width:160px!important;max-width:260px!important;height:36px!important;min-height:36px!important;margin:0 0 0 8px!important}
+ html.th2 body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"],[data-tab="leltar"]) main#view.content .toolbar>.cmb{order:3;flex:0 1 170px!important;width:170px!important;max-width:170px!important;margin:0!important}
+ html.th2 body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"],[data-tab="leltar"]) main#view.content .toolbar>.cmb .cmb-in{height:36px!important;min-height:36px!important}
+ html.th2 body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"],[data-tab="leltar"]) main#view.content .page-head>.grow{order:4;flex:1 1 0!important;min-width:0!important}
+ html.th2 body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"],[data-tab="leltar"]) main#view.content .page-head>.btn{order:105!important;flex:0 0 auto!important;margin:0!important;min-height:36px!important;height:36px!important}
+ html.th2 body:is([data-tab="stab"],[data-tab="ertekesitok"],[data-tab="statisztak"],[data-tab="leltar"]) main#view.content .page-head>.btn.primary{order:106!important}
+}
